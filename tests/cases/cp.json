@@ -402,8 +402,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/cp@0.2.13 metadata contract",
-      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "source_version": "workspace cli/cp@0.2.14 metadata contract",
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --attributes-only  Leave existing data intact and create new files empty.\n      --copy-contents    Read special files during recursion.\n      --debug            Show transfers, skips and copy methods.\n      --keep-directory-symlink  Follow directory links at the destination with -R --copy-contents.\n  -x, --one-file-system  Stay on each source filesystem during recursion (Linux procfs).\n      --parents          Recreate source paths under an existing target directory.\n  -s, --symbolic-link    Create symbolic links instead of copying file data (POSIX).\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --sparse=WHEN      Use auto, always or never for sparse writes.\n      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-56"
@@ -426,8 +426,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/cp@0.2.13 metadata contract",
-      "expected_stdout_text": "cp 0.2.13\n",
+      "source_version": "workspace cli/cp@0.2.14 metadata contract",
+      "expected_stdout_text": "cp 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -3010,9 +3010,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/cp@0.2.13 metadata contract",
+      "source_version": "workspace cli/cp@0.2.14 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --attributes-only  Leave existing data intact and create new files empty.\n      --copy-contents    Read special files during recursion.\n      --debug            Show transfers, skips and copy methods.\n      --keep-directory-symlink  Follow directory links at the destination with -R --copy-contents.\n  -x, --one-file-system  Stay on each source filesystem during recursion (Linux procfs).\n      --parents          Recreate source paths under an existing target directory.\n  -s, --symbolic-link    Create symbolic links instead of copying file data (POSIX).\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --sparse=WHEN      Use auto, always or never for sparse writes.\n      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": ""
     },
     {
@@ -3033,9 +3033,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/cp@0.2.13 metadata contract",
+      "source_version": "workspace cli/cp@0.2.14 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --attributes-only  Leave existing data intact and create new files empty.\n      --copy-contents    Read special files during recursion.\n      --debug            Show transfers, skips and copy methods.\n      --keep-directory-symlink  Follow directory links at the destination with -R --copy-contents.\n  -x, --one-file-system  Stay on each source filesystem during recursion (Linux procfs).\n      --parents          Recreate source paths under an existing target directory.\n  -s, --symbolic-link    Create symbolic links instead of copying file data (POSIX).\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --sparse=WHEN      Use auto, always or never for sparse writes.\n      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
     },
     {
@@ -3056,9 +3056,9 @@
       "coverage": [
         "preserve-attributes"
       ],
-      "source_version": "workspace cli/cp@0.2.13 metadata contract",
+      "source_version": "workspace cli/cp@0.2.14 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "cp 0.2.13\n",
+      "expected_stdout_text": "cp 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -3078,9 +3078,9 @@
       "coverage": [
         "preserve"
       ],
-      "source_version": "workspace cli/cp@0.2.13 metadata contract",
+      "source_version": "workspace cli/cp@0.2.14 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+      "expected_stdout_text": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --attributes-only  Leave existing data intact and create new files empty.\n      --copy-contents    Read special files during recursion.\n      --debug            Show transfers, skips and copy methods.\n      --keep-directory-symlink  Follow directory links at the destination with -R --copy-contents.\n  -x, --one-file-system  Stay on each source filesystem during recursion (Linux procfs).\n      --parents          Recreate source paths under an existing target directory.\n  -s, --symbolic-link    Create symbolic links instead of copying file data (POSIX).\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --sparse=WHEN      Use auto, always or never for sparse writes.\n      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
       "expected_stderr_text": ""
     },
     {
@@ -5830,6 +5830,2225 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "cp: target 'alias': No such file or directory\n"
+    },
+    {
+      "id": "upstream-cp-symbolic",
+      "command": "cp",
+      "args": [
+        "-sv",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\n",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-stored",
+      "command": "cp",
+      "args": [
+        "--symbolic-link",
+        "./sub/deep/log",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "./sub/deep/log"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-existing",
+      "command": "cp",
+      "args": [
+        "-sv",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        },
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'src' -> 'old'\n",
+      "expected_stderr_text": "cp: cannot create symbolic link 'old' to 'src': File exists\n"
+    },
+    {
+      "id": "upstream-cp-symbolic-force",
+      "command": "cp",
+      "args": [
+        "-sf",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link",
+        "force"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-force-same",
+      "command": "cp",
+      "args": [
+        "-sf",
+        "src",
+        "./src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: 'src' and './src' are the same file\n"
+    },
+    {
+      "id": "upstream-cp-symbolic-force-destination-link",
+      "command": "cp",
+      "args": [
+        "-sf",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "old"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-relative",
+      "command": "cp",
+      "args": [
+        "-sv",
+        "src",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/src",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'src' -> 'out/src'\n",
+      "expected_stderr_text": "cp: out/src: can make relative symbolic links only in current directory\n"
+    },
+    {
+      "id": "upstream-cp-symbolic-cwd",
+      "command": "cp",
+      "args": [
+        "-s",
+        "src",
+        "via/dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "via",
+          "kind": "symlink",
+          "target": "."
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-dangling",
+      "command": "cp",
+      "args": [
+        "-Ps",
+        "dangling",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "dangling"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-follows",
+      "command": "cp",
+      "args": [
+        "-s",
+        "dangling",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dangling",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot stat 'dangling': No such file or directory\n"
+    },
+    {
+      "id": "upstream-cp-symbolic-removal",
+      "command": "cp",
+      "args": [
+        "--remove-destination",
+        "-sv",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "old",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'old'\n'src' -> 'old'\n",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-symbolic-no-data",
+      "command": "cp",
+      "args": [
+        "--attributes-only",
+        "--debug",
+        "-s",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "debug",
+        "symbolic-link",
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\n",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-parents-target",
+      "command": "cp",
+      "args": [
+        "--parents",
+        "--no-preserve=mode",
+        "src",
+        "no"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "no",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: with --parents, the destination must be a directory\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-parents-nested",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--parents",
+        "sub/deep/log",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out/sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-parents-verbose",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--parents",
+        "-v",
+        "./sub//deep/log",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "./sub -> out/./sub\n./sub//deep -> out/./sub//deep\n'./sub//deep/log' -> 'out/./sub//deep/log'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-parents-multiple",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--par",
+        "-vt",
+        "out",
+        "sub/deep/log",
+        "sub/deep/next"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "kind": "directory"
+        },
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "sub/deep/next",
+          "content_text": "next"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out/sub/deep/next",
+          "content_text": "next"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "sub -> out/sub\nsub/deep -> out/sub/deep\n'sub/deep/log' -> 'out/sub/deep/log'\n'sub/deep/next' -> 'out/sub/deep/next'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-parents-no-source",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--parents",
+        "missing/file",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/missing",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: failed to get attributes of 'missing': No such file or directory\n"
+    },
+    {
+      "id": "upstream-cp-parents-not-directory",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--parents",
+        "src/log",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/src",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: failed to get attributes of 'src': Not a directory\n"
+    },
+    {
+      "id": "upstream-cp-parents-conflict",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--parents",
+        "sub/deep/log",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out/sub",
+          "content_text": "keep"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/sub",
+          "content_text": "keep"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: 'out/sub' exists but is not a directory\n"
+    },
+    {
+      "id": "upstream-cp-parents-recursive",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--parents",
+        "-R",
+        "sub/deep/",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-attributes-new",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--attributes-only",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": ""
+        },
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-attributes-existing",
+      "command": "cp",
+      "args": [
+        "--attributes-only",
+        "-v",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'old'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-attributes-directory",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-R",
+        "--attributes-only",
+        "sub",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/deep/log",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-attributes-removal",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--attributes-only",
+        "--remove-destination",
+        "-v",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "old",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'old'\n'src' -> 'old'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-skip-existing-debug",
+      "command": "cp",
+      "args": [
+        "--debug",
+        "--update=none",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "debug"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "skipped 'old'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-no-replace",
+      "command": "cp",
+      "args": [
+        "--update=none-fail",
+        "src",
+        "old"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "update-mode"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "old",
+          "content_text": "previous\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: not replacing 'old'\n"
+    },
+    {
+      "id": "upstream-cp-recursive-no-clobber",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-Rn",
+        "sub",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        },
+        {
+          "path": "sub/add",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out/sub/deep/log",
+          "content_text": "keep"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "recursive",
+        "no-clobber"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "out/sub/deep/log",
+          "content_text": "keep"
+        },
+        {
+          "path": "out/sub/add",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-recursive-output",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-Rv",
+        "sub",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "recursive",
+        "verbose"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'sub' -> 'out'\n'sub/deep' -> 'out/deep'\n'sub/deep/log' -> 'out/deep/log'\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-directory-omitted",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "sub",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "sub/deep/log",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "recursive"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: -r not specified; omitting directory 'sub'\n"
+    },
+    {
+      "id": "upstream-cp-device-regular",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-x",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "one-file-system"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-keep-directory",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-RT",
+        "--copy-contents",
+        "--keep-directory-symlink",
+        "in",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "in/dir/item",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out/real",
+          "kind": "directory"
+        },
+        {
+          "path": "out/dir",
+          "kind": "symlink",
+          "target": "real"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "keep-directory-symlink",
+        "copy-contents"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/dir",
+          "kind": "symlink",
+          "target": "real"
+        },
+        {
+          "path": "out/real/item",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-no-keep-directory",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-RT",
+        "--keep-directory-symlink",
+        "in",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "in/dir/item",
+          "content_text": "data\n"
+        },
+        {
+          "path": "out/real",
+          "kind": "directory"
+        },
+        {
+          "path": "out/dir",
+          "kind": "symlink",
+          "target": "real"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "keep-directory-symlink"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/dir",
+          "kind": "symlink",
+          "target": "real"
+        },
+        {
+          "path": "out/real/item",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot overwrite non-directory 'out/dir' with directory 'in/dir'\n",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "cp-symbolic-windows",
+      "command": "cp",
+      "args": [
+        "-s",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "payload"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "MoonX portable filesystem profile",
+      "oracle": false,
+      "host_platforms": [
+        "windows"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot copy 'src' to 'dst': symbolic link creation is unavailable on Windows\n"
+    },
+    {
+      "id": "cp-device-unavailable",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-Rx",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "one-file-system"
+      ],
+      "source_version": "MoonX portable filesystem profile",
+      "oracle": false,
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot copy 'src' to 'dst': recursive --one-file-system requires Linux procfs\n"
+    },
+    {
+      "id": "cp-debug-buffered",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--debug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "payload"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "debug"
+      ],
+      "source_version": "MoonX portable filesystem profile",
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "payload"
+        },
+        {
+          "path": "dst",
+          "content_text": "payload"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\ncopy offload: unsupported, reflink: unsupported, sparse detection: no\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "cp-parents-no-mode",
+      "command": "cp",
+      "args": [
+        "--parents",
+        "src/file",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src/file",
+          "content_text": "any"
+        },
+        {
+          "path": "out",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "parents"
+      ],
+      "source_version": "MoonX portable filesystem profile",
+      "oracle": false,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/src",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot copy 'src/file' to 'out/src/file': preserving source permissions requires a public mode reader; use --no-preserve=mode for a new destination\n"
+    },
+    {
+      "id": "cp-keep-link-in-source",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--keep-directory-symlink",
+        "--copy-contents",
+        "-RT",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src/file",
+          "content_text": "any"
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "keep-directory-symlink"
+      ],
+      "source_version": "MoonX portable filesystem profile",
+      "oracle": false,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src/file",
+          "content_text": "any"
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot copy 'src' to 'dst': directory destination is inside the source\n"
+    },
+    {
+      "id": "upstream-cp-sparse-never",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--sparse=never",
+        "--debug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "sparse",
+        "debug"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\ncopy offload: avoided, reflink: no, sparse detection: no\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-sparse-abbrev",
+      "command": "cp",
+      "args": [
+        "--sparse=a",
+        "--help"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "sparse"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument 'a' for '--sparse'\nValid arguments are:\n  - 'never'\n  - 'auto'\n  - 'always'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-reflink-auto",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--reflink=au",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "reflink"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-reflink-override",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--reflink",
+        "--reflink=never",
+        "--sparse=always",
+        "--debug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "reflink",
+        "sparse",
+        "debug"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\ncopy offload: avoided, reflink: no, sparse detection: zeros\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-reflink-ambiguous",
+      "command": "cp",
+      "args": [
+        "--reflink=a",
+        "--bad"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "reflink"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: ambiguous argument 'a' for '--reflink'\nValid arguments are:\n  - 'auto'\n  - 'always'\n  - 'never'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-reflink-sparse",
+      "command": "cp",
+      "args": [
+        "--reflink",
+        "--sparse=never"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "sparse",
+        "reflink"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: --reflink can be used only with --sparse=auto\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-reflink-skip",
+      "command": "cp",
+      "args": [
+        "-n",
+        "--reflink",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "previous"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "reflink"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "previous"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-reflink-attrs",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--reflink=always",
+        "--attributes-only",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "reflink",
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": ""
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-cp-ambiguous-co",
+      "command": "cp",
+      "args": [
+        "--co"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "copy-contents",
+        "context"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: option '--co' is ambiguous; possibilities: '--copy-contents' '--context'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-ambiguous-s",
+      "command": "cp",
+      "args": [
+        "--s"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "sparse",
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_files": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: option '--s' is ambiguous; possibilities: '--sparse' '--strip-trailing-slashes' '--suffix' '--symbolic-link'\nTry 'cp --help' for more information.\n"
+    },
+    {
+      "id": "upstream-cp-dest-slash",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-s",
+        "src",
+        "src/"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "symbolic-link"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot stat 'src/': Not a directory\n"
+    },
+    {
+      "id": "upstream-cp-attributes-link",
+      "command": "cp",
+      "args": [
+        "--attributes-only",
+        "-v",
+        "src",
+        "to-dst"
+      ],
+      "files": [
+        {
+          "path": "to-dst",
+          "kind": "symlink",
+          "target": "dst"
+        },
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "dst",
+          "content_text": "previous"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "previous"
+        },
+        {
+          "path": "to-dst",
+          "kind": "symlink",
+          "target": "dst"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'to-dst'\n",
+      "expected_stderr_text": "",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-attributes-link-same",
+      "command": "cp",
+      "args": [
+        "--attributes-only",
+        "-v",
+        "dst",
+        "to-dst"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "previous"
+        },
+        {
+          "path": "to-dst",
+          "kind": "symlink",
+          "target": "dst"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "previous"
+        },
+        {
+          "path": "to-dst",
+          "kind": "symlink",
+          "target": "dst"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: 'dst' and 'to-dst' are the same file\n",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "upstream-cp-attributes-link-dangling",
+      "command": "cp",
+      "args": [
+        "--attributes-only",
+        "-v",
+        "src",
+        "to-dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "data\n"
+        },
+        {
+          "path": "to-dst",
+          "kind": "symlink",
+          "target": "dst"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "attributes-only"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "to-dst",
+          "kind": "symlink",
+          "target": "dst"
+        },
+        {
+          "path": "dst",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'src' -> 'to-dst'\n",
+      "expected_stderr_text": "cp: not writing through dangling symlink 'to-dst'\n",
+      "observe": [
+        "symlink-target"
+      ]
+    },
+    {
+      "id": "cp-required-clone",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "--reflink",
+        "--remove-destination",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "payload"
+        },
+        {
+          "path": "dst",
+          "content_text": "previous"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "reflink"
+      ],
+      "source_version": "MoonX portable filesystem profile",
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "previous"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "cp: cannot copy 'src' to 'dst': --reflink=always requires a filesystem clone operation\n"
     }
   ]
 }

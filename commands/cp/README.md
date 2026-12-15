@@ -8,13 +8,17 @@ Copy files and directory trees to new destinations through MoonX.
 moonx cli/cp --no-preserve=mode source.txt new.txt
 
 moonx cli/cp --no-preserve=mode -R source-dir new-dir
+
+moonx cli/cp --no-preserve=mode --parents src/assets/icon.png backup/
+
+moonx cli/cp -s source.txt shortcut
 ```
 
-A new copy requires disabling mode preservation, for example with `--no-preserve=mode`. Comma-separated attribute lists accept unambiguous abbreviations and take effect in command-line order. Recursive copies check the source tree before creating destinations. Explicit skip modes can succeed without copying.
+New regular files and directories need `--no-preserve=mode`. Comma-separated attribute lists accept unambiguous abbreviations and take effect in command-line order. Recursive copies check the source tree before creating destinations. Skip policies apply to individual files in the tree.
 
 When several sources are supplied, the last operand must resolve to an existing directory. A missing or non-directory target is reported before copying the first source.
 
-`-t DIR` copies one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
+`-t DIR` copies one or more sources into an existing directory. `--parents` keeps their path components. For example, the command above creates `backup/src/assets/icon.png` when `backup/` exists.
 
 ## Common options
 
@@ -28,7 +32,7 @@ When several sources are supplied, the last operand must resolve to an existing 
 | `--update[=VALUE]` | Copy or move older sources by default. An attached MODE selects all, none, none-fail or older. |
 | `-L`, `--dereference` | Select source-link traversal. |
 | `-T`, `--no-target-directory` | Treat destination as a complete path. |
-| `--no-preserve VALUE` | Required for copying to a new destination. |
+| `--no-preserve VALUE` | Use --no-preserve=mode for new regular files and directories. |
 | `-v`, `--verbose` | Show copied paths. |
 | `-Z` | Use default destination labeling. |
 | `--context[=VALUE]` | Use default labeling. An attached context emits the GNU warning on a host without label support. |
@@ -36,6 +40,15 @@ When several sources are supplied, the last operand must resolve to an existing 
 | `--version` | Show the version. |
 | `--remove-destination` | Unlink an existing POSIX destination before copying a regular source. |
 | `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
+| `--attributes-only` | Keep existing file data and create new files empty. |
+| `--copy-contents` | Read the contents of special files during recursion. |
+| `--debug` | Show copied paths, skipped entries and the data transfer method. |
+| `--keep-directory-symlink` | Follow destination directory links with -R --copy-contents. |
+| `-x`, `--one-file-system` | Skip directory contents on other devices during recursive copies on Linux. |
+| `--parents` | Recreate the source path under an existing destination directory. |
+| `-s`, `--symbolic-link` | Make symbolic links to sources on POSIX. |
+| `--sparse VALUE` | Use always to skip zero blocks, or never for a dense copy. Auto uses buffered copying. |
+| `--reflink[=VALUE]` | Auto falls back to copying. Never disables cloning. Always requires unavailable filesystem cloning. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -47,6 +60,11 @@ Use `--help` for the complete option list.
 - With `--remove-destination --no-preserve=mode`, one regular source can replace a regular destination or symbolic link on POSIX. The destination directory must remain under the caller's control. Existing aliases keep the old file. After unlinking, a source-open failure leaves the destination absent and a copy failure can leave a partial file.
 - A regular source and the same directory entry are rejected. Distinct hard-link entries may be detached. An explicit target-directory symlink is followed unless `-T` selects the link itself. Interactive, backup and recursive removal profiles are unsupported.
 - Source-link traversal must be selected explicitly where needed. Cycles and destinations inside the source are rejected.
+- On POSIX, `-s` stores the source spelling in a new link. Relative sources require the link's parent to be the current directory. `-sf` stages a replacement in the same directory. Creating a hard link or preserving source hard links is unavailable.
+- `--attributes-only` opens existing regular files without truncation. It follows a destination link to a regular file and rejects a dangling link. It cannot set unavailable metadata.
+- During recursion, `--copy-contents` streams pipes and devices into regular files. A pipe can block and a device can produce unbounded data. Combine this option with `--keep-directory-symlink` only in a trusted destination tree.
+- On Linux with procfs, `-Rx` creates an empty directory at a device boundary. A mounted regular file is still copied.
+- `--sparse=always` skips zero blocks. Automatic mode uses buffered copying because source allocation is unavailable. `--debug` reports the actual transfer method. Bare `--reflink` and `--reflink=always` fail before replacing a file if a data clone is required.
 
 The pinned GNU build uses default labeling with `-Z` or bare `--context`. Each `--context=CTX` emits a warning and copying proceeds. Explicitly preserving a security context or extended attributes returns the pinned build's error. A host with active labeling needs a public MoonBit labeling API.
 

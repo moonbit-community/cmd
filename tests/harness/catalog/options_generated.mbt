@@ -48,7 +48,9 @@ fn command_options(name : String) -> Array[String] {
         "recursive", "verbose", "interactive", "update", "update-mode", "backup",
         "backup-control", "suffix", "dereference-command-line", "dereference", "no-dereference",
         "remove-destination", "target-directory", "strip-trailing-slashes", "preserve-attributes",
-        "default-context", "context",
+        "default-context", "context", "attributes-only", "copy-contents", "debug",
+        "keep-directory-symlink", "one-file-system", "parents", "symbolic-link",
+        "sparse", "reflink",
       ]
     "csplit" =>
       [

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "cp",
-  "help": "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+  "help": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:attributes-only:0}}\n{{help:copy-contents:0}}\n{{help:debug:0}}\n{{help:keep-directory-symlink:0}}\n{{help:one-file-system:0}}\n{{help:parents:0}}\n{{help:symbolic-link:0}}\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:sparse:0}}\n{{help:reflink:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
   "catalog_options": [
     "archive",
     "force",
@@ -25,7 +25,16 @@
     "strip-trailing-slashes",
     "preserve-attributes",
     "default-context",
-    "context"
+    "context",
+    "attributes-only",
+    "copy-contents",
+    "debug",
+    "keep-directory-symlink",
+    "one-file-system",
+    "parents",
+    "symbolic-link",
+    "sparse",
+    "reflink"
   ],
   "readme_options": [
     "no-preserve",
@@ -40,7 +49,16 @@
     "version",
     "target-directory",
     "default-context",
-    "context"
+    "context",
+    "attributes-only",
+    "copy-contents",
+    "debug",
+    "keep-directory-symlink",
+    "one-file-system",
+    "parents",
+    "symbolic-link",
+    "sparse",
+    "reflink"
   ],
   "options": [
     {
@@ -215,7 +233,7 @@
         "--no-preserve"
       ],
       "value": "required",
-      "description": "Required for copying to a new destination.",
+      "description": "Use --no-preserve=mode for new regular files and directories.",
       "repeatable": true,
       "allow_attached": true
     },
@@ -356,6 +374,127 @@
       "help_lines": [
         "      --strip-trailing-slashes  Remove trailing separators from source paths."
       ]
+    },
+    {
+      "name": "attributes-only",
+      "aliases": [
+        "--attributes-only"
+      ],
+      "value": "none",
+      "description": "Keep existing file data and create new files empty.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --attributes-only  Leave existing data intact and create new files empty."
+      ]
+    },
+    {
+      "name": "copy-contents",
+      "aliases": [
+        "--copy-contents"
+      ],
+      "value": "none",
+      "description": "Read the contents of special files during recursion.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --copy-contents    Read special files during recursion."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Show copied paths, skipped entries and the data transfer method.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --debug            Show transfers, skips and copy methods."
+      ]
+    },
+    {
+      "name": "keep-directory-symlink",
+      "aliases": [
+        "--keep-directory-symlink"
+      ],
+      "value": "none",
+      "description": "Follow destination directory links with -R --copy-contents.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --keep-directory-symlink  Follow directory links at the destination with -R --copy-contents."
+      ]
+    },
+    {
+      "name": "one-file-system",
+      "aliases": [
+        "-x",
+        "--one-file-system"
+      ],
+      "value": "none",
+      "description": "Skip directory contents on other devices during recursive copies on Linux.",
+      "short": "x",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -x, --one-file-system  Stay on each source filesystem during recursion (Linux procfs)."
+      ]
+    },
+    {
+      "name": "parents",
+      "aliases": [
+        "--parents"
+      ],
+      "value": "none",
+      "description": "Recreate the source path under an existing destination directory.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --parents          Recreate source paths under an existing target directory."
+      ]
+    },
+    {
+      "name": "symbolic-link",
+      "aliases": [
+        "-s",
+        "--symbolic-link"
+      ],
+      "value": "none",
+      "description": "Make symbolic links to sources on POSIX.",
+      "short": "s",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --symbolic-link    Create symbolic links instead of copying file data (POSIX)."
+      ]
+    },
+    {
+      "name": "sparse",
+      "aliases": [
+        "--sparse"
+      ],
+      "value": "required",
+      "description": "Use always to skip zero blocks, or never for a dense copy. Auto uses buffered copying.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --sparse=WHEN      Use auto, always or never for sparse writes."
+      ]
+    },
+    {
+      "name": "reflink",
+      "aliases": [
+        "--reflink"
+      ],
+      "value": "optional",
+      "description": "Auto falls back to copying. Never disables cloning. Always requires unavailable filesystem cloning.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable."
+      ]
     }
   ],
   "tables": [
@@ -364,28 +503,37 @@
       "import_alias": "cli",
       "options": [
         "archive",
+        "attributes-only",
         "backup",
         "backup-control",
+        "copy-contents",
+        "debug",
+        "default-context",
         "dereference",
         "dereference-command-line",
         "force",
         "interactive",
+        "keep-directory-symlink",
         "no-clobber",
         "no-dereference",
         "no-preserve",
         "no-target-directory",
+        "one-file-system",
+        "parents",
         "preserve",
         "preserve-attributes",
         "recursive",
         "recursive-short-r",
         "remove-destination",
+        "sparse",
+        "reflink",
         "strip-trailing-slashes",
         "suffix",
+        "symbolic-link",
         "target-directory",
         "update",
         "update-mode",
         "verbose",
-        "default-context",
         "context",
         "help",
         "version"
