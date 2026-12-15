@@ -42,9 +42,14 @@ async fn run_tail_follow_cases(
     [Some(b"reset\n")],
     ready_marker="before\n",
   )
-  record_tail_follow_result(
-    truncated, b"before\nappend\nreset\n", "truncate recovery", failures,
-  )
+  if truncated.0 != b"before\nappend\nreset\n" ||
+    !@harness.contains_bytes(truncated.1, "log-0") ||
+    !@harness.contains_bytes(truncated.1, ": file truncated\n") {
+    compat_fail(
+      "tail: unexpected truncation result stdout=\{truncated.0} stderr=\{truncated.1}",
+      failures,
+    )
+  }
   let multiple = run_tail_follow_process(
     tail,
     [..prefix, "-f", "-s", "0.02", "-q", "-n", "1"],

@@ -3204,23 +3204,22 @@
         "-s",
         "-v",
         "-z",
+        "--pid",
         "--help",
         "--bytes",
+        "--debug",
         "--lines",
         "--quiet",
+        "--retry",
         "--follow",
         "--silent",
         "--verbose",
         "--version",
         "--sleep-interval",
-        "--zero-terminated"
-      ],
-      "unmapped": [
-        "--pid",
-        "--debug",
-        "--retry",
+        "--zero-terminated",
         "--max-unchanged-stats"
-      ]
+      ],
+      "unmapped": []
     },
     "tar": {
       "reference": "GNU tar 1.35 / Ubuntu",

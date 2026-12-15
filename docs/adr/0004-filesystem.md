@@ -22,11 +22,19 @@ NTFS. These path observations do not make a subsequent rename atomic with
 respect to the identity check. POSIX `test -ef` follows both final links and
 compares the two observations, returning false for a failed path lookup.
 
-POSIX `tail -F` compares the current pathname with the identity of its open
-regular file. A replacement starts at offset zero and a missing name remains
-eligible for retry. Polling can miss versions that appear and disappear between
-observations. The host open API has no nonblocking flag for a concurrent
-substitution of a FIFO; this profile covers rotation among regular files.
+`tail -f` keeps the open descriptor after a rename. POSIX `--follow=name`
+reopens the path after the configured number of unchanged polls and compares
+file identities. A different file starts at offset zero. `--retry` keeps
+missing names eligible for reopening. With descriptor following it applies
+only until the first successful open. The public API lacks filesystem
+notifications and a nonblocking open flag. Polling can miss short-lived
+versions, and the rotation profile covers regular files.
+
+Linux `tail --pid` observes each writer through its procfs directory and
+drains the open files once more after the last writer exits. This requires
+visibility into the writers' PID namespace. A hidden process can appear
+absent. Other hosts need a public process-existence query before enabling
+this mode.
 
 ## Mutation and identity boundaries
 

@@ -10,9 +10,11 @@ moonx cli/tail -n 20 app.log
 moonx cli/tail -n +2 input.txt
 
 moonx cli/tail -f app.log
+
+moonx cli/tail --follow=name --retry --max-unchanged-stats=1 app.log
 ```
 
-Print ten lines by default. A leading + starts at the specified one-based line or byte; -f follows an open file.
+Print ten lines by default. Use `-n +2` to start at line two or `-c 4KiB` to print the last 4096 bytes.
 
 ## Common options
 
@@ -23,18 +25,26 @@ Print ten lines by default. A leading + starts at the specified one-based line o
 | --- | --- |
 | `-q`, `--quiet`, `--silent` | Suppress file headers. |
 | `-v`, `--verbose` | Always print file headers. |
-| `-f`, `--follow` | Follow an open regular file. |
-| `-F`, `--follow-name` | Follow regular files by name and retry on Linux and macOS. |
+| `-f` | Follow an open file descriptor. |
+| `--follow[=VALUE]` | Follow by descriptor (default) or name. |
+| `-F`, `--follow-name` | Follow by name and retry missing files. |
+| `--retry` | Retry inaccessible names or the initial descriptor open. |
+| `--max-unchanged-stats VALUE` | Recheck names after N unchanged polls. Default: `5`. |
+| `--pid VALUE` | On Linux, stop following after all specified processes exit. |
+| `--debug` | Report the active follow implementation. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `-n VALUE`, `--lines VALUE` | Select records; +K starts at record K. Default: `10`. |
 | `-c VALUE`, `--bytes VALUE` | Select bytes; +K starts at byte K. |
-| `-s VALUE`, `--sleep-interval VALUE` | Set follow polling interval; default 1. Default: `1`. |
+| `-s VALUE`, `--sleep-interval VALUE` | Set the polling interval in seconds. Default: `1`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- `-f` follows an open descriptor; following stdin ends at EOF. On Linux and macOS, `-F` polls regular files by name, retries missing names and reads replacements from the beginning. Grant read access to the files being followed. Windows rejects `-F` because volume identity comparability is unavailable.
+- `-f` and `--follow=descriptor` keep reading the original file across renames. With `--retry`, they retry the initial open. Following standard input ends at EOF.
+- On Linux and macOS, `--follow=name` checks the file identity after five unchanged polls by default. Use `-F` for `--follow=name --retry` to wait for a missing name and read replacements from the beginning. Windows lacks comparable identities for this operation.
+- `--debug` reports polling when the follow loop starts. A file can appear and disappear between checks.
+- On Linux with visible procfs entries, repeat `--pid=PID` to stop after all named processes exit. The final poll reads any remaining data. Without following, `--pid` and `--retry` issue warnings.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

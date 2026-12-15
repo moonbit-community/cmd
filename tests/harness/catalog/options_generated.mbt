@@ -346,8 +346,9 @@ fn command_options(name : String) -> Array[String] {
     "tac" => ["before", "regex", "separator"]
     "tail" =>
       [
-        "bytes", "follow", "follow-name", "lines", "quiet", "sleep-interval", "verbose",
-        "zero-terminated",
+        "quiet", "verbose", "follow-descriptor", "follow", "follow-name", "retry",
+        "max-unchanged-stats", "pid", "debug", "zero-terminated", "lines", "bytes",
+        "sleep-interval",
       ]
     "tar" =>
       [
