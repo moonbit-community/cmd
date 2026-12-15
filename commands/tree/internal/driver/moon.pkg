@@ -6,6 +6,7 @@ import {
 
 import {
   "cli/core/fswalk",
+  "cli/core/mountinfo",
   "cli/core/time_zone",
   "cli/core/fsops",
   "cli/core/procfs",
@@ -13,6 +14,7 @@ import {
   "cli/core/cli",
   "moonbitlang/async",
   "moonbitlang/async/fs",
+  "moonbitlang/async/os_error",
   "moonbitlang/async/io",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",

@@ -215,14 +215,24 @@ async fn render_lines(
     }
     let mut metadata_width = 0
     let date = node.date_text(options)
-    let size = if options.show_size && node.size is Some(value) {
-      size_text(value, options.size_style)[1:].to_owned()
-    } else {
-      ""
-    }
-    if !size.is_empty() || date is Some(_) {
-      let separator = if size.is_empty() || date is None { "" } else { " " }
-      let text = "[" + size + separator + date.unwrap_or("") + "]  "
+    if node.numbers.inode is Some(_) ||
+      node.numbers.device is Some(_) ||
+      (options.show_size && node.size is Some(_)) ||
+      date is Some(_) {
+      let fields = []
+      if node.numbers.inode is Some(inode) {
+        fields.push(left_pad(inode.to_string(), 7))
+      }
+      if node.numbers.device is Some(device) {
+        fields.push(left_pad(device.to_int().to_string(), 3))
+      }
+      if options.show_size && node.size is Some(value) {
+        fields.push(size_text(value, options.size_style)[1:].to_owned())
+      }
+      if date is Some(text) {
+        fields.push(text)
+      }
+      let text = "[" + fields.join(" ") + "]  "
       if options.metadata_first && node.info is Some(_) {
         metadata_width = @utf8.encode(text).length()
       }

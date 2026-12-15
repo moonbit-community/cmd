@@ -48,7 +48,7 @@ To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`
 | `--files0-from VALUE` | Read NUL-delimited UTF-8 paths from FILE or standard input (-). |
 | `--time[=VALUE]` | Print the newest modification, access or status-change time. |
 | `--time-style VALUE` | Choose full-iso, long-iso, iso or a custom +FORMAT. |
-| `-x`, `--one-file-system` | Count operands on one filesystem. Comparing an included child with its parent requires device IDs. |
+| `-x`, `--one-file-system` | Skip entries on other devices. Linux procfs supplies device IDs. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
@@ -63,6 +63,6 @@ An unreadable directory is counted and reported before traversal continues. POSI
 
 An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. An empty file-list or exclusion-list filename reports a missing file. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.
 
-With `-x`, a command-line operand supplies its own starting filesystem. Files, physical links, empty directories and directories whose children are all excluded can be measured. If a directory has an included child, MoonX cannot compare their device IDs. It reports that directory, omits its total and continues with other operands.
+`-x` compares each included entry with its starting filesystem on Linux with procfs. It skips mounted files and directories on other devices. `-L` compares link targets. Each operand starts a new comparison. Without device IDs, `-x` can count files and directories with no included children.
 
 See the [compatibility guide](../../docs/compatibility.md).

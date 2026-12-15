@@ -6,6 +6,7 @@ Display directories or path lists as text, JSON, XML or HTML through MoonX.
 
 ```sh
 moonx cli/tree -L 2 .
+moonx cli/tree -x --device --inodes src
 moonx cli/tree --gitignore --info src
 moonx cli/tree --timefmt='%F %T' --hyperlink --authority=. .
 moonx cli/tree -J --noreport .
@@ -52,6 +53,10 @@ By default, walk the current directory. Use `--fromfile` for one path per line o
 | `--hyperlink` | Wrap text labels in OSC 8 terminal hyperlinks. |
 | `--scheme VALUE` | Use this link scheme, e.g. https://. |
 | `--authority VALUE` | Set the link authority. Use . for an empty host. |
+| `-x` | Stay on each starting filesystem on Linux with procfs. |
+| `--inodes` | Show inode numbers for readable Linux files and directories. |
+| `--device` | Show filesystem device numbers on Linux with procfs. |
+| `-F` | Append file type indicators in text output. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -67,6 +72,8 @@ Use `--help` for the complete option list.
 - `-o FILE` creates or truncates FILE before traversal. A file inside the listed directory appears in the results. With `--info --metafirst`, leading spaces for the metadata column on description lines still go to standard output.
 - `--charset` selects branch bytes and the document encoding label. It does not transcode filenames. `-A` selects ANSI graphics and `-S` selects IBM437.
 - In HTML, `--nolinks` omits link addresses. `--hintro FILE` and `--houtro FILE` substitute raw fragments for the default header and footer. An unreadable fragment contributes no bytes.
-- Nested filesystem links appear as leaves. An explicit link to a directory lists its contents. Link-target text and mode-based colors need additional host metadata.
+- On Linux with procfs, `-x` lists a mount point but skips its children if it has a different device number from the starting directory. Text and HTML show the operand's own numbers. JSON and XML use zero at the root. Names supplied in a list have zero inode and device numbers.
+- `-F` marks directories with `/`, executable files with `*`, pipes with `|`, sockets with `=` and symbolic link operands with `@`. The executable check uses the current user's access. It can differ from checking all three execute bits.
+- Nested filesystem links appear as leaves. JSON and XML use the target's numbers or zero if the link cannot be resolved. An explicit link to a directory lists its contents. Link-target text and mode-based colors need additional host metadata.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

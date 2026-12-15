@@ -36,6 +36,12 @@ async fn render_xml(
           if node.detail is Target(target) {
             output.write(" target=\"" + html_escape(target) + "\"")
           }
+          if node.numbers.inode is Some(inode) {
+            output.write(" inode=\"\{inode}\"")
+          }
+          if node.numbers.device is Some(device) {
+            output.write(" dev=\"\{device.to_int()}\"")
+          }
           if options.show_size && node.size is Some(size) {
             output.write(" size=\"" + size.to_string() + "\"")
           }

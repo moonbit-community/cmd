@@ -3582,6 +3582,7 @@
         "-A",
         "-C",
         "-D",
+        "-F",
         "-H",
         "-I",
         "-J",
@@ -3606,14 +3607,17 @@
         "-s",
         "-t",
         "-v",
+        "-x",
         "--du",
         "--si",
         "--help",
         "--info",
         "--sort",
         "--prune",
+        "--device",
         "--hintro",
         "--houtro",
+        "--inodes",
         "--scheme",
         "--charset",
         "--fflinks",
@@ -3637,15 +3641,11 @@
         "--ignore-case"
       ],
       "unmapped": [
-        "-F",
         "-R",
         "-g",
         "-l",
         "-p",
-        "-u",
-        "-x",
-        "--device",
-        "--inodes"
+        "-u"
       ]
     },
     "true": {

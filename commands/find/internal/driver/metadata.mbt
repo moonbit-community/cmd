@@ -95,7 +95,7 @@ async fn Entry::missing_link_text(self : Entry) -> Unit {
 ///|
 async fn Entry::load_numbers(self : Entry) -> Unit {
   if self.numbers is Unloaded && self.kind is Some(kind) {
-    self.numbers = Available(@filesystem.numbers(self.lookup, kind)) catch {
+    self.numbers = Available(@mountinfo.numbers(self.lookup, kind)) catch {
       error => Unavailable(error)
     }
   }
@@ -119,7 +119,7 @@ async fn Entry::inode(self : Entry) -> UInt64 {
 }
 
 ///|
-async fn Entry::mount(self : Entry) -> @filesystem.Mount? {
+async fn Entry::mount(self : Entry) -> @mountinfo.Mount? {
   self.load_numbers()
   match self.numbers {
     Available(numbers) =>

@@ -323,7 +323,7 @@ async fn Hyperlink::prefix(self : Hyperlink, root : String) -> String {
 }
 
 ///|
-fn write_text_label(
+async fn write_text_label(
   node : TreeNode,
   options : TreeOptions,
   root : Bool,
@@ -348,6 +348,24 @@ fn write_text_label(
   }
   if link is Some(_) {
     out.write_string(close)
+  }
+  if options.classify && !(node.detail is Target(_)) {
+    match node.kind {
+      Directory if !options.directories_only => out.write_char('/')
+      SymLink if root => out.write_char('@')
+      Socket => out.write_char('=')
+      Pipe => out.write_char('|')
+      Regular if root || options.input is Filesystem =>
+        if (@fs.can_execute(node.path) catch {
+            _ =>
+              raise TreeError(
+                "cannot check executable status of '\{node.path}'",
+              )
+          }) {
+          out.write_char('*')
+        }
+      _ => ()
+    }
   }
   if node.detail is Target(target) {
     out.write_string(" -> ")

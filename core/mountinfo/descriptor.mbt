@@ -33,16 +33,46 @@ fn same_file(fd : String, id : @xfs.FileIdentity) -> Bool {
 }
 
 ///|
-// Wasm handles aren't Linux descriptor numbers. Keep the object pinned and
-// read fdinfo only for a descriptor with the same verified file identity.
+/// Read Linux fdinfo for a pinned file or directory, verifying the descriptor
+/// by identity. Physical links and special files use the containing mount
+/// without opening the entry and have no inode available.
 pub async fn numbers(path : String, kind : @fs.FileKind) -> Numbers {
-  let direct = kind is (Regular | Directory)
-  let source = if direct {
-    path
-  } else {
-    // Opening a FIFO can block, and opening a physical link follows it.
-    let name = if kind == SymLink { path } else { @fs.realpath(path) }
-    @path.Path(name).dirname().to_string()
+  read_numbers(
+    path,
+    match kind {
+      Regular | Directory => Direct
+      SymLink => PhysicalLink
+      _ => Special
+    },
+  )
+}
+
+///|
+/// The core async API and the standalone async module have distinct FileKind types.
+pub async fn file_numbers(path : String, kind : @core_fs.FileKind) -> Numbers {
+  read_numbers(
+    path,
+    match kind {
+      Regular | Directory => Direct
+      SymLink => PhysicalLink
+      _ => Special
+    },
+  )
+}
+
+///|
+priv enum Source {
+  Direct
+  PhysicalLink
+  Special
+}
+
+///|
+async fn read_numbers(path : String, entry : Source) -> Numbers {
+  let source = match entry {
+    Direct => path
+    PhysicalLink => @path.Path(path).dirname().to_string()
+    Special => @path.Path(@fs.realpath(path)).dirname().to_string()
   }
   let file = @xfs.open(source, mode=ReadOnly)
   defer file.close()
@@ -56,7 +86,7 @@ pub async fn numbers(path : String, kind : @fs.FileKind) -> Numbers {
       error => raise error
     }
     if same_file(fd, id) {
-      return parse_descriptor(text, direct)
+      return parse_descriptor(text, entry is Direct)
     }
   }
   raise @os_error.OSError(@os_error.errno_ENOTSUP, context=path)

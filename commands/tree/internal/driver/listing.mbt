@@ -38,6 +38,7 @@ async fn read_listing(
             kind: Unknown,
             directory: false,
             children: [],
+            numbers: no_numbers,
             size: None,
             time: None,
             info: None,
@@ -56,12 +57,14 @@ async fn read_listing(
       raise TreeError("cannot read listing '\{path}': " + error.to_string())
   }
   let size = if options.show_size { Some(0L) } else { None }
+  let (numbers, _) = options.entry_numbers(path, kind, root=true)
   let root : TreeNode = {
     name: path,
     path,
     kind,
     directory: true,
     children: [],
+    numbers,
     size,
     time: if options.date is Some(date) {
       Some(entry_time(path, date.changed))
@@ -71,6 +74,7 @@ async fn read_listing(
     info: None,
     detail: ListedContents,
   }
+  let synthetic = options.zero_numbers()
   let pending = [(listing.root, root, 0, false, "")]
   while pending.pop() is Some((entry, parent, depth, matched, base)) {
     // tree 2.2.1 filters in input order before sorting. A matching directory
@@ -108,7 +112,9 @@ async fn read_listing(
       if !show {
         continue
       }
-      let descend = !child.children.is_empty() &&
+      // Input names have device zero, distinct from the input file.
+      let descend = !options.one_file_system &&
+        !child.children.is_empty() &&
         !(options.level is Some(limit) && depth + 1 >= limit)
       let node : TreeNode = {
         name,
@@ -123,6 +129,7 @@ async fn read_listing(
           _ if descend => ListedContents
           _ => Plain
         },
+        numbers: synthetic,
         size,
         info,
         time: if options.date is Some(_) {

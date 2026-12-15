@@ -59,6 +59,12 @@ async fn render_json(
         if node.detail is Target(target) {
           out.write_string(",\"target\":" + json_string(target))
         }
+        if node.numbers.inode is Some(inode) {
+          out.write_string(",\"inode\":\{inode}")
+        }
+        if node.numbers.device is Some(device) {
+          out.write_string(",\"dev\":\{device.to_int()}")
+        }
         if options.show_size && node.size is Some(size) {
           out.write_string(
             ",\"size\":" +

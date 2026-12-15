@@ -1,10 +1,10 @@
 import {
   "cli/find/internal/expression",
-  "cli/find/internal/filesystem",
 }
 
 import {
   "cli/core/fswalk",
+  "cli/core/mountinfo",
   "cli/core/time_zone",
   "cli/core/platform",
   "cli/core/stream",

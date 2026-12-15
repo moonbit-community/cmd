@@ -393,7 +393,8 @@ fn command_options(name : String) -> Array[String] {
         "no-indent", "literal", "quote-name", "question-marks", "xml", "output",
         "ansi-lines", "ibm-lines", "charset", "metafirst", "nolinks", "hintro", "houtro",
         "fromfile", "fromtabfile", "fflinks", "gitignore", "gitfile", "info", "infofile",
-        "date", "timefmt", "opt-toggle", "hyperlink", "scheme", "authority",
+        "date", "timefmt", "opt-toggle", "hyperlink", "scheme", "authority", "one-file-system",
+        "inodes", "device", "classify",
       ]
     "true" => ["help", "version"]
     "truncate" =>

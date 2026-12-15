@@ -1,5 +1,5 @@
 import {
-  "cli/find/internal/filesystem",
+  "cli/core/mountinfo",
   "cli/core/fsops",
   "cli/core/bytere",
   "cli/core/textwidth",

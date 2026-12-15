@@ -1,0 +1,39 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/mountinfo"
+
+// Values
+pub async fn file_numbers(String, @moonbitlang/core/async/fs.FileKind) -> Numbers
+
+pub async fn numbers(String, @moonbitlang/async/fs.FileKind) -> Numbers
+
+// Errors
+
+// Types and methods
+pub struct Mount {
+  major : UInt32
+  minor : UInt32
+  kind : String
+}
+pub fn Mount::device(Self) -> UInt64
+
+pub struct Numbers {
+  inode : UInt64?
+  mount_id : String
+}
+
+pub(all) enum Presence {
+  Root
+  Mounted
+  Absent
+}
+
+pub struct Table {
+  // private fields
+}
+pub async fn Table::classify(Self, String) -> Presence
+pub async fn Table::lookup(Self, String) -> Mount
+pub fn Table::new() -> Self
+
+// Type aliases
+
+// Traits

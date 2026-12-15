@@ -16,9 +16,11 @@ test "mountinfo uses the device number across bind mounts and optional fields" {
     "23 21 0:291 / /proc rw - proc proc rw\n",
   )
   let root = mounts["21"]
-  assert_eq(root.device, 2049UL)
-  assert_eq(mounts["22"].device, root.device)
-  assert_eq(mounts["23"].device, 0x100023UL)
+  assert_eq(root.device(), 2049UL)
+  assert_eq(mounts["22"].device(), root.device())
+  assert_eq(mounts["23"].device(), 0x100023UL)
   assert_eq(mounts["23"].kind, "proc")
   assert_eq(table.root_type, "ext4")
+  let high : Mount = { major: 0x1000U, minor: 0x100U, kind: "ext4", }
+  assert_eq(high.device(), 0x100000100000UL)
 }

@@ -451,12 +451,12 @@
         "--one-file-system"
       ],
       "value": "none",
-      "description": "Count operands on one filesystem. Comparing an included child with its parent requires device IDs.",
+      "description": "Skip entries on other devices. Linux procfs supplies device IDs.",
       "repeatable": true,
       "allow_attached": false,
       "short": "x",
       "help_lines": [
-        "  -x, --one-file-system  Count operands on one filesystem; included children require device IDs."
+        "  -x, --one-file-system  Skip entries on other devices using Linux procfs."
       ]
     }
   ],

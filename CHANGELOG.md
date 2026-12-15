@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-15
 
+- Development `tree` adds `-F`, `-x`, `--device` and `--inodes`. Linux `du -x` and `stat` device and inode formats share mount queries with `find` and `tree`.
+
 - Development `tree` adds ignore rules, file descriptions, timestamps, terminal hyperlinks and `--opt-toggle`.
 
 ## 2026-12-14

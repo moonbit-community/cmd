@@ -34,6 +34,16 @@ async test "tree links are leaves even for dangling and cyclic targets" {
   assert_eq((counts.directories, counts.files), (3, 5))
   let dirs = collect_node(root, "root", 0, parse_arguments(["-d"]).options)
   assert_eq(dirs.children.map(child => child.name), ["directory-link", "sub"])
+  if @async.platform is Linux {
+    let options = parse_arguments(["-J", "--inodes", "--device"]).options
+    let entries = collect_node(root, "root", 0, options).children
+    for child in entries {
+      if child.name is ("broken" | "cycle") {
+        assert_eq(child.numbers.inode, Some(0L))
+        assert_eq(child.numbers.device, Some(0UL))
+      }
+    }
+  }
   let pruned = collect_node(
     root,
     "root",
@@ -112,6 +122,7 @@ async test "tree link representations preserve type name escaping and link color
     directory: false,
     children: [],
     size: None,
+    numbers: no_numbers,
     time: None,
     info: None,
     detail: Plain,

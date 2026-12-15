@@ -54111,7 +54111,10 @@
       "source": "tests/cases/du.json",
       "case_id": "upstream-du-filesystem-id-limit",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -62087,7 +62090,10 @@
       "source": "tests/cases/du.json",
       "case_id": "upstream-du-one-fs-included-regular-child",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -62098,7 +62104,10 @@
       "source": "tests/cases/du.json",
       "case_id": "upstream-du-one-fs-depth-zero-still-measures",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -62109,7 +62118,10 @@
       "source": "tests/cases/du.json",
       "case_id": "upstream-du-one-fs-still-process-other-operands",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -62120,7 +62132,10 @@
       "source": "tests/cases/du.json",
       "case_id": "upstream-du-one-fs-excluded-sibling-does-not-hide-child",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -177984,6 +177999,524 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-folders",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-folders",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-link-operands",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-link-operands",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-program",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-program",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-dirs",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-dirs",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-list",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-list",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-stdin",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-stdin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-json",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-json",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-twice",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-twice",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-numbers-list-json",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-numbers-list-json",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-numbers-list-xml",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-numbers-list-xml",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-numbers-root-json",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-numbers-root-json",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-numbers-list-depth",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-numbers-list-depth",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-numbers-twice",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-numbers-twice",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-xdev-list",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-xdev-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-xdev-tabbed-list",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-xdev-tabbed-list",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-xdev-twice",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-xdev-twice",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-numbers-xml-root",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-numbers-xml-root",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-classify-links-list",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-classify-links-list",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-xdev-siblings",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-xdev-siblings",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-xdev-prune",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-xdev-prune",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-xdev-depth",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-xdev-depth",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-bytes",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-bytes",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-summary",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-summary",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-depth",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-depth",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-inodes",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-inodes",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-total",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-total",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-separate",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-separate",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-exclude",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-exclude",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-same-fs-exclude1",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-same-fs-exclude1",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-xdev-follow-alias",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-xdev-follow-alias",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-du-xdev-arguments",
+      "command": "du",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/du.json",
+      "case_id": "upstream-du-xdev-arguments",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-stat-proc-root-numbers",
+      "command": "stat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/stat.json",
+      "case_id": "upstream-stat-proc-root-numbers",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-stat-proc-directives",
+      "command": "stat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/stat.json",
+      "case_id": "upstream-stat-proc-directives",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:upstream-tree-inode-proc-root",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "upstream-tree-inode-proc-root",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:moonx-tree-inodes-metadata",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "moonx-tree-inodes-metadata",
+      "aliases": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:moonx-tree-device-metadata",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "moonx-tree-device-metadata",
+      "aliases": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:moonx-tree-xdev-metadata",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "moonx-tree-xdev-metadata",
+      "aliases": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:moonx-tree-physical-link-metadata",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "moonx-tree-physical-link-metadata",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:moonx-stat-inode-metadata",
+      "command": "stat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/stat.json",
+      "case_id": "moonx-stat-inode-metadata",
+      "aliases": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:moonx-stat-device-metadata",
+      "command": "stat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/stat.json",
+      "case_id": "moonx-stat-device-metadata",
+      "aliases": [],
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:moonx-stat-physical-link-metadata",
+      "command": "stat",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/stat.json",
+      "case_id": "moonx-stat-physical-link-metadata",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
     }
   ]
 }

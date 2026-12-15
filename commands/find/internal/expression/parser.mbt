@@ -111,7 +111,7 @@ pub(all) struct Parser {
   roots : Array[String]
   open_output : async (String) -> Output
   read_identity : async (String, Bool) -> @xfs.FileIdentity
-  filesystems : @filesystem.Table
+  filesystems : @mountinfo.Table
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool
@@ -497,7 +497,11 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     "-fstype" => {
       let name = self.operand(token)
       require_procfs(token)
-      let rate = self.filesystems.estimate(name)
+      let rate : Float? = match self.filesystems.classify(name) {
+        Root => Some(0.7)
+        Mounted => Some(0.3)
+        Absent => None
+      }
       if self.optimization >= TypeFirst && rate is None {
         Always(false)
       } else {

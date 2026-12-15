@@ -46,11 +46,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let escapes = selected == "printf"
   let fields = @format.parse(text, escapes~)
+  let mounts = @mountinfo.Table::new()
   let mut status = 0
   for path in parsed.operands {
     let line = @format.render(
       fields,
       path,
+      mounts~,
       follow=parsed.contains("dereference"),
       warn=message => {
         @stdio.stderr.text.write("stat: warning: " + message + "\n")

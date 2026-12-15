@@ -139,8 +139,8 @@ identify the principal refusals and platform differences.
 | Command | Supported behavior | Limits |
 | --- | --- | --- |
 | [df](../commands/df/README.md) | Linux mount source, type, visible mount label and original `file` operand, including bind-mounted procfs aliases. | Requires procfs. Capacity needs filesystem statistics. |
-| [du](../commands/du/README.md) | Recursive apparent bytes and inode counts, per-operand depth limits, thresholds, byte-preserving exclusion lists, NUL-delimited UTF-8 operands, missing-file diagnostics for empty list filenames, latest timestamps, separate directory totals, human-readable units, signed byte thresholds and POSIX duplicate suppression. Block sizes accept GNU numeric prefixes, binary and decimal suffixes and the full unsigned 64-bit range. | Invalid UTF-8 path operands from `--files0-from` are diagnosed by record number. Default disk usage needs allocated block counts. With `-x`, files and directories with no included children can be counted. Other directories require device IDs. On Windows, recursive traversal requires `-l` and physical traversal. |
-| [stat](../commands/stat/README.md) | File types, names, entry sizes, local or epoch timestamps, block-size units and dereference. | `--printf` interprets byte escapes. macOS directory size, allocated blocks, special-file device numbers, filesystem statistics and non-default cache policies require additional host support. |
+| [du](../commands/du/README.md) | Recursive apparent bytes and inode counts, per-operand depth limits, thresholds, byte-preserving exclusion lists, NUL-delimited UTF-8 operands, missing-file diagnostics for empty list filenames, latest timestamps, separate directory totals, human-readable units, signed byte thresholds and POSIX duplicate suppression. Block sizes accept GNU numeric prefixes, binary and decimal suffixes and the full unsigned 64-bit range. | Invalid UTF-8 path operands from `--files0-from` are diagnosed by record number. Default disk usage needs allocated block counts. Linux `-x` uses procfs to skip files and directories on other devices. Without device IDs, `-x` can count files and directories with no included children. On Windows, recursive traversal requires `-l` and physical traversal. |
+| [stat](../commands/stat/README.md) | File types, names, entry sizes, local or epoch timestamps, block-size units and dereference. Linux procfs supplies `%i`, `%d`, `%D`, `%Hd` and `%Ld` for readable files and directories. | `--printf` interprets byte escapes. macOS directory size, allocated blocks, special-file device numbers, filesystem statistics and non-default cache policies require additional host support. |
 | [readlink](../commands/readlink/README.md) | Existing, all-but-last and missing-component canonicalization, NUL and no-newline output, verbose and silent diagnostics. | Stored targets and unresolved symbolic links need readlink. |
 | [install](../commands/install/README.md) | POSIX regular files, octal and symbolic modes. `-t` selects a directory, `-D` creates missing parents and `-T` uses the destination as given. `-C` installs missing or different files. `--debug` adds copy method details to `-v`. `-b`, `--backup` and `-S` support simple, numbered and existing backups and both backup environment variables. Distinct hard links and symlinks can be replaced. Context options follow the pinned build’s ordered warnings. | Equal contents under `-C` require unavailable permission and ownership metadata and leave the destination intact with status 1. Partial updates to existing directories and preservation of unmentioned set-ID bits are limited. Changing owner or group, preserving file times, stripping, copy offload, reflinks and Windows permission changes are unavailable. Replacement requires identifiable entries and caller-controlled directories. Reusing the source symlink as its own destination is refused. |
 | [truncate](../commands/truncate/README.md) | Path-based zero truncation, sparse creation and extension, GNU size suffixes, bounds, rounding and relative reference sizes. `-o` supports zero units and `-c` skips missing targets. | Nonzero I/O block counts require the target’s preferred block size. Reducing an already-open file needs handle truncation. Growth assumes exclusive access. |
@@ -217,7 +217,7 @@ identify the principal refusals and platform differences.
 | [timeout](../commands/timeout/README.md) | Local-only child deadline and exit-status mapping. | Unpublished; no process-group or signal-option profile. |
 | [touch](../commands/touch/README.md) | Create missing files, skip with `-c`, accept historical `-f` and select the link itself with `-h`. A missing `-h` operand stays absent. | Existing files and links require a public timestamp setter. |
 | [tr](../commands/tr/README.md) | Byte translation, deletion, squeezing, complement and truncation. | C/C.UTF-8 byte classes. |
-| [tree](../commands/tree/README.md) | Text, JSON, XML and HTML trees from directories, slash-separated paths or tab-indented lists. Supports sorting, filtering, pruning, directory rules, descriptions, timestamps, terminal hyperlinks, output files and HTML fragments. | See [tree rules and metadata](#tree-rules-and-metadata). `--charset` selects guides and encoding labels without transcoding names. HTML retains the project header, footer and escaping rules. Missing listings use a structured error entry. |
+| [tree](../commands/tree/README.md) | Text, JSON, XML and HTML trees from directories, slash-separated paths or tab-indented lists. Supports sorting, filtering, pruning, directory rules, descriptions, timestamps, type indicators, terminal hyperlinks, output files and HTML fragments. Linux procfs supplies `-x`, `--inodes` and `--device`. | See [tree rules and metadata](#tree-rules-and-metadata). `--charset` selects guides and encoding labels without transcoding names. HTML retains the project header, footer and escaping rules. Missing listings use a structured error entry. |
 | [true](../commands/true/README.md) | Silent status 0. | Standalone metadata options are handled separately. |
 | [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates. | Local packages, one thread, lexical paths; no network/self-update/HTML server. |
 | [unexpand](../commands/unexpand/README.md) | Leading or all-blank tab conversion with custom stops. | Byte positions in C and display cells in UTF-8 locales. |
@@ -254,8 +254,17 @@ use the shared time zone and format directives with English names. Some
 platform-specific strftime modifiers are unsupported. `--hyperlink` emits
 OSC 8 links in text output. The default host comes from Linux procfs or
 falls back to `localhost`. Use `--authority=.` for a hostless URL.
-Explicit directory links list their contents. Reading stored link targets
-and selecting colors by mode still require more host metadata.
+Each `-x` operand sets its own device boundary. Tree prints a crossing
+directory without descending. JSON and XML show zero for root device and
+inode fields. Listed names have zero for both fields. Text and HTML use the
+physical operand. Reading an inode requires a readable regular file or
+directory. Physical links and special files use the parent mount for device
+numbers. In JSON and XML a nested link uses its target's numbers, or zero
+when the target cannot be resolved. `-F` marks symbolic link operands with
+`@` and checks executable files using the current user's access, which can
+differ from testing all execute bits. Explicit directory links list their
+contents. Reading stored link targets and selecting colors by mode still
+require more host metadata.
 
 ## Tar archive limits
 

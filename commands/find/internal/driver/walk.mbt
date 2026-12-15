@@ -336,8 +336,8 @@ async fn walk_find(
             continue
           }
           if depth == 0 {
-            root_device = mount.device
-          } else if mount.device != root_device {
+            root_device = mount.device()
+          } else if mount.device() != root_device {
             continue
           }
         }

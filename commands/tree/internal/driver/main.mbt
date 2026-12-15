@@ -6,6 +6,11 @@ priv suberror TreeError {
 ///|
 priv struct TreeOptions {
   input : TreeInput
+  mounts : @mountinfo.Table
+  classify : Bool
+  one_file_system : Bool
+  inodes : Bool
+  device : Bool
   gitignore : Bool
   info : Bool
   rule_files : Array[(@pattern.RuleFile, String)]
@@ -84,6 +89,7 @@ priv struct TreeNode {
   kind : @fs.FileKind
   directory : Bool
   children : Array[TreeNode]
+  numbers : FileNumbers
   mut size : Int64?
   time : Int64?
   info : Array[String]?
@@ -366,6 +372,11 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
       } else {
         None
       },
+      mounts: @mountinfo.Table::new(),
+      classify: enabled.contains("classify"),
+      one_file_system: enabled.contains("one-file-system"),
+      inodes: enabled.contains("inodes"),
+      device: enabled.contains("device"),
       all: enabled.contains("all"),
       directories_only: enabled.contains("dirs-only"),
       full_path: enabled.contains("full-path"),
@@ -415,10 +426,8 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
 }
 
 ///|
-async fn entry_kind(path : String) -> (@fs.FileKind, Bool) raise TreeError {
-  let kind = @fs.kind(path, follow_symlink=false) catch {
-    _ => raise TreeError("cannot access '" + path + "'")
-  }
+async fn entry_kind(path : String) -> (@fs.FileKind, Bool) {
+  let kind = @fs.kind(path, follow_symlink=false)
   let directory = kind == Directory ||
     (
       kind == SymLink &&
@@ -437,7 +446,10 @@ async fn collect_node(
   rules~ : @pattern.Rules = @pattern.Rules::new(),
 ) -> TreeNode raise TreeError {
   let roots : Array[TreeNode] = []
-  let (kind, directory) = entry_kind(path)
+  let (kind, directory) = entry_kind(path) catch {
+    _ => raise TreeError("cannot access '\{path}'")
+  }
+  let mut root_device = None
   let root : Entry = { name: display_name, path, kind, directory, info: None, }
   let pending : Array[TreeJob] = [Visit(root, relative, depth, rules, roots)]
   while pending.pop() is Some(job) {
@@ -486,7 +498,18 @@ async fn collect_node(
           Some(limit) => depth < limit
           None => true
         }
-        if descend && can_descend {
+        let (numbers, device) = options.entry_numbers(
+          path,
+          kind,
+          root=depth == 0,
+          descend=descend && can_descend,
+        )
+        if depth == 0 {
+          root_device = device
+        }
+        if descend &&
+          can_descend &&
+          (!options.one_file_system || device == root_device) {
           let entries = @fswalk.read_directory(path) catch {
             _ => raise TreeError("cannot read directory '\{path}'")
           }
@@ -504,7 +527,11 @@ async fn collect_node(
               continue
             }
             let entry_path = join_path(path, entry)
-            let (kind, directory) = entry_kind(entry_path)
+            let (kind, directory) = entry_kind(entry_path) catch {
+              // A child may have disappeared since readdir, notably in /proc.
+              @os_error.OSError(_) as error if error.is_ENOENT() => continue
+              _ => raise TreeError("cannot access '\{entry_path}'")
+            }
             if options.directories_only && !directory {
               continue
             }
@@ -552,6 +579,7 @@ async fn collect_node(
           kind,
           directory,
           children: [],
+          numbers,
           size,
           info,
           time: if options.date is Some(date) {

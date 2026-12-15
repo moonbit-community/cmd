@@ -64,6 +64,13 @@ pub(all) suberror WalkError {
 }
 
 ///|
+priv enum Boundary {
+  Unrestricted
+  SameDevice(@mountinfo.Table)
+  OperandsOnly
+}
+
+///|
 pub async fn measure(
   operands : ArrayView[String],
   detail~ : Detail,
@@ -82,30 +89,55 @@ pub async fn measure(
   if windows && !count_links && operands.length() > 1 {
     raise Failure("multiple operands on Windows require -l to count each name")
   }
+  let boundary : Boundary = if !one_file_system {
+    Unrestricted
+  } else if @async.platform is Linux {
+    SameDevice(@mountinfo.Table::new())
+  } else {
+    OperandsOnly
+  }
+  let can_descend = !(boundary is OperandsOnly)
   let seen : Array[@xfs.FileIdentity] = []
   let ancestors : Array[@xfs.FileIdentity] = []
   let empty : Total = { size: 0L, latest: None, }
   let mut grand_total = empty
-  async fn visit(path : String, depth : Int64) -> (Total, Bool) {
+  async fn visit(
+    path : String,
+    depth : Int64,
+    root_device : UInt64?,
+  ) -> (Total, Bool) {
     if !exclude.is_empty() && excluded(exclude, path) {
       return (empty, false)
     }
     let is_operand = depth == 0L
     let follow = links is Logical || (is_operand && links is Arguments)
-    let (kind, own, identity) = try {
+    let (kind, own, identity, device) = try {
       let kind = @fs.kind(path, follow_symlink=follow)
-      if windows &&
-        !one_file_system &&
-        kind is Directory &&
-        (!count_links || follow) {
+      if windows && can_descend && kind is Directory && (!count_links || follow) {
         raise Failure("Windows directory traversal requires -l without -L")
+      }
+      let device = if boundary is SameDevice(mounts) &&
+        (!is_operand || kind is Directory) {
+        // A mounted file can cross devices just as a directory can.
+        let current = try {
+          let numbers = @mountinfo.file_numbers(path, kind)
+          mounts.lookup(numbers.mount_id).device()
+        } catch {
+          _ => raise DeviceIdUnavailable
+        }
+        if root_device is Some(root) && current != root {
+          return (empty, kind is Directory)
+        }
+        Some(current)
+      } else {
+        None
       }
       let track_names = !count_links &&
         (
           operands.length() > 1 ||
-          (!one_file_system && (kind is Directory || !is_operand))
+          (can_descend && (kind is Directory || !is_operand))
         )
-      let track_ancestors = !one_file_system && follow && kind is Directory
+      let track_ancestors = can_descend && follow && kind is Directory
       let identity = if track_names || track_ancestors {
         guard @xfs.identity(path, follow_symlink=follow) is Some(id) else {
           raise Failure("file identity unavailable")
@@ -131,7 +163,7 @@ pub async fn measure(
           Some(@fsops.read_file_timestamp(path, field, follow_symlink=follow))
         None => None
       }
-      (kind, Total::{ size: own, latest, }, identity)
+      (kind, Total::{ size: own, latest, }, identity, device)
     } catch {
       error => {
         report(path, error)
@@ -150,8 +182,7 @@ pub async fn measure(
         }
       }
       let prefix = if path.has_suffix("/") { path } else { path + "/" }
-      if one_file_system {
-        // GNU compares the device of every included child, even a mounted file.
+      if !can_descend {
         if !names.is_empty() &&
           (
             exclude.is_empty() ||
@@ -177,7 +208,7 @@ pub async fn measure(
         ancestors.push(id)
       }
       for name in names {
-        let (subtotal, directory) = visit(prefix + name, depth + 1L)
+        let (subtotal, directory) = visit(prefix + name, depth + 1L, device)
         if !(separate_dirs && directory) {
           size = size.plus(subtotal)
         }
@@ -196,7 +227,7 @@ pub async fn measure(
     (size, kind is Directory)
   }
   for path in operands {
-    ignore(visit(path, 0L))
+    ignore(visit(path, 0L, None))
   }
   grand_total
 }
