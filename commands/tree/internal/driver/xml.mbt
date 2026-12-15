@@ -30,11 +30,17 @@ async fn render_xml(
           let tag = kind_name(node.kind)
           let name = html_escape(node_label(node, options, root))
           output.write(indent + "<" + tag + " name=\"" + name + "\"")
+          if node.info is Some(lines) {
+            output.write(" info=\"" + html_escape(lines.join("\n")) + "\"")
+          }
           if node.detail is Target(target) {
             output.write(" target=\"" + html_escape(target) + "\"")
           }
-          if node.size is Some(size) {
+          if options.show_size && node.size is Some(size) {
             output.write(" size=\"" + size.to_string() + "\"")
+          }
+          if node.date_text(options) is Some(date) {
+            output.write(" time=\"" + html_escape(date) + "\"")
           }
           output.write(">")
           if node_note(node, options, root) is Some(note) {

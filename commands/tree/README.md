@@ -6,6 +6,8 @@ Display directories or path lists as text, JSON, XML or HTML through MoonX.
 
 ```sh
 moonx cli/tree -L 2 .
+moonx cli/tree --gitignore --info src
+moonx cli/tree --timefmt='%F %T' --hyperlink --authority=. .
 moonx cli/tree -J --noreport .
 moonx cli/tree --dirsfirst --sort=version .
 moonx cli/tree --fromfile -X -o inventory.xml paths.txt
@@ -36,10 +38,20 @@ By default, walk the current directory. Use `--fromfile` for one path per line o
 | `-X` | Write XML with entry types, names and a summary. |
 | `-o VALUE` | Write the listing to FILE, replacing its contents. |
 | `--charset VALUE` | Select the branch character set and document encoding label. |
-| `--metafirst` | Print sizes before the branches. |
+| `--metafirst` | Print metadata before the branches. |
 | `--fromfile` | Read slash-separated paths from files or standard input (.). |
 | `--fromtabfile` | Read a listing indented by tabs. |
 | `--fflinks` | Read name -> target as a symbolic link in input listings. |
+| `--gitignore` | Apply .gitignore rules when visiting directories. |
+| `--gitfile VALUE` | Load additional ignore rules and enable --gitignore. |
+| `--info` | Show descriptions from .info files. |
+| `--infofile VALUE` | Load additional descriptions and enable --info. |
+| `-D` | Show modification times, or status change times with -c. |
+| `--timefmt VALUE` | Show times using a strftime format. |
+| `--opt-toggle` | Toggle whether repeating a switch turns it off. |
+| `--hyperlink` | Wrap text labels in OSC 8 terminal hyperlinks. |
+| `--scheme VALUE` | Use this link scheme, e.g. https://. |
+| `--authority VALUE` | Set the link authority. Use . for an empty host. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
@@ -47,8 +59,12 @@ Use `--help` for the complete option list.
 ## Notes
 
 - Name and version sorting use byte order. Size sorting starts with the largest entry, and time sorting starts with the oldest whole second. `-r` reverses the order within each group. `-U` preserves the host directory order.
+- `--gitignore` and `--info` read rules in each directory. If the starting directory lacks a file, the nearest ancestor with that file supplies the initial rules. Use `--gitfile FILE` or `--infofile FILE` for additional rules.
+- In `.info`, put each pattern on a separate line, then start each description line with a tab. The first matching group in the closest file supplies the description.
+- `-D` uses the modification time. Add `-c` to use the status change time. `--timefmt` enables dates with the shared time formatter. List entries use the Unix epoch.
+- `--opt-toggle` changes how subsequent switches repeat. For example, `--opt-toggle -aa` leaves hidden entries off. A second `--opt-toggle` restores the default.
 - Input lists use UTF-8. Names in a list are never opened. Sizes are zero and `-U` keeps the first appearance of each name.
-- `-o FILE` creates or truncates FILE before traversal. A file inside the listed directory appears in the results.
+- `-o FILE` creates or truncates FILE before traversal. A file inside the listed directory appears in the results. With `--info --metafirst`, leading spaces for the metadata column on description lines still go to standard output.
 - `--charset` selects branch bytes and the document encoding label. It does not transcode filenames. `-A` selects ANSI graphics and `-S` selects IBM437.
 - In HTML, `--nolinks` omits link addresses. `--hintro FILE` and `--houtro FILE` substitute raw fragments for the default header and footer. An unreadable fragment contributes no bytes.
 - Nested filesystem links appear as leaves. An explicit link to a directory lists its contents. Link-target text and mode-based colors need additional host metadata.

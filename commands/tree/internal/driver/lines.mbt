@@ -133,8 +133,9 @@ fn write_guides(
   options : TreeOptions,
   last_at : Array[Bool],
   depth : Int32,
+  annotation~ : Bool = false,
 ) -> Unit {
-  if options.no_indent {
+  if options.no_indent && !annotation {
     return
   }
   let html = options.format is Html(_)
@@ -148,7 +149,7 @@ fn write_guides(
   if depth == 0 {
     return
   }
-  for level in 1..<depth {
+  for level in 1..<(if annotation { depth + 1 } else { depth }) {
     if last_at[level] {
       out.write_string_utf8(
         if html && !options.ansi_lines {
@@ -161,10 +162,29 @@ fn write_guides(
       out.write_bytesview(guides.vertical[:])
     }
   }
-  let end = if last_at[depth] { guides.corner } else { guides.branch }
-  out.write_bytesview(end[:])
+  if !annotation {
+    let end = if last_at[depth] { guides.corner } else { guides.branch }
+    out.write_bytesview(end[:])
+  }
   if options.ansi_lines {
     out.write_string_utf8("\u001b(B")
+  }
+}
+
+///|
+fn annotation_marker(utf8 : Bool, index : Int32, count : Int32) -> String {
+  if !utf8 {
+    " [ "
+  } else if count == 1 {
+    " { "
+  } else if index == 0 {
+    " ⎧ "
+  } else if index + 1 == count {
+    " ⎩ "
+  } else if index == 1 {
+    " ⎨ "
+  } else {
+    " ⎪ "
   }
 }
 
@@ -173,8 +193,13 @@ async fn render_lines(
   root : TreeNode,
   options : TreeOptions,
   output : TreeOutput,
+  to_file~ : Bool = false,
 ) -> Unit {
   let guides = line_guides(options)
+  let prefix = match options.hyperlink {
+    Some(link) if !(root.detail is Missing) => Some(link.prefix(root.path))
+    _ => None
+  }
   // Depth-first order keeps the last-sibling decision for each ancestor live
   // until every line of its subtree has been emitted.
   let last_at : Array[Bool] = []
@@ -188,8 +213,19 @@ async fn render_lines(
     if !options.metadata_first {
       write_guides(output.pending, guides, options, last_at, depth)
     }
-    if node.size is Some(size) {
-      let text = "[" + size_text(size, options.size)[1:].to_owned() + "]  "
+    let mut metadata_width = 0
+    let date = node.date_text(options)
+    let size = if options.show_size && node.size is Some(value) {
+      size_text(value, options.size_style)[1:].to_owned()
+    } else {
+      ""
+    }
+    if !size.is_empty() || date is Some(_) {
+      let separator = if size.is_empty() || date is None { "" } else { " " }
+      let text = "[" + size + separator + date.unwrap_or("") + "]  "
+      if options.metadata_first && node.info is Some(_) {
+        metadata_width = @utf8.encode(text).length()
+      }
       output.pending.write_string_utf8(
         if options.format is Html(_) {
           (text + "  ").replace_all(old=" ", new="&nbsp;")
@@ -205,9 +241,39 @@ async fn render_lines(
       output.write(html_node_line(node, options, base, root.path, depth == 0))
     } else {
       let line = StringBuilder()
-      write_text_label(node, options, depth == 0, line)
+      let link = prefix.map(base => {
+        let relative = node.path[root.path.length():].trim_start(chars="/")
+        base + url_path(relative.to_owned(), terminal=true) + "\u001b\\"
+      })
+      write_text_label(node, options, depth == 0, link, line)
       line.write_char('\n')
       output.write(line.to_string())
+      if node.info is Some(lines) {
+        let utf8 = options.charset is Some(charset) &&
+          charset.to_lower() is ("utf-8" | "utf8")
+        for i, description in lines {
+          if metadata_width > 0 {
+            // tree 2.2.1 sends only this padding to stdout even under -o.
+            let padding = " ".repeat(metadata_width)
+            if to_file {
+              @stdio.stdout.write(padding)
+            } else {
+              output.write(padding)
+            }
+          }
+          write_guides(
+            output.pending,
+            guides,
+            options,
+            last_at,
+            depth,
+            annotation=true,
+          )
+          output.write(
+            annotation_marker(utf8, i, lines.length()) + description + "\n",
+          )
+        }
+      }
     }
     for index = node.children.length() - 1; index >= 0; index = index - 1 {
       pending.push(

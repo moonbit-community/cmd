@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-15
+
+- Development `tree` adds ignore rules, file descriptions, timestamps, terminal hyperlinks and `--opt-toggle`.
+
 ## 2026-12-14
 
 - Development `tar` adds name transforms, top-level extraction directories and per-directory ignore files.

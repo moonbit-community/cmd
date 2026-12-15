@@ -112,6 +112,8 @@ async test "tree link representations preserve type name escaping and link color
     directory: false,
     children: [],
     size: None,
+    time: None,
+    info: None,
     detail: Plain,
   }
   let options = parse_arguments(["--noreport"]).options

@@ -392,7 +392,8 @@ fn command_options(name : String) -> Array[String] {
         "ctime-sort", "version-sort", "unsorted", "reverse", "dirsfirst", "filesfirst",
         "no-indent", "literal", "quote-name", "question-marks", "xml", "output",
         "ansi-lines", "ibm-lines", "charset", "metafirst", "nolinks", "hintro", "houtro",
-        "fromfile", "fromtabfile", "fflinks",
+        "fromfile", "fromtabfile", "fflinks", "gitignore", "gitfile", "info", "infofile",
+        "date", "timefmt", "opt-toggle", "hyperlink", "scheme", "authority",
       ]
     "true" => ["help", "version"]
     "truncate" =>

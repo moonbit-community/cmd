@@ -6,6 +6,9 @@ import {
 
 import {
   "cli/core/fswalk",
+  "cli/core/time_zone",
+  "cli/core/fsops",
+  "cli/core/procfs",
   "cli/core/textwidth",
   "cli/core/cli",
   "moonbitlang/async",

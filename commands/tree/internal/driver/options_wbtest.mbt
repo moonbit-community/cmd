@@ -55,6 +55,8 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     directory: false,
     children: [],
     size: None,
+    time: None,
+    info: None,
     detail: Plain,
   }
   let root : TreeNode = {
@@ -64,6 +66,8 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     directory: true,
     children: [leaf],
     size: None,
+    time: None,
+    info: None,
     detail: Plain,
   }
   let options = parse_arguments(["-JC"]).options
@@ -100,6 +104,8 @@ async test "all tree formats batch output without retaining the complete rendere
     directory: false,
     children: [],
     size: None,
+    time: None,
+    info: None,
     detail: Plain,
   }
   let root : TreeNode = {
@@ -208,6 +214,8 @@ test "disk usage report counts aggregate roots without counting descendants twic
     directory: false,
     children: [],
     size: Some(13L),
+    time: None,
+    info: None,
     detail: Plain,
   }
   let sub : TreeNode = {

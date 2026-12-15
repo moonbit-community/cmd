@@ -22,6 +22,7 @@ async fn read_listing(
   format : @listing.Format,
   links~ : Bool,
   options : TreeOptions,
+  rules : @pattern.Rules,
 ) -> TreeNode raise TreeError {
   let listing = @listing.Listing::new(format, links~)
   let kind = try {
@@ -38,6 +39,8 @@ async fn read_listing(
             directory: false,
             children: [],
             size: None,
+            time: None,
+            info: None,
             detail: Missing,
           }
       }
@@ -52,7 +55,7 @@ async fn read_listing(
     error =>
       raise TreeError("cannot read listing '\{path}': " + error.to_string())
   }
-  let size = if options.size == NoSize { None } else { Some(0L) }
+  let size = if options.show_size { Some(0L) } else { None }
   let root : TreeNode = {
     name: path,
     path,
@@ -60,10 +63,16 @@ async fn read_listing(
     directory: true,
     children: [],
     size,
+    time: if options.date is Some(date) {
+      Some(entry_time(path, date.changed))
+    } else {
+      None
+    },
+    info: None,
     detail: ListedContents,
   }
-  let pending = [(listing.root, root, 0, false)]
-  while pending.pop() is Some((entry, parent, depth, matched)) {
+  let pending = [(listing.root, root, 0, false, "")]
+  while pending.pop() is Some((entry, parent, depth, matched, base)) {
     // tree 2.2.1 filters in input order before sorting. A matching directory
     // admits its subtree and subsequent entries in this sibling list.
     let mut matched = matched
@@ -95,6 +104,10 @@ async fn read_listing(
       if options.prune && !matched && directory && child.children.is_empty() {
         continue
       }
+      let (show, info) = rules.select(base, name, directory)
+      if !show {
+        continue
+      }
       let descend = !child.children.is_empty() &&
         !(options.level is Some(limit) && depth + 1 >= limit)
       let node : TreeNode = {
@@ -111,8 +124,16 @@ async fn read_listing(
           _ => Plain
         },
         size,
+        info,
+        time: if options.date is Some(_) {
+          Some(0L)
+        } else {
+          None
+        },
         children: [],
-        path: if options.full_path || options.format is Html(_) {
+        path: if options.full_path ||
+          options.format is Html(_) ||
+          options.hyperlink is Some(_) {
           join_path(parent.path, name)
         } else {
           name
@@ -120,7 +141,7 @@ async fn read_listing(
       }
       parent.children.push(node)
       if descend {
-        pending.push((child, node, depth + 1, matched))
+        pending.push((child, node, depth + 1, matched, base + "/" + name))
       }
     }
     sort_children(parent.children, options)

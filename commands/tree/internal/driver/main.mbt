@@ -6,6 +6,11 @@ priv suberror TreeError {
 ///|
 priv struct TreeOptions {
   input : TreeInput
+  gitignore : Bool
+  info : Bool
+  rule_files : Array[(@pattern.RuleFile, String)]
+  date : DateDisplay?
+  hyperlink : Hyperlink?
   all : Bool
   directories_only : Bool
   full_path : Bool
@@ -35,7 +40,8 @@ priv struct TreeOptions {
   ignore_case : Bool
   prune : Bool
   file_limit : Int32
-  size : SizeStyle
+  size_style : SizeStyle
+  show_size : Bool
   disk_usage : Bool
   colors : TreeColors?
   html_colors : Bool
@@ -53,7 +59,6 @@ priv enum TreeFormat {
 ///|
 #derive(Eq)
 priv enum SizeStyle {
-  NoSize
   ExactSize
   HumanSize
   SiSize
@@ -80,6 +85,8 @@ priv struct TreeNode {
   directory : Bool
   children : Array[TreeNode]
   mut size : Int64?
+  time : Int64?
+  info : Array[String]?
   detail : NodeDetail
 }
 
@@ -102,8 +109,17 @@ priv struct TreeCounts {
 }
 
 ///|
+priv struct Entry {
+  name : String
+  path : String
+  kind : @fs.FileKind
+  directory : Bool
+  info : Array[String]?
+}
+
+///|
 priv enum TreeJob {
-  Visit(String, String, String, Int32, (@fs.FileKind, Bool), Array[TreeNode])
+  Visit(Entry, String, Int32, @pattern.Rules, Array[TreeNode])
   Finish(TreeNode, String, Array[TreeNode])
 }
 
@@ -215,26 +231,68 @@ fn parse_file_limit(value : String) -> Int32 {
 }
 
 ///|
+/// --opt-toggle affects following switches only. Some switches also set
+/// another flag, so reducing occurrence counts would lose option order.
+fn parse_switches(
+  parsed : @cli.ParsedArgs,
+) -> (Set[String], Array[(@pattern.RuleFile, String)]) {
+  let gitfiles = parsed.values("gitfile").iter()
+  let infofiles = parsed.values("infofile").iter()
+  let rule_files = []
+  let enabled : Set[String] = Set([])
+  let mut toggle = false
+  fn set(name : String, value : Bool) -> Unit {
+    if value {
+      enabled.insert(name)
+    } else {
+      enabled.remove(name)
+    }
+  }
+  for name in parsed.order {
+    match name {
+      "opt-toggle" => toggle = !toggle
+      "gitfile" => {
+        rule_files.push((@pattern.Ignore, gitfiles.next().unwrap()))
+        enabled.insert("gitignore")
+      }
+      "infofile" => {
+        rule_files.push((@pattern.Info, infofiles.next().unwrap()))
+        enabled.insert("info")
+      }
+      "timefmt" => enabled.insert("date")
+      _ if parsed.occurrences[name][0] is None => {
+        let on = !toggle || !enabled.contains(name)
+        set(name, on)
+        if name == "si" {
+          set("human-readable", on)
+        }
+        if name is ("si" | "du" | "human-readable") {
+          set("size", on)
+        }
+      }
+      _ => ()
+    }
+  }
+  (enabled, rule_files)
+}
+
+///|
 fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
-  let parsed = @cli.parse(args, option_specs(), nonempty_attached=[
-    "sort", "filelimit", "charset", "hintro", "houtro",
-  ]) catch {
+  let nonempty_attached : ArrayView[String] = [
+    "sort", "filelimit", "charset", "hintro", "houtro", "gitfile", "infofile", "timefmt",
+    "scheme", "authority",
+  ]
+  let parsed = @cli.parse(args, option_specs(), nonempty_attached~) catch {
     @cli.CliError(kind=MissingOptionValue, option="output", ..) =>
       raise TreeError("Missing argument to -o option.")
     @cli.CliError(kind=MissingOptionValue, option="charset", ..) =>
       raise TreeError("Missing argument to --charset\n" + charset_help())
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if option
-      is ("sort"
-      | "sort="
-      | "filelimit"
-      | "filelimit="
-      | "charset="
-      | "hintro"
-      | "hintro="
-      | "houtro"
-      | "houtro=") => raise TreeError("Missing argument to --" + option)
+    @cli.CliError(kind=MissingOptionValue, option~, ..) if nonempty_attached.contains(
+        option.trim_end(chars="=").to_owned(),
+      ) => raise TreeError("Missing argument to --" + option)
     @cli.CliError(message~, ..) => raise TreeError(message)
   }
+  let (enabled, rule_files) = parse_switches(parsed)
   let mut level = None
   for value in parsed.values("level") {
     level = Some(parse_level(value))
@@ -246,20 +304,18 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
     Some("html") => Html(parsed.last_value("html").unwrap())
     _ => Text
   }
-  let size = if parsed.contains("si") {
+  let size_style = if enabled.contains("si") {
     SiSize
-  } else if parsed.contains("human-readable") {
+  } else if enabled.contains("human-readable") {
     HumanSize
-  } else if parsed.contains("size") || parsed.contains("du") {
-    ExactSize
   } else {
-    NoSize
+    ExactSize
   }
   let file_limit = match parsed.last_value("filelimit") {
     Some(value) => parse_file_limit(value)
     None => 0
   }
-  let ignore_case = parsed.contains("ignore-case")
+  let ignore_case = enabled.contains("ignore-case")
   let name_locale = @textwidth.current()
   let charset = match parsed.last_occurrence(["ibm-lines", "charset"]) {
     Some("ibm-lines") => Some("IBM437")
@@ -270,7 +326,7 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
         other => other
       }
   }
-  let force_color = parsed.contains("color")
+  let force_color = enabled.contains("color")
   let colors = if format == Text { tree_colors(force_color) } else { None }
   {
     options: {
@@ -282,33 +338,57 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
             } else {
               Tabs
             },
-            links=parsed.contains("fflinks"),
+            links=enabled.contains("fflinks"),
           )
         None => Filesystem
       },
-      all: parsed.contains("all"),
-      directories_only: parsed.contains("dirs-only"),
-      full_path: parsed.contains("full-path"),
+      hyperlink: if format == Text && enabled.contains("hyperlink") {
+        let mut scheme = "file://"
+        for value in parsed.values("scheme") {
+          if value.contains(":") {
+            scheme = value
+          }
+        }
+        Some({ scheme, authority: parsed.last_value("authority"), })
+      } else {
+        None
+      },
+      gitignore: enabled.contains("gitignore"),
+      info: enabled.contains("info"),
+      rule_files,
+      date: if enabled.contains("date") {
+        Some({
+          changed: parsed.contains("ctime-sort"),
+          format: parsed.last_value("timefmt"),
+          now: @env.now().reinterpret_as_int64() / 1000L,
+          zone: None,
+        })
+      } else {
+        None
+      },
+      all: enabled.contains("all"),
+      directories_only: enabled.contains("dirs-only"),
+      full_path: enabled.contains("full-path"),
       order: sort_mode(parsed),
       group: match parsed.last_occurrence(["dirsfirst", "filesfirst"]) {
         Some("dirsfirst") => DirectoriesFirst
         Some("filesfirst") => FilesFirst
         _ => Mixed
       },
-      reverse: parsed.contains("reverse"),
-      no_indent: parsed.contains("no-indent"),
-      ansi_lines: parsed.contains("ansi-lines"),
+      reverse: enabled.contains("reverse"),
+      no_indent: enabled.contains("no-indent"),
+      ansi_lines: enabled.contains("ansi-lines"),
       charset,
-      metadata_first: parsed.contains("metafirst"),
-      no_links: parsed.contains("nolinks"),
+      metadata_first: enabled.contains("metafirst"),
+      no_links: enabled.contains("nolinks"),
       html_intro: parsed.last_value("hintro"),
       html_outro: parsed.last_value("houtro"),
-      raw_names: parsed.contains("literal"),
-      quote_names: parsed.contains("quote-name"),
-      question_names: parsed.contains("question-marks"),
+      raw_names: enabled.contains("literal"),
+      quote_names: enabled.contains("quote-name"),
+      question_names: enabled.contains("question-marks"),
       name_locale,
       level,
-      no_report: parsed.contains("noreport"),
+      no_report: enabled.contains("noreport"),
       help: parsed.contains("help"),
       version: parsed.contains("version"),
       format,
@@ -319,12 +399,13 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
       excludes: parsed
       .values("ignore")
       .map(value => @pattern.compile_pattern(value, ignore_case)),
-      match_dirs: parsed.contains("matchdirs"),
+      match_dirs: enabled.contains("matchdirs"),
       ignore_case,
-      prune: parsed.contains("prune") && !parsed.contains("dirs-only"),
+      prune: enabled.contains("prune") && !enabled.contains("dirs-only"),
       file_limit,
-      size,
-      disk_usage: parsed.contains("du"),
+      size_style,
+      show_size: enabled.contains("size"),
+      disk_usage: enabled.contains("du"),
       colors,
       html_colors: force_color && format is Html(_),
     },
@@ -353,11 +434,12 @@ async fn collect_node(
   depth : Int32,
   options : TreeOptions,
   relative~ : String = "",
+  rules~ : @pattern.Rules = @pattern.Rules::new(),
 ) -> TreeNode raise TreeError {
   let roots : Array[TreeNode] = []
-  let pending : Array[TreeJob] = [
-    Visit(path, display_name, relative, depth, entry_kind(path), roots),
-  ]
+  let (kind, directory) = entry_kind(path)
+  let root : Entry = { name: display_name, path, kind, directory, info: None, }
+  let pending : Array[TreeJob] = [Visit(root, relative, depth, rules, roots)]
   while pending.pop() is Some(job) {
     match job {
       Finish(node, relative, parent) => {
@@ -382,7 +464,8 @@ async fn collect_node(
           node.size = Some(total)
         }
       }
-      Visit(path, name, relative, depth, (kind, directory), parent) => {
+      Visit(entry, relative, depth, inherited, parent) => {
+        let { path, name, kind, directory, info, } = entry
         let descend = kind == Directory || (depth == 0 && directory)
         if options.html_colors && kind == Regular {
           raise TreeError(
@@ -392,12 +475,13 @@ async fn collect_node(
         if options.colors is Some(colors) {
           require_color_kind(kind, colors)
         }
-        let size = if options.size != NoSize {
+        let size = if options.show_size || options.disk_usage {
           Some(entry_size(path))
         } else {
           None
         }
-        let accepted : Array[(String, String, (@fs.FileKind, Bool))] = []
+        let accepted : Array[Entry] = []
+        let mut rules = inherited
         let can_descend = match options.level {
           Some(limit) => depth < limit
           None => true
@@ -406,6 +490,7 @@ async fn collect_node(
           let entries = @fswalk.read_directory(path) catch {
             _ => raise TreeError("cannot read directory '\{path}'")
           }
+          rules = options.directory_rules(inherited, path, root=depth == 0)
           let matching_dir = options.match_dirs &&
             !relative.is_empty() &&
             @pattern.matches_any(
@@ -442,7 +527,21 @@ async fn collect_node(
               ) {
               continue
             }
-            accepted.push((entry, entry_path, (kind, directory)))
+            let (show, notes) = rules.select(
+              entry_path,
+              entry,
+              directory,
+              parent=path,
+            )
+            if show {
+              accepted.push({
+                name: entry,
+                path: entry_path,
+                kind,
+                directory,
+                info: notes,
+              })
+            }
           }
         }
         let limited = options.file_limit > 0 &&
@@ -454,6 +553,12 @@ async fn collect_node(
           directory,
           children: [],
           size,
+          info,
+          time: if options.date is Some(date) {
+            Some(entry_time(path, date.changed))
+          } else {
+            None
+          },
           detail: if limited {
             Limited(accepted.length())
           } else if depth == 0 && !directory {
@@ -473,14 +578,14 @@ async fn collect_node(
         }
         if !limited {
           for index = accepted.length() - 1; index >= 0; index = index - 1 {
-            let (name, path, kind) = accepted[index]
+            let child = accepted[index]
             let relative = if relative == "" {
-              name
+              child.name
             } else {
-              relative + "/" + name
+              relative + "/" + child.name
             }
             pending.push(
-              Visit(path, name, relative, depth + 1, kind, node.children),
+              Visit(child, relative, depth + 1, rules, node.children),
             )
           }
         }
@@ -548,8 +653,8 @@ fn write_report(
   let file_word = if counts.files == 1 { "file" } else { "files" }
   if options.disk_usage {
     output.write_string(
-      size_text(counts.size, options.size) +
-      (if options.size == ExactSize { " bytes" } else { "" }) +
+      size_text(counts.size, options.size_style) +
+      (if options.size_style == ExactSize { " bytes" } else { "" }) +
       " used in ",
     )
   }
@@ -600,11 +705,13 @@ pub async fn run_main() -> Unit {
 
 ///|
 async fn run(invocation : TreeInvocation) -> Int32 {
+  let rules = invocation.options.initial_rules()
   // Open before walking so a listing inside the requested directory is visible.
   match invocation.output {
     None =>
       emit(
         invocation,
+        rules,
         TreeOutput::new(async fn(bytes) { @stdio.stdout.write(bytes) }),
       )
     Some(path) => {
@@ -619,6 +726,7 @@ async fn run(invocation : TreeInvocation) -> Int32 {
       defer file.close()
       emit(
         invocation,
+        rules,
         TreeOutput::new(async fn(bytes) {
           file.write(bytes) catch {
             _ => raise TreeError("cannot write to '\{path}'")
@@ -630,7 +738,11 @@ async fn run(invocation : TreeInvocation) -> Int32 {
 }
 
 ///|
-async fn emit(invocation : TreeInvocation, output : TreeOutput) -> Int32 {
+async fn emit(
+  invocation : TreeInvocation,
+  rules : @pattern.Rules,
+  output : TreeOutput,
+) -> Int32 {
   if invocation.options.version {
     output.write("tree \{MODULE_VERSION}\n")
     output.flush()
@@ -642,9 +754,9 @@ async fn emit(invocation : TreeInvocation, output : TreeOutput) -> Int32 {
     let path = trim_trailing_slashes(root)
     let node = try {
       match invocation.options.input {
-        Filesystem => collect_node(path, path, 0, invocation.options)
+        Filesystem => collect_node(path, path, 0, invocation.options, rules~)
         Listing(format, links~) =>
-          read_listing(path, format, links~, invocation.options)
+          read_listing(path, format, links~, invocation.options, rules)
       }
     } catch {
       TreeError(message) => {
@@ -683,7 +795,12 @@ async fn emit(invocation : TreeInvocation, output : TreeOutput) -> Int32 {
   match invocation.options.format {
     Text => {
       for root in roots {
-        render_lines(root, invocation.options, output)
+        render_lines(
+          root,
+          invocation.options,
+          output,
+          to_file=invocation.output is Some(_),
+        )
       }
       if !invocation.options.no_report {
         let report = StringBuilder()

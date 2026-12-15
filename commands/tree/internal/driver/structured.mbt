@@ -53,18 +53,24 @@ async fn render_json(
           ",\"name\":" +
           json_string(node_label(node, options, root)),
         )
+        if node.info is Some(lines) {
+          out.write_string(",\"info\":" + json_string(lines.join("\n")))
+        }
         if node.detail is Target(target) {
           out.write_string(",\"target\":" + json_string(target))
         }
-        if node.size is Some(size) {
+        if options.show_size && node.size is Some(size) {
           out.write_string(
             ",\"size\":" +
-            (if options.size is (HumanSize | SiSize) {
-              json_string(size_text(size, options.size).trim().to_owned())
+            (if options.size_style is (HumanSize | SiSize) {
+              json_string(size_text(size, options.size_style).trim().to_owned())
             } else {
               size.to_string()
             }),
           )
+        }
+        if node.date_text(options) is Some(date) {
+          out.write_string(",\"time\":" + json_string(date))
         }
         if !node.children.is_empty() || node.detail is ListedContents {
           out.write_string(",\"contents\":[" + nl)
@@ -130,11 +136,32 @@ fn html_escape(value : String) -> String {
 }
 
 ///|
-fn url_path(value : String) -> String {
+fn url_path(value : String, terminal~ : Bool = false) -> String {
   let out = StringBuilder()
   let hex = b"0123456789ABCDEF"
   for byte in @utf8.encode(value) {
-    if byte
+    let verbatim = if terminal {
+      byte is (b' '..<=b'~') &&
+      !(byte
+      is (b'!'
+      | b'#'
+      | b'$'
+      | b'&'
+      | b'\''
+      | b'('
+      | b')'
+      | b'*'
+      | b'+'
+      | b','
+      | b':'
+      | b';'
+      | b'='
+      | b'?'
+      | b'@'
+      | b'['
+      | b']'))
+    } else {
+      byte
       is (b'A'..<=b'Z'
       | b'a'..<=b'z'
       | b'0'..<=b'9'
@@ -142,7 +169,9 @@ fn url_path(value : String) -> String {
       | b'.'
       | b'_'
       | b'~'
-      | b'/') {
+      | b'/')
+    }
+    if verbatim {
       out.write_char(byte.to_int().unsafe_to_char())
     } else {
       out.write_char('%')
@@ -188,6 +217,9 @@ fn html_node_line(
       _ => "NORM"
     }
     out.write_string(" class=\"" + class_name + "\"")
+  }
+  if node.info is Some(lines) {
+    out.write_string(" title=\"" + html_escape(lines.join("\n")) + "\"")
   }
   if !options.no_links {
     let offset = base.has_prefix("-")

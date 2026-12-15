@@ -217,7 +217,7 @@ identify the principal refusals and platform differences.
 | [timeout](../commands/timeout/README.md) | Local-only child deadline and exit-status mapping. | Unpublished; no process-group or signal-option profile. |
 | [touch](../commands/touch/README.md) | Create missing files, skip with `-c`, accept historical `-f` and select the link itself with `-h`. A missing `-h` operand stays absent. | Existing files and links require a public timestamp setter. |
 | [tr](../commands/tr/README.md) | Byte translation, deletion, squeezing, complement and truncation. | C/C.UTF-8 byte classes. |
-| [tree](../commands/tree/README.md) | Text, JSON, XML and HTML trees from directories, slash-separated paths or tab-indented lists. Supports sorting, filtering, pruning, branch character sets, HTML fragments and file output. `--fflinks` reads link targets supplied in lists. | List input uses UTF-8 and zero sizes. `--charset` selects guides and encoding labels without transcoding names. HTML retains the project header, footer and escaping rules. Missing listings use a structured error entry. Filesystem sorting uses byte order and whole seconds. Explicit directory links list their contents. Reading stored link targets and mode-based colors requires more host metadata. |
+| [tree](../commands/tree/README.md) | Text, JSON, XML and HTML trees from directories, slash-separated paths or tab-indented lists. Supports sorting, filtering, pruning, directory rules, descriptions, timestamps, terminal hyperlinks, output files and HTML fragments. | See [tree rules and metadata](#tree-rules-and-metadata). `--charset` selects guides and encoding labels without transcoding names. HTML retains the project header, footer and escaping rules. Missing listings use a structured error entry. |
 | [true](../commands/true/README.md) | Silent status 0. | Standalone metadata options are handled separately. |
 | [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates. | Local packages, one thread, lexical paths; no network/self-update/HTML server. |
 | [unexpand](../commands/unexpand/README.md) | Leading or all-blank tab conversion with custom stops. | Byte positions in C and display cells in UTF-8 locales. |
@@ -237,6 +237,25 @@ users. `Directory::Directory(path)` validates and stores one canonical root;
 mapping. Multiple instances may serve concurrently through one or several
 caller-owned listeners, with independent path checks and preserved redirect
 prefixes and queries. CLI arguments and single-directory serving are unchanged.
+
+## Tree rules and metadata
+
+`--gitignore` follows tree 2.2.1 pattern rules. A matching `!` exception in
+any active file keeps an entry even if another rule excludes it. Directory
+rules apply only to their subtree. `--info` reads tab-prefixed descriptions
+from `.info` and uses the nearest matching group. Explicit rule files must
+be readable. Optional files include `$GIT_DIR/info/exclude` and
+`/usr/share/finfo/global_info`. Rules and input lists use UTF-8. Listed
+names never trigger filesystem lookups. They have size and timestamp zero,
+and `--fflinks` reads link targets from the list.
+
+Filesystem sorting uses byte order and whole seconds. `-D` and `--timefmt`
+use the shared time zone and format directives with English names. Some
+platform-specific strftime modifiers are unsupported. `--hyperlink` emits
+OSC 8 links in text output. The default host comes from Linux procfs or
+falls back to `localhost`. Use `--authority=.` for a hostless URL.
+Explicit directory links list their contents. Reading stored link targets
+and selecting colors by mode still require more host metadata.
 
 ## Tar archive limits
 

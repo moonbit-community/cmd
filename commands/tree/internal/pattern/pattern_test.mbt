@@ -26,6 +26,9 @@ test "tree patterns preserve C byte ranges alternatives directory suffixes and m
   )
   assert_false(accepts("sub/", "sub"))
   assert_true(accepts("keep/**", "keep/inner"))
+  assert_true(accepts("a*b", "a/b"))
+  assert_false(accepts("a*", "a/b"))
+  assert_false(accepts("a*b", "ax/b"))
   assert_true(
     @pattern.matches_any(
       [@pattern.compile_pattern("*.TXT", true)],
