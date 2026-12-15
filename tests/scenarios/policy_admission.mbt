@@ -14,8 +14,8 @@ fn admission_has_unsafe_source(
     )
   } else if command == "make" && entry == "main.mbt" {
     source.replace_all(
-      old="variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: true, }",
-      new="variables[\"SHELL\"] = { value: \"<builtin-sh-profile>\", immediate: true, }",
+      old="variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: false, origin: File, }",
+      new="variables[\"SHELL\"] = { value: \"<builtin-sh-profile>\", immediate: false, origin: File, }",
     )
   } else {
     source

@@ -1,6 +1,6 @@
 ///|
 priv enum Action {
-  Names
+  Info(@listing.ZipInfo)
   Comment
   List
   Pipe
@@ -9,11 +9,68 @@ priv enum Action {
 }
 
 ///|
+// In ZipInfo mode -t sends warnings to stdout just as it does for testing.
+async fn Action::warning(self : Action, message : String) -> Unit {
+  if self is Test || (self is Info(info) && info.totals) {
+    @stdio.stdout.text.write(message)
+  } else {
+    @stdio.stderr.text.write(message)
+  }
+}
+
+///|
+async fn report_unmatched(
+  includes : @zip_glob.Patterns,
+  excludes : @zip_glob.Patterns,
+  action : Action,
+) -> Array[String] {
+  let missing = includes.unmatched()
+  for
+    (prefix, names) in [
+      ("filename", missing),
+      ("excluded filename", excludes.unmatched()),
+    ] {
+    for name in names {
+      action.warning("caution: " + prefix + " not matched:  " + name + "\n")
+    }
+  }
+  missing
+}
+
+///|
+async fn progress(
+  entry : @zip.DirectoryEntry,
+  path : String,
+  marked_text : Bool?,
+) -> Unit {
+  let verb = if entry.method_id() == 0 {
+    " extracting: "
+  } else {
+    "  inflating: "
+  }
+  let path = @listing.display_name(path)
+  let pad = " ".repeat((22 - @utf8.encode(path).length()).max(0) + 2)
+  let label = match marked_text {
+    None => ""
+    Some(_) if entry.uncompressed_size() == 0UL => "[empty] "
+    Some(true) => "[text]  "
+    Some(false) => "[binary]"
+  }
+  @stdio.stdout.text.write(verb + path + pad + label + "\n")
+}
+
+///|
 async fn unzip(args : ArrayView[String]) -> Int32 {
   let invocation = parse_args(args)
   let parsed = invocation.options
-  if parsed.contains("help") {
+  if parsed.contains("help") ||
+    (invocation.archive is None && invocation.info is Some(_)) {
     @stdio.stdout.text.write(metadata_help())
+    if parsed.order.filter(name => name == "help").length() > 1 {
+      @stdio.stdout.text.write(
+        "\nZipInfo uses -Z as the first option. Combine -Z2 with h, t or z to add\nheaders, totals or the archive comment. -Z1 always prints names alone.\nUse -ZlT for packed sizes and sortable times. Place -x after the archive.\n\n-L and -LL convert names before selection. -a normalizes CRLF and CR to LF\nand drops control-Z in marked text. -aa forces conversion and -b resets it.\nUse -p for a data stream without the headings or extra newlines of -c.\n",
+      )
+    }
     return 0
   }
   if parsed.contains("version") {
@@ -27,26 +84,24 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     }
     raise @archivefs.ArchiveError("missing archive")
   }
-  let actions = ["names", "pipe", "test"].filter(name => parsed.contains(name))
-  let action : Action = if parsed.contains("comment") {
+  let action : Action = if invocation.info is Some(info) {
+    Info(info)
+  } else if parsed.contains("comment") {
     Comment
-  } else {
-    match actions {
-      [] if parsed.contains("list") || parsed.contains("verbose") => List
-      [] => Extract
-      ["names"] => Names
-      ["pipe"] => Pipe
-      ["test"] => Test
-      _ => raise @archivefs.ArchiveError("choose one of -Z1, -p or -t")
+  } else if parsed.contains("pipe") || parsed.contains("console") {
+    if parsed.contains("test") {
+      raise @archivefs.ArchiveError("choose one of -c, -p or -t")
     }
+    Pipe
+  } else if parsed.contains("test") {
+    Test
+  } else if parsed.contains("list") || parsed.contains("verbose") {
+    List
+  } else {
+    Extract
   }
   if invocation.directory is Some(_) && !(action is Extract) {
-    let warning = "caution:  not extracting; -d ignored\n"
-    if action is Test {
-      @stdio.stdout.text.write(warning)
-    } else {
-      @stdio.stderr.text.write(warning)
-    }
+    action.warning("caution:  not extracting; -d ignored\n")
   }
   let file = if archive == "-" {
     None
@@ -62,7 +117,8 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
   }
   let directory = source.directory()
   let quiet = parsed.order.filter(name => name == "quiet").length()
-  if action is (Test | Extract | Comment | List) && quiet == 0 {
+  let console = action is Pipe && !parsed.contains("pipe") && quiet == 0
+  if (action is (Test | Extract | Comment | List) && quiet == 0) || console {
     @stdio.stdout.text.write("Archive:  " + archive + "\n")
     @listing.print_comment(directory.comment())
   } else if action is Comment {
@@ -71,16 +127,14 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
   if action is Comment {
     return 0
   }
-  if directory.entries().is_empty() {
-    let warning = "warning [" + archive + "]:  zipfile is empty\n"
-    match action {
-      Names => @stdio.stdout.text.write("Empty zipfile.\n")
-      Test => @stdio.stdout.text.write(warning)
-      _ => @stdio.stderr.text.write(warning)
-    }
+  if directory.entries().is_empty() && !(action is Info(_)) {
+    action.warning("warning [" + archive + "]:  zipfile is empty\n")
     return 1
   }
-  let insensitive = parsed.contains("ignore-case")
+  let insensitive = match action {
+    Info(info) => info.insensitive
+    _ => parsed.contains("ignore-case")
+  }
   let includes = @zip_glob.Patterns::new(invocation.includes, insensitive~)
   let excludes = @zip_glob.Patterns::new(invocation.excludes, insensitive~)
   let selected : Array[Int32] = []
@@ -88,7 +142,7 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
   let mut remaining = @archivefs.MAX_BYTES.to_uint64()
   for index, entry in entries {
     if !invocation.includes.is_empty() || !invocation.excludes.is_empty() {
-      let bytes = @utf8.encode(entry.name())
+      let bytes = @utf8.encode(invocation.names.name(entry))
       if !invocation.includes.is_empty() && !includes.credit(bytes) {
         continue
       }
@@ -96,7 +150,7 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
         continue
       }
     }
-    if !(action is (Names | List)) {
+    if !(action is (Info(_) | List)) {
       let size = entry.uncompressed_size()
       guard size <= remaining else {
         raise @archivefs.ArchiveError("uncompressed size limit exceeded")
@@ -105,12 +159,23 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     }
     selected.push(index)
   }
+  if action is Info(info) {
+    info.print(archive, directory, selected, source.size().to_int(), (offset, n) => {
+      source.read_at(offset, n)
+    })
+    if entries.is_empty() {
+      return 1
+    }
+    ignore(report_unmatched(includes, excludes, action))
+    return if selected.is_empty() { 11 } else { 0 }
+  }
   if action is List {
     @listing.table(
       directory,
       selected,
       source.size().to_int(),
       (offset, n) => source.read_at(offset, n),
+      names=invocation.names,
       verbose=parsed.contains("verbose") ||
         parsed.order.filter(name => name == "list").length() > 1,
       quiet~,
@@ -118,40 +183,56 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     return if selected.is_empty() { 11 } else { 0 }
   }
   let members : Array[@archivefs.Member] = []
-  let scratch = FixedArray::make(
-    if action is Names {
-      0
-    } else {
-      65536
-    },
-    b'\x00',
-  )
+  let scratch = FixedArray::make(65536, b'\x00')
+  let details = if invocation.conversion is Auto && action is (Pipe | Extract) {
+    @listing.directory_details(source.size().to_int(), directory, (offset, n) => {
+      source.read_at(offset, n)
+    })
+  } else {
+    []
+  }
   for index in selected {
     let entry = entries[index]
-    let name = entry.name()
+    let name = invocation.names.name(entry)
+    let marked_text = details.get(index).map(detail => detail.text)
+    let text = invocation.conversion is Text || marked_text == Some(true)
     match action {
-      Comment | List => ()
-      Names => @stdio.stdout.text.write(name + "\n")
+      Comment | List | Info(_) => ()
       Pipe => {
         if special_entry(entry) {
           raise @archivefs.ArchiveError("unsupported archive member: " + name)
         }
-        source.read_entry(directory, index, scratch, bytes => {
-          @stdio.stdout.write(bytes)
-        })
+        if console {
+          progress(entry, name, marked_text)
+        }
+        source.read_entry(
+          directory,
+          index,
+          scratch,
+          bytes => @stdio.stdout.write(bytes),
+          text~,
+        )
+        if console {
+          @stdio.stdout.text.write("\n")
+        }
       }
       Test => {
         source.read_entry(directory, index, scratch, _ => ())
         if quiet == 0 {
-          let padding = " ".repeat((22 - name.length()).max(0))
+          let name = @listing.display_name(name)
+          let padding = " ".repeat((22 - @utf8.encode(name).length()).max(0))
           @stdio.stdout.text.write("    testing: " + name + padding + "   OK\n")
         }
       }
       Extract => {
         let data = @buffer.Buffer()
-        source.read_entry(directory, index, scratch, bytes => {
-          data.write_bytesview(bytes)
-        })
+        source.read_entry(
+          directory,
+          index,
+          scratch,
+          bytes => data.write_bytesview(bytes),
+          text~,
+        )
         let content : @archivefs.Content = if special_entry(entry) {
           Special
         } else if entry.is_directory() {
@@ -182,32 +263,16 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
         if entry.is_directory() {
           @stdio.stdout.text.write("   creating: " + path + "\n")
         } else {
-          let verb = if entry.method_id() == 0 {
-            " extracting: "
-          } else {
-            "  inflating: "
-          }
-          let pad = " ".repeat((22 - @utf8.encode(path).length()).max(0) + 2)
-          @stdio.stdout.text.write(verb + path + pad + "\n")
+          progress(
+            entry,
+            path,
+            details.get(selected[i]).map(detail => detail.text),
+          )
         }
       },
     )
   }
-  let missing = includes.unmatched()
-  for
-    (prefix, names) in [
-      ("filename", missing),
-      ("excluded filename", excludes.unmatched()),
-    ] {
-    for name in names {
-      let warning = "caution: " + prefix + " not matched:  " + name + "\n"
-      if action is Test {
-        @stdio.stdout.text.write(warning)
-      } else {
-        @stdio.stderr.text.write(warning)
-      }
-    }
-  }
+  let missing = report_unmatched(includes, excludes, action)
   if action is Test && quiet < 2 {
     let summary = if !missing.is_empty() {
       "At least one error was detected in " + archive
@@ -225,7 +290,7 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     }
     @stdio.stdout.text.write(summary + ".\n")
   }
-  if selected.is_empty() || (!missing.is_empty() && !(action is Names)) {
+  if selected.is_empty() || !missing.is_empty() {
     11
   } else {
     0

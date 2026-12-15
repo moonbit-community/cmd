@@ -9,8 +9,8 @@ priv struct Entry {
   ignore_race : Bool
   mut stat : EntryStat
   mut identity : FindMetadata[@xfs.FileIdentity]
-  filesystems : @filesystem.Table
-  mut numbers : FindMetadata[@filesystem.Numbers]
+  filesystems : @mountinfo.Table
+  mut numbers : FindMetadata[@mountinfo.Numbers]
   mut size : FindMetadata[Int64]
   mut atime : FindMetadata[@fsops.FileTimestamp]
   mut mtime : FindMetadata[@fsops.FileTimestamp]
@@ -317,7 +317,7 @@ fn find_parser(
     max_depth: 0x7FFFFFFF,
     depth_first: false,
     same_device: false,
-    filesystems: @filesystem.Table::new(),
+    filesystems: @mountinfo.Table::new(),
     explicit_depth: false,
     actions: [],
     files_from: None,

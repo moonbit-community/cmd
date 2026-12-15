@@ -47,8 +47,10 @@ async test "tree rendering uses deterministic C locale branches" {
         directory: true,
         children: [],
         size: None,
-        note: None,
-        limited: false,
+        numbers: no_numbers,
+        time: None,
+        info: None,
+        detail: Plain,
       },
       {
         name: "b",
@@ -57,24 +59,42 @@ async test "tree rendering uses deterministic C locale branches" {
         directory: false,
         children: [],
         size: None,
-        note: None,
-        limited: false,
+        numbers: no_numbers,
+        time: None,
+        info: None,
+        detail: Plain,
       },
     ],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let bytes = @buffer.Buffer()
   let output = TreeOutput::new(chunk => bytes.write_bytesview(chunk[:]))
-  render_node(
+  render_lines(
     root,
-    { ..parse_arguments(["--noreport"]).options, name_locale: CBytes, },
-    "",
-    true,
-    true,
+    parse_arguments(["--noreport", "--charset=ascii"]).options,
     output,
   )
   output.flush()
   assert_eq(@utf8.decode(bytes.to_bytes()), ".\n|-- a\n`-- b\n")
+}
+
+///|
+async test "terminal links escape path punctuation without changing the visible label" {
+  let root = @fs.tmpdir(prefix="mooncmd-tree-links-")
+  defer @fs.rmdir(root, recursive=true)
+  @fs.write_file(root + "/f+g", "")
+  let options = parse_arguments([
+      "--hyperlink", "--authority=.", "--scheme=https://",
+    ]).options
+  let bytes = @buffer.Buffer()
+  let output = TreeOutput::new(chunk => bytes.write_bytesview(chunk[:]))
+  render_lines(collect_node(root, root, 0, options), options, output)
+  output.flush()
+  let text = @utf8.decode(bytes.to_bytes())
+  assert_true(text.has_prefix("\u001b]8;;https:///"))
+  assert_true(text.contains("/f%2Bg\u001b\\f+g\u001b]8;;\u001b\\"))
 }

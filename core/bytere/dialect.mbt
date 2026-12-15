@@ -127,6 +127,46 @@ fn RegexDialect::grammar(self : RegexDialect) -> Grammar {
 }
 
 ///|
+/// Compile a POSIX basic or extended regex for byte records, including
+/// embedded newlines and NULs. GNU extensions enable word assertions and
+/// the additional escaped BRE operators used under POSIXLY_CORRECT.
+///
+/// ```mbt check
+/// test {
+///   let literal = @bytere.compile_posix("a\\+")
+///   assert_true(literal.is_match("a+"))
+///   assert_false(literal.is_match("aaa"))
+/// }
+/// ```
+pub fn compile_posix(
+  source : String,
+  extended~ : Bool = false,
+  gnu_extensions~ : Bool = false,
+  ignore_case~ : Bool = false,
+) -> Pattern raise PatternError {
+  let dialect : RegexDialect = if extended { PosixExtended } else { PosixBasic }
+  let grammar = dialect.grammar()
+  let operators = if extended || gnu_extensions {
+    grammar.alternation
+  } else {
+    Disabled
+  }
+  compile_bytes(
+    source,
+    {
+      ..grammar,
+      ordinary_close: true,
+      line_anchors: false,
+      dot: AnyChar,
+      alternation: operators,
+      plus_question: operators,
+      gnu_escapes: gnu_extensions,
+    },
+    ignore_case,
+  )
+}
+
+///|
 /// A compiled whole-string predicate. C matches bytes. UTF-8 matches scalars.
 enum WholeRegex {
   BytePattern(Pattern)

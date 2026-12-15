@@ -1,5 +1,6 @@
 import {
   "moonbitlang/async/fs",
+  "moonbitlang/core/async/fs" @core_fs,
   "moonbitlang/async/os_error",
   "moonbitlang/core/string",
   "moonbitlang/x/path",

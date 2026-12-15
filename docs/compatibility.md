@@ -139,25 +139,25 @@ identify the principal refusals and platform differences.
 | Command | Supported behavior | Limits |
 | --- | --- | --- |
 | [df](../commands/df/README.md) | Linux mount source, type, visible mount label and original `file` operand, including bind-mounted procfs aliases. | Requires procfs. Capacity needs filesystem statistics. |
-| [du](../commands/du/README.md) | Recursive apparent bytes and inode counts, per-operand depth limits, thresholds, byte-preserving exclusion lists, NUL-delimited UTF-8 operands, missing-file diagnostics for empty list filenames, latest timestamps, separate directory totals, human-readable units, signed byte thresholds and POSIX duplicate suppression. Block sizes accept GNU numeric prefixes, binary and decimal suffixes and the full unsigned 64-bit range. | Invalid UTF-8 path operands from `--files0-from` are diagnosed by record number. Default disk usage needs allocated block counts. With `-x`, files and directories with no included children can be counted. Other directories require device IDs. On Windows, recursive traversal requires `-l` and physical traversal. |
-| [stat](../commands/stat/README.md) | File types, names, entry sizes, local or epoch timestamps, block-size units and dereference. | `--printf` interprets byte escapes. macOS directory size, allocated blocks, special-file device numbers, filesystem statistics and non-default cache policies require additional host support. |
+| [du](../commands/du/README.md) | Recursive apparent bytes and inode counts, per-operand depth limits, thresholds, byte-preserving exclusion lists, NUL-delimited UTF-8 operands, missing-file diagnostics for empty list filenames, latest timestamps, separate directory totals, human-readable units, signed byte thresholds and POSIX duplicate suppression. Block sizes accept GNU numeric prefixes, binary and decimal suffixes and the full unsigned 64-bit range. | Invalid UTF-8 path operands from `--files0-from` are diagnosed by record number. Default disk usage needs allocated block counts. Linux `-x` uses procfs to skip files and directories on other devices. Without device IDs, `-x` can count files and directories with no included children. On Windows, recursive traversal requires `-l` and physical traversal. |
+| [stat](../commands/stat/README.md) | File types, names, entry sizes, local or epoch timestamps, block-size units and dereference. Linux procfs supplies `%i`, `%d`, `%D`, `%Hd` and `%Ld` for readable files and directories. | `--printf` interprets byte escapes. macOS directory size, allocated blocks, special-file device numbers, filesystem statistics and non-default cache policies require additional host support. |
 | [readlink](../commands/readlink/README.md) | Existing, all-but-last and missing-component canonicalization, NUL and no-newline output, verbose and silent diagnostics. | Stored targets and unresolved symbolic links need readlink. |
-| [install](../commands/install/README.md) | POSIX regular-file installation and numeric modes. `-t` selects a directory, `-D` creates missing parents and `-T` uses the destination as given. Empty directory names and trailing slashes on missing file destinations follow the host’s GNU diagnostics. `-b`, `--backup` and `-S` support simple, numbered and existing backups, including both GNU backup environment variables. Distinct hard-link and symlink destinations can be replaced. `-v` reports directory creation, replacement, backup names and restoration. Context options follow the pinned build’s default-label behavior and ordered warnings. | Requires caller-controlled directories and identifiable entries for replacement. Reusing the source symlink as its own destination is refused. Windows modes require additional APIs. |
+| [install](../commands/install/README.md) | POSIX regular files, octal and symbolic modes. `-t` selects a directory, `-D` creates missing parents and `-T` uses the destination as given. `-C` installs missing or different files. `--debug` adds copy method details to `-v`. `-b`, `--backup` and `-S` support simple, numbered and existing backups and both backup environment variables. Distinct hard links and symlinks can be replaced. Context options follow the pinned build’s ordered warnings. | Equal contents under `-C` require unavailable permission and ownership metadata and leave the destination intact with status 1. Partial updates to existing directories and preservation of unmentioned set-ID bits are limited. Changing owner or group, preserving file times, stripping, copy offload, reflinks and Windows permission changes are unavailable. Replacement requires identifiable entries and caller-controlled directories. Reusing the source symlink as its own destination is refused. |
 | [truncate](../commands/truncate/README.md) | Path-based zero truncation, sparse creation and extension, GNU size suffixes, bounds, rounding and relative reference sizes. `-o` supports zero units and `-c` skips missing targets. | Nonzero I/O block counts require the target’s preferred block size. Reducing an already-open file needs handle truncation. Growth assumes exclusive access. |
-| [tar](../commands/tar/README.md) | GNU tar create, list, extract and stdout profiles for ustar and gzip, including path stripping, listings to an index file, record padding and concatenated archives with `-i`. During creation, `--hard-dereference` stores a separate payload for each hard-linked name or repeated file operand. | UTF-8 names, regular files and directories, fixed archive metadata, new files only. The maximum archive and record size is 64 MiB. |
-| [zip](../commands/zip/README.md) | Info-ZIP recursion in filesystem order, stdin names, member filters, basename storage, metadata-only previews, modification times, Store and Deflate with Info-ZIP suffix selection, and custom `-T -TT` verification. | Creation requires a new archive and portable relative names. BZip2 and restoration of Unix ownership and permissions remain open. |
-| [unzip](../commands/unzip/README.md) | Info-ZIP member patterns, case folding, exclusions, comments, short and verbose listings, CRC verification and basename extraction. Partial `-p` matches emit the selected data and return 11. | 64 MiB archive and selected payload limits. Extraction supports regular files and directories in a caller-controlled tree. ZIP times use UTC if the system timezone file is unavailable and `TZ` is unset. |
-| [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile for UTF-8 records, fields, EREs, functions, arrays, printf, local getline and file redirection. | Ordinary LF input streams. Custom record separators, CSV and getline with main or dynamic input buffer standard input. Default field splitting treats carriage return as whitespace. Process pipes and system() report status 2. |
+| [tar](../commands/tar/README.md) | GNU tar create, list, extract, default streams, gzip by suffix, header metadata, warning controls, selection, index files, record padding and concatenated archives with `-i`. | New files only. The maximum archive and record size is 64 MiB. See [tar archive limits](#tar-archive-limits). |
+| [zip](../commands/zip/README.md) | Info-ZIP path and date selection, stdin names, previews, text conversion, comments, Store and Deflate, data descriptors, progress and custom `-T -TT` verification. | New archives and portable relative names only. See [ZIP creation limits](#zip-creation-limits). |
+| [unzip](../commands/unzip/README.md) | Info-ZIP member selection, `-L`/`-LL` ASCII name conversion, comments, CRC verification, basename extraction and `-c` output. ZipInfo supports names, short, medium and long listings, sortable times and selected totals. Partial `-p` matches emit the selected data and return 11. | 64 MiB each for the archive and selected payload. Extraction creates new regular files and directories in a caller-controlled tree. `-a` and `-aa` use Unix text conversion on all platforms. ZipInfo attributes cover Unix and DOS conventions. ZIP times fall back to UTC when the system timezone file is unavailable and `TZ` is unset. |
+| [awk](../commands/awk/README.md) | GNU Awk 5.4.1 profile with UTF-8 and byte input, EREs, functions, CSV, `-E`, `AWKPATH`, `-i`, standalone `@include`, `-W`, local `getline` and file redirection. | See [awk limits](#awk-limits) for the pull reader, sandbox and field behavior. |
 | [base32](../commands/base32/README.md) | RFC 4648 Base32 encoding and decoding; wrapping and garbage filtering. | Uppercase alphabet; decoding retains the whole input. |
 | [base64](../commands/base64/README.md) | Streaming Base64 encoding and decoding; wrapping and garbage filtering. | Standard alphabet and canonical tail bits; malformed padding fails. |
 | [basename](../commands/basename/README.md) | Lexical basename and literal suffix removal; multiple and NUL-separated output. | No filesystem lookup. |
 | [cat](../commands/cat/README.md) | Streaming concatenation, line numbering and visible byte formatting. | Byte-oriented display; -u has no effect. |
-| [chmod](../commands/chmod/README.md) | POSIX octal modes, complete regular-file assignments, GNU link traversal, dereference controls and identity-based root protection. Silent mode continues after access failures. | Reading old or reference modes, setting macOS symlink modes and changing Windows permissions remain unavailable. |
+| [chmod](../commands/chmod/README.md) | POSIX octal modes, complete regular-file assignments including mixed octal and symbolic clauses, GNU link traversal, dereference controls and identity-based root protection. Silent mode continues after access failures. | Reading old or reference modes, setting macOS symlink modes and changing Windows permissions remain unavailable. |
 | [cksum](../commands/cksum/README.md) | POSIX CRC, IEEE CRC-32, digest manifests and GNU option ordering. | `--debug` names the Wasm CRC implementation. Raw output requires a single input. |
 | [cmp](../commands/cmp/README.md) | Byte comparison with skip/limit, quiet and list modes. | C-byte diagnostics. |
 | [column](../commands/column/README.md) | Grid and named tables, column limits, hiding, ordering, right alignment, repeated headings and JSON. Tree output joins row and parent IDs and nests JSON children. Repeated `-C` definitions set per-column flags, width hints and JSON value types. Text tables support truncation, wrapping, outlier-aware sizing and full-width padding. Supports blank lines, UTF-8 cells and ANSI-aware widths. | Terminal dimensions use `COLUMNS` and `LINES` with an 80 by 24 fallback. Numeric JSON fields require valid numeric input. A text table can exceed the requested width when its minimum column widths and separators cannot fit. |
 | [comm](../commands/comm/README.md) | Three-column sorted comparison, order checks, custom delimiters and totals. | C and C.UTF-8 byte ordering. |
-| [cp](../commands/cp/README.md) | New file/tree copies, default or explicit context requests, ordered attribute lists, target directories and skip policies. Multi-source transfers diagnose a missing or non-directory target before copying. Single-source POSIX --remove-destination detaches a regular file or symlink with --no-preserve=mode. | Caller-controlled directory required. Ordinary in-place overwrite, metadata preservation, backups and recursive detachment are unavailable. |
+| [cp](../commands/cp/README.md) | New files and trees, ordered attributes and context requests, target directories, `--parents`, recursive skips, POSIX symbolic links, attributes-only copies, special-file streams, explicit sparse writes and transfer diagnostics. Linux `-x` uses procfs. Single-source POSIX `--remove-destination` can detach a file or link. | Use `--no-preserve=mode` for new files and directories. Automatic sparse and clone modes use buffered copying. Required cloning, hard links, ordinary in-place overwrite, metadata preservation, backups and recursive detachment are unavailable. Directory links require a trusted destination. |
 | [csplit](../commands/csplit/README.md) | Numeric/regex splits, repeats, suffixes and fragment cleanup. | No overwrite; Windows path-name and temporary-storage boundaries. |
 | [curl](../commands/curl/README.md) | HTTP/1.0 and HTTP/1.1 requests over HTTP(S), ordered protocol selection, per-URL uploads and outputs, response headers in the body output or a separate dump, HTTP trailers, dot-segment handling, HTTP byte ranges and ranged local `file:` reads, variable expansion, JSON bodies, encoded query fields, per-status POST redirects, automatic Referer and HTTP error bodies. | HTTP/1.0 requires a known upload length. Raw `-G` data and local file paths accept UTF-8. Use `--data-urlencode` or `--url-query name@file` for arbitrary query octets. Other protocols, remote file authorities and non-Basic authentication need additional implementations. |
 | [cut](../commands/cut/README.md) | Byte, character and field selection, multibyte delimiters, blank runs (`-w`, `-F`, `--whitespace-delimited=trimmed`) and NUL records. | `-c` counts UTF-8 scalars in UTF-8 locales. `-b -n` preserves whole characters. |
@@ -182,7 +182,7 @@ identify the principal refusals and platform differences.
 | [jqlog](../commands/jqlog/README.md) | JSONL filtering with compact results and per-line evaluation. A bare `@` is a filter syntax error. | Emits complete records before EOF and accepts a final unterminated record. Skips invalid JSON. Malformed UTF-8 is replaced in files and ends stdin processing with status 2. No module/input effects. |
 | [ln](../commands/ln/README.md) | POSIX symbolic links, physical relative targets, replacement and backups. | An unresolved target link needs readlink for `-sr`. Hard links and Windows creation need additional host support. |
 | [ls](../commands/ls/README.md) | Names, layouts, quoting, ignore and hide patterns, backup suppression, file-type indicators, NUL-delimited names, directories-first and directory order, version, extension, width, timestamp and size sorting, explicit colors and the pinned build’s `?` security-context column. Size units apply only to size columns. `--block-size` validates every supplied value in option order. Dired selects long layout and time styles are validated when timestamps are requested. `--hyperlink` emits OSC 8 file URLs for names and directory headers. | Long listings require owner, inode and mode metadata. Terminal auto-detection, hostnames outside Linux and unresolved readlink targets need host APIs. |
-| [make](../commands/make/README.md) | Ordered makefiles and standard input, dependencies, variables, recipes, parallel jobs, text and filename functions, conditionals and iteration. Accepts GNU dry-run, silent and keep-going overrides. | Selected jobserver transports. Dynamic makefile evaluation and the `file` function have explicit boundaries. |
+| [make](../commands/make/README.md) | Reads `--eval` before ordered makefiles and standard input. Supports `-C`, `-I`, `-e`, `origin`, directory messages, parallel jobs, recipe error handling, `-q` and old/new file assumptions. Includes text and filename functions, conditionals and iteration. | Include search uses the working directory and explicit paths. Automatic makefile rebuilding, the full GNU built-in database, `$(eval …)` and `$(file …)` remain unsupported. Inherited jobservers require a POSIX FIFO. |
 | [md5sum](../commands/md5sum/README.md) | Streaming MD5 and checksum manifest verification. | Binary/text modes do not translate bytes. |
 | [mkdir](../commands/mkdir/README.md) | Multiple directories, parents and supported POSIX leaf modes. `-Z` and bare `--context` use normal labeling. An explicit context warns and continues, as in the pinned build without SELinux or SMACK. | No Windows mode setting or complete umask/parent-mode parity. |
 | [mktemp](../commands/mktemp/README.md) | Exclusive temporary files/directories with templates and suffixes. | `-u` and `--dry-run` print an available name without reserving it. |
@@ -190,7 +190,7 @@ identify the principal refusals and platform differences.
 | [nl](../commands/nl/README.md) | Page/section numbering, regex selection, width and separators. | Byte-oriented matching and delimiters. |
 | [od](../commands/od/README.md) | Typed byte dumps, offsets, widths and limits. | Fixed Linux numeric profile; C locale. |
 | [paste](../commands/paste/README.md) | Parallel/serial joining, delimiter cycles and NUL records. | Byte delimiters. |
-| [patch](../commands/patch/README.md) | Unified/context hunks, offsets, fuzz, reverse, dry runs and replacement of default reject files. | Explicit reject output requires a new file. No existing-file rewriting, named --output or extended binary formats. |
+| [patch](../commands/patch/README.md) | Unified, context and normal diffs, offsets, fuzz, loose whitespace, CRLF handling, direction controls, `-D`, reject formats, mismatch backups and `-E` removal after a clean match. | Noninteractive defaults. Backups request mode `0600`. Use `--dry-run` or `-o -` for existing content changes. Named output, existing explicit reject files and Git binary, mode or rename patches are unsupported. |
 | [printenv](../commands/printenv/README.md) | All or selected environment values; NUL output. | Launcher-visible environment only. |
 | [printf](../commands/printf/README.md) | Format reuse, numeric conversions, byte escapes and shell quoting. | Fixed numeric/C-locale profile. |
 | [pwd](../commands/pwd/README.md) | Physical or validated logical working-directory paths. | Invalid logical PWD falls back to the runtime directory. |
@@ -199,7 +199,7 @@ identify the principal refusals and platform differences.
 | [rg](../commands/rg/README.md) | Unicode regex, ignore/glob/type filters, preprocessing, JSON and gzip search. | Explicit stdin on Windows. Single-threaded search. PCRE2, mmap and compression formats beyond gzip need separate implementations. |
 | [rm](../commands/rm/README.md) | File/tree removal, explicit prompts, root protection and `--one-file-system` on files, links and flat directories. | Recursive `--one-file-system` with a nested directory needs public filesystem device IDs. Terminal-sensitive prompts and partial effects retain the documented limits. |
 | [rmdir](../commands/rmdir/README.md) | Empty-directory removal and upward parent removal. | POSIX symlink and Windows junction behavior differ. |
-| [sed](../commands/sed/README.md) | BRE/ERE substitution including `i` and `I` for case-insensitive matching, transliteration, addresses including `0,/RE/`, hold space, branches and multiline editing. `--sandbox` rejects file and execution commands and substitution flags with GNU script locations. `l` escapes all bytes with configurable wrap width. `q N` and `Q N` set the exit status, `F` prints the input filename and `z` clears pattern space. `-f -` reads a script from stdin. `-s` resets state per file, `-z` selects NUL records and `-u` limits input read-ahead. | In-place editing requires ownership and mode preservation. Memory depends on the script. |
+| [sed](../commands/sed/README.md) | BRE/ERE substitution, ASCII case conversion, transliteration, hold space, branches and multiline editing. Addresses include `0,/RE/`, `first~step`, `,+N`, `,~N` and case-insensitive `/RE/I`. `--posix` restricts subsequent scripts and regex syntax. It shares the `N` end-of-input rule with `POSIXLY_CORRECT`. `--debug` prints the program, execution trace and byte offsets of captures on stdout. `--sandbox` rejects file and execution commands and flags with GNU script locations. `l` supports configurable wrapping. `q N` and `Q N` set the exit status, `F` prints the filename and `z` clears pattern space. `-f -` reads a script from stdin. `-s` resets state per file, `-z` selects NUL records and `-u` limits input read-ahead. | Byte-oriented regexes. Script file and shell operations, multiline regex modifiers and in-place editing are unavailable. In-place editing requires ownership and mode preservation. Memory depends on the script. |
 | [seq](../commands/seq/README.md) | Numeric ranges, custom separators, equal width and printf formatting. | Fixed numeric profile and bounded precision/exponents. |
 | [serve](../commands/serve/README.md) | Static GET/HEAD, index files, MIME types, persistent connections and public directory handlers. | Trusted stable roots; no TLS/ranges/listing or race-free confinement. |
 | [sh](../commands/sh/README.md) | Persistent shell state, expansions, pipelines, control flow and builtins. | Partial shell grammar and descriptor/terminal/filesystem API boundaries. |
@@ -211,13 +211,13 @@ identify the principal refusals and platform differences.
 | [split](../commands/split/README.md) | Line, byte, record and chunk splitting. `-t` accepts a single byte or `\0`. Round-robin fragments can arrive before the record ends. `--verbose` announces files and filters on stdout. | No existing-output replacement; spooling and child permissions may apply. |
 | [strings](../commands/strings/README.md) | 7-bit and 8-bit runs, fixed-width units, whitespace, numeric lengths, offsets and Binutils 2.44 Unicode display. `-d` and `-T` select initialized sections in ELF, Intel PE/COFF, Intel HEX, S-record and Tektronix files. UTF-8 `@file` arguments expand before option parsing and may contain nested response files. Unknown targets and objects without readable sections fall back to whole-file scanning. | Highlighting uses plain escapes when stdout cannot be identified as a terminal. Usage diagnostics use the workspace convention. Target-specific BFD plugins require additional readers. |
 | [tac](../commands/tac/README.md) | Reverse records with fixed or regex separators. | Regex mode uses whole-input memory; stdin may need temporary storage. |
-| [tail](../commands/tail/README.md) | Line/byte suffixes, start positions, ordered quiet/verbose headers (`--silent`), descriptor following and POSIX regular-file name following with `-F`. | Windows name following requires comparable file identities. |
+| [tail](../commands/tail/README.md) | Signed line and byte counts, multiplier suffixes, historical counts, ordered headers, descriptor and name following, `--retry`, `--max-unchanged-stats` and repeated Linux `--pid` with a final read. | `--debug` reports polling. Name following supports regular files on Linux and macOS. Windows needs comparable identities. Writer tracking requires visible Linux procfs entries. Standard input ends at EOF. |
 | [tee](../commands/tee/README.md) | Multiple output sinks, append and explicit output-error policies. | Default SIGPIPE behavior is unavailable. |
 | [test](../commands/test/README.md) | String/integer/file predicates, Boolean forms and POSIX `-ef` identity comparison. | Windows `-ef` and unavailable terminal, owner and mode predicates reject. |
 | [timeout](../commands/timeout/README.md) | Local-only child deadline and exit-status mapping. | Unpublished; no process-group or signal-option profile. |
 | [touch](../commands/touch/README.md) | Create missing files, skip with `-c`, accept historical `-f` and select the link itself with `-h`. A missing `-h` operand stays absent. | Existing files and links require a public timestamp setter. |
 | [tr](../commands/tr/README.md) | Byte translation, deletion, squeezing, complement and truncation. | C/C.UTF-8 byte classes. |
-| [tree](../commands/tree/README.md) | Text/JSON/HTML trees, filtering, pruning, name/version/size/time sorting, directory and file grouping, quoted names and compact JSON. | C-locale sort order, whole-second times and host enumeration order with `-U`. Explicit directory-link operands list their contents, and size uses no-follow metadata even for dangling links. Link-target text and mode-based colors require additional public APIs. |
+| [tree](../commands/tree/README.md) | Text, JSON, XML and HTML trees from directories, slash-separated paths or tab-indented lists. Supports sorting, filtering, pruning, directory rules, descriptions, timestamps, type indicators, terminal hyperlinks, output files and HTML fragments. Linux procfs supplies `-x`, `--inodes` and `--device`. | See [tree rules and metadata](#tree-rules-and-metadata). `--charset` selects guides and encoding labels without transcoding names. HTML retains the project header, footer and escaping rules. Missing listings use a structured error entry. |
 | [true](../commands/true/README.md) | Silent status 0. | Standalone metadata options are handled separately. |
 | [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates. | Local packages, one thread, lexical paths; no network/self-update/HTML server. |
 | [unexpand](../commands/unexpand/README.md) | Leading or all-blank tab conversion with custom stops. | Byte positions in C and display cells in UTF-8 locales. |
@@ -237,6 +237,124 @@ users. `Directory::Directory(path)` validates and stores one canonical root;
 mapping. Multiple instances may serve concurrently through one or several
 caller-owned listeners, with independent path checks and preserved redirect
 prefixes and queries. CLI arguments and single-directory serving are unchanged.
+
+## Tree rules and metadata
+
+`--gitignore` follows tree 2.2.1 pattern rules. A matching `!` exception in
+any active file keeps an entry even if another rule excludes it. Directory
+rules apply only to their subtree. `--info` reads tab-prefixed descriptions
+from `.info` and uses the nearest matching group. Explicit rule files must
+be readable. Optional files include `$GIT_DIR/info/exclude` and
+`/usr/share/finfo/global_info`. Rules and input lists use UTF-8. Listed
+names never trigger filesystem lookups. They have size and timestamp zero,
+and `--fflinks` reads link targets from the list.
+
+Filesystem sorting uses byte order and whole seconds. `-D` and `--timefmt`
+use the shared time zone and format directives with English names. Some
+platform-specific strftime modifiers are unsupported. `--hyperlink` emits
+OSC 8 links in text output. The default host comes from Linux procfs or
+falls back to `localhost`. Use `--authority=.` for a hostless URL.
+Each `-x` operand sets its own device boundary. Tree prints a crossing
+directory without descending. JSON and XML show zero for root device and
+inode fields. Listed names have zero for both fields. Text and HTML use the
+physical operand. Reading an inode requires a readable regular file or
+directory. Physical links and special files use the parent mount for device
+numbers. In JSON and XML a nested link uses its target's numbers, or zero
+when the target cannot be resolved. `-F` marks symbolic link operands with
+`@` and checks executable files using the current user's access, which can
+differ from testing all execute bits. Explicit directory links list their
+contents. Reading stored link targets and selecting colors by mode still
+require more host metadata.
+
+## Tar archive limits
+
+The default format is GNU. GNU and oldgnu use long-name and long-link
+records. `-H ustar` splits paths between the prefix and name fields.
+V7 accepts names under 100 UTF-8 bytes and omits owner names. `--posix`,
+`-H posix` and `-H pax` create PAX archives. Reading resolves extended
+paths, link targets, sizes, owners and modification times before selection.
+Disk extraction validates the resulting paths. Sparse members, multi-volume
+data and base-256 numeric fields are unsupported. Gzip is the only compression
+codec. Archive names are always local and records are buffered.
+
+PAX creation stores extended names and fractional modification times as
+needed. It omits access and change times. `--pax-option` supports comma-separated
+`delete=PATTERN` filters and `exthdr.name` templates with `%d`, `%f` and `%%`.
+`globexthdr.name` accepts `%%` and `%n` (1 for the single global header).
+Deleting a path field leaves only the fixed-width fallback. Other keyword
+assignments are rejected. Single-volume labels use GNU volume headers
+(up to 99 bytes) or the global PAX field `GNU.volume.label`. `--test-label`
+checks the leading header. A failed `-V` check prevents extraction.
+
+`--transform` and `--xform` use byte-oriented basic regular expressions
+by default. Substitutions support `x` for extended expressions, `i`, `g`,
+a match number, captures and ASCII case conversion. An empty match directly
+after a nonempty match does not count as another occurrence. The default scope
+includes member names (`r`), symbolic link targets (`s`) and hard link
+targets (`h`). Use `flags=` to set the scope or uppercase flags to disable
+individual targets. Results must be valid UTF-8.
+
+Reading selects stored names before substitution. Tar removes leading
+slashes and prefixes through the last `..` component from rewritten paths,
+then applies `--strip-components` and `--one-top-level[=DIR]`. Omit DIR
+only for a recognized archive suffix. Disk extraction rejects unsafe or
+conflicting destinations and unsupported member types before writing.
+
+During creation, `--exclude-ignore` and `--exclude-ignore-recursive` read
+patterns from each visited directory. Rules apply within the current input
+tree. Explicitly named `.cvsignore` rules apply only to immediate children.
+`--exclude-vcs-ignores` reads Git globs, whitespace-separated CVS patterns,
+Mercurial glob and regexp rules, and Bazaar globs and `RE:` rules. These use
+tar's matching conventions. Git negation and directory-only syntax do not
+have their full Git semantics.
+
+Creation uses fixed initial modes (0644 and 0755), IDs and time (zero).
+`--mode` adjusts those modes. `--owner` and `--group` accept decimal IDs and
+`NAME:ID`. A name alone keeps ID zero. ID zero defaults to `root` when set
+explicitly. Other numeric IDs have no automatic name lookup. Fields allow
+31 bytes per name and IDs up to 2,097,151. `--mtime` accepts nonnegative
+`@SECONDS`, ISO dates and date-times in local time or with `Z` or ` UTC`.
+The seconds field accepts values through 8,589,934,591. Only PAX preserves
+fractions, up to nine decimal places. Relative dates and
+GNU date expressions outside this subset are rejected.
+
+Extraction uses host creation permissions and times. It never restores
+ownership, ACLs, extended attributes or SELinux labels. `--ignore-failed-read`
+applies to missing input paths and non-directory parents. List-file errors,
+unsafe paths and payload read errors remain fatal. `--warning` controls
+`cachedir`, `filename-with-nuls`, `failed-read` and `existing-file` diagnostics.
+
+## ZIP creation limits
+
+`zip -v` reports actual compressed sizes. MoonBit Deflate can choose a
+different encoding than zlib, so sizes and percentages can differ even
+when the decoded bytes match. `-db` and `-du` count original input bytes.
+With `-fd` and line conversion the local header uses the converted size to
+agree with the data descriptor. The writer omits Unix ownership and mode
+metadata. BZip2 creation is unavailable.
+
+`-l` and `-ll` check the entire input for binary controls. Info-ZIP makes
+the conversion decision from the first buffer. Comments use 256-byte input
+chunks. A leading empty archive comment line is preserved. The pinned
+Ubuntu build aborts on that input. Combining filename input via `-@` with
+comment prompts exits 9. Logging options including `-lf` are unsupported.
+
+## Awk limits
+
+Ordinary LF records stream. CSV, custom record separators and main or dynamic
+`getline` can buffer standard input. With `-E` in these modes, write `./x=7`
+to address a file named `x=7`. Bare assignment-shaped names are rejected.
+Byte mode preserves record bytes and uses UTF-8 file names.
+
+`-S` restricts named inputs at open time. GNU checks new names during
+`ARGV` mutation. The interpreter handles `>` with `-` or `/dev/stdout` directly,
+so those redirects still print. File redirection is blocked. Diagnostics can
+omit the exact instruction and record location. Process pipes and `system()`
+are unavailable in both modes.
+
+With default `FS`, `a \r\n` has one field here and two in GNU Awk with
+`LC_ALL=C`. Printing an unset array element twice yields two empty lines.
+The pinned Linux build of GNU Awk prints an empty line followed by `0`.
 
 ## Shared boundaries
 

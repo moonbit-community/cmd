@@ -1,83 +1,50 @@
 ///|
+priv enum When {
+  Auto
+  Always
+  Never
+}
+
+///|
+fn When::parse(option : String, raw : String) -> When raise @cli.CliError {
+  let choices = if option == "--sparse" {
+    [["never"], ["auto"], ["always"]]
+  } else {
+    [["auto"], ["always"], ["never"]]
+  }
+  match @cli.gnu_choice(option, raw, choices) {
+    "auto" => Auto
+    "always" => Always
+    _ => Never
+  }
+}
+
+///|
+priv enum Operation {
+  Contents(sparse~ : When, reflink~ : When)
+  Attributes
+  Symbolic(force~ : Bool)
+}
+
+///|
+priv enum Report {
+  Quiet
+  Verbose
+  Debug
+}
+
+///|
 priv struct CpOptions {
+  operation : Operation
   remove_destination : Bool
   recursive : Bool
-  no_clobber : Bool
-  no_target_directory : Bool
-  verbose : Bool
+  copy_contents : Bool
+  keep_directory_symlink : Bool
+  mounts : @mountinfo.Table?
+  report : Report
   traversal : LinkTraversal
   update : @fsops.UpdateMode
   preserve_permissions : Bool
-}
-
-///|
-async fn replacement_decision(
-  source : String,
-  target : String,
-  options : CpOptions,
-) -> @fsops.OverwriteDecision {
-  guard @fsops.kind_if_exists(target) is Some(target_kind) else {
-    return ReplaceDestination
-  }
-  if options.no_clobber {
-    return SkipDestination
-  }
-  if target_kind == Directory {
-    return ReplaceDestination
-  }
-  let source_time = @fsops.read_file_timestamp(source, ModificationTime)
-  let destination_time = @fsops.read_file_timestamp(
-    target,
-    ModificationTime,
-    follow_symlink=false,
-  )
-  @fsops.overwrite_decision(options.update, source_time, Some(destination_time))
-}
-
-///|
-async fn copy_one(
-  source : String,
-  target : String,
-  options : CpOptions,
-) -> Bool {
-  // A no-op selected by the command does not require copy capabilities.
-  let kind = @fs.kind(source) catch {
-    @os_error.OSError(_) as err if options.remove_destination && err.is_ENOENT() =>
-      raise CopyDiagnostic("cannot stat '\{source}': No such file or directory")
-    @os_error.OSError(_) as err if err.is_ENOTDIR() =>
-      raise CopyDiagnostic("cannot stat '\{source}': Not a directory")
-    error => raise error
-  }
-  if kind != Directory && @fsops.strip_source_slashes(source) != source {
-    raise CopyDiagnostic("cannot stat '\{source}': Not a directory")
-  }
-  if kind == Regular {
-    match replacement_decision(source, target, options) {
-      SkipDestination => return false
-      RejectDestination =>
-        raise @fsops.FsOpError("destination exists under update=none-fail")
-      ReplaceDestination => ()
-    }
-  }
-  if options.remove_destination {
-    guard !options.preserve_permissions else {
-      raise @fsops.FsOpError("--remove-destination requires --no-preserve=mode")
-    }
-    return copy_removing_destination(
-      source,
-      target,
-      options.traversal,
-      verbose=options.verbose,
-    )
-  }
-  copy_path_with_links(
-    source,
-    target,
-    options.recursive,
-    false,
-    options.traversal,
-    preserve_permissions=options.preserve_permissions,
-  )
 }
 
 ///|
@@ -88,6 +55,8 @@ pub async fn run_main() -> Unit {
     require_context: false,
     require_xattr: false,
   }
+  let mut sparse : When = Auto
+  let mut reflink : When = Auto
   let mut context_warnings = 0
   let result = Ok(
     @fsops.parse_transfer_options("cp", @env.args()[1:], option_specs(), observe=(
@@ -95,6 +64,9 @@ pub async fn run_main() -> Unit {
       value,
     ) => {
       match name {
+        "sparse" => sparse = When::parse("--sparse", value.unwrap())
+        "reflink" =>
+          reflink = When::parse("--reflink", value.unwrap_or("always"))
         "archive" => preservation.apply("all", preserve=true)
         "preserve" | "preserve-attributes" =>
           preservation.apply(
@@ -139,6 +111,13 @@ pub async fn run_main() -> Unit {
       return
     }
   }
+  if reflink is Always && !(sparse is Auto) {
+    @stdio.stderr.write(
+      "cp: --reflink can be used only with --sparse=auto\nTry 'cp --help' for more information.\n",
+    )
+    @env.exit(1)
+    return
+  }
   if preservation.require_context || preservation.require_xattr {
     @stdio.stderr.write(
       if preservation.require_context {
@@ -169,6 +148,14 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
+  if (parsed.contains("symbolic-link") || parsed.contains("attributes-only")) &&
+    (backup != NoBackup || (parsed.contains("interactive") && !no_clobber)) {
+    @stdio.stderr.write(
+      "cp: symbolic links and attributes-only copies do not support interaction or backups\n",
+    )
+    @env.exit(1)
+    return
+  }
   let remove_destination = parsed.contains("remove-destination")
   let recursive = parsed.contains("recursive") || parsed.contains("archive")
   if remove_destination &&
@@ -193,30 +180,59 @@ pub async fn run_main() -> Unit {
     Some("no-dereference") | Some("archive") => LinkTraversal::NeverFollowLinks
     _ => if recursive { NeverFollowLinks } else { FollowCommandLineLinks }
   }
+  let operation : Operation = if parsed.contains("symbolic-link") {
+    Symbolic(force=parsed.contains("force"))
+  } else if parsed.contains("attributes-only") {
+    Attributes
+  } else {
+    Contents(sparse~, reflink=if sparse is Never { Never } else { reflink })
+  }
+  let report : Report = if parsed.contains("debug") {
+    Debug
+  } else if parsed.contains("verbose") {
+    Verbose
+  } else {
+    Quiet
+  }
+  let copy_contents = parsed.contains("copy-contents")
   let options : CpOptions = {
+    operation,
     remove_destination,
     recursive,
-    no_clobber,
-    no_target_directory: parsed.contains("no-target-directory"),
-    verbose: parsed.contains("verbose"),
+    copy_contents,
+    keep_directory_symlink: copy_contents &&
+    parsed.contains("keep-directory-symlink") &&
+    !(operation is Symbolic(..)),
+    mounts: if parsed.contains("one-file-system") {
+      Some(@mountinfo.Table::new())
+    } else {
+      None
+    },
+    report,
     traversal,
-    update,
+    update: if no_clobber {
+      UpdateNone
+    } else {
+      update
+    },
     preserve_permissions: preservation.source_mode,
   }
+  let no_target_directory = parsed.contains("no-target-directory")
   let destination_kind : @fs.FileKind? = if sources.length() > 1 ||
     parsed.contains("target-directory") {
     Some(Directory)
   } else {
     @fsops.transfer_destination_kind(
       destination,
-      follow_directory_link=!options.no_target_directory,
+      follow_directory_link=!no_target_directory,
     ) catch {
+      @os_error.OSError(_) as e if e.is_ENOTDIR() => None
       error => {
         @stdio.stderr.write(
-          "cp: cannot inspect " +
+          "cp: cannot stat " +
           @quoting.shell_name(destination, force=true) +
           ": " +
-          error.to_string() +
+          @pathresolve.error_text(error) +
           "\n",
         )
         @env.exit(1)
@@ -225,8 +241,16 @@ pub async fn run_main() -> Unit {
     }
   }
   let mut failed = false
-  let into_directory = !options.no_target_directory &&
+  let into_directory = !no_target_directory &&
     destination_kind == Some(Directory)
+  let parents = parsed.contains("parents")
+  if parents && !into_directory {
+    @stdio.stderr.write(
+      "cp: with --parents, the destination must be a directory\nTry 'cp --help' for more information.\n",
+    )
+    @env.exit(1)
+    return
+  }
   let strip = into_directory && parsed.contains("strip-trailing-slashes")
   for operand in sources {
     let source = if strip {
@@ -234,16 +258,24 @@ pub async fn run_main() -> Unit {
     } else {
       operand
     }
-    let target = if into_directory {
+    let target = if parents {
+      parent_target(destination, source)
+    } else if into_directory {
       @fsops.destination_in(destination, source)
     } else {
       destination
     }
-    let copied = copy_one(source, target, options) catch {
+    try {
+      let missing = if parents {
+        missing_parents(destination, source)
+      } else {
+        []
+      }
+      ignore(copy_one(source, target, options, parents=missing))
+    } catch {
       CopyDiagnostic(message) => {
         @stdio.stderr.write("cp: \{message}\n")
         failed = true
-        false
       }
       err => {
         let message = match err {
@@ -254,11 +286,7 @@ pub async fn run_main() -> Unit {
           "cp: cannot copy '\{source}' to '\{target}': \{message}\n",
         )
         failed = true
-        false
       }
-    }
-    if copied && options.verbose && !options.remove_destination {
-      @stdio.stdout.write("'\{source}' -> '\{target}'\n")
     }
   }
   if failed {

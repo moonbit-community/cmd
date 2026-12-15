@@ -19,8 +19,7 @@ fn reject_unsupported_function(reference : String) -> Unit raise MakeError {
   // GNU make 4.4.1 function_table_init; detect lazy functions before touching
   // their arguments. Unknown names retain ordinary variable-name expansion.
   if [
-      "wildcard", "origin", "let", "call", "info", "error", "warning", "intcmp",
-      "eval", "file",
+      "wildcard", "let", "call", "info", "error", "warning", "intcmp", "eval", "file",
     ].contains(name) {
     raise MakeError(
       "GNU function '\{name}' is outside the supported make profile",
@@ -95,7 +94,7 @@ fn validate_rule_words(
 }
 
 ///|
-fn add_recipe(rule : Rule, group : Prerequisites, recipe : String) -> Unit {
+fn add_recipe(rule : Rule, group : Prerequisites, recipe : Recipe) -> Unit {
   if !group.has_recipe {
     rule.recipes.clear()
     for previous in rule.groups {

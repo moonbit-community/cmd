@@ -17,6 +17,29 @@ test "byte regex is leftmost longest and captures BRE groups" {
 }
 
 ///|
+test "capture ranges distinguish repeated, absent and empty groups" {
+  let re = @bytere.compile("(a)(a)(b)?()", extended=true)
+  let hit = re.find_spans("aa aa", start=1).unwrap()
+  assert_eq(hit.group(0), Some((3, 5)))
+  assert_eq(hit.group(1), Some((3, 4)))
+  assert_eq(hit.group(2), Some((4, 5)))
+  assert_eq(hit.group(3), None)
+  assert_eq(hit.group(4), Some((5, 5)))
+  assert_eq(hit.group(5), None)
+  assert_eq(hit.group(-1), None)
+}
+
+///|
+test "POSIX byte records distinguish basic operators and GNU escapes" {
+  assert_true(@bytere.compile_posix("a\\|b").is_match("a|b"))
+  assert_false(@bytere.compile_posix("a\\|b").is_match("a"))
+  assert_true(@bytere.compile_posix("a|b", extended=true).is_match("a"))
+  assert_false(@bytere.compile_posix("\\w", extended=true).is_match("a"))
+  assert_true(@bytere.compile_posix("\\w", gnu_extensions=true).is_match("a"))
+  assert_true(@bytere.compile_posix("^..$").is_match("\n\u0000"))
+}
+
+///|
 test "byte regex captures follow GNU sed 4.9 alternative order" {
   assert_eq(
     @bytere.compile("\\(foo\\|bar\\)[0-9]*").find("foo12").unwrap().groups[1],

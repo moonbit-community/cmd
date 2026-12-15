@@ -5,7 +5,7 @@ import {
   "cli/core/bytere",
   "cli/core/fsops",
   "cli/core/fswalk",
-  "cli/find/internal/filesystem",
+  "cli/core/mountinfo",
   "moonbitlang/core/set",
   "moonbitlang/x/fs",
 }
@@ -145,7 +145,7 @@ pub(all) struct Parser {
   roots : Array[String]
   open_output : async (String) -> Output
   read_identity : async (String, Bool) -> @fs.FileIdentity
-  filesystems : @filesystem.Table
+  filesystems : @mountinfo.Table
   read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
   mut files_from : String?
   path_exists : async (String) -> Bool

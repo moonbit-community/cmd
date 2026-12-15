@@ -15,7 +15,10 @@ pub async fn check_tail_rotation(
     let child = @harness.spawn(
       group,
       program,
-      [..prefix, "-F", "-n1", "-s0.02", "log"],
+      [
+        ..prefix, "--follow=name", "--retry", "--max-unchanged-stats=0", "--debug",
+        "-n1", "-s0.02", "log",
+      ],
       cwd=work,
       stdout~,
       stderr~,
@@ -37,6 +40,7 @@ pub async fn check_tail_rotation(
       )
     }
     record("ready")
+    diagnostic("using polling mode")
     // Switch the name to a different directory entry for the same inode.
     let link = @harness.run("ln", [log, work + "/alias"])
     assert_eq(link.status, 0)
@@ -74,7 +78,103 @@ pub async fn check_tail_rotation(
     assert_eq(output.read_all().binary(), b"")
     assert_eq(errors.read_all().binary(), b"")
   })
+  for mode in ["-F", "-Ff"] {
+    @async.with_task_group(group => {
+      let (output, stdout) = @process.read_from_process()
+      defer output.close()
+      let (errors, stderr) = @process.read_from_process()
+      defer errors.close()
+      let child = @harness.spawn(
+        group,
+        program,
+        [..prefix, mode, "-n0", "-s0.02", "absent"],
+        cwd=work,
+        stdout~,
+        stderr~,
+        extra_env=@harness.controlled_environment(Map([])),
+        cancel_handler=@process.hard_cancel(),
+      )
+      defer child.cancel()
+      if mode == "-Ff" {
+        assert_true(
+          @async.with_timeout(5000, () => errors.read_until("\n")) is Some(line) &&
+          line.contains("only effective for the initial open"),
+        )
+      }
+      assert_true(
+        @async.with_timeout(5000, () => errors.read_until("\n")) is Some(line) &&
+        line.contains("cannot open"),
+      )
+      @fs.write_file(work + "/absent", b"first\nsecond\n")
+      assert_true(
+        @async.with_timeout(5000, () => errors.read_until("\n")) is Some(line) &&
+        line.contains("has appeared"),
+      )
+      assert_eq(
+        @async.with_timeout(5000, () => output.read_until("\n")),
+        Some("first"),
+      )
+      assert_eq(
+        @async.with_timeout(5000, () => output.read_until("\n")),
+        Some("second"),
+      )
+      if mode == "-Ff" {
+        @fs.rename(work + "/absent", work + "/original")
+        @fs.write_file(work + "/absent", "different file\n")
+        @fs.write_file(
+          work + "/original",
+          "original file\n",
+          append=true,
+          create_mode=OpenExisting,
+        )
+        assert_eq(
+          @async.with_timeout(5000, () => output.read_until("\n")),
+          Some("original file"),
+        )
+      }
+      child.cancel()
+      ignore(child.wait())
+      assert_eq(output.read_all().binary(), b"")
+      assert_eq(errors.read_all().binary(), b"")
+    })
+    @fs.remove(work + "/absent")
+  }
+  if @async.platform is Linux {
+    @async.with_timeout(5000, () => check_tail_writers(program, prefix, work))
+  }
+}
+
+///|
+async fn check_tail_writers(
+  program : String,
+  prefix : Array[String],
+  work : String,
+) -> Unit {
+  let log = work + "/writers"
+  @fs.write_file(log, "ready\n")
   @async.with_task_group(group => {
+    async fn writer() {
+      let (stdin, input) = @process.write_to_process()
+      let child = @harness.spawn(
+        group,
+        "/bin/cat",
+        [],
+        stdin~,
+        stdout=@process.redirect_to_file(
+          log,
+          append=true,
+          create_mode=OpenExisting,
+        ),
+        cancel_handler=@process.hard_cancel(),
+      )
+      group.add_defer(() => {
+        input.close()
+        child.cancel()
+      })
+      (child, input)
+    }
+    let (first, a) = writer()
+    let (second, b) = writer()
     let (output, stdout) = @process.read_from_process()
     defer output.close()
     let (errors, stderr) = @process.read_from_process()
@@ -82,34 +182,33 @@ pub async fn check_tail_rotation(
     let child = @harness.spawn(
       group,
       program,
-      [..prefix, "-F", "-n0", "-s0.02", "absent"],
+      [
+        ..prefix,
+        "-f",
+        "-s.01",
+        "--pid=\{first.pid}",
+        "--pid=\{second.pid}",
+        "writers",
+      ],
       cwd=work,
       stdout~,
       stderr~,
-      extra_env=@harness.controlled_environment(Map([])),
       cancel_handler=@process.hard_cancel(),
     )
     defer child.cancel()
-    assert_true(
-      @async.with_timeout(5000, () => errors.read_until("\n")) is Some(line) &&
-      line.contains("cannot open"),
-    )
-    @fs.write_file(work + "/absent", b"first\nsecond\n")
-    assert_true(
-      @async.with_timeout(5000, () => errors.read_until("\n")) is Some(line) &&
-      line.contains("has appeared"),
-    )
-    assert_eq(
-      @async.with_timeout(5000, () => output.read_until("\n")),
-      Some("first"),
-    )
-    assert_eq(
-      @async.with_timeout(5000, () => output.read_until("\n")),
-      Some("second"),
-    )
-    child.cancel()
-    ignore(child.wait())
-    assert_eq(output.read_all().binary(), b"")
+    assert_eq(output.read_until("\n"), Some("ready"))
+    a.write("first\n")
+    a.close()
+    assert_eq(first.wait(), 0)
+    assert_eq(output.read_until("\n"), Some("first"))
+    // The second writer is still live after the first has been reaped.
+    b.write("second\n")
+    assert_eq(output.read_until("\n"), Some("second"))
+    b.write("final\n")
+    b.close()
+    assert_eq(second.wait(), 0)
+    assert_eq(child.wait(), 0)
+    assert_eq(output.read_all().binary(), b"final\n")
     assert_eq(errors.read_all().binary(), b"")
   })
 }

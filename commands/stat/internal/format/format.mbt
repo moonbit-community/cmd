@@ -7,7 +7,17 @@ pub(all) enum Field {
   Kind
   Size
   Timestamp(@fsops.TimestampKind, Bool)
+  Inode
+  FilesystemDevice(DeviceFormat)
   DeviceNumber
+}
+
+///|
+pub(all) enum DeviceFormat {
+  Decimal
+  Hex
+  Major
+  Minor
 }
 
 ///|
@@ -46,6 +56,14 @@ pub fn parse(format : String, escapes~ : Bool = false) -> Array[Field] raise {
         'Y' | 'y' => Timestamp(ModificationTime, format[index] == 'y')
         'Z' | 'z' => Timestamp(StatusChangeTime, format[index] == 'z')
         'B' => Literal("512")
+        'i' => Inode
+        'd' => FilesystemDevice(Decimal)
+        'D' => FilesystemDevice(Hex)
+        'H' | 'L' if index + 1 < format.length() && format[index + 1] == 'd' => {
+          let major = format[index] == 'H'
+          index += 1
+          FilesystemDevice(if major { Major } else { Minor })
+        }
         'r' | 'R' | 't' | 'T' => DeviceNumber
         'H' | 'L' if index + 1 < format.length() && format[index + 1] == 'r' => {
           index += 1
@@ -71,11 +89,13 @@ pub fn parse(format : String, escapes~ : Bool = false) -> Array[Field] raise {
 pub async fn render(
   fields : ArrayView[Field],
   path : String,
+  mounts~ : @mountinfo.Table,
   follow~ : Bool,
   warn~ : async (String) -> Unit,
 ) -> Bytes {
   let kind = @fs.kind(path, follow_symlink=follow)
   let output = @buffer.Buffer()
+  let mut numbers : @mountinfo.Numbers? = None
   let mut size = None
   let mut zone : @time_zone.Zone? = None
   for field in fields {
@@ -129,6 +149,39 @@ pub async fn render(
           output.write_string_utf8(@time_zone.format(instant, "%F %T.%N %z"))
         } else {
           output.write_string_utf8(stamp.seconds.to_string())
+        }
+      }
+      Inode | FilesystemDevice(_) => {
+        guard @async.platform is Linux else {
+          raise Failure("filesystem numbers require Linux procfs")
+        }
+        let entry = match numbers {
+          Some(entry) => entry
+          None => {
+            let entry = @mountinfo.file_numbers(path, kind) catch {
+              _ => raise Failure("cannot read Linux fdinfo")
+            }
+            numbers = Some(entry)
+            entry
+          }
+        }
+        if field is FilesystemDevice(format) {
+          let mount = mounts.lookup(entry.mount_id) catch {
+            _ => raise Failure("cannot read Linux mount information")
+          }
+          output.write_string_utf8(
+            match format {
+              Decimal => mount.device().to_string()
+              Hex => mount.device().to_string(radix=16)
+              Major => mount.major.to_string()
+              Minor => mount.minor.to_string()
+            },
+          )
+        } else {
+          guard entry.inode is Some(inode) else {
+            raise Failure("inode unavailable for this file type")
+          }
+          output.write_string_utf8(inode.to_string())
         }
       }
       DeviceNumber => {

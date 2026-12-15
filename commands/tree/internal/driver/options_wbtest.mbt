@@ -23,9 +23,12 @@ async test "tree all never descends dot entries and prunes only selected empty b
     0,
     parse_arguments(["--filelimit", "1"]).options,
   )
-  assert_true(limited.limited)
+  assert_true(limited.detail is Limited(2))
   assert_eq(limited.children.length(), 0)
-  assert_eq(limited.note, Some("2 entries exceeds filelimit, not opening dir"))
+  assert_eq(
+    node_note(limited, parse_arguments([]).options, true),
+    Some("2 entries exceeds filelimit, not opening dir"),
+  )
 }
 
 ///|
@@ -52,8 +55,10 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     directory: false,
     children: [],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let root : TreeNode = {
     name: ".",
@@ -62,8 +67,10 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     directory: true,
     children: [leaf],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let options = parse_arguments(["-JC"]).options
   let bytes = @buffer.Buffer()
@@ -82,13 +89,7 @@ async test "structured tree escapes names title and URL bytes without ANSI color
   let html_options = parse_arguments([
       "-H", "https://example.invalid/?q=\"&", "-T", "<script>",
     ]).options
-  render_html(
-    [root],
-    html_options,
-    "https://example.invalid/?q=\"&",
-    node_counts(root, root=true),
-    html,
-  )
+  render_html([root], html_options, node_counts(root, root=true), html)
   html.flush()
   let rendered = @utf8.decode(html_bytes.to_bytes())
   assert_false(rendered.contains("<script>"))
@@ -105,8 +106,10 @@ async test "all tree formats batch output without retaining the complete rendere
     directory: false,
     children: [],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let root : TreeNode = {
     ..leaf,
@@ -122,6 +125,7 @@ async test "all tree formats batch output without retaining the complete rendere
     args in [
       ["--noreport"],
       ["-J", "--noreport"],
+      ["-X", "--noreport"],
       ["-H", "https://example.invalid/", "--noreport"],
     ] {
     let options = parse_arguments(args).options
@@ -134,9 +138,10 @@ async test "all tree formats batch output without retaining the complete rendere
       total += chunk.length()
     })
     match options.format {
-      Text => render_node(root, options, "", true, true, output)
+      Text => render_lines(root, options, output)
+      Xml => render_xml([root], options, counts, output)
       Json => render_json([root], options, counts, output)
-      Html(base) => render_html([root], options, base, counts, output)
+      Html(_) => render_html([root], options, counts, output)
     }
     output.flush()
     assert_true(calls > 1)
@@ -212,8 +217,10 @@ test "disk usage report counts aggregate roots without counting descendants twic
     directory: false,
     children: [],
     size: Some(13L),
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let sub : TreeNode = {
     ..leaf,

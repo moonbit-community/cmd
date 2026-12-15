@@ -11,10 +11,14 @@ moonx cli/make -f Buildfile -j 2 all
 
 moonx cli/make -n all
 
+moonx cli/make -q out
+
+moonx cli/make -C app -I config --eval='MODE ?= debug' all
+
 moonx cli/make -f defaults.mk --makefile=Buildfile all
 ```
 
-Evaluate supported rules and variables, check dependencies and execute recipes through the owned shell. -j schedules ready recipe chains.
+Evaluate rules and variables, check dependencies and run recipes through the built-in shell. Use `-j` to run independent recipes in parallel.
 
 ## Common options
 
@@ -24,22 +28,31 @@ Evaluate supported rules and variables, check dependencies and execute recipes t
 | Option | Description |
 | --- | --- |
 | `-f VALUE`, `--file VALUE`, `--makefile VALUE` | Select a makefile. |
-| `-C VALUE` | Change working directory. |
+| `-C VALUE`, `--directory VALUE` | Change working directory. |
 | `-n`, `--just-print`, `--dry-run`, `--recon` | Print recipes; recursive and `+` recipes still execute. |
 | `-B`, `--always-make` | Force rebuilding. |
 | `-j[VALUE]`, `--jobs[=VALUE]` | Run up to N recipe chains; bare -j allows all ready targets. Default: `1`. |
 | `-k`, `--keep-going` | Continue independent targets after failures. |
 | `--help`, `-h` | Show help. |
 | `--version`, `-v` | Show the version. |
+| `-I VALUE`, `--include-dir VALUE` | Search DIR for included makefiles. Use -I- to reset the search path. |
+| `-E VALUE`, `--eval VALUE` | Read TEXT as makefile syntax before the makefiles. |
+| `-e`, `--environment-overrides` | Prefer environment variables over ordinary makefile assignments. |
+| `-i`, `--ignore-errors` | Continue after failed recipe commands. |
+| `-q`, `--question` | Return 1 if a recipe needs to run. Recursive and + lines still run. |
+| `-o VALUE`, `--old-file VALUE`, `--assume-old VALUE` | Skip remaking FILE and treat it as old. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-Repeated `-f` options read makefiles into the same build in argument order. `-f -` reads standard input. `--no-silent` restores recipe echoing after `-s`, and `-S` turns off `-k`.
+- `-C` changes the working directory before makefile input. `--eval` reads definitions before the ordered `-f` inputs. `-f -` reads standard input. Relative includes search the working directory and then the explicit `-I` directories. `-I-` clears earlier search paths.
+- Command-line assignments take priority. `-e` gives inherited variables priority over ordinary file assignments. `$(origin NAME)` reports the source of a variable.
+- `-q` returns 0 for an up-to-date build, 1 for pending work and 2 for errors. Like `-n`, it can still run recursive or `+` recipes. `-o FILE` skips that file's build, even with `-W FILE` making it appear new to its dependents.
+- Use `--no-print-directory` to suppress directory messages during `-C` and recursive builds. `-i` ignores recipe failures. `-k` continues independent work after a failed target.
 
 - Recipes, prerequisites and variable assignments accept GNU text and filename functions such as `$(sort $(SOURCES))`, `$(patsubst %.c,%.o,$(SOURCES))` and `$(wordlist 1,3,$(SOURCES))`. `if`, `and`, `or` and `foreach` expand only the arguments required by the operation.
-- -n can still execute recursive and plus-prefixed recipes. External commands require launcher permission; unsupported submake jobserver inheritance falls back to serial execution.
+- External commands require launcher permission. Without a FIFO jobserver, recursive builds run serially in each parent slot.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

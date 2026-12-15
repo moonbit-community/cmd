@@ -1,5 +1,6 @@
 ///|
 priv struct Expansion {
+  location : (String, Int32)?
   original : Map[String, String]
   active : Set[String]
   mut environment_depth : Int32
@@ -9,16 +10,28 @@ priv struct Expansion {
 
 ///|
 fn Expansion::new(
+  location~ : (String, Int32)? = None,
   original~ : Map[String, String] = @process.default_environment(),
   level~ : Int32 = 0,
   serial_children~ : Bool = false,
 ) -> Expansion {
-  { original, active: Set([]), environment_depth: 0, level, serial_children, }
+  {
+    original,
+    location,
+    active: Set([]),
+    environment_depth: 0,
+    level,
+    serial_children,
+  }
 }
 
 ///|
-fn Database::expansion(self : Database) -> Expansion {
+fn Database::expansion(
+  self : Database,
+  location~ : (String, Int32)? = None,
+) -> Expansion {
   Expansion::new(
+    location~,
     level=self.invocation_level,
     serial_children=self.serial_children,
   )
@@ -37,17 +50,33 @@ async fn expansion_environment(
   defer {
     state.environment_depth -= 1
   }
+  exported_environment(variables, automatic, depth + 1, cwd, exported, state)
+}
+
+///|
+async fn exported_environment(
+  variables : Map[String, Variable],
+  automatic : Map[String, String],
+  depth : Int32,
+  cwd : String,
+  exported : ExportPolicy,
+  state : Expansion,
+) -> Map[String, String] {
   let result : Map[String, String] = Map([])
   if state.original.get("SHELL") is Some(shell) {
     result["SHELL"] = shell
   }
   for name in exported.names(variables) {
-    if variables.contains(name) {
+    // Environment values expand in make expressions, but an unchanged
+    // inherited binding reaches the child with its original dollar signs.
+    if variables[name].origin is (Environment | EnvironmentOverride) {
+      result[name] = variables[name].value
+    } else {
       result[name] = lookup_variable(
         name,
         variables,
         automatic,
-        depth + 1,
+        depth,
         cwd~,
         exported~,
         state~,
@@ -138,7 +167,11 @@ async fn shell_result(
   } else {
     capture_shell(script, environment, cwd)
   }
-  variables[".SHELLSTATUS"] = { value: status.to_string(), immediate: true, }
+  variables[".SHELLSTATUS"] = {
+    value: status.to_string(),
+    immediate: true,
+    origin: File,
+  }
   let normalized = result.replace_all(old="\r\n", new="\n")
   let mut length = normalized.length()
   if trim_newlines {

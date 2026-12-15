@@ -110,7 +110,7 @@ async test "policy admission accepts the mv test observer without production pro
 ///|
 test "make shell profile data cannot admit direct host execution" {
   let comparison = "literal == \"/bin/sh\""
-  let default_value = "variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: true, }"
+  let default_value = "variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: false, origin: File, }"
   assert_false(
     admission_has_unsafe_source("make", "boundaries.mbt", comparison),
   )

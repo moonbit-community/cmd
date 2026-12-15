@@ -1,18 +1,26 @@
 import {
   "cli/tree/internal/pattern",
   "cli/tree/internal/ordering",
+  "cli/tree/internal/listing",
 }
 
 import {
   "cli/core/fswalk",
+  "cli/core/mountinfo",
+  "cli/core/time_zone",
+  "cli/core/fsops",
+  "cli/core/procfs",
   "cli/core/textwidth",
   "cli/core/cli",
   "moonbitlang/async",
   "moonbitlang/async/fs",
+  "moonbitlang/async/os_error",
+  "moonbitlang/async/io",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/int64",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
 }

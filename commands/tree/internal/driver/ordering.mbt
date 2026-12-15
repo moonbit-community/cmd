@@ -39,26 +39,23 @@ async fn sort_children(
   guard nodes.length() >= 2 && options.order != Unsorted else { return }
   let ranked : Array[(TreeNode, @ordering.Key)] = []
   for node in nodes {
+    // Listed names are data, even when they happen to resolve on this host.
     let key = match options.order {
+      _ if options.input is Listing(_, ..) => 0L
       Size =>
         match node.size {
           Some(size) => size
           None => entry_size(node.path)
         }
       Modified | Changed => {
-        let (seconds, _) = try {
-          if options.order == Modified {
-            @fs.mtime(node.path, follow_symlink=false)
-          } else {
-            @fs.ctime(node.path, follow_symlink=false)
-          }
-        } catch {
-          error =>
-            raise TreeError(
-              "cannot read time of '" + node.path + "': " + error.to_string(),
-            )
+        let changed = options.order == Changed
+        if node.time is Some(seconds) &&
+          options.date is Some(date) &&
+          changed == date.changed {
+          seconds
+        } else {
+          entry_time(node.path, changed)
         }
-        seconds
       }
       _ => 0L
     }
@@ -84,6 +81,23 @@ async fn sort_children(
   for i, entry in ranked {
     nodes[i] = entry.0
   }
+}
+
+///|
+async fn entry_time(path : String, changed : Bool) -> Int64 raise TreeError {
+  let (seconds, _) = try {
+    if changed {
+      @fs.ctime(path, follow_symlink=false)
+    } else {
+      @fs.mtime(path, follow_symlink=false)
+    }
+  } catch {
+    error =>
+      raise TreeError(
+        "cannot read time of '" + path + "': " + error.to_string(),
+      )
+  }
+  seconds
 }
 
 ///|

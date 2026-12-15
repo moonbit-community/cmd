@@ -2,22 +2,37 @@
 package "cli/zip/internal/encoding"
 
 import {
+  "cli/core/time_zone",
   "cli/zip/internal/inputs",
 }
 
 // Values
-pub async fn create(ArrayView[@inputs.Entry], level~ : Int32, suffixes~ : ArrayView[String], extra_times~ : Bool) -> (Bytes, Array[StoredEntry])
+pub async fn create(ArrayView[@inputs.Entry], level~ : Int32, suffixes~ : ArrayView[String], extra_times~ : Bool, endings? : LineEndings, descriptors? : Bool, zone? : @time_zone.Zone, comments? : async (ArrayView[StoredEntry]) -> (Array[Bytes], Bytes)) -> (Bytes, Array[StoredEntry])
 
 // Errors
 
 // Types and methods
-pub(all) struct StoredEntry {
+pub(all) enum Compression {
+  Stored
+  Fallback
+  Deflated
+}
+
+pub(all) enum LineEndings {
+  Preserve
+  ToCRLF
+  FromCRLF
+}
+
+pub struct StoredEntry {
   name : String
+  original : Int32
   size : Int32
   packed : Int32
-  deflated : Bool
+  compression : Compression
+  text : Bool
+  // private fields
 }
-pub fn StoredEntry::progress(Self) -> String
 
 // Type aliases
 

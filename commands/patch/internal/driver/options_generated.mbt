@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified or context patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet         suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -t, --batch         select a detected reverse without prompting\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  accept the no-backup strict profile\n      --help          display this help and exit\n      --version       display version and exit\n"
+  "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  do not back up mismatched files\n      --help          display this help and exit\n  -v, --version       display version and exit\n"
 }
 
 ///|
@@ -12,17 +12,25 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("input", short='i'),
     @cli.option("output", short='o'),
     @cli.option("reject-file", short='r'),
+    @cli.option("reject-format", allow_attached=false),
     @cli.option("directory", short='d'),
     @cli.flag("reverse", short='R'),
     @cli.flag("dry-run"),
-    @cli.flag("quiet", short='s'),
+    @cli.flag("quiet", short='s').with_spellings(["-s", "--quiet", "--silent"]),
     @cli.flag("unified", short='u'),
     @cli.flag("context", short='c'),
+    @cli.flag("normal", short='n'),
+    @cli.flag("binary"),
+    @cli.flag("ignore-whitespace", short='l'),
+    @cli.option("ifdef", short='D'),
     @cli.flag("batch", short='t'),
+    @cli.flag("forward", short='N'),
+    @cli.flag("force", short='f'),
+    @cli.flag("remove-empty-files", short='E'),
     @cli.option("fuzz", short='F'),
     @cli.flag("no-backup-if-mismatch"),
     @cli.flag("help"),
-    @cli.flag("version"),
+    @cli.flag("version", short='v'),
   ]
 }
 

@@ -2,6 +2,7 @@
 package "cli/awk/internal/streams"
 
 import {
+  "moonbitlang/core/set",
   "zhengming2004/awk",
 }
 
@@ -10,16 +11,31 @@ import {
 // Errors
 
 // Types and methods
+pub(all) enum Encoding {
+  Utf8
+  Bytewise
+}
+pub fn Encoding::argument(Self, String) -> String
+pub fn Encoding::decode(Self, BytesView) -> String raise
+pub fn Encoding::path(Self, String) -> String raise
+
 pub struct Host {
+  encoding : Encoding
   // private fields
 }
 pub fn Host::diagnostic(Self, Error) -> String
 pub async fn Host::flush(Self) -> Unit
 pub fn Host::input(Self, @awk.InputRequest) -> @awk.InputReply
+pub fn Host::input_path(Self, String) -> String raise
 pub fn Host::io(Self, @awk.IORequest) -> @awk.IOReply
-pub fn Host::new() -> Self
+pub fn Host::new(encoding? : Encoding, sandbox? : Sandbox) -> Self
 pub fn Host::output(Self, String) -> String?
 pub fn Host::stage_stdin(Self, Bytes) -> Unit
+
+pub(all) struct Sandbox {
+  inputs : @set.Set[String]
+  location : String
+}
 
 // Type aliases
 

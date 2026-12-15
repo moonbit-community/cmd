@@ -3,10 +3,12 @@ priv struct ArchiveRead {
   path : String
   gzip : Bool
   ignore_zeros : Bool
+  pax : @ustar.PaxOptions
+  label : String?
   same_order : Bool
   occurrence : UInt64
   start : String?
-  strip : Int32
+  names : @ustar.NameOptions
   mut bytes : Bytes?
 }
 
@@ -44,6 +46,7 @@ async fn ArchiveRead::scan(
   block_numbers~ : Bool = false,
   omitted_dirs~ : Bool = false,
   until_next_name~ : Bool = false,
+  label_only~ : Bool = false,
 ) -> (@ustar.Selection, Array[@ustar.Record]) {
   let selection = @ustar.Selection::new(
     members.names,
@@ -58,6 +61,9 @@ async fn ArchiveRead::scan(
   @ustar.scan(
     self.data(),
     ignore_zeros=self.ignore_zeros,
+    pax=self.pax,
+    label_only~,
+    names=self.names,
     selection~,
     validate_tail~,
     block_numbers~,
@@ -69,6 +75,18 @@ async fn ArchiveRead::scan(
     },
     record => records.push(record),
   )
+  if self.label is Some(pattern) {
+    guard records.get(0) is Some(Volume(volume)) && volume.block == 0 else {
+      raise @archivefs.ArchiveError(
+        "Archive not labeled to match '\{pattern}'\ntar: Error is not recoverable: exiting now",
+      )
+    }
+    guard @fswalk.Glob::compile(pattern, match_slash=true).matches(volume.name) else {
+      raise @archivefs.ArchiveError(
+        "Volume '\{volume.name}' does not match '\{pattern}'\ntar: Error is not recoverable: exiting now",
+      )
+    }
+  }
   (selection, records)
 }
 
@@ -76,7 +94,6 @@ async fn ArchiveRead::scan(
 fn MemberOptions::plan_targets(
   self : MemberOptions,
   records : ArrayView[@ustar.Record],
-  strip~ : Int32,
   skip_existing~ : Bool = false,
   visit : (String, @archivefs.Member, @archivefs.ExtractionTarget) -> Unit,
 ) -> Unit raise {
@@ -85,15 +102,13 @@ fn MemberOptions::plan_targets(
   for record in records {
     match record {
       ChangeDirectory(index) => directory = index
-      Selected(entry) => {
-        let name = entry.strip_name(strip)
+      Selected(entry, name) =>
         if !name.is_empty() {
           let root = self.directories.0[directory].destination
           let output : @archivefs.Member = { name, content: entry.content, }
           let target = plan.add(output, directory=root).unwrap()
           visit(root, output, target)
         }
-      }
       _ => ()
     }
   }
@@ -144,7 +159,7 @@ async fn PlannedLists::find(
       validate_tail=false,
       until_next_name=true,
     )
-    members.plan_targets(records, strip=self.archive.strip, (root, output, _) => {
+    members.plan_targets(records, (root, output, _) => {
       let path = list_path(root, output.name)
       self.entries[path] = output.content
       let base = list_path(root, ".")

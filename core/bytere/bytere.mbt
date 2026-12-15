@@ -122,6 +122,24 @@ pub fn Pattern::group_count(self : Pattern) -> Int32 {
 }
 
 ///|
+/// Return the positions of the winning match without copying group strings.
+///
+/// ```mbt check
+/// test {
+///   let re = @bytere.compile("(a)(a)", extended=true)
+///   let hit = re.find_spans("xaa").unwrap()
+///   assert_eq(hit.group(2), Some((2, 3)))
+/// }
+/// ```
+pub fn Pattern::find_spans(
+  self : Pattern,
+  value : StringView,
+  start~ : Int32 = 0,
+) -> Spans? {
+  self.search(value, start, false, false, true)
+}
+
+///|
 /// Choose the earliest start, then the longest match. Captured strings are
 /// allocated only after the winning byte spans have been selected.
 pub fn Pattern::find(
@@ -130,22 +148,11 @@ pub fn Pattern::find(
   start~ : Int32 = 0,
 ) -> Hit? {
   self
-  .search(value, start, false, false, true)
+  .find_spans(value, start~)
   .map(result => {
-    let groups : Array[String?] = [
-      Some(value[result.start:result.end].to_owned()),
-    ]
-    for group in 0..<self.groups {
-      let left = result.captures[group * 2]
-      let right = result.captures[group * 2 + 1]
-      groups.push(
-        if left >= 0 && right >= left {
-          Some(value[left:right].to_owned())
-        } else {
-          None
-        },
-      )
-    }
+    let groups = Array::makei(self.groups + 1, i => {
+      result.group(i).map(range => value[range.0:range.1].to_owned())
+    })
     { start: result.start, end: result.end, groups, }
   })
 }
@@ -200,4 +207,40 @@ pub fn Pattern::rfind_span(
     }
   }
   None
+}
+
+///|
+/// Return the GNU C-locale regex diagnostic without a command prefix.
+///
+/// ```mbt check
+/// test {
+///   try @bytere.compile_posix("\\1") catch {
+///     err => assert_eq(err.gnu_message(), "Invalid back reference")
+///   } noraise {
+///     _ => fail("expected an invalid backreference")
+///   }
+/// }
+/// ```
+pub fn PatternError::gnu_message(self : PatternError) -> String {
+  let PatternError(reason) = self
+  match reason {
+    "unmatched opening parenthesis" => "Unmatched ( or \\("
+    "unmatched closing parenthesis" => "Unmatched ) or \\)"
+    "trailing backslash in regular expression" => "Trailing backslash"
+    "invalid backreference" => "Invalid back reference"
+    "invalid bracket range" => "Invalid range end"
+    "invalid character class name" => "Invalid character class name"
+    "invalid C-locale collating element" | "Invalid collation character" =>
+      "Invalid collation character"
+    "unterminated bracket expression" | "unterminated bracket element" =>
+      "Unmatched [, [^, [:, [., or [="
+    "repetition operator has no preceding expression" =>
+      "Invalid preceding regular expression"
+    "invalid repetition interval"
+    | "reversed repetition interval"
+    | "empty repetition interval" => "Invalid content of \\{\\}"
+    "unmatched interval opening" => "Unmatched \\{"
+    "repetition interval exceeds 32767" => "Regular expression too big"
+    _ => "Invalid regular expression"
+  }
 }

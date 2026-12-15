@@ -26,6 +26,9 @@ fn member_option(name : String) -> Bool {
     | "no-wildcards"
     | "wildcards-match-slash"
     | "no-wildcards-match-slash"
+    | "exclude-ignore"
+    | "exclude-ignore-recursive"
+    | "exclude-vcs-ignores"
     | "exclude-vcs"
     | "exclude-backups"
     | "exclude-caches"
@@ -59,6 +62,7 @@ priv struct MemberOptions {
   names : Array[@ustar.Operand]
   rules : Array[@ustar.PathPattern]
   tags : Array[ExclusionTag]
+  ignores : Array[IgnoreFile]
   mut options : @ustar.MatchOptions
   trailing : Array[String]
   mut fatal : Bytes?
@@ -74,12 +78,14 @@ priv struct MemberOptions {
   mut failed : Bool
   create : Bool
   quoting : NameQuoting
+  warnings : Warnings
 }
 
 ///|
 async fn MemberOptions::new(
   create~ : Bool,
   quoting~ : NameQuoting,
+  warnings~ : Warnings,
   archive_stdin~ : Bool,
   may_change_directory~ : Bool,
   planned_lists? : PlannedLists,
@@ -88,6 +94,7 @@ async fn MemberOptions::new(
     names: [],
     rules: [],
     tags: [],
+    ignores: [],
     options: @ustar.default_options,
     trailing: [],
     fatal: None,
@@ -115,6 +122,7 @@ async fn MemberOptions::new(
     failed: false,
     create,
     quoting,
+    warnings,
   }
 }
 
@@ -220,6 +228,25 @@ async fn MemberOptions::set_option(
       self.options = {
         ..options,
         match_slash: option == "wildcards-match-slash",
+      }
+    "exclude-ignore" | "exclude-ignore-recursive" =>
+      if self.create {
+        let file = self.filename(value.unwrap())
+        self.ignores.push({
+          operand: self.names.length(),
+          file,
+          inherited: file != ".cvsignore",
+        })
+      }
+    "exclude-vcs-ignores" =>
+      if self.create {
+        for file in [".gitignore", ".cvsignore", ".hgignore", ".bzrignore"] {
+          self.ignores.push({
+            operand: self.names.length(),
+            file,
+            inherited: true,
+          })
+        }
       }
     "exclude-vcs" => self.rules.push(@ustar.PathPattern::vcs())
     "exclude-backups" => self.rules.push(@ustar.PathPattern::backups())

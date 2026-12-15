@@ -2,35 +2,44 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cp [--no-preserve=mode] [-R] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nCopying requires --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nTree validation finishes before copying; existing empty directories report no copy.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n"
+  "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n      --attributes-only  Leave existing data intact and create new files empty.\n      --copy-contents    Read special files during recursion.\n      --debug            Show transfers, skips and copy methods.\n      --keep-directory-symlink  Follow directory links at the destination with -R --copy-contents.\n  -x, --one-file-system  Stay on each source filesystem during recursion (Linux procfs).\n      --parents          Recreate source paths under an existing target directory.\n  -s, --symbolic-link    Create symbolic links instead of copying file data (POSIX).\n  -Z, --context[=CTX]  Use the default label or request an explicit context.\n  -t DIR, --target-directory=DIR  Use DIR as the destination directory.\n      --sparse=WHEN      Use auto, always or never for sparse writes.\n      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable.\n      --strip-trailing-slashes  Remove trailing separators from source paths.\n      --help      display this help and exit\n      --version   display version and exit\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("archive", short='a'),
+    @cli.flag("attributes-only"),
     @cli.flag("backup", short='b').with_spellings(["-b"]),
     @cli.optional("backup-control").with_spellings(["--backup"]),
+    @cli.flag("copy-contents"),
+    @cli.flag("debug"),
+    @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
     @cli.flag("dereference", short='L'),
     @cli.flag("dereference-command-line", short='H'),
     @cli.flag("force", short='f'),
     @cli.flag("interactive", short='i'),
+    @cli.flag("keep-directory-symlink"),
     @cli.flag("no-clobber", short='n'),
     @cli.flag("no-dereference", short='P'),
     @cli.option("no-preserve"),
     @cli.flag("no-target-directory", short='T'),
+    @cli.flag("one-file-system", short='x'),
+    @cli.flag("parents"),
     @cli.flag("preserve", short='p').with_spellings(["-p"]),
     @cli.optional("preserve-attributes").with_spellings(["--preserve"]),
     @cli.flag("recursive", short='R'),
     @cli.flag("recursive", short='r').with_spellings(["-r"]),
     @cli.flag("remove-destination"),
+    @cli.option("sparse"),
+    @cli.optional("reflink"),
     @cli.flag("strip-trailing-slashes"),
     @cli.option("suffix", short='S'),
+    @cli.flag("symbolic-link", short='s'),
     @cli.option("target-directory", short='t'),
     @cli.flag("update", short='u').with_spellings(["-u"]),
     @cli.optional("update-mode").with_spellings(["--update"]),
     @cli.flag("verbose", short='v'),
-    @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
     @cli.optional("context").with_spellings(["--context"]),
     @cli.flag("help"),
     @cli.flag("version", repeatable=false),

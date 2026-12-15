@@ -1,6 +1,6 @@
 name = "cli/sed"
 
-version = "0.2.11"
+version = "0.2.12"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "sed command for MoonX."
 
 import {
-  "cli/core@0.11.63",
+  "cli/core@0.11.68",
 }

@@ -3,6 +3,7 @@ import {
   "moonbitlang/core/encoding/utf8",
   "cli/core/archivefs",
   "cli/core/fsops",
+  "cli/core/time_zone",
   "cli/core/zip_glob",
 }
 

@@ -94,12 +94,8 @@ async fn select_destination(
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
   let mut mode = "755"
-  let mut directory = false
-  let mut leading = false
+  let flags : Set[String] = Set([])
   let mut target = None
-  let mut no_target = false
-  let mut verbose = false
-  let mut backup_requested = false
   let mut backup_control = None
   let mut suffix = None
   let mut action = None
@@ -109,28 +105,17 @@ async fn run(args : ArrayView[String]) -> Int32 {
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
     (name, value) => {
+      flags.insert(name)
       match name {
         "help" => action = Some(Help)
         "version" => action = Some(Version)
-        "directory" => directory = true
-        "backup" | "backup-control" => {
-          backup_requested = true
-          if value is Some(_) {
-            backup_control = value
-          }
-        }
-        "suffix" => {
-          backup_requested = true
-          suffix = value
-        }
-        "leading" => leading = true
+        "backup-control" if value is Some(_) => backup_control = value
+        "suffix" => suffix = value
         "target-directory" if target is Some(_) =>
           action = Some(
             Invalid(Failure("multiple target directories specified")),
           )
         "target-directory" => target = value
-        "no-target-directory" => no_target = true
-        "verbose" => verbose = true
         "mode" => mode = value.unwrap()
         "context" if value is Some(_) =>
           warnings.push(
@@ -165,10 +150,20 @@ async fn run(args : ArrayView[String]) -> Int32 {
     Some(Invalid(error)) => raise error
     None => ()
   }
+  let directory = flags.contains("directory")
+  let leading = flags.contains("leading")
+  let strip = flags.contains("strip")
+  if directory && strip {
+    raise Failure(
+      "the strip option may not be used when installing a directory",
+    )
+  }
   if directory && target is Some(_) {
     raise Failure("target directory not allowed when installing a directory")
   }
-  let backup = if backup_requested {
+  let backup = if flags.contains("backup") ||
+    flags.contains("backup-control") ||
+    suffix is Some(_) {
     @fsops.backup_control(backup_control) catch {
       @fsops.FsOpError(message) => raise usage(message)
     }
@@ -191,21 +186,66 @@ async fn run(args : ArrayView[String]) -> Int32 {
     operands,
     target,
     directory~,
-    no_target~,
+    no_target=flags.contains("no-target-directory"),
     leading~,
   )
+  let permission = @filemode.creation(mode, directory~) catch {
+    _ => raise Failure("invalid mode " + @quoting.locale_word(mode))
+  }
+  if flags.contains("strip-program") && !strip {
+    @stdio.stderr.text.write(
+      "install: WARNING: ignoring --strip-program option as -s option was not specified\n",
+    )
+  }
+  let compare = flags.contains("compare")
+  if compare && strip {
+    raise usage("options --compare (-C) and --strip are mutually exclusive")
+  }
+  let special_mode = (permission.bits & 0o7000) != 0
+  if compare && special_mode {
+    @stdio.stderr.text.write(
+      "install: the --compare (-C) option is ignored when you specify a mode with non-permission bits\n",
+    )
+  }
+  // Reject unsupported attributes before -D can create parents or a backup
+  // can displace an existing entry.
+  if flags.contains("owner") || flags.contains("group") {
+    raise Failure("setting file ownership is unavailable on this host")
+  }
+  if strip {
+    raise Failure("stripping binary files is unavailable")
+  }
+  if flags.contains("preserve-timestamps") && !directory {
+    raise Failure("preserving file timestamps is unavailable on this host")
+  }
   guard @platform.permission_mutation_supported() else {
     raise Failure("POSIX permission setting is unavailable on this host")
   }
-  let permission = @copy.mode(mode) catch {
-    Failure(_) => raise Failure("invalid mode " + @quoting.locale_word(mode))
-    err => raise err
+  let output : @copy.Output = if flags.contains("debug") {
+    Debug
+  } else if flags.contains("verbose") {
+    Verbose
+  } else {
+    Quiet
+  }
+  let verbose = !(output is Quiet)
+  let options : @copy.FileOptions = {
+    permission: permission.bits,
+    output,
+    compare: compare && !special_mode,
+    backup,
+    suffix,
   }
   let mut status = 0
   match destination {
     Directories =>
       for path in sources {
-        @copy.directory(path, permission, verbose~) catch {
+        @copy.directory(
+          path,
+          permission.bits,
+          existing_bits=permission.affected,
+          verbose~,
+        ) catch {
           error => {
             report(error)
             status = 1
@@ -214,14 +254,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
       }
     File(dest) => {
       if leading {
-        @copy.directory(
-          @fsops.dirname(dest),
-          0o755,
-          set_existing=false,
-          verbose~,
-        )
+        @copy.directory(@fsops.dirname(dest), 0o755, verbose~)
       }
-      @copy.file(sources[0], dest, permission, verbose~, backup~, suffix~)
+      @copy.file(sources[0], dest, options)
     }
     IntoDirectory(path, create~) => {
       let prefix = path.trim_end(chars="/")
@@ -234,19 +269,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
             ": No such file or directory",
           )
         }
-        @copy.directory(dir, 0o755, set_existing=false, verbose~)
+        @copy.directory(dir, 0o755, verbose~)
       }
       let installed = if sources.length() > 1 { Some(Map([])) } else { None }
       for src in sources {
-        @copy.file(
-          src,
-          @fsops.destination_in(dir, src),
-          permission,
-          verbose~,
-          backup~,
-          suffix~,
-          installed?,
-        ) catch {
+        @copy.file(src, @fsops.destination_in(dir, src), options, installed?) catch {
           error => {
             report(error)
             status = 1

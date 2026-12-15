@@ -12,6 +12,8 @@ pub fn bytes(StringView) -> Bytes
 
 pub fn compile(String, extended? : Bool, emacs? : Bool, grep_syntax? : Bool, ignore_case? : Bool) -> Pattern raise
 
+pub fn compile_posix(String, extended? : Bool, gnu_extensions? : Bool, ignore_case? : Bool) -> Pattern raise PatternError
+
 pub fn compile_utf8(Array[String], fixed~ : Bool, extended~ : Bool, ignore_case~ : Bool) -> Utf8Pattern raise
 
 pub fn search_bytes(ArrayView[RecordMatcher], BytesView, whole? : Bool, word? : Bool) -> Array[RecordSearch]
@@ -22,6 +24,7 @@ pub fn text(BytesView) -> String
 pub(all) suberror PatternError {
   PatternError(String)
 }
+pub fn PatternError::gnu_message(Self) -> String
 
 // Types and methods
 pub(all) struct Hit {
@@ -40,6 +43,7 @@ pub fn LiteralSet::new(Array[Bytes]) -> Self?
 type Pattern
 pub fn Pattern::find(Self, String, start? : Int32) -> Hit?
 pub fn Pattern::find_span(Self, String, start? : Int32, whole? : Bool, word? : Bool) -> (Int32, Int32)?
+pub fn Pattern::find_spans(Self, StringView, start? : Int32) -> Spans?
 pub fn Pattern::group_count(Self) -> Int32
 pub fn Pattern::is_match(Self, String) -> Bool
 pub fn Pattern::record_matcher(Self) -> RecordMatcher
@@ -67,6 +71,13 @@ pub(all) enum RegexDialect {
   GnuAwk
   PosixAwk
 }
+
+pub struct Spans {
+  start : Int32
+  end : Int32
+  // private fields
+}
+pub fn Spans::group(Self, Int32) -> (Int32, Int32)?
 
 pub struct Utf8Pattern {
   // private fields

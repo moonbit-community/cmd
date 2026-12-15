@@ -44,13 +44,18 @@ async test "collection distinguishes equal member names in different source dire
       },
     )
   }
+  let times = []
   let entries = collect(
     ["common", "common", "./common"],
     recursive=true,
     preserve_names=true,
+    on_mtime=t => times.push(t),
     directory_for_operand=i => root + (if i == 1 { "/b" } else { "/a" }),
   )
   assert_eq(entries.map(entry => entry.name), ["common", "common", "./common"])
+  let first_time = @fs.mtime(root + "/a/common").sec()
+  let second_time = @fs.mtime(root + "/b/common").sec()
+  assert_eq(times, [first_time, second_time, first_time])
   guard entries[0].content is Regular(first) &&
     entries[1].content is Regular(second) &&
     entries[2].content is HardLink(link) else {

@@ -1,6 +1,7 @@
 import {
   "zhengming2004/awk",
   "moonbitlang/x/fs",
+  "cli/core/bytere",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/async/stdio",

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-12-04
+Updated: 2026-12-14
 
 ## Decision
 
@@ -22,11 +22,19 @@ NTFS. These path observations do not make a subsequent rename atomic with
 respect to the identity check. POSIX `test -ef` follows both final links and
 compares the two observations, returning false for a failed path lookup.
 
-POSIX `tail -F` compares the current pathname with the identity of its open
-regular file. A replacement starts at offset zero and a missing name remains
-eligible for retry. Polling can miss versions that appear and disappear between
-observations. The host open API has no nonblocking flag for a concurrent
-substitution of a FIFO; this profile covers rotation among regular files.
+`tail -f` keeps the open descriptor after a rename. POSIX `--follow=name`
+reopens the path after the configured number of unchanged polls and compares
+file identities. A different file starts at offset zero. `--retry` keeps
+missing names eligible for reopening. With descriptor following it applies
+only until the first successful open. The public API lacks filesystem
+notifications and a nonblocking open flag. Polling can miss short-lived
+versions, and the rotation profile covers regular files.
+
+Linux `tail --pid` observes each writer through its procfs directory and
+drains the open files once more after the last writer exits. This requires
+visibility into the writers' PID namespace. A hidden process can appear
+absent. Other hosts need a public process-existence query before enabling
+this mode.
 
 ## Mutation and identity boundaries
 
@@ -73,10 +81,10 @@ directory operations supported on Wasm, plus race regressions.
 
 | Operation | Supported behavior and deliberate limit | Condition for expansion |
 | --- | --- | --- |
-| cp | New destinations with --no-preserve=mode follow umask. Explicit --remove-destination detaches a single POSIX regular file or link. Default preservation and ordinary existing-file overwrite refuse; no-clobber/update skips remain. | Public mode, identity and handle operations; alias and partial-effect tests |
+| cp | New files and directories with --no-preserve=mode follow umask. POSIX symbolic links store the source path. Attributes-only opens preserve existing data. Explicit --remove-destination detaches a single POSIX file or link. | Public mode, cloning, allocation, hard-link and handle resize operations |
 | mv | Rename entries with ordered backup/prompt/update effects. Do not delete a remaining source to manufacture success; EXDEV has no copy/delete fallback. Equal-time interactive/older-only cases require comparable entry identities. | Identity and metadata-preserving fallback; link, time, mode and race tests |
 | touch | Create missing files; -c skips missing files. Existing timestamp updates refuse without changing content. | Public timestamp setter and preserved-content observations |
-| patch | Offset/fuzz, mixed hunk results, new rejects, stdout/dry-run and selected create/delete. Existing target, named-output and reject replacement refuse. | Mode-preserving replacement and safe reject identity/truncation |
+| patch | Standard output, dry runs, file creation, `/dev/null` deletion and `-E` removal of a clean empty result. Replace default rejects by rename. Existing content rewrites, named outputs and existing explicit reject files remain unsupported. | Mode-preserving replacement and safe reject identity/truncation |
 | sort output | Ordinary sort consumes inputs before truncating an existing target, preserving inode/mode. Streaming merge refuses an existing output. | Safe identity/truncation or a sound alias/late-read-error algorithm |
 | split/csplit | Exclusively create pieces; never truncate collisions or remove pre-existing names. | Handle identity/truncation and alias evidence |
 | xxd output | Exclusively create outputs; positioned reverse writes are supported. Existing outputs refuse. | Identity/handle/mode operations and backpatch failure tests |
@@ -171,6 +179,11 @@ preserves other hard links and symbolic-link referents. An explicit reject
 name has different semantics. GNU truncates the existing file with no-follow
 and preserves its inode and mode. That case still requires a public operation.
 
+For in-place mismatches, patch stages a copy of the original bytes before
+installing the selected backup. This preserves the input and avoids writing
+through an existing backup link. Request mode `0600` until the public API
+can report the input permissions.
+
 For regular files, symbolic chmod evaluates explicit-class expressions over
 the possible initial modes before mutating a path. A fixed result permits
 class copies, incremental clauses, special bits and conditional execute.
@@ -183,7 +196,7 @@ Expressions whose result depends on the file still require a public mode read.
 | mkdir/chmod | Numeric chmod uses directory identity for root protection and logical cycle detection. Traversal and target mutation follow their respective flags. Linux skips no-follow symlinks. An explicit no-follow change to a macOS symlink requires a public symlink permission setter. Verbose reports use the requested mode until a public permission reader exposes the old mode. Mkdir applies leaf modes and accepts mask-independent omitted-who results. |
 | rm | Explicit -i/-I uses original operand-count/recursive rules and a byte reader. A recursive `--one-file-system` operand can remove files and link entries in its own directory. A nested directory requires a comparable device ID, including for an empty mount point. Opaque file identity distinguishes entries but hides their device. The MoonX host lacks the Preview 1 `path_filestat_get` import. Revisit nested removal when public metadata exposes a device ID. Automatic write-protect prompting needs terminal state and raw permissions. |
 | ls | Selected layouts, quoting, ordering and explicit colors use actual metadata. Execute access does not substitute for mode bits; automatic color needs terminal detection. |
-| tree | Iterative traversal and postorder totals use actual metadata. Nested links are named leaves. Directory operands reached through a link can be listed. Directory counts, grouping and `-d` recognize links to directories. JSON preserves link type and HTML preserves link color. `-s` and size sorting query the entry itself. Target text needs readlink. macOS directory-size queries may reject. |
+| tree | Iterative traversal and postorder totals use actual metadata. Nested links are named leaves. Directory operands reached through a link can be listed. Directory counts, grouping and `-d` recognize links to directories. JSON preserves link type and HTML preserves link color. `-s` and size sorting query the entry itself. Target text needs readlink. macOS directory-size queries may reject. OSC 8 links use a canonical root. Without `--authority`, the host comes from Linux procfs or defaults to `localhost`. |
 | mktemp | Secure public randomness, exclusive creation and bounded collision retries establish ownership. No unsafe -u or inferred Windows ACL parity. |
 | csplit names | Windows trailing dot/space names reject until verbatim creation, reading, enumeration and cleanup work. POSIX padding remains supported. |
 | diff directories | Report FIFO/socket kinds without reading them. Distinct device numbers require public metadata. |
@@ -221,7 +234,7 @@ prevents ID reuse after deletion. Physical links, special files and unreadable
 references use their path identity. A missing identity reports a capability
 error. On Windows the public identity API supports NTFS.
 
-The public file identity supports equality. Linux [procfs](https://docs.kernel.org/filesystems/proc.html) also exposes numeric metadata. For `find`, pin a readable file or directory, match its identity against `/proc/self/fd` before and after reading `fdinfo`, then join the mount ID with `mountinfo`. This avoids assuming Wasm handles are OS descriptors. Compare [device numbers](https://raw.githubusercontent.com/bminor/glibc/master/bits/sysmacros.h) per starting path for `-xdev` and `-mount`. Bind mounts of the same device remain traversable.
+The public file identity supports equality. Linux [procfs](https://docs.kernel.org/filesystems/proc.html) also exposes numeric metadata. For `find`, `tree`, `du` and `stat`, `core/mountinfo` pins a readable file or directory, matches its identity against `/proc/self/fd` before and after reading `fdinfo`, then joins the mount ID with `mountinfo`. This avoids assuming Wasm handles are OS descriptors. Compare [device numbers](https://raw.githubusercontent.com/bminor/glibc/master/bits/sysmacros.h) per starting path. `find -xdev` and `tree -x` retain mount points. `du -x` omits the crossing entry, including a mounted file. Bind mounts of the same device remain traversable.
 
 Physical symlinks and special files use the parent for mount information. Opening them could follow a link or block on a FIFO. This misses independent file mounts. Reject their own inode queries. Hosts without Linux procfs need a public numeric identity and filesystem type API for these operations. Link count, mode and numeric ownership are also missing for `-links`, `-perm`, user and group predicates, `-ls` and `-fls`. `-lname` and `-ilname` can decide non-links, an empty pattern and `*` from the selected entry type. Other link comparisons need the exact stored text. A canonical path loses that spelling. If an inode, mount or link-text comparison is unavailable, skip the rest of that entry’s expression. Otherwise negation or an alternative branch could run an unintended action. Keep output streams open for subsequent entries after a missing inode or mount field.
 
@@ -354,11 +367,11 @@ GNU du includes regular files and symbolic links in apparent bytes. Directory
 entries contribute zero bytes and one inode each. Du traverses directory
 trees and uses x identities for POSIX duplicate suppression and cycle checks.
 Windows directory walks require physical traversal and explicit link counting.
-The starting operand is depth zero. `du -d N` limits the records written while traversal still measures every descendant. `du -b -d 2` reports logical bytes and `du --inodes -d 2` reports entry counts. Default `du -d 2` needs each entry's allocated block count (`st_blocks`). Logical length cannot supply this value for sparse files. GNU `du -x` compares the device of each included child with the root device. This also applies to mounted files. A command-line operand needs no such comparison. The released file identity supplies equality only. MoonX can therefore count files and directories with no included children. It reports an affected directory before adding it to the grand total and continues with other operands.
+The starting operand is depth zero. `du -d N` limits the records written while traversal still measures every descendant. `du -b -d 2` reports logical bytes and `du --inodes -d 2` reports entry counts. Default `du -d 2` needs each entry's allocated block count (`st_blocks`). Logical length cannot supply this value for sparse files. GNU `du -x` compares the device of each included child with the root device. This also applies to mounted files. A command-line operand needs no such comparison. Linux procfs supplies these numbers for accessible entries. On other platforms, reject directories with included children before adding them to the grand total and continue with other operands.
 
 MoonBit filesystem paths are strings. `du --files0-from` preserves a leading UTF-8 BOM as part of a name and diagnoses records containing malformed UTF-8, then continues with representable names. Exclusion patterns can match the encoded filename bytes. Raw path operands require a public byte-path interface. The `strings` argument parser uses UTF-8 strings. A response file containing malformed UTF-8 before its first NUL produces a diagnostic during expansion.
 
-Formatted `stat` timestamps and `du --time` use the public access, modification and status-change timestamps. `stat --cached=always` and `never` need control over attribute-cache policy. Default and terse `stat` records also need mode bits, numeric file identity, ownership and allocated blocks. The device number of a block or character special file needs `st_rdev`.
+`stat %i` uses the verified inode. `%d`, `%D`, `%Hd` and `%Ld` use the mount device and its major and minor components. Formatted `stat` timestamps and `du --time` use the public access, modification and status-change timestamps. `stat --cached=always` and `never` need control over attribute-cache policy. Default and terse `stat` records also need mode bits, numeric file identity, ownership and allocated blocks. The device number of a block or character special file needs `st_rdev`.
 
 Linux df obtains mount device numbers and visible paths from `/proc/self/mountinfo`. It can select a GNU-style mount label for a bind-mounted pseudo-filesystem and display the original operand in `--output=file`.
 
@@ -384,6 +397,21 @@ operations on the supported MoonX host.
 
 Install opens the regular source before detaching an existing destination and creates the replacement exclusively. A directory link can be followed as a target directory or replaced as a leaf under `-T`. For regular files with matching identities, install and cp compare the containing directories and entry names before detaching a distinct hard link. Install refuses to detach the source symlink itself. Only explicitly numbered backups permit overwriting a destination installed earlier in the same invocation. Backup selection uses the shared filesystem version allocator. Failed data copies restore the renamed backup, while a failure applying the final mode leaves the completed copy and its backup in place. POSIX mode setting and replacement require a caller-controlled destination tree.
 
+[GNU install](https://github.com/coreutils/coreutils/blob/v9.11/src/install.c)
+checks permissions, ownership and contents before skipping a copy. MoonX can
+prove a difference with the size or with positioned reads, leaving the source
+cursor ready for copying. Equal bytes cannot prove equal metadata. In that
+case `-C` rejects the operand before backup or removal. Revisit with public
+mode, uid and gid readers. Debug output describes the buffered copy path.
+
+Install and chmod share the octal and symbolic grammar in `core/filemode`.
+Install evaluates from zero with a zero umask. An existing directory requires
+a complete ordinary mode or a no-op. A full assignment applies the requested
+bits directly and cannot retain unmentioned set-ID bits. Partial updates need
+a permission reader. Owner, group and file time changes need public setters.
+Stripping requires a supported binary rewriter. Until then these operations
+fail before parent creation or replacement.
+
 Truncate can open a path with truncation to zero.
 A positioned last-byte write extends a regular file when the caller controls
 concurrent writers. Arbitrary shrinking, or zeroing an already-checked handle
@@ -400,6 +428,22 @@ source followed to its own symlink destination can disappear between removal
 and open. A missing source before removal preserves the old destination.
 The caller must control the destination namespace throughout the operation.
 
+`cp -s` can store the source operand directly. On POSIX, `-sf` stages a link
+beside the destination before renaming it into place. Copying a source link
+verbatim still requires a public readlink operation. Creating and preserving
+hard links needs a hard-link creation API. Directory traversal checks both
+passes against the same link policy. Linux `cp -x` compares device numbers
+for directories using procfs. The public host interface lacks portable
+device numbers for this comparison.
+
+`cp --attributes-only` can open an existing file without truncating it.
+The mode reader and ownership and time setters remain unavailable. For
+`--sparse=always`, positioned writes omit zero blocks. A final zero byte
+sets the length of a trailing hole and may allocate one extra block. Source
+allocation and extent queries would allow automatic hole detection. Without
+a clone operation, `--reflink=auto` falls back to buffered copying and a
+required clone fails before removal.
+
 Relative symbolic links use the resolved source and the physical parent of the new link. An unresolved source link requires its stored target text, so `ln -sr` reports the `readlink` boundary before moving or removing an existing destination.
 
 ## Archive members
@@ -407,11 +451,21 @@ Relative symbolic links use the resolved source and the physical parent of the n
 Tar can preserve directory enumeration order or sort names by their encoded bytes. The public directory API exposes entry names and directory status. File identities support equality. Sorting multiple children by inode requires a numeric inode or a directory-entry ordering API.
 
 GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linux.
-Linux, macOS and Windows run the same Wasm command modules. The ustar reader
+Linux, macOS and Windows run the same Wasm command modules. The tar reader
 checks header sums, sizes, padding and termination. The standard gzip and ZIP
 codecs check compressed data and ZIP checksums within the 64 MiB budget.
-Zip previews enumerate names and sizes without opening payloads. The bounded ZIP32 writer chooses Store when Deflate does not reduce a file and records modification times. The ZIP APIs do not expose precompressed insertion or timestamp setters. ZIP BZip2 encoding requires another codec. File ownership and permission restoration depend on filesystem APIs.
+
+Tar creation starts from deterministic header values. The public file API
+does not provide portable owner lookups or a full source mode. Explicit
+IDs, names and modes affect archive headers only. Collection supplies source
+times in member order for clamping and detailed creation listings. This
+keeps repeated names distinct across directory changes. Revisit the defaults
+when portable ownership and mode queries are available.
+
+Zip previews enumerate names and sizes without opening payloads. Date selection and header generation share the local DOS timestamp conversion. The bounded ZIP32 writer checks input and converted payload sizes separately. It calculates CRCs after line conversion. By default, Store replaces Deflate when compression saves no space. Forced descriptors keep the chosen method. The writer retains per-entry metadata until comments are available and then writes the central directory. The ZIP APIs do not expose precompressed insertion or timestamp setters. ZIP BZip2 encoding requires another codec. File ownership and permission restoration depend on filesystem APIs.
 Unzip reads the central directory by offset in regular files and buffers streamed archives within the same limit. Listings and archive comments need only directory metadata. Member filters run before payload reads. Basename extraction validates original paths before discarding directory components, and extraction finishes validating selected contents before creating files.
+ZipInfo and automatic text conversion read the creator version and internal attributes from the validated central directory. Name conversion precedes matching. Control characters are quoted only for display. The codec verifies raw bytes while the output adapter normalizes line endings across chunks, keeping CRCs and size limits independent of text conversion.
+
 The public async filesystem supplies directory enumeration and exclusive file
 creation. A member can supply regular-file bytes or a directory. Archive modes,
 ownership, timestamps and links do not alter host metadata.
@@ -428,6 +482,12 @@ separate contracts.
 Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. With `--hard-dereference`, tar reads the payload at each occurrence of a regular file. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.
 
 Listing and extraction apply the same filesystem limit if a matched member requires opening a non-UTF-8 `-C` directory. An unmatched operand can leave that directory unopened.
+
+Tar resolves GNU and PAX member names before matching or planning disk writes.
+Extension headers and volume labels never become extraction targets. PAX
+creation omits source access and change times because the archive collector
+provides only modification times. Preserving those fields would require
+portable metadata from the filesystem API.
 
 Tar reads list contents as bytes and preserves them for member matching and diagnostics. Opening a named list or collecting a listed source still requires a UTF-8 filesystem path. Repeated list files are identified by the filesystem's opaque identity where available, with canonical paths as a fallback.
 

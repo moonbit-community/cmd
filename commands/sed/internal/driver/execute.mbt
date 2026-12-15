@@ -1,5 +1,8 @@
 ///|
 priv struct Runtime {
+  list_width : Int32
+  posix_eof : Bool
+  trace : Trace?
   mut previous : PreparedPattern?
   mut missing_newline : Bool
   mut quit_status : Int32?
@@ -34,6 +37,7 @@ async fn Address::matches(
 ) -> Bool {
   match self {
     Number(n) => n == input.number
+    Every(n, step) => input.number >= n && (input.number - n) % step == 0
     Last => !input.has_next()
     Search(re) => re.resolve(runtime).matches(space)
   }
@@ -46,45 +50,44 @@ async fn Command::selected(
   space : Space,
   runtime : Runtime,
 ) -> Bool {
-  let mut selected = false
+  guard self.first is Some(first) else { return !self.invert }
+  guard self.last is Some(end) else {
+    return first.matches(input, space, runtime) != self.invert
+  }
   let line = input.number
-  if self.last is Some(end) {
-    let was_inside = self.inside
-    let starts = if self.inside {
-      false
-    } else if self.first is Some(Number(n)) {
-      !self.closed && line >= n
-    } else {
-      self.first.unwrap().matches(input, space, runtime)
-    }
-    if !self.inside && starts {
-      self.inside = true
-    }
-    selected = self.inside
-    if self.inside {
-      let ended = match end {
-        Number(n) => line >= n
-        Last => !input.has_next()
-        Search(_) => was_inside && end.matches(input, space, runtime)
-      }
-      if ended {
-        self.inside = false
-        self.closed = true
-        if end is Number(n) && line > n {
-          selected = !was_inside &&
-            self.first.unwrap().matches(input, space, runtime)
+  let (start, exact_start) = match self.range {
+    Active(n) => (n, false)
+    Inactive | Closed => {
+      if first is Number(n) {
+        if self.range is Closed || line < n {
+          return self.invert
         }
+      } else if !first.matches(input, space, runtime) {
+        return self.invert
       }
+      self.range = Active(line)
+      // A regex end is first tested on the next visit.
+      if end is At(Search(_)) {
+        return !self.invert
+      }
+      (line, !(first is Number(n) && line > n))
     }
-  } else {
-    selected = self.first is None ||
-      self.first.unwrap().matches(input, space, runtime)
   }
-  if self.invert {
-    !selected
-  } else {
-    selected
+  let ended = match end {
+    At(Number(n)) => line >= n
+    At(address) => address.matches(input, space, runtime)
+    After(n) => line - start >= n
+    NextMultiple(n) => line / n > start / n
+    Immediate => true
   }
+  if ended {
+    self.range = Closed
+    // A branch can skip a numeric end. Only an exact start still matches.
+    if end is At(Number(n)) && line > n {
+      return exact_start != self.invert
+    }
+  }
+  !self.invert
 }
 
 ///|
@@ -403,7 +406,7 @@ async fn execute_cycles(
   let separator = if runtime.delimiter == b'\n' { "\n" } else { "\u0000" }
   let mut hold = Space::from_text("", true)
   let queue : Array[String] = []
-  for ;; {
+  cycle~: for ;; {
     if !queue.is_empty() {
       flush_append(queue, runtime)
     }
@@ -412,16 +415,22 @@ async fn execute_cycles(
       None =>
         match input.next() {
           Some(line) => line
-          None => break
+          None => break cycle~
         }
     }
     let mut pattern = Space::from_bytes(line.data, line.terminated)
+    if runtime.trace is Some(trace) {
+      trace.input(input, pattern)
+    }
     let mut replaced = false
     let mut pc = 0
     let mut print_cycle = true
     while pc < commands.length() {
       let command = commands[pc]
-      let selected = if command.first is None && command.last is None {
+      if runtime.trace is Some(trace) {
+        trace.command(pc, command)
+      }
+      let selected = if command.first is None {
         !command.invert
       } else {
         command.selected(input, pattern, runtime)
@@ -434,7 +443,7 @@ async fn execute_cycles(
         continue
       }
       match command.action {
-        Label | EndGroup | Group(_) => ()
+        Label(_) | EndGroup | Group(_) => ()
         Jump(target) => {
           pc = target
           continue
@@ -450,7 +459,8 @@ async fn execute_cycles(
           }
         }
         Print => runtime.emit_space(pattern)
-        List(width) => runtime.list(pattern, width)
+        List(width) =>
+          runtime.list(pattern, width.unwrap_or(runtime.list_width))
         PrintFirst =>
           match pattern.text().find(separator) {
             Some(end) => runtime.emit(pattern.text()[:end].to_owned(), true)
@@ -470,13 +480,13 @@ async fn execute_cycles(
                 pattern.text()[end + 1:].to_owned(),
                 pattern.terminated,
               )
+              if runtime.trace is Some(trace) {
+                trace.space(pattern)
+              }
               pc = 0
               continue
             }
-            None => {
-              print_cycle = false
-              break
-            }
+            None => continue cycle~
           }
         Quit(status, flush_cycle~) => {
           if flush_cycle {
@@ -485,7 +495,7 @@ async fn execute_cycles(
             }
             flush_append(queue, runtime, force=true)
           }
-          runtime.quit_status = Some(status)
+          runtime.quit_status = Some(status.unwrap_or(0) & 255)
           return
         }
         HoldCopy => hold = pattern
@@ -500,7 +510,7 @@ async fn execute_cycles(
         Append(text) => queue.push(text)
         Insert(text) => runtime.text(text)
         Change(text) => {
-          if !command.inside {
+          if !(command.range is Active(_)) {
             runtime.text(text)
           }
           print_cycle = false
@@ -512,10 +522,7 @@ async fn execute_cycles(
             runtime.emit_space(pattern)
           }
           if !input.has_next() {
-            if join && !quiet {
-              runtime.emit_space(pattern)
-            }
-            print_cycle = false
+            print_cycle = join && !runtime.posix_eof
             break
           }
           flush_append(queue, runtime)
@@ -530,29 +537,24 @@ async fn execute_cycles(
         Transliterate(table) => pattern = table.apply(pattern)
         Substitute(reference, replacement, global, occurrence, print) => {
           let prepared = reference.resolve(runtime)
-          let re = prepared.pattern
-          let mut r = 0
-          while r < replacement.length() {
-            if replacement[r] == '\\' && r + 1 < replacement.length() {
-              r += 1
-              if replacement[r] >= '1' &&
-                replacement[r] <= '9' &&
-                replacement[r].to_int() - 48 > re.group_count() {
-                fail("invalid replacement backreference")
-              }
-            }
-            r += 1
+          if reference is Previous {
+            prepared.prepare_substitution(replacement)
           }
-          // Resolve executed-pattern history and validate replacement references
-          // before a byte rejection can bypass text conversion or matching.
+          // A byte rejection must not hide errors from an empty pattern.
           if !prepared.rejects(pattern) {
+            let text = pattern.text()
+            let registers = runtime.trace.map(_ => StringBuilder())
             let (value, changed) = @program.substitute(
-              re,
-              pattern.text(),
+              prepared.pattern,
+              text,
               replacement,
               global,
               occurrence,
+              registers?,
             )
+            if registers is Some(report) && !report.is_empty() {
+              runtime.output.write_bytes(@bytere.bytes(report.to_string()))
+            }
             if changed {
               pattern = Space::from_text(value, pattern.terminated)
               replaced = true
@@ -563,7 +565,26 @@ async fn execute_cycles(
           }
         }
       }
+      if runtime.trace is Some(trace) {
+        match command.action {
+          HoldCopy | HoldAppend | Get => trace.space(hold, held=true)
+          Exchange => {
+            trace.space(pattern)
+            trace.space(hold, held=true)
+          }
+          Next
+          | Join
+          | GetAppend
+          | Clear
+          | Transliterate(_)
+          | Substitute(_, _, _, _, _) => trace.space(pattern)
+          _ => ()
+        }
+      }
       pc += 1
+    }
+    if runtime.trace is Some(_) {
+      runtime.output.write_bytes(b"END-OF-CYCLE:\n")
     }
     if print_cycle && !quiet {
       if runtime.buffer_space(pattern) is Some(output) {

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "stat",
-  "help": "Usage: stat [-L] -c FORMAT FILE...\n{{help:format:0}}\n{{help:dereference:0}}\n{{help:printf:0}}\n{{help:cached:0}}\n{{help:file-system:0}}\n{{help:terse:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n",
+  "help": "Usage: stat [-L] -c FORMAT FILE...\n{{help:format:0}}\n{{help:dereference:0}}\n{{help:printf:0}}\n{{help:cached:0}}\n{{help:file-system:0}}\n{{help:terse:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. On Linux with procfs, use %i for inode, %d or %D for filesystem device and %Hd or %Ld for its major or minor number. macOS directory sizes, raw mode, ownership and allocated blocks require additional metadata.\n",
   "catalog_options": [
     "format",
     "dereference",

@@ -9,7 +9,11 @@ test "MAKEFLAGS applies the last keep-going and silent setting" {
     dry_run: false,
     always_make: false,
     keep_going: false,
-    what_if: Map([]),
+    old_files: Set([]),
+    new_files: Set([]),
+    ignore_errors: false,
+    question: false,
+    output: MakeOutput::new(".", 0, false),
   }
   let stop = apply_makefile_flags(settings, [
     "-k", "--stop", "--quiet", "--no-silent",
@@ -32,7 +36,7 @@ async test "shell expansion keeps status newline rules and immediate assignment"
   let database : Database = {
     cwd: ".",
     variables,
-    command_line_variables: Map([]),
+    environment_overrides: false,
     exported: ExportPolicy::new([]),
     rules: Map([]),
     default_target: None,
@@ -64,7 +68,7 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
   let database : Database = {
     cwd: ".",
     variables: Map([]),
-    command_line_variables: Map([]),
+    environment_overrides: false,
     exported: ExportPolicy::new([]),
     rules: Map([]),
     default_target: None,
@@ -85,7 +89,11 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
     dry_run: false,
     always_make: false,
     keep_going: false,
-    what_if: Map([]),
+    old_files: Set([]),
+    new_files: Set([]),
+    ignore_errors: false,
+    question: false,
+    output: MakeOutput::new(".", 0, false),
   }
   let ready = @semaphore.Semaphore(2)
   let ack = @semaphore.Semaphore(2)
@@ -104,6 +112,7 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
             ack.acquire()
             events.push(node.target + "-done")
           }
+          Built
         })
       })
       ready.acquire()
@@ -114,7 +123,7 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
       assert_true(events.contains("right"))
       ack.release()
       ack.release()
-      build.wait()
+      assert_eq(build.wait(), 0)
       assert_eq(events.filter(event => event == "shared").length(), 1)
       assert_eq(events.last(), Some("all"))
     })
@@ -122,23 +131,19 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
   parse_makefile("broken:\nafter: broken\nindependent:\n", database, ".", 0)
   for keep_going in [false, true] {
     let visited : Array[String] = []
-    try
-      build_targets(
-        ["after", "independent"],
-        database,
-        { ..settings, jobs: 1, keep_going, },
-        execute=(node, _, _) => {
-          visited.push(node.target)
-          if node.target == "broken" {
-            raise MakeError("fixture failure")
-          }
-        },
-      )
-    catch {
-      _ => ()
-    } noraise {
-      _ => fail("failed prerequisite was reported as success")
-    }
+    let status = build_targets(
+      ["after", "independent"],
+      database,
+      { ..settings, jobs: 1, keep_going, },
+      execute=(node, _, _) => {
+        visited.push(node.target)
+        if node.target == "broken" {
+          raise MakeError("fixture failure")
+        }
+        Built
+      },
+    )
+    assert_eq(status, 2)
     assert_false(visited.contains("after"))
     assert_eq(visited.contains("independent"), keep_going)
   }
@@ -157,7 +162,11 @@ async test "fatal expansion prevents queued targets even with keep going" {
     dry_run: false,
     always_make: false,
     keep_going: true,
-    what_if: Map([]),
+    old_files: Set([]),
+    new_files: Set([]),
+    ignore_errors: false,
+    question: false,
+    output: MakeOutput::new(".", 0, false),
   }
   let visited : Array[String] = []
   try
@@ -183,7 +192,7 @@ async test "make parser expands variables and merges rule dependencies" {
   let database : Database = {
     cwd: ".",
     variables: Map([]),
-    command_line_variables: Map([]),
+    environment_overrides: false,
     exported: ExportPolicy::new([]),
     rules: Map([]),
     default_target: None,
@@ -200,7 +209,10 @@ async test "make parser expands variables and merges rule dependencies" {
     fail("missing parsed rule")
   }
   debug_inspect(rule.dependencies, content="[\"first\", \"second\"]")
-  debug_inspect(rule.recipes, content="[\"printf $@:$<:$^\"]")
+  debug_inspect(
+    rule.recipes.map(recipe => recipe.text),
+    content="[\"printf $@:$<:$^\"]",
+  )
 }
 
 ///|
@@ -208,7 +220,7 @@ async test "make parser marks phony targets declared before their rule" {
   let database : Database = {
     cwd: ".",
     variables: Map([]),
-    command_line_variables: Map([]),
+    environment_overrides: false,
     exported: ExportPolicy::new([]),
     rules: Map([]),
     default_target: None,
@@ -221,7 +233,10 @@ async test "make parser marks phony targets declared before their rule" {
     fail("missing phony rule")
   }
   assert_true(rule.phony)
-  debug_inspect(rule.recipes, content="[\"echo clean\"]")
+  debug_inspect(
+    rule.recipes.map(recipe => recipe.text),
+    content="[\"echo clean\"]",
+  )
 }
 
 ///|
@@ -229,7 +244,7 @@ async test "make conditionals select one rule and pattern dependencies use stems
   let database : Database = {
     cwd: ".",
     variables: Map([]),
-    command_line_variables: Map([]),
+    environment_overrides: false,
     exported: ExportPolicy::new([]),
     rules: Map([]),
     default_target: None,

@@ -1,6 +1,6 @@
 # patch
 
-Apply unified or context patches through MoonX.
+Apply unified, context or normal diffs through MoonX.
 
 ## Usage
 
@@ -8,9 +8,11 @@ Apply unified or context patches through MoonX.
 moonx cli/patch --dry-run -p1 -i changes.patch
 
 moonx cli/patch -p1 -i changes.patch --output=- > patched.txt
+
+moonx cli/patch -n -l -D FEATURE -o - source.c changes.diff
 ```
 
-Read a patch from stdin or -i, resolve target paths and apply matching hunks. Offset matching and fuzz are supported; default fuzz is two.
+Read a patch from standard input, `-i` or the second operand. For a normal diff, supply the original file or use an `Index:` line. `-n`, `-c` and `-u` select the input format. By default, matching allows offsets and up to two lines of fuzz.
 
 ## Common options
 
@@ -25,18 +27,27 @@ Read a patch from stdin or -i, resolve target paths and apply matching hunks. Of
 | `-r VALUE`, `--reject-file VALUE` | write rejected hunks to a new FILE; - discards |
 | `-R`, `--reverse` | apply additions as removals and vice versa |
 | `--dry-run` | check without writing or deleting files |
+| `-n`, `--normal` | require normal diff input |
+| `-l`, `--ignore-whitespace` | match runs of spaces and tabs loosely |
+| `-D VALUE`, `--ifdef VALUE` | wrap changes in preprocessor conditionals |
+| `-N`, `--forward` | skip patches that appear reversed |
 | `-F VALUE`, `--fuzz VALUE` | Ignore up to this many outer context lines. Default: `2`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `-v`, `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
 
-Relative input, target and reject paths use the directory selected by `-d`, including any intermediate symbolic links and `..`.
+Use `-l` to match runs of spaces and tabs. Internal gaps must still be present. A CRLF patch normally loses the trailing carriage returns. Use `--binary` to keep them when patching a CRLF file.
 
-- Rewriting existing files and named --output paths are rejected because source mode metadata is unavailable. Use --dry-run or --output=-; creating a new patch target remains supported.
-- A default `.rej` file is replaced with a new regular file. Other links to the previous file retain their contents. An explicit `-r FILE` requires a new file. Binary patches and extended rename/mode patch formats are unsupported.
+If the first hunk matches in the opposite direction, `-N` skips the patch, `-t` switches direction and `-f` keeps the requested direction. Without these options, patch uses the default answers to the reversal prompts.
+
+- Paths are relative to the directory selected by `-d`, including any intermediate symbolic links and `..`.
+- Use `--dry-run` to check a patch or `-o -` to print the result. In-place changes can create a file, delete a file through a `/dev/null` patch or remove a file left empty by a successful `-E` patch. Rewriting existing content and named `-o` outputs require source mode metadata unavailable in MoonX.
+- On a mismatch during in-place patching, patch saves the original bytes in `FILE.orig` or the next numbered backup if numbered backups exist. Use `--no-backup-if-mismatch` to disable this. Backups request mode `0600` because the original permissions are unavailable.
+- `--reject-format=unified` and `--reject-format=context` select the reject format. A default `.rej` replaces the directory entry and leaves other links intact. `-r FILE` requires a new file and `-r -` discards rejects.
+- Git binary, rename and mode patches are unsupported.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

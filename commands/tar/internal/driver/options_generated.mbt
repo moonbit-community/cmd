@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tar -c|-t|-x [-zO] -f ARCHIVE [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n  -f  Use this archive or - for a standard stream.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n  --numeric-owner  Print numeric user and group IDs.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n"
+  "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n  -c  Create an archive.\n  -t  List member names.\n  -x, --extract, --get  Extract selected members.\n      --test-label  Print the volume label or test it against the supplied names.\n  -V, --label=TEXT  Write a volume label or require a matching label when reading.\n  -f, --file=ARCHIVE  Use ARCHIVE or - for a standard stream. The default is -.\n  -z, --gzip, --gunzip, --ungzip  Use gzip compression.\n  -O  Extract file contents to stdout.\n  -C DIRECTORY  Change directory for following member names.\n  -v --verbose  List processed members; repeat for stored metadata.\n  --recursion  Descend into selected directories.\n  --no-recursion  Select directory entries without their descendants.\n      --hard-dereference  Store each hard-linked file with its own contents.\n  --full-time  Include seconds in verbose listing times.\n  --utc  Select detailed listings with UTC timestamps.\n      --numeric-owner  Use numeric IDs without user and group names.\n  -k --keep-old-files  Report an error if an extracted file already exists.\n  --skip-old-files  Leave existing files in place during extraction.\n      --strip-components=NUMBER  remove leading components on extraction\n      --transform=EXPR, --xform=EXPR  rewrite member names or link targets\n      --one-top-level[=DIR]  extract under DIR or the archive base name\n      --show-transformed-names, --show-stored-names  list the resulting names\n      --index-file=FILE        write listings and verbose output to FILE\n  -i, --ignore-zeros           read past zero blocks\n  -b, --blocking-factor=BLOCKS  set the number of 512-byte blocks per record\n      --record-size=BYTES      set the archive record size\n  -K, --starting-file=MEMBER   start at the first matching member\n  -s, --same-order, --preserve-order  process names in archive order\n      --occurrence[=NUMBER]   select a numbered occurrence of each named member\n      --exclude=PATTERN       omit paths that match PATTERN\n      --exclude-vcs           omit version-control files and directories\n      --exclude-ignore=FILE  Read exclusion patterns from FILE in each visited directory.\n      --exclude-ignore-recursive=FILE  Read directory exclusion files while descending the tree.\n      --exclude-vcs-ignores  Use Git, CVS, Mercurial and Bazaar ignore files when creating archives.\n      --exclude-backups       omit editor backup names\n      --wildcards             match subsequent names as wildcard patterns\n      --no-wildcards          match subsequent names literally\n      --anchored              match from the start of the path\n      --no-anchored           match beginning at any path component\n      --ignore-case           ignore case when matching subsequent names\n      --no-ignore-case        match subsequent names case-sensitively\n      --wildcards-match-slash      allow wildcards to match /\n      --no-wildcards-match-slash   keep wildcards within one path component\n  -R, --block-number          show archive block numbers\n      --show-omitted-dirs     report skipped directories\n      --add-file=FILE         add FILE at this position\n      --unquote               decode escapes in subsequent names\n      --no-unquote            keep subsequent names literal\n      --quoting-style=STYLE   choose the file name quoting style\n      --quote-chars=STRING    additionally quote these characters\n      --no-quote-chars=STRING remove these characters from the quoting set\n  -X FILE, --exclude-from=FILE read exclusion patterns from FILE\n      --sort=ORDER            choose none, name or inode directory order\n  -T FILE, --files-from=FILE  read member names from FILE\n      --null                  read NUL-separated verbatim names\n      --no-null               resume newline separation and options\n      --verbatim-files-from    read each entry literally\n      --no-verbatim-files-from resume file-list option processing\n      --exclude-caches  Keep only the directory and its valid CACHEDIR.TAG marker.\n      --exclude-caches-under  Keep a tagged cache directory and omit its contents.\n      --exclude-caches-all  Omit directories containing a valid CACHEDIR.TAG marker.\n      --exclude-tag=FILE  Keep only the directory and the named marker.\n      --exclude-tag-under=FILE  Keep a directory containing FILE and omit its contents.\n      --exclude-tag-all=FILE  Omit directories containing FILE.\n  -?, --help  Show command help.\n  --version  Show the package version.\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n  -H, --format=FORMAT  Select gnu (default), oldgnu, ustar, v7, posix or pax headers.\n      --posix       Create a POSIX (PAX) archive.\n      --pax-option=LIST  Set PAX delete, exthdr.name or globexthdr.name.\n      --old-archive, --portability  Create a V7 archive.\n  -o  Create a V7 archive or extract without restoring ownership.\n      --owner=USER  Set the stored user by ID or NAME:ID.\n      --group=GROUP  Set the stored group by ID or NAME:ID.\n      --mode=MODE  Set octal or symbolic permissions in archive headers.\n      --mtime=DATE  Set modification times using @SECONDS or an ISO date.\n      --clamp-mtime  Keep source modification times earlier than --mtime.\n  -a, --auto-compress  Choose gzip for .gz, .tgz and .taz output names.\n      --no-auto-compress  Disable compression selection by suffix.\n      --ignore-failed-read  Warn and continue when a named input cannot be found.\n  -B, --read-full-records  Accumulate short reads to fill archive records, the default.\n      --force-local  Treat archive names containing a colon as local paths.\n  -m, --touch  Leave extracted files with their creation-time timestamps.\n      --no-same-owner  Extract as the current user.\n      --no-same-permissions  Use host creation permissions when extracting.\n      --no-acls  Omit access control lists.\n      --no-xattrs  Omit extended attributes.\n      --no-selinux  Omit SELinux security contexts.\n      --usage  Show a short usage summary.\n      --warning=KEYWORD  Enable or suppress a warning category.\n"
 }
 
 ///|
@@ -11,6 +11,8 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("create", short='c'),
     @cli.flag("list", short='t'),
     @cli.flag("extract", short='x').with_spellings(["-x", "--extract", "--get"]),
+    @cli.flag("test-label"),
+    @cli.option("label", short='V'),
     @cli.option("file", short='f'),
     @cli.flag("gzip", short='z').with_spellings([
       "-z", "--gzip", "--gunzip", "--ungzip",
@@ -29,6 +31,8 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("keep-old-files", short='k'),
     @cli.flag("skip-old-files"),
     @cli.option("strip-components"),
+    @cli.option("transform").with_spellings(["--transform", "--xform"]),
+    @cli.optional("one-top-level"),
     @cli.flag("show-transformed-names").with_spellings([
       "--show-transformed-names", "--show-stored-names",
     ]),
@@ -43,6 +47,9 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.optional("occurrence"),
     @cli.option("exclude"),
     @cli.flag("exclude-vcs"),
+    @cli.option("exclude-ignore"),
+    @cli.option("exclude-ignore-recursive"),
+    @cli.flag("exclude-vcs-ignores"),
     @cli.flag("exclude-backups"),
     @cli.flag("wildcards"),
     @cli.flag("no-wildcards"),
@@ -73,5 +80,28 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("exclude-tag"),
     @cli.option("exclude-tag-under"),
     @cli.option("exclude-tag-all"),
+    @cli.option("format", short='H'),
+    @cli.flag("posix"),
+    @cli.option("pax-option"),
+    @cli.flag("old-archive").with_spellings(["--old-archive", "--portability"]),
+    @cli.flag("old-style", short='o').with_spellings(["-o"]),
+    @cli.option("owner"),
+    @cli.option("group"),
+    @cli.option("mode"),
+    @cli.option("mtime"),
+    @cli.flag("clamp-mtime"),
+    @cli.flag("auto-compress", short='a'),
+    @cli.flag("no-auto-compress"),
+    @cli.flag("ignore-failed-read"),
+    @cli.flag("read-full-records", short='B'),
+    @cli.flag("force-local"),
+    @cli.flag("touch", short='m'),
+    @cli.flag("no-same-owner"),
+    @cli.flag("no-same-permissions"),
+    @cli.flag("no-acls"),
+    @cli.flag("no-xattrs"),
+    @cli.flag("no-selinux"),
+    @cli.flag("usage"),
+    @cli.option("warning"),
   ]
 }

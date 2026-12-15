@@ -1,6 +1,7 @@
 ///|
 pub struct Mount {
-  device : UInt64
+  major : UInt32
+  minor : UInt32
   kind : String
 }
 
@@ -18,12 +19,9 @@ pub fn Table::new() -> Table {
 ///|
 // Linux dev_t stores the low eight minor bits below the low twelve major
 // bits. The remaining minor and major bits occupy the upper two fields.
-fn device_number(text : StringView) -> UInt64 raise {
-  guard text.split_once(":") is Some((major, minor)) else {
-    fail("invalid device number in mountinfo")
-  }
-  let major = @string.parse_uint(major, radix=10).to_uint64()
-  let minor = @string.parse_uint(minor, radix=10).to_uint64()
+pub fn Mount::device(self : Mount) -> UInt64 {
+  let major = self.major.to_uint64()
+  let minor = self.minor.to_uint64()
   ((major & 0xfffUL) << 8) |
   ((major & 0xfffff000UL) << 32) |
   (minor & 0xffUL) |
@@ -39,11 +37,13 @@ fn Table::parse(self : Table, text : String) -> Map[String, Mount] raise {
     }
     guard line.split_once(" - ") is Some((fields, rest)) &&
       fields.split(" ").collect() is [id, _, device, _, target, ..] &&
-      rest.split_once(" ") is Some((name, _)) else {
+      rest.split_once(" ") is Some((name, _)) &&
+      device.split_once(":") is Some((major, minor)) else {
       fail("invalid mountinfo record")
     }
     let mount : Mount = {
-      device: device_number(device),
+      major: @string.parse_uint(major, radix=10),
+      minor: @string.parse_uint(minor, radix=10),
       kind: name.to_owned(),
     }
     if target == "/" {
@@ -64,14 +64,22 @@ async fn Table::load(self : Table) -> Map[String, Mount] {
 }
 
 ///|
-pub async fn Table::estimate(self : Table, kind : String) -> Float? {
+pub(all) enum Presence {
+  Root
+  Mounted
+  Absent
+}
+
+///|
+/// Locate a filesystem type in the current mount namespace.
+pub async fn Table::classify(self : Table, kind : String) -> Presence {
   let mounts = self.load()
   if kind == self.root_type {
-    Some(0.7)
+    Root
   } else if mounts.values().any(m => m.kind == kind) {
-    Some(0.3)
+    Mounted
   } else {
-    None
+    Absent
   }
 }
 

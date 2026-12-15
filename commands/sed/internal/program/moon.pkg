@@ -2,6 +2,7 @@ import {
   "cli/core/bytere",
   "cli/core/textwidth",
   "moonbitlang/core/buffer",
+  "moonbitlang/core/int",
   "moonbitlang/core/string",
 }
 

@@ -241,8 +241,10 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "sed: no previous regular expression\n",
-      "comparison": "contract"
+      "expected_stderr_text": "sed: -e expression #1, char 0: no previous regular expression\n",
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9"
     },
     {
       "id": "p1-sed-unterminated-repeat",
@@ -392,8 +394,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/sed@0.2.11 metadata contract",
-      "expected_stdout_text": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n  -s, --separate   Treat input files as separate streams.\n  -z, --null-data  Terminate records with NUL.\n  -u, --unbuffered  Read minimal input and flush output between records.\n  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping.\n  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation.\n      --follow-symlinks  Follow symlinks in in-place mode.\n      --sandbox    Disable e, r, R, w, W and substitution e/w operations.\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
+      "source_version": "workspace cli/sed@0.2.12 metadata contract",
+      "expected_stdout_text": "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n  -s, --separate   Treat input files as separate streams.\n  -z, --null-data  Terminate records with NUL.\n  -u, --unbuffered  Read minimal input and flush output between records.\n  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping.\n  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation.\n      --follow-symlinks  Follow symlinks in in-place mode.\n      --posix      Disable GNU extensions in subsequent scripts.\n      --debug      Print the compiled program and trace execution.\n      --sandbox    Disable e, r, R, w, W and substitution e/w operations.\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, first~step, ranges (including ,+N and ,~N) and !.\nUse -E for extended regular expressions. Basic syntax is the default.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n",
       "expected_stderr_text": ""
     },
     {
@@ -411,8 +413,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/sed@0.2.11 metadata contract",
-      "expected_stdout_text": "sed 0.2.11\n",
+      "source_version": "workspace cli/sed@0.2.12 metadata contract",
+      "expected_stdout_text": "sed 0.2.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -2443,10 +2445,9 @@
       "expected_stdout_hex": "",
       "source_version": "GNU sed 4.9; C-byte execution model",
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "coverage": [],
       "timeout_ms": 10000,
-      "diagnostic_reason": "GNU status/stdout are retained; stderr follows the documented project diagnostic format.",
       "expected_stderr_text": "sed: can't find label for jump to `missing'\n"
     },
     {
@@ -2469,10 +2470,9 @@
       "expected_stdout_hex": "",
       "source_version": "GNU sed 4.9; C-byte execution model",
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "coverage": [],
       "timeout_ms": 10000,
-      "diagnostic_reason": "GNU status/stdout are retained; stderr follows the documented project diagnostic format.",
       "expected_stderr_text": "sed: can't find label for jump to `missing'\n"
     },
     {
@@ -2494,11 +2494,10 @@
       "expected_stdout_hex": "",
       "source_version": "GNU sed 4.9; C-byte execution model",
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "coverage": [],
       "timeout_ms": 10000,
-      "diagnostic_reason": "GNU status/stdout are retained; stderr follows the documented project diagnostic format.",
-      "expected_stderr_text": "sed: \":\" lacks a label\n"
+      "expected_stderr_text": "sed: -e expression #1, char 1: \":\" lacks a label\n"
     },
     {
       "id": "sed-spec-static-open-group",
@@ -2519,11 +2518,10 @@
       "expected_stdout_hex": "",
       "source_version": "GNU sed 4.9; C-byte execution model",
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "coverage": [],
       "timeout_ms": 10000,
-      "diagnostic_reason": "GNU status/stdout are retained; stderr follows the documented project diagnostic format.",
-      "expected_stderr_text": "sed: unmatched `{'\n"
+      "expected_stderr_text": "sed: -e expression #1, char 0: unmatched `{'\n"
     },
     {
       "id": "sed-spec-static-close-group",
@@ -2544,11 +2542,10 @@
       "expected_stdout_hex": "",
       "source_version": "GNU sed 4.9; C-byte execution model",
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "coverage": [],
       "timeout_ms": 10000,
-      "diagnostic_reason": "GNU status/stdout are retained; stderr follows the documented project diagnostic format.",
-      "expected_stderr_text": "sed: unexpected `}'\n"
+      "expected_stderr_text": "sed: -e expression #1, char 3: unexpected `}'\n"
     },
     {
       "id": "sed-spec-static-late-regex",
@@ -2569,11 +2566,10 @@
       "expected_stdout_hex": "",
       "source_version": "GNU sed 4.9; C-byte execution model",
       "comparison": "contract",
-      "oracle": false,
+      "oracle": true,
       "coverage": [],
       "timeout_ms": 10000,
-      "diagnostic_reason": "GNU status/stdout are retained; stderr follows the documented project diagnostic format.",
-      "expected_stderr_text": "sed: unmatched opening parenthesis\n"
+      "expected_stderr_text": "sed: -e expression #1, char 9: Unmatched ( or \\(\n"
     },
     {
       "id": "sed-spec-lazy-unused-last-after-quit",
@@ -3109,13 +3105,14 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "sed: strings for `y' command are different lengths\n",
+      "expected_stderr_text": "sed: -e expression #1, char 7: strings for `y' command are different lengths\n",
       "comparison": "contract",
       "coverage": [
         "expression"
       ],
-      "oracle": false,
-      "stdin_text": "abc"
+      "oracle": true,
+      "stdin_text": "abc",
+      "source_version": "GNU sed 4.9"
     },
     {
       "id": "upstream-sed-separate-last",
@@ -8182,6 +8179,4664 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "sed: -e expression #1, char 9: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-posix-execute",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "e"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `e'\n"
+    },
+    {
+      "id": "upstream-sed-posix-filename",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "F"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `F'\n"
+    },
+    {
+      "id": "upstream-sed-posix-version-command",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "v"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `v'\n"
+    },
+    {
+      "id": "upstream-sed-posix-clear",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "z"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `z'\n"
+    },
+    {
+      "id": "upstream-sed-posix-format",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "L"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `L'\n"
+    },
+    {
+      "id": "upstream-sed-posix-quit-now",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "Q"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `Q'\n"
+    },
+    {
+      "id": "upstream-sed-posix-negative-test",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "T"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `T'\n"
+    },
+    {
+      "id": "upstream-sed-posix-read-line",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "R input"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `R'\n"
+    },
+    {
+      "id": "upstream-sed-posix-write-line",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "W ignored"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `W'\n"
+    },
+    {
+      "id": "upstream-sed-posix-range-append",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2a\\x"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-range-insert",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2i\\x"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-range-list",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2l"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-range-number",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2="
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-range-quit",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2q"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-range-read",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2r input"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-inline-append",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a text"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: expected \\ after `a', `c' or `i'\n"
+    },
+    {
+      "id": "upstream-sed-posix-inline-insert",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "i text"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: expected \\ after `a', `c' or `i'\n"
+    },
+    {
+      "id": "upstream-sed-posix-inline-change",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "c text"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: expected \\ after `a', `c' or `i'\n"
+    },
+    {
+      "id": "upstream-sed-posix-missing-text",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: expected \\ after `a', `c' or `i'\n"
+    },
+    {
+      "id": "upstream-sed-posix-incomplete",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a\\"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: incomplete command\n"
+    },
+    {
+      "id": "upstream-sed-posix-partial-text",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a\\\nx\\"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 5: incomplete command\n"
+    },
+    {
+      "id": "upstream-sed-posix-quit-code",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "q12"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-posix-list-width",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "l 35"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: extra characters after command\n"
+    },
+    {
+      "id": "upstream-sed-posix-zero-range",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "0,/a/p"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 6: invalid usage of line address 0\n"
+    },
+    {
+      "id": "upstream-sed-posix-zero-read",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "0r input"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: invalid usage of line address 0\n"
+    },
+    {
+      "id": "upstream-sed-posix-step",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1~2p"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: unknown command: `~'\n"
+    },
+    {
+      "id": "upstream-sed-posix-relative-end",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "2,+1p"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: unexpected `,'\n"
+    },
+    {
+      "id": "upstream-sed-posix-step-end",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "5,~4p"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: unexpected `,'\n"
+    },
+    {
+      "id": "upstream-sed-posix-address-case",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "/a/Ip"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: unknown command: `I'\n"
+    },
+    {
+      "id": "upstream-sed-posix-address-multi",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "/a/Mp"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: unknown command: `M'\n"
+    },
+    {
+      "id": "upstream-sed-posix-case-lower",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/Y/i"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-case-upper",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/Y/I"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-eval",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/Y/e"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-multiline-lower",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/Y/m"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-multiline-upper",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/Y/M"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-invalid-later-flag",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/Y/gi2"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-double-invert",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1!!p"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 3: multiple `!'s\n"
+    },
+    {
+      "id": "upstream-sed-posix-basic-plus",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a\\+/X/g"
+      ],
+      "files": [],
+      "stdin_text": "aaa a+\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aaa X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-option",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a\\?/X/g"
+      ],
+      "files": [],
+      "stdin_text": "aaa a?\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aaa X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-choice",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a\\|b/X/g"
+      ],
+      "files": [],
+      "stdin_text": "a b a|b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a b X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-word",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\w/X/g"
+      ],
+      "files": [],
+      "stdin_text": "w word\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X Xord\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-boundary",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\bx\\b/Y/g"
+      ],
+      "files": [],
+      "stdin_text": "x bxb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "x Y\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-space",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\s/X/g"
+      ],
+      "files": [],
+      "stdin_text": "s s\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-groups",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\(a\\)\\1/\\1B/"
+      ],
+      "files": [],
+      "stdin_text": "aa\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aB\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-basic-interval",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a\\{2,3\\}/X/g"
+      ],
+      "files": [],
+      "stdin_text": "aaa aa\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-class",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\t[\\t]\\t/X/"
+      ],
+      "files": [],
+      "stdin_text": "\tt\t\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-bracket-escape",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/[\\n]/X/g"
+      ],
+      "files": [],
+      "stdin_text": "n\\\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "XX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-bad-ref",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/abc/\\1X/g"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-whole-ref",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/x/[\\0:&&]/"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "[x:xx]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-literal-case",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/abc/\\U&\\E/"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "UabcE\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-append",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a\\\ntext"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\ntext\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-insert",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "i\\text"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "text\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-range-change",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,2c\\\nC"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "C\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-single-N",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "N"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-odd-N",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "N"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-append-N",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a\\\nz\nN"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-even-N",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "N;s/\\n/+/g"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a+b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-number-end-zero",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1,0p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-closing",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\)/X/"
+      ],
+      "files": [],
+      "stdin_text": ")\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-extended",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-E",
+        "s/(.+)/{\\1}/"
+      ],
+      "files": [],
+      "stdin_text": "hi+\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "{hi+}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-extended-plus",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-E",
+        "s/(.\\+)/{\\1}/"
+      ],
+      "files": [],
+      "stdin_text": "hi+\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "h{i+}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-extended-word",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-E",
+        "s/\\w+/{&}/g"
+      ],
+      "files": [],
+      "stdin_text": "hi www\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "hi {www}\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-late",
+      "command": "sed",
+      "args": [
+        "-e",
+        "s/x/y/i",
+        "--posix",
+        "-e",
+        "s/y/z/"
+      ],
+      "files": [],
+      "stdin_text": "X\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "z\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-early",
+      "command": "sed",
+      "args": [
+        "-e",
+        "p",
+        "--posix",
+        "-e",
+        "Q"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #2, char 1: unknown command: `Q'\n"
+    },
+    {
+      "id": "upstream-sed-posix-early-extended",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-e",
+        "s/a+/X/",
+        "-E",
+        "-e",
+        "s/b+/Y/"
+      ],
+      "files": [],
+      "stdin_text": "aaa bbb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "aaa Y\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-after-expression",
+      "command": "sed",
+      "args": [
+        "-e",
+        "N",
+        "--posix"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-file",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-f",
+        "edit"
+      ],
+      "files": [
+        {
+          "path": "edit",
+          "content_text": "s/a/b/\n# x\n1,2=\n"
+        }
+      ],
+      "stdin_text": "one\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file edit line 3: command only uses one address\n"
+    },
+    {
+      "id": "upstream-sed-posix-split-append",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-e",
+        "a\\",
+        "-e",
+        "after"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: incomplete command\n"
+    },
+    {
+      "id": "upstream-sed-posix-sandbox-exec",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "--posix",
+        "e x"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `e'\n"
+    },
+    {
+      "id": "upstream-sed-posix-sandbox-read",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "--sandbox",
+        "r name"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-posix-sandbox-flag",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "--posix",
+        "s/x/y/e"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-sandbox-write",
+      "command": "sed",
+      "args": [
+        "--sandbox",
+        "--posix",
+        "s/x/y/w out"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-posix-stdin",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-f",
+        "-"
+      ],
+      "files": [],
+      "stdin_text": "# test\ns/a/b/I\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file - line 2: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-posix-separate",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-s",
+        "N",
+        "one",
+        "two"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "a\n"
+        },
+        {
+          "path": "two",
+          "content_text": "b\nc\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-null",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "-z",
+        "N"
+      ],
+      "files": [],
+      "stdin_text": "a\u0000b\u0000c\u0000",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\u0000b\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-correct-N",
+      "command": "sed",
+      "args": [
+        "N"
+      ],
+      "files": [],
+      "stdin_text": "last\n",
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-correct-flags",
+      "command": "sed",
+      "args": [
+        "s/a/b/i;Q7"
+      ],
+      "files": [],
+      "stdin_text": "A\n",
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 7,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-correct-refs",
+      "command": "sed",
+      "args": [
+        "s/a/\\9x/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-correct-override",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a/b/i"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C",
+        "POSIXLY_CORRECT": "1"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: unknown option to `s'\n"
+    },
+    {
+      "id": "upstream-sed-debug-empty",
+      "command": "sed",
+      "args": [
+        "--debug",
+        ""
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\nINPUT:   'STDIN' line 1\nPATTERN: a\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-comment",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "#comment"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\nINPUT:   'STDIN' line 1\nPATTERN: a\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-print",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "p"
+      ],
+      "files": [],
+      "stdin_text": "one\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  p\nINPUT:   'STDIN' line 1\nPATTERN: one\nCOMMAND: p\none\nEND-OF-CYCLE:\none\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-list",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "l 6"
+      ],
+      "files": [],
+      "stdin_text": "a\tb\\\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  l 6\nINPUT:   'STDIN' line 1\nPATTERN: a\\tb\\\\\nCOMMAND: l 6\na\\tb\\\n\\\\$\nEND-OF-CYCLE:\na\tb\\\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-quit",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "q 42"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 42,
+      "expected_stdout_text": "SED PROGRAM:\n  q 42\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: q 42\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-immediate",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "Q"
+      ],
+      "files": [],
+      "stdin_text": "one\ntwo\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  Q\nINPUT:   'STDIN' line 1\nPATTERN: one\nCOMMAND: Q\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-blocks",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "1{h;2{p};G};2!d"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1 {\n    h\n    2 {\n      p\n    }\n    G\n  }\n  2! d\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1 {\nCOMMAND:   h\nHOLD:    a\nCOMMAND:   2 {\nCOMMAND:   }\nCOMMAND:   G\nPATTERN: a\\na\nCOMMAND: }\nCOMMAND: 2! d\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 1 {\nCOMMAND: }\nCOMMAND: 2! d\nEND-OF-CYCLE:\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-branch",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "/b/b end;s/a/A/g;:end;p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  /b/ b end\n  s/a/A/g\n  :end\n  p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: /b/ b end\nCOMMAND: s/a/A/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: A\nCOMMAND: :end\nCOMMAND: p\nA\nEND-OF-CYCLE:\nA\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: /b/ b end\nCOMMAND: :end\nCOMMAND: p\nb\nEND-OF-CYCLE:\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-miss",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/absent/x/g"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/absent/x/g\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/absent/x/g\nPATTERN: a\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-match",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s@a@X@2gIp"
+      ],
+      "files": [],
+      "stdin_text": "aAbA\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/X/igp2\nINPUT:   'STDIN' line 1\nPATTERN: aAbA\nCOMMAND: s/a/X/igp2\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\naXbX\nPATTERN: aXbX\nEND-OF-CYCLE:\naXbX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-capture",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\(a\\)\\(a\\)/\\2-\\1/g"
+      ],
+      "files": [],
+      "stdin_text": "zaaaa\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/\\\\(a\\\\)\\\\(a\\\\)/\\2-\\1/g\nINPUT:   'STDIN' line 1\nPATTERN: zaaaa\nCOMMAND: s/\\\\(a\\\\)\\\\(a\\\\)/\\2-\\1/g\nMATCHED REGEX REGISTERS\n  regex[0] = 1-3 'aa'\n  regex[1] = 1-2 'a'\n  regex[2] = 2-3 'a'\nPATTERN: za-aa-a\nEND-OF-CYCLE:\nza-aa-a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-optional",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\(a\\)\\?b\\(c\\)/X/"
+      ],
+      "files": [],
+      "stdin_text": "bc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/\\\\(a\\\\)\\\\?b\\\\(c\\\\)/X/\nINPUT:   'STDIN' line 1\nPATTERN: bc\nCOMMAND: s/\\\\(a\\\\)\\\\?b\\\\(c\\\\)/X/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'bc'\nPATTERN: X\nEND-OF-CYCLE:\nX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-zero",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/^/hello /"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/^/hello /\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/^/hello /\nMATCHED REGEX REGISTERS\n  regex[0] = 0-0 ''\nPATTERN: hello a\nEND-OF-CYCLE:\nhello a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-numeric-miss",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/Y/3"
+      ],
+      "files": [],
+      "stdin_text": "aa\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/Y/3\nINPUT:   'STDIN' line 1\nPATTERN: aa\nCOMMAND: s/a/Y/3\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: aa\nEND-OF-CYCLE:\naa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-previous",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "/a/s//A/g"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  /a/ s//A/g\nINPUT:   'STDIN' line 1\nPATTERN: abc\nCOMMAND: /a/ s//A/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: Abc\nEND-OF-CYCLE:\nAbc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-empty-match",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/x*/Y/g"
+      ],
+      "files": [],
+      "stdin_text": "ab\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/x*/Y/g\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: s/x*/Y/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-0 ''\nPATTERN: YaYbY\nEND-OF-CYCLE:\nYaYbY\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-slashes",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s@a/b@x/y@g"
+      ],
+      "files": [],
+      "stdin_text": "a/b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a\\/b/x/y/g\nINPUT:   'STDIN' line 1\nPATTERN: a/b\nCOMMAND: s/a\\/b/x/y/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-3 'a/b'\nPATTERN: x/y\nEND-OF-CYCLE:\nx/y\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-slash-escape",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a\\/b/y/"
+      ],
+      "files": [],
+      "stdin_text": "a/b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a\\/b/y/\nINPUT:   'STDIN' line 1\nPATTERN: a/b\nCOMMAND: s/a\\/b/y/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-3 'a/b'\nPATTERN: y\nEND-OF-CYCLE:\ny\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-transliterate",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "y/cba/dba/"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  y/c/d/\nINPUT:   'STDIN' line 1\nPATTERN: abc\nCOMMAND: y/c/d/\nPATTERN: abd\nEND-OF-CYCLE:\nabd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-spaces",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "h;H;x;z;g;G"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  h\n  H\n  x\n  z\n  g\n  G\nINPUT:   'STDIN' line 1\nPATTERN: x\nCOMMAND: h\nHOLD:    x\nCOMMAND: H\nHOLD:    x\\nx\nCOMMAND: x\nPATTERN: x\\nx\nHOLD:    x\nCOMMAND: z\nPATTERN: \nCOMMAND: g\nHOLD:    x\nCOMMAND: G\nPATTERN: x\\nx\nEND-OF-CYCLE:\nx\nx\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-join",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "N;P;D"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  N\n  P\n  D\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: N\nPATTERN: a\\nb\nCOMMAND: P\na\nCOMMAND: D\nPATTERN: b\nCOMMAND: N\nPATTERN: b\\nc\nCOMMAND: P\nb\nCOMMAND: D\nPATTERN: c\nCOMMAND: N\nEND-OF-CYCLE:\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-drop",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "D"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  D\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: D\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-next",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "n;p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  n\n  p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: n\na\nPATTERN: b\nCOMMAND: p\nb\nEND-OF-CYCLE:\nb\nINPUT:   'STDIN' line 3\nPATTERN: c\nCOMMAND: n\nc\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-change",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "1,2cX"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1,2 c\\X\n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1,2 c\\X\n\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 1,2 c\\X\n\nX\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-append",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "a hello\np"
+      ],
+      "files": [],
+      "stdin_text": "one\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  a\\hello\n\n  p\nINPUT:   'STDIN' line 1\nPATTERN: one\nCOMMAND: a\\hello\n\nCOMMAND: p\none\nEND-OF-CYCLE:\none\nhello\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-insert",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "i hello"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  i\\hello\n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: i\\hello\n\nhello\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-escapes",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "l"
+      ],
+      "files": [],
+      "stdin_text": "\u0001\u0007\b\t\u000b\f\r\\\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  l\nINPUT:   'STDIN' line 1\nPATTERN: \\o001\\a\\o010\\t\\v\\f\\r\\\\\nCOMMAND: l\n\\001\\a\\b\\t\\v\\f\\r\\\\$\nEND-OF-CYCLE:\n\u0001\u0007\b\t\u000b\f\r\\\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-without-lf",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "p;="
+      ],
+      "files": [],
+      "stdin_text": "a",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  p\n  =\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: p\naCOMMAND: =\n\n1\nEND-OF-CYCLE:\na",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-control-regex",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\t/\\n/g"
+      ],
+      "files": [],
+      "stdin_text": "a\tb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/\\t/\n/g\nINPUT:   'STDIN' line 1\nPATTERN: a\\tb\nCOMMAND: s/\\t/\n/g\nMATCHED REGEX REGISTERS\n  regex[0] = 1-2 '\t'\nPATTERN: a\\nb\nEND-OF-CYCLE:\na\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-zero-range",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "0,/end/!p"
+      ],
+      "files": [],
+      "stdin_text": "a\nend\nx\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  0,/end/! p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 0,/end/! p\nEND-OF-CYCLE:\na\nINPUT:   'STDIN' line 2\nPATTERN: end\nCOMMAND: 0,/end/! p\nEND-OF-CYCLE:\nend\nINPUT:   'STDIN' line 3\nPATTERN: x\nCOMMAND: 0,/end/! p\nx\nEND-OF-CYCLE:\nx\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-inverted",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "!d;1!p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  !d\n  1! p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: !d\nCOMMAND: 1! p\nEND-OF-CYCLE:\na\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: !d\nCOMMAND: 1! p\nb\nEND-OF-CYCLE:\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-test",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/b/;t end;z;:end"
+      ],
+      "files": [],
+      "stdin_text": "a\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/b/\n  t end\n  z\n  :end\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/b/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: b\nCOMMAND: t end\nCOMMAND: :end\nEND-OF-CYCLE:\nb\nINPUT:   'STDIN' line 2\nPATTERN: c\nCOMMAND: s/a/b/\nPATTERN: c\nCOMMAND: t end\nCOMMAND: z\nPATTERN: \nCOMMAND: :end\nEND-OF-CYCLE:\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-test-negative",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/b/;T end;z;:end"
+      ],
+      "files": [],
+      "stdin_text": "a\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/b/\n  T end\n  z\n  :end\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/b/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: b\nCOMMAND: T end\nCOMMAND: z\nPATTERN: \nCOMMAND: :end\nEND-OF-CYCLE:\n\nINPUT:   'STDIN' line 2\nPATTERN: c\nCOMMAND: s/a/b/\nPATTERN: c\nCOMMAND: T end\nCOMMAND: :end\nEND-OF-CYCLE:\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-branch-no-label",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "b;d"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  b\n  d\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: b\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-no-input",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "1{p;2{=};q}"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1 {\n    p\n    2 {\n      =\n    }\n    q\n  }\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-loop",
+      "command": "sed",
+      "args": [
+        "--debug",
+        ":a;s/aa/a/;ta"
+      ],
+      "files": [],
+      "stdin_text": "aaa\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  :a\n  s/aa/a/\n  t a\nINPUT:   'STDIN' line 1\nPATTERN: aaa\nCOMMAND: :a\nCOMMAND: s/aa/a/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'aa'\nPATTERN: aa\nCOMMAND: t a\nCOMMAND: :a\nCOMMAND: s/aa/a/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'aa'\nPATTERN: a\nCOMMAND: t a\nCOMMAND: :a\nCOMMAND: s/aa/a/\nPATTERN: a\nCOMMAND: t a\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-delete-in-group",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "1{d};p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1 {\n    d\n  }\n  p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1 {\nCOMMAND:   d\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND:   1 {\nCOMMAND:   }\nCOMMAND:   p\nb\nEND-OF-CYCLE:\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-literal-amp",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/\\&-\\0/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/&-&/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/&-&/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: &-a\nEND-OF-CYCLE:\n&-a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-escaped-dot",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\./dot/"
+      ],
+      "files": [],
+      "stdin_text": "a.b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/\\\\./dot/\nINPUT:   'STDIN' line 1\nPATTERN: a.b\nCOMMAND: s/\\\\./dot/\nMATCHED REGEX REGISTERS\n  regex[0] = 1-2 '.'\nPATTERN: adotb\nEND-OF-CYCLE:\nadotb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-multiline",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "N;s/\\n/+/"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  N\n  s/\\n/+/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: N\nPATTERN: a\\nb\nCOMMAND: s/\\n/+/\nMATCHED REGEX REGISTERS\n  regex[0] = 1-2 '\n'\nPATTERN: a+b\nEND-OF-CYCLE:\na+b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-bare-number",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "=;F"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  =\n  F\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: =\n1\nCOMMAND: F\n-\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-address-range",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "/b/,3!p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  /b/,3! p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: /b/,3! p\na\nEND-OF-CYCLE:\na\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: /b/,3! p\nEND-OF-CYCLE:\nb\nINPUT:   'STDIN' line 3\nPATTERN: c\nCOMMAND: /b/,3! p\nEND-OF-CYCLE:\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-separate",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-s",
+        "-n",
+        "1p",
+        "one",
+        "two"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "a\nb\n"
+        },
+        {
+          "path": "two",
+          "content_text": "c\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1 p\nINPUT:   'one' line 1\nPATTERN: a\nCOMMAND: 1 p\na\nEND-OF-CYCLE:\nINPUT:   'one' line 2\nPATTERN: b\nCOMMAND: 1 p\nEND-OF-CYCLE:\nINPUT:   'two' line 1\nPATTERN: c\nCOMMAND: 1 p\nc\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-null",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-z",
+        "N;P"
+      ],
+      "files": [],
+      "stdin_text": "a\u0000b\u0000",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  N\n  P\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: N\nPATTERN: a\\o000b\nCOMMAND: P\na\u0000END-OF-CYCLE:\na\u0000b\u0000",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-quiet",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-n",
+        "2p"
+      ],
+      "files": [],
+      "stdin_text": "one\ntwo\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  2 p\nINPUT:   'STDIN' line 1\nPATTERN: one\nCOMMAND: 2 p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: two\nCOMMAND: 2 p\ntwo\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-late",
+      "command": "sed",
+      "args": [
+        "-e",
+        "s/x/y/g",
+        "--debug"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/x/y/g\nINPUT:   'STDIN' line 1\nPATTERN: x\nCOMMAND: s/x/y/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'x'\nPATTERN: y\nEND-OF-CYCLE:\ny\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-posix",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "--posix",
+        "N"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix",
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  N\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: N\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-bad",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "--posix",
+        "F"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix",
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `F'\n"
+    },
+    {
+      "id": "upstream-sed-debug-sandbox",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "--sandbox",
+        "e"
+      ],
+      "files": [],
+      "stdin_text": "x\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+    },
+    {
+      "id": "upstream-sed-debug-extended",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-E",
+        "s/(a+)(b+)/[\\2\\1]/g"
+      ],
+      "files": [],
+      "stdin_text": "xaabb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/(a+)(b+)/[\\2\\1]/g\nINPUT:   'STDIN' line 1\nPATTERN: xaabb\nCOMMAND: s/(a+)(b+)/[\\2\\1]/g\nMATCHED REGEX REGISTERS\n  regex[0] = 1-5 'aabb'\n  regex[1] = 1-3 'aa'\n  regex[2] = 3-5 'bb'\nPATTERN: x[bbaa]\nEND-OF-CYCLE:\nx[bbaa]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-missing-file",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "p",
+        "absent-file"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "SED PROGRAM:\n  p\n",
+      "expected_stderr_text": "sed: can't read absent-file: No such file or directory\n"
+    },
+    {
+      "id": "upstream-sed-address-step-odd",
+      "command": "sed",
+      "args": [
+        "-n",
+        "1~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nc\ne\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-even",
+      "command": "sed",
+      "args": [
+        "-n",
+        "0~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\na\nf\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-late",
+      "command": "sed",
+      "args": [
+        "-n",
+        "3~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "c\ne\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-zero",
+      "command": "sed",
+      "args": [
+        "-n",
+        "3~0p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "c\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-blank",
+      "command": "sed",
+      "args": [
+        "-n",
+        " 1 ~ 2 p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nc\ne\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-invert",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2~2!p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nc\ne\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-end",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,4~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-range",
+      "command": "sed",
+      "args": [
+        "-n",
+        "1~3,+1p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\na\ne\na\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-last",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2~3,$p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\na\ne\nf\na\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-repeated",
+      "command": "sed",
+      "args": [
+        "-n",
+        "/a/,+1p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\na\ne\na\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-relative",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,+2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-beyond",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,+20p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\na\ne\nf\na\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-multiple-start",
+      "command": "sed",
+      "args": [
+        "-n",
+        "3,~3p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "c\na\ne\nf\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-multiple-next",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,~3p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-multiple-repeated",
+      "command": "sed",
+      "args": [
+        "-n",
+        "/a/,~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\na\ne\nf\na\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-null",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,+0p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-multiple-null",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,~0p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-change",
+      "command": "sed",
+      "args": [
+        "-n",
+        "2,+1cX"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-skip",
+      "command": "sed",
+      "args": [
+        "-n",
+        "3b;2,+1p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-multiple-skip",
+      "command": "sed",
+      "args": [
+        "-n",
+        "4b;2,~4p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\ne\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-invalid-first",
+      "command": "sed",
+      "args": [
+        "-n",
+        "+2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: invalid usage of +N or ~N as first address\n"
+    },
+    {
+      "id": "upstream-sed-address-multiple-invalid-first",
+      "command": "sed",
+      "args": [
+        "-n",
+        "~3p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 2: invalid usage of +N or ~N as first address\n"
+    },
+    {
+      "id": "upstream-sed-address-step-zero-start",
+      "command": "sed",
+      "args": [
+        "-n",
+        "0~0p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: invalid usage of line address 0\n"
+    },
+    {
+      "id": "upstream-sed-address-multiple-blank",
+      "command": "sed",
+      "args": [
+        "-n",
+        " 2 , ~ 3 p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-address-fold",
+      "command": "sed",
+      "args": [
+        "-n",
+        "/A/I,+1p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\na\ne\na\nh\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-alternate-address",
+      "command": "sed",
+      "args": [
+        "-n",
+        "\\#a#p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-alternate-case",
+      "command": "sed",
+      "args": [
+        "-n",
+        "\\%A%I p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-bracket-slash",
+      "command": "sed",
+      "args": [
+        "-n",
+        "/[/a]/p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\na\ne\nf\na\nh\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\na\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-separate",
+      "command": "sed",
+      "args": [
+        "-sn",
+        "1~2p",
+        "one",
+        "two"
+      ],
+      "files": [
+        {
+          "path": "one",
+          "content_text": "a\nb\nc\n"
+        },
+        {
+          "path": "two",
+          "content_text": "d\ne\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-address-step-nul",
+      "command": "sed",
+      "args": [
+        "-zn",
+        "0~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\u0000b\u0000c\u0000d",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "b\u0000d",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-step",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-n",
+        "1~2,+1p;2,~2p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1~2,+1 p\n  2,~2 p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1~2,+1 p\na\nCOMMAND: 2,~2 p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 1~2,+1 p\nb\nCOMMAND: 2,~2 p\nb\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 3\nPATTERN: c\nCOMMAND: 1~2,+1 p\nc\nCOMMAND: 2,~2 p\nc\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-alternate",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-n",
+        "\\#a/b#Ip"
+      ],
+      "files": [],
+      "stdin_text": "a/b\nA/b\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  /a\\/b/I p\nINPUT:   'STDIN' line 1\nPATTERN: a/b\nCOMMAND: /a\\/b/I p\na/b\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: A/b\nCOMMAND: /a\\/b/I p\nA/b\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 3\nPATTERN: b\nCOMMAND: /a\\/b/I p\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-zero-step",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-n",
+        "1,+0p;2,~0p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  1,[ADDR-NULL] p\n  2,[ADDR-NULL] p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1,[ADDR-NULL] p\na\nCOMMAND: 2,[ADDR-NULL] p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 1,[ADDR-NULL] p\nCOMMAND: 2,[ADDR-NULL] p\nb\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-missing-command",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "1"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: missing command\n"
+    },
+    {
+      "id": "upstream-sed-debug-unknown",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "X"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `X'\n"
+    },
+    {
+      "id": "upstream-sed-posix-unknown",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "X"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 1: unknown command: `X'\n"
+    },
+    {
+      "id": "upstream-sed-posix-incomplete-address",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "/foo"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 4: unterminated address regex\n"
+    },
+    {
+      "id": "upstream-sed-posix-newline-append",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a\\\nhello\\\nthere"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nhello\nthere\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-escaped-newline",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "a\\\nhello\\\n"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "a\nhello\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-control-repl",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/abc/\\x26\\x5c\\t\\n/"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/abc/&\\\t\n/\nINPUT:   'STDIN' line 1\nPATTERN: abc\nCOMMAND: s/abc/&\\\t\n/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-3 'abc'\nPATTERN: &\\\\\\t\\n\nEND-OF-CYCLE:\n&\\\t\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-control-pattern",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\x61/\\o142/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/b/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/b/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: b\nEND-OF-CYCLE:\nb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-space-class",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/[\\t]/X/"
+      ],
+      "files": [],
+      "stdin_text": "t\t\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/[\\t]/X/\nINPUT:   'STDIN' line 1\nPATTERN: t\\t\nCOMMAND: s/[\\t]/X/\nMATCHED REGEX REGISTERS\n  regex[0] = 1-2 '\t'\nPATTERN: tX\nEND-OF-CYCLE:\ntX\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-upper",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/aa/\\U&\\E/g"
+      ],
+      "files": [],
+      "stdin_text": "aaAa\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/aa/\\U&/g\nINPUT:   'STDIN' line 1\nPATTERN: aaAa\nCOMMAND: s/aa/\\U&/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'aa'\nPATTERN: AAAa\nEND-OF-CYCLE:\nAAAa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-title",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\(a\\)b/\\u\\1Y/g"
+      ],
+      "files": [],
+      "stdin_text": "ab ab\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/\\\\(a\\\\)b/\\u\\1\\EY/g\nINPUT:   'STDIN' line 1\nPATTERN: ab ab\nCOMMAND: s/\\\\(a\\\\)b/\\u\\1\\EY/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'ab'\n  regex[1] = 0-1 'a'\nPATTERN: AY AY\nEND-OF-CYCLE:\nAY AY\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-lower",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/AB/\\L&\\E!/g"
+      ],
+      "files": [],
+      "stdin_text": "AB AB\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/AB/\\L&\\E!/g\nINPUT:   'STDIN' line 1\nPATTERN: AB AB\nCOMMAND: s/AB/\\L&\\E!/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'AB'\nPATTERN: ab! ab!\nEND-OF-CYCLE:\nab! ab!\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-number-escape",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/1/\\0:\\&:\\\\1/"
+      ],
+      "files": [],
+      "stdin_text": "1\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/1/&:&:\\1/\nINPUT:   'STDIN' line 1\nPATTERN: 1\nCOMMAND: s/1/&:&:\\1/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 '1'\nPATTERN: 1:&:\\\\1\nEND-OF-CYCLE:\n1:&:\\1\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-text-numeric",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "a\\x41\\tB"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  a\\x41\tB\n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: a\\x41\tB\n\nEND-OF-CYCLE:\na\nx41\tB\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-empty-class",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/\\U\\Ea/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/\\U\\Ea/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/\\U\\Ea/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: a\nEND-OF-CYCLE:\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-case-offsets",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-E",
+        "s/([a-z]+)([0-9]+)/\\U\\1\\E:\\2/g"
+      ],
+      "files": [],
+      "stdin_text": "hi12 hi13\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/([a-z]+)([0-9]+)/\\U\\1\\E:\\2/g\nINPUT:   'STDIN' line 1\nPATTERN: hi12 hi13\nCOMMAND: s/([a-z]+)([0-9]+)/\\U\\1\\E:\\2/g\nMATCHED REGEX REGISTERS\n  regex[0] = 0-4 'hi12'\n  regex[1] = 0-2 'hi'\n  regex[2] = 2-4 '12'\nPATTERN: HI:12 HI:13\nEND-OF-CYCLE:\nHI:12 HI:13\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-block-after-skip",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-n",
+        "/b/{s/b/X/;p};="
+      ],
+      "files": [],
+      "stdin_text": "a\nb\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  /b/ {\n    s/b/X/\n    p\n  }\n  =\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: /b/ {\nCOMMAND: }\nCOMMAND: =\n1\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: /b/ {\nCOMMAND:   s/b/X/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'b'\nPATTERN: X\nCOMMAND:   p\nX\nCOMMAND: }\nCOMMAND: =\n2\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-case-spaces",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a/\\u&\\L&\\E/g"
+      ],
+      "files": [],
+      "stdin_text": "ab\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "uaLaEb\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-posix-invalid-ref-pattern",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\1/X/"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 7: Invalid back reference\n"
+    },
+    {
+      "id": "upstream-sed-posix-unmatched-group",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/\\(a/X/"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: Unmatched ( or \\(\n"
+    },
+    {
+      "id": "upstream-sed-posix-invalid-repeat",
+      "command": "sed",
+      "args": [
+        "--posix",
+        "s/a**/X/"
+      ],
+      "files": [],
+      "stdin_text": "abc\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 8: Invalid preceding regular expression\n"
+    },
+    {
+      "id": "upstream-sed-debug-escaped-amp-case",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/\\u\\&xyz/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/\\u&\\Exyz/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/\\u&\\Exyz/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: &xyz\nEND-OF-CYCLE:\n&xyz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-escaped-numeric-case",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/\\u\\x26xyz/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/\\u&\\Exyz/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/\\u&\\Exyz/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: &xyz\nEND-OF-CYCLE:\n&xyz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-escaped-slash-case",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/\\u\\x5cxyz/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/\\u\\\\Exyz/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/\\u\\\\Exyz/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: \\\\xyz\nEND-OF-CYCLE:\n\\xyz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-escaped-letter-case",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/\\u\\qwerty/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/\\uq\\Ewerty/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/\\uq\\Ewerty/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: Qwerty\nEND-OF-CYCLE:\nQwerty\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-missing-previous",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s//./"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "SED PROGRAM:\n  s//./\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s//./\n",
+      "expected_stderr_text": "sed: -e expression #1, char 0: no previous regular expression\n"
+    },
+    {
+      "id": "upstream-sed-debug-previous-address-group",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "/a/s//\\1/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "SED PROGRAM:\n  /a/ s//\\1/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: /a/ s//\\1/\n",
+      "expected_stderr_text": "sed: -e expression #1, char 0: invalid reference \\1 on `s' command's RHS\n"
+    },
+    {
+      "id": "upstream-sed-debug-previous-group-count",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/\\(a\\)/a/;s//\\2/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/\\\\(a\\\\)/a/\n  s//\\2/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/\\\\(a\\\\)/a/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\n  regex[1] = 0-1 'a'\nPATTERN: a\nCOMMAND: s//\\2/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\n  regex[1] = 0-1 'a'\nPATTERN: \nEND-OF-CYCLE:\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-previous-no-groups",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s/a/a/;s//\\1/"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a/a/\n  s//\\1/\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: s/a/a/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: a\nCOMMAND: s//\\1/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: \nEND-OF-CYCLE:\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-previous-multiple-uses",
+      "command": "sed",
+      "args": [
+        "/a/s//a/;s//\\1/"
+      ],
+      "files": [],
+      "stdin_text": "a\na\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-previous-later-expression",
+      "command": "sed",
+      "args": [
+        "-e",
+        "s//b/",
+        "-e",
+        "p"
+      ],
+      "files": [],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #2, char 0: no previous regular expression\n"
+    },
+    {
+      "id": "upstream-sed-previous-later-file",
+      "command": "sed",
+      "args": [
+        "-e",
+        "s//b/",
+        "-f",
+        "edit"
+      ],
+      "files": [
+        {
+          "path": "edit",
+          "content_text": "# file\np\n"
+        }
+      ],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file edit line 3: no previous regular expression\n"
+    },
+    {
+      "id": "upstream-sed-previous-missing-file-pattern",
+      "command": "sed",
+      "args": [
+        "-f",
+        "edit"
+      ],
+      "files": [
+        {
+          "path": "edit",
+          "content_text": "//p\np"
+        }
+      ],
+      "stdin_text": "a\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: file edit line 2: no previous regular expression\n"
+    },
+    {
+      "id": "upstream-sed-previous-address-reject",
+      "command": "sed",
+      "args": [
+        "/zz/!s//\\1/"
+      ],
+      "files": [],
+      "stdin_text": "ab\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sed: -e expression #1, char 0: invalid reference \\1 on `s' command's RHS\n"
+    },
+    {
+      "id": "upstream-sed-debug-quoted-hash",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s#a\\#b#&A#"
+      ],
+      "files": [],
+      "stdin_text": "a#b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a#b/&A/\nINPUT:   'STDIN' line 1\nPATTERN: a#b\nCOMMAND: s/a#b/&A/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-3 'a#b'\nPATTERN: a#bA\nEND-OF-CYCLE:\na#bA\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-quoted-semicolon",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "s;a\\;b;xyz;"
+      ],
+      "files": [],
+      "stdin_text": "a;b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  s/a;b/xyz/\nINPUT:   'STDIN' line 1\nPATTERN: a;b\nCOMMAND: s/a;b/xyz/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-3 'a;b'\nPATTERN: xyz\nEND-OF-CYCLE:\nxyz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-debug-quoted-bar",
+      "command": "sed",
+      "args": [
+        "--debug",
+        "-n",
+        "\\|a\\|b|p"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\na|b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "SED PROGRAM:\n  /a|b/ p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: /a|b/ p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: /a|b/ p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 3\nPATTERN: a|b\nCOMMAND: /a|b/ p\na|b\nEND-OF-CYCLE:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quoted-dot-wildcard",
+      "command": "sed",
+      "args": [
+        "s.a\\.b.X.g"
+      ],
+      "files": [],
+      "stdin_text": "axb a.b\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "X X\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-sed-quoted-letter-replacement",
+      "command": "sed",
+      "args": [
+        "sna n\\nXn"
+      ],
+      "files": [],
+      "stdin_text": "a \n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU sed 4.9",
+      "coverage": [],
+      "expected_status": 0,
+      "expected_stdout_text": "nX\n",
+      "expected_stderr_text": ""
     }
   ]
 }

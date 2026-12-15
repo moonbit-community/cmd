@@ -12,8 +12,34 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-15
+
+- Development `patch` saves mismatch backups using the shared `core` backup name selection. `tar` supports PAX global header names.
+
+- Development `tar` avoids a second replacement at the end of a name matched by `s/.*/X/g`.
+
+- Development `cp` adds symbolic links, parent paths, Linux mount boundaries, attributes-only and sparse copies, clone policy and transfer diagnostics.
+
+- Development `tail` adds follow modes, retry and polling controls, Linux writer PID tracking, GNU count suffixes and historical count forms.
+
+- Development `tree` adds `-F`, `-x`, `--device` and `--inodes`. Linux `du -x` and `stat` device and inode formats share mount queries with `find` and `tree`.
+
+- Development `tree` adds ignore rules, file descriptions, timestamps, terminal hyperlinks and `--opt-toggle`.
+
 ## 2026-12-14
 
+- Development `tar` adds name transforms, top-level extraction directories and per-directory ignore files.
+- Development `tar` defaults to GNU headers and adds long names, PAX archives and volume labels.
+- Development `tar` adds archive metadata controls, GNU and V7 headers, gzip suffix selection, default streams and warning controls.
+- Development `core` supports initial permission bits and per-member modification times during archive collection.
+- Development `zip` adds date filters, text conversion, comments, data descriptors and detailed progress.
+- Development `unzip` adds ZipInfo listings, text conversion, lowercase member names and console extraction.
+- Development `awk` adds byte mode, script search and includes, `-E` operand handling, sandbox I/O restrictions and GNU option aliases.
+- Development `patch` adds normal diffs, whitespace matching, conditional output, direction controls, CRLF handling, reject formats and empty-file removal.
+- Development `make` adds include paths, early definitions, environment precedence, directory messages, question mode, old-file assumptions and recipe error handling.
+- Development `tree` reads path lists and tab-indented trees, writes XML and output files, and supports custom branches and HTML fragments.
+- Development `install` adds content comparison, copy diagnostics and symbolic permissions. `chmod` accepts mixed octal and symbolic assignments.
+- Development `sed` adds `--posix`, `--debug`, stepped addresses, relative ranges and ASCII case conversion in replacements.
 - Published `cli/core@0.11.63` and 74 command updates, including `find@0.2.35`.
   The other 30 published commands keep their previous versions. `timeout` remains local-only.
 - `sort` and `xxd` declare the core APIs required by their standalone builds.

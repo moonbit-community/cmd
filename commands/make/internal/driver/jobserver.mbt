@@ -28,6 +28,8 @@ fn apply_makefile_flags(
   let mut jobs = settings.jobs
   let mut silent = settings.silent
   let mut dry_run = settings.dry_run
+  let mut question = settings.question
+  let mut ignore_errors = settings.ignore_errors
   let mut always_make = settings.always_make
   let mut keep_going = settings.keep_going
   for argument in arguments {
@@ -38,7 +40,14 @@ fn apply_makefile_flags(
       "-B" | "--always-make" => always_make = true
       "-k" | "--keep-going" => keep_going = true
       "-S" | "--stop" | "--no-keep-going" => keep_going = false
-      "-b" | "-m" => ()
+      "-q" | "--question" => question = true
+      "-i" | "--ignore-errors" => ignore_errors = true
+      "-w" | "--print-directory" => settings.output.enabled = true
+      "--no-print-directory" => settings.output.enabled = false
+      "-b" | "-m" | "-e" | "--environment-overrides" => ()
+      value if value.has_prefix("-I") ||
+        value.has_prefix("--include-dir=") ||
+        value.has_prefix("--eval=") => ()
       "-j" | "--jobs" => jobs = 0
       value if value.has_prefix("-j") || value.has_prefix("--jobs=") => {
         let count = value[if value.has_prefix("--") { 7 } else { 2 }:].to_owned()
@@ -53,7 +62,16 @@ fn apply_makefile_flags(
       _ => raise MakeError("unsupported MAKEFLAGS option '\{argument}'")
     }
   }
-  { ..settings, jobs, silent, dry_run, always_make, keep_going, }
+  {
+    ..settings,
+    jobs,
+    silent,
+    dry_run,
+    always_make,
+    keep_going,
+    question,
+    ignore_errors,
+  }
 }
 
 ///|
@@ -221,6 +239,25 @@ fn inherited_make_tokens(
     let word = words[index]
     if word == "--" {
       assignments = true
+    } else if !assignments && word is ("-I" | "-E" | "--include-dir" | "--eval") {
+      index += 1
+      guard words.get(index) is Some(value) else {
+        raise MakeError("\{word} requires a value")
+      }
+      result.push(
+        Option(
+          (if word == "-I" || word == "--include-dir" {
+            "-I"
+          } else {
+            "--eval="
+          }) +
+          value,
+        ),
+      )
+    } else if !assignments && word.has_prefix("-I") {
+      result.push(Option(word))
+    } else if !assignments && word.has_prefix("-E") {
+      result.push(Option("--eval=" + word[2:].to_owned()))
     } else if assignments || (word.contains("=") && !word.has_prefix("--")) {
       guard @syntax.parse_assignment(word) is Some(assignment) else {
         raise MakeError("invalid inherited variable assignment")
@@ -234,10 +271,7 @@ fn inherited_make_tokens(
         raise MakeError("--jobserver-auth requires a value")
       }
       result.push(Authentication(value))
-    } else if word == "--no-print-directory" ||
-      word == "--print-directory" ||
-      word == "--no-builtin-rules" ||
-      word == "--no-builtin-variables" {
+    } else if word == "--no-builtin-rules" || word == "--no-builtin-variables" {
       ()
     } else if word == "--jobs" &&
       words.get(index + 1) is Some(value) &&
@@ -264,9 +298,10 @@ fn inherited_make_tokens(
             result.push(Option("-j"))
           }
           break
-        } else if char is ('k' | 's' | 'n' | 'B' | 'S' | 'b' | 'm') {
+        } else if char
+          is ('k' | 's' | 'n' | 'B' | 'S' | 'b' | 'm' | 'q' | 'e' | 'i' | 'w') {
           result.push(Option("-" + char.to_string()))
-        } else if char is ('w' | 'r' | 'R') {
+        } else if char is ('r' | 'R') {
           ()
         } else {
           raise MakeError("unsupported inherited make flag '\{char}'")

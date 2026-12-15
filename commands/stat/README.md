@@ -7,6 +7,7 @@ Print selected GNU stat fields for filesystem entries.
 ```sh
 moonx cli/stat -c '%n %s' notes.txt
 moonx cli/stat -Lc '%F %Y' current
+moonx cli/stat -c '%n %i %d %D %Hd:%Ld' notes.txt
 moonx cli/stat -c '%y %n' notes.txt
 ```
 
@@ -29,6 +30,8 @@ moonx cli/stat -c '%y %n' notes.txt
 
 ## Notes
 
-`%x`, `%y` and `%z` print access, modification and status-change times with nanoseconds and a numeric timezone. Uppercase `%X`, `%Y` and `%Z` print epoch seconds. `%B` is the 512-byte unit of a GNU block count. Device-number fields are zero for ordinary files. Raw device numbers for special files, permission bits, ownership, inode numbers and allocated block counts need additional metadata.
+`%x`, `%y` and `%z` print access, modification and status-change times with nanoseconds and a numeric timezone. Uppercase `%X`, `%Y` and `%Z` print epoch seconds. `%B` is the 512-byte unit of a GNU block count. On Linux with procfs, `%i` prints the inode of a readable file or directory. `%d` and `%D` print its filesystem device number in decimal and hexadecimal. `%Hd` and `%Ld` print the major and minor parts. Use `-L` for the target of a symbolic link.
+
+`%r`, `%R`, `%Hr`, `%Lr`, `%t` and `%T` describe the device represented by a special file. They are zero for ordinary files. Raw special-file device numbers, permission bits, ownership and allocated block counts need additional metadata.
 
 See the [compatibility guide](../../docs/compatibility.md).

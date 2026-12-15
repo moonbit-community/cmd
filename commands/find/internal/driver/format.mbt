@@ -139,7 +139,7 @@ async fn Entry::print_format(
             guard self.mount() is Some(mount) else { raise SkipEntry }
             @utf8.encode(
               if field is Device {
-                mount.device.to_string()
+                mount.device().to_string()
               } else {
                 mount.kind
               },

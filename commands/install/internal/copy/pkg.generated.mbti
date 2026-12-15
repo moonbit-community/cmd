@@ -7,17 +7,28 @@ import {
 }
 
 // Values
-pub async fn directory(String, Int32, set_existing? : Bool, verbose~ : Bool) -> Unit
+pub async fn directory(String, Int32, existing_bits? : Int32, verbose~ : Bool) -> Unit
 
 pub fn error_text(Error) -> String
 
-pub async fn file(String, String, Int32, verbose~ : Bool, backup~ : @fsops.BackupControl, suffix~ : String, installed? : Map[String, @fs.FileIdentity]) -> Unit
-
-pub fn mode(String) -> Int32 raise
+pub async fn file(String, String, FileOptions, installed? : Map[String, @fs.FileIdentity]) -> Unit
 
 // Errors
 
 // Types and methods
+pub(all) struct FileOptions {
+  permission : Int32
+  compare : Bool
+  output : Output
+  backup : @fsops.BackupControl
+  suffix : String
+}
+
+pub(all) enum Output {
+  Quiet
+  Verbose
+  Debug
+}
 
 // Type aliases
 

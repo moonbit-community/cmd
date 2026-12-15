@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n  -F  follow regular files by name and retry on Linux and macOS\n  -z, --zero-terminated  use NUL as the record delimiter\nStreamed last-N selection retains selected records, including an unfinished final record.\n  -q, --quiet, --silent  Suppress file headers.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: tail [OPTION]... [FILE]...\n  -c, --bytes=NUM           Select the last NUM bytes.\n      --debug               Report the active follow implementation.\n  -f, --follow[=MODE]       Follow by descriptor (default) or name.\n  -F                        Follow by name and retry missing files.\n  -n, --lines=NUM           Select the last NUM records (default 10).\n      --max-unchanged-stats=N  Recheck a name after N unchanged polls (default 5).\n      --pid=PID             Stop after all specified writers exit (Linux procfs).\n  -q, --quiet, --silent     Suppress file headers.\n      --retry               Retry inaccessible files when following.\n  -s, --sleep-interval=SEC  Wait SEC between polls (default 1).\n  -v, --verbose             Always print file headers.\n  -z, --zero-terminated     Use NUL as the record delimiter.\n      --help                Display this help and exit.\n      --version             Display the package version.\n\nUse +NUM to start at record or byte NUM. Counts accept b, kB, K, KiB and larger units.\nName following polls regular files on Linux and macOS. Standard input ends at EOF.\n"
 }
 
 ///|
@@ -10,15 +10,24 @@ fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
     @cli.flag("verbose", short='v'),
-    @cli.flag("follow", short='f'),
+    @cli.flag("follow-descriptor", short='f').with_spellings(["-f"]),
+    @cli.optional("follow"),
     @cli.flag("follow-name", short='F'),
+    @cli.flag("retry"),
+    @cli.option("max-unchanged-stats"),
+    @cli.option("pid"),
+    @cli.flag("debug"),
     @cli.flag("zero-terminated", short='z'),
     @cli.option("lines", short='n'),
     @cli.option("bytes", short='c'),
     @cli.option("sleep-interval", short='s'),
     @cli.flag("help"),
+    @cli.flag("version", repeatable=false),
   ]
 }
+
+///|
+const DEFAULT_MAX_UNCHANGED : Int32 = 5 * 1
 
 ///|
 const DEFAULT_LINES : Int32 = 10 * 1

@@ -6,7 +6,8 @@ Create ZIP archives containing files and directories.
 
 ```sh
 moonx cli/zip -qr bundle.zip documents
-moonx cli/zip -q0 images.zip image.png
+moonx cli/zip -vdc -t 2026-01-01 -tt 2027-01-01 photos.zip photo.jpg
+printf 'Project notes\n.\n' | moonx cli/zip -z notes.zip notes.txt
 moonx cli/zip -rsf preview.zip src -x '*/cache/*'
 printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 ```
@@ -22,15 +23,8 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `-q`, `--quiet` | Suppress progress messages. |
 | `-0`, `--store` | Store entries without compression. |
 | `-1`, `--compress-1` | Use Deflate compression level 1. |
-| `-2`, `--compress-2` | Use Deflate compression level 2. |
-| `-3`, `--compress-3` | Use Deflate compression level 3. |
-| `-4`, `--compress-4` | Use Deflate compression level 4. |
-| `-5`, `--compress-5` | Use Deflate compression level 5. |
-| `-6`, `--compress-6` | Use Deflate compression level 6. |
-| `-7`, `--compress-7` | Use Deflate compression level 7. |
-| `-8`, `--compress-8` | Use Deflate compression level 8. |
 | `-9`, `--compress-9` | Use Deflate compression level 9. |
-| `--help` | Show help. |
+| `-h`, `-H`, `-?`, `--help` | Show help. |
 | `--version` | Show the version. |
 | `-T`, `--test` | Verify an existing or newly created archive. |
 | `-TT VALUE`, `--unzip-command VALUE` | Use COMMAND to test the archive with -T before committing it. |
@@ -44,16 +38,50 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `-Z VALUE`, `--compression-method VALUE` | Select Store or Deflate compression. |
 | `-n VALUE`, `--suffixes VALUE` | Store files whose names end in a listed suffix. |
 | `-X`, `--strip-extra` | Omit the extended modification time field. |
+| `-t VALUE`, `--from-date VALUE` | Include files modified on or after DATE. |
+| `-tt VALUE`, `--before-date VALUE` | Include files modified before DATE. |
+| `-l`, `--to-crlf` | Expand LF to CRLF in text files. |
+| `-ll`, `--from-crlf` | Convert CRLF to LF and remove a trailing control-Z in text files. |
+| `-c`, `--entry-comments` | Read one comment per entry from standard input. |
+| `-z`, `--archive-comment` | Read the archive comment until a line with just a period. |
+| `-fd`, `--force-descriptors` | Write a data descriptor after each member. |
+| `-v`, `--verbose` | Show input and compressed sizes and total savings. |
+| `-db`, `--display-bytes` | Show bytes processed and remaining. |
+| `-dc`, `--display-counts` | Show member counts processed and remaining. |
+| `-du`, `--display-usize` | Show the original size of each input. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-`-T -TT COMMAND` and `--unzip-command COMMAND` run a supplied verification command on a temporary archive before committing the output. `{}` can designate the archive argument. A failed command leaves the destination untouched.
+New archive names acquire a `.zip` extension when the last component has no
+extension. Use `-` for stdout. Input names must be portable relative paths.
+Links and existing output archives are rejected. Input, converted payload and
+archive each have a 64 MiB limit. An archive can contain up to 65,535 entries.
 
-New archive names acquire a .zip extension when the final component has no extension. Use `-` to write an archive to stdout. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 entries. Creation accepts portable relative input names. Existing output archives and links are rejected.
+`-@` reads filenames before the command-line operands. Recursion follows
+filesystem order. Quote `-i` and `-x` patterns. They match full paths.
+`-j` strips directory prefixes from patterns and stored names. `-p` leaves
+the default paths in place and does not cancel `-j`.
 
-`-@` reads filenames before command-line operands. Recursion follows each directory’s filesystem enumeration order. Quote wildcard patterns for `-i` and `-x`. They match full input paths. With `-j`, Info-ZIP strips directory prefixes from the patterns as well as from the stored names. `-sf` lists planned names and their total size without reading file contents, or lists the members of an existing archive when used without inputs.
+`-sf` previews names and sizes without reading file contents. With no inputs
+it lists the existing archive. Use `-t` and `-tt` with `yyyy-mm-dd` or `mmddyyyy`
+to select local modification dates. The start date is inclusive and the end
+date exclusive. DOS timestamps round up to even seconds. They use `TZ` or
+the system timezone file and fall back to UTC. `-X` omits extended Unix time.
 
-The writer stores data when Deflate would make it larger or keep the same size. Info-ZIP stores `.Z`, `.zip`, `.zoo`, `.arc`, `.lzh` and `.arj` by default. `-n` replaces that list with case-sensitive suffixes separated by `:` or `;`. `-n :` and `-9` attempt compression for all suffixes. It records file modification times in DOS and extended Unix formats. `-X` omits the extended time. DOS timestamps use `TZ` or the system timezone file and fall back to UTC. Unix ownership and permissions are omitted. The archive encoder supports Store and Deflate. BZip2 creation requires a separate codec.
+For text, `-l` adds a CR before every LF, including an LF preceded by CR.
+`-ll` converts CRLF to LF and drops a final control-Z. The last option wins.
+`-c` reads a line per entry. `-z` then reads the archive comment until EOF
+or a line containing a single period. These options require stdin for comments.
+
+The writer stores files when Deflate would save no space. `-fd` keeps Deflate
+for compression candidates and writes a descriptor after each regular file.
+`-0` and stored suffixes still select Store. The default suffixes are `.Z`,
+`.zip`, `.zoo`, `.arc`, `.lzh` and `.arj`. `-n` replaces them with a case-sensitive
+list separated by `:` or `;`. `-n :` and `-9` try all suffixes.
+
+`-T -TT COMMAND` runs the supplied verifier on a temporary archive before
+committing the output. `{}` designates the archive argument. Failed
+verification leaves the destination untouched.
 
 See the [compatibility guide](../../docs/compatibility.md).

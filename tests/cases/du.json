@@ -255,13 +255,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Skip entries on other devices using Linux procfs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/du@0.1.5 metadata contract"
+      "source_version": "workspace cli/du@0.1.7 metadata contract"
     },
     {
       "id": "fs-du-version",
@@ -276,13 +276,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.6\n",
+      "expected_stdout_text": "du 0.1.7\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/du@0.1.5 metadata contract"
+      "source_version": "workspace cli/du@0.1.7 metadata contract"
     },
     {
       "id": "fs-du-tree",
@@ -1709,7 +1709,11 @@
         "one-file-system"
       ],
       "oracle": false,
-      "expected_rejection": "filesystem device ID"
+      "expected_rejection": "filesystem device ID",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ]
     },
     {
       "id": "upstream-du-one-fs-file",
@@ -2531,7 +2535,11 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n",
-      "expected_rejection": "filesystem device ID"
+      "expected_rejection": "filesystem device ID",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ]
     },
     {
       "id": "upstream-du-one-fs-depth-zero-still-measures",
@@ -2563,7 +2571,11 @@
       "expected_status": 1,
       "expected_stdout_text": "",
       "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n",
-      "expected_rejection": "filesystem device ID"
+      "expected_rejection": "filesystem device ID",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ]
     },
     {
       "id": "upstream-du-one-fs-still-process-other-operands",
@@ -2603,7 +2615,11 @@
       "source_version": "MoonX filesystem device ID boundary.",
       "expected_status": 1,
       "expected_stdout_text": "3\ta\n5\tb\n8\ttotal\n",
-      "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n"
+      "expected_stderr_text": "du: tree: --one-file-system requires filesystem device IDs for non-excluded children\n",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ]
     },
     {
       "id": "upstream-du-one-fs-excluded-sibling-does-not-hide-child",
@@ -2652,7 +2668,11 @@
       "source_version": "MoonX filesystem device ID boundary.",
       "expected_status": 1,
       "expected_stdout_text": "1\ta\n1\ttotal\n",
-      "expected_stderr_text": "du: root: --one-file-system requires filesystem device IDs for non-excluded children\n"
+      "expected_stderr_text": "du: root: --one-file-system requires filesystem device IDs for non-excluded children\n",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ]
     },
     {
       "id": "upstream-du-select-trim-crlf",
@@ -6374,9 +6394,9 @@
       "coverage": [
         "block-size-short"
       ],
-      "source_version": "workspace cli/du@0.1.5 metadata contract",
+      "source_version": "workspace cli/du@0.1.7 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Count operands on one filesystem; included children require device IDs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+      "expected_stdout_text": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n  -b, --bytes  Show apparent sizes in bytes.\n  -A, --apparent-size  Measure logical bytes with the specified block size.\n  -B, --block-size VALUE  Round output up to this positive byte unit.\n  -k, --kilobytes  Use units of 1024 bytes.\n  -a, --all  Show files as well as directories.\n  -s, --summarize  Print one total for each operand.\n  --inodes  Count filesystem entries.\n  -c, --total  Print a final total.\n  -l, --count-links  Count each operand, including hard-link aliases.\n  -L, --dereference  Follow symbolic links.\n  -0, --null  Terminate each record with NUL.\n  -d, --max-depth=N  Print through depth N (the starting path is depth 0).\n  -h, --human-readable  Scale totals by powers of 1024.\n      --si  Scale totals by powers of 1000.\n  -m  Use units of 1048576 bytes.\n  -S, --separate-dirs  Exclude child-directory totals from each directory.\n  -D, -H, --dereference-args  Follow symbolic links supplied as operands.\n  -P, --no-dereference  Measure symbolic links themselves (default).\n  -t, --threshold=SIZE  Filter displayed sizes or inode counts.\n      --exclude=PATTERN  Skip paths matching a shell pattern.\n  -X, --exclude-from=FILE  Read patterns from FILE or - for stdin. Ignore trailing whitespace.\n      --files0-from=FILE  Read NUL-delimited starting paths.\n      --time[=WORD]  Show the newest entry timestamp; WORD can be atime or ctime.\n      --time-style=STYLE  Format the timestamp.\n  -x, --one-file-system  Skip entries on other devices using Linux procfs.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6396,9 +6416,9 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/du@0.1.5 metadata contract",
+      "source_version": "workspace cli/du@0.1.7 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.6\n",
+      "expected_stdout_text": "du 0.1.7\n",
       "expected_stderr_text": ""
     },
     {
@@ -6634,6 +6654,376 @@
         "exclude-from"
       ],
       "source_version": "GNU coreutils 9.11"
+    },
+    {
+      "id": "upstream-du-same-fs-bytes",
+      "command": "du",
+      "args": [
+        "-blx",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "5\ttree/deep\n8\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-summary",
+      "command": "du",
+      "args": [
+        "-bxs",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "8\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-depth",
+      "command": "du",
+      "args": [
+        "-blx",
+        "-d0",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "8\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-inodes",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-x",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\ttree/deep\n4\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-total",
+      "command": "du",
+      "args": [
+        "-bc",
+        "--one-file-system",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "5\ttree/deep\n8\ttree\n8\ttotal\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-separate",
+      "command": "du",
+      "args": [
+        "-bxS",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "5\ttree/deep\n3\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-exclude",
+      "command": "du",
+      "args": [
+        "-bax",
+        "--exclude=deep",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "3\ttree/a\n3\ttree\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-same-fs-exclude1",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-xc",
+        "--exclude=a",
+        "tree"
+      ],
+      "files": [
+        {
+          "path": "tree/a",
+          "content_text": "abc"
+        },
+        {
+          "path": "tree/deep/b",
+          "content_text": "12345"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\ttree/deep\n3\ttree\n3\ttotal\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-xdev-follow-alias",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-Lsx",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src/x",
+          "content_text": "xx"
+        },
+        {
+          "path": "src/alias",
+          "kind": "symlink",
+          "target": "x"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\tsrc\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-du-xdev-arguments",
+      "command": "du",
+      "args": [
+        "--inodes",
+        "-Hsx",
+        "alias"
+      ],
+      "files": [
+        {
+          "path": "src/x",
+          "content_text": "xx"
+        },
+        {
+          "path": "alias",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "one-file-system"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "2\talias\n",
+      "expected_stderr_text": ""
     }
   ]
 }

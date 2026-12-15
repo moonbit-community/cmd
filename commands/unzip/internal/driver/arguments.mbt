@@ -6,11 +6,21 @@ priv suberror ParameterError {
 ///|
 priv struct Invocation {
   options : @cli.ParsedArgs
+  info : @listing.ZipInfo?
+  names : @listing.NameCase
+  conversion : Conversion
   archive : String?
   directory : String?
   includes : Array[String]
   excludes : Array[String]
   all_files : Bool
+}
+
+///|
+priv enum Conversion {
+  Binary
+  Auto
+  Text
 }
 
 ///|
@@ -22,7 +32,70 @@ priv enum MemberList {
 }
 
 ///|
+// ZipInfo gives -l, -t, -h and -z different meanings from unzip.
+// An explicit -h or -t alone suppresses rows unless members were requested.
+fn zip_info(
+  flags : ArrayView[String],
+  filtered~ : Bool,
+) -> @listing.ZipInfo raise {
+  let mut format : @listing.Format? = None
+  let mut header : Bool? = None
+  let mut totals : Bool? = None
+  let mut comment = false
+  let mut decimal = false
+  let mut insensitive = false
+  for i, arg in flags {
+    let mut enabled = true
+    for ch in arg[if i == 0 { 2 } else { 1 }:] {
+      match ch {
+        '-' => {
+          enabled = false
+          continue
+        }
+        '1' | '2' | 's' | 'm' | 'l' =>
+          format = if enabled {
+            Some(
+              match ch {
+                '1' => NamesOnly
+                '2' => Names
+                's' => Short
+                'm' => Medium
+                _ => Long
+              },
+            )
+          } else {
+            None
+          }
+        'h' => header = Some(enabled)
+        't' => totals = Some(enabled)
+        'C' => insensitive = enabled
+        'T' => decimal = enabled
+        'z' => comment = enabled
+        _ => raise ParameterError("unknown ZipInfo option: " + ch.to_string())
+      }
+      enabled = true
+    }
+  }
+  let format = match format {
+    Some(value) => value
+    None if !filtered && (header == Some(true) || totals == Some(true)) =>
+      Summary
+    None => Short
+  }
+  let defaults = !filtered && format is (Short | Medium | Long)
+  {
+    format,
+    header: !(format is NamesOnly) && header.unwrap_or(defaults),
+    totals: !(format is NamesOnly) && totals.unwrap_or(defaults),
+    comment: !(format is NamesOnly) && comment,
+    decimal,
+    insensitive,
+  }
+}
+
+///|
 fn parse_args(args : ArrayView[String]) -> Invocation raise {
+  let info_mode = args.get(0) is Some(arg) && arg.has_prefix("-Z")
   let leading = []
   let mut i = 0
   while i < args.length() {
@@ -35,13 +108,8 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
       break
     }
     i += 1
-    if leading.is_empty() && arg is ("-Z1" | "-Z1C" | "-ZC1") {
-      leading.push("--names")
-      if arg != "-Z1" {
-        leading.push("-C")
-      }
-    } else {
-      leading.push(arg)
+    leading.push(arg)
+    if !info_mode {
       // A short d consumes the rest of its cluster or the following argument.
       let separate = arg == "--directory" ||
         (!arg.has_prefix("--") && arg.find("d") == Some(arg.length() - 1))
@@ -56,7 +124,12 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
       }
     }
   }
-  let options = @cli.parse(leading, option_specs())
+  let info = if info_mode {
+    Some(zip_info(leading, filtered=i + 1 < args.length()))
+  } else {
+    None
+  }
+  let options = @cli.parse(if info_mode { [] } else { leading }, option_specs())
   let mut directory = options.last_value("directory")
   if options.values("directory").length() > 1 {
     raise ParameterError(
@@ -100,5 +173,25 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
     }
     i += 1
   }
-  { options, archive, directory, includes, excludes, all_files, }
+  let mut names : @listing.NameCase = Original
+  let mut conversion : Conversion = Binary
+  for option in options.order {
+    match option {
+      "text" => conversion = if conversion is Binary { Auto } else { Text }
+      "binary" => conversion = Binary
+      "lowercase" => names = if names is Original { Legacy } else { Lower }
+      _ => ()
+    }
+  }
+  {
+    options,
+    info,
+    names,
+    conversion,
+    archive,
+    directory,
+    includes,
+    excludes,
+    all_files,
+  }
 }

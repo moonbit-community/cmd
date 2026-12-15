@@ -174,10 +174,12 @@ async fn MemberOptions::read_names(
       let autodetected = !nul && byte == 0
       if autodetected {
         nul = true
-        self.notice(
-          self.quoting.name(@utf8.encode(path), colon=true) +
-          b": file name read contains nul character",
-        )
+        if self.warnings.filename_with_nuls {
+          self.notice(
+            self.quoting.name(@utf8.encode(path), colon=true) +
+            b": file name read contains nul character",
+          )
+        }
       }
       partial.write_bytesview(chunk[start:i])
       let name = partial.to_bytes()

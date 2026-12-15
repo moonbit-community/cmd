@@ -6,6 +6,7 @@ The `archivefs` package can enumerate portable input paths in sorted or filesyst
 
 Archive collection can preserve relative source spellings and report missing operands individually. In that mode, repeated references to one regular-file path produce a hard-link member pointing to its first archived name. Pass `hard_dereference=true` to read and store each occurrence independently.
 The `blocksize` package parses GNU block units and signed byte thresholds. It rounds and formats counts across the unsigned 64-bit range.
+The `mountinfo` package reads Linux descriptor and mount metadata. It verifies a descriptor's identity before and after reading its inode and mount ID. A mount table resolves the ID to a filesystem type and device number. Physical links and special files use their parent mount and have no inode available.
 The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
 The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile. Wildcards can also be restricted to individual path components.
 The `netops` HTTP reader accepts per-command policies for response length and body-bearing status codes while retaining the original header fields.
@@ -16,7 +17,7 @@ On Windows, `process.run` suppresses console creation by default. Pass `no_conso
 
 ## Usage
 
-Before replacing a file, `fsops.output_identity` follows links to identify an existing output. `fsops.backup_destination` can check the selected replacement path before renaming. `archivefs.collect` accepts a source check for each regular input, including files reached through recursive traversal.
+Before replacing a file, `fsops.output_identity` follows links to identify an existing output. `fsops.backup_destination` can check the selected replacement path before renaming. Use `fsops.select_backup` to choose a name for a copy while leaving the input in place. Honor its `replace` field when installing the copy. `archivefs.collect` accepts a source check for each regular input, including files reached through recursive traversal.
 
 The checksum command adapter selects the default untagged record marker for
 the host and hashes the original input bytes.
@@ -57,7 +58,7 @@ from the supplied reader or writer.
 
 ## Packages
 
-`archivefs.collect` can resolve each operand in its own source directory while preserving its archive name. Callers can retain filesystem order or sort each sibling group before descending. The optional `on_operand` callback receives the number of entries already collected so diagnostics can precede the corresponding archive member.
+`archivefs.collect` can resolve each operand in its own source directory while preserving its archive name. Callers can retain filesystem order or sort each sibling group before descending. The optional `on_operand` callback receives the number of entries already collected so diagnostics can precede the corresponding archive member. The optional `on_mtime` callback receives source modification times in Unix seconds in member order, including directories and repeated names.
 
 The optional `inspect_directory` callback can keep all children, select one child, keep an empty directory entry or omit the directory. Omitted directories and unselected siblings require no directory enumeration.
 
@@ -76,8 +77,9 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | cli | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
+| filemode | Octal and symbolic permissions. `parse` selects modes independent of current file permissions. `creation` applies clauses to the supplied initial bits (zero by default) and records which bits they affect. |
 | pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
-| bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. Whole-string predicates support GNU findutils regex dialects. |
+| bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. `compile_posix` selects basic or extended syntax for byte records. `Pattern::find_spans` returns byte ranges for the match and its capture groups. Whole-string predicates support GNU findutils regex dialects. |
 | archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |
 | zip_glob | Info-ZIP member patterns for selection and unmatched-pattern diagnostics. |
 | textwidth | Incremental UTF-8 decoding, scalar cell widths, horizontal blanks and tab-stop lists. |

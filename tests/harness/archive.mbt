@@ -46,12 +46,20 @@ fn tar_records(
     for i, byte in header {
       total += if i >= 148 && i < 156 { 32 } else { byte.to_int() }
     }
-    guard total == checksum && header[257:262] == b"ustar" else {
+    // GNU volume headers have a checksum but no ustar magic or size field.
+    let volume = header[156] == b'V' &&
+      header[257:263].iter().all(b => b == 0) &&
+      header[124:136].iter().all(b => b == 0)
+    guard total == checksum && (volume || header[257:262] == b"ustar") else {
       fail("invalid tar header")
     }
     let leaf = tar_field(header[:100])
     let prefix = if header[262] == 0 { tar_field(header[345:500]) } else { "" }
-    let size = @string.parse_int(tar_field(header[124:136]).trim(), radix=8)
+    let size = if volume {
+      0
+    } else {
+      @string.parse_int(tar_field(header[124:136]).trim(), radix=8)
+    }
     guard size >= 0 else { fail("negative tar member size") }
     let start = offset + 512
     let end = start + size.min(bytes.length() - start)

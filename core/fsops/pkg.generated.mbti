@@ -49,6 +49,8 @@ pub async fn remove_path(String, Bool) -> Unit
 
 pub async fn restore_backup(String, String) -> Unit
 
+pub async fn select_backup(String, BackupControl, suffix? : String) -> Backup?
+
 pub fn strip_source_slashes(String) -> String
 
 pub fn transfer_backup(String, @cli.ParsedArgs, UpdateMode, no_clobber~ : Bool) -> BackupControl raise FsOpError
@@ -63,6 +65,11 @@ pub(all) suberror FsOpError {
 }
 
 // Types and methods
+pub struct Backup {
+  path : String
+  replace : Bool
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum BackupControl {
   NoBackup

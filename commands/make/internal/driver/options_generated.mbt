@@ -2,14 +2,14 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: make [-B] [-k] [-n] [-s] [-j [N]] [-W FILE] [-C DIR] [-f FILE] [VARIABLE=VALUE] [TARGET...]\n  -S, --stop  Cancel an earlier --keep-going.\n      --no-silent  Restore recipe echoing.\n  -b, -m      Accept these historical compatibility switches.\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n"
+  "Usage: make [OPTION]... [VARIABLE=VALUE] [TARGET...]\n  -f, --file=FILE, --makefile=FILE  Read FILE as a makefile. Use - for stdin.\n  -C, --directory=DIR  Change directory before reading makefiles.\n  -n, --just-print, --dry-run, --recon  Print commands without running ordinary recipes.\n  -s, --silent, --quiet  Suppress recipe echoing.\n  -B, --always-make  Remake targets even when up to date.\n  -j, --jobs[=N]  Run up to N recipe chains in parallel.\n  -k, --keep-going  Continue independent targets after errors.\n  -W, --what-if=FILE, --assume-new=FILE, --new-file=FILE  Treat FILE as new.\n  -I, --include-dir=DIR  Search DIR for included makefiles. Use -I- to reset the search path.\n  -E, --eval=TEXT  Read TEXT as makefile syntax before the makefiles.\n  -e, --environment-overrides  Prefer environment variables over ordinary makefile assignments.\n  -i, --ignore-errors  Continue after failed recipe commands.\n  -q, --question  Return 1 if a recipe needs to run. Recursive and + lines still run.\n  -o, --old-file, --assume-old=FILE  Skip remaking FILE and treat it as old.\n  -w, --print-directory  Print the entering and leaving directory messages.\n  --no-print-directory  Suppress directory messages.\n  -S, --stop  Cancel an earlier --keep-going.\n      --no-silent  Restore recipe echoing.\n  -b, -m      Accept these historical compatibility switches.\n      --help      display this help and exit\n      --version   display version and exit\nSupports computed variables, named/default export and unexport, .EXPORT_ALL_VARIABLES, .SECONDEXPANSION and .SHELLSTATUS.\nMAKEFLAGS can inherit an existing POSIX FIFO jobserver; descriptor pipes and Windows semaphores are unavailable.\nWithout an inherited FIFO, recursive make runs one job per parent slot.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nShell captures preserve status and output before errors; ignored recipe errors continue.\nOn POSIX, every file-test operand ending in a slash must name a directory.\nMakefile and dependency paths retain filesystem traversal; -C resolves each requested directory.\nWord functions include sort, strip, subst, patsubst, filter, filter-out and wordlist. Conditional functions include if, and, or and foreach.\n"
 }
 
 ///|
 fn metadata_option_matches(name : String, spelling : String) -> Bool {
   match name {
     "file" => ["-f", "--file", "--makefile"].contains(spelling)
-    "C" => ["-C"].contains(spelling)
+    "C" => ["-C", "--directory"].contains(spelling)
     "just-print" =>
       ["-n", "--just-print", "--dry-run", "--recon"].contains(spelling)
     "silent" => ["-s", "--silent", "--quiet"].contains(spelling)
@@ -22,6 +22,15 @@ fn metadata_option_matches(name : String, spelling : String) -> Bool {
     "stop" => ["-S", "--stop", "--no-keep-going"].contains(spelling)
     "no-silent" => ["--no-silent"].contains(spelling)
     "compatibility" => ["-b", "-m"].contains(spelling)
+    "include-dir" => ["-I", "--include-dir"].contains(spelling)
+    "eval" => ["-E", "--eval"].contains(spelling)
+    "environment-overrides" =>
+      ["-e", "--environment-overrides"].contains(spelling)
+    "ignore-errors" => ["-i", "--ignore-errors"].contains(spelling)
+    "question" => ["-q", "--question"].contains(spelling)
+    "old-file" => ["-o", "--old-file", "--assume-old"].contains(spelling)
+    "print-directory" => ["-w", "--print-directory"].contains(spelling)
+    "no-print-directory" => ["--no-print-directory"].contains(spelling)
     _ => false
   }
 }

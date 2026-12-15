@@ -13,6 +13,18 @@ pub struct Pattern {
   // private fields
 }
 
+pub(all) enum RuleFile {
+  Ignore
+  Info
+}
+
+pub struct Rules {
+  // private fields
+}
+pub fn Rules::new(ignore_case? : Bool) -> Self
+pub fn Rules::select(Self, String, String, Bool, parent? : String) -> (Bool, Array[String]?)
+pub fn Rules::with_file(Self, RuleFile, String, String) -> Self
+
 // Type aliases
 
 // Traits

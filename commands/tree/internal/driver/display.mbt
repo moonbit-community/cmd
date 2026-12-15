@@ -1,4 +1,56 @@
 ///|
+priv struct DateDisplay {
+  changed : Bool
+  format : String?
+  now : Int64
+  mut zone : @time_zone.Zone?
+}
+
+///|
+async fn TreeNode::date_text(self : TreeNode, options : TreeOptions) -> String? {
+  guard self.time is Some(seconds) && options.date is Some(date) else {
+    return None
+  }
+  let zone = match date.zone {
+    Some(zone) => zone
+    None => {
+      let zone = @time_zone.load(fallback_utc=true)
+      date.zone = Some(zone)
+      zone
+    }
+  }
+  let format = match date.format {
+    Some(format) => format
+    None => {
+      // tree treats six 31-day months as the recent-file window.
+      let recent = 6L * 31L * 86400L
+      if seconds > date.now || date.now - seconds > recent {
+        "%b %e  %Y"
+      } else {
+        "%b %e %R"
+      }
+    }
+  }
+  Some(
+    @time_zone.format(
+      zone.at_unix(seconds),
+      format,
+      abbreviation?=if format.contains("%Z") {
+        Some(zone.abbreviation(seconds))
+      } else {
+        None
+      },
+    ),
+  ) catch {
+    @time_zone.FormatError(msg) => raise TreeError(msg)
+    error =>
+      raise TreeError(
+        "cannot format time of '" + self.path + "': " + error.to_string(),
+      )
+  }
+}
+
+///|
 priv struct TreeColors {
   codes : Map[String, String]
   suffixes : Array[(String, String)]
@@ -232,27 +284,60 @@ fn human_decimal(value : Float, precision : Int32) -> String {
 
 ///|
 fn node_note(node : TreeNode, options : TreeOptions, root : Bool) -> String? {
-  if root && (options.prune || options.disk_usage) && node.limited {
-    Some("error opening dir")
-  } else {
-    node.note
+  match node.detail {
+    Limited(_) if root && (options.prune || options.disk_usage) =>
+      Some("error opening dir")
+    Limited(count) =>
+      Some("\{count} entries exceeds filelimit, not opening dir")
+    OpenError | Missing => Some("error opening dir")
+    _ => None
   }
 }
 
 ///|
-fn write_text_label(
+priv struct Hyperlink {
+  scheme : String
+  authority : String?
+}
+
+///|
+async fn Hyperlink::prefix(self : Hyperlink, root : String) -> String {
+  let host = match self.authority {
+    Some(".") => ""
+    Some(host) => host
+    None => @procfs.kernel_field(Node) catch { _ => "localhost" }
+  }
+  let path = @fs.realpath(root) catch {
+    _ => raise TreeError("cannot resolve '" + root + "'")
+  }
+  let absolute = if @async.platform is Windows {
+    "/" + path.replace_all(old="\\", new="/")
+  } else {
+    path
+  }
+  "\u001b]8;;" +
+  self.scheme +
+  url_path(host, terminal=true) +
+  url_path(absolute, terminal=true) +
+  "/"
+}
+
+///|
+async fn write_text_label(
   node : TreeNode,
   options : TreeOptions,
   root : Bool,
+  link : String?,
   out : StringBuilder,
 ) -> Unit {
-  if node.size is Some(size) {
-    out.write_string("[" + size_text(size, options.size)[1:].to_owned() + "]  ")
-  }
   let sequence = match options.colors {
     Some(colors) =>
       tree_color(node.kind, if root { "" } else { node.name }, colors)
     None => None
+  }
+  let close = "\u001b]8;;\u001b\\"
+  if link is Some(open) {
+    out.write_string(open)
   }
   if sequence is Some(sequence) && options.colors is Some(colors) {
     out.write_string(colors.codes["lc"] + sequence + colors.codes["rc"])
@@ -260,6 +345,37 @@ fn write_text_label(
   write_name(out, node_label(node, options, root), options)
   if sequence is Some(_) && options.colors is Some(colors) {
     out.write_string(colors.codes["ec"])
+  }
+  if link is Some(_) {
+    out.write_string(close)
+  }
+  if options.classify && !(node.detail is Target(_)) {
+    match node.kind {
+      Directory if !options.directories_only => out.write_char('/')
+      SymLink if root => out.write_char('@')
+      Socket => out.write_char('=')
+      Pipe => out.write_char('|')
+      Regular if root || options.input is Filesystem =>
+        if (@fs.can_execute(node.path) catch {
+            _ =>
+              raise TreeError(
+                "cannot check executable status of '\{node.path}'",
+              )
+          }) {
+          out.write_char('*')
+        }
+      _ => ()
+    }
+  }
+  if node.detail is Target(target) {
+    out.write_string(" -> ")
+    if link is Some(open) {
+      out.write_string(open)
+    }
+    write_name(out, target, options)
+    if link is Some(_) {
+      out.write_string(close)
+    }
   }
   if node_note(node, options, root) is Some(note) {
     out.write_string("  [" + note + "]")

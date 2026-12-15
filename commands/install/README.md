@@ -6,6 +6,7 @@ Copy regular files and create directories with a requested POSIX mode.
 
 ```sh
 moonx cli/install -m 755 tool bin/tool
+moonx cli/install --debug -m 'u=rw,g=r,o=' config build/config
 moonx cli/install -Dv -t build/bin tool helper
 moonx cli/install --backup=numbered -v tool bin/tool
 moonx cli/install -d -m 700 private
@@ -24,7 +25,14 @@ moonx cli/install -d -m 700 private
 | `-c` | Accept the traditional copy flag. Installation is already the default. |
 | `-d`, `--directory` | Create directories. |
 | `-D` | Create missing destination parents, including an explicit target directory. |
-| `-m VALUE`, `--mode VALUE` | Set the destination permission bits in octal. |
+| `-C`, `--compare` | Compare regular files before replacing them. Equal bytes require permission and ownership metadata. |
+| `--debug` | Show each action and report the copy method. Implies -v. |
+| `-g VALUE`, `--group VALUE` | Request group ownership. Changing ownership is unavailable. |
+| `-o VALUE`, `--owner VALUE` | Request file ownership. Changing ownership is unavailable. |
+| `-p`, `--preserve-timestamps` | Request source times. Directory creation ignores this option. File timestamp setting is unavailable. |
+| `-s`, `--strip` | Request symbol stripping. Binary stripping is unavailable. |
+| `--strip-program VALUE` | Name the strip program. Without -s, warn and ignore this option. |
+| `-m VALUE`, `--mode VALUE` | Set octal or symbolic permissions starting from zero. |
 | `-t VALUE`, `--target-directory VALUE` | Install each source into the named directory. |
 | `-T`, `--no-target-directory` | Use the destination path as given. |
 | `-v`, `--verbose` | Report directory creation, removal of old destinations and file copies. |
@@ -36,6 +44,14 @@ moonx cli/install -d -m 700 private
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-m` accepts octal and symbolic modes. Installation starts with zero permissions. For example, `u=rw,g=u,o=` sets 0660. The `X` permission adds execute bits for directories or when an earlier clause enabled execution. For an existing directory, use a complete assignment such as `=750`. Partial changes that require reading the old permissions are rejected. Unmentioned set-ID bits cannot be preserved.
+
+`-C` installs missing or different files. It compares regular files in bounded blocks before backup or removal. When the bytes match, checking permissions and ownership requires unavailable metadata. The command reports an error, leaves that destination and its backups alone and continues with later operands. A requested special mode disables comparison with a warning.
+
+`--debug` includes verbose output and reports how each file was copied. MoonX uses buffered reads and writes. Copy offload and reflinks are unavailable, and the copier does not detect sparse extents.
+
+`-o`, `-g`, file timestamp preservation and stripping fail before creating parents or changing destinations. Directory creation accepts `-p`. Without `-s`, `--strip-program` warns and installation continues.
 
 `-Z` and bare `--context` keep default labeling. The pinned GNU build emits a warning for each explicit `--context=CTX` and `--preserve-context` request and then installs the files.
 

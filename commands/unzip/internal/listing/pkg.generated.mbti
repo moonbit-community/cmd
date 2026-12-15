@@ -6,13 +6,51 @@ import {
 }
 
 // Values
+pub async fn directory_details(Int32, @zip.Directory, async (Int32, Int32) -> BytesView) -> Array[Detail]
+
+pub fn display_name(String) -> String
+
 pub async fn print_comment(BytesView) -> Unit
 
-pub async fn table(@zip.Directory, ArrayView[Int32], Int32, async (Int32, Int32) -> BytesView, verbose~ : Bool, quiet~ : Int32) -> Unit
+pub async fn table(@zip.Directory, ArrayView[Int32], Int32, async (Int32, Int32) -> BytesView, names~ : NameCase, verbose~ : Bool, quiet~ : Int32) -> Unit
 
 // Errors
 
 // Types and methods
+pub struct Detail {
+  version : Int32
+  text : Bool
+  extra : Bool
+  flags : UInt32
+  modified : Int64?
+  comment : BytesView
+}
+
+pub(all) enum Format {
+  NamesOnly
+  Names
+  Summary
+  Short
+  Medium
+  Long
+}
+
+pub(all) enum NameCase {
+  Original
+  Legacy
+  Lower
+}
+pub fn NameCase::name(Self, @zip.DirectoryEntry) -> String
+
+pub(all) struct ZipInfo {
+  format : Format
+  header : Bool
+  totals : Bool
+  comment : Bool
+  decimal : Bool
+  insensitive : Bool
+}
+pub async fn ZipInfo::print(Self, String, @zip.Directory, ArrayView[Int32], Int32, async (Int32, Int32) -> BytesView) -> Unit
 
 // Type aliases
 

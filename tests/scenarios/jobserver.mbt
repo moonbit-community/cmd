@@ -46,7 +46,7 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
     let result = @async.with_task_group(group => {
       let child = group.spawn(() => {
         scenario_run(directory, root, "make", ["all"], cwd=directory, extra_env={
-          "MAKEFLAGS": "--jobs 3 --jobserver-auth fifo:" +
+          "MAKEFLAGS": "--no-print-directory --jobs 3 --jobserver-auth fifo:" +
           fifo.replace_all(old=" ", new="\\ "),
           "MAKELEVEL": "0",
         })

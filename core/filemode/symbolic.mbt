@@ -2,6 +2,7 @@
 priv enum PermissionSource {
   Literal(Int32, conditional_execute~ : Bool)
   Copy(Int32)
+  Octal(Int32)
 }
 
 ///|
@@ -33,7 +34,15 @@ fn symbolic_actions(text : String) -> Array[ModeChange] raise ModeError {
       let operator = chars[i]
       guard operator is ('=' | '+' | '-') else { raise Invalid }
       i += 1
-      let permissions = if i < chars.length() && chars[i] is ('u' | 'g' | 'o') {
+      let permissions = if i < chars.length() && chars[i] is ('0'..<='7') {
+        guard classes == 0 else { raise Invalid }
+        let bits = parse_octal_mode(clause[i:].to_owned()) catch {
+          _ => raise Invalid
+        }
+        classes = 0o7777
+        i = chars.length()
+        PermissionSource::Octal(bits)
+      } else if i < chars.length() && chars[i] is ('u' | 'g' | 'o') {
         let shift = match chars[i] {
           'u' => 6
           'g' => 3
@@ -62,40 +71,56 @@ fn symbolic_actions(text : String) -> Array[ModeChange] raise ModeError {
       actions.push({ classes, operator, permissions, })
     }
   }
-  if actions.any(action => action.classes == 0) {
-    raise OmittedClasses
-  }
   actions
 }
 
 ///|
-fn apply_symbolic(actions : Array[ModeChange], initial : Int32) -> Int32 {
+fn apply_symbolic(
+  actions : Array[ModeChange],
+  initial : Int32,
+  directory~ : Bool = false,
+) -> Adjustment {
   let mut mode = initial
+  let mut affected = 0
   for action in actions {
     let bits = match action.permissions {
+      Octal(bits) => bits
       Copy(shift) => ((mode >> shift) & 7) * 0o111
       Literal(bits, conditional_execute~) =>
-        if conditional_execute && (mode & 0o111) != 0 {
+        if conditional_execute && (directory || (mode & 0o111) != 0) {
           bits | 0o111
         } else {
           bits
         }
     }
-    let selected = action.classes & bits
+    let classes = if action.classes == 0 { 0o7777 } else { action.classes }
+    let classes = if directory && !(action.permissions is Octal(_)) {
+      classes & (0o1777 | bits)
+    } else {
+      classes
+    }
+    let selected = classes & bits
+    affected = affected |
+      (if action.operator == '=' { classes } else { selected })
     mode = match action.operator {
       '+' => mode | selected
       '-' => mode & selected.lnot()
-      _ => (mode & action.classes.lnot()) | selected
+      _ => (mode & classes.lnot()) | selected
     }
   }
-  mode
+  { bits: mode, affected, }
 }
 
 ///|
 fn parse_symbolic_mode(text : String) -> Int32 raise ModeError {
   let actions = symbolic_actions(text)
-  let result = apply_symbolic(actions, 0)
-  guard apply_symbolic(actions, 0o7777) == result else { raise ExistingBits }
+  if actions.any(action => action.classes == 0) {
+    raise OmittedClasses
+  }
+  let result = apply_symbolic(actions, 0).bits
+  guard apply_symbolic(actions, 0o7777).bits == result else {
+    raise ExistingBits
+  }
   // Assignment, union and subtracting literals are monotone on permission
   // bit sets. Subtracting a copied class or X can reverse that ordering.
   if actions.any(action => {
@@ -106,7 +131,7 @@ fn parse_symbolic_mode(text : String) -> Int32 raise ModeError {
       )
     }) {
     for initial in 1..<0o7777 {
-      guard apply_symbolic(actions, initial) == result else {
+      guard apply_symbolic(actions, initial).bits == result else {
         raise ExistingBits
       }
     }

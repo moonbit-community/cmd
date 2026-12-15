@@ -12,6 +12,7 @@ fn function_arity(name : String) -> (Int32, Int32)? {
     | "strip"
     | "words"
     | "realpath"
+    | "origin"
     | "flavor"
     | "value" => Some((0, 1))
     "filter"
@@ -236,6 +237,22 @@ async fn evaluate_function(
       automatic
       .get(first)
       .unwrap_or_else(() => variables.get(first).map(v => v.value).unwrap_or(""))
+    "origin" =>
+      if automatic.contains(first) {
+        "automatic"
+      } else {
+        match variables.get(first) {
+          None => "undefined"
+          Some(v) =>
+            match v.origin {
+              Default => "default"
+              CommandLine => "command line"
+              File | Definition(_, _) => "file"
+              Environment => "environment"
+              EnvironmentOverride => "environment override"
+            }
+        }
+      }
     "flavor" =>
       if automatic.contains(first) {
         "simple"

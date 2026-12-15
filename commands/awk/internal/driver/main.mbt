@@ -7,7 +7,7 @@ async fn feed(
   let records = @stream.RecordReader::from_binary(reader)
   while records.next_batch() is Some(batch) {
     while batch.next() is Some(record) {
-      let value = @utf8.decode(record.data, ignore_bom=false) catch {
+      let value = host.encoding.decode(record.data) catch {
         _ => raise Failure("invalid UTF-8 input")
       }
       session.feed(value)
@@ -20,7 +20,11 @@ async fn feed(
 }
 
 ///|
-async fn feed_files(session : @awk.Session, host : @streams.Host) -> Unit {
+async fn feed_files(
+  session : @awk.Session,
+  host : @streams.Host,
+  exec : Bool,
+) -> Unit {
   let mut had_file = false
   let mut i = 1
   while i < session.argument_count() && !session.is_stopped() {
@@ -29,16 +33,27 @@ async fn feed_files(session : @awk.Session, host : @streams.Host) -> Unit {
     if path.is_empty() {
       continue
     }
-    if assignment(path) is Some((key, value)) {
+    if !exec && assignment(path) is Some((key, value)) {
       session.assign(key, value)
       continue
     }
+    let name = host.input_path(path)
     had_file = true
     session.begin_file(path)
     if path == "-" {
       feed(@stdio.stdin, session, host)
     } else {
-      let file = @fs.open(path, mode=ReadOnly)
+      let file = @fs.open(name, mode=ReadOnly) catch {
+        @os_error.OsError(NotFound, ..) =>
+          raise Failure(
+            "fatal: cannot open file `\{name}' for reading: No such file or directory",
+          )
+        @os_error.OsError(AccessDenied, ..) =>
+          raise Failure(
+            "fatal: cannot open file `\{name}' for reading: Permission denied",
+          )
+        err => raise err
+      }
       defer file.close()
       feed(file, session, host)
     }
@@ -51,10 +66,20 @@ async fn feed_files(session : @awk.Session, host : @streams.Host) -> Unit {
 
 ///|
 async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
+  let environment = match options.encoding {
+    Utf8 => @env.get_env_vars()
+    Bytewise => {
+      let vars : Map[String, String] = Map([])
+      for key, value in @env.get_env_vars() {
+        vars[options.encoding.argument(key)] = options.encoding.argument(value)
+      }
+      vars
+    }
+  }
   let session = @awk.new_session(
     options.program,
     input_mode=if options.csv { "csv" } else { "" },
-    environment=@env.get_env_vars(),
+    environment~,
     arguments=["awk", ..options.operands],
     clock_seconds=@env.now().to_double() / 1000.0,
     input=Some(value => host.input(value)),
@@ -63,9 +88,22 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
   )
   defer session.close_input()
   defer session.close_io()
-  for pair in options.assignments {
-    let (key, value) = pair
-    session.assign(key, value)
+  let warned : Set[String] = Set([])
+  for (key, value) in options.assignments {
+    session.assign(key, options.encoding.argument(value))
+    if options.csv {
+      let group = match key {
+        "RS" => "RS"
+        "FS" | "FIELDWIDTHS" | "FPAT" => "FS/FIELDWIDTHS/FPAT"
+        _ => continue
+      }
+      if !warned.contains(group) {
+        @stdio.stderr.text.write(
+          "awk: warning: assignment to \{group} has no effect when using --csv\n",
+        )
+        warned.insert(group)
+      }
+    }
   }
   let (separator, main_getline, redirect_stdin) = input_features(
     options.program,
@@ -75,11 +113,23 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
     main_getline ||
     redirect_stdin ||
     options.assignments.any(pair => pair.0 == "RS" || pair.0 == "INPUTMODE") ||
-    options.operands.any(arg => {
-      arg.has_prefix("RS=") || arg.has_prefix("INPUTMODE=")
-    })
+    (
+      !options.exec &&
+      options.operands.any(arg => {
+        arg.has_prefix("RS=") || arg.has_prefix("INPUTMODE=")
+      })
+    )
+  // The evaluator's pull reader interprets assignments in ARGV internally.
+  if pull &&
+    options.exec &&
+    options.operands.any(arg => assignment(arg) is Some(_)) &&
+    (session.needs_input() || main_getline) {
+    raise Failure(
+      "--exec cannot read assignment-shaped file names with CSV, custom RS or main getline",
+    )
+  }
   let stdin_operand = options.operands.all(arg => {
-      arg.is_empty() || assignment(arg) is Some(_)
+      arg.is_empty() || (!options.exec && assignment(arg) is Some(_))
     }) ||
     options.operands.contains("-") ||
     options.program.contains("ARGV")
@@ -98,7 +148,7 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
         host.flush()
       }
     } else {
-      feed_files(session, host)
+      feed_files(session, host, options.exec)
     }
   }
   session.finish()
@@ -108,17 +158,32 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
 
 ///|
 pub async fn run_main() -> Unit {
-  let args = @env.args()[1:]
-  if args == ["--help"] {
-    @stdio.stdout.text.write(metadata_help())
-    return
+  let action = invocation(@env.args()[1:]) catch {
+    err => {
+      let message = match err {
+        Failure(message) => message
+        _ => err.to_string()
+      }
+      @stdio.stderr.text.write("awk: " + message + "\n")
+      @env.exit(2)
+    }
   }
-  if args == ["--version"] {
-    @stdio.stdout.text.write("awk \{MODULE_VERSION}\n")
-    return
+  let options = match action {
+    Help => {
+      @stdio.stdout.text.write(metadata_help())
+      return
+    }
+    Version => {
+      @stdio.stdout.text.write("awk \{MODULE_VERSION}\n")
+      return
+    }
+    Run(options) => options
   }
-  let host = @streams.Host::new()
-  let code = execute(invocation(args), host) catch {
+  let host = @streams.Host::new(
+    encoding=options.encoding,
+    sandbox?=options.sandbox,
+  )
+  let code = execute(options, host) catch {
     err => {
       host.flush()
       @stdio.stderr.text.write("awk: " + host.diagnostic(err) + "\n")
