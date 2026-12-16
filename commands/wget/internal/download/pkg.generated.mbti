@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn options(ca_file? : String, protocol? : @socket.IpProtocolPreference, compressed? : Bool, limit_rate? : Int64, save_headers? : Bool, server_response? : Bool, start_pos? : Int64, adjust_extension? : Bool, trust_server_names? : Bool, utf8_hosts? : Bool, request_method? : @netops.HttpMethod, headers? : Array[@netops.HttpHeader], body? : @netops.RequestBody, redirects? : RedirectPolicy, verify_tls? : Bool, proxy_url? : String, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, fail_on_http_error? : Bool, content_on_error? : Bool, ignore_length? : Bool, http_error_statuses? : Array[Int32], resume_from? : Int64, keep_output_on_not_modified? : Bool, cookie_jar? : CookieJar, basic_user? : String, basic_password? : String, basic_preemptive? : Bool, basic_challenged_hosts? : Map[String, Bool]) -> Options
+pub fn options(ca_file? : String, protocol? : @socket.IpProtocolPreference, compressed? : Bool, limit_rate? : Int64, save_headers? : Bool, server_response? : Bool, start_pos? : Int64, adjust_extension? : Bool, trust_server_names? : Bool, utf8_hosts? : Bool, decode_iri? : Bool, request_method? : @netops.HttpMethod, headers? : Array[@netops.HttpHeader], body? : @netops.RequestBody, redirects? : RedirectPolicy, verify_tls? : Bool, proxy_url? : String, connect_timeout_ms? : Int32, idle_timeout_ms? : Int32, fail_on_http_error? : Bool, content_on_error? : Bool, ignore_length? : Bool, http_error_statuses? : Array[Int32], resume_from? : Int64, keep_output_on_not_modified? : Bool, cookie_jar? : CookieJar, basic_user? : String, basic_password? : String, basic_preemptive? : Bool, basic_challenged_hosts? : Map[String, Bool]) -> Options
 
 pub fn proxy_bypassed(String, String?, utf8_hosts? : Bool) -> Bool
 
@@ -41,6 +41,7 @@ pub(all) struct Options {
   adjust_extension : Bool
   trust_server_names : Bool
   utf8_hosts : Bool
+  decode_iri : Bool
   request_method : @netops.HttpMethod
   headers : Array[@netops.HttpHeader]
   body : @netops.RequestBody

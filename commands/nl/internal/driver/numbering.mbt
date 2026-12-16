@@ -1,9 +1,16 @@
 ///|
-// Strategy: nl-record-output
+priv enum Style {
+  All
+  Nonempty
+  Never
+  Matching(@bytere.RecordMatcher)
+}
+
+///|
 priv struct Numbering {
-  header_style : String
-  body_style : String
-  footer_style : String
+  header_style : Style
+  body_style : Style
+  footer_style : Style
   width : Int32
   separator : String
   number : Ref[Int32]
@@ -40,17 +47,23 @@ fn Numbering::record(
     2 => self.footer_style
     _ => self.body_style
   }
-  let numbered = if data.is_empty() {
-    self.blank_run.val += 1
-    if style == "a" && self.blank_run.val == self.join_blank_lines {
+  let numbered = match style {
+    All if data.is_empty() => {
+      self.blank_run.val += 1
+      if self.blank_run.val == self.join_blank_lines {
+        self.blank_run.val = 0
+        true
+      } else {
+        false
+      }
+    }
+    All => {
       self.blank_run.val = 0
       true
-    } else {
-      false
     }
-  } else {
-    self.blank_run.val = 0
-    style == "a" || style == "t"
+    Nonempty => !data.is_empty()
+    Never => false
+    Matching(pattern) => pattern.matches(data)
   }
   let prefix = if numbered {
     @utf8.encode(

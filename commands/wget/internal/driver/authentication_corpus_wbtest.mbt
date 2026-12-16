@@ -191,6 +191,7 @@ async fn check_authentication_case(fixture : AuthenticationCase) -> Unit {
         assert_eq(requests, fixture.expected.requests, msg=fixture.label)
         return
       }
+      error => raise error
     }
     assert_true(options.quiet, msg=fixture.label)
     assert_eq(fixture.expected.stderr, "", msg=fixture.label)

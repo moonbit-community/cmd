@@ -1,4 +1,18 @@
 ///|
+priv enum FilenameOS {
+  Unix
+  Windows
+  Vms
+}
+
+///|
+priv enum FilenameCase {
+  Preserve
+  Lower
+  Upper
+}
+
+///|
 async fn local_path(
   options : Options,
   url : String,
@@ -6,10 +20,17 @@ async fn local_path(
 ) -> String {
   let parsed = @netops.parse_absolute_url(url)
   let file = selected.unwrap_or_else(() => {
-    if parsed.path.has_suffix("/") {
+    let name = if parsed.path.has_suffix("/") {
       options.page
     } else {
       @netops.remote_name(url)
+    }
+    match parsed.query {
+      Some(query) =>
+        name +
+        (if options.filename_os is Unix { "?" } else { "@" }) +
+        @netops.percent_decode(query)
+      None => name
     }
   })
   let file = restricted_name(options, file)
@@ -28,7 +49,7 @@ async fn local_path(
     if options.hosts {
       let endpoint = parsed.endpoint
       components.push(
-        if @async.platform is Windows {
+        if options.filename_os is Windows {
           endpoint.replace_all(old=":", new="+")
         } else {
           endpoint
@@ -64,32 +85,34 @@ async fn local_path(
 
 ///|
 fn restricted_name(options : Options, input : String) -> String {
-  if options.filename_rules.is_empty() {
-    return input
-  }
-  let mut name = input
-  for rule in options.filename_rules {
-    if rule == "lower" {
-      name = name.to_lower()
-    }
-    if rule == "upper" {
-      name = name.to_upper()
-    }
-  }
-  let windows = options.filename_rules.contains("windows")
-  let ascii = options.filename_rules.contains("ascii")
-  let controls = !options.filename_rules.contains("nocontrol")
   let output = Buffer()
-  let digits = b"0123456789ABCDEF"
-  for b in @utf8.encode(name) {
-    if (ascii && b >= 128) ||
-      (controls && (b < 32 || b == 127)) ||
-      (windows && b is (b'<' | b'>' | b':' | b'"' | b'|' | b'?' | b'*')) {
+  let digits = if options.filename_case is Lower {
+    b"0123456789abcdef"
+  } else {
+    b"0123456789ABCDEF"
+  }
+  for b in @utf8.encode(input) {
+    let reserved = match options.filename_os {
+      Unix => false
+      Vms => b < 32 || b is (b'*' | b'?')
+      Windows => b is (b'<' | b'>' | b':' | b'"' | b'|' | b'?' | b'*' | b'\\')
+    }
+    if reserved ||
+      b == b'/' ||
+      b == 0 ||
+      (options.ascii_names && b >= 128) ||
+      (options.escape_controls && (b < 32 || b == 127)) {
       output.write_byte(b'%')
       output.write_byte(digits[b.to_int() / 16])
       output.write_byte(digits[b.to_int() % 16])
     } else {
-      output.write_byte(b)
+      output.write_byte(
+        match options.filename_case {
+          Lower if b is (b'A'..<=b'Z') => b + 32
+          Upper if b is (b'a'..<=b'z') => b - 32
+          _ => b
+        },
+      )
     }
   }
   @utf8.decode_lossy(output.to_bytes())

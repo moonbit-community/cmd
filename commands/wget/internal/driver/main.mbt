@@ -232,7 +232,11 @@ async fn output_for(
           remove_on_error=false,
         ),
         path,
-        None,
+        if options.continue_download {
+          Some(@fs.file_size(path))
+        } else {
+          None
+        },
       )
     None => {
       let path = local_path(options, url, selected_name)
@@ -469,6 +473,7 @@ async fn download_one(
     try {
       let mut request_options = @download.options(
         utf8_hosts=options.utf8_hosts,
+        decode_iri=options.decode_iri,
         ca_file?=options.ca_file,
         protocol?=options.protocol,
         compressed=options.compressed,
@@ -679,27 +684,17 @@ async fn run(
     log.write("wget: missing URL\nUsage: wget [OPTION]... [URL]...\n")
     return 1
   }
-  if options.body_options_conflict {
-    log.write("wget: --body-data and --body-file are mutually exclusive\n")
-    return 1
-  }
-  match options.body {
-    @netops.EmptyBody => ()
-    _ if !options.method_explicit => {
-      log.write("wget: --body-data/--body-file requires --method\n")
-      return 1
-    }
-    _ => ()
-  }
-  if options.continue_download && options.output_document is Some(_) {
-    log.write("wget: --continue cannot be combined with --output-document\n")
-    return 1
-  }
   if options.timestamping && options.output_document is Some(_) {
     log.write(
-      "wget: --timestamping cannot be combined with --output-document\n",
+      "WARNING: timestamping does nothing in combination with -O. See the manual\nfor details.\n\n",
     )
-    return 1
+    options.timestamping = false
+  }
+  if options.continue_download && options.start_pos is Some(_) {
+    @stdio.stderr.write(
+      "Specifying both --start-pos and --continue is not recommended; --continue will be disabled.\n",
+    )
+    options.continue_download = false
   }
   if options.links is Some(_) &&
     (
@@ -714,7 +709,15 @@ async fn run(
     if options.no_clobber && @fs.exists(path) {
       return 1
     }
-    let file = @fs.open(path, mode=WriteOnly, create_mode=CreateOrTruncate) catch {
+    let file = @fs.open(
+      path,
+      mode=WriteOnly,
+      create_mode=if options.continue_download {
+        OpenOrCreate
+      } else {
+        CreateOrTruncate
+      },
+    ) catch {
       err => {
         log.write("\{path}: \{err}\n")
         return 3
@@ -870,6 +873,11 @@ pub async fn run_main() -> Unit {
         "Usage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n",
       )
       @env.exit(2)
+      return
+    }
+    InvocationError(message) => {
+      @stdio.stderr.write(message + "\n")
+      @env.exit(1)
       return
     }
     UsageError(message) => {

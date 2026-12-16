@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "seq",
-  "help": "Usage: seq [-w] [-f FORMAT] [-s STRING] [FIRST [INCREMENT]] LAST\nPrint a numeric sequence; the default increment is 1.\n{{help:equal-width:0}}\n{{help:format:0}}\n{{help:separator:0}}\n{{help:help:0}}\n{{help:version:0}}\nWithout -f, exact decimal operands are limited to 4096 characters; exponent and decimal scale must be within -4096..4096.\n",
+  "help": "Usage: seq [-w] [-f FORMAT] [-s STRING] [FIRST [INCREMENT]] LAST\nPrint a numeric sequence; the default increment is 1.\n{{help:equal-width:0}}\n{{help:format:0}}\n{{help:separator:0}}\n{{help:help:0}}\n{{help:version:0}}\nWithout -f, the first value and increment set the decimal precision.\nExact decimal operands are limited to 4096 characters; exponent and decimal scale must be within -4096..4096.\n",
   "catalog_options": [
     "equal-width",
     "format",
@@ -31,12 +31,12 @@
         "--equal-width"
       ],
       "value": "none",
-      "description": "Pad values to equal width.",
+      "description": "Pad to the width of the first and last operands, counting leading zeroes.",
       "short": "w",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -w, --equal-width       pad numbers with leading zeroes"
+        "  -w, --equal-width       keep operand widths and pad with leading zeroes"
       ]
     },
     {

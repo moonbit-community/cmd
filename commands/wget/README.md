@@ -30,8 +30,8 @@ Save downloads to named files by default. Supports URL lists, redirects, Basic a
 | `-q`, `--quiet` | quiet (no output) Default: `false`. |
 | `-O VALUE`, `--output-document VALUE` | write documents to FILE |
 | `-i VALUE`, `--input-file VALUE` | download URLs found in FILE |
-| `-c`, `--continue` | resume after the already written prefix Default: `false`. |
-| `-N`, `--timestamping` | do not re-retrieve unchanged files Default: `false`. |
+| `-c`, `--continue` | resume from the existing file, including a named -O output Default: `false`. |
+| `-N`, `--timestamping` | check timestamps unless -O is used Default: `false`. |
 | `-t VALUE`, `--tries VALUE` | set number of retries (0 means unlimited) Default: `20`. |
 | `--load-cookies VALUE` | load a Netscape cookie jar |
 | `--save-cookies VALUE` | save persistent cookies |
@@ -55,14 +55,16 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Wget sends HTTP/1.1 requests for HTTP and HTTPS downloads. Internationalized hostname conversion uses the shared Unicode 15 IDNA tables.
+`-c -O FILE` resumes from the size of `FILE`. `--start-pos` overrides `-c`. A positive offset omits saved headers. `-N` has no effect with `-O` and conflicts with `-nc`. Explicit `-q` and `-v` conflict. Pair `--method` with `--body-data` or `--body-file` and use `--post-data` or `--post-file` on its own.
+
+Wget sends HTTP/1.1 requests for HTTP and HTTPS downloads. Internationalized hostname conversion uses the shared Unicode 15 IDNA tables. With ASCII input, IRI conversion decodes unreserved ASCII escapes in paths and queries. `--no-iri` preserves those escapes.
 
 Wget reads the decimal prefix of the first `Content-Length` field. With `--ignore-length`, it reads through the final chunk or connection close. With `--content-on-error`, a 404 response can write its body and still exit 8. Exhausting retries for a status selected by `--retry-on-http-error` returns 4. HTTP 401 exits 6 and discards the body.
 
 On POSIX, `wget` requests mode `0666` for new downloads, including numbered names such as `file.1`. The process umask determines their initial permissions.
 
 - Use `--post-data` or `--post-file` for POST requests, `-S` to report response headers and `--save-headers` to include them in the file. `--compression=auto` requests gzip when compatible with the download mode.
-- `-P` sets the output directory. `-x`, `-nH`, `--cut-dirs` and `-E` control local names. `-nc` preserves existing files. `--backups=N` rotates numbered copies before replacement.
+- `-P` sets the output directory. `-x`, `-nH`, `--cut-dirs` and `-E` control local names. `-E` assumes HTML without a media type. Use `--restrict-file-names=lowercase` or `uppercase` to change ASCII case. The `windows` and `vms` modes separate a query from the filename with `@`. `-nc` preserves existing files. `--backups=N` rotates numbered copies before replacement.
 - `-F -i FILE -B URL` resolves HTML links against a base URL. `-r` follows ordinary HTML links on the same host by default. `-p` includes embedded resources. `-m` enables unlimited depth and timestamp checks. Use `-k` to convert downloaded links in individual UTF-8 HTML files and `-K` to keep `.orig` copies. This subset omits robots.txt processing, CSS discovery and server timestamp restoration. Use it only on sites where retrieval is permitted.
 - FTP, WARC, HSTS and advanced TLS controls are unavailable. Configuration and IRI support are partial.
 - Authentication replay cannot rewind stdin request bodies. Multiple failures retain the lowest nonzero Wget status; partial files can remain after errors.

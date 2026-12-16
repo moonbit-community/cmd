@@ -1,7 +1,10 @@
 ///|
 priv struct Options {
   mut ca_file : String?
-  mut filename_rules : Array[String]
+  mut filename_os : FilenameOS
+  mut filename_case : FilenameCase
+  mut ascii_names : Bool
+  mut escape_controls : Bool
   mut progress_dot : Bool
   mut report_bits : Bool
   mut version : Bool
@@ -56,12 +59,11 @@ priv struct Options {
   mut ignore_length : Bool
   headers : Array[@netops.HttpHeader]
   mut request_method : @netops.HttpMethod
-  mut method_explicit : Bool
   mut body : @netops.RequestBody
-  mut body_options_conflict : Bool
   mut no_check_certificate : Bool
   mut no_proxy : Bool
   mut utf8_hosts : Bool
+  mut decode_iri : Bool
   mut connect_timeout_ms : Int32
   mut read_timeout_ms : Int32
   mut user : String?
@@ -82,7 +84,14 @@ priv suberror UsageError {
 fn default_options() -> Options {
   {
     ca_file: None,
-    filename_rules: [],
+    filename_os: if @async.platform is Windows {
+      Windows
+    } else {
+      Unix
+    },
+    filename_case: Preserve,
+    ascii_names: false,
+    escape_controls: true,
     progress_dot: false,
     report_bits: false,
     version: false,
@@ -137,12 +146,11 @@ fn default_options() -> Options {
     ignore_length: false,
     headers: [],
     request_method: @netops.Get,
-    method_explicit: false,
     body: @netops.EmptyBody,
-    body_options_conflict: false,
     no_check_certificate: DEFAULT_NO_CHECK_CERTIFICATE,
     no_proxy: DEFAULT_NO_PROXY,
     utf8_hosts: false,
+    decode_iri: true,
     connect_timeout_ms: DEFAULT_CONNECT_TIMEOUT_MS,
     read_timeout_ms: DEFAULT_READ_TIMEOUT_MS,
     user: None,
@@ -263,7 +271,12 @@ fn attached_boolean(name : String) -> Bool {
 }
 
 ///|
-fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
+priv suberror InvocationError {
+  InvocationError(String)
+}
+
+///|
+fn parse_options(args : ArrayView[String]) -> Options raise {
   let specs = option_specs()
   let parsed = @cli.parse(args, specs) catch {
     @cli.CliError(option~, message~, ..) =>
@@ -283,18 +296,27 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     !["utf8", "utf-8", "ascii", "us-ascii"].contains(value.to_lower()) {
     raise UsageError("--remote-encoding: expected UTF-8 or ASCII")
   }
-  if parsed.contains("restrict-file-names") {
-    let value = parsed.last_value("restrict-file-names").unwrap_or("")
-    options.filename_rules = value
-      .to_lower()
-      .split(",")
-      .map(x => x.to_owned())
-      .to_array()
-    for rule in options.filename_rules {
-      if !(rule
-        is ("unix" | "windows" | "lower" | "upper" | "nocontrol" | "ascii")) {
-        raise UsageError("--restrict-file-names: invalid mode '" + rule + "'")
+  for value in parsed.values("restrict-file-names") {
+    let mut rest = value[:]
+    for ;; {
+      let (rule, tail) = rest.split_once(",").unwrap_or((rest, ""[:]))
+      match rule {
+        "unix" => options.filename_os = Unix
+        "windows" => options.filename_os = Windows
+        "vms" => options.filename_os = Vms
+        "lowercase" => options.filename_case = Lower
+        "uppercase" => options.filename_case = Upper
+        "nocontrol" => options.escape_controls = false
+        "ascii" => options.ascii_names = true
+        _ =>
+          raise UsageError(
+            "--restrict-file-names: Invalid restriction '\{rest}',\n    use [unix|vms|windows],[lowercase|uppercase],[nocontrol],[ascii].",
+          )
       }
+      if tail.is_empty() {
+        break
+      }
+      rest = tail
     }
   }
   if parsed.last_value("progress") is Some(value) {
@@ -416,8 +438,16 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   options.continue_download = enabled(parsed, "continue")
   options.timestamping = enabled(parsed, "timestamping") ||
     enabled(parsed, "mirror")
-  if options.start_pos is Some(_) && options.continue_download {
-    raise UsageError("--start-pos and --continue are mutually exclusive")
+  let usage = "\nUsage: wget [OPTION]... [URL]..."
+  if options.quiet && enabled(parsed, "verbose") {
+    raise InvocationError(
+      "Can't be verbose and quiet at the same time." + usage,
+    )
+  }
+  if options.no_clobber && options.timestamping {
+    raise InvocationError(
+      "Can't timestamp and not clobber old files at the same time." + usage,
+    )
   }
   let partial = options.start_pos is Some(_) || options.continue_download
   options.compressed = match parsed.last_value("compression") {
@@ -473,6 +503,8 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
         )
     }
   }
+  options.decode_iri = !options.utf8_hosts &&
+    parsed.last_occurrence(["iri", "no-iri"]) != Some("no-iri")
   if parsed.contains("iri") || parsed.contains("no-iri") {
     options.utf8_hosts = enabled(parsed, "iri")
   }
@@ -523,43 +555,44 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     options.request_method = @netops.parse_http_method(value) catch {
       _ => raise UsageError("--method: unsupported HTTP method '\{value}'")
     }
-    options.method_explicit = true
   }
-  options.body_options_conflict = parsed.contains("body-data") &&
-    parsed.contains("body-file")
-  match parsed.last_occurrence(["body-data", "body-file"]) {
-    Some("body-data") => {
-      let value = parsed.last_value("body-data").unwrap()
-      options.body = @netops.BytesBody(@utf8.encode(value))
-    }
-    Some("body-file") => {
-      let value = parsed.last_value("body-file").unwrap()
-      options.body = if value == "-" {
-        @netops.StdinBody
-      } else {
-        @netops.FileBody(value)
-      }
-    }
-    _ => ()
+  let post = parsed.last_occurrence(["post-data", "post-file"])
+  let body = parsed.last_occurrence(["body-data", "body-file"])
+  if parsed.contains("post-data") && parsed.contains("post-file") {
+    raise InvocationError(
+      "You cannot specify both --post-data and --post-file.",
+    )
   }
-  if parsed.last_occurrence(["post-data", "post-file"]) is Some(name) {
-    if options.method_explicit ||
-      !(options.body is @netops.EmptyBody) ||
-      (parsed.contains("post-data") && parsed.contains("post-file")) {
-      raise UsageError("conflicting POST body or method options")
-    }
-    options.method_explicit = true
+  if post is Some(_) && parsed.contains("method") {
+    raise InvocationError(
+      "You cannot use --post-data or --post-file along with --method. --method expects data through --body-data and --body-file options",
+    )
+  }
+  if body is Some(_) && !parsed.contains("method") {
+    raise InvocationError(
+      "You must specify a method through --method=HTTPMethod to use with --body-data or --body-file.",
+    )
+  }
+  if parsed.contains("body-data") && parsed.contains("body-file") {
+    raise InvocationError(
+      "You cannot specify both --body-data and --body-file.",
+    )
+  }
+  if post is Some(_) {
     options.request_method = @netops.Post
-    let value = parsed.last_value(name).unwrap()
-    options.body = if name == "post-file" {
-      @netops.FileBody(value)
-    } else {
-      @netops.BytesBody(@utf8.encode(value))
-    }
     if !@netops.has_header(options.headers, "Content-Type") {
       options.headers.push(
         @netops.http_header("Content-Type", "application/x-www-form-urlencoded"),
       )
+    }
+  }
+  let source = if post is Some(_) { post } else { body }
+  if source is Some(name) {
+    let value = parsed.last_value(name).unwrap()
+    options.body = match name {
+      "body-file" if value == "-" => @netops.StdinBody
+      "body-file" | "post-file" => @netops.FileBody(value)
+      _ => @netops.BytesBody(@utf8.encode(value))
     }
   }
   if parsed.last_occurrence(["timeout", "connect-timeout"]) is Some(name) {

@@ -2,6 +2,57 @@
   "schema": 2,
   "cases": [
     {
+      "id": "upstream-stat-format-width",
+      "command": "stat",
+      "args": [
+        "-c",
+        "[%8s][%08s][%-8n]",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[       3][00000003][a       ]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-stat-printf-width",
+      "command": "stat",
+      "args": [
+        "--printf=%-10s/%s",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "3         /3",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "fs-stat-file",
       "command": "stat",
       "args": [
@@ -200,7 +251,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. On Linux with procfs, use %i for inode, %d or %D for filesystem device and %Hd or %Ld for its major or minor number. macOS directory sizes, raw mode, ownership and allocated blocks require additional metadata.\n",
+      "expected_stdout_text": "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Use a width to pad fields, - to align left and 0 to pad numbers with zeroes. Size uses the host's entry-size observation, including POSIX symbolic links. On Linux with procfs, use %i for inode, %d or %D for filesystem device and %Hd or %Ld for its major or minor number. macOS directory sizes, raw mode, ownership and allocated blocks require additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -220,7 +271,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "stat 0.1.2\n",
+      "expected_stdout_text": "stat 0.1.3\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [

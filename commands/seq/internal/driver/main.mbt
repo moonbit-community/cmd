@@ -16,6 +16,8 @@ priv suberror SeqError {
 priv struct Decimal {
   coefficient : BigInt
   scale : Int32
+  integer_width : Int32
+  negative_zero : Bool
 }
 
 ///|
@@ -25,18 +27,6 @@ fn pow10(exponent : Int32) -> BigInt {
     value = value * BigInt::from_int(10)
   }
   value
-}
-
-///|
-fn Decimal::normalize(self : Decimal) -> Decimal {
-  let ten = BigInt::from_int(10)
-  let mut coefficient = self.coefficient
-  let mut scale = self.scale
-  while scale > 0 && (coefficient % ten).is_zero() {
-    coefficient = coefficient / ten
-    scale -= 1
-  }
-  { coefficient, scale, }
 }
 
 ///|
@@ -97,7 +87,8 @@ fn parse_decimal(text : String) -> Decimal raise SeqError {
   if digits.is_empty() {
     raise SeqError("invalid number: '\{text}'")
   }
-  let mut coefficient = @string.parse_bigint(digits.to_string()) catch {
+  let digits = digits.to_string()
+  let mut coefficient = @string.parse_bigint(digits) catch {
     _ => raise SeqError("number out of range: '\{text}'")
   }
   if negative {
@@ -107,11 +98,18 @@ fn parse_decimal(text : String) -> Decimal raise SeqError {
   if scale > MAX_DECIMAL_SCALE || scale < -MAX_DECIMAL_SCALE {
     raise SeqError("number precision exceeds the supported limit: '\{text}'")
   }
+  let integer_width = (digits.length() - fractional_digits).max(1) +
+    exponent.max(0) +
+    (if negative { 1 } else { 0 })
   if scale < 0 {
     coefficient = coefficient * pow10(-scale)
-    return ({ coefficient, scale: 0, } : Decimal).normalize()
   }
-  ({ coefficient, scale, } : Decimal).normalize()
+  {
+    coefficient,
+    scale: scale.max(0),
+    integer_width,
+    negative_zero: negative && coefficient.is_zero(),
+  }
 }
 
 ///|
@@ -124,30 +122,20 @@ fn Decimal::at_scale(self : Decimal, scale : Int32) -> BigInt {
 }
 
 ///|
-fn Decimal::compare(self : Decimal, other : Decimal) -> Int32 {
-  let scale = if self.scale > other.scale { self.scale } else { other.scale }
-  self.at_scale(scale).compare(other.at_scale(scale))
-}
-
-///|
-fn Decimal::add(self : Decimal, other : Decimal) -> Decimal {
-  let scale = if self.scale > other.scale { self.scale } else { other.scale }
-  (
-    { coefficient: self.at_scale(scale) + other.at_scale(scale), scale, } :
-    Decimal).normalize()
-}
-
-///|
-fn Decimal::render(self : Decimal) -> String {
-  let negative = self.coefficient.compare_int(0) < 0
-  let absolute = if negative { -self.coefficient } else { self.coefficient }
+fn render_decimal(
+  coefficient : BigInt,
+  scale : Int32,
+  negative_zero~ : Bool = false,
+) -> String {
+  let negative = coefficient.compare_int(0) < 0 || negative_zero
+  let absolute = if negative { -coefficient } else { coefficient }
   let digits = absolute.to_string()
-  let body = if self.scale == 0 {
+  let body = if scale == 0 {
     digits
-  } else if digits.length() <= self.scale {
-    "0." + "0".repeat(self.scale - digits.length()) + digits
+  } else if digits.length() <= scale {
+    "0." + "0".repeat(scale - digits.length()) + digits
   } else {
-    let split = digits.length() - self.scale
+    let split = digits.length() - scale
     digits[:split].to_owned() + "." + digits[split:].to_owned()
   }
   if negative {
@@ -284,48 +272,47 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  let first_text = first.render()
-  let last_text = last.render()
-  let width = if first_text.length() > last_text.length() {
-    first_text.length()
+  let precision = first.scale.max(step.scale)
+  let width = if equal_width {
+    first.integer_width.max(last.integer_width) +
+    (if precision > 0 { precision + 1 } else { 0 })
   } else {
-    last_text.length()
+    0
   }
   let separator_bytes = @utf8.encode(separator)
   match
     (first.bounded_integer(), step.bounded_integer(), last.bounded_integer()) {
-    (Some(first), Some(step), Some(last)) if separator_bytes.length() <= 65515 => {
+    (Some(first), Some(step), Some(last)) if width <= 20 &&
+      separator_bytes.length() <= 65515 => {
       print_integers(
-        IntegerSequence::new(
-          first,
-          step,
-          last,
-          separator_bytes,
-          if equal_width {
-            width
-          } else {
-            0
-          },
-        ),
+        IntegerSequence::new(first, step, last, separator_bytes, width),
         @stdio.stdout,
       )
       return
     }
     _ => ()
   }
-  let mut current = first
+  // LAST can be more precise than the output. Compare at its full scale.
+  let comparison_scale = precision.max(last.scale)
+  let factor = pow10(comparison_scale - precision)
+  let limit = last.at_scale(comparison_scale)
+  let increment = step.at_scale(precision)
+  let mut current = first.at_scale(precision)
   let mut emitted = false
   let buffer = @io.BufferedWriter(@stdio.stdout, size=65536)
   let output = @io.Utf8Writer(buffer)
-  while (step_direction > 0 && current.compare(last) <= 0) ||
-        (step_direction < 0 && current.compare(last) >= 0) {
+  while (current * factor).compare(limit) * step_direction <= 0 {
     if emitted {
       output.write(separator)
     }
-    let rendered = current.render()
-    output.write(if equal_width { zero_pad(rendered, width) } else { rendered })
+    let rendered = render_decimal(
+      current,
+      precision,
+      negative_zero=!emitted && first.negative_zero,
+    )
+    output.write(zero_pad(rendered, width))
     emitted = true
-    current = current.add(step)
+    current += increment
   }
   if emitted {
     output.write("\n")

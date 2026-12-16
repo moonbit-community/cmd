@@ -83,6 +83,20 @@ fn TransferInfo::header(self : TransferInfo, name : String) -> String {
 }
 
 ///|
+fn TransferInfo::redirect_url(self : TransferInfo) -> String {
+  guard self.status >= 300 && self.status < 400 else { return "" }
+  let location = self.header("location")
+  guard !location.is_empty() else { return "" }
+  @netops.resolve_location(
+    @netops.parse_absolute_url(self.url),
+    location,
+    encoded_dots=true,
+  ).to_url() catch {
+    _ => location
+  }
+}
+
+///|
 async fn TransferInfo::write_out(
   self : TransferInfo,
   format : String,
@@ -112,11 +126,7 @@ async fn TransferInfo::write_out(
     "num_headers": self.fields.length().to_string(),
     "filename_effective": self.filename,
     "method": self.verb,
-    "redirect_url": if self.status >= 300 && self.status < 400 {
-      self.header("location")
-    } else {
-      ""
-    },
+    "redirect_url": self.redirect_url(),
     "time_total": seconds,
     "speed_download": (1000L * self.size / elapsed.max(1L)).to_string(),
   }

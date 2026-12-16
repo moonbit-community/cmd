@@ -4,6 +4,7 @@
 ///|
 fn Decimal::bounded_integer(self : Decimal) -> Int64? {
   if self.scale != 0 ||
+    self.negative_zero ||
     self.coefficient.compare_int64(-9223372036854775808L) < 0 ||
     self.coefficient.compare_int64(9223372036854775807L) > 0 {
     None

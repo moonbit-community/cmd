@@ -4,6 +4,40 @@ priv suberror DateError {
 }
 
 ///|
+fn split_zone(value : String) -> (String, Int32?) raise {
+  lexmatch value[:] with longest {
+    (re"^.*[0-9]" as date) + re"[ \t]*([zZ]|[Uu][Tt][Cc]?|[Gg][Mm][Tt])$" =>
+      (date.to_owned(), Some(0))
+    (re"^.*:[0-9:.,]+" as date) +
+    re"[ \t]*(([Uu][Tt][Cc]?|[Gg][Mm][Tt])[ \t]*)?" +
+    (re"[+\-]" as sign) +
+    (re"([0-9]{1,4}|[0-9]{1,2}:[0-9]{1,2})$" as offset) => {
+      let minutes = match offset.split_once(":") {
+        Some((hours, minutes)) =>
+          @string.parse_int(hours, radix=10) * 60 +
+          @string.parse_int(minutes, radix=10)
+        None => {
+          let digits = @string.parse_int(offset, radix=10)
+          if offset.length() <= 2 {
+            digits * 60
+          } else {
+            digits / 100 * 60 + digits % 100
+          }
+        }
+      }
+      guard minutes <= 24 * 60 else {
+        raise DateError("invalid date '\{value}'")
+      }
+      (
+        date.to_owned(),
+        Some(if sign == '-' { -minutes * 60 } else { minutes * 60 }),
+      )
+    }
+    _ => (value, None)
+  }
+}
+
+///|
 fn parse_instant(
   value : String,
   zone : @time_zone.Zone,
@@ -41,16 +75,38 @@ fn parse_instant(
     }
     zone.at_unix(seconds, nanosecond=nanos)
   } else {
-    let normalized = value.replace(old=" ", new="T")
+    let (date, offset) = split_zone(value)
+    let normalized = date
+      .replace(old=" ", new="T")
+      .replace(old="t", new="T")
+      .replace(old=",", new=".")
     let normalized = if normalized.contains("T") {
       normalized
     } else {
       normalized + "T00:00:00"
     }
+    let normalized = match normalized.split_once(".") {
+      Some((whole, digits)) if digits.length() > 9 &&
+        digits.iter().all(c => c is ('0'..<='9')) =>
+        whole.to_owned() + "." + digits[:9].to_owned()
+      _ => normalized
+    }
+    let normalized = if normalized.length() == 16 && normalized[13] == ':' {
+      normalized + ":00"
+    } else {
+      normalized
+    }
     let plain : @time.PlainDateTime = @string.from_str(normalized) catch {
       _ => raise DateError("invalid date '\{value}'")
     }
-    zone.at_local(plain)
+    match offset {
+      None => zone.at_local(plain)
+      Some(seconds) =>
+        zone.at_unix(
+          plain.to_unix_second() - seconds.to_int64(),
+          nanosecond=plain.nanosecond(),
+        )
+    }
   }
 }
 

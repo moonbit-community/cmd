@@ -14,17 +14,15 @@ pub async fn render(ArrayView[Field], String, mounts~ : @mountinfo.Table, follow
 // Errors
 
 // Types and methods
-pub(all) enum DeviceFormat {
+pub enum DeviceFormat {
   Decimal
   Hex
   Major
   Minor
 }
 
-pub(all) enum Field {
-  Literal(String)
-  ByteValue(Byte)
-  Warning(String)
+pub enum Directive {
+  BlockSize
   Name
   Kind
   Size
@@ -32,6 +30,20 @@ pub(all) enum Field {
   Inode
   FilesystemDevice(DeviceFormat)
   DeviceNumber
+}
+
+pub enum Field {
+  Literal(String)
+  ByteValue(Byte)
+  Warning(String)
+  Value(Directive, Int32, Padding)
+}
+
+#derive(Eq)
+pub enum Padding {
+  Left
+  Right
+  Zero
 }
 
 // Type aliases

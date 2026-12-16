@@ -57,6 +57,7 @@ pub(all) struct Options {
   adjust_extension : Bool
   trust_server_names : Bool
   utf8_hosts : Bool
+  decode_iri : Bool
   request_method : HttpMethod
   headers : Array[HttpHeader]
   body : RequestBody
@@ -90,6 +91,7 @@ pub fn options(
   adjust_extension~ : Bool = false,
   trust_server_names~ : Bool = false,
   utf8_hosts~ : Bool = true,
+  decode_iri~ : Bool = false,
   request_method~ : HttpMethod = Get,
   headers~ : Array[HttpHeader] = [],
   body~ : RequestBody = EmptyBody,
@@ -121,6 +123,7 @@ pub fn options(
     adjust_extension,
     trust_server_names,
     utf8_hosts,
+    decode_iri,
     request_method,
     headers,
     body,

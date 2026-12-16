@@ -2,6 +2,72 @@
   "schema": 2,
   "cases": [
     {
+      "id": "upstream-date-fraction-width",
+      "command": "date",
+      "args": [
+        "-u",
+        "-d",
+        "1970-01-01 00:00:01.500123456 +0000",
+        "+%s %3N %6N %N %12N %%3N"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "1 500 500123 500123456 500123456000 %3N\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-offset-midnight",
+      "command": "date",
+      "args": [
+        "-u",
+        "-d",
+        "2024-03-01 00:00:01.1234567899 UTC+05:30",
+        "+%F %T.%N"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "2024-02-29 18:30:01.123456789\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-date-absolute-offsets",
+      "command": "date",
+      "args": [
+        "-u",
+        "-f",
+        "-",
+        "+%s.%N"
+      ],
+      "files": [],
+      "stdin_text": "1970-01-01T00:00:01.5Z\n1970-01-01 00:00:01 UTC\n1970-01-01 00:00:01.5 +0000\n1970-01-01T00:00:01.500+02:30\n1970-01-01T00:00:01-01:00\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "1.500000000\n1.000000000\n1.500000000\n-8999.500000000\n3601.000000000\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "p2-date-epoch-format",
       "command": "date",
       "args": [
@@ -79,7 +145,7 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "date 0.1.10\n",
+      "expected_stdout_text": "date 0.1.11\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
@@ -549,7 +615,7 @@
         "help"
       ],
       "source_version": "workspace cli/date@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n  -u, --utc, --universal  Use UTC.\n  -d, --date=TEXT     ISO date/time or @SECONDS (up to 9 fractional digits)\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n  -R, --rfc-email     RFC email timestamp\n  -r, --reference=FILE  Use FILE's modification time.\n      --rfc-3339=PRECISION  Use date, seconds or ns precision.\n  -f FILE, --file=FILE  Format each input date on its own line.\n      --help          display this help and exit\n      --version       display version and exit\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n  --resolution  Print the runtime clock resolution.\n  --debug  Describe the timestamp, time zone and output format.\n  -s, --set=DATE  Parse DATE. Setting the clock is unavailable.\n",
+      "expected_stdout_text": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n  -u, --utc, --universal  Use UTC.\n  -d, --date=TEXT     ISO date/time with optional Z, UTC or numeric offset, or @SECONDS\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n  -R, --rfc-email     RFC email timestamp\n  -r, --reference=FILE  Use FILE's modification time.\n      --rfc-3339=PRECISION  Use date, seconds or ns precision.\n  -f FILE, --file=FILE  Format each input date on its own line.\n      --help          display this help and exit\n      --version       display version and exit\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %3N %6N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n  --resolution  Print the runtime clock resolution.\n  --debug  Describe the timestamp, time zone and output format.\n  -s, --set=DATE  Parse DATE. Setting the clock is unavailable.\n",
       "expected_stderr_text": ""
     },
     {
