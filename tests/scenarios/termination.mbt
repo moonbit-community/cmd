@@ -25,6 +25,13 @@ async fn timeout_command_scenario(root : String, work : String) -> Unit {
         124,
       ),
       (
+        "expire-with-grace",
+        ["-v", "-k", "1s", "2s", helper, "--test-helper", "wait-ready"],
+        "ready\n",
+        "timeout: sending signal TERM to command '\{helper}'\n",
+        124,
+      ),
+      (
         "disabled",
         [
           "-fp", "-k", "1", "-sTERM", "0", helper, "--option-test-helper", "printf",
@@ -70,6 +77,21 @@ async fn timeout_command_scenario(root : String, work : String) -> Unit {
     assert_eq(actual, expected)
 
     @harness.assert_observation("timeout/" + label, "timeout", actual, expected)
+  }
+  if @async.platform is Windows {
+    let result = scenario_run(
+      work,
+      root,
+      "timeout",
+      ["-sHUP", "1s", helper],
+      cwd=work,
+    )
+    assert_eq(result.status, 125)
+    assert_eq(result.stdout, b"")
+    assert_eq(
+      @harness.scenario_text(result.stderr),
+      "timeout: unsupported signal on Windows: HUP\n",
+    )
   }
   let missing = work + "/missing-program"
   let failed = scenario_run(work, root, "timeout", ["5s", missing], cwd=work)

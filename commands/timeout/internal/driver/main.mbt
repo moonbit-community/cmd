@@ -86,21 +86,23 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let handler = if sig == "KILL" {
     @child.hard_cancel()
+  } else if @async.platform is Windows {
+    // A child without a shared console may never receive CTRL_BREAK_EVENT.
+    if grace == 0 {
+      @child.hard_cancel()
+    } else {
+      @child.graceful_cancel(timeout=grace)
+    }
   } else {
     // The runtime requires a finite grace interval. Zero disables early escalation.
-    let timeout = if grace == 0 { 2147483647 } else { grace }
-    if @async.platform is Windows {
-      @child.graceful_cancel(timeout~)
-    } else {
-      @child.graceful_cancel(
-        timeout~,
-        signal=match sig {
-          "INT" => SIGINT
-          "HUP" => SIGHUP
-          _ => SIGTERM
-        },
-      )
-    }
+    @child.graceful_cancel(
+      timeout=if grace == 0 { 2147483647 } else { grace },
+      signal=match sig {
+        "INT" => SIGINT
+        "HUP" => SIGHUP
+        _ => SIGTERM
+      },
+    )
   }
   let mut exit_status = 0
   @async.with_task_group(group => {

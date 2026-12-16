@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-12-04
+Updated: 2026-12-16
 
 ## Decision
 
@@ -24,7 +24,10 @@ implement a faithful kill command.
 ## Command contracts
 
 Timeout uses the public child cancellation handler for graceful signaling
-and optional escalation. It waits for the direct child's actual status
+and optional escalation. On Windows a child without a shared console may
+miss the runtime's CTRL_BREAK_EVENT. Terminate it directly at the deadline
+unless a positive grace interval explicitly bounds the wait after that event.
+Timeout waits for the direct child's actual status
 before applying the timeout status policy. The inherited process group
 also serves foreground mode. Env cannot change the child's argument zero
 or signal masks. Tee can exclude SIGINT from global cancellation.
