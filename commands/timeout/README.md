@@ -8,7 +8,7 @@ Run a child command with a time limit using the local Wasm build.
 MOON_HOME="$HOME/.moon-accounts/cli" moon run --target wasm --release commands/timeout -- 1s printf ok
 ```
 
-Return the child's status on normal completion, 124 on timeout, 125 on setup failure and 126/127 on launch failure.
+Return the child's status on normal completion, 124 on a normal timeout, 137 on POSIX forced termination, 125 on setup failure and 126/127 on launch failure.
 
 ## Common options
 
@@ -19,11 +19,17 @@ Return the child's status on normal completion, 124 on timeout, 125 on setup fai
 | --- | --- |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-f`, `--foreground` | Monitor the direct child in the inherited process group. |
+| `-k VALUE`, `--kill-after VALUE` | Force termination after an additional interval. |
+| `-p`, `--preserve-status` | Return the child's status after a timeout. |
+| `-s VALUE`, `--signal VALUE` | Select TERM, INT, HUP or KILL on POSIX. |
+| `-v`, `--verbose` | Report the timeout signal on stderr. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 - This command is local-only and is not available as moonx cli/timeout. Run the example from the repository root.
-- Process-group termination, signal selection, --kill-after, --foreground and --preserve-status are unsupported. Durations round up to milliseconds and must fit 0 through 2147483647 ms.
+- The deadline applies to the direct child. `-f` uses the inherited process group. `-s` selects TERM, INT, HUP or KILL on POSIX. `-k` sets the grace interval before forced cancellation. `-p` preserves the child's result and `-v` reports the first signal. Durations round up to milliseconds and must fit 0 through 2147483647 ms.
+- Windows terminates the child at the deadline by default. With TERM and a positive `-k`, it first requests a console break and forces termination if the child is still running after the grace interval. Windows rejects HUP and INT.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

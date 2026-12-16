@@ -11,6 +11,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
   let mut reference : String? = None
   let mut preserve_root = false
+  let mut reporting = ""
   let mut traversal : @permissions.Traversal = Operands
   let mut dereference : @permissions.Dereference = Default
   let operands = @cli.scan_gnu_options(
@@ -21,6 +22,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       flags.insert(name)
       match name {
         "reference" => reference = value
+        "changes" | "verbose" => reporting = name
         "preserve-root" => preserve_root = true
         "no-preserve-root" => preserve_root = false
         "operand-links" => traversal = Operands
@@ -86,6 +88,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
       return 1
     }
   }
+  if reporting == "changes" {
+    @stdio.stderr.text.write(
+      "chmod: --changes requires reading the original permission bits\n",
+    )
+    return 1
+  }
   if !@platform.permission_mutation_supported() {
     @stdio.stderr.text.write(
       "chmod: unsupported capability: permission mutation\n",
@@ -115,7 +123,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     dereference,
     recursive,
     guarded_root,
-    verbose: flags.contains("verbose"),
+    verbose: reporting == "verbose",
     silent: flags.contains("silent"),
   }
   let mut status = 0

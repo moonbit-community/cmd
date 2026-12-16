@@ -116,9 +116,57 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--no-selinux` | Omit SELinux security contexts. |
 | `--usage` | Show a short usage summary. |
 | `--warning VALUE` | Enable or suppress a warning category. |
+| `-r`, `--append` | Append files to a local uncompressed archive. |
+| `-u`, `--update` | Append missing or newer files. |
+| `-A`, `--catenate`, `--concatenate` | Concatenate uncompressed archives. |
+| `--delete` | Remove selected archive members. |
+| `-d`, `--diff`, `--compare` | Compare selected regular file data and directory kinds with disk. |
+| `-W`, `--verify` | Read back and verify a newly written archive. |
+| `--totals[=VALUE]` | Report archive byte counts. |
+| `--show-defaults` | Print default archive settings. |
+| `--show-snapshot-field-ranges` | Print the reference snapshot field limits. |
+| `-h`, `--dereference` | Follow symlink operands during creation. |
+| `--overwrite` | Replace existing regular files during extraction. |
+| `-U`, `--unlink-first` | Replace existing regular file entries. |
+| `--backup[=VALUE]` | Preserve original files during replacement. |
+| `--suffix VALUE` | Set the backup suffix. |
+| `--newer-mtime VALUE` | Only store files modified after DATE. |
+| `-N VALUE`, `--newer VALUE`, `--after-date VALUE` | Filter by modification or change time. |
+| `--checkpoint[=VALUE]` | Report every Nth record. |
+| `--checkpoint-action VALUE` | Choose echo or dot checkpoint output. |
+| `-n`, `--seek` | Allow seekable input. |
+| `--no-seek` | Use sequential input. |
+| `--restrict` | Disable external commands. |
+| `--overwrite-dir`, `--no-overwrite-dir`, `--delay-directory-restore`, `--no-delay-directory-restore` | Directory metadata restoration is unavailable. |
+| `--check-device`, `--no-check-device` | Device checks apply to incremental dumps. |
+| `--ignore-command-error`, `--no-ignore-command-error` | Select command error handling. |
+| `-p`, `--same-permissions`, `--preserve-permissions` | Apply stored permission bits to new regular files. |
+| `--same-owner` | Restoring owner IDs is unavailable. |
+| `-J`, `-j`, `-Z`, `--xz`, `--bzip2`, `--compress`, `--uncompress`, `--lzip`, `--lzma`, `--lzop`, `--zstd` | Non-gzip compression is unavailable. |
+| `-I VALUE`, `--use-compress-program VALUE`, `--to-command VALUE`, `--rmt-command VALUE`, `--rsh-command VALUE` | External archive programs are unavailable. |
+| `-w`, `--interactive`, `--confirmation` | Per-member prompts are unavailable. |
+| `-P`, `--absolute-names` | Unsafe archive paths remain disabled. |
+| `-M`, `--multi-volume` | Multiple volumes are unavailable. |
+| `-F VALUE`, `-L VALUE`, `--info-script VALUE`, `--new-volume-script VALUE`, `--tape-length VALUE`, `--volno-file VALUE` | Multiple volumes are unavailable. |
+| `-G`, `--incremental` | Incremental snapshots are unavailable. |
+| `-g VALUE`, `--listed-incremental VALUE`, `--level VALUE` | Incremental snapshots are unavailable. |
+| `-S`, `--sparse` | Sparse archive members are unavailable. |
+| `--hole-detection VALUE`, `--sparse-version VALUE` | Sparse archive members are unavailable. |
+| `--acls`, `--xattrs`, `--selinux` | Extended metadata is unavailable. |
+| `--xattrs-exclude VALUE`, `--xattrs-include VALUE` | Extended attributes are unavailable. |
+| `--group-map VALUE`, `--owner-map VALUE` | Mapping file ownership is unavailable. |
+| `-l`, `--check-links` | Link counts are unavailable. |
+| `--one-file-system` | Stay on the source device using Linux mount metadata. |
+| `--keep-newer-files` | Keep newer files during extraction. |
+| `--atime-preserve[=VALUE]` | Access time restoration is unavailable. |
+| `--remove-files`, `--recursive-unlink`, `--keep-directory-symlink` | Source removal, recursive replacement and directory link traversal remain disabled. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Use `-rf archive.tar file` to append, `-uf` for newer files, `-Af` to concatenate and `--delete -f archive.tar member` to remove entries. These operations replace a local uncompressed archive after validating the result. `-d` compares regular file bytes and directory kinds. `-W` checks the bytes written. `-h` follows links to regular files. `--one-file-system` requires Linux mount metadata.
+
+`--overwrite` and `-U` replace regular files. `--keep-newer-files` compares modification times to the second. `--backup` creates a separate copy and fails if its name exists. `-p` applies the stored low nine permission bits to files. Ownership and extended metadata remain unavailable.
 
 Without `-f`, creation writes to stdout and listing or extraction reads stdin.
 `-O` sends listings to stderr unless an index file is selected. Use `-a` to
@@ -208,6 +256,6 @@ Use `tar -tf source.tar --wildcards --no-anchored --ignore-case '*.md'` to list 
 
 The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
 
-Archives use UTF-8 names and octal fields. V7 output requires names under 100 bytes. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Creation and extraction refuse to overwrite existing files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse members and links cannot be extracted to disk. GNU and PAX long names follow the same destination checks as other names. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
+Archives use UTF-8 names and octal fields. V7 output requires names under 100 bytes. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Ordinary creation needs a new archive. Extraction refuses existing files by default. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse members and links cannot be extracted to disk. GNU and PAX long names follow the same destination checks as other names. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
 
 See the [tar compatibility limits](../../docs/compatibility.md#tar-archive-limits).

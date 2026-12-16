@@ -105,6 +105,7 @@ async test "empty shell expansion preserves status and shell assignment retains 
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
   parse_makefile(
     "VALUE != printf 'a\\nb\\n\\n'; exit 3\nSAVED := $(.SHELLSTATUS)\nREF != printf '$$(LATER)'\nLATER = late\n",

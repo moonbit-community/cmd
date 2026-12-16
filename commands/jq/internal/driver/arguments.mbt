@@ -147,8 +147,5 @@ async fn prepare_args(args : ArrayView[String]) -> Arguments {
       }
     }
   }
-  if result.inputs.is_empty() {
-    result.inputs.push(Stdin)
-  }
   result
 }

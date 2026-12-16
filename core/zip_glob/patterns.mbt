@@ -13,6 +13,7 @@ struct Patterns {
   wild : Array[(Int32, Array[Token])]
   matched : Array[Bool]
   insensitive : Bool
+  stop_dirs : Bool
 }
 
 ///|
@@ -113,7 +114,7 @@ fn compile(bytes : Bytes, insensitive : Bool, last : Int32) -> Array[Token]? {
 }
 
 ///|
-fn matches(tokens : Array[Token], bytes : Bytes) -> Bool {
+fn matches(tokens : Array[Token], bytes : Bytes, stop_dirs : Bool) -> Bool {
   let mut token = 0
   let mut pos = 0
   let mut after_star = -1
@@ -127,8 +128,9 @@ fn matches(tokens : Array[Token], bytes : Bytes) -> Bool {
         continue
       }
       Some(Literal(byte)) => byte == bytes[pos]
-      Some(Class(chars)) => chars[bytes[pos].to_int()]
-      Some(Any) => true
+      Some(Class(chars)) =>
+        (!stop_dirs || bytes[pos] != b'/') && chars[bytes[pos].to_int()]
+      Some(Any) => !stop_dirs || bytes[pos] != b'/'
       None => false
     }
     if accepts {
@@ -136,7 +138,9 @@ fn matches(tokens : Array[Token], bytes : Bytes) -> Bool {
       pos += 1
       continue
     }
-    guard after_star >= 0 else { return false }
+    guard after_star >= 0 && !(stop_dirs && bytes[restart] == b'/') else {
+      return false
+    }
     restart += 1
     pos = restart
     token = after_star
@@ -149,13 +153,15 @@ fn matches(tokens : Array[Token], bytes : Bytes) -> Bool {
 pub fn Patterns::new(
   names : ArrayView[String],
   insensitive~ : Bool,
+  literal~ : Bool = false,
+  stop_dirs~ : Bool = false,
 ) -> Patterns {
   let exact = Map([])
   let wild = []
   for index, name in names {
     let bytes = @utf8.encode(name)
     let last = last_wildcard(bytes)
-    if last < 0 && bytes.find(b"\\") is None {
+    if literal || (last < 0 && bytes.find(b"\\") is None) {
       ignore(exact.get_or_init(key(bytes, insensitive), () => index))
     } else if compile(bytes, insensitive, last) is Some(tokens) {
       wild.push((index, tokens))
@@ -167,6 +173,7 @@ pub fn Patterns::new(
     wild,
     matched: Array::make(names.length(), false),
     insensitive,
+    stop_dirs,
   }
 }
 
@@ -178,7 +185,7 @@ fn Patterns::index(self : Patterns, bytes : Bytes) -> Int32? {
     if i >= exact {
       break
     }
-    if matches(tokens, bytes) {
+    if matches(tokens, bytes, self.stop_dirs) {
       return Some(i)
     }
   }

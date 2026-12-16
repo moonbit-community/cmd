@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  do not back up mismatched files\n      --help          display this help and exit\n  -v, --version       display version and exit\n"
+  "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  do not back up mismatched files\n      --help          display this help and exit\n  -v, --version       display version and exit\n  -b, --backup, --backup-if-mismatch, -V, --version-control=METHOD  Select backups.\n  -B PREFIX, -Y PREFIX, -z SUFFIX  Set backup naming.\n  --verbose  Report each hunk. --posix keeps empty files and disables implicit backups.\n  --quoting-style=STYLE, --read-only=POLICY, -g0  Select diagnostics and disable retrieval.\n  -e, --merge, -T, -Z require an editor, conflict merging or timestamp updates.\n"
 }
 
 ///|
@@ -31,6 +31,21 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("no-backup-if-mismatch"),
     @cli.flag("help"),
     @cli.flag("version", short='v'),
+    @cli.flag("backup", short='b'),
+    @cli.flag("backup-if-mismatch"),
+    @cli.option("version-control", short='V'),
+    @cli.option("suffix", short='z'),
+    @cli.option("prefix", short='B'),
+    @cli.option("basename-prefix", short='Y'),
+    @cli.flag("posix"),
+    @cli.flag("verbose"),
+    @cli.option("read-only"),
+    @cli.option("quoting-style"),
+    @cli.option("get", short='g'),
+    @cli.flag("ed", short='e'),
+    @cli.optional("merge"),
+    @cli.flag("set-utc", short='Z'),
+    @cli.flag("set-time", short='T'),
   ]
 }
 

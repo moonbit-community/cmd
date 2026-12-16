@@ -173,6 +173,11 @@ fn display_mount(mounts : ArrayView[Mount], path : String) -> Mount raise {
 pub async fn table(
   fields : ArrayView[Column],
   paths : ArrayView[String],
+  included~ : Array[String],
+  exclude~ : Array[String],
+  all~ : Bool,
+  local_only~ : Bool,
+  total~ : Bool,
 ) -> String {
   guard @async.platform is Linux else {
     raise Failure("mount information requires Linux procfs")
@@ -195,8 +200,19 @@ pub async fn table(
     }
   })
   let rows = [header]
-  for path in paths {
-    let mount = display_mount(mounts, @fs.realpath(path))
+  fn add(mount : Mount, path : String) -> Unit raise {
+    if (!included.is_empty() && !included.contains(mount.kind)) ||
+      exclude.contains(mount.kind) ||
+      (
+        local_only &&
+        (
+          mount.source.contains(":") ||
+          mount.source.has_prefix("//") ||
+          mount.kind is ("nfs" | "nfs4" | "cifs" | "smb3")
+        )
+      ) {
+      return
+    }
     let row = fields.map(field => {
       match field {
         Source => mount.source
@@ -212,6 +228,33 @@ pub async fn table(
       widths[i] = widths[i].max(cell.length())
     }
     rows.push(row)
+  }
+  if paths.is_empty() {
+    let seen : Set[String] = Set([])
+    for mount in mounts {
+      if !all && (mount.dummy() || seen.contains(mount.device)) {
+        continue
+      }
+      seen.insert(mount.device)
+      add(mount, "-")
+    }
+  } else {
+    for path in paths {
+      add(display_mount(mounts, @fs.realpath(path)), path)
+    }
+  }
+  guard rows.length() > 1 else { raise Failure("no file systems processed") }
+  if total {
+    let has_source = fields.any(field => field is Source)
+    rows.push(
+      fields.map(field => {
+        match field {
+          Source => "total"
+          Target if !has_source => "total"
+          _ => "-"
+        }
+      }),
+    )
   }
   let output = StringBuilder()
   for row in rows {

@@ -23,10 +23,14 @@ moonx cli/uname -snrv
 | `-o`, `--operating-system` | Print the GNU operating-system label. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-a`, `--all` | Print all available GNU fields in order. |
+| `-m`, `--machine` | Print the native Linux machine type from the running executable. |
+| `-p`, `--processor` | Print the processor label or unknown. |
+| `-i`, `--hardware-platform` | Print the hardware platform or unknown. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Linux reads kernel fields from procfs. `-o` emits the GNU operating-system label on Linux and macOS. macOS also supports the Darwin kernel name. Windows, machine architecture and the full `-a` form are unavailable.
+Linux reads kernel fields from procfs. `-m` and `-a` use the host executable's ELF architecture on x86-64, AArch64 and RV64. `-p` and `-i` print `unknown` and are omitted from `-a`. macOS supports the Darwin kernel and operating-system names. Windows queries are unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

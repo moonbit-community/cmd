@@ -34,11 +34,28 @@ Read a patch from standard input, `-i` or the second operand. For a normal diff,
 | `-F VALUE`, `--fuzz VALUE` | Ignore up to this many outer context lines. Default: `2`. |
 | `--help` | Show help. |
 | `-v`, `--version` | Show the version. |
+| `-b`, `--backup` | Always save the original file before a supported write. |
+| `--backup-if-mismatch` | Retain originals on offsets, fuzz or failures. |
+| `-V VALUE`, `--version-control VALUE` | Choose simple, numbered or existing backups. |
+| `-z VALUE`, `--suffix VALUE` | Set the simple backup suffix. |
+| `-B VALUE`, `--prefix VALUE` | Set the backup path prefix. |
+| `-Y VALUE`, `--basename-prefix VALUE` | Prefix the final component of backup names. |
+| `--posix` | Disable automatic mismatch backups and retain empty files. |
+| `--verbose` | Report successful hunks even without offsets. |
+| `--read-only VALUE` | Choose ignore, warn or fail for read-only inputs. |
+| `--quoting-style VALUE` | Choose literal or shell quoting in file diagnostics. |
+| `-g VALUE`, `--get VALUE` | Set version control retrieval policy. Only disabled retrieval is supported. |
+| `-e`, `--ed` | External ed scripts are unavailable. |
+| `--merge[=VALUE]` | Conflict marker merging is unavailable. |
+| `-Z`, `--set-utc` | Setting UTC timestamps is unavailable. |
+| `-T`, `--set-time` | Setting local timestamps is unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-b` requests a backup even on a clean in-place operation. `-V`, `-B`, `-Y` and `-z` control backup names. `--posix` disables automatic mismatch backups by default. `--read-only` selects `ignore`, `warn` or `fail`. Merge output, ed scripts and timestamp restoration are unavailable.
 
 Use `-l` to match runs of spaces and tabs. Internal gaps must still be present. A CRLF patch normally loses the trailing carriage returns. Use `--binary` to keep them when patching a CRLF file.
 

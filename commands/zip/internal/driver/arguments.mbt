@@ -61,7 +61,15 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
             arg == "--compression-method" ||
             arg == "--suffixes" ||
             arg == "--from-date" ||
-            arg == "--before-date" {
+            arg
+            is ("--before-date"
+            | "--output-file"
+            | "--temp-path"
+            | "--password"
+            | "--split-size"
+            | "--logfile-path"
+            | "--unicode"
+            | "--dot-size") {
             if i < args.length() {
               normalized.push(args[i])
               i += 1
@@ -84,9 +92,30 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
           "du" => "--display-usize"
           "dv" => "--display-volume"
           "ll" => "--from-crlf"
+          "mm" => "--must-match"
+          "DF" => "--difference-archive"
+          "FF" => "--fixfix"
+          "FI" => "--fifo"
+          "FS" => "--filesync"
+          "RE" => "--regex"
+          "dd" => "--display-dots"
+          "dg" => "--display-globaldots"
+          "fz" => "--force-zip64"
+          "la" => "--log-append"
+          "li" => "--log-info"
+          "nw" => "--no-wild"
+          "sU" => "--show-just-unicode"
+          "sb" => "--split-bell"
+          "sc" => "--show-command"
+          "sd" => "--show-debug"
+          "so" => "--show-options"
+          "sp" => "--split-pause"
+          "su" => "--show-unicode"
+          "sv" => "--split-verbose"
+          "ws" => "--wild-stop-dirs"
           // These are logging options. Never reinterpret -lf as -l followed
           // by -fd, or -li as line conversion plus an include filter.
-          "lf" | "li" | "la" =>
+          "lf" if j + 2 < arg.length() =>
             raise ZipFailure(
               16,
               "\nzip error: Invalid command arguments (unsupported logging option -\{pair})\n",
@@ -106,8 +135,16 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
           } else {
             normalized.push(flag)
           }
-        } else if pair == "TT" || arg[j] is ('Z' | 'n' | 't') {
+        } else if pair is ("TT" | "lf" | "ds" | "UN") ||
+          arg[j] is ('Z' | 'n' | 't' | 'O' | 'P' | 'b' | 's') {
           let (option, start) = match arg[j] {
+            'U' => ("--unicode", j + 2)
+            'l' => ("--logfile-path", j + 2)
+            'd' => ("--dot-size", j + 2)
+            'O' => ("--output-file", j + 1)
+            'P' => ("--password", j + 1)
+            'b' => ("--temp-path", j + 1)
+            's' => ("--split-size", j + 1)
             'T' => ("--unzip-command", j + 2)
             'n' => ("--suffixes", j + 1)
             't' if pair == "tt" => ("--before-date", j + 2)

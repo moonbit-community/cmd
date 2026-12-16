@@ -1,4 +1,14 @@
 ///|
+async fn write_listing(path : String, text : String) -> Unit {
+  let listing = if text.has_suffix("\n") { text } else { text + "\n" }
+  if path == "-" {
+    @stdio.stdout.text.write(listing)
+  } else {
+    @fs.write_text(path, listing, create_mode=CreateNew)
+  }
+}
+
+///|
 #derive(Eq)
 priv enum SourceId {
   Stdin

@@ -135,7 +135,7 @@
         "help"
       ],
       "source_version": "workspace cli/tee@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: tee [-ap] [--output-error[=MODE]] [FILE...]\n  -a, --append             append instead of truncating output files\n  -p                       ignore broken output pipes; continue other sinks\n      --output-error[=MODE] warn, warn-nopipe, exit, exit-nopipe\n      --help               display this help and exit\n      --version            display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: tee [-ap] [--output-error[=MODE]] [FILE...]\n  -a, --append             append instead of truncating output files\n  -p                       ignore broken output pipes; continue other sinks\n      --output-error[=MODE] warn, warn-nopipe, exit, exit-nopipe\n      --help               display this help and exit\n      --version            display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n  -i, --ignore-interrupts  Keep copying on interrupt.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-261"
@@ -159,7 +159,7 @@
         "version"
       ],
       "source_version": "workspace cli/tee@0.2.4 metadata contract",
-      "expected_stdout_text": "tee 0.2.8\n",
+      "expected_stdout_text": "tee 0.2.9\n",
       "expected_stderr_text": ""
     },
     {
@@ -763,6 +763,28 @@
       ],
       "expected_stderr_contains": "option",
       "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+    },
+    {
+      "id": "tee-ignore-interrupts-stream",
+      "command": "tee",
+      "args": [
+        "-i",
+        "out"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": "",
+      "stdin_text": "ok\n",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "ok\n"
+        }
+      ]
     }
   ]
 }

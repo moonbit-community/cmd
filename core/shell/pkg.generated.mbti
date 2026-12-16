@@ -17,12 +17,25 @@ pub(all) suberror ShellError {
 }
 
 // Types and methods
+#derive(Eq, Hash)
+pub(all) enum OptionFlag {
+  Errexit
+  Nounset
+  Noexec
+  Noglob
+  Noclobber
+  Allexport
+  Verbose
+  Xtrace
+}
+pub fn OptionFlag::parse(String) -> Self?
+
 type Session
 pub async fn Session::feed(Self, String) -> SessionResult
 pub async fn Session::finish(Self) -> SessionResult
 pub fn Session::last_signal(Self) -> Int32?
 pub async fn Session::load_startup(Self) -> Unit
-pub fn Session::new(name? : String, args? : Array[String], env? : Map[String, String], cwd? : String, input? : &@io.Reader, output? : &@io.Writer, error? : &@io.Writer, interactive? : Bool) -> Self
+pub fn Session::new(name? : String, args? : Array[String], env? : Map[String, String], cwd? : String, input? : &@io.Reader, output? : &@io.Writer, error? : &@io.Writer, interactive? : Bool, options? : Array[OptionFlag]) -> Self
 pub fn Session::prompt(Self, continuation? : Bool) -> String
 
 #derive(Eq, @debug.Debug)

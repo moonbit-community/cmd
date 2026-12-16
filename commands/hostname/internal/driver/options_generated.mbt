@@ -2,14 +2,23 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: hostname [-s]\nPrint the current Linux network node name.\n  -s, --short  Print the part before the first dot.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: hostname [-s]\nPrint the current Linux network node name.\n  -s, --short  Print the part before the first dot.\n      --help      display this help and exit\n      --version   display version and exit\n  -f, --fqdn, --long  Print the canonical name from /etc/hosts.\n  -d, --domain  Print the DNS suffix. -a, --alias prints aliases.\n  -i, --ip-address  Print local hosts file addresses. -y, --yp, --nis prints the NIS domain.\n  -A, -I require interface enumeration. -b, -F require setting the hostname.\n  -h, -V  Show help or version.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("short", short='s'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @cli.flag("help", short='h'),
+    @cli.flag("version", short='V', repeatable=false),
+    @cli.flag("fqdn", short='f').with_spellings(["-f", "--fqdn", "--long"]),
+    @cli.flag("domain", short='d'),
+    @cli.flag("alias", short='a'),
+    @cli.flag("ip-address", short='i'),
+    @cli.flag("yp", short='y').with_spellings(["-y", "--yp", "--nis"]),
+    @cli.flag("all-fqdns", short='A'),
+    @cli.flag("all-ip-addresses", short='I'),
+    @cli.flag("boot", short='b'),
+    @cli.option("file", short='F'),
   ]
 }

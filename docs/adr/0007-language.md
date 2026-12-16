@@ -153,6 +153,12 @@ to stay within the occupied parent slot.
 
 ## Limits and rejected alternatives
 
+Shell option flags belong to each execution context. Subshells copy the
+flags so changes stay local. No-execution mode stops after parsing and
+exclusive redirection uses the filesystem's create-new operation. Make
+can create an empty target for touch mode. Updating the timestamp of an
+existing target needs a public timestamp setter.
+
 Do not delegate interpretation to a host shell, treat an external command as
 exec replacement, or use character-device kind as isatty. Terminal editing,
 completion, resizing, recoverable SIGINT and job control need distinct APIs.

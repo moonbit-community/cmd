@@ -69,11 +69,17 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-fstype VALUE` | Match a filesystem type by name on Linux with procfs. |
 | `-xdev`, `-mount` | Stay on each starting device during descent on Linux with procfs. |
 | `-D VALUE` | Trace expressions, optimization, success rates, traversal, metadata, time or child processes. |
+| `-user`, `-group`, `-uid`, `-gid`, `-nouser`, `-nogroup` | Ownership predicates require file owner and group IDs. |
+| `-perm` | Mode comparisons require permission metadata. |
+| `-links` | Link counts require filesystem metadata. |
+| `-ls`, `-fls` | Long listings require raw modes, owners, link counts and allocation. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+Ownership predicates, `-perm`, `-links`, `-ls` and `-fls` check the expression syntax before reporting unavailable file metadata. Use `-printf` with supported fields for custom listings.
 
 Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `search` shows visits including skipped directories, `stat` shows reference and deferred lookups, `time` prints the initial day boundary and `exec` shows child arguments and exit status. Diagnostics go to standard error. `-D help` lists the flags on standard output. `-D all` enables every trace.
 

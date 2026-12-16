@@ -702,7 +702,7 @@
         "help"
       ],
       "source_version": "workspace cli/ln@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n      --help      display this help and exit\n      --version   display version and exit\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n",
+      "expected_stdout_text": "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n      --help      display this help and exit\n      --version   display version and exit\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n  -L, -P, -d, -F, --logical, --physical, --directory  Hard-link options have no effect with -s.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-134"
@@ -726,7 +726,7 @@
         "version"
       ],
       "source_version": "workspace cli/ln@0.2.5 metadata contract",
-      "expected_stdout_text": "ln 0.2.9\n",
+      "expected_stdout_text": "ln 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -1552,6 +1552,34 @@
       "host_platforms": [
         "posix"
       ]
+    },
+    {
+      "id": "ln-physical-hard-link-boundary",
+      "command": "ln",
+      "args": [
+        "-P",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "v"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "boundary",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ln: hard links are unavailable in the portable filesystem API; use -s\n",
+      "expected_files": [
+        {
+          "path": "target",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "hard links are unavailable"
     }
   ]
 }

@@ -9,16 +9,39 @@ async fn run(args : ArrayView[String]) -> Unit {
     @stdio.stdout.text.write("df \{MODULE_VERSION}\n")
     return
   }
-  guard parsed.last_value("output") is Some(text) else {
+  for value in parsed.values("block-size") {
+    ignore(@blocksize.parse(value, option="--block-size"))
+  }
+  if parsed.last_occurrence(["sync", "no-sync"]) == Some("sync") {
+    raise Failure("global filesystem synchronization is unavailable")
+  }
+  let included = parsed.values("type")
+  let exclude = parsed.values("exclude-type")
+  for kind in included {
+    if exclude.contains(kind) {
+      raise Failure("file system type '\{kind}' both selected and excluded")
+    }
+  }
+  guard parsed.contains("output") else {
     raise Failure(
       "capacity fields are unavailable; select --output=source,fstype,target,file",
     )
   }
-  guard !parsed.operands.is_empty() else {
-    raise Failure("supply a path to select its mount")
+  for name in ["portability", "print-type", "inodes"] {
+    if parsed.contains(name) {
+      raise Failure("--output and --\{name} are mutually exclusive")
+    }
   }
   @stdio.stdout.text.write(
-    @mounts.table(@mounts.columns(text), parsed.operands),
+    @mounts.table(
+      @mounts.columns(parsed.values("output").join(",")),
+      parsed.operands,
+      included~,
+      exclude~,
+      all=parsed.contains("all"),
+      local_only=parsed.contains("local"),
+      total=parsed.contains("total"),
+    ),
   )
 }
 

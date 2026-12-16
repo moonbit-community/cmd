@@ -82,12 +82,12 @@ fn normalize_args(raw : ArrayView[String]) -> Array[String] {
       args.push(arg)
     }
     if options {
-      value_next = ["--date", "--reference", "--rfc-3339", "--file"].contains(
+      value_next = ["--date", "--reference", "--rfc-3339", "--file", "--set"].contains(
         arg,
       )
       if arg.has_prefix("-") && !arg.has_prefix("--") && !arg.has_prefix("-I") {
         for offset in 1..<arg.length() {
-          if arg[offset] is ('d' | 'r' | 'f') {
+          if arg[offset] is ('d' | 'r' | 'f' | 's') {
             value_next = offset + 1 == arg.length()
             break
           }
@@ -132,7 +132,7 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write("date \{MODULE_VERSION}\n")
     return
   }
-  if ["reference", "date", "file"]
+  if ["reference", "date", "file", "resolution", "set"]
     .filter(name => parsed.contains(name))
     .length() >
     1 {
@@ -164,6 +164,11 @@ pub async fn run_main() -> Unit {
       "date: extra operand or conflicting output formats\n",
     )
     @env.exit(1)
+    return
+  }
+  if parsed.contains("resolution") {
+    // The runtime clock exposes whole milliseconds.
+    @stdio.stdout.text.write("0.001000000\n")
     return
   }
   let format = if parsed.contains("rfc-email") {
@@ -206,7 +211,7 @@ pub async fn run_main() -> Unit {
     }
   }
   if parsed.last_value("file") is Some(path) {
-    let status = render_file(path, zone, format) catch {
+    let status = render_file(path, zone, format, parsed.contains("debug")) catch {
       DateError(message) | @time_zone.FormatError(message) => {
         @stdio.stderr.text.write("date: \{message}\n")
         1
@@ -222,7 +227,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let instant = try {
-    let value = match parsed.last_value("date") {
+    let value = match
+      parsed.last_value(if parsed.contains("set") { "set" } else { "date" }) {
       Some(value) => parse_instant(value, zone)
       None if parsed.last_value("reference") is Some(path) => {
         let stamp = @fsops.read_file_timestamp(path, ModificationTime)
@@ -248,6 +254,14 @@ pub async fn run_main() -> Unit {
       @env.exit(1)
       return
     }
+  }
+  if parsed.contains("set") {
+    @stdio.stderr.text.write("date: setting the system clock is unavailable\n")
+    @env.exit(1)
+    return
+  }
+  if parsed.contains("debug") {
+    debug_instant(instant, format)
   }
   let rendered = @time_zone.format(
     instant,

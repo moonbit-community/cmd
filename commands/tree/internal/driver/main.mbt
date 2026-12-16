@@ -8,6 +8,7 @@ priv struct TreeOptions {
   input : TreeInput
   mounts : @mountinfo.Table
   classify : Bool
+  follow : Bool
   one_file_system : Bool
   inodes : Bool
   device : Bool
@@ -125,6 +126,7 @@ priv struct Entry {
 
 ///|
 priv enum TreeJob {
+  Leave(String)
   Visit(Entry, String, Int32, @pattern.Rules, Array[TreeNode])
   Finish(TreeNode, String, Array[TreeNode])
 }
@@ -299,6 +301,12 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
     @cli.CliError(message~, ..) => raise TreeError(message)
   }
   let (enabled, rule_files) = parse_switches(parsed)
+  if ["permissions", "owner", "group"].any(name => enabled.contains(name)) {
+    raise TreeError("file mode and ownership metadata are unavailable")
+  }
+  if enabled.contains("rerun") && parsed.contains("level") {
+    raise TreeError("recursive subtree reports are unavailable")
+  }
   let mut level = None
   for value in parsed.values("level") {
     level = Some(parse_level(value))
@@ -374,6 +382,7 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
       },
       mounts: @mountinfo.Table::new(),
       classify: enabled.contains("classify"),
+      follow: enabled.contains("follow"),
       one_file_system: enabled.contains("one-file-system"),
       inodes: enabled.contains("inodes"),
       device: enabled.contains("device"),
@@ -452,8 +461,10 @@ async fn collect_node(
   let mut root_device = None
   let root : Entry = { name: display_name, path, kind, directory, info: None, }
   let pending : Array[TreeJob] = [Visit(root, relative, depth, rules, roots)]
+  let ancestors : Set[String] = Set([])
   while pending.pop() is Some(job) {
     match job {
+      Leave(path) => ancestors.remove(path)
       Finish(node, relative, parent) => {
         let matched = options.match_dirs &&
           @pattern.matches_any(
@@ -478,7 +489,19 @@ async fn collect_node(
       }
       Visit(entry, relative, depth, inherited, parent) => {
         let { path, name, kind, directory, info, } = entry
-        let descend = kind == Directory || (depth == 0 && directory)
+        let mut descend = kind == Directory ||
+          ((depth == 0 || options.follow) && directory)
+        if options.follow && descend {
+          let resolved = @fs.realpath(path) catch {
+            _ => raise TreeError("cannot resolve '\{path}'")
+          }
+          if ancestors.contains(resolved) {
+            descend = false
+          } else {
+            ancestors.insert(resolved)
+            pending.push(Leave(resolved))
+          }
+        }
         if options.html_colors && kind == Regular {
           raise TreeError(
             "HTML executable color classification requires unavailable raw mode bits: '\{path}'",

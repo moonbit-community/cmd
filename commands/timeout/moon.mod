@@ -1,6 +1,6 @@
 name = "cli/timeout"
 
-version = "0.2.2"
+version = "0.2.3"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "timeout command for MoonX."
 
 import {
-  "cli/core@0.11.3",
+  "cli/core@0.11.63",
 }

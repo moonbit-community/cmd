@@ -13,7 +13,7 @@
       "normalizations": [],
       "comparison": "contract",
       "source_version": "workspace 0.2.0 retained compat assertions",
-      "expected_stdout_text": "Usage: timeout DURATION COMMAND [ARG...]\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stdout_text": "Usage: timeout [OPTION]... DURATION COMMAND [ARG...]\n      --help      display this help and exit\n      --version   display version and exit\n  -f, --foreground  Monitor the direct child (the only supported process scope).\n  -k, --kill-after=DURATION  Force termination after an additional interval.\n  -p, --preserve-status  Return the child's status even on timeout.\n  -s, --signal=SIGNAL  Select TERM, INT, HUP or KILL on POSIX.\n  -v, --verbose  Report the timeout signal on stderr.\n",
       "expected_stderr_text": ""
     },
     {
@@ -29,6 +29,23 @@
       "expected_stderr_text": "",
       "stdin_text": "",
       "expected_stdout_text": ""
+    },
+    {
+      "id": "timeout-invalid-signal-before-start",
+      "command": "timeout",
+      "args": [
+        "-s",
+        "XYZ",
+        "2",
+        "true"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 125,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "timeout: unsupported signal: XYZ\n"
     }
   ]
 }

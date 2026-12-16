@@ -47,9 +47,27 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 | `-d VALUE` | Choose the extraction directory. |
 | `-h`, `--help` | Show help. |
 | `--version` | Show the version. |
+| `-o` | Overwrite existing regular files without prompting. |
+| `-B` | Back up replaced regular files. |
+| `-u` | Extract new files and replace older files. |
+| `-f` | Replace older files only. |
+| `-D` | Skip directory timestamp restoration. Repeat for files. |
+| `-U` | Escape non-ASCII characters. Repeat to disable Unicode handling. |
+| `-V` | Retain file version suffixes. |
+| `-P VALUE` | Accept a password for unencrypted input only. |
+| `-M` | Stream output directly on redirected stdout. |
+| `-I VALUE`, `-O VALUE` | Select UTF-8 name decoding. |
+| `-K` | Restoring special permission bits is unavailable. |
+| `-X` | Restoring file owners is unavailable. |
+| `-T` | Archive time updates are unavailable. |
+| `-^` | Unsafe control characters remain disabled. |
+| `-:` | Unsafe parent traversal remains disabled. |
+| `-F` | Legacy Acorn extensions are unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-o` replaces regular files. `-u` extracts new or newer files and `-f` updates existing files only. `-B` preserves replaced data under a new `~` name. Comparisons use the archive timestamp but extraction leaves the host creation time. `-U` escapes non-ASCII names. Only UTF-8 input and unencrypted archives are supported.
 
 Quote member patterns in the shell. Wildcards `*` and `?` can cross `/`.
 Ranges and backslash escapes are supported. Use `-x` after the archive to
@@ -68,6 +86,6 @@ the selected data and exits 11 if any requested pattern is missing.
 Text conversion maps CRLF and CR to LF and removes control-Z. `-a` follows
 the archive's text flag, `-aa` includes binary data and `-b` resets conversion.
 
-Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
+Extraction validates the selected contents and paths before creating files. By default existing files are refused. `-n` skips them even when overwriting is enabled. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md).

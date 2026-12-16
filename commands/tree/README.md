@@ -57,11 +57,18 @@ By default, walk the current directory. Use `--fromfile` for one path per line o
 | `--inodes` | Show inode numbers for readable Linux files and directories. |
 | `--device` | Show filesystem device numbers on Linux with procfs. |
 | `-F` | Append file type indicators in text output. |
+| `-l` | Descend through directory links and stop at ancestor cycles. |
+| `-R` | Request recursive HTML output at the depth limit. |
+| `-p` | Raw permission bits are unavailable. |
+| `-u` | File owner metadata is unavailable. |
+| `-g` | File group metadata is unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-l` follows directory links until the resolved path repeats an ancestor. It cannot display the stored link text. `-p`, `-u`, `-g` and recursive HTML regeneration with `-R -L` require capabilities outside this build.
 
 - Name and version sorting use byte order. Size sorting starts with the largest entry, and time sorting starts with the oldest whole second. `-r` reverses the order within each group. `-U` preserves the host directory order.
 - `--gitignore` and `--info` read rules in each directory. If the starting directory lacks a file, the nearest ancestor with that file supplies the initial rules. Use `--gitfile FILE` or `--infofile FILE` for additional rules.

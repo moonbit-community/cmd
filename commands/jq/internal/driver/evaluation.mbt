@@ -48,6 +48,9 @@ priv struct Evaluation {
 ///|
 async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
   let options = self.options
+  if options.trace {
+    @stdio.stdout.write("input: " + input.stringify() + "\n")
+  }
   consume(
     @ast.evaluate(self.query, input, self.scope),
     request => {
@@ -67,6 +70,9 @@ async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
       }
     },
     value => {
+      if options.trace {
+        @stdio.stdout.write("result: " + value.stringify() + "\n")
+      }
       self.last = write_results(
         Iter::singleton(value),
         options.raw_output || options.join_output,

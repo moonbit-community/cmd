@@ -1,5 +1,6 @@
 ///|
 priv struct Expansion {
+  warn_undefined : Bool
   location : (String, Int32)?
   original : Map[String, String]
   active : Set[String]
@@ -10,12 +11,14 @@ priv struct Expansion {
 
 ///|
 fn Expansion::new(
+  warn_undefined~ : Bool = false,
   location~ : (String, Int32)? = None,
   original~ : Map[String, String] = @process.default_environment(),
   level~ : Int32 = 0,
   serial_children~ : Bool = false,
 ) -> Expansion {
   {
+    warn_undefined,
     original,
     location,
     active: Set([]),
@@ -31,6 +34,7 @@ fn Database::expansion(
   location~ : (String, Int32)? = None,
 ) -> Expansion {
   Expansion::new(
+    warn_undefined=self.warn_undefined,
     location~,
     level=self.invocation_level,
     serial_children=self.serial_children,

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "hostname",
-  "help": "Usage: hostname [-s]\nPrint the current Linux network node name.\n  -s, --short  Print the part before the first dot.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: hostname [-s]\nPrint the current Linux network node name.\n  -s, --short  Print the part before the first dot.\n{{help:help:0}}\n{{help:version:0}}\n  -f, --fqdn, --long  Print the canonical name from /etc/hosts.\n  -d, --domain  Print the DNS suffix. -a, --alias prints aliases.\n  -i, --ip-address  Print local hosts file addresses. -y, --yp, --nis prints the NIS domain.\n  -A, -I require interface enumeration. -b, -F require setting the hostname.\n  -h, -V  Show help or version.\n",
   "catalog_options": [
     "short"
   ],
@@ -21,7 +21,8 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "description": "Show help.",
@@ -29,12 +30,14 @@
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
-      ]
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show the version.",
@@ -42,7 +45,120 @@
       "allow_attached": false,
       "help_lines": [
         "      --version   display version and exit"
-      ]
+      ],
+      "short": "V"
+    },
+    {
+      "name": "fqdn",
+      "aliases": [
+        "-f",
+        "--fqdn",
+        "--long"
+      ],
+      "value": "none",
+      "description": "Resolve the canonical name using the local hosts file.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f",
+      "parser_spellings": true
+    },
+    {
+      "name": "domain",
+      "aliases": [
+        "-d",
+        "--domain"
+      ],
+      "value": "none",
+      "description": "Print the DNS suffix of the canonical name.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d"
+    },
+    {
+      "name": "alias",
+      "aliases": [
+        "-a",
+        "--alias"
+      ],
+      "value": "none",
+      "description": "Print aliases from the local hosts file.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "a"
+    },
+    {
+      "name": "ip-address",
+      "aliases": [
+        "-i",
+        "--ip-address"
+      ],
+      "value": "none",
+      "description": "Print addresses for the local hostname.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i"
+    },
+    {
+      "name": "yp",
+      "aliases": [
+        "-y",
+        "--yp",
+        "--nis"
+      ],
+      "value": "none",
+      "description": "Print the Linux NIS domain name.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "y",
+      "parser_spellings": true
+    },
+    {
+      "name": "all-fqdns",
+      "aliases": [
+        "-A",
+        "--all-fqdns"
+      ],
+      "value": "none",
+      "description": "Enumerating interface names is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "A"
+    },
+    {
+      "name": "all-ip-addresses",
+      "aliases": [
+        "-I",
+        "--all-ip-addresses"
+      ],
+      "value": "none",
+      "description": "Enumerating interface addresses is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "I"
+    },
+    {
+      "name": "boot",
+      "aliases": [
+        "-b",
+        "--boot"
+      ],
+      "value": "none",
+      "description": "Setting the boot hostname is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "b"
+    },
+    {
+      "name": "file",
+      "aliases": [
+        "-F",
+        "--file"
+      ],
+      "value": "required",
+      "description": "Setting the hostname from a file is unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "F"
     }
   ],
   "tables": [
@@ -52,7 +168,16 @@
       "options": [
         "short",
         "help",
-        "version"
+        "version",
+        "fqdn",
+        "domain",
+        "alias",
+        "ip-address",
+        "yp",
+        "all-fqdns",
+        "all-ip-addresses",
+        "boot",
+        "file"
       ]
     }
   ]

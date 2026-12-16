@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n"
+  "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n  -c, --traditional and -P, --posix  Check compatibility for ordinary scripts.\n  -L, --lint[=fatal|invalid|no-ext], -t, --lint-old  Check common issues.\n  -C, --copyright  Print license information. -g, --gen-pot extracts marked messages.\n  -I, --trace  Trace evaluator phases. -o, --pretty-print[=FILE] writes loaded source.\n  -p, --profile[=FILE]  Report source and evaluation steps.\n  -O, -s, -N  Accept optimization preferences and C numeric formatting.\n  -d, -D, -l, -M and -n require unavailable evaluator features.\n"
 }
 
 ///|
@@ -21,5 +21,22 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("awk-option", short='W').with_spellings(["-W"]),
     @cli.flag("help", short='h'),
     @cli.flag("version", short='V'),
+    @cli.flag("traditional", short='c'),
+    @cli.flag("posix", short='P'),
+    @cli.flag("copyright", short='C'),
+    @cli.optional("lint", short='L'),
+    @cli.flag("lint-old", short='t'),
+    @cli.flag("trace", short='I'),
+    @cli.flag("optimize", short='O'),
+    @cli.flag("no-optimize", short='s'),
+    @cli.flag("use-lc-numeric", short='N'),
+    @cli.flag("non-decimal-data", short='n'),
+    @cli.option("load", short='l'),
+    @cli.optional("debug", short='D'),
+    @cli.flag("bignum", short='M'),
+    @cli.flag("gen-pot", short='g'),
+    @cli.optional("pretty-print", short='o'),
+    @cli.optional("profile", short='p'),
+    @cli.optional("dump-variables", short='d'),
   ]
 }

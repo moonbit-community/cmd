@@ -2,10 +2,29 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n"
+  "Usage: df [OPTION]... --output=FIELDS [FILE...]\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns or omit paths to list mounts. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n  -a, --all  Include dummy and duplicate mounts. -l, --local excludes remote mounts.\n  -t, --type=TYPE  Include TYPE. -x, --exclude-type=TYPE excludes TYPE.\n  --total  Append a summary row. --no-sync is the default. --sync is unavailable.\n  -B, -H, -h and -k select capacity units. -P, -T and -i conflict with --output.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
-  [@cli.option("output"), @cli.flag("help"), @cli.flag("version")]
+  [
+    @cli.option("output"),
+    @cli.flag("help"),
+    @cli.flag("version"),
+    @cli.option("block-size", short='B'),
+    @cli.flag("si", short='H'),
+    @cli.flag("portability", short='P'),
+    @cli.flag("print-type", short='T'),
+    @cli.flag("all", short='a'),
+    @cli.flag("human-readable", short='h'),
+    @cli.flag("inodes", short='i'),
+    @cli.flag("k", short='k').with_spellings(["-k"]),
+    @cli.flag("local", short='l'),
+    @cli.option("type", short='t'),
+    @cli.flag("v", short='v').with_spellings(["-v"]),
+    @cli.option("exclude-type", short='x'),
+    @cli.flag("sync"),
+    @cli.flag("no-sync"),
+    @cli.flag("total"),
+  ]
 }

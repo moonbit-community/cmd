@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "cp",
-  "help": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:attributes-only:0}}\n{{help:copy-contents:0}}\n{{help:debug:0}}\n{{help:keep-directory-symlink:0}}\n{{help:one-file-system:0}}\n{{help:parents:0}}\n{{help:symbolic-link:0}}\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:sparse:0}}\n{{help:reflink:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n",
+  "help": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:attributes-only:0}}\n{{help:copy-contents:0}}\n{{help:debug:0}}\n{{help:keep-directory-symlink:0}}\n{{help:one-file-system:0}}\n{{help:parents:0}}\n{{help:symbolic-link:0}}\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:sparse:0}}\n{{help:reflink:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n  -d  Equivalent to -P --preserve=links.\n  -l, --link  Hard-link creation is unavailable.\n",
   "catalog_options": [
     "archive",
     "force",
@@ -58,7 +58,9 @@
     "parents",
     "symbolic-link",
     "sparse",
-    "reflink"
+    "reflink",
+    "link",
+    "preserve-links"
   ],
   "options": [
     {
@@ -495,6 +497,30 @@
       "help_lines": [
         "      --reflink[=WHEN]   Use auto or never. Required cloning (always) is unavailable."
       ]
+    },
+    {
+      "name": "link",
+      "aliases": [
+        "-l",
+        "--link"
+      ],
+      "value": "none",
+      "description": "Request hard links. Hard-link creation is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l"
+    },
+    {
+      "name": "preserve-links",
+      "aliases": [
+        "-d"
+      ],
+      "value": "none",
+      "description": "Select -P and preserve links. Use --no-preserve=links to cancel preservation.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d",
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -536,7 +562,9 @@
         "verbose",
         "context",
         "help",
-        "version"
+        "version",
+        "link",
+        "preserve-links"
       ]
     }
   ]

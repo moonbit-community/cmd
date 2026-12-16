@@ -28,11 +28,15 @@ Without a command, print the resulting environment. Otherwise apply assignments/
 | `-S VALUE`, `--split-string VALUE` | Split quotes, escapes and original-environment substitutions. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-v`, `--debug` | Trace environment edits and command arguments on stderr. |
+| `-a VALUE`, `--argv0 VALUE` | Set the child program name. A distinct argv[0] is unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-v` reports environment changes and child launch details on stderr. `-a` accepts the program's own name. A different argument zero and signal mask or disposition changes require launcher support.
 
 `-C` resolves directory components in filesystem order, including symbolic links followed by `..`.
 

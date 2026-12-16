@@ -32,6 +32,7 @@ priv struct Rule {
 
 ///|
 priv struct Database {
+  warn_undefined : Bool
   cwd : String
   variables : Map[String, Variable]
   environment_overrides : Bool
@@ -45,6 +46,9 @@ priv struct Database {
 
 ///|
 priv struct Settings {
+  trace : Bool
+  touch : Bool
+  symlink_times : Bool
   jobs : Int32
   jobserver : Jobserver?
   expansion_lock : @async.Mutex
@@ -169,7 +173,16 @@ async fn lookup_variable(
       defer state.active.remove(name)
       expand(value, variables, automatic, depth + 1, cwd~, exported~, state~)
     }
-    None => ""
+    None => {
+      if state.warn_undefined {
+        let prefix = match state.location {
+          Some((file, line)) => "\{file}:\{line}: "
+          None => "make: "
+        }
+        @stdio.stderr.write("\{prefix}warning: undefined variable '\{name}'\n")
+      }
+      ""
+    }
   }
 }
 
@@ -782,9 +795,19 @@ fn path_in(cwd : String, path : String) -> String {
 }
 
 ///|
-async fn newer(left : String, right : String) -> Bool {
-  let (left_s, left_ns) = @fs.mtime(left)
-  let (right_s, right_ns) = @fs.mtime(right)
+async fn newer(left : String, right : String, symlink_times : Bool) -> Bool {
+  async fn timestamp(path : String) -> (Int64, Int32) {
+    let stamp = @fs.mtime(path)
+    if symlink_times {
+      let link = @fs.mtime(path, follow_symlink=false)
+      if link > stamp {
+        return link
+      }
+    }
+    stamp
+  }
+  let (left_s, left_ns) = timestamp(left)
+  let (right_s, right_ns) = timestamp(right)
   left_s > right_s || (left_s == right_s && left_ns > right_ns)
 }
 
@@ -822,6 +845,13 @@ async fn run(arguments : Array[String]) -> Int32 {
   let mut environment_overrides = false
   let mut ignore_errors = false
   let mut question = false
+  let mut trace = false
+  let mut touch = false
+  let mut symlink_times = false
+  let mut warn_undefined = false
+  let mut print_database = false
+  let mut synchronize = false
+  let mut limit_load = false
   let mut print_directory = None
   let mut silent = false
   let mut dry_run = false
@@ -896,6 +926,75 @@ async fn run(arguments : Array[String]) -> Int32 {
       environment_overrides = true
     } else if options && metadata_option_matches("ignore-errors", argument) {
       ignore_errors = true
+    } else if options && metadata_option_matches("touch", argument) {
+      touch = true
+    } else if options &&
+      metadata_option_matches("check-symlink-times", argument) {
+      symlink_times = true
+    } else if options && metadata_option_matches("print-data-base", argument) {
+      print_database = true
+    } else if options &&
+      metadata_option_matches("warn-undefined-variables", argument) {
+      warn_undefined = true
+    } else if options &&
+      (
+        metadata_option_matches("trace", argument) ||
+        metadata_option_matches("debug", argument) ||
+        argument.has_prefix("--debug=")
+      ) {
+      trace = argument != "--debug=none"
+    } else if options &&
+      (
+        metadata_option_matches("no-builtin-rules", argument) ||
+        metadata_option_matches("no-builtin-variables", argument)
+      ) {
+      // No implicit rule database is installed.
+      ()
+    } else if options &&
+      (
+        argument.has_prefix("-O") ||
+        argument == "--output-sync" ||
+        argument.has_prefix("--output-sync=")
+      ) {
+      let mode = if argument.has_prefix("--") {
+        argument.split("=").nth(1).unwrap_or("target")
+      } else {
+        argument[2:]
+      }
+      guard mode is ("" | "none" | "line" | "target" | "recurse") else {
+        raise MakeError("invalid output-sync mode")
+      }
+      synchronize = mode != "none"
+    } else if options &&
+      (
+        argument.has_prefix("-l") ||
+        metadata_option_matches("load-average", argument) ||
+        argument.has_prefix("--load-average=") ||
+        argument.has_prefix("--max-load=")
+      ) {
+      let mut limit = if argument.has_prefix("--") {
+        argument.split("=").nth(1).unwrap_or("")
+      } else {
+        argument[2:]
+      }
+      if limit.is_empty() &&
+        arguments.get(index + 1) is Some(next) &&
+        !next.is_empty() &&
+        next[0] is ('0'..<='9' | '.') {
+        index += 1
+        limit = next[:]
+      }
+      limit_load = !limit.is_empty()
+      if limit_load {
+        ignore(
+          @string.parse_double(limit) catch {
+            _ => raise MakeError("invalid load average")
+          },
+        )
+      }
+    } else if options &&
+      argument is ("--shuffle=none" | "--jobserver-style=fifo") {
+      ()
     } else if options && metadata_option_matches("question", argument) {
       question = true
     } else if options && metadata_option_matches("print-directory", argument) {
@@ -1025,6 +1124,7 @@ async fn run(arguments : Array[String]) -> Int32 {
   }
   let command_line_variables : Array[String] = []
   let database : Database = {
+    warn_undefined,
     cwd,
     variables,
     environment_overrides,
@@ -1179,6 +1279,9 @@ async fn run(arguments : Array[String]) -> Int32 {
   defer (if jobserver is Some(server) { server.close() })
   let settings : Settings = apply_makefile_flags(
     {
+      touch,
+      trace,
+      symlink_times,
       jobs,
       jobserver,
       expansion_lock: @async.Mutex(),
@@ -1195,7 +1298,31 @@ async fn run(arguments : Array[String]) -> Int32 {
     },
     inherited_make_arguments(final_flags, include_assignments=false),
   )
-  build_targets(requested_targets, database, settings)
+  if settings.jobs != 1 && (synchronize || limit_load) {
+    raise MakeError(
+      "output synchronization and load limits require a serial build",
+    )
+  }
+  let status = build_targets(requested_targets, database, settings)
+  if print_database {
+    @stdio.stdout.write("\n# Variables\n")
+    for name, variable in database.variables {
+      @stdio.stdout.write(
+        name +
+        (if variable.immediate { " := " } else { " = " }) +
+        variable.value +
+        "\n",
+      )
+    }
+    @stdio.stdout.write("\n# Files\n")
+    for name, rule in database.rules {
+      @stdio.stdout.write(name + ": " + rule.dependencies.join(" ") + "\n")
+      for recipe in rule.recipes {
+        @stdio.stdout.write("\t" + recipe.text + "\n")
+      }
+    }
+  }
+  status
 }
 
 ///|

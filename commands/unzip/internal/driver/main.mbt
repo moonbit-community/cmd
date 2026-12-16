@@ -184,7 +184,13 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
   }
   let members : Array[@archivefs.Member] = []
   let scratch = FixedArray::make(65536, b'\x00')
-  let details = if invocation.conversion is Auto && action is (Pipe | Extract) {
+  let freshen = parsed.contains("freshen")
+  let check_time = action is Extract && (freshen || parsed.contains("update"))
+  let replace = check_time ||
+    parsed.contains("overwrite") ||
+    parsed.contains("backup")
+  let details = if check_time ||
+    (invocation.conversion is Auto && action is (Pipe | Extract)) {
     @listing.directory_details(source.size().to_int(), directory, (offset, n) => {
       source.read_at(offset, n)
     })
@@ -194,7 +200,11 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
   for index in selected {
     let entry = entries[index]
     let name = invocation.names.name(entry)
-    let marked_text = details.get(index).map(detail => detail.text)
+    let marked_text = if invocation.conversion is Auto {
+      details.get(index).map(detail => detail.text)
+    } else {
+      None
+    }
     let text = invocation.conversion is Text || marked_text == Some(true)
     match action {
       Comment | List | Info(_) => ()
@@ -245,11 +255,53 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
     }
   }
   if action is Extract {
+    let times : Array[Int64] = []
+    if check_time {
+      let zone = @time_zone.load(fallback_utc=true)
+      for index in selected {
+        let entry = entries[index]
+        if entry.is_directory() {
+          times.push(0L)
+          continue
+        }
+        let seconds = match details[index].modified {
+          Some(t) => t
+          None => {
+            let day = entry.dos_date()
+            let time = entry.dos_time()
+            let clock = @time.PlainDateTime::of(
+              1980 + (day >> 9),
+              (day >> 5) & 15,
+              day & 31,
+              hour=time >> 11,
+              minute=(time >> 5) & 63,
+              second=2 * (time & 31),
+            )
+            zone.at_local(clock).to_unix_second()
+          }
+        }
+        times.push(seconds)
+      }
+    }
     @archivefs.extract(
       members,
       invocation.directory.unwrap_or("."),
       skip_existing=parsed.contains("never-overwrite"),
       junk_paths=parsed.contains("junk-paths"),
+      replacement?=if replace {
+        Some(i => {
+          archive,
+          backup: if parsed.contains("backup") {
+            Some("~")
+          } else {
+            None
+          },
+          newer_than: times.get(i),
+          freshen,
+        })
+      } else {
+        None
+      },
       on_create=(i, raw_path) => {
         if quiet > 0 {
           return
@@ -266,7 +318,11 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
           progress(
             entry,
             path,
-            details.get(selected[i]).map(detail => detail.text),
+            if invocation.conversion is Auto {
+              details.get(selected[i]).map(detail => detail.text)
+            } else {
+              None
+            },
           )
         }
       },

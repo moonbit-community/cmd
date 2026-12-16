@@ -34,8 +34,7 @@ fn clone_context(context : Context, capture? : CaptureBuffer) -> Context {
     error_channel: context.error_channel,
     output_buffer_allocated: context.output_buffer_allocated,
     functions: Map(context.functions.to_array()),
-    errexit: context.errexit,
-    nounset: context.nounset,
+    options: Set(context.options.to_array()),
     return_status: None,
     loop_control: None,
     loop_depth: 0,
@@ -249,7 +248,10 @@ async fn run_jobs(
       context.last_status = status
       let tested = jobs.get(index + 1)
         is Some({ connector: OnSuccess | OnFailure, .. })
-      if context.errexit && !ignore_errexit && !tested && status != 0 {
+      if context.options.contains(Errexit) &&
+        !ignore_errexit &&
+        !tested &&
+        status != 0 {
         context.exited = true
         context.exit_status = status
         break
@@ -385,6 +387,21 @@ fn special_builtin(name : String) -> Bool {
 
 ///|
 async fn execute_prepared(prepared : Prepared, context : Context) -> Int32 {
+  if context.options.contains(Xtrace) {
+    let words = [ for key, value in prepared.assignments => key + "=" + value ]
+    words.append(prepared.argv)
+    write_output(
+      context,
+      context.env.get("PS4").unwrap_or("+ ") + words.join(" ") + "\n",
+      error=true,
+    )
+  }
+  if context.options.contains(Allexport) &&
+    (prepared.argv.is_empty() || special_builtin(prepared.argv[0])) {
+    for key in prepared.assignments.keys() {
+      context.exported.insert(key)
+    }
+  }
   if prepared.argv.is_empty() {
     context.env.merge_in_place(prepared.assignments)
     return context.substitution_status.unwrap_or(0)
@@ -504,7 +521,13 @@ async fn run_command(command : Command, context : Context) -> Int32 {
           let file = @fs.open(
             path,
             mode=WriteOnly,
-            create_mode=if append { OpenOrCreate } else { CreateOrTruncate },
+            create_mode=if append {
+              OpenOrCreate
+            } else if context.options.contains(Noclobber) {
+              CreateNew
+            } else {
+              CreateOrTruncate
+            },
             append~,
           ) catch {
             @os_error.OSError(_) as error => raise ShellError(error.to_string())

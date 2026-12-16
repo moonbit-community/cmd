@@ -10,7 +10,7 @@ pub fn dos_day(Int32, Int32, Int32) -> Int32
 
 pub fn dos_timestamp(@time_zone.Zone, Int64) -> (Int32, Int32) raise
 
-pub async fn select(ArrayView[String], recursive~ : Bool, junk_paths~ : Bool, directories~ : Bool, required~ : Bool, dates? : DateRange, includes~ : ArrayView[String], excludes~ : ArrayView[String], async (String) -> Unit) -> Array[Entry]
+pub async fn select(ArrayView[String], recursive~ : Bool, junk_paths~ : Bool, directories~ : Bool, required~ : Bool, dates? : DateRange, literal? : Bool, stop_dirs? : Bool, recurse_patterns? : ArrayView[String], dos_names? : Bool, includes~ : ArrayView[String], excludes~ : ArrayView[String], async (String) -> Unit) -> Array[Entry]
 
 // Errors
 pub(all) suberror InputError {

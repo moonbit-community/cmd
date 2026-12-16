@@ -1,8 +1,18 @@
 ///|
+async fn debug_instant(instant : @time.ZonedDateTime, format : String) -> Unit {
+  let stamp = @time_zone.format(instant, "%s.%N")
+  let display = @time_zone.format(instant, "%F %T (UTC%:z)")
+  @stdio.stderr.text.write(
+    "date: final: \{stamp} (epoch-seconds)\ndate: final: (Y-M-D) \{display}\ndate: output format: '\{format}'\n",
+  )
+}
+
+///|
 async fn render_file(
   path : String,
   zone : @time_zone.Zone,
   format : String,
+  debug : Bool,
 ) -> Int32 {
   async fn records(reader : &@io.BinaryReader) -> Int32 {
     let scanner = @stream.LineScanner::from_binary(reader)
@@ -19,6 +29,9 @@ async fn render_file(
           status = 1
           continue
         }
+      }
+      if debug {
+        debug_instant(instant, format)
       }
       let text = @time_zone.format(
         instant,

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: test EXPRESSION\n      --help      display this help and exit\n      --version   display version and exit\nSupports string, integer, portable file-kind, access, size, and timestamp expressions.\nOne through four arguments have standalone test precedence; a lone nonempty operator-looking string is true.\nInteger operands are signed 64-bit decimal with optional sign and surrounding ASCII whitespace.\n-t FD recognizes redirected POSIX standard descriptors; an unclassified device exits 2.\n  FILE1 -ef FILE2  compare file identities on Linux and macOS\n-s reads followed target metadata without opening the file; unavailable metadata exits 2.\nUnary -a is a project alias for -e. Exit 0 for true, 1 for false, and 2 for errors.\n"
+  "Usage: test EXPRESSION\n      --help      display this help and exit\n      --version   display version and exit\nSupports string, integer, portable file-kind, access, size, and timestamp expressions.\nOne through four arguments have standalone test precedence; a lone nonempty operator-looking string is true.\nInteger operands are signed 64-bit decimal with optional sign and surrounding ASCII whitespace.\n-t FD recognizes redirected POSIX standard descriptors; an unclassified device exits 2.\n  FILE1 -ef FILE2  compare file identities on Linux and macOS\n-s reads followed target metadata without opening the file; unavailable metadata exits 2.\nUnary -a is a project alias for -e. Exit 0 for true, 1 for false, and 2 for errors.\n  -O, -G, -g, -k, -u  Missing paths are false. Existing entries require owner or mode metadata.\n"
 }
 
 ///|
@@ -37,6 +37,8 @@ fn metadata_option_matches(name : String, spelling : String) -> Bool {
     "gt" => ["-gt"].contains(spelling)
     "ge" => ["-ge"].contains(spelling)
     "o" => ["-o"].contains(spelling)
+    "ownership" => ["-O", "-G"].contains(spelling)
+    "mode" => ["-g", "-k", "-u"].contains(spelling)
     _ => false
   }
 }

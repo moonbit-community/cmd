@@ -57,6 +57,12 @@ async fn test_file(operator : String, value : String) -> Bool {
       "-r" => @fs.can_read(path)
       "-w" => @fs.can_write(path)
       "-x" => @fs.can_execute(path)
+      "-O" | "-G" | "-u" | "-g" | "-k" => {
+        ignore(@fs.kind(path))
+        raise TestError(
+          "unsupported capability: '\{operator}' metadata for '\{value}'",
+        )
+      }
       _ => raise TestError("unknown unary operator: '\{operator}'")
     }
   } catch {

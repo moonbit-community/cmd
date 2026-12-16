@@ -36,11 +36,14 @@ Use basic regular expressions by default, -E for extended expressions or -F for 
 | `--version`, `-V` | Show the version. |
 | `-R`, `--dereference-recursive` | Follow symbolic links throughout recursive searches. |
 | `--color[=VALUE]`, `--colour[=VALUE]` | color matches, context and prefixes with always, never or auto |
+| `-P`, `--perl-regexp` | Match the supported Perl-style subset, including ASCII digit, space and word classes. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-P` accepts regular patterns including `\d`, `\w` and `\s` with ASCII character classes. The matcher rejects alternation, lookaround, lazy quantifiers and backreferences. Use `-E` for POSIX alternatives.
 
 With regular-file stdin on Linux and macOS, `-m` leaves the next reader at the end of the last selected line, even with `-A` or `-C`. Linux needs readable procfs descriptors. On macOS, start stdin at byte zero for trailing context. An inherited nonzero position is unsupported and a detected mismatch exits with status 2.
 

@@ -24,9 +24,21 @@ Execute a command string, a script file or stdin. Supports variables, redirectio
 | `-i` | Enable explicit interactive prompts and ENV startup. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-e` | Exit on an untested failure. |
+| `-u` | Fail on unset parameter expansion. |
+| `-f` | Disable pathname expansion. |
+| `-a` | Export assignments. |
+| `-C` | Require a new file for output redirection. |
+| `-n` | Parse without executing. |
+| `-x` | Trace expanded commands. |
+| `-v` | Echo input source on stderr. |
+| `-o VALUE` | Enable a named option. Use +o to disable it. |
+| `-E`, `-I`, `-V`, `-b`, `-l`, `-m`, `-p` | Editing, login, job control and privilege modes are unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+Combine flags in `-ec` or `-nuc`. Use `-o nounset` or `+o nounset` to enable or disable a named option. `-n` checks syntax without redirection or execution. `-C` requires a new file for ordinary output redirection. Job control, line editing and privileged startup are unavailable.
 
 - This is not a complete POSIX shell or Bash implementation. Descriptor, terminal, permission and file-identity operations have explicit limits.
 - External commands require launcher permission; shell evaluation itself uses the MoonBit implementation.

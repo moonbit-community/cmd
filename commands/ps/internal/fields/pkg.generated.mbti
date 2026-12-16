@@ -1,8 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/ps/internal/fields"
 
+import {
+  "cli/core/cli",
+}
+
 // Values
-pub async fn rows(UInt32, Array[String]) -> String?
+pub fn names() -> String
+
+pub async fn rows(@cli.ParsedArgs, bsd_all~ : Bool, bsd_no_tty~ : Bool, running~ : Bool) -> (String, Bool)
 
 // Errors
 

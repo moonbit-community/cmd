@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "ps",
-  "help": "Usage: ps -p PID -o FIELD=\nPrint the command name of a selected Linux process.\n  -p, --pid  Select a positive numeric process ID.\n  -o, --format  Print selected no-heading process fields.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: ps [OPTIONS] [-p PID,...] [-o FIELD,...]\nSelect and format processes using Linux procfs.\n  -p, --pid  Select a positive numeric process ID.\n  -o, --format  Print selected no-heading process fields.\n{{help:help:0}}\n{{help:version:0}}\n  Use -A, -e, -a, -d, -C NAME, -s SID, --ppid PID, -u USER, -U USER, -G GROUP, -t TTY or -q PID.\n  -N, --deselect  Invert selections. --sort=KEY orders the results.\n  -o, --format  Select fields. --no-headers suppresses headings. --headers repeats them.\n  -L, -T  List threads. -f selects a longer format. -H and --forest show parents first.\n  --width, --rows, -w  Set output dimensions. BSD a, x, r, h, p, q, o, k, w and V are accepted.\n  Additional procps styles and security contexts require fields outside this build.\n",
   "catalog_options": [
     "pid",
     "format"
@@ -47,7 +47,8 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show the version.",
@@ -55,7 +56,420 @@
       "allow_attached": false,
       "help_lines": [
         "      --version   display version and exit"
-      ]
+      ],
+      "short": "V"
+    },
+    {
+      "name": "all",
+      "aliases": [
+        "-A",
+        "-e"
+      ],
+      "value": "none",
+      "description": "Select every process.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "A",
+      "parser_spellings": true
+    },
+    {
+      "name": "command",
+      "aliases": [
+        "-C"
+      ],
+      "value": "required",
+      "description": "Select command names.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "C",
+      "parser_spellings": true
+    },
+    {
+      "name": "session",
+      "aliases": [
+        "-s",
+        "--sid"
+      ],
+      "value": "required",
+      "description": "Select sessions.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "s",
+      "parser_spellings": true
+    },
+    {
+      "name": "group",
+      "aliases": [
+        "-g",
+        "--group"
+      ],
+      "value": "required",
+      "description": "Select process groups or effective groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "g"
+    },
+    {
+      "name": "real-group",
+      "aliases": [
+        "-G",
+        "--Group"
+      ],
+      "value": "required",
+      "description": "Select real groups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "G",
+      "parser_spellings": true
+    },
+    {
+      "name": "user",
+      "aliases": [
+        "-u",
+        "--user"
+      ],
+      "value": "required",
+      "description": "Select effective users.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "u"
+    },
+    {
+      "name": "real-user",
+      "aliases": [
+        "-U",
+        "--User"
+      ],
+      "value": "required",
+      "description": "Select real users.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "U",
+      "parser_spellings": true
+    },
+    {
+      "name": "ppid",
+      "aliases": [
+        "--ppid"
+      ],
+      "value": "required",
+      "description": "Select parent processes.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "terminal",
+      "aliases": [
+        "-t",
+        "--tty"
+      ],
+      "value": "required",
+      "description": "Select terminals.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "t",
+      "parser_spellings": true
+    },
+    {
+      "name": "quick-pid",
+      "aliases": [
+        "-q",
+        "--quick-pid"
+      ],
+      "value": "required",
+      "description": "Read PIDs in the supplied order.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "q"
+    },
+    {
+      "name": "sort",
+      "aliases": [
+        "--sort"
+      ],
+      "value": "required",
+      "description": "Sort rows by field.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "deselect",
+      "aliases": [
+        "-N",
+        "--deselect"
+      ],
+      "value": "none",
+      "description": "Reverse selection.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "N"
+    },
+    {
+      "name": "no-headers",
+      "aliases": [
+        "--no-headers"
+      ],
+      "value": "none",
+      "description": "Omit column headers.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "headers",
+      "aliases": [
+        "--headers"
+      ],
+      "value": "none",
+      "description": "Repeat headers per page.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "width",
+      "aliases": [
+        "--cols",
+        "--columns",
+        "--width"
+      ],
+      "value": "required",
+      "description": "Set output width.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "rows",
+      "aliases": [
+        "--rows",
+        "--lines"
+      ],
+      "value": "required",
+      "description": "Set page length.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "wide",
+      "aliases": [
+        "-w"
+      ],
+      "value": "none",
+      "description": "Widen output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "w",
+      "parser_spellings": true
+    },
+    {
+      "name": "attached",
+      "aliases": [
+        "-a"
+      ],
+      "value": "none",
+      "description": "Select processes with a terminal except session leaders.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "a",
+      "parser_spellings": true
+    },
+    {
+      "name": "nonleaders",
+      "aliases": [
+        "-d"
+      ],
+      "value": "none",
+      "description": "Omit session leaders.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d",
+      "parser_spellings": true
+    },
+    {
+      "name": "full",
+      "aliases": [
+        "-f"
+      ],
+      "value": "none",
+      "description": "Include user, PID and parent columns.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f",
+      "parser_spellings": true
+    },
+    {
+      "name": "threads",
+      "aliases": [
+        "-L",
+        "-T",
+        "-m"
+      ],
+      "value": "none",
+      "description": "Report individual threads.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "L",
+      "parser_spellings": true
+    },
+    {
+      "name": "forest",
+      "aliases": [
+        "-H",
+        "--forest"
+      ],
+      "value": "none",
+      "description": "Show process ancestry.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "H"
+    },
+    {
+      "name": "extra",
+      "aliases": [
+        "-O"
+      ],
+      "value": "required",
+      "description": "Add output fields.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "O",
+      "parser_spellings": true
+    },
+    {
+      "name": "numeric",
+      "aliases": [
+        "-n"
+      ],
+      "short": "n",
+      "value": "none",
+      "description": "Show numeric IDs in user and group columns.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "styles",
+      "aliases": [
+        "-M",
+        "-c",
+        "-y",
+        "--context",
+        "--signames"
+      ],
+      "value": "none",
+      "description": "Additional procps formats require fields outside the supported set.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "M",
+      "parser_spellings": true
+    },
+    {
+      "name": "bsd",
+      "aliases": [
+        "a",
+        "x",
+        "r",
+        "h",
+        "p",
+        "q",
+        "o",
+        "k",
+        "V",
+        "L",
+        "U",
+        "t",
+        "g",
+        "T",
+        "w",
+        "H",
+        "O",
+        "S",
+        "X",
+        "Z",
+        "c",
+        "e",
+        "f",
+        "j",
+        "l",
+        "m",
+        "n",
+        "s",
+        "u",
+        "v"
+      ],
+      "value": "adapter",
+      "description": "BSD selection, display and format switches.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "jobs",
+      "description": "Include process groups and sessions.",
+      "aliases": [
+        "-j"
+      ],
+      "value": "none",
+      "allow_attached": false,
+      "repeatable": true,
+      "short": "j",
+      "parser_spellings": true
+    },
+    {
+      "name": "extended",
+      "description": "Include memory and processor columns in the full listing.",
+      "aliases": [
+        "-F"
+      ],
+      "value": "none",
+      "allow_attached": false,
+      "repeatable": true,
+      "short": "F",
+      "parser_spellings": true
+    },
+    {
+      "name": "long",
+      "description": "Include state, priority and memory columns.",
+      "aliases": [
+        "-l"
+      ],
+      "value": "none",
+      "allow_attached": false,
+      "repeatable": true,
+      "short": "l",
+      "parser_spellings": true
+    },
+    {
+      "name": "processor",
+      "description": "Show the current processor.",
+      "aliases": [
+        "-P"
+      ],
+      "value": "none",
+      "allow_attached": false,
+      "repeatable": true,
+      "short": "P",
+      "parser_spellings": true
+    },
+    {
+      "name": "cumulative",
+      "description": "Include CPU time from reaped children.",
+      "aliases": [
+        "--cumulative"
+      ],
+      "value": "none",
+      "allow_attached": false,
+      "repeatable": true
+    },
+    {
+      "name": "date-format",
+      "description": "Custom date columns are unavailable.",
+      "aliases": [
+        "-D"
+      ],
+      "value": "required",
+      "allow_attached": true,
+      "repeatable": true,
+      "short": "D",
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -66,7 +480,38 @@
         "pid",
         "format",
         "help",
-        "version"
+        "version",
+        "all",
+        "command",
+        "session",
+        "group",
+        "real-group",
+        "user",
+        "real-user",
+        "ppid",
+        "terminal",
+        "quick-pid",
+        "sort",
+        "deselect",
+        "no-headers",
+        "headers",
+        "width",
+        "rows",
+        "wide",
+        "attached",
+        "nonleaders",
+        "full",
+        "threads",
+        "forest",
+        "extra",
+        "numeric",
+        "styles",
+        "jobs",
+        "extended",
+        "long",
+        "processor",
+        "cumulative",
+        "date-format"
       ]
     }
   ]

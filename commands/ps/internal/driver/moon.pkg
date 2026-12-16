@@ -4,7 +4,6 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/async",
   "cli/ps/internal/fields",
-  "moonbitlang/core/string",
 }
 
 supported_targets = "wasm"

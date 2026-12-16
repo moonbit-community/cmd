@@ -51,6 +51,7 @@ pub struct Entry {
   content : @archivefs.Content
   header_block : Int32
   first_block : Int32
+  end_block : Int32
   priv header : BytesView
   priv attributes : Attributes
 }
@@ -262,6 +263,7 @@ pub fn scan(
       header,
       attributes,
       first_block,
+      end_block: offset / BLOCK,
       header_block: if bytes[first_block * BLOCK + 156] is (b'L' | b'K') {
         first_block
       } else {

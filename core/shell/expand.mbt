@@ -56,7 +56,7 @@ fn resolve_path(context : Context, value : String) -> String {
 
 ///|
 async fn expand_glob(pattern : String, context : Context) -> Array[String] {
-  if !has_pattern(pattern) {
+  if context.options.contains(Noglob) || !has_pattern(pattern) {
     return [unescape_pattern(pattern)]
   }
   let absolute = pattern.has_prefix("/")
@@ -259,7 +259,7 @@ async fn expand_word(
         let value = match context.env.get(name) {
           Some(value) => value
           None =>
-            if context.nounset {
+            if context.options.contains(Nounset) {
               raise ShellError("parameter '\{name}' is unset")
             } else {
               ""

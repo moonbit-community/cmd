@@ -844,7 +844,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "awk 0.1.1\n",
+      "expected_stdout_text": "awk 0.1.2\n",
       "expected_stderr_text": ""
     },
     {
@@ -864,7 +864,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n",
+      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n  -c, --traditional and -P, --posix  Check compatibility for ordinary scripts.\n  -L, --lint[=fatal|invalid|no-ext], -t, --lint-old  Check common issues.\n  -C, --copyright  Print license information. -g, --gen-pot extracts marked messages.\n  -I, --trace  Trace evaluator phases. -o, --pretty-print[=FILE] writes loaded source.\n  -p, --profile[=FILE]  Report source and evaluation steps.\n  -O, -s, -N  Accept optimization preferences and C numeric formatting.\n  -d, -D, -l, -M and -n require unavailable evaluator features.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2433,7 +2433,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n",
+      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n  -c, --traditional and -P, --posix  Check compatibility for ordinary scripts.\n  -L, --lint[=fatal|invalid|no-ext], -t, --lint-old  Check common issues.\n  -C, --copyright  Print license information. -g, --gen-pot extracts marked messages.\n  -I, --trace  Trace evaluator phases. -o, --pretty-print[=FILE] writes loaded source.\n  -p, --profile[=FILE]  Report source and evaluation steps.\n  -O, -s, -N  Accept optimization preferences and C numeric formatting.\n  -d, -D, -l, -M and -n require unavailable evaluator features.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2453,7 +2453,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "awk 0.1.1\n",
+      "expected_stdout_text": "awk 0.1.2\n",
       "expected_stderr_text": ""
     },
     {
@@ -2501,6 +2501,21 @@
       "source_version": "cli/awk string conversion for uninitialized array elements",
       "expected_status": 0,
       "expected_stdout_text": "\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "awk-posix-basic-begin",
+      "command": "awk",
+      "args": [
+        "-P",
+        "BEGIN { print \"ok\" }"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "ok\n",
       "expected_stderr_text": ""
     }
   ]

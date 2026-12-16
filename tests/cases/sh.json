@@ -439,7 +439,7 @@
         "help"
       ],
       "source_version": "workspace cli/sh@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: sh [-i] [-c SOURCE [NAME [ARG...]] | -s [ARG...] | FILE [ARG...]]\n  -c SOURCE   execute shell source\n  -s          read commands from standard input\n  -i          enable a persistent line-oriented interactive session\n  --help      display this help and exit\n  --version   display version and exit\nSupports arithmetic assignment, backticks, expanded here-documents, stdout/stderr copies, loop control and printf/test builtins.\nTerminal job control, descriptor import/closure and complete POSIX/Bash grammar remain unavailable.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n",
+      "expected_stdout_text": "Usage: sh [-i] [-c SOURCE [NAME [ARG...]] | -s [ARG...] | FILE [ARG...]]\n  -c SOURCE   execute shell source\n  -s          read commands from standard input\n  -i          enable a persistent line-oriented interactive session\n  --help      display this help and exit\n  --version   display version and exit\nSupports arithmetic assignment, backticks, expanded here-documents, stdout/stderr copies, loop control and printf/test builtins.\nTerminal job control, descriptor import/closure and complete POSIX/Bash grammar remain unavailable.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n  -a, -C, -e, -f, -n, -u, -v, -x  Set allexport, noclobber, errexit, noglob, noexec, nounset, verbose or xtrace.\n  -o NAME  Set an option by name. Use + to disable it.\n  -E, -I, -V, -b, -l, -m and -p require interactive, login or privilege support.\n",
       "expected_stderr_text": ""
     },
     {
@@ -458,7 +458,7 @@
         "version"
       ],
       "source_version": "workspace cli/sh@0.2.5 metadata contract",
-      "expected_stdout_text": "sh 0.2.14\n",
+      "expected_stdout_text": "sh 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -5503,6 +5503,59 @@
       "comparison": "contract",
       "oracle": true,
       "source_version": "Fixed Dash 0.5.12, GNU Make 4.4.1 and GNU split 9.11 observations: actual raw POSIX paths, every unary predicate on invalid directory operands, both timestamp operands, whole-second time controls and unsuffixed-link controls. Local receipts are separate; sealed Linux differential and macOS 15 execution remain required."
+    },
+    {
+      "id": "sh-errexit-and-list-exception",
+      "command": "sh",
+      "args": [
+        "-ec",
+        "false && echo skipped; echo ok; false; echo skipped"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "sh-noexec-no-redirection",
+      "command": "sh",
+      "args": [
+        "-nc",
+        "echo wrong > file"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "expected_files": [
+        {
+          "path": "file",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "sh-nounset-long-option",
+      "command": "sh",
+      "args": [
+        "-o",
+        "nounset",
+        "-c",
+        "echo \"$NEVER_SET_16\""
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 2,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sh: parameter 'NEVER_SET_16' is unset\n"
     }
   ]
 }

@@ -68,6 +68,7 @@ pub async fn run_main() -> Unit {
         "reflink" =>
           reflink = When::parse("--reflink", value.unwrap_or("always"))
         "archive" => preservation.apply("all", preserve=true)
+        "preserve-links" => preservation.apply("links", preserve=true)
         "preserve" | "preserve-attributes" =>
           preservation.apply(
             value.unwrap_or("mode,ownership,timestamps"),
@@ -141,6 +142,17 @@ pub async fn run_main() -> Unit {
       return
     }
   }
+  if parsed.contains("link") {
+    @stdio.stderr.write(
+      if parsed.contains("symbolic-link") {
+        "cp: cannot make both hard and symbolic links\nTry 'cp --help' for more information.\n"
+      } else {
+        "cp: hard links are unavailable in the portable filesystem API\n"
+      },
+    )
+    @env.exit(1)
+    return
+  }
   if !preservation.metadata.is_empty() {
     @stdio.stderr.write(
       "cp: metadata and symbolic-link preservation are unavailable in the portable filesystem profile\n",
@@ -173,11 +185,12 @@ pub async fn run_main() -> Unit {
   }
   let traversal = match
     parsed.last_occurrence([
-      "dereference-command-line", "dereference", "no-dereference", "archive",
+      "dereference-command-line", "dereference", "no-dereference", "archive", "preserve-links",
     ]) {
     Some("dereference-command-line") => LinkTraversal::FollowCommandLineLinks
     Some("dereference") => LinkTraversal::FollowAllLinks
-    Some("no-dereference") | Some("archive") => LinkTraversal::NeverFollowLinks
+    Some("no-dereference" | "archive" | "preserve-links") =>
+      LinkTraversal::NeverFollowLinks
     _ => if recursive { NeverFollowLinks } else { FollowCommandLineLinks }
   }
   let operation : Operation = if parsed.contains("symbolic-link") {

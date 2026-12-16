@@ -33,11 +33,16 @@ Use C-locale byte ordering by default. Numeric, general numeric, human, month, v
 | `-t VALUE`, `--field-separator VALUE` | Use this byte as the field separator. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `--debug` | Underline the selected keys and report the ordering on stderr. |
+| `--parallel VALUE` | Validate the worker limit. This build uses one worker. |
+| `--compress-program VALUE` | External compression of temporary files is unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--debug` marks key spans on stdout and reports ordering on stderr. `--parallel=N` validates a positive worker limit. Sorting uses one worker. External compression programs are unavailable.
 
 C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GNU byte dictionary classes in both locales.
 Version sorting compares numeric runs by value, places a tilde before the end of a name, and compares filename stems before their extensions. For example, `pkg2` sorts before `pkg-1`.

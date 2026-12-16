@@ -2,14 +2,17 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: kill -l SIGNAL\nTranslate the portable HUP, INT and TERM signals.\n  -l, --list  Translate a supported POSIX signal name or number.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: kill [-l [SIGNAL] | -L]\nTranslate signals on Linux and macOS.\n  -l, --list  List signals or translate a name or number.\n      --help      display this help and exit\n      --version   display version and exit\n  -L, --table  Display numbered Linux signals.\n  -s, --signal and -q, --queue require arbitrary PID signal delivery.\n  -h, -V  Show help or version.\n"
 }
 
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   [
     @cli.flag("list", short='l'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @cli.flag("help", short='h'),
+    @cli.flag("version", short='V', repeatable=false),
+    @cli.option("signal", short='s'),
+    @cli.option("queue", short='q'),
+    @cli.flag("table", short='L'),
   ]
 }

@@ -595,6 +595,7 @@ async fn sort_sources(
   merge~ : Bool = false,
   check~ : Bool = false,
   diagnose~ : Bool = false,
+  debug~ : Bool = false,
   budget~ : Int64 = 67108864,
   seed~ : Bytes = b"",
   output_path~ : String? = None,
@@ -715,6 +716,13 @@ async fn sort_sources(
   let writer = @stream.BlockWriter::from_binary(sink)
   let emitter : SortedOutput = {
     writer,
+    annotate: if debug {
+      Some(line => {
+        @order.annotate(line, specs, global, separator, !unique && !stable)
+      })
+    } else {
+      None
+    },
     delimiter,
     unique,
     specs,

@@ -1,1 +1,1 @@
-const MODULE_VERSION = "0.2.2"
+const MODULE_VERSION = "0.2.3"

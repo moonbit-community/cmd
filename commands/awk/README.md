@@ -29,9 +29,15 @@ moonx cli/awk -b '{ print length($0) }' data.bin
 | `-k`, `--csv` | Read quoted CSV records and fields. |
 | `-h`, `--help` | Show help. |
 | `-V`, `--version` | Show the version. |
+| `-c`, `--traditional` | Use the traditional language profile for ordinary scripts. |
+| `-P`, `--posix` | Select POSIX language restrictions. |
+| `-C`, `--copyright` | Display licensing information. |
+| `-L[VALUE]`, `--lint[=VALUE]` | Check common script issues, optionally treating warnings as fatal. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-P` and `-c` restrict CSV, included libraries and file hooks. Lint covers empty programs and leading file hooks. `-o` emits validated source and `-p` adds evaluator step counts. Neither produces a GNU instruction profile. Native extensions, interactive debugging and arbitrary-precision arithmetic are unavailable.
 
 Programs run `BEGIN` before input and `END` after normal completion or an explicit exit.
 `-e`, `-f` and `-i` add sources in order. For an unqualified file name,

@@ -137,6 +137,9 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
   if early_stdin {
     host.stage_stdin(@stdio.stdin.read_all())
   }
+  if options.trace {
+    @stdio.stderr.text.write("awk: BEGIN\n")
+  }
   session.begin()
   host.flush()
   if session.needs_input() && !session.is_stopped() {
@@ -153,6 +156,15 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
   }
   session.finish()
   host.flush()
+  if options.trace {
+    @stdio.stderr.text.write("awk: END (\{session.steps()} steps)\n")
+  }
+  if options.profile is Some(path) {
+    write_listing(
+      path,
+      "# evaluator steps: \{session.steps()}\n" + options.program,
+    )
+  }
   session.exit_status()
 }
 
@@ -169,6 +181,54 @@ pub async fn run_main() -> Unit {
     }
   }
   let options = match action {
+    Copyright => {
+      @stdio.stdout.text.write(
+        "cli/awk is distributed under the Apache License 2.0.\n",
+      )
+      return
+    }
+    Listing(path, source) => {
+      write_listing(path, source) catch {
+        error => {
+          @stdio.stderr.text.write("awk: \{error}\n")
+          @env.exit(2)
+        }
+      }
+      return
+    }
+    Messages(source) => {
+      for line in source.split("\n") {
+        let mut quoted = false
+        let mut marked = false
+        let mut escape = false
+        let mut start = 0
+        for index, ch in line {
+          if escape {
+            escape = false
+            continue
+          }
+          if quoted && ch == '\\' {
+            escape = true
+            continue
+          }
+          if !quoted && ch == '#' {
+            break
+          }
+          if ch == '"' {
+            if quoted && marked {
+              @stdio.stdout.text.write(
+                "msgid \{line[start:index+1]}\nmsgstr \"\"\n\n",
+              )
+            } else if !quoted {
+              marked = index > 0 && line[index - 1] == '_'
+              start = index
+            }
+            quoted = !quoted
+          }
+        }
+      }
+      return
+    }
     Help => {
       @stdio.stdout.text.write(metadata_help())
       return

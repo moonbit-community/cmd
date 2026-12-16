@@ -230,6 +230,7 @@ pub async fn walk(
 ///|
 async fn walk_inputs(
   paths : ArrayView[String],
+  dereference~ : Bool = false,
   recursive~ : Bool,
   order_children~ : (Array[String]) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
@@ -268,6 +269,15 @@ async fn walk_inputs(
     while pending.pop() is Some((source, name)) {
       let operand = if source == root { path } else { name }
       guard input_kind(source, operand, missing) is Some(kind) else { continue }
+      let kind = if dereference && kind is SymLink {
+        let target = @fs.kind(source)
+        guard target is Regular else {
+          raise ArchiveError("cannot follow non-file link: " + source)
+        }
+        target
+      } else {
+        kind
+      }
       if source == root && require_directory && !(kind is Directory) {
         if kind is Regular && missing is Some(report) {
           report(path, NotDirectory)
@@ -350,6 +360,7 @@ pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
   check_source? : (String) -> Unit raise,
+  include_file? : async (String, String) -> Bool,
   on_mtime? : (Int64) -> Unit,
   for_operand? : (Int32) -> WalkOptions,
   directory_for_operand? : (Int32) -> String,
@@ -357,6 +368,7 @@ pub async fn collect(
   inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries,
   preserve_names~ : Bool = false,
   hard_dereference~ : Bool = false,
+  dereference~ : Bool = false,
   order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
 ) -> Array[Member] {
@@ -375,6 +387,7 @@ pub async fn collect(
   }
   walk_inputs(
     paths,
+    dereference~,
     recursive~,
     order_children~,
     for_operand?,
@@ -397,6 +410,9 @@ pub async fn collect(
           content: Directory,
         })
       } else {
+        if include_file is Some(accept) && !accept(source, name) {
+          return
+        }
         if first_names is Some(names) && names.get(source) is Some(first) {
           if on_mtime is Some(emit) {
             emit(@fs.mtime(source, follow_symlink=false).sec())
@@ -552,6 +568,7 @@ pub fn ExtractionPlan::add(
 pub async fn ExtractionTarget::write(
   self : ExtractionTarget,
   root : String,
+  replacement? : Replacement,
   on_create~ : async (String) -> Unit = _ => (),
 ) -> Unit {
   let { entry, parts, skip_existing, } = self
@@ -563,6 +580,10 @@ pub async fn ExtractionTarget::write(
       parts.length() - 1
     }] {
     path = path + "/" + component
+    if replacement is Some({ freshen: true, .. }) {
+      guard existing_kind(path) is Some(Directory) else { return }
+      continue
+    }
     if ensure_directory(path) &&
       entry.content is Directory &&
       i + 1 == parts.length() {
@@ -571,6 +592,26 @@ pub async fn ExtractionTarget::write(
   }
   if entry.content is Regular(data) {
     path = path + "/" + parts.last().unwrap()
+    if replacement is Some(policy) && !skip_existing {
+      match existing_kind(path) {
+        None if policy.freshen => return
+        None => ()
+        Some(Regular) => {
+          if policy.newer_than is Some(seconds) &&
+            @fs.mtime(path).sec() >= seconds {
+            return
+          }
+          if policy.archive != "-" &&
+            @fs.realpath(path) == @fs.realpath(policy.archive) {
+            raise ArchiveError("destination is the input archive: " + path)
+          }
+          replace_regular(path, data, backup?=policy.backup)
+          on_create(path)
+          return
+        }
+        Some(_) => raise ArchiveError("not a regular file: " + path)
+      }
+    }
     let file = @fs.open(path, mode=WriteOnly, create_mode=CreateNew) catch {
       @os_error.OsError(AlreadyExists, ..) if skip_existing => return
       @os_error.OsError(AlreadyExists, ..) =>
@@ -594,6 +635,7 @@ pub async fn extract(
   skip_existing~ : Bool = false,
   create_root~ : Bool = true,
   junk_paths~ : Bool = false,
+  replacement? : (Int32) -> Replacement,
   on_create~ : async (Int32, String) -> Unit = (_, _) => (),
 ) -> Unit {
   let plan = ExtractionPlan::new(skip_existing~, junk_paths~)
@@ -611,6 +653,8 @@ pub async fn extract(
     }
   }
   for (index, target) in targets {
-    target.write(root, on_create=path => on_create(index, path))
+    target.write(root, replacement?=replacement.map(policy => policy(index)), on_create=path => {
+      on_create(index, path)
+    })
   }
 }

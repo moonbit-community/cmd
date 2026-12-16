@@ -2,7 +2,7 @@
 priv suberror TarUsage {
   TarUsage(String)
   TarSyntax(String)
-  LabelMismatch
+  StatusOne
   TarBytes(Bytes)
 }
 
@@ -127,7 +127,15 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
     match option {
       "verbose" => warnings = { ..warnings, existing_file: true, }
       "warning" => warnings = warnings.change(warning_values.next().unwrap())
-      "create" | "list" | "extract" | "test-label" => {
+      "create"
+      | "list"
+      | "extract"
+      | "test-label"
+      | "append"
+      | "update"
+      | "delete"
+      | "concatenate"
+      | "compare" => {
         if operation is Some(previous) && previous != option {
           raise TarUsage(
             "You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option",

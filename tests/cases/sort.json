@@ -703,7 +703,7 @@
         "help"
       ],
       "source_version": "workspace cli/sort@0.2.7 metadata contract",
-      "expected_stdout_text": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n",
+      "expected_stdout_text": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n  --debug  Underline keys in the sorted output.\n  --parallel=N  Accept a positive worker limit (single worker).\n  --compress-program=PROG  External compression is unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -722,7 +722,7 @@
         "version"
       ],
       "source_version": "workspace cli/sort@0.2.7 metadata contract",
-      "expected_stdout_text": "sort 0.2.15\n",
+      "expected_stdout_text": "sort 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -3645,6 +3645,24 @@
       "host_platforms": [
         "posix"
       ]
+    },
+    {
+      "id": "sort-debug-highlights-entire-record",
+      "command": "sort",
+      "args": [
+        "--parallel=2",
+        "--debug"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "a\n_\nb\n_\n",
+      "expected_stderr_text": "sort: text ordering performed using simple byte comparison\n",
+      "stdin_text": "b\na\n"
     }
   ]
 }

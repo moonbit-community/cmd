@@ -448,6 +448,14 @@ Relative symbolic links use the resolved source and the physical parent of the n
 
 ## Archive members
 
+Archive edits and explicit regular-file replacement use a private staging
+directory on the destination filesystem. Tar retains the original block
+ranges of unchanged entries. ZIP retains validated local records and
+rebuilds the directory offsets. The replacement is renamed only after the
+new data and any requested backup have been written. The replacement
+requests mode 0600 because the public API cannot read the original mode.
+This changes the directory entry and leaves other hard links intact.
+
 Tar can preserve directory enumeration order or sort names by their encoded bytes. The public directory API exposes entry names and directory status. File identities support equality. Sorting multiple children by inode requires a numeric inode or a directory-entry ordering API.
 
 GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linux.
@@ -467,17 +475,17 @@ Unzip reads the central directory by offset in regular files and buffers streame
 ZipInfo and automatic text conversion read the creator version and internal attributes from the validated central directory. Name conversion precedes matching. Control characters are quoted only for display. The codec verifies raw bytes while the output adapter normalizes line endings across chunks, keeping CRCs and size limits independent of text conversion.
 
 The public async filesystem supplies directory enumeration and exclusive file
-creation. A member can supply regular-file bytes or a directory. Archive modes,
-ownership, timestamps and links do not alter host metadata.
+creation. A member can supply regular-file bytes or a directory. Tar can
+explicitly apply the low nine mode bits to a regular file. Ownership,
+timestamps and special permission bits are never restored.
 
 Extraction validates selected names and types before filesystem writes. Names
 must be portable relative paths. Existing parents must be directories when
-queried without following links. Files use exclusive creation. The caller must
+queried without following links. New files use exclusive creation. The caller must
 control the destination tree during extraction because pathname checks and
 opens are separate operations. Files completed before a subsequent I/O error
 remain present. Handle-relative no-follow opens would allow extraction in a
-concurrently modified tree. Safe replacement and metadata restoration require
-separate contracts.
+concurrently modified tree.
 
 Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. With `--hard-dereference`, tar reads the payload at each occurrence of a regular file. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.
 

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n"
+  "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n  --debug  Underline keys in the sorted output.\n  --parallel=N  Accept a positive worker limit (single worker).\n  --compress-program=PROG  External compression is unavailable.\n"
 }
 
 ///|
@@ -35,5 +35,8 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("field-separator", short='t'),
     @cli.flag("help"),
     @cli.option("files0-from"),
+    @cli.flag("debug"),
+    @cli.option("parallel"),
+    @cli.option("compress-program"),
   ]
 }

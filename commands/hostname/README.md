@@ -17,12 +17,21 @@ moonx cli/hostname -s
 | Option | Description |
 | --- | --- |
 | `-s`, `--short` | Print the part before the first dot. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-f`, `--fqdn`, `--long` | Resolve the canonical name using the local hosts file. |
+| `-d`, `--domain` | Print the DNS suffix of the canonical name. |
+| `-a`, `--alias` | Print aliases from the local hosts file. |
+| `-i`, `--ip-address` | Print addresses for the local hostname. |
+| `-y`, `--yp`, `--nis` | Print the Linux NIS domain name. |
+| `-A`, `--all-fqdns` | Enumerating interface names is unavailable. |
+| `-I`, `--all-ip-addresses` | Enumerating interface addresses is unavailable. |
+| `-b`, `--boot` | Setting the boot hostname is unavailable. |
+| `-F VALUE`, `--file VALUE` | Setting the hostname from a file is unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Reads `/proc/sys/kernel/hostname` in the current namespace. Name changes, resolver-derived aliases and other operating systems are unsupported.
+Linux reads `/proc/sys/kernel/hostname`. `-s` prints the short name. Alias, domain, address and canonical-name queries use matching `/etc/hosts` entries only. `-y` reads the kernel domain name. Network interface discovery, DNS queries and name changes are unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -12,6 +12,8 @@ priv enum QuerySource {
 
 ///|
 priv struct CliOptions {
+  trace : Bool
+  dump : Bool
   query : QuerySource
   inputs : Array[InputSource]
   logs : Bool
@@ -38,6 +40,8 @@ priv struct CliOptions {
 
 ///|
 priv enum CliParseResult {
+  Configuration
+  Tests(String)
   Help
   Error(String)
   Run(CliOptions)
@@ -78,6 +82,15 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
   }
   if parsed.contains("help") {
     return Help
+  }
+  if parsed.contains("build-configuration") {
+    return Configuration
+  }
+  if parsed.contains("run-tests") {
+    if !argv.inputs.is_empty() {
+      return Error("jq: --run-tests takes at most one file")
+    }
+    return Tests(argv.filter.unwrap_or("-"))
   }
   if parsed.contains("logs") && parsed.contains("null-input") {
     return Error(
@@ -130,8 +143,14 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     QuerySource::Inline(argv.filter.unwrap_or("."))
   }
   Run({
+    trace: parsed.contains("debug-trace"),
+    dump: parsed.contains("debug-dump-disasm"),
     query,
-    inputs: argv.inputs,
+    inputs: if argv.inputs.is_empty() {
+      [Stdin]
+    } else {
+      argv.inputs
+    },
     logs: parsed.contains("logs"),
     stream: parsed.contains("stream") || parsed.contains("stream-errors"),
     stream_errors: parsed.contains("stream-errors"),
@@ -256,6 +275,19 @@ pub async fn run_main() -> Unit {
   }
   let args = @env.args()[1:]
   match parse_cli(args) {
+    Configuration =>
+      @stdio.stdout.write("MoonBit Wasm, tree-walking jq evaluator\n")
+    Tests(path) => {
+      let code = run_tests(path) catch {
+        err => {
+          @stdio.stderr.write("jq: \{err}\n")
+          2
+        }
+      }
+      if code != 0 {
+        @env.exit(code)
+      }
+    }
     Help => {
       @stdio.stdout.write(metadata_help())
       return
@@ -304,6 +336,9 @@ pub async fn run_main() -> Unit {
             @env.exit(3)
             return
           }
+        }
+        if options.dump {
+          @stdio.stdout.write(linked.body.to_string() + "\n")
         }
         (modules, linked)
       } catch {

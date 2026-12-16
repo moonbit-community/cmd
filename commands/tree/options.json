@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tree",
-  "help": "Usage: tree [-adfDJXCnshxFAS] [-o file] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n{{help:sort:0}}\n{{help:mtime-sort:0}}\n{{help:ctime-sort:0}}\n{{help:version-sort:0}}\n{{help:unsorted:0}}\n{{help:reverse:0}}\n{{help:dirsfirst:0}}\n{{help:filesfirst:0}}\n{{help:no-indent:0}}\n{{help:literal:0}}\n{{help:quote-name:0}}\n{{help:question-marks:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:json:0}}\n{{help:xml:0}}\n{{help:output:0}}\n{{help:fromfile:0}}\n{{help:fromtabfile:0}}\n{{help:fflinks:0}}\n{{help:gitignore:0}}\n{{help:gitfile:0}}\n{{help:info:0}}\n{{help:infofile:0}}\n{{help:one-file-system:0}}\n{{help:inodes:0}}\n{{help:device:0}}\n{{help:classify:0}}\n{{help:date:0}}\n{{help:timefmt:0}}\n{{help:opt-toggle:0}}\n{{help:hyperlink:0}}\n{{help:scheme:0}}\n{{help:authority:0}}\n{{help:ansi-lines:0}}\n{{help:ibm-lines:0}}\n{{help:charset:0}}\n{{help:metafirst:0}}\n{{help:nolinks:0}}\n{{help:hintro:0}}\n{{help:houtro:0}}\n{{help:pattern:0}}\n{{help:matchdirs:0}}\n{{help:filelimit:0}}\n{{help:size:0}}\n{{help:color:0}}\n  Nested links are named leaves; -d includes directory links and explicit directory-link operands list their contents.\n  Sizes measure each link itself. Link-target text and mode-based colors require additional filesystem metadata.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n{{help:json:1}}\n{{help:size:1}}\n",
+  "help": "Usage: tree [-adfDJXCnshxFAS] [-o file] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n{{help:sort:0}}\n{{help:mtime-sort:0}}\n{{help:ctime-sort:0}}\n{{help:version-sort:0}}\n{{help:unsorted:0}}\n{{help:reverse:0}}\n{{help:dirsfirst:0}}\n{{help:filesfirst:0}}\n{{help:no-indent:0}}\n{{help:literal:0}}\n{{help:quote-name:0}}\n{{help:question-marks:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:json:0}}\n{{help:xml:0}}\n{{help:output:0}}\n{{help:fromfile:0}}\n{{help:fromtabfile:0}}\n{{help:fflinks:0}}\n{{help:gitignore:0}}\n{{help:gitfile:0}}\n{{help:info:0}}\n{{help:infofile:0}}\n{{help:one-file-system:0}}\n{{help:inodes:0}}\n{{help:device:0}}\n{{help:classify:0}}\n{{help:date:0}}\n{{help:timefmt:0}}\n{{help:opt-toggle:0}}\n{{help:hyperlink:0}}\n{{help:scheme:0}}\n{{help:authority:0}}\n{{help:ansi-lines:0}}\n{{help:ibm-lines:0}}\n{{help:charset:0}}\n{{help:metafirst:0}}\n{{help:nolinks:0}}\n{{help:hintro:0}}\n{{help:houtro:0}}\n{{help:pattern:0}}\n{{help:matchdirs:0}}\n{{help:filelimit:0}}\n{{help:size:0}}\n{{help:color:0}}\n  Nested links are named leaves; -d includes directory links and explicit directory-link operands list their contents.\n  Sizes measure each link itself. Link-target text and mode-based colors require additional filesystem metadata.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n{{help:json:1}}\n{{help:size:1}}\n  -l  Descend through directory links without revisiting ancestors.\n  -p, -u, -g require file mode or ownership. -R with -L requires separate subtree reports.\n",
   "catalog_options": [
     "all",
     "dirs-only",
@@ -95,7 +95,12 @@
     "one-file-system",
     "inodes",
     "device",
-    "classify"
+    "classify",
+    "follow",
+    "rerun",
+    "permissions",
+    "owner",
+    "group"
   ],
   "options": [
     {
@@ -922,6 +927,66 @@
         "  -F                   Append file type indicators in text output."
       ],
       "parser_spellings": true
+    },
+    {
+      "name": "follow",
+      "aliases": [
+        "-l"
+      ],
+      "value": "none",
+      "description": "Descend through directory links and stop at ancestor cycles.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l",
+      "parser_spellings": true
+    },
+    {
+      "name": "rerun",
+      "aliases": [
+        "-R"
+      ],
+      "value": "none",
+      "description": "Request recursive HTML output at the depth limit.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "R",
+      "parser_spellings": true
+    },
+    {
+      "name": "permissions",
+      "aliases": [
+        "-p"
+      ],
+      "value": "none",
+      "description": "Raw permission bits are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p",
+      "parser_spellings": true
+    },
+    {
+      "name": "owner",
+      "aliases": [
+        "-u"
+      ],
+      "value": "none",
+      "description": "File owner metadata is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "u",
+      "parser_spellings": true
+    },
+    {
+      "name": "group",
+      "aliases": [
+        "-g"
+      ],
+      "value": "none",
+      "description": "File group metadata is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "g",
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -988,7 +1053,12 @@
         "one-file-system",
         "inodes",
         "device",
-        "classify"
+        "classify",
+        "follow",
+        "rerun",
+        "permissions",
+        "owner",
+        "group"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 # zip
 
-Create ZIP archives containing files and directories.
+Create and edit ZIP archives containing files and directories.
 
 ## Usage
 
@@ -49,13 +49,30 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `-db`, `--display-bytes` | Show bytes processed and remaining. |
 | `-dc`, `--display-counts` | Show member counts processed and remaining. |
 | `-du`, `--display-usize` | Show the original size of each input. |
+| `-d`, `--delete` | Delete selected entries from an archive. |
+| `-u`, `--update` | Update older entries and add new files. |
+| `-f`, `--freshen` | Update existing entries only. |
+| `-g`, `--grow` | Merge new entries into a local archive. |
+| `--copy-entries`, `-U` | Copy selected entries to a new output archive. |
+| `-O VALUE`, `--output-file VALUE` | Write a new archive at the specified path. |
+| `-R`, `--recurse-patterns` | Recurse from the current directory and select patterns. |
+| `--no-wild` | Use literal pattern matching. |
+| `--wild-stop-dirs` | Stop single wildcards at a directory separator. |
+| `-L`, `--license` | Print license information. |
+| `--show-command` | Display the command without writing an archive. |
+| `--show-options` | Display the available options. |
+| `--logfile-path VALUE` | Write a new progress log. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
+`-u`, `-f` and `-g` merge selected files into a local archive. `-d` deletes matching entries. `-U` copies selected entries to a new `-O` archive, and `-DF` writes changed files. Updates compare DOS timestamps. Editing requires classic single-volume ZIP records. Encryption, archive repair, split volumes and source deletion are unavailable.
+
+Use `-R` to match names below the current directory. `-nw` treats patterns literally and `-ws` limits wildcards to a single component. `-lf FILE` writes an entry log and `-la` appends to it.
+
 New archive names acquire a `.zip` extension when the last component has no
 extension. Use `-` for stdout. Input names must be portable relative paths.
-Links and existing output archives are rejected. Input, converted payload and
+Ordinary creation rejects links and existing destinations. Input, converted payload and
 archive each have a 64 MiB limit. An archive can contain up to 65,535 entries.
 
 `-@` reads filenames before the command-line operands. Recursion follows

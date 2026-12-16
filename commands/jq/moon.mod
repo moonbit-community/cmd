@@ -1,6 +1,6 @@
 name = "cli/jq"
 
-version = "0.2.17"
+version = "0.2.18"
 
 readme = "README.md"
 
