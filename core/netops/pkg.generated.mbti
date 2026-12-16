@@ -2,6 +2,7 @@
 package "cli/core/netops"
 
 import {
+  "moonbitlang/core/async/socket",
   "moonbitlang/core/debug",
 }
 
@@ -56,7 +57,7 @@ pub fn validate_headers(ArrayView[HttpHeader]) -> Unit raise TransferError
 
 pub fn with_failure_context(TransferError, TransferFailureContext) -> TransferError
 
-pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, head_response? : Bool, response_length? : () -> Int64?, status_has_body? : (Int32) -> Bool, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
+pub async fn[T] with_response(Request, Transport, async (ResponseScope) -> T, http_version? : HttpVersion, protocol? : @socket.IpProtocolPreference, ca_file? : String, dial? : DialTarget, keepalive? : KeepAlive, head_response? : Bool, response_length? : () -> Int64?, status_has_body? : (Int32) -> Bool, receive_header? : async (ResponseLine) -> HttpHeader?) -> T
 
 // Errors
 pub(all) suberror HostNameError {
@@ -84,6 +85,11 @@ pub(all) enum BodyRead {
   Data(Bytes)
   End
   Incomplete(BodyBoundary)
+}
+
+pub(all) struct DialTarget {
+  host : String
+  port : UInt16
 }
 
 #derive(@debug.Debug)
@@ -117,6 +123,11 @@ pub fn HttpMethod::to_repr(Self) -> @debug.Repr
 pub(all) enum HttpVersion {
   Http10
   Http11
+}
+
+pub(all) struct KeepAlive {
+  seconds : Int32
+  probes : Int32
 }
 
 pub(all) struct ParsedUrl {
@@ -157,6 +168,13 @@ pub(all) enum RequestBody {
 pub async fn RequestBody::length(Self) -> Int64?
 pub fn RequestBody::to_repr(Self) -> @debug.Repr
 
+pub struct ResponseBodyReader {
+  // private fields
+}
+pub fn ResponseBodyReader::finish(Self) -> Unit raise TransferError
+pub fn ResponseBodyReader::new(String?, rate? : Int64, deadline? : Int64) -> Self raise TransferError
+pub async fn ResponseBodyReader::write(Self, Bytes, async (Bytes) -> Unit) -> Unit
+
 #derive(Eq, @debug.Debug)
 pub(all) enum ResponseFraming {
   Bodyless
@@ -191,7 +209,7 @@ pub fn ResponseScope::content_length(Self) -> Int64?
 pub fn ResponseScope::head(Self) -> ResponseHead
 pub fn ResponseScope::header(Self, String) -> String?
 pub fn ResponseScope::incomplete_error(Self) -> TransferError
-pub async fn ResponseScope::read(Self, max_len? : Int32, receive_trailer? : async (Bytes) -> Unit) -> BodyRead
+pub async fn ResponseScope::read(Self, max_len? : Int32, receive_trailer? : async (Bytes) -> Unit, receive_framing? : async (Bytes) -> Unit) -> BodyRead
 pub fn ResponseScope::resumed_range(Self, Int64?) -> (Int64, Int64?) raise TransferError
 pub fn ResponseScope::sent_bytes(Self) -> Int64
 
@@ -255,5 +273,6 @@ pub(all) struct Transport {
 }
 
 // Type aliases
+pub using @socket {type IpProtocolPreference}
 
 // Traits

@@ -12,6 +12,8 @@ moonx cli/curl -L -o page.html https://example.com/
 moonx cli/curl --json '{"ok":true}' https://example.com/
 
 moonx cli/curl --url-query 'q=two words' https://example.com/search
+
+moonx cli/curl --compressed -o 'part-#1' 'https://example.com/part[01-03]'
 ```
 
 Write response bodies to stdout by default. Supports configured headers, Basic authentication, cookies, redirects, retries, uploads and resume in the documented HTTP profile.
@@ -57,11 +59,23 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 | `--ignore-content-length` | Read HTTP bodies through the terminating chunk or connection close, ignoring the advertised length. |
 | `--etag-compare VALUE` | Read an ETag from a file and send it in If-None-Match for one URL. |
 | `--etag-save VALUE` | Save HTTP response ETags in a file, or write them to stdout with -. |
+| `--form VALUE`, `-F VALUE` | Send a multipart field, file or file contents. |
+| `--next`, `-:` | Start another transfer with fresh local options. |
+| `--verbose`, `-v` | Report HTTP request and response details on stderr. |
+| `--write-out VALUE`, `-w VALUE` | Print transfer fields using a format or @file. |
+| `--compressed` | Request and decode gzip or deflate content. |
+| `--continue-at VALUE`, `-C VALUE` | Resume a download at an offset or use - for the output size. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+Use `-g` to keep braces and brackets literal. A range or a comma-separated list in braces supplies a numbered capture for `-o`. One URL argument can expand to at most 10,000 transfers. Use `--next` to start a new group with fresh request options. `-Z` runs independent transfers concurrently. Shared cookie jars, header dumps, ETag files and stdin uploads require ordered transfers.
+
+`-F name=value`, `-F data=@file` and `--form-string` build a buffered multipart request. File parts accept `type=` and `filename=`. `-w '%{response_code} %{size_download}\n'` prints the response code and transferred body size. The available fields cover common HTTP results and a subset of upstream JSON output.
+
+`--raw` preserves HTTP chunk framing and content coding. `--compressed` decodes gzip and zlib-wrapped deflate as the body arrives. `-C -` resumes a download from the existing output size. Use a separate file for compressed and resumed downloads because range offsets refer to the encoded response. `--resolve` accepts one IP address per mapping. On direct connections it and `--connect-to` retain the original HTTP host and TLS server name.
 
 Local `file:` transfers reject an output that aliases the input, including hard links and symbolic links. For a download, `--no-clobber` can select a new numbered name. Uploading to a directory checks the final name after appending the source basename.
 

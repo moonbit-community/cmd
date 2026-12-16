@@ -46,17 +46,28 @@ async fn open_log(options : Options) -> LogDestination {
 }
 
 ///|
-async fn read_url_file(path : String) -> Array[String] {
+async fn read_url_file(path : String, options : Options) -> Array[String] {
   let text = if path == "-" {
     @stdio.stdin.read_all().text()
   } else {
     @fs.read_file(path).text()
   }
+  if options.html_input {
+    return html_links(text, options.base, None, 0).filter_map(link => {
+      link.target
+    })
+  }
   let urls : Array[String] = []
   for line in text.split("\n") {
     let value = line.trim().to_owned()
     if value != "" && !value.has_prefix("#") {
-      urls.push(value)
+      urls.push(
+        if options.base is Some(url) {
+          @netops.resolve_location(@netops.parse_absolute_url(url), value).to_url()
+        } else {
+          value
+        },
+      )
     }
   }
   urls
@@ -185,6 +196,9 @@ fn can_retry(
   status : Int32?,
   message : String,
 ) -> Bool {
+  if options.retry_host && kind == @netops.ConnectionFailure {
+    return true
+  }
   if !@download.retryable_failure(
       kind,
       status,
@@ -221,7 +235,7 @@ async fn output_for(
         None,
       )
     None => {
-      let path = selected_name.unwrap_or_else(() => @netops.remote_name(url))
+      let path = local_path(options, url, selected_name)
       let disposition = options.content_disposition && selected_name is None
       if options.continue_download && !defer_resume && @fs.exists(path) {
         let file = @fs.open(path, mode=ReadOnly)
@@ -241,8 +255,14 @@ async fn output_for(
         (
           @download.FileOutput(
             path~,
-            mode=if options.timestamping {
-              @download.Truncate
+            mode=if options.no_clobber {
+              @download.Exclusive
+            } else if options.unlink ||
+              options.backups > 0 ||
+              options.timestamping ||
+              options.directories ||
+              options.links is Some(_) {
+              @download.Replace(backups=options.backups)
             } else {
               @download.Unique
             },
@@ -373,6 +393,7 @@ async fn download_one(
   jar : @download.CookieJar?,
   basic_hosts~ : Map[String, Bool] = Map([]),
   lookup_env~ : (String) -> String? = @env.get_env_var,
+  completed? : async (@download.TransferResult) -> Unit,
 ) -> Int32 {
   let mut discover_name = !options.spider &&
     options.continue_download &&
@@ -389,6 +410,15 @@ async fn download_one(
       return 3
     }
   }
+  if options.no_clobber &&
+    output is @download.FileOutput(path~, content_disposition=false, ..) &&
+    !options.adjust &&
+    !options.trust_names &&
+    options.output_document is None &&
+    @fs.exists(path) {
+    log.write("File '" + path + "' already there; not retrieving.\n")
+    return 0
+  }
   let mut label = initial_label
   let headers = options.headers.copy()
   if options.user_agent != "" && !@netops.has_header(headers, "User-Agent") {
@@ -402,6 +432,7 @@ async fn download_one(
   }
   let conditional = if !options.spider &&
     options.timestamping &&
+    options.if_modified &&
     options.output_document is None {
     timestamp_header(label)
   } else {
@@ -418,14 +449,17 @@ async fn download_one(
     downloaded: resume_from.unwrap_or(0L),
     response_offset: 0L,
   }
+  let started = @async.now()
   let mut probe_head = options.spider
   let mut attempt = 0
   for ;; {
     attempt += 1
-    if probe_head {
+    if probe_head && options.verbose {
       log.write("Spider mode enabled. Check if remote file exists.\n")
     }
-    log.write("--  \{url}\n")
+    if options.verbose {
+      log.write("--  \{url}\n")
+    }
     let proxy_url = proxy_for(
       url,
       options.no_proxy,
@@ -435,6 +469,19 @@ async fn download_one(
     try {
       let mut request_options = @download.options(
         utf8_hosts=options.utf8_hosts,
+        ca_file?=options.ca_file,
+        protocol?=options.protocol,
+        compressed=options.compressed,
+        limit_rate=options.limit_rate,
+        start_pos?=match options.start_pos {
+          Some(start) if progress.downloaded == 0L => Some(start)
+          _ => None
+        },
+        save_headers=options.save_headers,
+        server_response=options.server_response,
+        adjust_extension=options.adjust && options.output_document is None,
+        trust_server_names=options.trust_names &&
+          options.output_document is None,
         request_method=if probe_head {
           @netops.Head
         } else {
@@ -470,13 +517,11 @@ async fn download_one(
           body: @netops.EmptyBody,
           resume_from: None,
         })
-        let selected = discovery
-          .content_disposition_filename()
-          .unwrap_or(initial_label)
+        let selected = discovery.content_disposition_filename()
         let (selected_output, selected_label, selected_resume) = output_for(
           options,
           url,
-          selected_name=selected,
+          selected_name?=selected,
         ) catch {
           error => {
             log.write("wget: \{error}\n")
@@ -491,13 +536,55 @@ async fn download_one(
         discover_name = false
       }
       let response = @download.transfer(url, progress.output, request_options, observer=event => {
-        if options.spider {
+        if event is @download.ResponseHeader(raw) {
+          let line = @utf8.decode_lossy(raw).trim_end(chars="\r\n")
+          if !line.is_empty() {
+            log.write("  " + line.to_owned() + "\n")
+          }
+        } else if options.spider {
           observe_probe(log, event)
         } else {
           progress.observe(event)
-          observe_transfer(log, interactive, label, event)
+          if options.verbose {
+            observe_transfer(
+              log,
+              interactive && options.progress != Some(false),
+              label,
+              event,
+            )
+          }
+          if options.progress == Some(true) &&
+            (options.quiet || !interactive || !options.verbose) &&
+            event is @download.Completed(received~, content_length~) {
+            let speed = received * 1000L / (@async.now() - started).max(1L)
+            let units = if options.report_bits {
+              (speed * 8L).to_string() + " b/s"
+            } else {
+              speed.to_string() + " B/s"
+            }
+            let bar = if options.progress_dot {
+              "."
+            } else {
+              progress_text(label, received, content_length)
+            }
+            @stdio.stderr.write(bar + " " + units + "\n")
+          }
         }
       })
+      if completed is Some(done) {
+        done(response)
+      }
+      if !options.verbose && !options.spider {
+        log.write(
+          "URL:" +
+          url +
+          " [" +
+          response.received.to_string() +
+          "] -> \"" +
+          label +
+          "\"\n",
+        )
+      }
       if options.spider {
         let content_type = response.headers
           .iter()
@@ -532,6 +619,8 @@ async fn download_one(
         }
         let retryable = can_retry(options, kind, status, message)
         if retryable &&
+          options.start_pos is None &&
+          (!options.compressed || progress.downloaded == 0L) &&
           !(options.body is @netops.StdinBody) &&
           (options.tries == 0 || attempt < options.tries) {
           log.write("wget: \{message}; retrying\n")
@@ -561,6 +650,10 @@ async fn run(
   options : Options,
   lookup_env~ : (String) -> String? = @env.get_env_var,
 ) -> Int32 {
+  if options.version {
+    @stdio.stdout.write("wget \{MODULE_VERSION}\n")
+    return 0
+  }
   if options.help {
     @stdio.stdout.write(metadata_help())
     return 0
@@ -574,7 +667,7 @@ async fn run(
   defer log.close()
   let urls = options.urls.copy()
   for input in options.input_files {
-    let values = read_url_file(input) catch {
+    let values = read_url_file(input, options) catch {
       err => {
         log.write("wget: cannot read input file '\{input}': \{err}\n")
         return 3
@@ -608,7 +701,19 @@ async fn run(
     )
     return 1
   }
+  if options.links is Some(_) &&
+    (
+      options.output_document is Some(_) ||
+      !(options.body is @netops.EmptyBody) ||
+      options.spider
+    ) {
+    log.write("wget: recursive downloads require individual GET output files\n")
+    return 1
+  }
   if options.output_document is Some(path) && path != "-" {
+    if options.no_clobber && @fs.exists(path) {
+      return 1
+    }
     let file = @fs.open(path, mode=WriteOnly, create_mode=CreateOrTruncate) catch {
       err => {
         log.write("\{path}: \{err}\n")
@@ -629,10 +734,115 @@ async fn run(
   }
   let mut result = 0
   let basic_hosts : Map[String, Bool] = Map([])
-  for url in urls {
-    let status = download_one(options, log, url, jar, basic_hosts~, lookup_env~)
+  let seen : Set[String] = Set([])
+  let queue = urls.map(url => (url, url, 0))
+  let files : Map[String, String] = Map([])
+  let pages : Map[String, String] = Map([])
+  let mut total = 0L
+  for index = 0; index < queue.length(); index = index + 1 {
+    if options.quota > 0L && total >= options.quota {
+      break
+    }
+    let (url, root, depth) = queue[index]
+    if options.links is Some(_) {
+      if seen.contains(url) {
+        continue
+      }
+      seen.insert(url)
+    }
+    if index > 0 && options.wait_ms > 0 {
+      let delay = if options.random_wait && @env.rand(1) is Some(bytes) {
+        (options.wait_ms.to_double() *
+        (0.5 + bytes[0].to_int().to_double() / 256.0))
+        .min(2147483647.0)
+        .to_int()
+      } else {
+        options.wait_ms
+      }
+      @async.sleep(delay)
+    }
+    let status = download_one(
+      options,
+      log,
+      url,
+      jar,
+      basic_hosts~,
+      lookup_env~,
+      completed=response => {
+        total += response.received
+        guard response.output_path is Some(path) &&
+          response.status >= 200 &&
+          response.status < 300 &&
+          response.status != 204 else {
+          return
+        }
+        let html = response.headers.any(field => {
+          field.name.to_lower() == "content-type" &&
+          field.value.to_lower().has_prefix("text/html")
+        })
+        if options.convert is Some(_) &&
+          !options.delete_after &&
+          options.output_document is None {
+          files[url] = path
+          files[response.effective_url] = path
+          if html {
+            pages[path] = response.effective_url
+          } else {
+            pages.remove(path)
+          }
+        }
+        if options.links is Some(policy) &&
+          (depth < policy.depth || policy.requisites) &&
+          html {
+          let text = @utf8.decode_lossy(@fs.read_file(path).binary())
+          let start = @netops.parse_absolute_url(root)
+          for
+            link in html_links(
+              text,
+              Some(response.effective_url),
+              Some(policy),
+              depth,
+            ) {
+            guard link.target is Some(link) else { continue }
+            let parsed = @netops.parse_absolute_url(link)
+            if !seen.contains(link) && policy.allows(start, parsed) {
+              if parsed.origin_key() != start.origin_key() &&
+                (
+                  options.user is Some(_) ||
+                  options.password is Some(_) ||
+                  !options.headers.is_empty()
+                ) {
+                continue
+              }
+              queue.push((link, root, depth + 1))
+            }
+          }
+        }
+        if options.delete_after && options.output_document is None {
+          @fs.remove(path)
+        }
+      },
+    )
     if status != 0 && (result == 0 || status < result) {
       result = status
+    }
+  }
+  if options.convert is Some(conversion) {
+    for path, url in pages {
+      conversion.rewrite(path, url, files) catch {
+        error => {
+          log.write(
+            "wget: cannot convert links in '" +
+            path +
+            "': " +
+            error.to_string() +
+            "\n",
+          )
+          if result == 0 || result > 3 {
+            result = 3
+          }
+        }
+      }
     }
   }
   if jar is Some(jar) && options.save_cookies is Some(path) {
@@ -646,11 +856,11 @@ async fn run(
 ///|
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  if metadata_args is ["--version" | "-V"] {
     @stdio.stdout.write("wget \{MODULE_VERSION}\n")
     return
   }
-  if metadata_args == ["--help"] {
+  if metadata_args is ["--help" | "-h"] {
     @stdio.stdout.write(metadata_help())
     return
   }

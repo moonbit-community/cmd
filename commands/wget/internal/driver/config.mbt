@@ -72,6 +72,8 @@ fn config_setting(raw : String) -> Array[String] raise UsageError {
       _ => raise UsageError("invalid config boolean: " + value)
     }
     args.push("--" + (if enabled { canonical } else { "no-" + canonical }))
+  } else if canonical is ("backups" | "report-speed" | "restrict-file-names") {
+    args.push("--" + canonical + "=" + value)
   } else if attached_boolean("--" + canonical) {
     let enabled = boolean_value(key.trim().to_owned(), value)
     args.push("--" + canonical + (if enabled { "=on" } else { "=off" }))
@@ -170,6 +172,23 @@ fn config_tokens(
       let chars = arg.iter().to_array()
       for position = 1; position < chars.length(); position = position + 1 {
         let short = chars[position]
+        if short == 'n' {
+          if position + 1 == chars.length() {
+            raise UsageError("-n requires an argument")
+          }
+          for flag in chars[position + 1:] {
+            let key = match flag {
+              'c' => "--no-clobber"
+              'v' => "--no-verbose"
+              'd' => "--no-directories"
+              'H' => "--no-host-directories"
+              'p' => "--no-parent"
+              _ => raise UsageError("invalid -n option: " + flag.to_string())
+            }
+            tokens.push((key, None))
+          }
+          break
+        }
         let name = "-" + short.to_string()
         if specs.any(spec => spec.short == Some(short) && spec.takes_value) {
           tokens.push(
@@ -206,7 +225,23 @@ fn config_tokens(
       } else {
         attached
       }
-      output.push((name, value))
+      if value is Some(text) &&
+        name.has_prefix("--") &&
+        !name.has_prefix("--no-") &&
+        name != "--backups" &&
+        specs.any(spec => {
+          !spec.takes_value &&
+          name == "--" + spec.name &&
+          spec.name != "help" &&
+          spec.name != "version"
+        }) {
+        let on = boolean_value(name, text)
+        output.push(
+          (if on { name } else { "--no-" + name[2:].to_owned() }, None),
+        )
+      } else {
+        output.push((name, value))
+      }
     }
   }
   output

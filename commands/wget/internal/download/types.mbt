@@ -27,6 +27,8 @@ pub(all) enum TransferFileMode {
   Truncate
   Append
   Unique
+  Exclusive
+  Replace(backups~ : Int32)
 }
 
 ///|
@@ -45,6 +47,15 @@ pub(all) enum TransferOutput {
 
 ///|
 pub(all) struct Options {
+  ca_file : String?
+  protocol : @netops.IpProtocolPreference?
+  compressed : Bool
+  limit_rate : Int64
+  save_headers : Bool
+  server_response : Bool
+  start_pos : Int64?
+  adjust_extension : Bool
+  trust_server_names : Bool
   utf8_hosts : Bool
   request_method : HttpMethod
   headers : Array[HttpHeader]
@@ -69,6 +80,15 @@ pub(all) struct Options {
 
 ///|
 pub fn options(
+  ca_file? : String,
+  protocol? : @netops.IpProtocolPreference,
+  compressed~ : Bool = false,
+  limit_rate~ : Int64 = 0L,
+  save_headers~ : Bool = false,
+  server_response~ : Bool = false,
+  start_pos? : Int64,
+  adjust_extension~ : Bool = false,
+  trust_server_names~ : Bool = false,
   utf8_hosts~ : Bool = true,
   request_method~ : HttpMethod = Get,
   headers~ : Array[HttpHeader] = [],
@@ -91,6 +111,15 @@ pub fn options(
   basic_challenged_hosts~ : Map[String, Bool] = Map([]),
 ) -> Options {
   {
+    ca_file,
+    protocol,
+    compressed,
+    limit_rate,
+    save_headers,
+    server_response,
+    start_pos,
+    adjust_extension,
+    trust_server_names,
     utf8_hosts,
     request_method,
     headers,
@@ -117,6 +146,7 @@ pub fn options(
 ///|
 #derive(Debug)
 pub(all) enum TransferEvent {
+  ResponseHeader(Bytes)
   ResponseStarted(
     url~ : String,
     status~ : Int32,

@@ -145,3 +145,22 @@ test "terminal progress formatting is a single dynamic line" {
   assert_eq(progress_text("file", 5L, Some(10L)), "\rfile 50% [5/10]\u{1b}[K")
   assert_eq(progress_text("file", 5L, None), "\rfile 5 bytes\u{1b}[K")
 }
+
+///|
+test "negation after enabled transfer options restores the defaults" {
+  let options = parse_options([
+    "--auth-no-challenge", "--no-auth-no-challenge", "--recursive", "--no-recursive",
+    "--no-clobber", "--clobber", "http://localhost/",
+  ])
+  assert_false(options.auth_no_challenge)
+  assert_true(options.links is None)
+  assert_false(options.no_clobber)
+}
+
+///|
+test "response and directory names stay within a single local component" {
+  for part in ["", ".", "..", "../escape", "a\\b", "a\u0000b"] {
+    assert_false(@download.safe_component(part))
+  }
+  assert_true(@download.safe_component("index.html"))
+}

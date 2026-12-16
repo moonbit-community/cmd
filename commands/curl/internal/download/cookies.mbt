@@ -452,8 +452,16 @@ fn CookieJar::header_octets(
 }
 
 ///|
-pub fn CookieJar::load_bytes(self : CookieJar, bytes : Bytes) -> Bool {
-  self.load_octets_at(cookie_text(bytes), @fsops.current_timestamp().seconds)
+pub fn CookieJar::load_bytes(
+  self : CookieJar,
+  bytes : Bytes,
+  junk_session~ : Bool = false,
+) -> Bool {
+  self.load_octets_at(
+    cookie_text(bytes),
+    @fsops.current_timestamp().seconds,
+    junk_session~,
+  )
 }
 
 ///|
@@ -461,6 +469,7 @@ fn CookieJar::load_octets_at(
   self : CookieJar,
   text : String,
   now : Int64,
+  junk_session~ : Bool = false,
 ) -> Bool {
   let (lines, complete) = cookie_file_lines(text)
   for line in lines {
@@ -490,6 +499,9 @@ fn CookieJar::load_octets_at(
       } else {
         Some(value)
       }
+    }
+    if junk_session && expires is None {
+      continue
     }
     let domain = cookie_stored_domain(fields[0])
     if domain == "" || fields[5] == "" {
@@ -565,8 +577,12 @@ fn CookieJar::netscape_octets(
 }
 
 ///|
-pub async fn CookieJar::load(self : CookieJar, path : String) -> Bool {
-  self.load_bytes(@fs.read_file(path).binary())
+pub async fn CookieJar::load(
+  self : CookieJar,
+  path : String,
+  junk_session~ : Bool = false,
+) -> Bool {
+  self.load_bytes(@fs.read_file(path).binary(), junk_session~)
 }
 
 ///|

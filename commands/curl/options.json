@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "curl",
-  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:http1.0:0}}\n{{help:http1.1:0}}\n{{help:json:0}}\n{{help:range:0}}\n{{help:url-query:0}}\n{{help:referer:0}}\n{{help:post301:0}}\n{{help:post302:0}}\n{{help:post303:0}}\n{{help:fail-with-body:0}}\n{{help:no-progress-meter:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:out-null:0}}\n{{help:remote-name-all:0}}\n{{help:path-as-is:0}}\n{{help:output:0}}\n{{help:output-dir:0}}\n{{help:create-dirs:0}}\n{{help:skip-existing:0}}\n{{help:no-clobber:0}}\n{{help:clobber:0}}\n{{help:etag-compare:0}}\n{{help:etag-save:0}}\n{{help:max-filesize:0}}\n{{help:ignore-content-length:0}}\n{{help:no-ignore-content-length:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:show-headers:0}}\n{{help:include:0}}\n{{help:dump-header:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nBy default an existing server-selected name exits 23. Retries reuse the opened file.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
+  "help": "Usage: curl [options...] <url>\n{{help:data-ascii:0}}\n{{help:user-agent:0}}\n{{help:get:0}}\n{{help:fail-early:0}}\n{{help:variable:0}}\n{{help:expand-parameters:0}}\n{{help:http1.0:0}}\n{{help:http1.1:0}}\n{{help:json:0}}\n{{help:range:0}}\n{{help:url-query:0}}\n{{help:referer:0}}\n{{help:post301:0}}\n{{help:post302:0}}\n{{help:post303:0}}\n{{help:fail-with-body:0}}\n{{help:no-progress-meter:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:crlf:0}}\n{{help:form:0}}\n{{help:ipv4:0}}\n{{help:ipv6:0}}\n{{help:next:0}}\n{{help:rate:0}}\n{{help:proto:0}}\n{{help:buffer:0}}\n{{help:cacert:0}}\n{{help:follow:0}}\n{{help:manual:0}}\n{{help:globoff:0}}\n{{help:resolve:0}}\n{{help:verbose:0}}\n{{help:parallel:0}}\n{{help:keepalive:0}}\n{{help:list-only:0}}\n{{help:no-buffer:0}}\n{{help:time-cond:0}}\n{{help:write-out:0}}\n{{help:compressed:0}}\n{{help:raw:0}}\n{{help:connect-to:0}}\n{{help:limit-rate:0}}\n{{help:speed-time:0}}\n{{help:continue-at:0}}\n{{help:form-escape:0}}\n{{help:form-string:0}}\n{{help:proto-redir:0}}\n{{help:speed-limit:0}}\n{{help:parallel-max:0}}\n{{help:progress-bar:0}}\n{{help:keepalive-cnt:0}}\n{{help:proto-default:0}}\n{{help:keepalive-time:0}}\n{{help:request-target:0}}\n{{help:parallel-max-host:0}}\n{{help:parallel-immediate:0}}\n{{help:junk-session-cookies:0}}\n{{help:disallow-username-in-url:0}}\n{{help:silent:0}}\n{{help:show-error:0}}\n{{help:fail:0}}\n{{help:out-null:0}}\n{{help:remote-name-all:0}}\n{{help:path-as-is:0}}\n{{help:output:0}}\n{{help:output-dir:0}}\n{{help:create-dirs:0}}\n{{help:skip-existing:0}}\n{{help:no-clobber:0}}\n{{help:clobber:0}}\n{{help:etag-compare:0}}\n{{help:etag-save:0}}\n{{help:max-filesize:0}}\n{{help:ignore-content-length:0}}\n{{help:no-ignore-content-length:0}}\n{{help:remote-name:0}}\n{{help:remote-header-name:0}}\n{{help:location:0}}\n{{help:max-redirs:0}}\n{{help:show-headers:0}}\n{{help:include:0}}\n{{help:dump-header:0}}\n{{help:head:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:disable:0}}\n{{help:url:0}}\n{{help:user:0}}\n{{help:cookie:0}}\n{{help:cookie-jar:0}}\n{{help:header:1}}\n{{help:request:0}}\n{{help:data:0}}\n{{help:data-raw:0}}\n{{help:data-binary:0}}\n{{help:data-urlencode:0}}\n{{help:upload-file:0}}\n{{help:retry:0}}\n{{help:retry-delay:0}}\n{{help:retry-max-time:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-all-errors:0}}\n{{help:connect-timeout:0}}\n{{help:max-time:0}}\n{{help:idle-timeout:0}}\n{{help:insecure:0}}\n{{help:proxy:0}}\n{{help:noproxy:0}}\n{{help:remove-on-error:0}}\nAlready written stdout remains; final partial files remain without cleanup.\nLiteral Cookie CR/LF rejects before request bytes; jar CR terminates its row.\nHeader Name: suppresses a generated field; Name; sends an empty field.\n{{help:header:2}}\nConfig accepts supported options, quoted escapes and up to five nested files.\nDefault discovery uses CURL_HOME, XDG_CONFIG_HOME and HOME; -q must be first.\nFinal response fields retain order and repetition; request Content-Length is singular.\nRaw space/TAB/CR/LF/DEL in an initial URL path or query exits 3 before connecting.\nRedirect spaces use %20 in paths and + in queries; TAB uses %09.\nSet-Cookie without '=' is ignored; nonnumeric Max-Age deletes its stored cookie.\nPositive decimal Max-Age overflow keeps the new cookie under a 400-day cap.\nStored __Secure-/__Host- cookies require Secure and the effective prefix scope.\nSecure cookie contexts are HTTPS or exact localhost/127.0.0.1/::1.\nInsecure origins cannot overlay live Secure cookies.\nCookie domains preserve ASCII case and use the pinned ICANN/PRIVATE suffix list.\nCookie jars save newer creation first without adding a second leading Domain dot.\nCookie files reload before each URL or retry; response cookies take precedence.\n{{help:cookie-jar:1}}\nWithout -f, HTTP retry bodies reach output before a retry is selected.\nRetryable HTTP statuses include 408, 429, 500, 502, 503, 504, 522 and 524.\nUTF-8 environment spellings select pinned Unicode 15 URL-host IDNA.\nOther input encodings and Cookie Domain normalization remain unsupported.\nAn empty HTTP reply exits 52; incomplete bodies exit 18; receive errors exit 56.\nAn initial empty failure leaves ordinary unopened output untouched.\nAn accepted retry resets an opened regular file before the next request.\n{{help:remote-name:1}}\nBy default an existing server-selected name exits 23. Retries reuse the opened file.\nFile write errors exit 23; an earlier transfer failure keeps its exit status.\nA redirect requiring already uploaded stdin to rewind exits 65.\n-sS keeps each failed attempt's error visible even if a later retry succeeds.\nContent decoding is opt-in. Other protocols and advanced TLS options are unavailable.\n\nProtocols: HTTP, HTTPS and local file URLs; -X accepts GET, HEAD, POST, PUT,\nDELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded by\nthe runtime millisecond timer range.\n",
   "catalog_options": [
     "connect-timeout",
     "data",
@@ -119,7 +119,13 @@
     "max-filesize",
     "ignore-content-length",
     "etag-compare",
-    "etag-save"
+    "etag-save",
+    "write-out",
+    "form",
+    "continue-at",
+    "compressed",
+    "verbose",
+    "next"
   ],
   "options": [
     {
@@ -967,7 +973,125 @@
         "--expand-output-dir",
         "--expand-max-filesize",
         "--expand-etag-compare",
-        "--expand-etag-save"
+        "--expand-etag-save",
+        "--expand-ech",
+        "--expand-key",
+        "--expand-krb",
+        "--expand-cert",
+        "--expand-form",
+        "--expand-help",
+        "--expand-hsts",
+        "--expand-krb4",
+        "--expand-pass",
+        "--expand-rate",
+        "--expand-proto",
+        "--expand-quote",
+        "--expand-trace",
+        "--expand-cacert",
+        "--expand-capath",
+        "--expand-curves",
+        "--expand-engine",
+        "--expand-ip-tos",
+        "--expand-pubkey",
+        "--expand-socks4",
+        "--expand-socks5",
+        "--expand-stderr",
+        "--expand-alt-svc",
+        "--expand-ciphers",
+        "--expand-crlfile",
+        "--expand-doh-url",
+        "--expand-libcurl",
+        "--expand-resolve",
+        "--expand-sigalgs",
+        "--expand-socks4a",
+        "--expand-tls-max",
+        "--expand-tlsuser",
+        "--expand-egd-file",
+        "--expand-ftp-port",
+        "--expand-key-type",
+        "--expand-preproxy",
+        "--expand-proxy1.0",
+        "--expand-aws-sigv4",
+        "--expand-cert-type",
+        "--expand-interface",
+        "--expand-mail-auth",
+        "--expand-mail-from",
+        "--expand-mail-rcpt",
+        "--expand-proxy-key",
+        "--expand-time-cond",
+        "--expand-write-out",
+        "--expand-connect-to",
+        "--expand-delegation",
+        "--expand-ftp-method",
+        "--expand-hostpubmd5",
+        "--expand-knownhosts",
+        "--expand-limit-rate",
+        "--expand-local-port",
+        "--expand-netrc-file",
+        "--expand-proxy-cert",
+        "--expand-proxy-pass",
+        "--expand-proxy-user",
+        "--expand-speed-time",
+        "--expand-continue-at",
+        "--expand-dns-servers",
+        "--expand-form-string",
+        "--expand-ftp-account",
+        "--expand-httpsig-key",
+        "--expand-proto-redir",
+        "--expand-random-file",
+        "--expand-speed-limit",
+        "--expand-tlsauthtype",
+        "--expand-tlspassword",
+        "--expand-trace-ascii",
+        "--expand-unix-socket",
+        "--expand-httpsig-algo",
+        "--expand-ipfs-gateway",
+        "--expand-parallel-max",
+        "--expand-pinnedpubkey",
+        "--expand-proxy-cacert",
+        "--expand-proxy-capath",
+        "--expand-proxy-header",
+        "--expand-sasl-authzid",
+        "--expand-service-name",
+        "--expand-ssl-sessions",
+        "--expand-tftp-blksize",
+        "--expand-trace-config",
+        "--expand-upload-flags",
+        "--expand-dns-interface",
+        "--expand-dns-ipv4-addr",
+        "--expand-dns-ipv6-addr",
+        "--expand-hostpubsha256",
+        "--expand-httpsig-keyid",
+        "--expand-keepalive-cnt",
+        "--expand-login-options",
+        "--expand-oauth2-bearer",
+        "--expand-proto-default",
+        "--expand-proxy-ciphers",
+        "--expand-proxy-crlfile",
+        "--expand-proxy-tlsuser",
+        "--expand-telnet-option",
+        "--expand-tls13-ciphers",
+        "--expand-vlan-priority",
+        "--expand-keepalive-time",
+        "--expand-proxy-key-type",
+        "--expand-request-target",
+        "--expand-httpsig-headers",
+        "--expand-proxy-cert-type",
+        "--expand-socks5-hostname",
+        "--expand-create-file-mode",
+        "--expand-ftp-ssl-ccc-mode",
+        "--expand-haproxy-clientip",
+        "--expand-expect100-timeout",
+        "--expand-parallel-max-host",
+        "--expand-proxy-tlsauthtype",
+        "--expand-proxy-tlspassword",
+        "--expand-proxy-pinnedpubkey",
+        "--expand-proxy-service-name",
+        "--expand-proxy-tls13-ciphers",
+        "--expand-abstract-unix-socket",
+        "--expand-socks5-gssapi-service",
+        "--expand-ftp-alternative-to-user",
+        "--expand-happy-eyeballs-timeout-ms"
       ],
       "value": "required",
       "description": "Expand variables in the arguments of these options.",
@@ -1458,6 +1582,3226 @@
       "help_lines": [
         "      --etag-save <file>       save the response ETag or use - for stdout"
       ]
+    },
+    {
+      "name": "ech",
+      "aliases": [
+        "--ech"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "key",
+      "aliases": [
+        "--key"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "krb",
+      "aliases": [
+        "--krb"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "npn",
+      "aliases": [
+        "--npn"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "raw",
+      "aliases": [
+        "--raw"
+      ],
+      "description": "Preserve content coding and HTTP chunk framing.",
+      "help_lines": [
+        "  --raw  Preserve content coding and HTTP chunk framing."
+      ],
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ssl",
+      "aliases": [
+        "--ssl"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "alpn",
+      "aliases": [
+        "--alpn"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "cert",
+      "aliases": [
+        "--cert",
+        "-E"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "E"
+    },
+    {
+      "name": "crlf",
+      "aliases": [
+        "--crlf"
+      ],
+      "description": "Convert LF to CRLF in in-memory request data.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --crlf  Convert LF to CRLF in in-memory request data."
+      ]
+    },
+    {
+      "name": "eprt",
+      "aliases": [
+        "--eprt"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "epsv",
+      "aliases": [
+        "--epsv"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "form",
+      "aliases": [
+        "--form",
+        "-F"
+      ],
+      "description": "Send a multipart field, file or file contents.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "F",
+      "help_lines": [
+        "  --form, -F VALUE  Send a multipart field, file or file contents."
+      ]
+    },
+    {
+      "name": "hsts",
+      "aliases": [
+        "--hsts"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ipv4",
+      "aliases": [
+        "--ipv4",
+        "-4"
+      ],
+      "description": "Connect over IPv4.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "4",
+      "help_lines": [
+        "  --ipv4, -4  Connect over IPv4."
+      ]
+    },
+    {
+      "name": "ipv6",
+      "aliases": [
+        "--ipv6",
+        "-6"
+      ],
+      "description": "Connect over IPv6.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "6",
+      "help_lines": [
+        "  --ipv6, -6  Connect over IPv6."
+      ]
+    },
+    {
+      "name": "krb4",
+      "aliases": [
+        "--krb4"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "next",
+      "aliases": [
+        "--next",
+        "-:"
+      ],
+      "description": "Start another transfer with fresh local options.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": ":",
+      "help_lines": [
+        "  --next, -:  Start another transfer with fresh local options."
+      ]
+    },
+    {
+      "name": "ntlm",
+      "aliases": [
+        "--ntlm"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "pass",
+      "aliases": [
+        "--pass"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "rate",
+      "aliases": [
+        "--rate"
+      ],
+      "description": "Set the maximum transfer start rate.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --rate VALUE  Set the maximum transfer start rate."
+      ]
+    },
+    {
+      "name": "http2",
+      "aliases": [
+        "--http2"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "http3",
+      "aliases": [
+        "--http3"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "mptcp",
+      "aliases": [
+        "--mptcp"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "netrc",
+      "aliases": [
+        "--netrc",
+        "-n"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "n"
+    },
+    {
+      "name": "proto",
+      "aliases": [
+        "--proto"
+      ],
+      "description": "Restrict allowed URL protocols.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --proto VALUE  Restrict allowed URL protocols."
+      ]
+    },
+    {
+      "name": "quote",
+      "aliases": [
+        "--quote",
+        "-Q"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "Q"
+    },
+    {
+      "name": "sslv2",
+      "aliases": [
+        "--sslv2",
+        "-2"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "2"
+    },
+    {
+      "name": "sslv3",
+      "aliases": [
+        "--sslv3",
+        "-3"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "3"
+    },
+    {
+      "name": "tlsv1",
+      "aliases": [
+        "--tlsv1",
+        "-1"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "1"
+    },
+    {
+      "name": "trace",
+      "aliases": [
+        "--trace"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "xattr",
+      "aliases": [
+        "--xattr"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "append",
+      "aliases": [
+        "--append",
+        "-a"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "a"
+    },
+    {
+      "name": "buffer",
+      "aliases": [
+        "--buffer"
+      ],
+      "description": "Write each chunk without output buffering. Use -N for --no-buffer.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --buffer  Write each chunk without output buffering. Use -N for --no-buffer."
+      ]
+    },
+    {
+      "name": "cacert",
+      "aliases": [
+        "--cacert"
+      ],
+      "description": "Trust certificates from a PEM file.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --cacert VALUE  Trust certificates from a PEM file."
+      ]
+    },
+    {
+      "name": "capath",
+      "aliases": [
+        "--capath"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "curves",
+      "aliases": [
+        "--curves"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "digest",
+      "aliases": [
+        "--digest"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "engine",
+      "aliases": [
+        "--engine"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "follow",
+      "aliases": [
+        "--follow"
+      ],
+      "description": "Follow redirects with method rewriting.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --follow  Follow redirects with method rewriting."
+      ]
+    },
+    {
+      "name": "ip-tos",
+      "aliases": [
+        "--ip-tos"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "manual",
+      "aliases": [
+        "--manual",
+        "-M"
+      ],
+      "description": "Show the local command guide.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "M",
+      "help_lines": [
+        "  --manual, -M  Show the local command guide."
+      ]
+    },
+    {
+      "name": "no-npn",
+      "aliases": [
+        "--no-npn"
+      ],
+      "description": "Disable --npn.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-raw",
+      "aliases": [
+        "--no-raw"
+      ],
+      "description": "Disable --raw.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ssl",
+      "aliases": [
+        "--no-ssl"
+      ],
+      "description": "Disable --ssl.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "pubkey",
+      "aliases": [
+        "--pubkey"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "socks4",
+      "aliases": [
+        "--socks4"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "socks5",
+      "aliases": [
+        "--socks5"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "stderr",
+      "aliases": [
+        "--stderr"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "alt-svc",
+      "aliases": [
+        "--alt-svc"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "anyauth",
+      "aliases": [
+        "--anyauth"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ciphers",
+      "aliases": [
+        "--ciphers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "crlfile",
+      "aliases": [
+        "--crlfile"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "doh-url",
+      "aliases": [
+        "--doh-url"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ftp-ssl",
+      "aliases": [
+        "--ftp-ssl"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "globoff",
+      "aliases": [
+        "--globoff",
+        "-g"
+      ],
+      "description": "Disable URL sets and ranges.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "g",
+      "help_lines": [
+        "  --globoff, -g  Disable URL sets and ranges."
+      ]
+    },
+    {
+      "name": "http0.9",
+      "aliases": [
+        "--http0.9"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "libcurl",
+      "aliases": [
+        "--libcurl"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-alpn",
+      "aliases": [
+        "--no-alpn"
+      ],
+      "description": "Disable --alpn.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-crlf",
+      "aliases": [
+        "--no-crlf"
+      ],
+      "description": "Disable --crlf.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-eprt",
+      "aliases": [
+        "--no-eprt"
+      ],
+      "description": "Disable --eprt.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-epsv",
+      "aliases": [
+        "--no-epsv"
+      ],
+      "description": "Disable --epsv.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ntlm",
+      "aliases": [
+        "--no-ntlm"
+      ],
+      "description": "Disable --ntlm.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ntlm-wb",
+      "aliases": [
+        "--ntlm-wb"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "resolve",
+      "aliases": [
+        "--resolve"
+      ],
+      "description": "Resolve a host and port to a specific IP address.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --resolve VALUE  Resolve a host and port to a specific IP address."
+      ]
+    },
+    {
+      "name": "sasl-ir",
+      "aliases": [
+        "--sasl-ir"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "sigalgs",
+      "aliases": [
+        "--sigalgs"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "socks4a",
+      "aliases": [
+        "--socks4a"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "tls-max",
+      "aliases": [
+        "--tls-max"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "tlsuser",
+      "aliases": [
+        "--tlsuser"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "tlsv1.0",
+      "aliases": [
+        "--tlsv1.0"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tlsv1.1",
+      "aliases": [
+        "--tlsv1.1"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tlsv1.2",
+      "aliases": [
+        "--tlsv1.2"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tlsv1.3",
+      "aliases": [
+        "--tlsv1.3"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "--verbose",
+        "-v"
+      ],
+      "description": "Report HTTP request and response details on stderr.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "help_lines": [
+        "  --verbose, -v  Report HTTP request and response details on stderr."
+      ]
+    },
+    {
+      "name": "egd-file",
+      "aliases": [
+        "--egd-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ftp-pasv",
+      "aliases": [
+        "--ftp-pasv"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftp-port",
+      "aliases": [
+        "--ftp-port",
+        "-P"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "P"
+    },
+    {
+      "name": "ftp-pret",
+      "aliases": [
+        "--ftp-pret"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "key-type",
+      "aliases": [
+        "--key-type"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "metalink",
+      "aliases": [
+        "--metalink"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-basic",
+      "aliases": [
+        "--no-basic"
+      ],
+      "description": "Disable --basic.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-mptcp",
+      "aliases": [
+        "--no-mptcp"
+      ],
+      "description": "Disable --mptcp.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-netrc",
+      "aliases": [
+        "--no-netrc"
+      ],
+      "description": "Disable --netrc.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-xattr",
+      "aliases": [
+        "--no-xattr"
+      ],
+      "description": "Disable --xattr.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "parallel",
+      "aliases": [
+        "--parallel",
+        "-Z"
+      ],
+      "description": "Run independent URL transfers concurrently.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "Z",
+      "help_lines": [
+        "  --parallel, -Z  Run independent URL transfers concurrently."
+      ]
+    },
+    {
+      "name": "preproxy",
+      "aliases": [
+        "--preproxy"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy1.0",
+      "aliases": [
+        "--proxy1.0"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ssl-reqd",
+      "aliases": [
+        "--ssl-reqd"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "aws-sigv4",
+      "aliases": [
+        "--aws-sigv4"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ca-native",
+      "aliases": [
+        "--ca-native"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "cert-type",
+      "aliases": [
+        "--cert-type"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "interface",
+      "aliases": [
+        "--interface"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "keepalive",
+      "aliases": [
+        "--keepalive"
+      ],
+      "description": "Enable TCP keepalive.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --keepalive  Enable TCP keepalive."
+      ]
+    },
+    {
+      "name": "list-only",
+      "aliases": [
+        "--list-only",
+        "-l"
+      ],
+      "description": "List names for local directory URLs.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l",
+      "help_lines": [
+        "  --list-only, -l  List names for local directory URLs."
+      ]
+    },
+    {
+      "name": "mail-auth",
+      "aliases": [
+        "--mail-auth"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "mail-from",
+      "aliases": [
+        "--mail-from"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "mail-rcpt",
+      "aliases": [
+        "--mail-rcpt"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "negotiate",
+      "aliases": [
+        "--negotiate"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-append",
+      "aliases": [
+        "--no-append"
+      ],
+      "description": "Disable --append.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-buffer",
+      "aliases": [
+        "--no-buffer",
+        "-N"
+      ],
+      "description": "Disable --buffer.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "N",
+      "help_lines": [
+        "  --no-buffer, -N  Disable --buffer."
+      ]
+    },
+    {
+      "name": "no-digest",
+      "aliases": [
+        "--no-digest"
+      ],
+      "description": "Disable --digest.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-follow",
+      "aliases": [
+        "--no-follow"
+      ],
+      "description": "Disable --follow.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-manual",
+      "aliases": [
+        "--no-manual"
+      ],
+      "description": "Disable --manual.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-key",
+      "aliases": [
+        "--proxy-key"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "sessionid",
+      "aliases": [
+        "--sessionid"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "time-cond",
+      "aliases": [
+        "--time-cond",
+        "-z"
+      ],
+      "description": "Set a date condition on HTTP requests.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "z",
+      "help_lines": [
+        "  --time-cond, -z VALUE  Set a date condition on HTTP requests."
+      ]
+    },
+    {
+      "name": "trace-ids",
+      "aliases": [
+        "--trace-ids"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "use-ascii",
+      "aliases": [
+        "--use-ascii",
+        "-B"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "B"
+    },
+    {
+      "name": "write-out",
+      "aliases": [
+        "--write-out",
+        "-w"
+      ],
+      "description": "Print transfer fields using a format or @file.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "w",
+      "help_lines": [
+        "  --write-out, -w VALUE  Print transfer fields using a format or @file."
+      ]
+    },
+    {
+      "name": "compressed",
+      "aliases": [
+        "--compressed"
+      ],
+      "description": "Request and decode gzip or deflate content.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --compressed  Request and decode gzip or deflate content."
+      ]
+    },
+    {
+      "name": "connect-to",
+      "aliases": [
+        "--connect-to"
+      ],
+      "description": "Select the TCP destination for a matching host and port.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --connect-to VALUE  Select the TCP destination for a matching host and port."
+      ]
+    },
+    {
+      "name": "delegation",
+      "aliases": [
+        "--delegation"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ftp-method",
+      "aliases": [
+        "--ftp-method"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "hostpubmd5",
+      "aliases": [
+        "--hostpubmd5"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "http3-only",
+      "aliases": [
+        "--http3-only"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "knownhosts",
+      "aliases": [
+        "--knownhosts"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "limit-rate",
+      "aliases": [
+        "--limit-rate"
+      ],
+      "description": "Limit HTTP download speed in bytes per second.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --limit-rate VALUE  Limit HTTP download speed in bytes per second."
+      ]
+    },
+    {
+      "name": "local-port",
+      "aliases": [
+        "--local-port"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "netrc-file",
+      "aliases": [
+        "--netrc-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-disable",
+      "aliases": [
+        "--no-disable"
+      ],
+      "description": "Disable --disable.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftp-ssl",
+      "aliases": [
+        "--no-ftp-ssl"
+      ],
+      "description": "Disable --ftp-ssl.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-globoff",
+      "aliases": [
+        "--no-globoff"
+      ],
+      "description": "Disable --globoff.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-http0.9",
+      "aliases": [
+        "--no-http0.9"
+      ],
+      "description": "Disable --http0.9.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ntlm-wb",
+      "aliases": [
+        "--no-ntlm-wb"
+      ],
+      "description": "Disable --ntlm-wb.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-sasl-ir",
+      "aliases": [
+        "--no-sasl-ir"
+      ],
+      "description": "Disable --sasl-ir.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-verbose",
+      "aliases": [
+        "--no-verbose"
+      ],
+      "description": "Disable --verbose.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-version",
+      "aliases": [
+        "--no-version"
+      ],
+      "description": "Disable --version.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-cert",
+      "aliases": [
+        "--proxy-cert"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-ntlm",
+      "aliases": [
+        "--proxy-ntlm"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-pass",
+      "aliases": [
+        "--proxy-pass"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-user",
+      "aliases": [
+        "--proxy-user",
+        "-U"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "U"
+    },
+    {
+      "name": "speed-time",
+      "aliases": [
+        "--speed-time",
+        "-y"
+      ],
+      "description": "Set the low-speed interval in seconds.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "y",
+      "help_lines": [
+        "  --speed-time, -y VALUE  Set the low-speed interval in seconds."
+      ]
+    },
+    {
+      "name": "trace-time",
+      "aliases": [
+        "--trace-time"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "cert-status",
+      "aliases": [
+        "--cert-status"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "continue-at",
+      "aliases": [
+        "--continue-at",
+        "-C"
+      ],
+      "description": "Resume a download at an offset or use - for the output size.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "C",
+      "help_lines": [
+        "  --continue-at, -C VALUE  Resume a download at an offset or use - for the output size."
+      ]
+    },
+    {
+      "name": "dns-servers",
+      "aliases": [
+        "--dns-servers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "false-start",
+      "aliases": [
+        "--false-start"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "form-escape",
+      "aliases": [
+        "--form-escape"
+      ],
+      "description": "Backslash-escape multipart field names and filenames.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --form-escape  Backslash-escape multipart field names and filenames."
+      ]
+    },
+    {
+      "name": "form-string",
+      "aliases": [
+        "--form-string"
+      ],
+      "description": "Send a literal multipart field.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --form-string VALUE  Send a literal multipart field."
+      ]
+    },
+    {
+      "name": "ftp-account",
+      "aliases": [
+        "--ftp-account"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ftp-ssl-ccc",
+      "aliases": [
+        "--ftp-ssl-ccc"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "httpsig-key",
+      "aliases": [
+        "--httpsig-key"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-ftp-pret",
+      "aliases": [
+        "--no-ftp-pret"
+      ],
+      "description": "Disable --ftp-pret.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-metalink",
+      "aliases": [
+        "--no-metalink"
+      ],
+      "description": "Disable --metalink.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-parallel",
+      "aliases": [
+        "--no-parallel"
+      ],
+      "description": "Disable --parallel.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ssl-reqd",
+      "aliases": [
+        "--no-ssl-reqd"
+      ],
+      "description": "Disable --ssl-reqd.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proto-redir",
+      "aliases": [
+        "--proto-redir"
+      ],
+      "description": "Restrict HTTP redirect protocols.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --proto-redir VALUE  Restrict HTTP redirect protocols."
+      ]
+    },
+    {
+      "name": "proxy-basic",
+      "aliases": [
+        "--proxy-basic"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-http2",
+      "aliases": [
+        "--proxy-http2"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-http3",
+      "aliases": [
+        "--proxy-http3"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-tlsv1",
+      "aliases": [
+        "--proxy-tlsv1"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxytunnel",
+      "aliases": [
+        "--proxytunnel",
+        "-p"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p"
+    },
+    {
+      "name": "random-file",
+      "aliases": [
+        "--random-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "remote-time",
+      "aliases": [
+        "--remote-time",
+        "-R"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "R"
+    },
+    {
+      "name": "speed-limit",
+      "aliases": [
+        "--speed-limit",
+        "-Y"
+      ],
+      "description": "Set the minimum download speed in bytes per second.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "Y",
+      "help_lines": [
+        "  --speed-limit, -Y VALUE  Set the minimum download speed in bytes per second."
+      ]
+    },
+    {
+      "name": "tcp-nodelay",
+      "aliases": [
+        "--tcp-nodelay"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tlsauthtype",
+      "aliases": [
+        "--tlsauthtype"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "tlspassword",
+      "aliases": [
+        "--tlspassword"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "tr-encoding",
+      "aliases": [
+        "--tr-encoding"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "trace-ascii",
+      "aliases": [
+        "--trace-ascii"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "unix-socket",
+      "aliases": [
+        "--unix-socket"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "disable-eprt",
+      "aliases": [
+        "--disable-eprt"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "disable-epsv",
+      "aliases": [
+        "--disable-epsv"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "doh-insecure",
+      "aliases": [
+        "--doh-insecure"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftp-ssl-reqd",
+      "aliases": [
+        "--ftp-ssl-reqd"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "httpsig-algo",
+      "aliases": [
+        "--httpsig-algo"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ipfs-gateway",
+      "aliases": [
+        "--ipfs-gateway"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-ca-native",
+      "aliases": [
+        "--no-ca-native"
+      ],
+      "description": "Disable --ca-native.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-keepalive",
+      "aliases": [
+        "--no-keepalive"
+      ],
+      "description": "Disable --keepalive.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-list-only",
+      "aliases": [
+        "--no-list-only"
+      ],
+      "description": "Disable --list-only.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-negotiate",
+      "aliases": [
+        "--no-negotiate"
+      ],
+      "description": "Disable --negotiate.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-sessionid",
+      "aliases": [
+        "--no-sessionid"
+      ],
+      "description": "Disable --sessionid.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-trace-ids",
+      "aliases": [
+        "--no-trace-ids"
+      ],
+      "description": "Disable --trace-ids.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-use-ascii",
+      "aliases": [
+        "--no-use-ascii"
+      ],
+      "description": "Disable --use-ascii.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "parallel-max",
+      "aliases": [
+        "--parallel-max"
+      ],
+      "description": "Limit concurrent transfers.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --parallel-max VALUE  Limit concurrent transfers."
+      ]
+    },
+    {
+      "name": "pinnedpubkey",
+      "aliases": [
+        "--pinnedpubkey"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "progress-bar",
+      "aliases": [
+        "--progress-bar",
+        "-#"
+      ],
+      "description": "Use the compact progress display.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "#",
+      "help_lines": [
+        "  --progress-bar, -#  Use the compact progress display."
+      ]
+    },
+    {
+      "name": "proxy-cacert",
+      "aliases": [
+        "--proxy-cacert"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-capath",
+      "aliases": [
+        "--proxy-capath"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-digest",
+      "aliases": [
+        "--proxy-digest"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-header",
+      "aliases": [
+        "--proxy-header"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "sasl-authzid",
+      "aliases": [
+        "--sasl-authzid"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "service-name",
+      "aliases": [
+        "--service-name"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "socks5-basic",
+      "aliases": [
+        "--socks5-basic"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ssl-sessions",
+      "aliases": [
+        "--ssl-sessions"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "tcp-fastopen",
+      "aliases": [
+        "--tcp-fastopen"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tftp-blksize",
+      "aliases": [
+        "--tftp-blksize"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "trace-config",
+      "aliases": [
+        "--trace-config"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "upload-flags",
+      "aliases": [
+        "--upload-flags"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "dns-interface",
+      "aliases": [
+        "--dns-interface"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "dns-ipv4-addr",
+      "aliases": [
+        "--dns-ipv4-addr"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "dns-ipv6-addr",
+      "aliases": [
+        "--dns-ipv6-addr"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "dump-ca-embed",
+      "aliases": [
+        "--dump-ca-embed"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "hostpubsha256",
+      "aliases": [
+        "--hostpubsha256"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "httpsig-keyid",
+      "aliases": [
+        "--httpsig-keyid"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "keepalive-cnt",
+      "aliases": [
+        "--keepalive-cnt"
+      ],
+      "description": "Set the maximum number of TCP keepalive probes.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --keepalive-cnt VALUE  Set the maximum number of TCP keepalive probes."
+      ]
+    },
+    {
+      "name": "login-options",
+      "aliases": [
+        "--login-options"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-compressed",
+      "aliases": [
+        "--no-compressed"
+      ],
+      "description": "Disable --compressed.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-ntlm",
+      "aliases": [
+        "--no-proxy-ntlm"
+      ],
+      "description": "Disable --proxy-ntlm.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-trace-time",
+      "aliases": [
+        "--no-trace-time"
+      ],
+      "description": "Disable --trace-time.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "oauth2-bearer",
+      "aliases": [
+        "--oauth2-bearer"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proto-default",
+      "aliases": [
+        "--proto-default"
+      ],
+      "description": "Choose the protocol for a URL without a scheme.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --proto-default VALUE  Choose the protocol for a URL without a scheme."
+      ]
+    },
+    {
+      "name": "proxy-anyauth",
+      "aliases": [
+        "--proxy-anyauth"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-ciphers",
+      "aliases": [
+        "--proxy-ciphers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-crlfile",
+      "aliases": [
+        "--proxy-crlfile"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-tlsuser",
+      "aliases": [
+        "--proxy-tlsuser"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "socks5-gssapi",
+      "aliases": [
+        "--socks5-gssapi"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ssl-no-revoke",
+      "aliases": [
+        "--ssl-no-revoke"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "styled-output",
+      "aliases": [
+        "--styled-output"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "telnet-option",
+      "aliases": [
+        "--telnet-option",
+        "-t"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "t"
+    },
+    {
+      "name": "tls-earlydata",
+      "aliases": [
+        "--tls-earlydata"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tls13-ciphers",
+      "aliases": [
+        "--tls13-ciphers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "vlan-priority",
+      "aliases": [
+        "--vlan-priority"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "compressed-ssh",
+      "aliases": [
+        "--compressed-ssh"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "keepalive-time",
+      "aliases": [
+        "--keepalive-time"
+      ],
+      "description": "Set the TCP keepalive idle time and interval in seconds.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --keepalive-time VALUE  Set the TCP keepalive idle time and interval in seconds."
+      ]
+    },
+    {
+      "name": "netrc-optional",
+      "aliases": [
+        "--netrc-optional"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-cert-status",
+      "aliases": [
+        "--no-cert-status"
+      ],
+      "description": "Disable --cert-status.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-false-start",
+      "aliases": [
+        "--no-false-start"
+      ],
+      "description": "Disable --false-start.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-form-escape",
+      "aliases": [
+        "--no-form-escape"
+      ],
+      "description": "Disable --form-escape.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftp-ssl-ccc",
+      "aliases": [
+        "--no-ftp-ssl-ccc"
+      ],
+      "description": "Disable --ftp-ssl-ccc.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-basic",
+      "aliases": [
+        "--no-proxy-basic"
+      ],
+      "description": "Disable --proxy-basic.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-http2",
+      "aliases": [
+        "--no-proxy-http2"
+      ],
+      "description": "Disable --proxy-http2.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-http3",
+      "aliases": [
+        "--no-proxy-http3"
+      ],
+      "description": "Disable --proxy-http3.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxytunnel",
+      "aliases": [
+        "--no-proxytunnel"
+      ],
+      "description": "Disable --proxytunnel.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-remote-time",
+      "aliases": [
+        "--no-remote-time"
+      ],
+      "description": "Disable --remote-time.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-tcp-nodelay",
+      "aliases": [
+        "--no-tcp-nodelay"
+      ],
+      "description": "Disable --tcp-nodelay.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-tr-encoding",
+      "aliases": [
+        "--no-tr-encoding"
+      ],
+      "description": "Disable --tr-encoding.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-insecure",
+      "aliases": [
+        "--proxy-insecure"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-key-type",
+      "aliases": [
+        "--proxy-key-type"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "request-target",
+      "aliases": [
+        "--request-target"
+      ],
+      "description": "Override the HTTP request target.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --request-target VALUE  Override the HTTP request target."
+      ]
+    },
+    {
+      "name": "doh-cert-status",
+      "aliases": [
+        "--doh-cert-status"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftp-create-dirs",
+      "aliases": [
+        "--ftp-create-dirs"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftp-ssl-control",
+      "aliases": [
+        "--ftp-ssl-control"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "httpsig-headers",
+      "aliases": [
+        "--httpsig-headers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-disable-eprt",
+      "aliases": [
+        "--no-disable-eprt"
+      ],
+      "description": "Disable --disable-eprt.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-disable-epsv",
+      "aliases": [
+        "--no-disable-epsv"
+      ],
+      "description": "Disable --disable-epsv.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-doh-insecure",
+      "aliases": [
+        "--no-doh-insecure"
+      ],
+      "description": "Disable --doh-insecure.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftp-ssl-reqd",
+      "aliases": [
+        "--no-ftp-ssl-reqd"
+      ],
+      "description": "Disable --ftp-ssl-reqd.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-progress-bar",
+      "aliases": [
+        "--no-progress-bar"
+      ],
+      "description": "Disable --progress-bar.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-digest",
+      "aliases": [
+        "--no-proxy-digest"
+      ],
+      "description": "Disable --proxy-digest.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-socks5-basic",
+      "aliases": [
+        "--no-socks5-basic"
+      ],
+      "description": "Disable --socks5-basic.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-tcp-fastopen",
+      "aliases": [
+        "--no-tcp-fastopen"
+      ],
+      "description": "Disable --tcp-fastopen.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-ca-native",
+      "aliases": [
+        "--proxy-ca-native"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-cert-type",
+      "aliases": [
+        "--proxy-cert-type"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-negotiate",
+      "aliases": [
+        "--proxy-negotiate"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "socks5-hostname",
+      "aliases": [
+        "--socks5-hostname"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ssl-allow-beast",
+      "aliases": [
+        "--ssl-allow-beast"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "tftp-no-options",
+      "aliases": [
+        "--tftp-no-options"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "create-file-mode",
+      "aliases": [
+        "--create-file-mode"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ftp-skip-pasv-ip",
+      "aliases": [
+        "--ftp-skip-pasv-ip"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftp-ssl-ccc-mode",
+      "aliases": [
+        "--ftp-ssl-ccc-mode"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "haproxy-clientip",
+      "aliases": [
+        "--haproxy-clientip"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "haproxy-protocol",
+      "aliases": [
+        "--haproxy-protocol"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "location-trusted",
+      "aliases": [
+        "--location-trusted"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-anyauth",
+      "aliases": [
+        "--no-proxy-anyauth"
+      ],
+      "description": "Disable --proxy-anyauth.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-socks5-gssapi",
+      "aliases": [
+        "--no-socks5-gssapi"
+      ],
+      "description": "Disable --socks5-gssapi.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ssl-no-revoke",
+      "aliases": [
+        "--no-ssl-no-revoke"
+      ],
+      "description": "Disable --ssl-no-revoke.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-styled-output",
+      "aliases": [
+        "--no-styled-output"
+      ],
+      "description": "Disable --styled-output.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-tls-earlydata",
+      "aliases": [
+        "--no-tls-earlydata"
+      ],
+      "description": "Disable --tls-earlydata.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "expect100-timeout",
+      "aliases": [
+        "--expect100-timeout"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-compressed-ssh",
+      "aliases": [
+        "--no-compressed-ssh"
+      ],
+      "description": "Disable --compressed-ssh.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-netrc-optional",
+      "aliases": [
+        "--no-netrc-optional"
+      ],
+      "description": "Disable --netrc-optional.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-insecure",
+      "aliases": [
+        "--no-proxy-insecure"
+      ],
+      "description": "Disable --proxy-insecure.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "parallel-max-host",
+      "aliases": [
+        "--parallel-max-host"
+      ],
+      "description": "Limit concurrent transfers per origin.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --parallel-max-host VALUE  Limit concurrent transfers per origin."
+      ]
+    },
+    {
+      "name": "proxy-tlsauthtype",
+      "aliases": [
+        "--proxy-tlsauthtype"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-tlspassword",
+      "aliases": [
+        "--proxy-tlspassword"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "socks5-gssapi-nec",
+      "aliases": [
+        "--socks5-gssapi-nec"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-doh-cert-status",
+      "aliases": [
+        "--no-doh-cert-status"
+      ],
+      "description": "Disable --doh-cert-status.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftp-create-dirs",
+      "aliases": [
+        "--no-ftp-create-dirs"
+      ],
+      "description": "Disable --ftp-create-dirs.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftp-ssl-control",
+      "aliases": [
+        "--no-ftp-ssl-control"
+      ],
+      "description": "Disable --ftp-ssl-control.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-ca-native",
+      "aliases": [
+        "--no-proxy-ca-native"
+      ],
+      "description": "Disable --proxy-ca-native.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-negotiate",
+      "aliases": [
+        "--no-proxy-negotiate"
+      ],
+      "description": "Disable --proxy-negotiate.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ssl-allow-beast",
+      "aliases": [
+        "--no-ssl-allow-beast"
+      ],
+      "description": "Disable --ssl-allow-beast.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-tftp-no-options",
+      "aliases": [
+        "--no-tftp-no-options"
+      ],
+      "description": "Disable --tftp-no-options.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "parallel-immediate",
+      "aliases": [
+        "--parallel-immediate"
+      ],
+      "description": "Start transfers without waiting for connection reuse.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --parallel-immediate  Start transfers without waiting for connection reuse."
+      ]
+    },
+    {
+      "name": "proxy-pinnedpubkey",
+      "aliases": [
+        "--proxy-pinnedpubkey"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "proxy-service-name",
+      "aliases": [
+        "--proxy-service-name"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-ftp-skip-pasv-ip",
+      "aliases": [
+        "--no-ftp-skip-pasv-ip"
+      ],
+      "description": "Disable --ftp-skip-pasv-ip.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-haproxy-protocol",
+      "aliases": [
+        "--no-haproxy-protocol"
+      ],
+      "description": "Disable --haproxy-protocol.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-location-trusted",
+      "aliases": [
+        "--no-location-trusted"
+      ],
+      "description": "Disable --location-trusted.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-tls13-ciphers",
+      "aliases": [
+        "--proxy-tls13-ciphers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "abstract-unix-socket",
+      "aliases": [
+        "--abstract-unix-socket"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "junk-session-cookies",
+      "aliases": [
+        "--junk-session-cookies",
+        "-j"
+      ],
+      "description": "Skip session cookies read from a file.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "j",
+      "help_lines": [
+        "  --junk-session-cookies, -j  Skip session cookies read from a file."
+      ]
+    },
+    {
+      "name": "mail-rcpt-allowfails",
+      "aliases": [
+        "--mail-rcpt-allowfails"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-socks5-gssapi-nec",
+      "aliases": [
+        "--no-socks5-gssapi-nec"
+      ],
+      "description": "Disable --socks5-gssapi-nec.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ssl-auto-client-cert",
+      "aliases": [
+        "--ssl-auto-client-cert"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "http2-prior-knowledge",
+      "aliases": [
+        "--http2-prior-knowledge"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-parallel-immediate",
+      "aliases": [
+        "--no-parallel-immediate"
+      ],
+      "description": "Disable --parallel-immediate.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-ssl-allow-beast",
+      "aliases": [
+        "--proxy-ssl-allow-beast"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "socks5-gssapi-service",
+      "aliases": [
+        "--socks5-gssapi-service"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ssl-revoke-best-effort",
+      "aliases": [
+        "--ssl-revoke-best-effort"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftp-alternative-to-user",
+      "aliases": [
+        "--ftp-alternative-to-user"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-junk-session-cookies",
+      "aliases": [
+        "--no-junk-session-cookies"
+      ],
+      "description": "Disable --junk-session-cookies.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-mail-rcpt-allowfails",
+      "aliases": [
+        "--no-mail-rcpt-allowfails"
+      ],
+      "description": "Disable --mail-rcpt-allowfails.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ssl-auto-client-cert",
+      "aliases": [
+        "--no-ssl-auto-client-cert"
+      ],
+      "description": "Disable --ssl-auto-client-cert.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "disallow-username-in-url",
+      "aliases": [
+        "--disallow-username-in-url"
+      ],
+      "description": "Reject URLs containing user information.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --disallow-username-in-url  Reject URLs containing user information."
+      ]
+    },
+    {
+      "name": "no-proxy-ssl-allow-beast",
+      "aliases": [
+        "--no-proxy-ssl-allow-beast"
+      ],
+      "description": "Disable --proxy-ssl-allow-beast.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "suppress-connect-headers",
+      "aliases": [
+        "--suppress-connect-headers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "happy-eyeballs-timeout-ms",
+      "aliases": [
+        "--happy-eyeballs-timeout-ms"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-ssl-revoke-best-effort",
+      "aliases": [
+        "--no-ssl-revoke-best-effort"
+      ],
+      "description": "Disable --ssl-revoke-best-effort.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-ssl-auto-client-cert",
+      "aliases": [
+        "--proxy-ssl-auto-client-cert"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-disallow-username-in-url",
+      "aliases": [
+        "--no-disallow-username-in-url"
+      ],
+      "description": "Disable --disallow-username-in-url.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-suppress-connect-headers",
+      "aliases": [
+        "--no-suppress-connect-headers"
+      ],
+      "description": "Disable --suppress-connect-headers.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-proxy-ssl-auto-client-cert",
+      "aliases": [
+        "--no-proxy-ssl-auto-client-cert"
+      ],
+      "description": "Disable --proxy-ssl-auto-client-cert.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [
@@ -1548,7 +4892,132 @@
         "ignore-content-length",
         "no-ignore-content-length",
         "etag-compare",
-        "etag-save"
+        "etag-save",
+        "crlf",
+        "form",
+        "ipv4",
+        "ipv6",
+        "next",
+        "rate",
+        "proto",
+        "buffer",
+        "cacert",
+        "follow",
+        "manual",
+        "no-npn",
+        "no-raw",
+        "no-ssl",
+        "globoff",
+        "no-alpn",
+        "no-crlf",
+        "no-eprt",
+        "no-epsv",
+        "no-ntlm",
+        "resolve",
+        "verbose",
+        "no-basic",
+        "no-mptcp",
+        "no-netrc",
+        "no-xattr",
+        "parallel",
+        "keepalive",
+        "list-only",
+        "no-append",
+        "no-buffer",
+        "no-digest",
+        "no-follow",
+        "no-manual",
+        "time-cond",
+        "write-out",
+        "compressed",
+        "connect-to",
+        "limit-rate",
+        "no-disable",
+        "no-ftp-ssl",
+        "no-globoff",
+        "no-http0.9",
+        "no-ntlm-wb",
+        "no-sasl-ir",
+        "no-verbose",
+        "no-version",
+        "speed-time",
+        "continue-at",
+        "form-escape",
+        "form-string",
+        "no-ftp-pret",
+        "no-metalink",
+        "no-parallel",
+        "no-ssl-reqd",
+        "proto-redir",
+        "speed-limit",
+        "no-ca-native",
+        "no-keepalive",
+        "no-list-only",
+        "no-negotiate",
+        "no-sessionid",
+        "no-trace-ids",
+        "no-use-ascii",
+        "parallel-max",
+        "progress-bar",
+        "keepalive-cnt",
+        "no-compressed",
+        "no-proxy-ntlm",
+        "no-trace-time",
+        "proto-default",
+        "keepalive-time",
+        "no-cert-status",
+        "no-false-start",
+        "no-form-escape",
+        "no-ftp-ssl-ccc",
+        "no-proxy-basic",
+        "no-proxy-http2",
+        "no-proxy-http3",
+        "no-proxytunnel",
+        "no-remote-time",
+        "no-tcp-nodelay",
+        "no-tr-encoding",
+        "request-target",
+        "no-disable-eprt",
+        "no-disable-epsv",
+        "no-doh-insecure",
+        "no-ftp-ssl-reqd",
+        "no-progress-bar",
+        "no-proxy-digest",
+        "no-socks5-basic",
+        "no-tcp-fastopen",
+        "no-proxy-anyauth",
+        "no-socks5-gssapi",
+        "no-ssl-no-revoke",
+        "no-styled-output",
+        "no-tls-earlydata",
+        "no-compressed-ssh",
+        "no-netrc-optional",
+        "no-proxy-insecure",
+        "parallel-max-host",
+        "no-doh-cert-status",
+        "no-ftp-create-dirs",
+        "no-ftp-ssl-control",
+        "no-proxy-ca-native",
+        "no-proxy-negotiate",
+        "no-ssl-allow-beast",
+        "no-tftp-no-options",
+        "parallel-immediate",
+        "no-ftp-skip-pasv-ip",
+        "no-haproxy-protocol",
+        "no-location-trusted",
+        "junk-session-cookies",
+        "no-socks5-gssapi-nec",
+        "no-parallel-immediate",
+        "no-junk-session-cookies",
+        "no-mail-rcpt-allowfails",
+        "no-ssl-auto-client-cert",
+        "disallow-username-in-url",
+        "no-proxy-ssl-allow-beast",
+        "no-ssl-revoke-best-effort",
+        "no-disallow-username-in-url",
+        "no-suppress-connect-headers",
+        "raw",
+        "no-proxy-ssl-auto-client-cert"
       ]
     },
     {
@@ -1566,6 +5035,191 @@
         "no-retry-connrefused",
         "no-retry-all-errors",
         "no-remove-on-error"
+      ]
+    },
+    {
+      "function_name": "restricted_option_specs",
+      "import_alias": "cli",
+      "options": [
+        "ech",
+        "key",
+        "krb",
+        "npn",
+        "ssl",
+        "alpn",
+        "cert",
+        "eprt",
+        "epsv",
+        "hsts",
+        "krb4",
+        "ntlm",
+        "pass",
+        "http2",
+        "http3",
+        "mptcp",
+        "netrc",
+        "quote",
+        "sslv2",
+        "sslv3",
+        "tlsv1",
+        "trace",
+        "xattr",
+        "append",
+        "capath",
+        "curves",
+        "digest",
+        "engine",
+        "ip-tos",
+        "pubkey",
+        "socks4",
+        "socks5",
+        "stderr",
+        "alt-svc",
+        "anyauth",
+        "ciphers",
+        "crlfile",
+        "doh-url",
+        "ftp-ssl",
+        "http0.9",
+        "libcurl",
+        "ntlm-wb",
+        "sasl-ir",
+        "sigalgs",
+        "socks4a",
+        "tls-max",
+        "tlsuser",
+        "tlsv1.0",
+        "tlsv1.1",
+        "tlsv1.2",
+        "tlsv1.3",
+        "egd-file",
+        "ftp-pasv",
+        "ftp-port",
+        "ftp-pret",
+        "key-type",
+        "metalink",
+        "preproxy",
+        "proxy1.0",
+        "ssl-reqd",
+        "aws-sigv4",
+        "ca-native",
+        "cert-type",
+        "interface",
+        "mail-auth",
+        "mail-from",
+        "mail-rcpt",
+        "negotiate",
+        "proxy-key",
+        "sessionid",
+        "trace-ids",
+        "use-ascii",
+        "delegation",
+        "ftp-method",
+        "hostpubmd5",
+        "http3-only",
+        "knownhosts",
+        "local-port",
+        "netrc-file",
+        "proxy-cert",
+        "proxy-ntlm",
+        "proxy-pass",
+        "proxy-user",
+        "trace-time",
+        "cert-status",
+        "dns-servers",
+        "false-start",
+        "ftp-account",
+        "ftp-ssl-ccc",
+        "httpsig-key",
+        "proxy-basic",
+        "proxy-http2",
+        "proxy-http3",
+        "proxy-tlsv1",
+        "proxytunnel",
+        "random-file",
+        "remote-time",
+        "tcp-nodelay",
+        "tlsauthtype",
+        "tlspassword",
+        "tr-encoding",
+        "trace-ascii",
+        "unix-socket",
+        "disable-eprt",
+        "disable-epsv",
+        "doh-insecure",
+        "ftp-ssl-reqd",
+        "httpsig-algo",
+        "ipfs-gateway",
+        "pinnedpubkey",
+        "proxy-cacert",
+        "proxy-capath",
+        "proxy-digest",
+        "proxy-header",
+        "sasl-authzid",
+        "service-name",
+        "socks5-basic",
+        "ssl-sessions",
+        "tcp-fastopen",
+        "tftp-blksize",
+        "trace-config",
+        "upload-flags",
+        "dns-interface",
+        "dns-ipv4-addr",
+        "dns-ipv6-addr",
+        "dump-ca-embed",
+        "hostpubsha256",
+        "httpsig-keyid",
+        "login-options",
+        "oauth2-bearer",
+        "proxy-anyauth",
+        "proxy-ciphers",
+        "proxy-crlfile",
+        "proxy-tlsuser",
+        "socks5-gssapi",
+        "ssl-no-revoke",
+        "styled-output",
+        "telnet-option",
+        "tls-earlydata",
+        "tls13-ciphers",
+        "vlan-priority",
+        "compressed-ssh",
+        "netrc-optional",
+        "proxy-insecure",
+        "proxy-key-type",
+        "doh-cert-status",
+        "ftp-create-dirs",
+        "ftp-ssl-control",
+        "httpsig-headers",
+        "proxy-ca-native",
+        "proxy-cert-type",
+        "proxy-negotiate",
+        "socks5-hostname",
+        "ssl-allow-beast",
+        "tftp-no-options",
+        "create-file-mode",
+        "ftp-skip-pasv-ip",
+        "ftp-ssl-ccc-mode",
+        "haproxy-clientip",
+        "haproxy-protocol",
+        "location-trusted",
+        "expect100-timeout",
+        "proxy-tlsauthtype",
+        "proxy-tlspassword",
+        "socks5-gssapi-nec",
+        "proxy-pinnedpubkey",
+        "proxy-service-name",
+        "proxy-tls13-ciphers",
+        "abstract-unix-socket",
+        "mail-rcpt-allowfails",
+        "ssl-auto-client-cert",
+        "http2-prior-knowledge",
+        "proxy-ssl-allow-beast",
+        "socks5-gssapi-service",
+        "ssl-revoke-best-effort",
+        "ftp-alternative-to-user",
+        "suppress-connect-headers",
+        "happy-eyeballs-timeout-ms",
+        "proxy-ssl-auto-client-cert"
       ]
     }
   ]

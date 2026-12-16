@@ -116,14 +116,6 @@ async fn HttpWire::line_bytes(
 }
 
 ///|
-async fn HttpWire::line(self : HttpWire, header~ : Bool = false) -> String {
-  let bytes = self.line_bytes(header~)
-  @utf8.decode(bytes) catch {
-    _ => raise transfer_error(ReceiveFailure, "invalid HTTP header text")
-  }
-}
-
-///|
 fn wire_token(value : String) -> Bool {
   if value == "" {
     return false
@@ -346,6 +338,7 @@ async fn HttpWire::read_some(
   self : HttpWire,
   max_len~ : Int32,
   receive_trailer? : async (Bytes) -> Unit,
+  receive_framing? : async (Bytes) -> Unit,
 ) -> Bytes? {
   for ;; {
     match self.body {
@@ -378,7 +371,10 @@ async fn HttpWire::read_some(
         return Some(bytes)
       }
       ChunkSize => {
-        let line = self.line()
+        let encoded = self.line_bytes()
+        let line = @utf8.decode(encoded) catch {
+          _ => raise transfer_error(ReceiveFailure, "invalid HTTP header text")
+        }
         let raw = match line.find(";") {
           Some(index) => {
             wire_chunk_extensions(line[index:].to_owned())
@@ -399,6 +395,9 @@ async fn HttpWire::read_some(
             raise transfer_error(ReceiveFailure, "HTTP chunk size is too large")
         }
         self.body = if length == 0L { Trailers } else { ChunkData(length) }
+        if receive_framing is Some(write) {
+          write(encoded + b"\r\n")
+        }
       }
       ChunkSeparator => {
         for expected in [b'\r', b'\n'] {
@@ -413,12 +412,18 @@ async fn HttpWire::read_some(
           }
         }
         self.body = ChunkSize
+        if receive_framing is Some(write) {
+          write(b"\r\n")
+        }
       }
       Trailers =>
         for fields = 0; ; fields = fields + 1 {
           let bytes = self.line_bytes()
           if bytes.is_empty() {
             self.body = Finished
+            if receive_framing is Some(write) {
+              write(b"\r\n")
+            }
             return None
           }
           guard fields < MAX_HTTP_FIELD_COUNT else {
@@ -438,6 +443,9 @@ async fn HttpWire::read_some(
               ReceiveFailure,
               "Set-Cookie is not supported in HTTP trailers",
             )
+          }
+          if receive_framing is Some(write) {
+            write(bytes + b"\r\n")
           }
           if receive_trailer is Some(receive) {
             receive(bytes + b"\r\n")

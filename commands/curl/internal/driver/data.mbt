@@ -1,5 +1,6 @@
 ///|
 priv struct RequestData {
+  groups : Array[Options]
   mut post : @buffer.Buffer?
   mut query : @buffer.Buffer?
   mut range : @download.ByteRange?
@@ -7,7 +8,7 @@ priv struct RequestData {
 
 ///|
 fn RequestData::new() -> RequestData {
-  { post: None, query: None, range: None, }
+  { groups: [], post: None, query: None, range: None, }
 }
 
 ///|

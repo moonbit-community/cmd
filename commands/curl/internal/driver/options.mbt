@@ -19,6 +19,35 @@ fn http_failure(parsed : @cli.ParsedArgs) -> HttpFailure {
 
 ///|
 priv struct Options {
+  mut ca_file : String?
+  mut keepalive : @netops.KeepAlive?
+  destinations : Array[@download.Destination]
+  mut parallel : Bool
+  mut concurrency : Int32
+  mut per_host : Int32
+  mut interval : Int32
+  mut write_out : String?
+  mut raw : Bool
+  mut compressed : Bool
+  mut protocol : @netops.IpProtocolPreference?
+  mut limit_rate : Int64
+  mut low_speed : Int64
+  mut low_time : Int32
+  mut verbose : Bool
+  mut compact_progress : Bool
+  mut unbuffered : Bool
+  mut junk_session : Bool
+  mut resume_at : Resume?
+  mut globoff : Bool
+  mut follow : Bool
+  mut disallow_user : Bool
+  mut schemes : Set[String]?
+  mut redirect_schemes : Set[String]?
+  mut default_scheme : String?
+  mut target : String?
+  mut time_cond : String?
+  forms : Array[(String, Bool)]
+  mut form_escape : Bool
   urls : Array[String]
   mut url_count : Int32
   urls_from_file : Set[Int32]
@@ -181,6 +210,35 @@ fn parse_header(
 ///|
 fn default_options() -> Options {
   {
+    ca_file: None,
+    keepalive: None,
+    destinations: [],
+    parallel: false,
+    concurrency: 50,
+    per_host: 0,
+    interval: 0,
+    write_out: None,
+    raw: false,
+    compressed: false,
+    protocol: None,
+    limit_rate: 0L,
+    low_speed: 0L,
+    low_time: 0,
+    verbose: false,
+    compact_progress: false,
+    unbuffered: false,
+    junk_session: false,
+    resume_at: None,
+    globoff: false,
+    follow: false,
+    disallow_user: false,
+    schemes: None,
+    redirect_schemes: None,
+    default_scheme: None,
+    target: None,
+    time_cond: None,
+    forms: [],
+    form_escape: false,
     urls: [],
     url_count: 0,
     urls_from_file: Set([]),
@@ -246,6 +304,7 @@ fn default_options() -> Options {
 ///|
 fn option_specs() -> Array[@cli.OptionSpec] {
   let specs = transfer_option_specs()
+  specs.append(restricted_option_specs())
   specs.append(negative_option_specs())
   specs
 }
@@ -271,6 +330,148 @@ fn parse_options(
       Ok(size) => options.max_file_size = size
       Err(reason) => raise UsageError("--max-filesize: " + reason)
     }
+  }
+  for spec in restricted_option_specs() {
+    if parsed.contains(spec.name) && enabled(parsed, spec.name) {
+      raise UsageError(
+        "--" + spec.name + ": unavailable in this transfer profile",
+      )
+    }
+  }
+  options.ca_file = parsed.last_value("cacert")
+  if parsed.last_occurrence(["keepalive", "no-keepalive"]) !=
+    Some("no-keepalive") &&
+    parsed.order.any(n => {
+      n is ("keepalive" | "keepalive-cnt" | "keepalive-time")
+    }) {
+    options.keepalive = Some({
+      seconds: parse_nonnegative(
+        parsed.last_value("keepalive-time").unwrap_or("60"),
+        "--keepalive-time",
+      ),
+      probes: parse_nonnegative(
+        parsed.last_value("keepalive-cnt").unwrap_or("9"),
+        "--keepalive-cnt",
+      ),
+    })
+  }
+  for name in ["connect-to", "resolve"] {
+    for value in parsed.values(name) {
+      options.destinations.push(
+        @download.Destination::parse(value, resolve=name == "resolve") catch {
+          _ => raise UsageError("--" + name + ": invalid connection mapping")
+        },
+      )
+    }
+  }
+  options.parallel = enabled(parsed, "parallel")
+  if parsed.last_value("parallel-max") is Some(value) {
+    let count = parse_nonnegative(value, "--parallel-max")
+    if count > 0 {
+      options.concurrency = count.min(300)
+    }
+  }
+  if parsed.last_value("parallel-max-host") is Some(value) {
+    options.per_host = parse_nonnegative(value, "--parallel-max-host")
+  }
+  if parsed.last_value("rate") is Some(value) {
+    let (number, unit) = value.split_once("/").unwrap_or((value[:], "h"[:]))
+    let n = parse_nonnegative(number.to_owned(), "--rate")
+    if n == 0 {
+      raise UsageError("--rate: expected a positive number")
+    }
+    let period = match unit {
+      "s" => 1000
+      "m" => 60000
+      "h" => 3600000
+      "d" => 86400000
+      _ => raise UsageError("--rate: expected s, m, h or d")
+    }
+    options.interval = period / n
+  }
+  options.write_out = parsed.last_value("write-out")
+  options.raw = enabled(parsed, "raw")
+  options.compressed = enabled(parsed, "compressed")
+  options.unbuffered = parsed.last_occurrence(["buffer", "no-buffer"]) ==
+    Some("no-buffer")
+  options.verbose = enabled(parsed, "verbose")
+  options.compact_progress = enabled(parsed, "progress-bar")
+  options.junk_session = enabled(parsed, "junk-session-cookies")
+  options.globoff = enabled(parsed, "globoff")
+  options.follow = enabled(parsed, "follow")
+  options.disallow_user = enabled(parsed, "disallow-username-in-url")
+  options.default_scheme = parsed
+    .last_value("proto-default")
+    .map(s => s.to_lower())
+  options.schemes = protocols(parsed.values("proto"))
+  options.redirect_schemes = protocols(parsed.values("proto-redir"))
+  if options.schemes is Some(allowed) {
+    let redirected = options.redirect_schemes.unwrap_or(allowed)
+    options.redirect_schemes = Some(
+      Set(redirected.iter().filter(s => allowed.contains(s)).to_array()),
+    )
+  }
+  options.target = parsed.last_value("request-target")
+  if options.target is Some(s) &&
+    (s.is_empty() || s.iter().any(c => c <= ' ' || c == '\u007f')) {
+    raise UsageError("--request-target: invalid request target")
+  }
+  options.time_cond = parsed.last_value("time-cond")
+  options.protocol = match parsed.last_occurrence(["ipv4", "ipv6"]) {
+    Some("ipv4") => Some(OnlyV4)
+    Some(_) => Some(OnlyV6)
+    None => None
+  }
+  if parsed.last_value("continue-at") is Some(value) {
+    options.resume_at = Some(
+      if value == "-" {
+        Automatic
+      } else {
+        Offset(nonnegative_bytes(value, "--continue-at"))
+      },
+    )
+    if parsed.order.any(n => {
+        n
+        is ("range"
+        | "remove-on-error"
+        | "no-clobber"
+        | "remote-header-name"
+        | "upload-file")
+      }) {
+      raise UsageError(
+        "--continue-at: incompatible output, range or upload option",
+      )
+    }
+  }
+  if parsed.last_value("limit-rate") is Some(value) {
+    options.limit_rate = match parse_file_size(value) {
+      Ok(rate) => rate
+      Err(message) => raise UsageError("--limit-rate: " + message)
+    }
+  }
+  if parsed.last_value("speed-limit") is Some(value) {
+    options.low_speed = nonnegative_bytes(value, "--speed-limit")
+    options.low_time = 30000
+  }
+  if parsed.last_value("speed-time") is Some(value) {
+    options.low_time = parse_retry_seconds(value, "--speed-time")
+    if !parsed.contains("speed-limit") {
+      options.low_speed = 1L
+    }
+  }
+  options.form_escape = enabled(parsed, "form-escape")
+  let files = parsed.values("form").iter()
+  let literals = parsed.values("form-string").iter()
+  for name in parsed.order {
+    match name {
+      "form" => options.forms.push((files.next().unwrap(), false))
+      "form-string" => options.forms.push((literals.next().unwrap(), true))
+      _ => ()
+    }
+  }
+  if !options.forms.is_empty() &&
+    parsed.order.any(n => is_post_option(n) || n is ("head" | "upload-file")) {
+    raise UsageError("--form: incompatible request body option")
   }
   options.urls.append(parsed.operands)
   options.urls.append(parsed.values("url"))
@@ -313,9 +514,9 @@ fn parse_options(
   }
   options.fail_early = enabled(parsed, "fail-early")
   options.get = enabled(parsed, "get")
-  options.version = parsed.contains("version")
+  options.version = enabled(parsed, "version")
   options.user_agent = parsed.last_value("user-agent")
-  options.location = enabled(parsed, "location")
+  options.location = enabled(parsed, "location") || options.follow
   options.path_as_is = enabled(parsed, "path-as-is")
   if parsed.last_occurrence(["http1.0", "http1.1"]) == Some("http1.0") {
     options.http_version = Http10
@@ -332,7 +533,7 @@ fn parse_options(
   options.retry_all_errors = enabled(parsed, "retry-all-errors")
   options.insecure = enabled(parsed, "insecure")
   options.remove_on_error = enabled(parsed, "remove-on-error")
-  options.help = parsed.contains("help")
+  options.help = parsed.contains("help") || enabled(parsed, "manual")
   options.user = parsed.last_value("user")
   if options.user is Some(user) && !user.contains(":") {
     raise UsageError(
@@ -372,7 +573,19 @@ fn parse_options(
     }
   })
   if data.post is Some(buffer) {
-    options.body = @netops.BytesBody(buffer.to_bytes())
+    let bytes = buffer.to_bytes()
+    if enabled(parsed, "crlf") {
+      let converted = @buffer.Buffer()
+      for i, b in bytes {
+        if b == b'\n' && (i == 0 || bytes[i - 1] != b'\r') {
+          converted.write_byte(b'\r')
+        }
+        converted.write_byte(b)
+      }
+      options.body = @netops.BytesBody(converted.to_bytes())
+    } else {
+      options.body = @netops.BytesBody(bytes)
+    }
   }
   if parsed.last_value("retry") is Some(value) {
     options.retry_count = parse_nonnegative(value, "--retry")
@@ -426,4 +639,54 @@ fn parse_options(
     }
   }
   options
+}
+
+///|
+priv enum Resume {
+  Automatic
+  Offset(Int64)
+}
+
+///|
+fn nonnegative_bytes(text : String, option : String) -> Int64 raise UsageError {
+  let value = @string.parse_int64(text) catch { _ => -1L }
+  guard value >= 0L else {
+    raise UsageError(option + ": expected a non-negative integer")
+  }
+  value
+}
+
+///|
+fn protocols(values : Array[String]) -> Set[String]? raise UsageError {
+  if values.is_empty() {
+    return None
+  }
+  let all = ["file", "http", "https"]
+  let allowed = Set(all)
+  for value in values {
+    for part in value.to_lower().split(",") {
+      let mut remove = false
+      let mut name = part
+      while name.length() > 0 && name[0] is ('=' | '+' | '-') {
+        if name[0] == '=' {
+          allowed.clear()
+        }
+        remove = name[0] == '-'
+        name = name[1:]
+      }
+      if name.is_empty() {
+        raise UsageError("invalid protocol list")
+      }
+      for scheme in all {
+        if name == "all" || name == scheme[:] {
+          if remove {
+            allowed.remove(scheme)
+          } else {
+            allowed.insert(scheme)
+          }
+        }
+      }
+    }
+  }
+  Some(allowed)
 }

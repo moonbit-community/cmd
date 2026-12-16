@@ -1,4 +1,20 @@
 ///|
+pub using @socket {type IpProtocolPreference}
+
+///|
+/// Override only the direct TCP endpoint. TLS and HTTP retain the URL host.
+pub(all) struct DialTarget {
+  host : String
+  port : UInt16
+}
+
+///|
+pub(all) struct KeepAlive {
+  seconds : Int32
+  probes : Int32
+}
+
+///|
 /// HTTP version sent on the request line.
 pub(all) enum HttpVersion {
   Http10
@@ -120,8 +136,9 @@ pub async fn ResponseScope::read(
   self : ResponseScope,
   max_len~ : Int32 = 65536,
   receive_trailer? : async (Bytes) -> Unit,
+  receive_framing? : async (Bytes) -> Unit,
 ) -> BodyRead {
-  self.read_body(max_len~, receive_trailer?) catch {
+  self.read_body(max_len~, receive_trailer?, receive_framing?) catch {
     TransferError(..) as error =>
       raise with_failure_context(
         error,
@@ -141,6 +158,7 @@ async fn ResponseScope::read_body(
   self : ResponseScope,
   max_len~ : Int32,
   receive_trailer? : async (Bytes) -> Unit,
+  receive_framing? : async (Bytes) -> Unit,
 ) -> BodyRead {
   guard !self.closed && max_len > 0 else {
     raise transfer_error(
@@ -153,7 +171,7 @@ async fn ResponseScope::read_body(
     "response body",
   )
   let result = @async.with_timeout_opt(timeout, () => {
-    self.wire.read_some(max_len~, receive_trailer?)
+    self.wire.read_some(max_len~, receive_trailer?, receive_framing?)
   }) catch {
     @io.ReaderError::UnexpectedEof =>
       return Incomplete(
@@ -197,6 +215,10 @@ pub async fn[T] with_response(
   transport : Transport,
   consume : async (ResponseScope) -> T,
   http_version~ : HttpVersion = Http11,
+  protocol? : @socket.IpProtocolPreference,
+  ca_file? : String,
+  dial? : DialTarget,
+  keepalive? : KeepAlive,
   head_response? : Bool,
   response_length? : () -> Int64?,
   status_has_body? : (Int32) -> Bool,
@@ -205,7 +227,14 @@ pub async fn[T] with_response(
   guard transport.connect_timeout_ms > 0 && transport.idle_timeout_ms > 0 else {
     raise transfer_error(TimeoutFailure, "timeouts must be greater than zero")
   }
-  let wire = open_transport(request.target, transport) catch {
+  let wire = open_transport(
+    request.target,
+    transport,
+    protocol?,
+    ca_file?,
+    dial?,
+    keepalive?,
+  ) catch {
     TransferError(..) as error =>
       raise with_failure_context(error, failure_context(Connection))
     error => raise error
