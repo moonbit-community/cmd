@@ -106,7 +106,10 @@ async fn execute_target(
         (
           database.rules.get(dependency) is Some({ phony: true, .. }) ||
           !@fs.exists(dependency_path) ||
-          (!target_virtual && newer(dependency_path, target_path))
+          (
+            !target_virtual &&
+            newer(dependency_path, target_path, settings.symlink_times)
+          )
         )
       ) {
       newer_dependencies.push(dependency)
@@ -118,9 +121,47 @@ async fn execute_target(
   if !rebuild || rule.recipes.is_empty() {
     return Idle
   }
+  if settings.trace {
+    let first = rule.recipes[0]
+    let reason = if !newer_dependencies.is_empty() {
+      "update target '\{node.target}' due to: " + newer_dependencies.join(" ")
+    } else if !target_exists {
+      "target '\{node.target}' does not exist"
+    } else {
+      "update target '\{node.target}' due to: target is .PHONY"
+    }
+    @stdio.stdout.write("\{first.source}:\{first.line_number}: \{reason}\n")
+  }
+  if settings.touch &&
+    !settings.dry_run &&
+    !settings.question &&
+    !rule.recipes.any(r => {
+      r.text.contains("$(MAKE)") ||
+      r.text.contains("${MAKE}") ||
+      r.text.trim_start().has_prefix("+")
+    }) {
+    if !rule.phony {
+      if target_exists {
+        raise MakeError(
+          "touching an existing target requires timestamp updates",
+        )
+      }
+      if !settings.silent {
+        @stdio.stdout.write("touch " + node.target + "\n")
+      }
+      @fs.write_file(target_path, b"", create_mode=CreateNew, permission=0o666)
+    }
+    return Built
+  }
   let prepared = prepare_recipes(rule, database, settings, newer_dependencies)
   for recipe in prepared.commands {
     if recipe.command.trim().is_empty() {
+      continue
+    }
+    if settings.touch &&
+      !settings.dry_run &&
+      !settings.question &&
+      !recipe.recursive {
       continue
     }
     if settings.question && !recipe.recursive {

@@ -3,6 +3,7 @@ pub(all) enum NameCase {
   Original
   Legacy
   Lower
+  Escape(NameCase)
 }
 
 ///|
@@ -15,11 +16,30 @@ fn NameCase::converts(self : NameCase, entry : @zip.DirectoryEntry) -> Bool {
     Original => false
     Legacy => os is (0 | 2 | 4 | 9 | 10 | 15 | 17)
     Lower => true
+    Escape(base) => base.converts(entry)
   }
 }
 
 ///|
 pub fn NameCase::name(self : NameCase, entry : @zip.DirectoryEntry) -> String {
+  if self is Escape(base) {
+    let out = StringBuilder()
+    for c in base.name(entry) {
+      if c.to_int() < 128 {
+        out.write_char(c)
+      } else {
+        let wide = c.to_int() > 65535
+        out.write_string(if wide { "#L" } else { "#U" })
+        out.write_string(
+          c
+          .to_int()
+          .to_string(radix=16)
+          .pad_start(if wide { 6 } else { 4 }, '0'),
+        )
+      }
+    }
+    return out.to_string()
+  }
   if self.converts(entry) {
     entry.name().to_lower()
   } else {

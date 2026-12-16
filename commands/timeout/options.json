@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "timeout",
-  "help": "Usage: timeout DURATION COMMAND [ARG...]\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: timeout [OPTION]... DURATION COMMAND [ARG...]\n{{help:help:0}}\n{{help:version:0}}\n  -f, --foreground  Monitor the direct child (the only supported process scope).\n  -k, --kill-after=DURATION  Force termination after an additional interval.\n  -p, --preserve-status  Return the child's status even on timeout.\n  -s, --signal=SIGNAL  Select TERM, INT, HUP or KILL on POSIX.\n  -v, --verbose  Report the timeout signal on stderr.\n",
   "catalog_options": [
     "duration"
   ],
@@ -31,7 +31,81 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "foreground",
+      "aliases": [
+        "-f",
+        "--foreground"
+      ],
+      "value": "none",
+      "description": "Monitor the direct child in the inherited process group.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f"
+    },
+    {
+      "name": "kill-after",
+      "aliases": [
+        "-k",
+        "--kill-after"
+      ],
+      "value": "required",
+      "description": "Force termination after an additional interval.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "k"
+    },
+    {
+      "name": "preserve-status",
+      "aliases": [
+        "-p",
+        "--preserve-status"
+      ],
+      "value": "none",
+      "description": "Return the child's status after a timeout.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p"
+    },
+    {
+      "name": "signal",
+      "aliases": [
+        "-s",
+        "--signal"
+      ],
+      "value": "required",
+      "description": "Select TERM, INT, HUP or KILL on POSIX.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "s"
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v",
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Report the timeout signal on stderr.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v"
     }
   ],
-  "tables": []
+  "tables": [
+    {
+      "function_name": "option_specs",
+      "import_alias": "cli",
+      "options": [
+        "help",
+        "version",
+        "foreground",
+        "kill-after",
+        "preserve-status",
+        "signal",
+        "verbose"
+      ]
+    }
+  ]
 }

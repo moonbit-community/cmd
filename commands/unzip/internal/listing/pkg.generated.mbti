@@ -39,6 +39,7 @@ pub(all) enum NameCase {
   Original
   Legacy
   Lower
+  Escape(NameCase)
 }
 pub fn NameCase::name(Self, @zip.DirectoryEntry) -> String
 

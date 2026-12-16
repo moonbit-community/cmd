@@ -1,6 +1,6 @@
 # kill
 
-Translate the portable HUP, INT and TERM signals.
+List signals and translate between signal names and numbers.
 
 ## Usage
 
@@ -16,12 +16,15 @@ moonx cli/kill -l 15
 | Option | Description |
 | --- | --- |
 | `-l`, `--list` | Translate a supported POSIX signal name or number. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Show the version. |
+| `-s VALUE`, `--signal VALUE` | Select a signal for delivery. Arbitrary PID delivery is unavailable. |
+| `-q VALUE`, `--queue VALUE` | Specify a queued value. Queued signals are unavailable. |
+| `-L`, `--table` | Display standard Linux signal numbers and names. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Uses the released async signal API for host signal numbers on Linux and macOS. Arbitrary PID signal delivery and other signal names are unsupported.
+Linux maps the 31 standard signal names and numbers, with `-L` for a table. macOS supports HUP, INT and TERM. Arbitrary PID signal delivery and queueing require a host API.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

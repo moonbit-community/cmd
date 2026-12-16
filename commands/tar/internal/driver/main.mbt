@@ -39,7 +39,12 @@ fn parse_args(
       if member_option(name) {
         members.push(Option(name, value.map(v => @utf8.encode(v))))
       }
-      name is ("help" | "version" | "usage")
+      name
+      is ("help"
+      | "version"
+      | "usage"
+      | "show-defaults"
+      | "show-snapshot-field-ranges")
     },
   ) catch {
     @cli.CliError(message~, ..) => {
@@ -57,6 +62,37 @@ async fn tar(args : ArrayView[String]) -> Unit {
   let settings = archive_options(parsed)
   for option in parsed.order {
     match option {
+      "show-defaults" => {
+        @stdio.stdout.text.write(
+          "--format=gnu -f- -b20 --quoting-style=escape --rmt-command=/usr/sbin/rmt --rsh-command=/usr/bin/rsh\n",
+        )
+        return
+      }
+      "show-snapshot-field-ranges" => {
+        @stdio.stdout.text.write(
+          "This tar's snapshot file field ranges are\n   (field name      => [ min, max ]):\n\n    nfs             => [ 0, 1 ],\n    timestamp_sec   => [ -9223372036854775808, 9223372036854775807 ],\n    timestamp_nsec  => [ 0, 999999999 ],\n    dev             => [ 0, 18446744073709551615 ],\n    ino             => [ 0, 18446744073709551615 ],\n\n",
+        )
+        return
+      }
+      "same-owner"
+      | "codec"
+      | "program"
+      | "interactive"
+      | "absolute-names"
+      | "multi-volume"
+      | "volume-control"
+      | "incremental"
+      | "snapshot"
+      | "sparse"
+      | "sparse-settings"
+      | "metadata"
+      | "metadata-pattern"
+      | "mapping"
+      | "check-links"
+      | "atime-preserve"
+      | "destructive"
+      | "directory-restore" =>
+        raise TarUsage("Unsupported archive option: " + option)
       "help" => {
         @stdio.stdout.text.write(metadata_help())
         return
@@ -76,7 +112,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
   }
   let { strip, occurrence, quoting, .. } = settings
   let record_size = settings.record_bytes()
-  guard settings.operation is Some(mode) else {
+  guard settings.operation is Some(operation) else {
     raise TarUsage(
       "You must specify one of the '-Acdtrux', '--delete' or '--test-label' options",
     )
@@ -85,6 +121,49 @@ async fn tar(args : ArrayView[String]) -> Unit {
     raise TarUsage("Multiple archive files require '-M' option")
   }
   let path = parsed.last_value("file").unwrap_or("-")
+  let appending = operation is ("append" | "update")
+  let editing = appending || operation is ("delete" | "concatenate")
+  let mode = if appending { "create" } else { operation }
+  if editing &&
+    (
+      path == "-" ||
+      parsed.contains("gzip") ||
+      parsed.contains("ignore-zeros") ||
+      parsed.contains("auto-compress")
+    ) {
+    raise TarUsage("Editing requires a local uncompressed archive")
+  }
+  if parsed.contains("verify") &&
+    (path == "-" || !(mode == "create" || editing)) {
+    raise TarUsage("Verification requires a local archive output")
+  }
+  let interval = checkpoint(parsed)
+  let backup = backup_suffix(parsed)
+  if editing && !(@fs.kind(path, follow_symlink=false) is Regular) {
+    raise TarUsage("Editing requires a regular archive file")
+  }
+  if mode == "concatenate" {
+    guard !parsed.operands.is_empty() &&
+      !parsed.contains("directory") &&
+      !parsed.contains("files-from") else {
+      raise TarUsage("Concatenation needs archive file operands")
+    }
+    let body = @buffer.Buffer()
+    for file in [path, ..parsed.operands] {
+      guard file != "-" else {
+        raise TarUsage("Concatenation requires local archive files")
+      }
+      let input = archive_body(@archivefs.read_archive(file))
+      guard body.length() + input.length() <= @archivefs.MAX_BYTES else {
+        raise TarUsage("Archive size limit exceeded")
+      }
+      body.write_bytesview(input)
+    }
+    let result = finish_archive(body, record_size)
+    write_image(path, result, parsed, editing=true)
+    report_records(parsed, interval, result.length(), record_size, writing=true)
+    return
+  }
   let label = parsed.last_value("label")
   let show_transformed = parsed.contains("show-transformed-names")
   let top = top_directory(parsed, path)
@@ -103,6 +182,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
     parsed.occurrences.get("verbose").unwrap_or([]).length() +
     parsed.occurrences.get("list").unwrap_or([]).length() +
     (if test_label && !has_operands { 1 } else { 0 })
+  }
+  if mode == "delete" && !has_operands {
+    raise TarUsage("Refusing to delete all members without a file list")
   }
   let block_numbers = parsed.contains("block-number")
   let zone = if verbosity >= 2 { Some(@time_zone.load(utc~)) } else { None }
@@ -227,7 +309,13 @@ async fn tar(args : ArrayView[String]) -> Unit {
     occurrence,
     start,
     names: { transforms: settings.transforms, top, strip, },
-    bytes: None,
+    // Editing must never auto-decompress an existing file and silently
+    // replace it with an uncompressed archive.
+    bytes: if editing {
+      Some(@archivefs.read_archive(path))
+    } else {
+      None
+    },
   }
   let ordered_inputs = disk &&
     same_order &&
@@ -255,6 +343,9 @@ async fn tar(args : ArrayView[String]) -> Unit {
       }
     error => raise error
   }
+  if mode == "delete" && members.names.is_empty() {
+    raise TarUsage("Missing members to delete")
+  }
   if index_id is Some(id) && members.seen.any(item => item.0 == Physical(id)) {
     raise @archivefs.ArchiveError("index file is also a file list")
   }
@@ -276,6 +367,25 @@ async fn tar(args : ArrayView[String]) -> Unit {
         auto_gzip(path)
       ) ||
       parsed.contains("gzip")
+    let new_times = parsed.values("newer") + parsed.values("newer-mtime")
+    guard new_times.length() <= 1 else {
+      raise TarUsage("More than one threshold date")
+    }
+    let (cutoff, nanos) = header_time(new_times, verbose=false, utc~)
+    let filtering = operation == "update" || !new_times.is_empty()
+    let old = if appending {
+      let bytes = archive_read.data()
+      archive_body(bytes)
+    } else {
+      b""[:]
+    }
+    let previous : Map[String, Int64] = Map([])
+    if operation == "update" {
+      for entry in @ustar.read(archive_read.data()) {
+        let (time, _) = entry.modified()
+        previous[entry.name] = time
+      }
+    }
     let source_times : Array[Int64] = []
     let mut missed = false
     let mut notice = 0
@@ -289,9 +399,42 @@ async fn tar(args : ArrayView[String]) -> Unit {
       }
     }
     let ignores : Array[DirectoryIgnore] = []
+    let devices : Map[Int32, UInt64] = Map([])
+    let mounts = @mountinfo.Table::new()
+    let stay_on_device = parsed.contains("one-file-system")
     let collected = @archivefs.collect(
       paths,
-      on_mtime?=if clamp || (zone is Some(_) && parsed.contains("mtime")) {
+      dereference=parsed.contains("dereference"),
+      include_file?=if filtering {
+        Some((source, name) => {
+          let modified = @fsops.read_file_timestamp(source, ModificationTime)
+          if previous.get(name) is Some(old_time) &&
+            modified.seconds <= old_time {
+            return false
+          }
+          if new_times.is_empty() {
+            return true
+          }
+          let threshold : @fsops.FileTimestamp = {
+            seconds: cutoff,
+            nanoseconds: nanos,
+          }
+          @fsops.compare_timestamps(modified, threshold) > 0 ||
+          (
+            parsed.contains("newer") &&
+            @fsops.compare_timestamps(
+              @fsops.read_file_timestamp(source, StatusChangeTime),
+              threshold,
+            ) >
+            0
+          )
+        })
+      } else {
+        None
+      },
+      on_mtime?=if appending ||
+        clamp ||
+        (zone is Some(_) && parsed.contains("mtime")) {
         Some(t => source_times.push(t))
       } else {
         None
@@ -312,13 +455,22 @@ async fn tar(args : ArrayView[String]) -> Unit {
       }),
       recursive=members.options.recursive,
       preserve_names=true,
-      hard_dereference=parsed.contains("hard-dereference"),
+      hard_dereference=filtering || parsed.contains("hard-dereference"),
       on_operand=append_notices,
       inspect_directory?=if members.tags.is_empty() &&
-        members.ignores.is_empty() {
+        members.ignores.is_empty() &&
+        !stay_on_device {
         None
       } else {
         Some((i, source, name, position) => {
+          if stay_on_device {
+            let device = mounts
+              .lookup(@mountinfo.file_numbers(source, Directory).mount_id)
+              .device()
+            if devices.get_or_init(i, () => device) != device {
+              return DirectoryOnly
+            }
+          }
           let children = members.tagged_directory(
             i,
             source,
@@ -381,13 +533,15 @@ async fn tar(args : ArrayView[String]) -> Unit {
       },
     )
     append_notices(paths.length(), collected.length())
+    let use_source = appending && !parsed.contains("mtime")
+    let mtime = if use_source { 0o77777777777L } else { mtime }
     let stored = settings.transforms.stored(collected)
     let image = @ustar.write(
       stored,
       record_size~,
       options={ ..settings.headers, mtime, mtime_nanos, },
       label?=label.map(name => (name, @env.now().reinterpret_as_int64() / 1000L)),
-      clamp?=if clamp { Some(source_times[:]) } else { None },
+      clamp?=if clamp || use_source { Some(source_times[:]) } else { None },
     )
     let output = if members.fatal is Some(_) {
       image.bytes[:image.flushed_length]
@@ -401,7 +555,35 @@ async fn tar(args : ArrayView[String]) -> Unit {
     let index = open_index()
     defer (if index is Some(file) { file.close() })
     let listing = listing_writer(index)
-    @archivefs.write_archive(path, archive)
+    if appending {
+      guard !missed &&
+        !members.failed &&
+        members.fatal is None &&
+        members.trailing.is_empty() else {
+        raise TarUsage("Cannot update archive after input errors")
+      }
+      let body = @buffer.Buffer()
+      body.write_bytesview(old)
+      body.write_bytesview(archive_body(archive))
+      let joined = finish_archive(body, record_size)
+      write_image(path, joined, parsed, editing=true)
+      report_records(
+        parsed,
+        interval,
+        joined.length(),
+        record_size,
+        writing=true,
+      )
+    } else {
+      write_image(path, archive, parsed, editing=false)
+      report_records(
+        parsed,
+        interval,
+        archive.length(),
+        record_size,
+        writing=true,
+      )
+    }
     if label is Some(name) && !(settings.headers.format is Pax) {
       show_volume(listing, { name, block: 0, mtime: 0L, pax: false, })
     }
@@ -493,10 +675,17 @@ async fn tar(args : ArrayView[String]) -> Unit {
   )
   let (selection, records) = archive_read.scan(
     members,
-    validate_tail=disk,
+    validate_tail=disk || editing,
     label_only=test_label,
     block_numbers~,
     omitted_dirs=parsed.contains("show-omitted-dirs"),
+  )
+  report_records(
+    parsed,
+    interval,
+    archive_read.data().length(),
+    record_size,
+    writing=false,
   )
   if test_label {
     let volume = match records.get(0) {
@@ -516,11 +705,24 @@ async fn tar(args : ArrayView[String]) -> Unit {
         }) {
         warn_pattern()
       }
-      raise LabelMismatch
+      raise StatusOne
     }
     return
   }
   let skip_existing = parsed.contains("skip-old-files")
+  let keep_newer = parsed.contains("keep-newer-files")
+  let replacing = parsed.contains("overwrite") ||
+    parsed.contains("unlink-first") ||
+    keep_newer ||
+    backup is Some(_)
+  guard !(replacing && (parsed.contains("keep-old-files") || skip_existing)) else {
+    raise TarUsage("Conflicting file replacement options")
+  }
+  let permissions = parsed.last_occurrence([
+      "same-permissions", "no-same-permissions",
+    ]) ==
+    Some("same-permissions")
+  let mut different = false
   let targets = []
   if disk {
     members.plan_targets(records, skip_existing~, (_, _, target) => {
@@ -622,6 +824,17 @@ async fn tar(args : ArrayView[String]) -> Unit {
       }
       listing.write(@utf8.encode(prefix) + line + b"\n")
     }
+    if mode == "compare" && !output_name.is_empty() {
+      if @archivefs.ExtractionPlan::new().add({
+          name: output_name,
+          content: entry.content,
+        })
+        is Some(target) &&
+        !target.matches(root) {
+        listing.write(@utf8.encode(output_name + ": Contents differ\n"))
+        different = true
+      }
+    }
     if mode == "extract" {
       if parsed.contains("to-stdout") {
         match entry.content {
@@ -631,7 +844,31 @@ async fn tar(args : ArrayView[String]) -> Unit {
       } else {
         let target = output.next().unwrap()
         let mut created = false
-        target.write(root, on_create=_ => created = true)
+        let replacement : @archivefs.Replacement? = if replacing {
+          Some({
+            archive: path,
+            backup,
+            newer_than: if keep_newer {
+              Some(entry.modified().0)
+            } else {
+              None
+            },
+            freshen: false,
+          })
+        } else {
+          None
+        }
+        let bits = if permissions && entry.content is Regular(_) {
+          Some(entry.permissions())
+        } else {
+          None
+        }
+        target.write(root, replacement?, on_create=file => {
+          if bits is Some(mode) {
+            @fs.chmod(file, mode)
+          }
+          created = true
+        })
         if !created && skip_existing && settings.warnings.existing_file {
           let name = quoting.name(
             @utf8.encode(output_name.trim_end(chars="/")),
@@ -668,6 +905,22 @@ async fn tar(args : ArrayView[String]) -> Unit {
       "Exiting with failure status due to previous errors",
     )
   }
+  if different {
+    raise StatusOne
+  }
+  if mode == "delete" {
+    let data = archive_body(archive_read.data())
+    let body = @buffer.Buffer()
+    let mut pos = 0
+    for record in records {
+      if record is Selected(entry, _) {
+        body.write_bytesview(data[pos:entry.first_block * 512])
+        pos = entry.end_block * 512
+      }
+    }
+    body.write_bytesview(data[pos:])
+    write_image(path, finish_archive(body, record_size), parsed, editing=true)
+  }
 }
 
 ///|
@@ -678,7 +931,7 @@ pub async fn run_main() -> Unit {
       @env.exit(2)
       return
     }
-    LabelMismatch => {
+    StatusOne => {
       @env.exit(1)
       return
     }

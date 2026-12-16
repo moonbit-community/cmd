@@ -179583,6 +179583,381 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:awk-posix-basic-begin",
+      "command": "awk",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/awk.json",
+      "case_id": "awk-posix-basic-begin",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:chmod-changes-requires-mode",
+      "command": "chmod",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/chmod.json",
+      "case_id": "chmod-changes-requires-mode",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:cp-hard-link-no-copy-fallback",
+      "command": "cp",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/cp.json",
+      "case_id": "cp-hard-link-no-copy-fallback",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:cp-no-preserve-cancels-link-preservation",
+      "command": "cp",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/cp.json",
+      "case_id": "cp-no-preserve-cancels-link-preservation",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:date-runtime-clock-resolution",
+      "command": "date",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/date.json",
+      "case_id": "date-runtime-clock-resolution",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:df-rejects-conflicting-type-filters",
+      "command": "df",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/df.json",
+      "case_id": "df-rejects-conflicting-type-filters",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:df-linux-filter-and-total",
+      "command": "df",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/df.json",
+      "case_id": "df-linux-filter-and-total",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:env-debug-before-assignment",
+      "command": "env",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/env.json",
+      "case_id": "env-debug-before-assignment",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:find-mode-parse-before-stat",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "find-mode-parse-before-stat",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-digit-runs",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-digit-runs",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-lookaround-rejection",
+      "command": "grep",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-lookaround-rejection",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:hostname-reference-version",
+      "command": "hostname",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/hostname.json",
+      "case_id": "hostname-reference-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:jq-run-tests-stdin-block",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "jq-run-tests-stdin-block",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:kill-list-linux-usr1",
+      "command": "kill",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/kill.json",
+      "case_id": "kill-list-linux-usr1",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:ln-physical-hard-link-boundary",
+      "command": "ln",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-physical-hard-link-boundary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-trace-missing-target",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-trace-missing-target",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:patch-merge-fails-before-writing",
+      "command": "patch",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/patch.json",
+      "case_id": "patch-merge-fails-before-writing",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:ps-quick-no-header-linux",
+      "command": "ps",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ps.json",
+      "case_id": "ps-quick-no-header-linux",
+      "aliases": [],
+      "platforms": [
+        "linux"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:ps-bsd-version",
+      "command": "ps",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ps.json",
+      "case_id": "ps-bsd-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sh-errexit-and-list-exception",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-errexit-and-list-exception",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sh-noexec-no-redirection",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-noexec-no-redirection",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sh-nounset-long-option",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-nounset-long-option",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sort-debug-highlights-entire-record",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-debug-highlights-entire-record",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:tar-xz-fails-before-output",
+      "command": "tar",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/tar.json",
+      "case_id": "tar-xz-fails-before-output",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:tee-ignore-interrupts-stream",
+      "command": "tee",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tee.json",
+      "case_id": "tee-ignore-interrupts-stream",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:test-missing-file-sticky-false",
+      "command": "test",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/test.json",
+      "case_id": "test-missing-file-sticky-false",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:test-file-owner-id-boundary",
+      "command": "test",
+      "status": "boundary",
+      "implementation": "json-case",
+      "source": "tests/cases/test.json",
+      "case_id": "test-file-owner-id-boundary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:timeout-invalid-signal-before-start",
+      "command": "timeout",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/timeout.json",
+      "case_id": "timeout-invalid-signal-before-start",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:tree-follow-cycle-once",
+      "command": "tree",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tree.json",
+      "case_id": "tree-follow-cycle-once",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:uname-unavailable-processor-columns",
+      "command": "uname",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/uname.json",
+      "case_id": "uname-unavailable-processor-columns",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:unzip-backup-keeps-old-payload",
+      "command": "unzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-backup-keeps-old-payload",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:zip-delete-invalid-preserves-archive",
+      "command": "zip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zip.json",
+      "case_id": "zip-delete-invalid-preserves-archive",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:zip-preview-command-no-archive",
+      "command": "zip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zip.json",
+      "case_id": "zip-preview-command-no-archive",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
     }
   ]
 }

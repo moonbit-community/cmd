@@ -406,15 +406,23 @@ pub async fn run_main() -> Unit {
   } else {
     parsed.last_occurrence(["files-with-matches", "files-without-match"])
   }
+  let perl = parsed.contains("perl-regexp")
+  if perl &&
+    ["fixed-strings", "basic-regexp", "extended-regexp"].any(name => {
+      parsed.contains(name)
+    }) {
+    @stdio.stderr.text.write("grep: conflicting matchers specified\n")
+    @env.exit(2)
+    return
+  }
   let options : GrepOptions = {
     colors,
     fixed: parsed.last_occurrence([
       "fixed-strings", "extended-regexp", "basic-regexp",
     ]) ==
     Some("fixed-strings"),
-    extended: parsed.last_occurrence([
-      "fixed-strings", "extended-regexp", "basic-regexp",
-    ]) ==
+    extended: perl ||
+    parsed.last_occurrence(["fixed-strings", "extended-regexp", "basic-regexp"]) ==
     Some("extended-regexp"),
     only_matching: parsed.contains("only-matching"),
     ignore_case: parsed.last_occurrence(["ignore-case", "no-ignore-case"]) ==
@@ -503,6 +511,24 @@ pub async fn run_main() -> Unit {
       }
     }
     patterns.append(split_lines(text))
+  }
+  if perl {
+    if patterns.length() > 1 {
+      @stdio.stderr.text.write(
+        "grep: the -P option only supports a single pattern\n",
+      )
+      @env.exit(2)
+      return
+    }
+    if patterns is [pattern] {
+      patterns[0] = perl_pattern(pattern) catch {
+        GrepError(message) => {
+          @stdio.stderr.text.write("grep: \{message}\n")
+          @env.exit(2)
+          return
+        }
+      }
+    }
   }
   let impossible = if patterns.is_empty() {
     !options.invert

@@ -331,6 +331,7 @@ async test "sort buffered output keeps unique representatives and failed writes 
     calls: 0,
   }
   let output : SortedOutput = {
+    annotate: None,
     writer: @stream.BlockWriter::from_binary(sink, size=4),
     delimiter: b'\x00',
     unique: true,

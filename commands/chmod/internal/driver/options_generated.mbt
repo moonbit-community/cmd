@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n"
+  "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n  -c, --changes  Requires access to the original permission bits.\n"
 }
 
 ///|
@@ -23,5 +23,6 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("verbose", short='v'),
     @cli.flag("help"),
     @cli.flag("version"),
+    @cli.flag("changes", short='c'),
   ]
 }

@@ -3,6 +3,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
   "cli/core/procfs",
 }
 

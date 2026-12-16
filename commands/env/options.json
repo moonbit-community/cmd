@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "env",
-  "help": "Usage: env [-i] [-0] [-u NAME] [-C DIR] [-S STRING] [NAME=VALUE]... [COMMAND [ARG]...]\n{{help:split-string:0}}\n{{help:help:0}}\n{{help:version:0}}\nDirectory paths retain filesystem traversal before child launch.\nWindows Native: child launches require a nonempty environment.\n",
+  "help": "Usage: env [-i] [-0] [-u NAME] [-C DIR] [-S STRING] [NAME=VALUE]... [COMMAND [ARG]...]\n{{help:split-string:0}}\n{{help:help:0}}\n{{help:version:0}}\nDirectory paths retain filesystem traversal before child launch.\nWindows Native: child launches require a nonempty environment.\n  -v, --debug  Trace environment edits and command arguments.\n  -a, --argv0=NAME  The runtime requires NAME to match COMMAND.\n  --block-signal, --ignore-signal, --default-signal and --list-signal-handling require signal mask and disposition access.\n",
   "catalog_options": [
     "chdir",
     "ignore-environment",
@@ -11,7 +11,17 @@
     "help",
     "version"
   ],
-  "readme_options": ["ignore-environment","unset","null","chdir","split-string","help","version"],
+  "readme_options": [
+    "ignore-environment",
+    "unset",
+    "null",
+    "chdir",
+    "split-string",
+    "help",
+    "version",
+    "debug",
+    "argv0"
+  ],
   "options": [
     {
       "name": "ignore-environment",
@@ -101,6 +111,41 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "-v",
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Trace environment edits and command arguments on stderr.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "argv0",
+      "aliases": [
+        "-a",
+        "--argv0"
+      ],
+      "value": "required",
+      "description": "Set the child program name. A distinct argv[0] is unavailable.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "signals",
+      "aliases": [
+        "--block-signal",
+        "--ignore-signal",
+        "--default-signal",
+        "--list-signal-handling"
+      ],
+      "value": "adapter",
+      "description": "Child signal masks and dispositions are unavailable.",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [],

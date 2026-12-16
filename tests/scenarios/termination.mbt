@@ -21,8 +21,18 @@ async fn timeout_command_scenario(root : String, work : String) -> Unit {
         "expire",
         ["2s", helper, "--test-helper", "wait-ready"],
         "ready\n",
-        "timeout: command timed out\n",
+        "",
         124,
+      ),
+      (
+        "disabled",
+        [
+          "-fp", "-k", "1", "-sTERM", "0", helper, "--option-test-helper", "printf",
+          "done",
+        ],
+        "done",
+        "",
+        0,
       ),
       (
         "invalid",

@@ -24,9 +24,12 @@ Write each input byte to stdout and every file operand. Files are truncated unle
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-p` | Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe. |
+| `-i`, `--ignore-interrupts` | Keep copying on interrupt. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
+
+`-i` removes SIGINT from the runtime's cancellation signals. Output failures still follow the selected `--output-error` policy.
 
 On POSIX, `tee` requests mode `0666` for new files. A umask of `0002` gives mode `0664`. Existing files retain their permissions.
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zip",
-  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:paths:0}}\n{{help:from-date:0}}\n{{help:before-date:0}}\n{{help:to-crlf:0}}\n{{help:from-crlf:0}}\n{{help:entry-comments:0}}\n{{help:archive-comment:0}}\n{{help:force-descriptors:0}}\n{{help:verbose:0}}\n{{help:display-bytes:0}}\n{{help:display-counts:0}}\n{{help:display-usize:0}}\n{{help:display-volume:0}}\n{{help:more-help:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n",
+  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:paths:0}}\n{{help:from-date:0}}\n{{help:before-date:0}}\n{{help:to-crlf:0}}\n{{help:from-crlf:0}}\n{{help:entry-comments:0}}\n{{help:archive-comment:0}}\n{{help:force-descriptors:0}}\n{{help:verbose:0}}\n{{help:display-bytes:0}}\n{{help:display-counts:0}}\n{{help:display-usize:0}}\n{{help:display-volume:0}}\n{{help:more-help:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns, -nw, --no-wild, -ws, --wild-stop-dirs  Control matching.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
   "catalog_options": [
     "recursive",
     "quiet",
@@ -645,6 +645,453 @@
       "help_lines": [
         "  -h2, --more-help  Explain dates, text conversion and comments."
       ]
+    },
+    {
+      "name": "delete",
+      "aliases": [
+        "-d",
+        "--delete"
+      ],
+      "value": "none",
+      "description": "Delete selected entries from an archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d"
+    },
+    {
+      "name": "update",
+      "aliases": [
+        "-u",
+        "--update"
+      ],
+      "value": "none",
+      "description": "Update older entries and add new files.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "u"
+    },
+    {
+      "name": "freshen",
+      "aliases": [
+        "-f",
+        "--freshen"
+      ],
+      "value": "none",
+      "description": "Update existing entries only.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f"
+    },
+    {
+      "name": "grow",
+      "aliases": [
+        "-g",
+        "--grow"
+      ],
+      "value": "none",
+      "description": "Merge new entries into a local archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "g"
+    },
+    {
+      "name": "copy-entries",
+      "aliases": [
+        "--copy-entries",
+        "-U"
+      ],
+      "value": "none",
+      "description": "Copy selected entries to a new output archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "output-file",
+      "aliases": [
+        "-O",
+        "--output-file"
+      ],
+      "value": "required",
+      "description": "Write a new archive at the specified path.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "O"
+    },
+    {
+      "name": "recurse-patterns",
+      "aliases": [
+        "-R",
+        "--recurse-patterns"
+      ],
+      "value": "none",
+      "description": "Recurse from the current directory and select patterns.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "R"
+    },
+    {
+      "name": "no-wild",
+      "aliases": [
+        "--no-wild"
+      ],
+      "value": "none",
+      "description": "Use literal pattern matching.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "wild-stop-dirs",
+      "aliases": [
+        "--wild-stop-dirs"
+      ],
+      "value": "none",
+      "description": "Stop single wildcards at a directory separator.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "license",
+      "aliases": [
+        "-L",
+        "--license"
+      ],
+      "value": "none",
+      "description": "Print license information.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "L"
+    },
+    {
+      "name": "show-command",
+      "aliases": [
+        "--show-command"
+      ],
+      "value": "none",
+      "description": "Display the command without writing an archive.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-options",
+      "aliases": [
+        "--show-options"
+      ],
+      "value": "none",
+      "description": "Display the available options.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "logfile-path",
+      "aliases": [
+        "--logfile-path"
+      ],
+      "value": "required",
+      "description": "Write a new progress log.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "log-append",
+      "aliases": [
+        "--log-append"
+      ],
+      "value": "none",
+      "description": "Append progress to a log.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "log-info",
+      "aliases": [
+        "--log-info"
+      ],
+      "value": "none",
+      "description": "Include entry sizes in the log.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "display-dots",
+      "aliases": [
+        "--display-dots"
+      ],
+      "value": "none",
+      "description": "Display progress dots.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "display-globaldots",
+      "aliases": [
+        "--display-globaldots"
+      ],
+      "value": "none",
+      "description": "Accumulate bytes between dots across files.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "dot-size",
+      "aliases": [
+        "--dot-size"
+      ],
+      "value": "required",
+      "description": "Specify the dot interval.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "show-unicode",
+      "aliases": [
+        "--show-unicode"
+      ],
+      "value": "none",
+      "description": "Display Unicode member names.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-just-unicode",
+      "aliases": [
+        "--show-just-unicode"
+      ],
+      "value": "none",
+      "description": "Display only non-ASCII names.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "unicode",
+      "aliases": [
+        "--unicode"
+      ],
+      "value": "required",
+      "description": "Select the UTF-8 name policy.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "temp-path",
+      "aliases": [
+        "-b",
+        "--temp-path"
+      ],
+      "value": "required",
+      "description": "Set the temporary workspace for archive editing.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "b"
+    },
+    {
+      "name": "encrypt",
+      "aliases": [
+        "-e",
+        "--encrypt"
+      ],
+      "value": "none",
+      "description": "Encrypted output is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "e"
+    },
+    {
+      "name": "password",
+      "aliases": [
+        "-P",
+        "--password"
+      ],
+      "value": "required",
+      "description": "Password-protected output is unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "P"
+    },
+    {
+      "name": "split-size",
+      "aliases": [
+        "-s",
+        "--split-size"
+      ],
+      "value": "required",
+      "description": "A single volume is supported.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "s"
+    },
+    {
+      "name": "split",
+      "aliases": [
+        "--split-bell",
+        "--split-pause",
+        "--split-verbose"
+      ],
+      "value": "none",
+      "description": "Split archives are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "fix",
+      "aliases": [
+        "-F",
+        "--fix",
+        "--fixfix",
+        "-A",
+        "--adjust-sfx",
+        "-J",
+        "--junk-sfx"
+      ],
+      "value": "none",
+      "description": "Repair and SFX rewriting are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "F",
+      "parser_spellings": true
+    },
+    {
+      "name": "filesync",
+      "aliases": [
+        "--filesync"
+      ],
+      "value": "none",
+      "description": "Synchronization with deletion is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "difference-archive",
+      "aliases": [
+        "--difference-archive"
+      ],
+      "value": "none",
+      "description": "Write new and changed files to a separate archive.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "move",
+      "aliases": [
+        "-m",
+        "--move"
+      ],
+      "value": "none",
+      "description": "Deleting input files is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "m"
+    },
+    {
+      "name": "latest-time",
+      "aliases": [
+        "-o",
+        "--latest-time"
+      ],
+      "value": "none",
+      "description": "Archive timestamp updates are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "o"
+    },
+    {
+      "name": "dos-names",
+      "aliases": [
+        "-k",
+        "--DOS-names"
+      ],
+      "value": "none",
+      "description": "Convert simple member paths to DOS 8.3 names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "k",
+      "parser_spellings": true
+    },
+    {
+      "name": "symlinks",
+      "aliases": [
+        "-y",
+        "--symlinks"
+      ],
+      "value": "none",
+      "description": "Stored symlink text is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "y"
+    },
+    {
+      "name": "fifo",
+      "aliases": [
+        "--fifo"
+      ],
+      "value": "none",
+      "description": "FIFO archiving is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "regex",
+      "aliases": [
+        "--regex"
+      ],
+      "value": "none",
+      "description": "Regular expression file selection is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "force-zip64",
+      "aliases": [
+        "--force-zip64"
+      ],
+      "value": "none",
+      "description": "Forced Zip64 output is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-debug",
+      "aliases": [
+        "--show-debug"
+      ],
+      "value": "none",
+      "description": "Print selected archive entries.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "extended",
+      "aliases": [
+        "-DF",
+        "-FF",
+        "-FI",
+        "-FS",
+        "-RE",
+        "-UN",
+        "-dd",
+        "-dg",
+        "-ds",
+        "-fz",
+        "-la",
+        "-lf",
+        "-li",
+        "-mm",
+        "-nw",
+        "-sU",
+        "-sb",
+        "-sc",
+        "-sd",
+        "-so",
+        "-sp",
+        "-su",
+        "-sv",
+        "-ws"
+      ],
+      "value": "adapter",
+      "description": "Info-ZIP multi-letter options are parsed before short clusters.",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [
@@ -691,7 +1138,44 @@
         "display-counts",
         "display-usize",
         "display-volume",
-        "more-help"
+        "more-help",
+        "delete",
+        "update",
+        "freshen",
+        "grow",
+        "copy-entries",
+        "output-file",
+        "recurse-patterns",
+        "no-wild",
+        "wild-stop-dirs",
+        "license",
+        "show-command",
+        "show-options",
+        "logfile-path",
+        "log-append",
+        "log-info",
+        "display-dots",
+        "display-globaldots",
+        "dot-size",
+        "show-unicode",
+        "show-just-unicode",
+        "unicode",
+        "temp-path",
+        "encrypt",
+        "password",
+        "split-size",
+        "split",
+        "fix",
+        "filesync",
+        "difference-archive",
+        "move",
+        "latest-time",
+        "dos-names",
+        "symlinks",
+        "fifo",
+        "regex",
+        "force-zip64",
+        "show-debug"
       ]
     }
   ],
@@ -725,6 +1209,19 @@
     "verbose",
     "display-bytes",
     "display-counts",
-    "display-usize"
+    "display-usize",
+    "delete",
+    "update",
+    "freshen",
+    "grow",
+    "copy-entries",
+    "output-file",
+    "recurse-patterns",
+    "no-wild",
+    "wild-stop-dirs",
+    "license",
+    "show-command",
+    "show-options",
+    "logfile-path"
   ]
 }

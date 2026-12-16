@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "sort",
-  "help": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n{{help:files0-from:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n{{help:numeric-sort:0}}\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n{{help:files0-from:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n{{help:numeric-sort:0}}\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n  --debug  Underline keys in the sorted output.\n  --parallel=N  Accept a positive worker limit (single worker).\n  --compress-program=PROG  External compression is unavailable.\n",
   "catalog_options": [
     "batch-size",
     "buffer-size",
@@ -40,7 +40,10 @@
     "output",
     "buffer-size",
     "help",
-    "version"
+    "version",
+    "debug",
+    "parallel",
+    "compress-program"
   ],
   "options": [
     {
@@ -378,6 +381,36 @@
       "help_lines": [
         "      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin)."
       ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Underline the selected keys and report the ordering on stderr.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "parallel",
+      "aliases": [
+        "--parallel"
+      ],
+      "value": "required",
+      "description": "Validate the worker limit. This build uses one worker.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "compress-program",
+      "aliases": [
+        "--compress-program"
+      ],
+      "value": "required",
+      "description": "External compression of temporary files is unavailable.",
+      "repeatable": true,
+      "allow_attached": true
     }
   ],
   "tables": [
@@ -411,7 +444,10 @@
         "key",
         "field-separator",
         "help",
-        "files0-from"
+        "files0-from",
+        "debug",
+        "parallel",
+        "compress-program"
       ]
     }
   ]

@@ -290,10 +290,14 @@ async fn run_builtin(argv : Array[String], context : Context) -> Int32? {
     }
     "set" => {
       match args {
-        ["-e"] => context.errexit = true
-        ["+e"] => context.errexit = false
-        ["-u"] => context.nounset = true
-        ["+u"] => context.nounset = false
+        [switch_] if switch_.length() == 2 &&
+          switch_[0] is ('-' | '+') &&
+          OptionFlag::parse(switch_[1:].to_owned()) is Some(flag) =>
+          if switch_[0] == '-' {
+            context.options.insert(flag)
+          } else {
+            context.options.remove(flag)
+          }
         ["--", .. rest] => context.positional = rest.to_owned()
         [] => {
           let lines = context.env.to_array().map(pair => "\{pair.0}=\{pair.1}")

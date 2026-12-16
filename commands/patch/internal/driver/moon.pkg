@@ -5,6 +5,8 @@ import {
 import {
   "cli/core/cli",
   "cli/core/fsops",
+  "cli/core/quoting",
+  "moonbitlang/core/encoding/utf8",
   "cli/core/tempio",
   "moonbitlang/async/fs",
   "moonbitlang/async/stdio",

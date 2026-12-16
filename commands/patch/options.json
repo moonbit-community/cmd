@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "patch",
-  "help": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n{{help:strip:0}}\n{{help:input:0}}\n{{help:output:0}}\n{{help:reject-file:0}}\n{{help:reject-format:0}}\n{{help:directory:0}}\n{{help:reverse:0}}\n{{help:dry-run:0}}\n{{help:quiet:0}}\n{{help:unified:0}}\n{{help:context:0}}\n{{help:normal:0}}\n{{help:binary:0}}\n{{help:ignore-whitespace:0}}\n{{help:ifdef:0}}\n{{help:batch:0}}\n{{help:forward:0}}\n{{help:force:0}}\n{{help:remove-empty-files:0}}\n{{help:fuzz:0}}\n{{help:no-backup-if-mismatch:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n{{help:strip:0}}\n{{help:input:0}}\n{{help:output:0}}\n{{help:reject-file:0}}\n{{help:reject-format:0}}\n{{help:directory:0}}\n{{help:reverse:0}}\n{{help:dry-run:0}}\n{{help:quiet:0}}\n{{help:unified:0}}\n{{help:context:0}}\n{{help:normal:0}}\n{{help:binary:0}}\n{{help:ignore-whitespace:0}}\n{{help:ifdef:0}}\n{{help:batch:0}}\n{{help:forward:0}}\n{{help:force:0}}\n{{help:remove-empty-files:0}}\n{{help:fuzz:0}}\n{{help:no-backup-if-mismatch:0}}\n{{help:help:0}}\n{{help:version:0}}\n  -b, --backup, --backup-if-mismatch, -V, --version-control=METHOD  Select backups.\n  -B PREFIX, -Y PREFIX, -z SUFFIX  Set backup naming.\n  --verbose  Report each hunk. --posix keeps empty files and disables implicit backups.\n  --quoting-style=STYLE, --read-only=POLICY, -g0  Select diagnostics and disable retrieval.\n  -e, --merge, -T, -Z require an editor, conflict merging or timestamp updates.\n",
   "catalog_options": [
     "strip",
     "input",
@@ -26,7 +26,36 @@
     "no-backup-if-mismatch",
     "version"
   ],
-  "readme_options": ["strip","input","output","reverse","normal","ignore-whitespace","ifdef","forward","dry-run","fuzz","reject-file","help","version"],
+  "readme_options": [
+    "strip",
+    "input",
+    "output",
+    "reverse",
+    "normal",
+    "ignore-whitespace",
+    "ifdef",
+    "forward",
+    "dry-run",
+    "fuzz",
+    "reject-file",
+    "help",
+    "version",
+    "backup",
+    "backup-if-mismatch",
+    "version-control",
+    "suffix",
+    "prefix",
+    "basename-prefix",
+    "posix",
+    "verbose",
+    "read-only",
+    "quoting-style",
+    "get",
+    "ed",
+    "merge",
+    "set-utc",
+    "set-time"
+  ],
   "options": [
     {
       "name": "strip",
@@ -374,6 +403,174 @@
         "  -v, --version       display version and exit"
       ],
       "short": "v"
+    },
+    {
+      "name": "backup",
+      "aliases": [
+        "-b",
+        "--backup"
+      ],
+      "value": "none",
+      "description": "Always save the original file before a supported write.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "b"
+    },
+    {
+      "name": "backup-if-mismatch",
+      "aliases": [
+        "--backup-if-mismatch"
+      ],
+      "value": "none",
+      "description": "Retain originals on offsets, fuzz or failures.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "version-control",
+      "aliases": [
+        "-V",
+        "--version-control"
+      ],
+      "value": "required",
+      "description": "Choose simple, numbered or existing backups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "V"
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "-z",
+        "--suffix"
+      ],
+      "value": "required",
+      "description": "Set the simple backup suffix.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "z"
+    },
+    {
+      "name": "prefix",
+      "aliases": [
+        "-B",
+        "--prefix"
+      ],
+      "value": "required",
+      "description": "Set the backup path prefix.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "B"
+    },
+    {
+      "name": "basename-prefix",
+      "aliases": [
+        "-Y",
+        "--basename-prefix"
+      ],
+      "value": "required",
+      "description": "Prefix the final component of backup names.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "Y"
+    },
+    {
+      "name": "posix",
+      "aliases": [
+        "--posix"
+      ],
+      "value": "none",
+      "description": "Disable automatic mismatch backups and retain empty files.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Report successful hunks even without offsets.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "read-only",
+      "aliases": [
+        "--read-only"
+      ],
+      "value": "required",
+      "description": "Choose ignore, warn or fail for read-only inputs.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "quoting-style",
+      "aliases": [
+        "--quoting-style"
+      ],
+      "value": "required",
+      "description": "Choose literal or shell quoting in file diagnostics.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "get",
+      "aliases": [
+        "-g",
+        "--get"
+      ],
+      "value": "required",
+      "description": "Set version control retrieval policy. Only disabled retrieval is supported.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "g"
+    },
+    {
+      "name": "ed",
+      "aliases": [
+        "-e",
+        "--ed"
+      ],
+      "value": "none",
+      "description": "External ed scripts are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "e"
+    },
+    {
+      "name": "merge",
+      "aliases": [
+        "--merge"
+      ],
+      "value": "optional",
+      "description": "Conflict marker merging is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "set-utc",
+      "aliases": [
+        "-Z",
+        "--set-utc"
+      ],
+      "value": "none",
+      "description": "Setting UTC timestamps is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "Z"
+    },
+    {
+      "name": "set-time",
+      "aliases": [
+        "-T",
+        "--set-time"
+      ],
+      "value": "none",
+      "description": "Setting local timestamps is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "T"
     }
   ],
   "tables": [
@@ -403,7 +600,22 @@
         "fuzz",
         "no-backup-if-mismatch",
         "help",
-        "version"
+        "version",
+        "backup",
+        "backup-if-mismatch",
+        "version-control",
+        "suffix",
+        "prefix",
+        "basename-prefix",
+        "posix",
+        "verbose",
+        "read-only",
+        "quoting-style",
+        "get",
+        "ed",
+        "merge",
+        "set-utc",
+        "set-time"
       ]
     }
   ]

@@ -92,6 +92,23 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "uname-unavailable-processor-columns",
+      "command": "uname",
+      "args": [
+        "-ip"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "unknown unknown\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "df",
-  "help": "Usage: df --output=FIELDS FILE...\n{{help:output:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n",
+  "help": "Usage: df [OPTION]... --output=FIELDS [FILE...]\n{{help:output:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns or omit paths to list mounts. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n  -a, --all  Include dummy and duplicate mounts. -l, --local excludes remote mounts.\n  -t, --type=TYPE  Include TYPE. -x, --exclude-type=TYPE excludes TYPE.\n  --total  Append a summary row. --no-sync is the default. --sync is unavailable.\n  -B, -H, -h and -k select capacity units. -P, -T and -i conflict with --output.\n",
   "catalog_options": [
     "output",
     "help",
@@ -46,6 +46,180 @@
       "help_lines": [
         "  --version  Show the package version."
       ]
+    },
+    {
+      "name": "block-size",
+      "aliases": [
+        "-B",
+        "--block-size"
+      ],
+      "value": "required",
+      "description": "Select size units for capacity fields.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "B"
+    },
+    {
+      "name": "si",
+      "aliases": [
+        "-H",
+        "--si"
+      ],
+      "value": "none",
+      "description": "Use decimal units.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "H"
+    },
+    {
+      "name": "portability",
+      "aliases": [
+        "-P",
+        "--portability"
+      ],
+      "value": "none",
+      "description": "Request portable capacity output.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "P"
+    },
+    {
+      "name": "print-type",
+      "aliases": [
+        "-T",
+        "--print-type"
+      ],
+      "value": "none",
+      "description": "Request capacity output with filesystem types.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "T"
+    },
+    {
+      "name": "all",
+      "aliases": [
+        "-a",
+        "--all"
+      ],
+      "value": "none",
+      "description": "Include dummy and duplicate mounts in the mount list.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "a"
+    },
+    {
+      "name": "human-readable",
+      "aliases": [
+        "-h",
+        "--human-readable"
+      ],
+      "value": "none",
+      "description": "Use binary units.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "h"
+    },
+    {
+      "name": "inodes",
+      "aliases": [
+        "-i",
+        "--inodes"
+      ],
+      "value": "none",
+      "description": "Request inode counts.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i"
+    },
+    {
+      "name": "k",
+      "aliases": [
+        "-k"
+      ],
+      "value": "none",
+      "description": "Use 1024-byte units.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "k",
+      "parser_spellings": true
+    },
+    {
+      "name": "local",
+      "aliases": [
+        "-l",
+        "--local"
+      ],
+      "value": "none",
+      "description": "Exclude remote filesystems.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l"
+    },
+    {
+      "name": "type",
+      "aliases": [
+        "-t",
+        "--type"
+      ],
+      "value": "required",
+      "description": "Include filesystems of this type.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "t"
+    },
+    {
+      "name": "v",
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "Accepted for compatibility.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "parser_spellings": true
+    },
+    {
+      "name": "exclude-type",
+      "aliases": [
+        "-x",
+        "--exclude-type"
+      ],
+      "value": "required",
+      "description": "Exclude filesystems of this type.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "x"
+    },
+    {
+      "name": "sync",
+      "aliases": [
+        "--sync"
+      ],
+      "value": "none",
+      "description": "Request filesystem synchronization. Global sync is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-sync",
+      "aliases": [
+        "--no-sync"
+      ],
+      "value": "none",
+      "description": "Skip filesystem synchronization.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "total",
+      "aliases": [
+        "--total"
+      ],
+      "value": "none",
+      "description": "Append a total row.",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [
@@ -55,7 +229,22 @@
       "options": [
         "output",
         "help",
-        "version"
+        "version",
+        "block-size",
+        "si",
+        "portability",
+        "print-type",
+        "all",
+        "human-readable",
+        "inodes",
+        "k",
+        "local",
+        "type",
+        "v",
+        "exclude-type",
+        "sync",
+        "no-sync",
+        "total"
       ]
     }
   ]

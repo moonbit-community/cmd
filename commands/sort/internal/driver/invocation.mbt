@@ -32,6 +32,7 @@ fn normalized_args(
       if [
           "--key", "--field-separator", "--output", "--random-source", "--sort",
           "--buffer-size", "--temporary-directory", "--batch-size", "--files0-from",
+          "--parallel", "--compress-program",
         ].contains(arg) {
         value_next = true
       } else if arg.has_prefix("-") && !arg.has_prefix("--") {
@@ -102,6 +103,20 @@ async fn prepare_output(path : String, merge : Bool) -> Unit {
 
 ///|
 async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
+  for value in parsed.values("parallel") {
+    let (count, end) = resource_number(value, "--parallel")
+    guard end == value.length() else {
+      raise @order.CliError("sort: invalid --parallel argument '\{value}'")
+    }
+    guard count > 0 else {
+      raise @order.CliError("sort: number in parallel must be nonzero")
+    }
+  }
+  if parsed.contains("compress-program") {
+    raise @order.CliError(
+      "sort: external compression of temporary runs is unavailable",
+    )
+  }
   let (budget, fan_in) = resource_controls(parsed)
   let output_path = one_path(parsed, "output", "output files")
   let source = one_path(parsed, "random-source", "random sources")
@@ -135,6 +150,37 @@ async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
   let seed = if need_random { random_seed(source) } else { b"" }
   let check = parsed.contains("check") || parsed.contains("check-quiet")
   let check_letter = if parsed.contains("check-quiet") { "C" } else { "c" }
+  let debug = parsed.contains("debug")
+  if debug {
+    if check || output_path is Some(_) {
+      raise @order.CliError(
+        "sort: options '--debug -\{if check {check_letter}else{"o"}}' are incompatible",
+      )
+    }
+    @stdio.stderr.text.write(
+      "sort: text ordering performed using simple byte comparison\n",
+    )
+    if (
+        specs.is_empty() &&
+        global.mode is (Numeric | GeneralNumeric | HumanNumeric)
+      ) ||
+      specs.any(s => {
+        s.modifiers.mode is (Numeric | GeneralNumeric | HumanNumeric)
+      }) {
+      @stdio.stderr.text.write(
+        "sort: numbers use '.' as a decimal point in this locale\n",
+      )
+    }
+    for i, spec in specs {
+      if separator is None &&
+        !spec.start.skip_blanks &&
+        spec.modifiers.mode is Lexical {
+        @stdio.stderr.text.write(
+          "sort: leading blanks are significant in key \{i+1}; consider also specifying 'b'\n",
+        )
+      }
+    }
+  }
   if check && output_path is Some(_) {
     raise @order.CliError("sort: options '-\{check_letter}o' are incompatible")
   }
@@ -163,6 +209,7 @@ async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
     stable=parsed.contains("stable"),
     merge=parsed.contains("merge"),
     check~,
+    debug~,
     diagnose=parsed.contains("check"),
     seed~,
     output_path~,

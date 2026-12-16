@@ -76,10 +76,9 @@ pub fn Entry::describe(
   } else {
     "0"
   }
-  let (seconds, nanos) = match (source_mtime, attrs.mtime) {
-    (Some(seconds), _) => (seconds, 0)
-    (_, Some(stored)) => stored
-    _ => (number(header[136:148]), 0)
+  let (seconds, nanos) = match source_mtime {
+    Some(seconds) => (seconds, 0)
+    None => self.modified()
   }
   let date = zone.at_unix(seconds)
   let timestamp = @time_zone.format(
@@ -118,4 +117,17 @@ pub fn Entry::describe(
   ) +
   display_name +
   target
+}
+
+///|
+pub fn Entry::modified(self : Entry) -> (Int64, Int32) raise {
+  match self.attributes.mtime {
+    Some(time) => time
+    None => (number(self.header[136:148]), 0)
+  }
+}
+
+///|
+pub fn Entry::permissions(self : Entry) -> Int32 raise {
+  number(self.header[100:108]).to_int() & 0o777
 }

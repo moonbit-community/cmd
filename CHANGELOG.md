@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-16
+
+- Development adds 510 upstream option spellings across 25 commands. The compatibility guide records limits on process control, file metadata, language modes and archive edits.
+
 ## 2026-12-15
 
 - Development `patch` saves mismatch backups using the shared `core` backup name selection. `tar` supports PAX global header names.

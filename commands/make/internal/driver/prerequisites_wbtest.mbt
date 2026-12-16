@@ -10,6 +10,7 @@ fn secondary_database() -> Database {
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
 }
 

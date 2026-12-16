@@ -124,8 +124,7 @@ priv struct Context {
   mut error_channel : Int32
   mut output_buffer_allocated : Bool
   functions : Map[String, Array[Job]]
-  mut errexit : Bool
-  mut nounset : Bool
+  options : Set[OptionFlag]
   mut return_status : Int32?
   mut loop_control : LoopControl?
   mut loop_depth : Int32

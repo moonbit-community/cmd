@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "kill",
-  "help": "Usage: kill -l SIGNAL\nTranslate the portable HUP, INT and TERM signals.\n  -l, --list  Translate a supported POSIX signal name or number.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: kill [-l [SIGNAL] | -L]\nTranslate signals on Linux and macOS.\n  -l, --list  List signals or translate a name or number.\n{{help:help:0}}\n{{help:version:0}}\n  -L, --table  Display numbered Linux signals.\n  -s, --signal and -q, --queue require arbitrary PID signal delivery.\n  -h, -V  Show help or version.\n",
   "catalog_options": [
     "list"
   ],
@@ -21,7 +21,8 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "description": "Show help.",
@@ -29,12 +30,14 @@
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
-      ]
+      ],
+      "short": "h"
     },
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show the version.",
@@ -42,7 +45,44 @@
       "allow_attached": false,
       "help_lines": [
         "      --version   display version and exit"
-      ]
+      ],
+      "short": "V"
+    },
+    {
+      "name": "signal",
+      "aliases": [
+        "-s",
+        "--signal"
+      ],
+      "value": "required",
+      "description": "Select a signal for delivery. Arbitrary PID delivery is unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "s"
+    },
+    {
+      "name": "queue",
+      "aliases": [
+        "-q",
+        "--queue"
+      ],
+      "value": "required",
+      "description": "Specify a queued value. Queued signals are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "q"
+    },
+    {
+      "name": "table",
+      "aliases": [
+        "-L",
+        "--table"
+      ],
+      "value": "none",
+      "description": "Display standard Linux signal numbers and names.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "L"
     }
   ],
   "tables": [
@@ -52,7 +92,10 @@
       "options": [
         "list",
         "help",
-        "version"
+        "version",
+        "signal",
+        "queue",
+        "table"
       ]
     }
   ]

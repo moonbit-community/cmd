@@ -54,6 +54,10 @@ pub async fn select(
   directories~ : Bool,
   required~ : Bool,
   dates? : DateRange,
+  literal~ : Bool = false,
+  stop_dirs~ : Bool = false,
+  recurse_patterns~ : ArrayView[String] = [],
+  dos_names~ : Bool = false,
   includes~ : ArrayView[String],
   excludes~ : ArrayView[String],
   warn : async (String) -> Unit,
@@ -62,13 +66,19 @@ pub async fn select(
   let sources : Map[String, String] = Map([])
   fn patterns(names : ArrayView[String]) -> @zip_glob.Patterns {
     if junk_paths {
-      @zip_glob.Patterns::new(names.map(@fsops.basename), insensitive=false)
+      @zip_glob.Patterns::new(
+        names.map(@fsops.basename),
+        insensitive=false,
+        literal~,
+        stop_dirs~,
+      )
     } else {
-      @zip_glob.Patterns::new(names, insensitive=false)
+      @zip_glob.Patterns::new(names, insensitive=false, literal~, stop_dirs~)
     }
   }
   let wanted = patterns(includes)
   let omitted = patterns(excludes)
+  let recursive_names = patterns(recurse_patterns)
   @archivefs.walk(
     paths,
     recursive~,
@@ -85,6 +95,11 @@ pub async fn select(
         return
       }
       let full = if directory { source + "/" } else { source }
+      if !recurse_patterns.is_empty() &&
+        !recursive_names.matches(@utf8.encode(full)) &&
+        !recursive_names.matches(@utf8.encode(@fsops.basename(source))) {
+        return
+      }
       if !includes.is_empty() || !excludes.is_empty() {
         let bytes = @utf8.encode(full)
         if (!includes.is_empty() && !wanted.matches(bytes)) ||
@@ -100,6 +115,7 @@ pub async fn select(
         }
       }
       let name = if junk_paths { @fsops.basename(source) } else { full }
+      let name = if dos_names { dos_name(name) } else { name }
       if sources.get(name) is Some(previous) {
         raise Duplicate(previous, source, name)
       }
@@ -117,4 +133,41 @@ pub async fn Entry::size(self : Entry) -> UInt64 {
   } else {
     @fs.file_size(self.source).reinterpret_as_uint64()
   }
+}
+
+///|
+fn dos_name(path : String) -> String {
+  fn component(text : StringView, limit : Int32) -> String {
+    let out = StringBuilder()
+    let mut count = 0
+    for c in text {
+      if count >= limit {
+        break
+      }
+      if c is (' ' | '.') {
+        continue
+      }
+      count += 1
+      out.write_char(
+        if c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_' | '-') {
+          c
+        } else {
+          '_'
+        },
+      )
+    }
+    out.to_string().to_upper()
+  }
+  path
+  .split("/")
+  .map(part => {
+    if part.rev_split_once(".") is Some((base, ext)) &&
+      !base.is_empty() &&
+      !ext.is_empty() {
+      component(base, 8) + "." + component(ext, 3)
+    } else {
+      component(part, 8)
+    }
+  })
+  .join("/")
 }

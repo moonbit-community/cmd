@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tar",
-  "help": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:test-label:0}}\n{{help:label:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:hard-dereference:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:transform:0}}\n{{help:one-top-level:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-ignore:0}}\n{{help:exclude-ignore-recursive:0}}\n{{help:exclude-vcs-ignores:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n{{help:format:0}}\n{{help:posix:0}}\n{{help:pax-option:0}}\n{{help:old-archive:0}}\n{{help:old-style:0}}\n{{help:owner:0}}\n{{help:group:0}}\n{{help:mode:0}}\n{{help:mtime:0}}\n{{help:clamp-mtime:0}}\n{{help:auto-compress:0}}\n{{help:no-auto-compress:0}}\n{{help:ignore-failed-read:0}}\n{{help:read-full-records:0}}\n{{help:force-local:0}}\n{{help:touch:0}}\n{{help:no-same-owner:0}}\n{{help:no-same-permissions:0}}\n{{help:no-acls:0}}\n{{help:no-xattrs:0}}\n{{help:no-selinux:0}}\n{{help:usage:0}}\n{{help:warning:0}}\n",
+  "help": "Usage: tar -c|-t|-x|--test-label [-azO] [-f ARCHIVE] [FILE...]\n{{help:create:0}}\n{{help:list:0}}\n{{help:extract:0}}\n{{help:test-label:0}}\n{{help:label:0}}\n{{help:file:0}}\n{{help:gzip:0}}\n{{help:to-stdout:0}}\n{{help:directory:0}}\n{{help:verbose:0}}\n{{help:recursion:0}}\n{{help:no-recursion:0}}\n{{help:hard-dereference:0}}\n{{help:full-time:0}}\n{{help:utc:0}}\n{{help:numeric-owner:0}}\n{{help:keep-old-files:0}}\n{{help:skip-old-files:0}}\n{{help:strip-components:0}}\n{{help:transform:0}}\n{{help:one-top-level:0}}\n{{help:show-transformed-names:0}}\n{{help:index-file:0}}\n{{help:ignore-zeros:0}}\n{{help:blocking-factor:0}}\n{{help:record-size:0}}\n{{help:starting-file:0}}\n{{help:same-order:0}}\n{{help:occurrence:0}}\n{{help:exclude:0}}\n{{help:exclude-vcs:0}}\n{{help:exclude-ignore:0}}\n{{help:exclude-ignore-recursive:0}}\n{{help:exclude-vcs-ignores:0}}\n{{help:exclude-backups:0}}\n{{help:wildcards:0}}\n{{help:no-wildcards:0}}\n{{help:anchored:0}}\n{{help:no-anchored:0}}\n{{help:ignore-case:0}}\n{{help:no-ignore-case:0}}\n{{help:wildcards-match-slash:0}}\n{{help:no-wildcards-match-slash:0}}\n{{help:block-number:0}}\n{{help:show-omitted-dirs:0}}\n{{help:add-file:0}}\n{{help:unquote:0}}\n{{help:no-unquote:0}}\n{{help:quoting-style:0}}\n{{help:quote-chars:0}}\n{{help:no-quote-chars:0}}\n{{help:exclude-from:0}}\n{{help:sort:0}}\n{{help:files-from:0}}\n{{help:null:0}}\n{{help:no-null:0}}\n{{help:verbatim-files-from:0}}\n{{help:no-verbatim-files-from:0}}\n{{help:exclude-caches:0}}\n{{help:exclude-caches-under:0}}\n{{help:exclude-caches-all:0}}\n{{help:exclude-tag:0}}\n{{help:exclude-tag-under:0}}\n{{help:exclude-tag-all:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nThe 64 MiB ustar profile creates and extracts new regular files and directories. Extraction requires a caller-controlled destination.\n{{help:format:0}}\n{{help:posix:0}}\n{{help:pax-option:0}}\n{{help:old-archive:0}}\n{{help:old-style:0}}\n{{help:owner:0}}\n{{help:group:0}}\n{{help:mode:0}}\n{{help:mtime:0}}\n{{help:clamp-mtime:0}}\n{{help:auto-compress:0}}\n{{help:no-auto-compress:0}}\n{{help:ignore-failed-read:0}}\n{{help:read-full-records:0}}\n{{help:force-local:0}}\n{{help:touch:0}}\n{{help:no-same-owner:0}}\n{{help:no-same-permissions:0}}\n{{help:no-acls:0}}\n{{help:no-xattrs:0}}\n{{help:no-selinux:0}}\n{{help:usage:0}}\n{{help:warning:0}}\n  -r, --append, -u, --update, -A, --concatenate, --delete  Edit local uncompressed archives.\n  -d, --compare  Compare disk content. -W, --verify checks newly written bytes.\n  --totals, --checkpoint[=N], --checkpoint-action=ACTION  Report bytes and record progress.\n  --show-defaults, --show-snapshot-field-ranges  Print reference settings.\n  -h, --dereference, --one-file-system  Follow links or limit directory descent.\n  -N, --newer=DATE, --newer-mtime=DATE  Filter input files by time.\n  --overwrite, -U, --keep-newer-files, --backup, --suffix=SUFFIX  Control regular file replacement.\n  -p, --same-permissions  Apply regular file permission bits on POSIX.\n  External codecs, commands, snapshots, sparse files, extended metadata and unsafe paths are unavailable.\n",
   "catalog_options": [
     "create",
     "list",
@@ -1309,6 +1309,537 @@
       "help_lines": [
         "      --warning=KEYWORD  Enable or suppress a warning category."
       ]
+    },
+    {
+      "name": "append",
+      "aliases": [
+        "-r",
+        "--append"
+      ],
+      "value": "none",
+      "description": "Append files to a local uncompressed archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "r"
+    },
+    {
+      "name": "update",
+      "aliases": [
+        "-u",
+        "--update"
+      ],
+      "value": "none",
+      "description": "Append missing or newer files.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "u"
+    },
+    {
+      "name": "concatenate",
+      "aliases": [
+        "-A",
+        "--catenate",
+        "--concatenate"
+      ],
+      "value": "none",
+      "description": "Concatenate uncompressed archives.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "A",
+      "parser_spellings": true
+    },
+    {
+      "name": "delete",
+      "aliases": [
+        "--delete"
+      ],
+      "value": "none",
+      "description": "Remove selected archive members.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "compare",
+      "aliases": [
+        "-d",
+        "--diff",
+        "--compare"
+      ],
+      "value": "none",
+      "description": "Compare selected regular file data and directory kinds with disk.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d",
+      "parser_spellings": true
+    },
+    {
+      "name": "verify",
+      "aliases": [
+        "-W",
+        "--verify"
+      ],
+      "value": "none",
+      "description": "Read back and verify a newly written archive.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "W"
+    },
+    {
+      "name": "totals",
+      "aliases": [
+        "--totals"
+      ],
+      "value": "optional",
+      "description": "Report archive byte counts.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-defaults",
+      "aliases": [
+        "--show-defaults"
+      ],
+      "value": "none",
+      "description": "Print default archive settings.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-snapshot-field-ranges",
+      "aliases": [
+        "--show-snapshot-field-ranges"
+      ],
+      "value": "none",
+      "description": "Print the reference snapshot field limits.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "dereference",
+      "aliases": [
+        "-h",
+        "--dereference"
+      ],
+      "value": "none",
+      "description": "Follow symlink operands during creation.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "h"
+    },
+    {
+      "name": "overwrite",
+      "aliases": [
+        "--overwrite"
+      ],
+      "value": "none",
+      "description": "Replace existing regular files during extraction.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "unlink-first",
+      "aliases": [
+        "-U",
+        "--unlink-first"
+      ],
+      "value": "none",
+      "description": "Replace existing regular file entries.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "U"
+    },
+    {
+      "name": "backup",
+      "aliases": [
+        "--backup"
+      ],
+      "value": "optional",
+      "description": "Preserve original files during replacement.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "--suffix"
+      ],
+      "value": "required",
+      "description": "Set the backup suffix.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "newer-mtime",
+      "aliases": [
+        "--newer-mtime"
+      ],
+      "value": "required",
+      "description": "Only store files modified after DATE.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "newer",
+      "aliases": [
+        "-N",
+        "--newer",
+        "--after-date"
+      ],
+      "value": "required",
+      "description": "Filter by modification or change time.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "N",
+      "parser_spellings": true
+    },
+    {
+      "name": "checkpoint",
+      "aliases": [
+        "--checkpoint"
+      ],
+      "value": "optional",
+      "description": "Report every Nth record.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "checkpoint-action",
+      "aliases": [
+        "--checkpoint-action"
+      ],
+      "value": "required",
+      "description": "Choose echo or dot checkpoint output.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "seek",
+      "aliases": [
+        "-n",
+        "--seek"
+      ],
+      "value": "none",
+      "description": "Allow seekable input.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "n"
+    },
+    {
+      "name": "no-seek",
+      "aliases": [
+        "--no-seek"
+      ],
+      "value": "none",
+      "description": "Use sequential input.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "restrict",
+      "aliases": [
+        "--restrict"
+      ],
+      "value": "none",
+      "description": "Disable external commands.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "directory-restore",
+      "aliases": [
+        "--overwrite-dir",
+        "--no-overwrite-dir",
+        "--delay-directory-restore",
+        "--no-delay-directory-restore"
+      ],
+      "value": "none",
+      "description": "Directory metadata restoration is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "check-device",
+      "aliases": [
+        "--check-device",
+        "--no-check-device"
+      ],
+      "value": "none",
+      "description": "Device checks apply to incremental dumps.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "command-errors",
+      "aliases": [
+        "--ignore-command-error",
+        "--no-ignore-command-error"
+      ],
+      "value": "none",
+      "description": "Select command error handling.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "same-permissions",
+      "aliases": [
+        "-p",
+        "--same-permissions",
+        "--preserve-permissions"
+      ],
+      "value": "none",
+      "description": "Apply stored permission bits to new regular files.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p",
+      "parser_spellings": true
+    },
+    {
+      "name": "same-owner",
+      "aliases": [
+        "--same-owner"
+      ],
+      "value": "none",
+      "description": "Restoring owner IDs is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "codec",
+      "aliases": [
+        "-J",
+        "-j",
+        "-Z",
+        "--xz",
+        "--bzip2",
+        "--compress",
+        "--uncompress",
+        "--lzip",
+        "--lzma",
+        "--lzop",
+        "--zstd"
+      ],
+      "value": "none",
+      "description": "Non-gzip compression is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "J",
+      "parser_spellings": true
+    },
+    {
+      "name": "program",
+      "aliases": [
+        "-I",
+        "--use-compress-program",
+        "--to-command",
+        "--rmt-command",
+        "--rsh-command"
+      ],
+      "value": "required",
+      "description": "External archive programs are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "I",
+      "parser_spellings": true
+    },
+    {
+      "name": "interactive",
+      "aliases": [
+        "-w",
+        "--interactive",
+        "--confirmation"
+      ],
+      "value": "none",
+      "description": "Per-member prompts are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "w",
+      "parser_spellings": true
+    },
+    {
+      "name": "absolute-names",
+      "aliases": [
+        "-P",
+        "--absolute-names"
+      ],
+      "value": "none",
+      "description": "Unsafe archive paths remain disabled.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "P"
+    },
+    {
+      "name": "multi-volume",
+      "aliases": [
+        "-M",
+        "--multi-volume"
+      ],
+      "value": "none",
+      "description": "Multiple volumes are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "M"
+    },
+    {
+      "name": "volume-control",
+      "aliases": [
+        "-F",
+        "-L",
+        "--info-script",
+        "--new-volume-script",
+        "--tape-length",
+        "--volno-file"
+      ],
+      "value": "required",
+      "description": "Multiple volumes are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "F",
+      "parser_spellings": true
+    },
+    {
+      "name": "incremental",
+      "aliases": [
+        "-G",
+        "--incremental"
+      ],
+      "value": "none",
+      "description": "Incremental snapshots are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "G"
+    },
+    {
+      "name": "snapshot",
+      "aliases": [
+        "-g",
+        "--listed-incremental",
+        "--level"
+      ],
+      "value": "required",
+      "description": "Incremental snapshots are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "g",
+      "parser_spellings": true
+    },
+    {
+      "name": "sparse",
+      "aliases": [
+        "-S",
+        "--sparse"
+      ],
+      "value": "none",
+      "description": "Sparse archive members are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "S"
+    },
+    {
+      "name": "sparse-settings",
+      "aliases": [
+        "--hole-detection",
+        "--sparse-version"
+      ],
+      "value": "required",
+      "description": "Sparse archive members are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "metadata",
+      "aliases": [
+        "--acls",
+        "--xattrs",
+        "--selinux"
+      ],
+      "value": "none",
+      "description": "Extended metadata is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
+    },
+    {
+      "name": "metadata-pattern",
+      "aliases": [
+        "--xattrs-exclude",
+        "--xattrs-include"
+      ],
+      "value": "required",
+      "description": "Extended attributes are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "mapping",
+      "aliases": [
+        "--group-map",
+        "--owner-map"
+      ],
+      "value": "required",
+      "description": "Mapping file ownership is unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "parser_spellings": true
+    },
+    {
+      "name": "check-links",
+      "aliases": [
+        "-l",
+        "--check-links"
+      ],
+      "value": "none",
+      "description": "Link counts are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l"
+    },
+    {
+      "name": "one-file-system",
+      "aliases": [
+        "--one-file-system"
+      ],
+      "value": "none",
+      "description": "Stay on the source device using Linux mount metadata.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "keep-newer-files",
+      "aliases": [
+        "--keep-newer-files"
+      ],
+      "value": "none",
+      "description": "Keep newer files during extraction.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "atime-preserve",
+      "aliases": [
+        "--atime-preserve"
+      ],
+      "value": "optional",
+      "description": "Access time restoration is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "destructive",
+      "aliases": [
+        "--remove-files",
+        "--recursive-unlink",
+        "--keep-directory-symlink"
+      ],
+      "value": "none",
+      "description": "Source removal, recursive replacement and directory link traversal remain disabled.",
+      "repeatable": true,
+      "allow_attached": false,
+      "parser_spellings": true
     }
   ],
   "tables": [
@@ -1404,7 +1935,51 @@
         "no-xattrs",
         "no-selinux",
         "usage",
-        "warning"
+        "warning",
+        "append",
+        "update",
+        "concatenate",
+        "delete",
+        "compare",
+        "verify",
+        "totals",
+        "show-defaults",
+        "show-snapshot-field-ranges",
+        "dereference",
+        "overwrite",
+        "unlink-first",
+        "backup",
+        "suffix",
+        "newer-mtime",
+        "newer",
+        "checkpoint",
+        "checkpoint-action",
+        "seek",
+        "no-seek",
+        "restrict",
+        "directory-restore",
+        "check-device",
+        "command-errors",
+        "same-permissions",
+        "same-owner",
+        "codec",
+        "program",
+        "interactive",
+        "absolute-names",
+        "multi-volume",
+        "volume-control",
+        "incremental",
+        "snapshot",
+        "sparse",
+        "sparse-settings",
+        "metadata",
+        "metadata-pattern",
+        "mapping",
+        "check-links",
+        "one-file-system",
+        "keep-newer-files",
+        "atime-preserve",
+        "destructive"
       ]
     }
   ]

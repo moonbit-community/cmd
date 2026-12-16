@@ -6,6 +6,8 @@ import {
   "moonbitlang/core/archive/zip",
   "moonbitlang/core/buffer",
   "cli/core/platform",
+  "cli/core/tempio",
+  "moonbitlang/x/path",
 }
 
 supported_targets = "wasm"

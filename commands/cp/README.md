@@ -49,11 +49,15 @@ When several sources are supplied, the last operand must resolve to an existing 
 | `-s`, `--symbolic-link` | Make symbolic links to sources on POSIX. |
 | `--sparse VALUE` | Use always to skip zero blocks, or never for a dense copy. Auto uses buffered copying. |
 | `--reflink[=VALUE]` | Auto falls back to copying. Never disables cloning. Always requires unavailable filesystem cloning. |
+| `-l`, `--link` | Request hard links. Hard-link creation is unavailable. |
+| `-d` | Select -P and preserve links. Use --no-preserve=links to cancel preservation. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-d` requests physical traversal and link preservation. Use `--no-preserve=all` to cancel preservation. The portable API cannot create hard links for `-l` or preserve link groups.
 
 `--strip-trailing-slashes` removes source separators when copying into a directory. For a single file destination, a trailing slash on the source still requires a directory. When a destination path contains a symbolic link followed by `..`, copies use the directory reached by following that link.
 

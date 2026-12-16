@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: uname [-snrvo]\nPrint selected kernel information.\n  -s, --kernel-name  Print the kernel name.\n  -n, --nodename  Print the network node hostname on Linux.\n  -r, --kernel-release  Print the kernel release on Linux.\n  -v, --kernel-version  Print the kernel version on Linux.\n  -o, --operating-system  Print the GNU operating-system label.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: uname [-asnrvmpio]\nPrint selected kernel information.\n  -s, --kernel-name  Print the kernel name.\n  -n, --nodename  Print the network node hostname on Linux.\n  -r, --kernel-release  Print the kernel release on Linux.\n  -v, --kernel-version  Print the kernel version on Linux.\n  -o, --operating-system  Print the GNU operating-system label.\n      --help      display this help and exit\n      --version   display version and exit\n  -a, --all  Print all fields, omitting unknown processor and platform.\n  -m, --machine  Print the Linux machine type.\n  -p, --processor  Print the processor label.\n  -i, --hardware-platform  Print the hardware platform.\n"
 }
 
 ///|
@@ -15,5 +15,9 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.flag("operating-system", short='o'),
     @cli.flag("help"),
     @cli.flag("version", repeatable=false),
+    @cli.flag("all", short='a'),
+    @cli.flag("machine", short='m'),
+    @cli.flag("processor", short='p'),
+    @cli.flag("hardware-platform", short='i'),
   ]
 }

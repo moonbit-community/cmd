@@ -4,7 +4,7 @@ package "cli/df/internal/mounts"
 // Values
 pub fn columns(String) -> Array[Column] raise
 
-pub async fn table(ArrayView[Column], ArrayView[String]) -> String
+pub async fn table(ArrayView[Column], ArrayView[String], included~ : Array[String], exclude~ : Array[String], all~ : Bool, local_only~ : Bool, total~ : Bool) -> String
 
 // Errors
 

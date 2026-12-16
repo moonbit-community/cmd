@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z  Use ZipInfo listing options before the archive.\n  -Z1  List member names from the central directory.\n  -Z2  List names with optional headers, totals and archive comment.\n  -Zs  Show attributes, size, method and time.\n  -Zm  Add the compression percentage to each row.\n  -Zl  Show compressed sizes in each row.\n  -Zh  Show the archive size and entry count.\n  -Zt  Show totals for selected members.\n  -ZT  Print sortable timestamps to the second.\n  -Zz  Display the archive comment in ZipInfo mode.\n  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -z  Print the archive comment.\n  -t  Verify data and checksums for selected entries.\n  -p  Write selected file contents to stdout.\n  -c  Write selected contents to stdout with member headings.\n  -a  Convert line endings of members marked as text.\n  -aa  Convert all selected members as text.\n  -b  Reset text conversion and preserve bytes.\n  -L  Lowercase names from single-case file systems.\n  -LL  Lowercase all member names.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -q  Suppress extraction progress.\n  -qq  Suppress the final test summary.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -h, --help  Show command help.\n  -hh  Show usage with selection and conversion details.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n"
+  "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z  Use ZipInfo listing options before the archive.\n  -Z1  List member names from the central directory.\n  -Z2  List names with optional headers, totals and archive comment.\n  -Zs  Show attributes, size, method and time.\n  -Zm  Add the compression percentage to each row.\n  -Zl  Show compressed sizes in each row.\n  -Zh  Show the archive size and entry count.\n  -Zt  Show totals for selected members.\n  -ZT  Print sortable timestamps to the second.\n  -Zz  Display the archive comment in ZipInfo mode.\n  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -z  Print the archive comment.\n  -t  Verify data and checksums for selected entries.\n  -p  Write selected file contents to stdout.\n  -c  Write selected contents to stdout with member headings.\n  -a  Convert line endings of members marked as text.\n  -aa  Convert all selected members as text.\n  -b  Reset text conversion and preserve bytes.\n  -L  Lowercase names from single-case file systems.\n  -LL  Lowercase all member names.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -q  Suppress extraction progress.\n  -qq  Suppress the final test summary.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -h, --help  Show command help.\n  -hh  Show usage with selection and conversion details.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n  -o, -B, -u, -f  Replace, back up, update or freshen regular files.\n  -D, -DD  Skip timestamp restoration. -U, -UU control Unicode name escaping.\n  -I, -O CHARSET  Select UTF-8. -M streams output. -V keeps version suffixes.\n  -Zv, -Zx, -ZM, -ZI, -ZO  ZipInfo verbose output, exclusions, streaming and encoding.\n  -P accepts unencrypted archives only. -K, -X, -T, -F, -^ and -: require unsupported metadata or unsafe paths.\n"
 }
 
 ///|
@@ -25,5 +25,21 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("directory", short='d'),
     @cli.flag("help", short='h'),
     @cli.flag("version"),
+    @cli.flag("overwrite", short='o').with_spellings(["-o"]),
+    @cli.flag("backup", short='B').with_spellings(["-B"]),
+    @cli.flag("update", short='u').with_spellings(["-u"]),
+    @cli.flag("freshen", short='f').with_spellings(["-f"]),
+    @cli.flag("timestamps", short='D').with_spellings(["-D"]),
+    @cli.flag("unicode", short='U').with_spellings(["-U"]),
+    @cli.flag("version-numbers", short='V').with_spellings(["-V"]),
+    @cli.option("password", short='P').with_spellings(["-P"]),
+    @cli.flag("paging", short='M').with_spellings(["-M"]),
+    @cli.option("charset", short='I').with_spellings(["-I", "-O"]),
+    @cli.flag("permissions", short='K').with_spellings(["-K"]),
+    @cli.flag("ownership", short='X').with_spellings(["-X"]),
+    @cli.flag("archive-time", short='T').with_spellings(["-T"]),
+    @cli.flag("control", short='^').with_spellings(["-^"]),
+    @cli.flag("parent", short=':').with_spellings(["-:"]),
+    @cli.flag("legacy", short='F').with_spellings(["-F"]),
   ]
 }

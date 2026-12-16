@@ -35,9 +35,10 @@ pub async fn run_main() -> Unit {
   let original_environment = @process.default_environment()
   let mut ignore_environment = false
   let mut null_output = false
+  let mut debug = false
+  let mut argv0 : String? = None
   let base_cwd = @core_env.current_dir().unwrap_or(".")
-  let mut cwd = base_cwd
-  let mut chdir_requested = false
+  let mut directory : String? = None
   let unset : Array[String] = []
   let assignments : Array[(String, String)] = []
   let command_args : Array[String] = []
@@ -51,7 +52,7 @@ pub async fn run_main() -> Unit {
       arg.length() > 2 &&
       arg.has_prefix("-") &&
       !arg.has_prefix("--") &&
-      arg[1] is ('i' | '0') {
+      arg[1] is ('i' | '0' | 'v') {
       args = args[:i].to_owned() +
         ["-" + arg[1:2].to_owned(), "-" + arg[2:].to_owned()] +
         args[i + 1:].to_owned()
@@ -66,6 +67,30 @@ pub async fn run_main() -> Unit {
       return
     } else if options && metadata_option_matches("version", arg) {
       @stdio.stdout.text.write("env \{MODULE_VERSION}\n")
+      return
+    } else if options && metadata_option_matches("debug", arg) {
+      debug = true
+    } else if options && metadata_option_matches("argv0", arg) {
+      i += 1
+      guard i < args.length() else {
+        @stdio.stderr.text.write("env: option requires an argument: \{arg}\n")
+        @core_env.exit(125)
+        return
+      }
+      argv0 = Some(args[i])
+    } else if options && arg.has_prefix("--argv0=") {
+      argv0 = Some(arg[8:].to_owned())
+    } else if options && arg.has_prefix("-a") {
+      argv0 = Some(arg[2:].to_owned())
+    } else if options &&
+      metadata_option_matches(
+        "signals",
+        arg.split("=").next().unwrap().to_owned(),
+      ) {
+      @stdio.stderr.text.write(
+        "env: signal masks and dispositions are unavailable\n",
+      )
+      @core_env.exit(125)
       return
     } else if options && metadata_option_matches("ignore-environment", arg) {
       ignore_environment = true
@@ -115,14 +140,11 @@ pub async fn run_main() -> Unit {
         return
       }
       i += 1
-      chdir_requested = true
-      cwd = @fsops.path_in(base_cwd, args[i])
+      directory = Some(args[i])
     } else if options && arg.has_prefix("--chdir=") {
-      chdir_requested = true
-      cwd = @fsops.path_in(base_cwd, arg[8:].to_owned())
+      directory = Some(arg[8:].to_owned())
     } else if options && arg.has_prefix("-C") && arg.length() > 2 {
-      chdir_requested = true
-      cwd = @fsops.path_in(base_cwd, arg[2:].to_owned())
+      directory = Some(arg[2:].to_owned())
     } else if options && metadata_option_matches("unset", arg) {
       if i + 1 >= args.length() {
         @stdio.stderr.text.write("env: option requires an argument: \{arg}\n")
@@ -155,20 +177,47 @@ pub async fn run_main() -> Unit {
     }
     i += 1
   }
+  if argv0 is Some(name) && command != Some(name) {
+    @stdio.stderr.text.write(
+      if command is None {
+        "env: must specify command with --argv0 (-a)\nTry 'env --help' for more information.\n"
+      } else {
+        "env: a distinct argv[0] is unavailable\n"
+      },
+    )
+    @core_env.exit(125)
+    return
+  }
   let variables : Map[String, String] = if ignore_environment {
+    if debug {
+      @stdio.stderr.text.write("cleaning environ\n")
+    }
     Map([])
   } else {
     original_environment
   }
   for name in unset {
+    if debug && !ignore_environment {
+      @stdio.stderr.text.write("unset:    \{name}\n")
+    }
     variables.remove(name)
   }
   for index in 0..<assignments.length() {
     let (key, value) = assignments[index]
+    if debug {
+      @stdio.stderr.text.write("setenv:   \{key}=\{value}\n")
+    }
     variables[key] = value
   }
   match command {
     None => {
+      if directory is Some(_) {
+        @stdio.stderr.text.write(
+          "env: must specify command with --chdir (-C)\nTry 'env --help' for more information.\n",
+        )
+        @core_env.exit(125)
+        return
+      }
       let lines : Array[String] = []
       for key, value in variables {
         lines.push("\{key}=\{value}")
@@ -186,7 +235,13 @@ pub async fn run_main() -> Unit {
         @core_env.exit(125)
         return
       }
-      if chdir_requested {
+      let cwd = if directory is Some(path) {
+        let cwd = @fsops.path_in(base_cwd, path)
+        if debug {
+          @stdio.stderr.text.write(
+            "chdir:    \{@quoting.shell_name(path,force=true)}\n",
+          )
+        }
         let cwd_kind = @fs.kind(cwd) catch {
           err => {
             @stdio.stderr.text.write(
@@ -206,6 +261,9 @@ pub async fn run_main() -> Unit {
             return
           }
         }
+        cwd
+      } else {
+        base_cwd
       }
       if variables.is_empty() && empty_child_environment_unavailable() {
         @stdio.stderr.text.write(
@@ -213,6 +271,21 @@ pub async fn run_main() -> Unit {
         )
         @core_env.exit(125)
         return
+      }
+      if debug {
+        if argv0 is Some(name) {
+          @stdio.stderr.text.write(
+            "argv0:     \{@quoting.shell_name(name,force=true)}\n",
+          )
+        }
+        @stdio.stderr.text.write(
+          "executing: \{program}\n   arg[0]= \{@quoting.locale_word(program)}\n",
+        )
+        for index, value in command_args {
+          @stdio.stderr.text.write(
+            "   arg[\{index+1}]= \{@quoting.locale_word(value)}\n",
+          )
+        }
       }
       let context : @process.ExecutionContext = { cwd, env: variables, }
       let code = @process.run(@process.child(program, command_args, context~)) catch {

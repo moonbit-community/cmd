@@ -57,34 +57,59 @@ pub async fn run_main() -> Unit {
   let mut interactive = false
   let mut stdin_script = false
   let mut options = true
+  let flags : Set[@shell.OptionFlag] = Set([])
+  let mut inline_source = false
   while index < arguments.length() && command is None && script_path is None {
     let argument = arguments[index]
     if options && argument == "--" {
       options = false
       index += 1
-    } else if options && metadata_option_matches("i", argument) {
-      interactive = true
+    } else if options && argument.length() > 1 && argument[0] is ('-' | '+') {
+      let enable = argument[0] == '-'
       index += 1
-    } else if options && metadata_option_matches("c", argument) {
-      if index + 1 >= arguments.length() {
-        @stdio.stderr.write("sh: -c requires a command string\n")
-        @env.exit(2)
+      for letter in argument[1:] {
+        match letter {
+          'c' => inline_source = enable
+          's' => stdin_script = enable
+          'i' => interactive = enable
+          _ => {
+            let name = if letter == 'o' {
+              guard arguments.get(index) is Some(name) else {
+                @stdio.stderr.write("sh: -o requires an option name\n")
+                @env.exit(2)
+              }
+              index += 1
+              name
+            } else {
+              letter.to_string()
+            }
+            guard @shell.OptionFlag::parse(name) is Some(flag) else {
+              @stdio.stderr.write("sh: unsupported option '\{argument}'\n")
+              @env.exit(2)
+            }
+            if enable {
+              flags.insert(flag)
+            } else {
+              flags.remove(flag)
+            }
+          }
+        }
       }
-      command = Some(arguments[index + 1])
-      index += 2
-    } else if options && metadata_option_matches("s", argument) {
-      stdin_script = true
-      index += 1
-    } else if options && argument.has_prefix("-") && argument != "-" {
-      @stdio.stderr.write("sh: unsupported option '\{argument}'\n")
-      @env.exit(2)
     } else {
-      if stdin_script {
+      if inline_source {
+        command = Some(argument)
+        index += 1
+        break
+      } else if stdin_script {
         break
       }
       script_path = Some(argument)
       index += 1
     }
+  }
+  if inline_source && command is None {
+    @stdio.stderr.write("sh: -c requires a command string\n")
+    @env.exit(2)
   }
   let name = if command is Some(_) {
     arguments.get(index).unwrap_or("sh")
@@ -96,7 +121,12 @@ pub async fn run_main() -> Unit {
   } else {
     arguments[index:].to_owned()
   }
-  let session = @shell.Session::new(name~, args=positional, interactive~)
+  let session = @shell.Session::new(
+    name~,
+    args=positional,
+    interactive~,
+    options=flags.to_array(),
+  )
   if interactive {
     session.load_startup() catch {
       err => @stdio.stderr.write("sh: startup: \{err}\n")

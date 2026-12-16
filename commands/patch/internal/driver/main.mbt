@@ -73,6 +73,20 @@ async fn run(args : ArrayView[String]) -> Int32 {
     @stdio.stdout.write("patch \{MODULE_VERSION}\n")
     return 0
   }
+  if parsed.contains("ed") || parsed.contains("merge") {
+    raise @hunks.PatchError("ed scripts and conflict merging are unavailable")
+  }
+  if parsed.last_value("get") is Some(value) && value != "0" {
+    raise @hunks.PatchError("version control retrieval is unavailable")
+  }
+  let read_only = parsed.last_value("read-only").unwrap_or("ignore")
+  guard read_only is ("ignore" | "warn" | "fail") else {
+    raise @hunks.PatchError("invalid read-only policy: " + read_only)
+  }
+  let style = parsed.last_value("quoting-style").unwrap_or("literal")
+  guard @quoting.Style::parse(style) is Some(quoting) else {
+    raise @hunks.PatchError("invalid quoting style: " + style)
+  }
   if parsed.operands.length() > 2 {
     raise @hunks.PatchError("too many operands")
   }
@@ -152,22 +166,49 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let reverse = parsed.contains("reverse")
   let dry_run = parsed.contains("dry-run")
-  let quiet = parsed.contains("quiet")
+  let verbosity = parsed.last_occurrence(["quiet", "verbose"])
+  let quiet = verbosity == Some("quiet")
   let forward = parsed.contains("forward")
   let force = parsed.contains("force")
   let batch = parsed.contains("batch")
   let remove_empty = parsed.contains("remove-empty-files")
   let write_back = !dry_run && !stdout
-  let backup = if write_back &&
-    !parsed.contains("no-backup-if-mismatch") &&
-    @env.get_env_var("POSIXLY_CORRECT") is None {
-    @fsops.backup_control(@env.get_env_var("PATCH_VERSION_CONTROL"))
+  if write_back && (parsed.contains("set-time") || parsed.contains("set-utc")) {
+    raise @hunks.PatchError("setting output timestamps is unavailable")
+  }
+  let posix = parsed.contains("posix") ||
+    @env.get_env_var("POSIXLY_CORRECT") is Some(_)
+  let always_backup = parsed.contains("backup")
+  let on_mismatch = match
+    parsed.last_occurrence(["backup-if-mismatch", "no-backup-if-mismatch"]) {
+    None => !posix
+    Some(name) => name == "backup-if-mismatch"
+  }
+  let backup = if write_back && (always_backup || on_mismatch) {
+    @fsops.backup_control(
+      if parsed.contains("version-control") {
+        parsed.last_value("version-control")
+      } else {
+        @env.get_env_var("PATCH_VERSION_CONTROL")
+      },
+    )
   } else {
     @fsops.NoBackup
   }
-  let suffix = match @env.get_env_var("SIMPLE_BACKUP_SUFFIX") {
-    Some(value) if !value.is_empty() => value
-    _ => ".orig"
+  let prefix = parsed.last_value("prefix").unwrap_or("")
+  let basename_prefix = parsed.last_value("basename-prefix").unwrap_or("")
+  let custom = prefix != "" || basename_prefix != ""
+  let suffix = match parsed.last_value("suffix") {
+    Some(s) => s
+    None if custom => ""
+    None =>
+      match @env.get_env_var("SIMPLE_BACKUP_SUFFIX") {
+        Some(value) if !value.is_empty() => value
+        _ => ".orig"
+      }
+  }
+  if !custom && suffix == "" {
+    raise @hunks.PatchError("empty backup suffix")
   }
   let targets : Array[(String, String, @hunks.Operation)?] = []
   // Validate names and the supported writeback profile before any patch writes.
@@ -206,6 +247,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
     targets.push(Some((label, path, operation)))
     if !stdout {
       let kind = @fsops.kind_if_exists(path)
+      if kind is Some(Regular) && read_only != "ignore" && !@fs.can_write(path) {
+        let message = "File \{label} is read-only"
+        if read_only == "fail" {
+          raise @hunks.PatchError(message)
+        }
+        @stdio.stderr.write("patch: warning: \{message}\n")
+      }
       if kind is Some(kind) && kind != @fs.FileKind::Regular {
         raise @hunks.PatchError("output is not a regular file: '\{path}'")
       }
@@ -307,7 +355,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       ifdef?=parsed.last_value("ifdef"),
     )
     let skipped = result.direction == Skipped
-    let delete = result.data.is_empty() && (operation == Delete || remove_empty)
+    let delete = result.data.is_empty() &&
+      ((operation == Delete && !posix) || remove_empty)
     if write_back &&
       !skipped &&
       kind is Some(_) &&
@@ -316,9 +365,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
       raise @hunks.PatchError(REWRITE_ERROR)
     }
     if !quiet {
+      let display = @utf8.decode(quoting.quote(@utf8.encode(label)))
       diagnostic.write(
         (if dry_run { "checking file " } else { "patching file " }) +
-        (if stdout { "- (read from " + label + ")" } else { label }) +
+        (if stdout { "- (read from " + display + ")" } else { display }) +
         "\n",
       )
     }
@@ -361,8 +411,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
           }
         }
         Applied(position~, offset~, fuzz~) =>
-          if offset != 0 || fuzz != 0 {
-            mismatch = true
+          if offset != 0 || fuzz != 0 || verbosity == Some("verbose") {
+            mismatch = mismatch || offset != 0 || fuzz != 0
             if quiet {
               continue
             }
@@ -413,15 +463,25 @@ async fn run(args : ArrayView[String]) -> Int32 {
     if stdout {
       @stdio.stdout.write(result.data)
     } else if write_back && !skipped {
+      let backup_path = if custom {
+        let name = @fsops.basename(label)
+        let relative = prefix +
+          label[:label.length() - name.length()].to_owned() +
+          basename_prefix +
+          name
+        @fsops.path_in(directory, relative)
+      } else {
+        path
+      }
       if kind is Some(Regular) &&
-        (rejected > 0 || mismatch) &&
-        @fsops.select_backup(path, backup, suffix~) is Some(target) {
+        (always_backup || rejected > 0 || mismatch) &&
+        @fsops.select_backup(backup_path, backup, suffix~) is Some(target) {
         // The original mode is unavailable, so keep the backup private.
         install_side_file(
           target.path,
           original,
           permission=0o600,
-          replace=target.replace,
+          replace=target.replace && !custom && !parsed.contains("suffix"),
         ).close()
       }
       if delete {

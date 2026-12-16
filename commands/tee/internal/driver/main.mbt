@@ -203,6 +203,9 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("tee \{MODULE_VERSION}\n")
     return
   }
+  if parsed.contains("ignore-interrupts") {
+    @signal.set_global_cancellation_signals([SIGTERM, SIGHUP, SIGBREAK])
+  }
   let mut mode = Traditional
   for occurrence in parsed.occurrences.get("output-error").unwrap_or([]) {
     if occurrence is Some(value) {

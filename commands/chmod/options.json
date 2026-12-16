@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "chmod",
-  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:operand-links:0}}\n{{help:logical:0}}\n{{help:physical:0}}\n{{help:dereference:0}}\n{{help:no-dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n",
+  "help": "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n{{help:silent:0}}\n  -v, --verbose          report processed entries\n{{help:preserve-root:0}}\n{{help:no-preserve-root:0}}\n{{help:operand-links:0}}\n{{help:logical:0}}\n{{help:physical:0}}\n{{help:dereference:0}}\n{{help:no-dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\nReading existing permission bits and changing Windows permissions are unavailable.\n  -c, --changes  Requires access to the original permission bits.\n",
   "catalog_options": [
     "recursive",
     "silent",
@@ -24,7 +24,8 @@
     "help",
     "version",
     "logical",
-    "no-dereference"
+    "no-dereference",
+    "changes"
   ],
   "options": [
     {
@@ -204,6 +205,18 @@
         "  -h, --no-dereference  operate on the symbolic link itself"
       ],
       "short": "h"
+    },
+    {
+      "name": "changes",
+      "aliases": [
+        "-c",
+        "--changes"
+      ],
+      "value": "none",
+      "description": "Report only changes. Requires reading the original mode.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "c"
     }
   ],
   "tables": [
@@ -223,7 +236,8 @@
         "reference",
         "verbose",
         "help",
-        "version"
+        "version",
+        "changes"
       ]
     }
   ]

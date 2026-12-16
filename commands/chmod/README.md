@@ -27,6 +27,7 @@ Use octal modes or complete symbolic assignments for regular files. With numeric
 | `--preserve-root` | Refuse recursive changes to the filesystem root or an alias. |
 | `-L` | Traverse directory symlinks throughout a recursive walk. |
 | `-h`, `--no-dereference` | Select the symlink itself. Setting symlink modes is unavailable on macOS. |
+| `-c`, `--changes` | Report only changes. Requires reading the original mode. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.

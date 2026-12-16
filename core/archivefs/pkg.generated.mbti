@@ -13,15 +13,17 @@ pub const MAX_BYTES : Int32 = 67108864
 
 pub const MAX_ENTRIES : Int32 = 65535
 
-pub async fn collect(ArrayView[String], recursive~ : Bool, check_source? : (String) -> Unit raise, on_mtime? : (Int64) -> Unit, for_operand? : (Int32) -> WalkOptions, directory_for_operand? : (Int32) -> String, on_operand? : (Int32, Int32) -> Unit, inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries, preserve_names? : Bool, hard_dereference? : Bool, order_children? : (Array[String]) -> Unit raise, missing? : async (Int32, String, @os_error.Kind) -> Unit) -> Array[Member]
+pub async fn collect(ArrayView[String], recursive~ : Bool, check_source? : (String) -> Unit raise, include_file? : async (String, String) -> Bool, on_mtime? : (Int64) -> Unit, for_operand? : (Int32) -> WalkOptions, directory_for_operand? : (Int32) -> String, on_operand? : (Int32, Int32) -> Unit, inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries, preserve_names? : Bool, hard_dereference? : Bool, dereference? : Bool, order_children? : (Array[String]) -> Unit raise, missing? : async (Int32, String, @os_error.Kind) -> Unit) -> Array[Member]
 
-pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, on_create? : async (Int32, String) -> Unit) -> Unit
+pub async fn extract(ArrayView[Member], String, skip_existing? : Bool, create_root? : Bool, junk_paths? : Bool, replacement? : (Int32) -> Replacement, on_create? : async (Int32, String) -> Unit) -> Unit
 
 pub async fn open_regular(String) -> @fs.File
 
 pub async fn read_archive(String) -> Bytes
 
 pub async fn read_bounded(&@io.BinaryReader, Int32) -> Bytes
+
+pub async fn replace_regular(String, BytesView, backup? : String) -> Unit
 
 pub async fn walk(ArrayView[String], recursive~ : Bool, sort_children? : Bool, for_operand? : (Int32) -> WalkOptions, missing? : async (String) -> Unit, async (String, @fs.FileKind) -> Unit) -> Unit
 
@@ -58,11 +60,19 @@ pub fn ExtractionPlan::new(skip_existing? : Bool, junk_paths? : Bool) -> Self
 pub struct ExtractionTarget {
   // private fields
 }
-pub async fn ExtractionTarget::write(Self, String, on_create? : async (String) -> Unit) -> Unit
+pub async fn ExtractionTarget::matches(Self, String) -> Bool
+pub async fn ExtractionTarget::write(Self, String, replacement? : Replacement, on_create? : async (String) -> Unit) -> Unit
 
 pub(all) struct Member {
   name : String
   content : Content
+}
+
+pub(all) struct Replacement {
+  archive : String
+  backup : String?
+  newer_than : Int64?
+  freshen : Bool
 }
 
 pub(all) struct WalkOptions {

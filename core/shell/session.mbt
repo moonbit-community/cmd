@@ -1,4 +1,32 @@
 ///|
+#derive(Eq, Hash)
+pub(all) enum OptionFlag {
+  Errexit
+  Nounset
+  Noexec
+  Noglob
+  Noclobber
+  Allexport
+  Verbose
+  Xtrace
+}
+
+///|
+pub fn OptionFlag::parse(name : String) -> OptionFlag? {
+  match name {
+    "e" | "errexit" => Some(Errexit)
+    "u" | "nounset" => Some(Nounset)
+    "n" | "noexec" => Some(Noexec)
+    "f" | "noglob" => Some(Noglob)
+    "C" | "noclobber" => Some(Noclobber)
+    "a" | "allexport" => Some(Allexport)
+    "v" | "verbose" => Some(Verbose)
+    "x" | "xtrace" => Some(Xtrace)
+    _ => None
+  }
+}
+
+///|
 /// A persistent shell session. Each feed owns exactly the supplied source;
 /// the session never reads command source from its command-input reader.
 struct Session {
@@ -26,6 +54,7 @@ pub fn Session::new(
   output? : &@io.Writer,
   error? : &@io.Writer,
   interactive~ : Bool = false,
+  options~ : Array[OptionFlag] = [],
 ) -> Session {
   let cwd = cwd.unwrap_or(@env.current_dir().unwrap_or("."))
   let variables = Map(env.to_array())
@@ -50,8 +79,7 @@ pub fn Session::new(
     error_channel: 2,
     output_buffer_allocated: false,
     functions: Map([]),
-    errexit: false,
-    nounset: false,
+    options: Set(options),
     return_status: None,
     loop_control: None,
     loop_depth: 0,
@@ -83,6 +111,9 @@ pub async fn Session::feed(self : Session, source : String) -> SessionResult {
     return Exit(self.context.exit_status)
   }
   self.context.expansion_failed = false
+  if self.context.options.contains(Verbose) {
+    write_output(self.context, source, error=true)
+  }
   self.pending.write_string(source)
   let text = self.pending.to_string()
   if text.has_suffix("\\\n") {
@@ -97,6 +128,9 @@ pub async fn Session::feed(self : Session, source : String) -> SessionResult {
     }
   }
   self.pending.reset()
+  if self.context.options.contains(Noexec) {
+    return Completed(0)
+  }
   errdefer {
     self.context.last_status = 2
   }
@@ -138,6 +172,9 @@ pub async fn Session::finish(self : Session) -> SessionResult {
     }
     errdefer {
       self.context.last_status = 2
+    }
+    if self.context.options.contains(Noexec) {
+      return Exit(0)
     }
     let status = run_jobs(jobs, self.context)
     return Exit(

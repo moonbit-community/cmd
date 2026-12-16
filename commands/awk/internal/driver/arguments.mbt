@@ -1,5 +1,7 @@
 ///|
 priv struct Invocation {
+  trace : Bool
+  profile : String?
   csv : Bool
   encoding : @streams.Encoding
   exec : Bool
@@ -26,6 +28,9 @@ fn assignment(text : String) -> (String, String)? {
 
 ///|
 priv enum Action {
+  Copyright
+  Listing(String, String)
+  Messages(String)
   Help
   Version
   Run(Invocation)
@@ -50,6 +55,12 @@ async fn invocation(args : ArrayView[String]) -> Action {
   let mut exec = false
   let mut restrict = false
   let mut has_program = false
+  let mut traditional = false
+  let mut lint = None
+  let mut trace = false
+  let mut profile = None
+  let mut listing = None
+  let mut messages = false
   let mut i = 0
   outer~: while i < args.length() && !exec {
     let arg = args[i]
@@ -79,7 +90,9 @@ async fn invocation(args : ArrayView[String]) -> Action {
         let matches = specs.filter(s => {
           s.name != "awk-option" && s.name.has_prefix(key)
         })
-        if matches is [only] {
+        if matches.iter().find_first(s => s.name[:] == key) is Some(exact) {
+          Some(exact)
+        } else if matches is [only] {
           Some(only)
         } else {
           None
@@ -106,6 +119,9 @@ async fn invocation(args : ArrayView[String]) -> Action {
           let value = if long { rest[1:].to_owned() } else { rest.to_owned() }
           rest = ""
           value
+        } else if spec.name
+          is ("lint" | "profile" | "pretty-print" | "debug" | "dump-variables") {
+          ""
         } else {
           guard i < args.length() else { raise Failure("missing option value") }
           i += 1
@@ -120,6 +136,25 @@ async fn invocation(args : ArrayView[String]) -> Action {
       match spec.name {
         "help" => return Help
         "version" => return Version
+        "copyright" => return Copyright
+        "posix" | "traditional" => traditional = true
+        "lint" | "lint-old" => {
+          guard value is ("" | "fatal" | "invalid" | "no-ext") else {
+            raise Failure("invalid lint mode: " + value)
+          }
+          lint = Some(value)
+        }
+        "trace" => trace = true
+        "gen-pot" => messages = true
+        "pretty-print" =>
+          listing = Some(if value == "" { "awkprof.out" } else { value })
+        "profile" =>
+          profile = Some(if value == "" { "awkprof.out" } else { value })
+        "optimize" | "no-optimize" | "use-lc-numeric" => ()
+        "bignum" | "debug" | "dump-variables" | "non-decimal-data" | "load" =>
+          raise Failure(
+            "--" + spec.name + " is unavailable in the MoonBit evaluator",
+          )
         "field-separator" => assignments.push(("FS", value))
         "assign" => {
           guard assignment(value) is Some(pair) else {
@@ -153,6 +188,41 @@ async fn invocation(args : ArrayView[String]) -> Action {
   }
   let operands = args[i:].map(arg => encoding.argument(arg))
   let program = load_program(sources, encoding)
+  let file_hooks = (traditional || lint is Some(_)) &&
+    program
+    .split("\n")
+    .any(line => {
+      let line = line.trim_start()
+      ["BEGINFILE", "ENDFILE"].any(keyword => {
+        line.strip_prefix(keyword) is Some(tail) &&
+        (tail.trim_start().has_prefix("{") || tail.trim().is_empty())
+      })
+    })
+  if traditional && (csv || sources.any(s => s is Include(_)) || file_hooks) {
+    raise Failure("GNU extensions are unavailable in compatibility mode")
+  }
+  if lint is Some(mode) {
+    let warning = if program.trim().is_empty() {
+      Some("empty program")
+    } else if mode != "invalid" && mode != "no-ext" && file_hooks {
+      Some("file hooks are a GNU extension")
+    } else {
+      None
+    }
+    if warning is Some(reason) {
+      if mode == "fatal" {
+        raise Failure(reason)
+      }
+      @stdio.stderr.text.write("awk: warning: \{reason}\n")
+    }
+  }
+  if messages {
+    return Messages(program)
+  }
+  if listing is Some(path) {
+    ignore(@awk.new_session(program))
+    return Listing(path, program)
+  }
   let sandbox : @streams.Sandbox? = if restrict {
     // The evaluator has no instruction locations. A single source line has
     // an unambiguous location even when the failure occurs in a callback.
@@ -169,5 +239,15 @@ async fn invocation(args : ArrayView[String]) -> Action {
   } else {
     None
   }
-  Run({ encoding, csv, exec, sandbox, program, assignments, operands, })
+  Run({
+    encoding,
+    csv,
+    exec,
+    sandbox,
+    program,
+    assignments,
+    operands,
+    trace,
+    profile,
+  })
 }

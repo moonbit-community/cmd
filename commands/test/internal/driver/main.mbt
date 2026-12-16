@@ -27,7 +27,7 @@ fn Parser::take(self : Parser) -> String raise TestError {
 fn is_unary(op : String) -> Bool {
   [
     "t", "n", "z", "e", "f", "d", "L", "h", "p", "S", "b", "c", "s", "N", "r", "w",
-    "x",
+    "x", "ownership", "mode",
   ].any(name => metadata_option_matches(name, op))
 }
 

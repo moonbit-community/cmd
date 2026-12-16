@@ -66,6 +66,24 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "kill-list-linux-usr1",
+      "command": "kill",
+      "args": [
+        "-l",
+        "USR1"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "10\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
     }
   ]
 }

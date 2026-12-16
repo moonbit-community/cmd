@@ -36,11 +36,17 @@ Read consecutive JSON values from files or stdin. The default filter is identity
 | `--raw-output0` | write raw strings and terminate results with NUL |
 | `--args` | Collect subsequent positional arguments as strings. |
 | `--seq` | read and write JSON text sequences separated by ASCII RS |
+| `--run-tests` | Run filter, input and expected-output blocks from a file or stdin. |
+| `--build-configuration` | Show the compiled evaluator and execution target. |
+| `--debug-trace` | Trace inputs and results on stdout. |
+| `--debug-dump-disasm` | Print the linked filter expression before evaluation. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--run-tests [FILE]` reads blank-line-separated blocks containing a filter, one JSON input and expected JSON results. The default is stdin. Debug options display the MoonBit filter representation and evaluation events. Upstream bytecode and compile-error directives are unavailable.
 
 Format filters require a name, as in `@json`. A bare `@` fails at compile time with status 3.
 

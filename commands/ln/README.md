@@ -28,11 +28,16 @@ Use -s to create a symbolic link. Relative targets, explicit target directories,
 | `--backup=CONTROL` | Select the documented backup naming policy. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-L`, `--logical` | Follow source links in hard-link mode. |
+| `-P`, `--physical` | Link the source entry in hard-link mode. |
+| `-d`, `-F`, `--directory` | Request directory hard links. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-L`, `-P`, `-d` and `-F` apply to hard links and leave `-s` symbolic link creation unchanged.
 
 A directory operand may contain a symbolic link followed by `..`. `-sr` computes the stored target from the physical parent of the new link. If an existing target link cannot be resolved, `-sr` reports the `readlink` limitation before replacing the destination.
 

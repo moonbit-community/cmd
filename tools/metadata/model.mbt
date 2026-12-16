@@ -140,7 +140,13 @@ fn validate(metadata : Metadata) -> Unit raise {
       }
     }
     guard option.aliases.all(spelling => {
-      spelling.has_prefix("-") && spelling != "-"
+      (spelling.has_prefix("-") && spelling != "-") ||
+      (
+        metadata.command == "ps" &&
+        option.value == "adapter" &&
+        spelling.length() == 1 &&
+        spelling[0] is ('a'..<='z' | 'A'..<='Z')
+      )
     }) else {
       fail("invalid option alias: " + option.name)
     }

@@ -1,6 +1,6 @@
 name = "cli/kill"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.md"
 
@@ -12,7 +12,7 @@ keywords = [ "command-line", "moonx", "wasm" ]
 
 preferred_target = "wasm"
 
-description = "Translate the portable HUP, INT and TERM signals."
+description = "List signals and translate between signal names and numbers."
 
 import {
   "cli/core@0.11.10",

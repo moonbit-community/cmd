@@ -62,7 +62,9 @@ from the supplied reader or writer.
 
 The optional `inspect_directory` callback can keep all children, select one child, keep an empty directory entry or omit the directory. Omitted directories and unselected siblings require no directory enumeration.
 
-`archivefs.ExtractionPlan` checks selected member names and conflicts before extraction. Callers can register members under different destination prefixes, then write the validated files and directories in archive order.
+`archivefs.ExtractionPlan` checks selected member names and conflicts before extraction. Callers can register members under different destination prefixes, then write the validated files and directories in archive order. Explicit replacement stages a regular file in the destination directory and optionally saves a separate backup. Callers must control the destination tree.
+
+`Session::new` accepts shell option flags. Child contexts copy the active flags. `zip_glob` supports literal names and wildcard matching within one path component.
 
 `fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Use `read_patterns` with an existing binary reader. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.
 

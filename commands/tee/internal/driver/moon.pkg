@@ -6,6 +6,7 @@ import {
   "moonbitlang/async/io",
   "moonbitlang/async/os_error",
   "moonbitlang/async/stdio",
+  "moonbitlang/async/signal",
   "moonbitlang/core/env",
 }
 

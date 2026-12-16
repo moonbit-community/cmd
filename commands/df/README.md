@@ -1,6 +1,6 @@
 # df
 
-Report selected Linux mount fields for existing paths.
+Report selected Linux mount fields for paths or visible mounts.
 
 ## Usage
 
@@ -19,12 +19,27 @@ moonx cli/df --output=file,source .
 | `--output VALUE` | Print source, fstype, target or operand file columns. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
+| `-B VALUE`, `--block-size VALUE` | Select size units for capacity fields. |
+| `-H`, `--si` | Use decimal units. |
+| `-P`, `--portability` | Request portable capacity output. |
+| `-T`, `--print-type` | Request capacity output with filesystem types. |
+| `-a`, `--all` | Include dummy and duplicate mounts in the mount list. |
+| `-h`, `--human-readable` | Use binary units. |
+| `-i`, `--inodes` | Request inode counts. |
+| `-k` | Use 1024-byte units. |
+| `-l`, `--local` | Exclude remote filesystems. |
+| `-t VALUE`, `--type VALUE` | Include filesystems of this type. |
+| `-v` | Accepted for compatibility. |
+| `-x VALUE`, `--exclude-type VALUE` | Exclude filesystems of this type. |
+| `--sync` | Request filesystem synchronization. Global sync is unavailable. |
+| `--no-sync` | Skip filesystem synchronization. |
+| `--total` | Append a total row. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 The `file` column preserves the supplied operand. When a pseudo-filesystem has several visible mounts with the same device, the mount label follows GNU selection order. The source column uses GNU's 14-character minimum when another column follows.
 
-Linux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.
+Linux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns. Without a path, list visible mounts. Filter by type with `-t` or `-x`, select local filesystems with `-l` or include dummy mounts with `-a`. `--total` adds a label row. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.
 
 See the [compatibility guide](../../docs/compatibility.md).

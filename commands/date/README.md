@@ -31,11 +31,16 @@ Format the current time or a supplied date. Supports UTC, fractional epoch value
 | `-r VALUE`, `--reference VALUE` | Format the modification time of FILE. |
 | `--rfc-3339 VALUE` | Print an RFC 3339 date, seconds or nanoseconds. |
 | `-f VALUE`, `--file VALUE` | Read and render one date per input line. A filename of - reads standard input. |
+| `--resolution` | Print the resolution of the runtime clock in seconds. |
+| `--debug` | Describe the parsed timestamp, output zone and format on stderr. |
+| `-s VALUE`, `--set VALUE` | Validate a date for setting the system clock. Clock updates are unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 Use `--help` for the complete option list.
 
 ## Notes
+
+`--resolution` reports the millisecond resolution of the runtime clock. `--debug` describes the parsed instant and output format. `--set` validates the input, then fails without changing the system clock.
 
 `-f FILE` or `--file=FILE` formats one date per line. Use `-` for standard input. Invalid records produce a diagnostic and a failing exit status while later valid dates still print.
 

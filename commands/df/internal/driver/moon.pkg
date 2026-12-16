@@ -1,5 +1,6 @@
 import {
   "cli/core/cli",
+  "cli/core/blocksize",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "cli/df/internal/mounts",

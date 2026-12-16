@@ -13,6 +13,9 @@ test "MAKEFLAGS applies the last keep-going and silent setting" {
     new_files: Set([]),
     ignore_errors: false,
     question: false,
+    trace: false,
+    touch: false,
+    symlink_times: false,
     output: MakeOutput::new(".", 0, false),
   }
   let stop = apply_makefile_flags(settings, [
@@ -43,6 +46,7 @@ async test "shell expansion keeps status newline rules and immediate assignment"
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
   parse_makefile(
     "X := $(shell printf first)\nX += $(shell printf second)\n", database, ".", 0,
@@ -75,6 +79,7 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
   parse_makefile(
     ".PHONY: all shared left right\nall: left right\nleft: shared\nright: shared\nshared:\n",
@@ -93,6 +98,9 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
     new_files: Set([]),
     ignore_errors: false,
     question: false,
+    trace: false,
+    touch: false,
+    symlink_times: false,
     output: MakeOutput::new(".", 0, false),
   }
   let ready = @semaphore.Semaphore(2)
@@ -166,6 +174,9 @@ async test "fatal expansion prevents queued targets even with keep going" {
     new_files: Set([]),
     ignore_errors: false,
     question: false,
+    trace: false,
+    touch: false,
+    symlink_times: false,
     output: MakeOutput::new(".", 0, false),
   }
   let visited : Array[String] = []
@@ -199,6 +210,7 @@ async test "make parser expands variables and merges rule dependencies" {
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
   parse_makefile(
     "NAME = output\n$(NAME): first\n$(NAME): second\n\tprintf $@:$<:$^\n", database,
@@ -227,6 +239,7 @@ async test "make parser marks phony targets declared before their rule" {
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
   parse_makefile(".PHONY: clean\nclean:\n\techo clean\n", database, ".", 0)
   guard database.rules.get("clean") is Some(rule) else {
@@ -251,6 +264,7 @@ async test "make conditionals select one rule and pattern dependencies use stems
     secondary_expansion: false,
     invocation_level: 0,
     serial_children: false,
+    warn_undefined: false,
   }
   parse_makefile(
     "MODE = yes\nifeq ($(MODE),yes)\nall: ready\n\techo yes\nelse\nall:\n\techo no\nendif\n%.o: %.c\n\techo $* $<\nfoo.o: %.o: %.c\n\techo $*\n",

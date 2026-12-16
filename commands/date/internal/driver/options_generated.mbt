@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n  -u, --utc, --universal  Use UTC.\n  -d, --date=TEXT     ISO date/time or @SECONDS (up to 9 fractional digits)\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n  -R, --rfc-email     RFC email timestamp\n  -r, --reference=FILE  Use FILE's modification time.\n      --rfc-3339=PRECISION  Use date, seconds or ns precision.\n  -f FILE, --file=FILE  Format each input date on its own line.\n      --help          display this help and exit\n      --version       display version and exit\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n"
+  "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n  -u, --utc, --universal  Use UTC.\n  -d, --date=TEXT     ISO date/time or @SECONDS (up to 9 fractional digits)\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n  -R, --rfc-email     RFC email timestamp\n  -r, --reference=FILE  Use FILE's modification time.\n      --rfc-3339=PRECISION  Use date, seconds or ns precision.\n  -f FILE, --file=FILE  Format each input date on its own line.\n      --help          display this help and exit\n      --version       display version and exit\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n  --resolution  Print the runtime clock resolution.\n  --debug  Describe the timestamp, time zone and output format.\n  -s, --set=DATE  Parse DATE. Setting the clock is unavailable.\n"
 }
 
 ///|
@@ -17,6 +17,9 @@ fn option_specs() -> Array[@cli.OptionSpec] {
     @cli.option("reference", short='r'),
     @cli.option("rfc-3339"),
     @cli.option("file", short='f'),
+    @cli.flag("resolution"),
+    @cli.flag("debug"),
+    @cli.option("set", short='s'),
   ]
 }
 

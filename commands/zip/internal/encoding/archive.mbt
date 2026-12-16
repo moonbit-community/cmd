@@ -97,6 +97,7 @@ pub async fn create(
   extra_times~ : Bool,
   endings~ : LineEndings = Preserve,
   descriptors~ : Bool = false,
+  retained? : (Bytes, Int32, BytesView),
   zone? : @time_zone.Zone,
   comments? : async (ArrayView[StoredEntry]) -> (Array[Bytes], Bytes),
 ) -> (Bytes, Array[StoredEntry]) {
@@ -110,6 +111,33 @@ pub async fn create(
   let mut input_left = @archivefs.MAX_BYTES
   let mut payload_left = @archivefs.MAX_BYTES
   let mut archive_left = @archivefs.MAX_BYTES - 22
+  // The codec has validated the retained records. Keep local offsets
+  // unchanged by writing all new members after their payloads.
+  let (prefix, count, central, old_comment) = match retained {
+    None => (b""[:], 0, b""[:], b""[:])
+    Some((bytes, count, comment)) => {
+      let end = bytes.length() - 22 - comment.length()
+      guard end >= 0 &&
+        bytes[end + 12:end + 20] is [u32le(size), u32le(offset)] &&
+        offset <= end.reinterpret_as_uint() &&
+        size == end.reinterpret_as_uint() - offset else {
+        raise @archivefs.ArchiveError(
+          "editing requires a classic single-volume ZIP",
+        )
+      }
+      (
+        bytes[:offset.reinterpret_as_int()],
+        count,
+        bytes[offset.reinterpret_as_int():end],
+        comment,
+      )
+    }
+  }
+  guard count + entries.length() <= @archivefs.MAX_ENTRIES else {
+    raise @archivefs.ArchiveError("too many archive members")
+  }
+  archive_left -= prefix.length() + central.length()
+  out.write_bytesview(prefix)
   for entry in entries {
     let filename = @utf8.encode(entry.name)
     guard filename.length() <= 65535 else {
@@ -204,10 +232,11 @@ pub async fn create(
     result.push(record)
   }
   let (notes, comment) = match comments {
-    None => ([], b"")
+    None => ([], old_comment.to_owned())
     Some(read) => read(result)
   }
   let central_offset = out.length()
+  out.write_bytesview(central)
   for i, record in result {
     let note = notes.get(i).unwrap_or(b"")
     guard note.length() <= 65535 && note.length() <= archive_left else {
@@ -222,8 +251,8 @@ pub async fn create(
   let central_size = out.length() - central_offset
   out.write_uint_le(0x06054b50U)
   out.write_uint_le(0U)
-  out.write_uint16_le(entries.length().to_uint16())
-  out.write_uint16_le(entries.length().to_uint16())
+  out.write_uint16_le((count + entries.length()).to_uint16())
+  out.write_uint16_le((count + entries.length()).to_uint16())
   out.write_uint_le(central_size.reinterpret_as_uint())
   out.write_uint_le(central_offset.reinterpret_as_uint())
   out.write_uint16_le(comment.length().to_uint16())

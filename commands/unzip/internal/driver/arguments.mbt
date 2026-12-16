@@ -52,7 +52,8 @@ fn zip_info(
           enabled = false
           continue
         }
-        '1' | '2' | 's' | 'm' | 'l' =>
+        'M' | 'x' => ()
+        '1' | '2' | 's' | 'm' | 'l' | 'v' =>
           format = if enabled {
             Some(
               match ch {
@@ -108,8 +109,29 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
       break
     }
     i += 1
+    if info_mode && arg is ("-ZI" | "-ZO" | "-I" | "-O") {
+      guard args.get(i) is Some(charset) else {
+        raise ParameterError("missing charset")
+      }
+      check_charset(charset)
+      if leading.is_empty() {
+        leading.push("-Z")
+      }
+      i += 1
+      continue
+    }
     leading.push(arg)
     if !info_mode {
+      if !arg.has_prefix("--") &&
+        arg.get_char(arg.length() - 1) is Some('I' | 'O' | 'P') &&
+        !arg.contains("d") {
+        guard args.get(i) is Some(value) else {
+          raise ParameterError("missing option value")
+        }
+        leading.push(value)
+        i += 1
+        continue
+      }
       // A short d consumes the rest of its cluster or the following argument.
       let separate = arg == "--directory" ||
         (!arg.has_prefix("--") && arg.find("d") == Some(arg.length() - 1))
@@ -130,6 +152,20 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
     None
   }
   let options = @cli.parse(if info_mode { [] } else { leading }, option_specs())
+  for charset in options.values("charset") {
+    check_charset(charset)
+  }
+  for key in options.order {
+    if key
+      is ("permissions"
+      | "ownership"
+      | "archive-time"
+      | "control"
+      | "parent"
+      | "legacy") {
+      raise ParameterError("unsupported extraction option: " + key)
+    }
+  }
   let mut directory = options.last_value("directory")
   if options.values("directory").length() > 1 {
     raise ParameterError(
@@ -141,7 +177,11 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
   let excludes = []
   let first = i + 1
   let mut all_files = first >= args.length()
-  let mut list : MemberList = Include
+  let mut list : MemberList = if info_mode && leading.contains("-Zx") {
+    Exclude
+  } else {
+    Include
+  }
   i = first
   while i < args.length() {
     let arg = args[i]
@@ -183,6 +223,9 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
       _ => ()
     }
   }
+  if options.order.filter(name => name == "unicode").length() == 1 {
+    names = Escape(names)
+  }
   {
     options,
     info,
@@ -193,5 +236,12 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
     includes,
     excludes,
     all_files,
+  }
+}
+
+///|
+fn check_charset(charset : String) -> Unit raise ParameterError {
+  guard charset.to_upper() is ("UTF-8" | "UTF8") else {
+    raise ParameterError("only UTF-8 is available")
   }
 }

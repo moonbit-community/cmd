@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub async fn create(ArrayView[@inputs.Entry], level~ : Int32, suffixes~ : ArrayView[String], extra_times~ : Bool, endings? : LineEndings, descriptors? : Bool, zone? : @time_zone.Zone, comments? : async (ArrayView[StoredEntry]) -> (Array[Bytes], Bytes)) -> (Bytes, Array[StoredEntry])
+pub async fn create(ArrayView[@inputs.Entry], level~ : Int32, suffixes~ : ArrayView[String], extra_times~ : Bool, endings? : LineEndings, descriptors? : Bool, retained? : (Bytes, Int32, BytesView), zone? : @time_zone.Zone, comments? : async (ArrayView[StoredEntry]) -> (Array[Bytes], Bytes)) -> (Bytes, Array[StoredEntry])
 
 // Errors
 
