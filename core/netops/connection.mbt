@@ -80,6 +80,9 @@ async fn connect_endpoint(
   parsed : ParsedUrl,
   proxy : ParsedUrl?,
   trust : @tls.TrustedRoot,
+  protocol? : @socket.IpProtocolPreference,
+  dial? : DialTarget,
+  keepalive? : KeepAlive,
 ) -> Connection {
   let hostname = parsed.socket_host()
   let port = parsed.socket_port()
@@ -87,12 +90,34 @@ async fn connect_endpoint(
     raise transfer_error(ConnectionFailure, "invalid URL port")
   }
   let base = match proxy {
-    None =>
-      Connection::new(
-        Plain(@socket.Tcp::connect_to_host(hostname, port=port.to_uint16())),
+    None => {
+      let destination = dial.unwrap_or({
+        host: hostname,
+        port: port.to_uint16(),
+      })
+      let socket = @socket.Tcp::connect_to_host(
+        destination.host,
+        port=destination.port,
+        protocol?,
       )
+      errdefer socket.close()
+      if keepalive is Some(config) {
+        socket.enable_keepalive(
+          idle_before_keep_alive=config.seconds,
+          keep_alive_interval=config.seconds,
+          keep_alive_count=config.probes,
+        )
+      }
+      Connection::new(Plain(socket))
+    }
     Some(proxy) => {
-      let connection = connect_endpoint(proxy, None, trust)
+      let connection = connect_endpoint(
+        proxy,
+        None,
+        trust,
+        protocol?,
+        keepalive?,
+      )
       errdefer connection.close()
       // Read only the CONNECT headers here. Extra tunnel bytes must remain
       // in the underlying public TCP/TLS reader for the origin connection.

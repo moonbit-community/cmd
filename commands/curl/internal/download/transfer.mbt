@@ -66,6 +66,9 @@ pub async fn transfer(
   let seen : Map[(String, String?, String), Bool] = Map([])
   let mut redirect_count = 0
   for ;; {
+    if options.disallow_user && parsed.user_info is Some(_) {
+      raise invalid_url("user information is not allowed in the URL")
+    }
     let origin = parsed.origin_key()
     let key = (origin, parsed.user_info, parsed.request_target())
     if seen.contains(key) {
@@ -165,7 +168,10 @@ pub async fn transfer(
     }
     let result = @netops.with_response(
       {
-        target: parsed,
+        target: match options.request_target {
+          Some(path) => { ..parsed, path, query: None, }
+          None => parsed
+        },
         host: parsed.endpoint,
         request_method,
         headers: per_request,
@@ -174,6 +180,10 @@ pub async fn transfer(
       },
       transport,
       http_version=options.http_version,
+      protocol?=options.protocol,
+      ca_file?=options.ca_file,
+      keepalive?=options.keepalive,
+      dial?=dial_target(parsed, options.destinations),
       head_response?=options.head_response,
       response_length=() => block.length,
       receive_header=event => block.receive(event, parsed, options, on_line),
@@ -261,6 +271,13 @@ pub async fn transfer(
               )
             }
           }
+          if options.redirect_protocols is Some(allowed) &&
+            !allowed.contains(next.scheme) {
+            raise transfer_error(
+              UnsupportedProtocol,
+              "redirect protocol disabled: " + next.scheme,
+            )
+          }
           emit(
             observer,
             Redirected(status=head.code, from=parsed.to_url(), to=next.to_url()),
@@ -306,6 +323,25 @@ pub async fn transfer(
             _ => ()
           }
         }
+        if options.strict_resume &&
+          options.resume_from is Some(offset) &&
+          offset > 0L &&
+          head.code == 200 {
+          raise transfer_error(
+            ProtocolFailure,
+            "HTTP server does not seem to support byte ranges. Cannot resume.",
+          )
+        }
+        let reader = @netops.ResponseBodyReader::new(
+          if options.compressed && !options.raw {
+            client.header("Content-Encoding")
+          } else {
+            None
+          },
+          rate=options.limit_rate,
+          deadline?=transport.deadline_ms,
+        )
+        let mut wire_size = 0L
         let effective_output = match (options.resume_from, head.code, output) {
           (
             Some(offset),
@@ -335,8 +371,9 @@ pub async fn transfer(
             )
           error => raise error
         }
-        let trailer : (async (Bytes) -> Unit)? = if observer is Some(_) ||
-          options.show_headers {
+        let trailer : (async (Bytes) -> Unit)? = if options.raw {
+          None
+        } else if observer is Some(_) || options.show_headers {
           Some(raw => {
             emit(observer, ResponseHeader(raw, status=head.code))
             if options.show_headers && !(output is DiscardOutput) {
@@ -351,37 +388,53 @@ pub async fn transfer(
             if !sink.deferred_open {
               sink.start(observer, response_offset)
             }
+            async fn write_body(chunk : Bytes) -> Unit {
+              if counter.received == 0L && included is Some(headers) {
+                headers.flush(sink, observer)
+              }
+              wire_size += chunk.length().to_int64()
+              reader.write(chunk, bytes => {
+                counter.write(bytes, sink, observer, response_offset)
+                if options.unbuffered {
+                  sink.flush()
+                }
+              })
+              emit(observer, Progress(received=wire_size, content_length=total))
+            }
             for ;; {
               let chunk = match
-                client.read(max_len=65536, receive_trailer?=trailer) {
+                client.read(
+                  max_len=65536,
+                  receive_trailer?=trailer,
+                  receive_framing?=if options.raw {
+                    Some(write_body)
+                  } else {
+                    None
+                  },
+                ) {
                 Data(bytes) => bytes
                 End => break
                 Incomplete(_) => raise client.incomplete_error()
               }
-              if counter.received == 0L && included is Some(headers) {
-                headers.flush(sink, observer)
-              }
-              counter.write(chunk, sink, observer, response_offset)
-              emit(
-                observer,
-                Progress(received=counter.received, content_length=total),
-              )
+              write_body(chunk)
             }
+            reader.finish()
             let expected_body_length = match response_span {
               Some(_) => response_span
               None => total
             }
             if !(head.framing is Bodyless) &&
+              !(options.raw && head.framing is Chunked) &&
               expected_body_length is Some(expected) &&
-              counter.received != expected {
+              wire_size != expected {
               raise transfer_error(
                 PartialBodyFailure,
-                "response body ended after \{counter.received} of \{expected} bytes",
+                "response body ended after \{wire_size} of \{expected} bytes",
               )
             }
             sink.start(observer, response_offset)
             sink.flush()
-            counter.received
+            wire_size
           } catch {
             @netops.TransferError(..) as transfer_failure => {
               sink.flush_after_failure()
@@ -393,7 +446,7 @@ pub async fn transfer(
               raise response_body_failure(
                 transfer_failure,
                 head.framing,
-                received_bytes=counter.received,
+                received_bytes=wire_size,
                 committed_bytes=sink.committed,
                 write_outcome_uncertain=sink.write_uncertain,
               )
@@ -411,7 +464,7 @@ pub async fn transfer(
                 context=failure_context(
                   ResponseBody,
                   framing=head.framing,
-                  received_bytes=counter.received,
+                  received_bytes=wire_size,
                   committed_bytes=sink.committed,
                   write_outcome_uncertain=sink.write_uncertain,
                 ),

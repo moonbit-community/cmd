@@ -1,5 +1,12 @@
 ///|
-async fn open_transport(target : ParsedUrl, transport : Transport) -> HttpWire {
+async fn open_transport(
+  target : ParsedUrl,
+  transport : Transport,
+  protocol? : @socket.IpProtocolPreference,
+  ca_file? : String,
+  dial? : DialTarget,
+  keepalive? : KeepAlive,
+) -> HttpWire {
   let mut created : Connection? = None
   let timeout = transport.timeout(
     transport.connect_timeout_ms,
@@ -10,10 +17,17 @@ async fn open_transport(target : ParsedUrl, transport : Transport) -> HttpWire {
       target,
       transport.proxy,
       if transport.verify_tls {
-        @tls.SystemRoot
+        if ca_file is Some(path) {
+          @tls.CustomPemFile(path)
+        } else {
+          @tls.SystemRoot
+        }
       } else {
         @tls.NoVerification
       },
+      protocol?,
+      dial?,
+      keepalive?,
     )
     created = Some(connection)
     HttpWire::new(connection)

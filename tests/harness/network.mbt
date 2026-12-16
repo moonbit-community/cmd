@@ -73,6 +73,38 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
           "Content-Length": "0",
         })
         .end_response()
+      "/content-gzip" => {
+        // gzip member containing "hello", independent of the product decoder.
+        let bytes = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xcb\x48\xcd\xc9\xc9\x07\x00\x86\xa6\x10\x36\x05\x00\x00\x00"
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Encoding": "gzip",
+          "Content-Length": bytes.length().to_string(),
+        })
+        connection..write(bytes).end_response()
+      }
+      "/linked-page" => {
+        let html = "<a href='/fixed'>hello</a><img src='/second'>"
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Type": "text/html",
+          "Content-Length": html.length().to_string(),
+        })
+        connection..write(html).end_response()
+      }
+      "/multipart-fields" => {
+        let content = body.read_all().text()
+        let valid = request.headers
+          .get("Content-Type")
+          .unwrap_or("")
+          .has_prefix("multipart/form-data; boundary=") &&
+          content.contains("name=\"label\"\r\n\r\n@literal\r\n") &&
+          content.contains("name=\"item\"; filename=\"payload.txt\"\r\n") &&
+          content.contains("\r\n\r\nfile bytes\r\n")
+        let response = if valid { "ok" } else { "no" }
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": "2",
+        })
+        connection..write(response).end_response()
+      }
       "/fixed" | "/named.txt" => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",

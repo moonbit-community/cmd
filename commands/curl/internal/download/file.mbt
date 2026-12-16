@@ -257,5 +257,8 @@ pub async fn transfer_file(
     // A successful empty transfer also creates its named output.
     sink.start(observer, 0L)
     sink.flush()
+    if observer is Some(report) {
+      report(Completed(received=counter.received, content_length=None))
+    }
   })
 }

@@ -67,8 +67,10 @@ async fn output_for(
   options : Options,
   url : String,
   index : Int32,
+  slot? : OutputName,
 ) -> @download.TransferOutput? {
-  let (name, disposition) = match options.outputs.get(index).unwrap_or(Stdout) {
+  let (name, disposition) = match
+    slot.unwrap_or_else(() => options.outputs.get(index).unwrap_or(Stdout)) {
     Stdout | Named("-") => return Some(@download.StandardOutput)
     Discard => return Some(@download.DiscardOutput)
     Named(path) => (path, false)

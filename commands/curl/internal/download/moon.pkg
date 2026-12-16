@@ -4,6 +4,7 @@ import {
   "cli/core/terminal",
   "cli/core/time_zone",
   "moonbitlang/async/io",
+  "moonbitlang/core/async/socket" @address,
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/stdio",

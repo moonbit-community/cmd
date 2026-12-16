@@ -15,7 +15,6 @@ async test "transfer sink scope closes real files on cancellation and repeated c
           content_disposition=false,
           remove_on_error=false,
         ),
-        None,
       )
       let ready = Ref(false)
       let changed = @cond_var.Cond()

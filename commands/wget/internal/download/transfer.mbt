@@ -67,7 +67,11 @@ pub async fn transfer(
     }
     seen[key] = true
     let length = body.length()
-    let prepared_headers = request_headers(headers, length, options.resume_from)
+    let offset = match options.resume_from {
+      Some(n) => Some(n)
+      None => options.start_pos
+    }
+    let prepared_headers = request_headers(headers, length, offset)
     let persistent = prepared_headers.persistent
     let per_request = prepared_headers.per_request
     if send_basic &&
@@ -107,6 +111,7 @@ pub async fn transfer(
       truncated: false,
       length: Missing,
     }
+    let raw = if options.save_headers { Some(Buffer()) } else { None }
     let result = @netops.with_response(
       {
         target: parsed,
@@ -117,6 +122,8 @@ pub async fn transfer(
         chunked: length is None && !(body is EmptyBody),
       },
       transport,
+      protocol?=options.protocol,
+      ca_file?=options.ca_file,
       response_length=() => block.length.value(),
       status_has_body=code => {
         code != 204 &&
@@ -125,7 +132,25 @@ pub async fn transfer(
           (options.content_on_error && !options.keep_output_on_not_modified)
         )
       },
-      receive_header=event => block.receive(event, options.ignore_length),
+      receive_header=event => {
+        if options.server_response || options.save_headers {
+          match event {
+            Status(_, bytes) | Field(bytes) | End(bytes) => {
+              if options.server_response {
+                emit(observer, ResponseHeader(bytes))
+              }
+              if raw is Some(buffer) {
+                if event is Status(_, _) {
+                  buffer.reset()
+                }
+                buffer.write_bytesview(bytes)
+              }
+            }
+            Eof => ()
+          }
+        }
+        block.receive(event, options.ignore_length)
+      },
       client => {
         let head = client.head()
         if !head.complete && head.code != 200 {
@@ -241,9 +266,20 @@ pub async fn transfer(
         } else {
           None
         }
+        let original = output
+        let output = response_output(
+          output,
+          parsed,
+          filename,
+          client.header("Content-Type"),
+          options,
+        )
         let rejected = (options.fail_on_http_error && head.code >= 400) ||
           options.http_error_statuses.contains(head.code)
-        if head.code == 204 ||
+        let skip_existing_file = output is FileOutput(path~, mode=Exclusive, ..) &&
+          @fs.exists(path)
+        if skip_existing_file ||
+          head.code == 204 ||
           (head.code == 416 && !(output is HeadersOnly)) ||
           (output is HeadersOnly && !rejected) {
           client.close()
@@ -255,7 +291,11 @@ pub async fn transfer(
             reason: head.reason,
             headers: head.fields,
             received: 0L,
-            output_path: output_path(output, filename),
+            output_path: if skip_existing_file {
+              None
+            } else {
+              output_path(output)
+            },
             redirects: redirect_count,
           })
         }
@@ -282,9 +322,7 @@ pub async fn transfer(
           ) {
           raise error
         }
-        let (response_offset, response_span) = client.resumed_range(
-          options.resume_from,
-        ) catch {
+        let (response_offset, response_span) = client.resumed_range(offset) catch {
           @netops.TransferError(kind~, message~, status~, context~) as error => {
             if kind == ProtocolFailure {
               raise @netops.TransferError(
@@ -299,23 +337,23 @@ pub async fn transfer(
         }
         if options.resume_from is Some(offset) && offset > 0L {
           match output {
-            FileOutput(path~, ..) if output_path(output, filename) != Some(path) =>
+            FileOutput(path~, ..) if output_path(original) != Some(path) =>
               raise transfer_error(
                 ProtocolFailure,
-                "cannot resume into a different Content-Disposition output path",
+                "cannot resume into a different output path",
               )
             _ => ()
           }
         }
         let skip_existing = if (head.code == 200 || rejected) &&
           !(head.framing is Bodyless) {
-          options.resume_from.unwrap_or(0L)
+          offset.unwrap_or(0L)
         } else {
           0L
         }
         if options.resume_from is Some(offset) && offset > 0L {
           match output {
-            FileOutput(mode=Truncate | Unique, ..) =>
+            FileOutput(mode=Truncate | Unique | Exclusive | Replace(..), ..) =>
               raise transfer_error(
                 ProtocolFailure,
                 "retaining a resumed prefix requires append output",
@@ -329,7 +367,15 @@ pub async fn transfer(
         } else {
           output
         }
-        let sink = TransferSink::new(effective_output, filename) catch {
+        let reader = @netops.ResponseBodyReader::new(
+          if options.compressed {
+            client.header("Content-Encoding")
+          } else {
+            None
+          },
+          rate=options.limit_rate,
+        )
+        let sink = TransferSink::new(effective_output) catch {
           @netops.TransferError(..) as error =>
             raise with_failure_context(
               error,
@@ -341,6 +387,9 @@ pub async fn transfer(
         let received = sink.with_scope(() => {
           try {
             sink.start(observer, response_offset)
+            if raw is Some(buffer) && options.resume_from is None {
+              sink.write(buffer.to_bytes())
+            }
             let mut skip_remaining = skip_existing
             for ;; {
               let next = client.read(max_len=65536) catch {
@@ -370,16 +419,18 @@ pub async fn transfer(
               count += chunk.length().to_int64()
               if skipped < chunk.length() {
                 sink.start(observer, response_offset)
-                sink.write(
+                reader.write(
                   if skipped == 0 {
                     chunk
                   } else {
                     chunk[skipped:].to_owned()
                   },
+                  bytes => sink.write(bytes),
                 )
               }
               emit(observer, Progress(received=count, content_length=total))
             }
+            reader.finish()
             let expected_body_length = match response_span {
               Some(_) => response_span
               None => total

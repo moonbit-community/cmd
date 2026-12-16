@@ -16,6 +16,7 @@ or cancellation. The optional `http_version` argument selects HTTP/1.0 or HTTP/1
 | with_response | Open one exchange and run a callback with its response scope. |
 | ResponseScope::head, header, content_length, resumed_range | Inspect ordered fields and framing, read combined field values, and validate a resumed byte range. |
 | ResponseScope::read, incomplete_error, sent_bytes | Read bounded chunks, describe premature EOF and observe upload progress. |
+| ResponseBodyReader::new, write, finish | Feed body chunks to an output callback, limit the encoded byte rate and validate the end of a gzip or zlib stream. |
 | ResponseLine, BodyRead | Preserve raw header/EOF events and exact body-completion boundaries. |
 | idna_host, cookie_public_suffix | Normalize hostnames and query the pinned public-suffix data. |
 
@@ -28,8 +29,11 @@ See [the generated interface](pkg.generated.mbti) for signatures and
   peer closure for close-delimited responses. Fixed lengths and chunk framing
   are still checked by the HTTP reader.
 - HTTP/1.0 and HTTP/1.1 support fixed-length, chunked, close-delimited and
-  bodyless responses. Content coding is not decoded. Earlier body bytes can
+  bodyless responses. The scope returns encoded bytes. The optional `receive_framing` callback receives validated chunk size lines, separators and trailer lines in wire order. Pass a content coding
+  to `ResponseBodyReader` for optional streaming decoding. Earlier body bytes can
   be delivered before a later framing failure.
+- The exchange can select an IP family, a direct TCP endpoint, keepalive
+  settings and a PEM trust file. The URL still supplies the TLS server name.
 - A header reader can supply its admitted body length through `response_length`.
   Returning `None` permits reading until close. Chunked and bodyless framing
   keep their HTTP precedence. The original fields remain available in the scope.

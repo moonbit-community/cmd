@@ -424,6 +424,64 @@ async fn expand_config_into(
         }
         raise ConfigOptionError(arg, "is unknown")
       }
+      if spec.name == "next" {
+        let previous = default_options()
+        previous.url_count = options.url_count
+        previous.max_file_size = options.max_file_size
+        for i in options.urls_from_file {
+          previous.urls_from_file.insert(i)
+        }
+        data.groups.push(
+          parse_options(output, file_headers~, data~, options=previous),
+        )
+        options.urls_from_file.clear()
+        options.url_count = 0
+        options.max_file_size = 0L
+        options.etag_save = None
+        options.etag_compare = None
+        file_headers.clear()
+        data.post = None
+        data.query = None
+        data.range = None
+        output.clear()
+        if previous.parallel {
+          output.push("--parallel")
+        }
+        output.append([
+          "--parallel-max",
+          previous.concurrency.to_string(),
+          "--parallel-max-host",
+          previous.per_host.to_string(),
+        ])
+        if previous.silent {
+          output.push("--silent")
+        }
+        if previous.show_error {
+          output.push("--show-error")
+        }
+        if previous.verbose {
+          output.push("--verbose")
+        }
+        if previous.fail_early {
+          output.push("--fail-early")
+        }
+        if !previous.progress_meter {
+          output.push("--no-progress-meter")
+        }
+        if previous.compact_progress {
+          output.push("--progress-bar")
+        }
+        continue
+      }
+      if spec.name == "help" {
+        if attached is None &&
+          index < args.length() &&
+          !args[index].has_prefix("-") {
+          index += 1
+        }
+        output.push("--help")
+        continue
+      }
       let takes_value = spec.takes_value
       if expand &&
         !takes_value &&

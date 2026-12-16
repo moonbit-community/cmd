@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "wget",
-  "help": "Usage: wget [OPTION]... [URL]...\n{{help:help:0}}\n{{help:version:0}}\n{{help:quiet:0}}\n{{help:output-document:0}}\n{{help:output-file:0}}\n{{help:append-output:0}}\n{{help:input-file:0}}\n{{help:continue:0}}\n{{help:timestamping:0}}\n{{help:tries:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-on-http-error:0}}\n{{help:waitretry:0}}\n                                 partial bytes survive retries and failures\n{{help:max-redirect:0}}\n{{help:content-disposition:0}}\n{{help:user-agent:0}}\n{{help:referer:0}}\n{{help:spider:0}}\n{{help:no-spider:0}}\n{{help:ignore-length:0}}\n{{help:no-ignore-length:0}}\n{{help:content-on-error:0}}\n{{help:no-content-on-error:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:no-config:0}}\n{{help:execute:0}}\n{{help:user:0}}\n{{help:password:0}}\n{{help:http-user:0}}\n{{help:http-password:0}}\n      --auth-no-challenge[=on|off] send Basic credentials before a challenge when enabled\n{{help:load-cookies:0}}\n{{help:header:1}}\n{{help:save-cookies:0}}\n{{help:keep-session-cookies:0}}\n{{help:no-cookies:0}}\n{{help:method:0}}\n{{help:body-data:0}}\n{{help:body-file:0}}\n{{help:no-check-certificate:0}}\n{{help:no-proxy:0}}\n{{help:local-encoding:0}}\n{{help:timeout:0}}\n{{help:connect-timeout:0}}\n{{help:read-timeout:0}}\n{{help:idle-timeout:0}}\n\nCompatibility limits: HTTP/HTTPS only; --method accepts GET, HEAD, POST,\nPUT, DELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded\nby the runtime millisecond timer range.\nThe passive_ftp configuration boolean is accepted without affecting HTTP.\nContent-coding bytes remain encoded; Accept-Encoding defaults to identity.\nRaw space/TAB/CR/LF/DEL in URL paths or queries uses uppercase percent escapes.\nRedirect spaces use %20 and TAB uses %09; existing escapes remain encoded.\nSet-Cookie without '=' or a valid Max-Age numeric prefix is ignored.\nWget expiry accepts decimal/hex floating prefixes; exactly -1 rejects an update.\nZero requests deletion; nonzero negative values retain stale domain-chain entries.\nOverflow follows the fixed Linux/amd64 profile; saved expiry digits round via binary64.\nExpires uses four C-locale date formats, UTC normalization and the 69 year pivot.\nMissing/GMT/signed-digit timezone tails are accepted without applying offsets.\nGNU chunk payload/trailer EOF rules apply; missing size lines or CRLF fail.\nHTTP 416 succeeds without opening transfer output; -O is initialized first.\nUnsolicited 304 exits 8. Continued GET with --content-disposition selects\nthe filename with HEAD before choosing that file's resume offset.\nMultiple URL failures retain the lowest nonzero transfer exit code.\nBasic challenges are recognized across repeated fields and quoted comma lists.\nURL credentials take field-wise precedence; omitted and empty passwords differ.\nURL credentials wait for each hop's challenge; global credentials cache by hostname.\nHTTP 401 returns 6, including missing or unsupported challenges; other HTTP errors return 8.\nASCII response cookie domains use the complete pinned ICANN/PRIVATE suffix list.\nNon-ASCII domains/hosts use the fixed non-NLS Wget label/byte-length heuristic.\nAdmission strips leading dots separately from stored Domain identity.\nRejected domains discard a matching stored cookie after request-path validation.\nCookie request paths use raw prefix matching; missing Path uses the URL directory.\nImported cookie files retain Wget's separate admission policy.\nHost-only cookies isolate nondefault ports and preserve them in saved jars.\nCookie parameters accept quoted values; Secure ignores its value, HttpOnly is ignored.\nJar lookup skips single-label parent domains and hosts with more than 32 labels.\nUTF-8 URL hosts use pinned Unicode 15 IDNA with whole-host transitional fallback.\nHost brackets mapped colons and omits the scheme's default port.\nFailed conversion retains the raw host; other input encodings are unsupported.\n",
+  "help": "Usage: wget [OPTION]... [URL]...\n{{help:help:0}}\n{{help:version:0}}\n{{help:iri:0}}\n{{help:base:0}}\n{{help:wait:0}}\n{{help:cache:0}}\n{{help:debug:0}}\n{{help:level:0}}\n{{help:quota:0}}\n{{help:accept:0}}\n{{help:mirror:0}}\n{{help:parent:0}}\n{{help:reject:0}}\n{{help:unlink:0}}\n{{help:backups:0}}\n{{help:clobber:0}}\n{{help:domains:0}}\n{{help:verbose:0}}\n{{help:cut-dirs:0}}\n{{help:progress:0}}\n{{help:relative:0}}\n{{help:no-parent:0}}\n{{help:post-data:0}}\n{{help:post-file:0}}\n{{help:recursive:0}}\n{{help:convert-links:0}}\n{{help:backup-converted:0}}\n{{help:convert-file-only:0}}\n{{help:start-pos:0}}\n{{help:force-html:0}}\n{{help:https-only:0}}\n{{help:inet4-only:0}}\n{{help:inet6-only:0}}\n{{help:limit-rate:0}}\n{{help:no-clobber:0}}\n{{help:no-verbose:0}}\n{{help:regex-type:0}}\n{{help:span-hosts:0}}\n{{help:compression:0}}\n{{help:directories:0}}\n{{help:follow-tags:0}}\n{{help:ignore-case:0}}\n{{help:ignore-tags:0}}\n{{help:random-wait:0}}\n{{help:accept-regex:0}}\n{{help:default-page:0}}\n{{help:delete-after:0}}\n{{help:reject-regex:0}}\n{{help:report-speed:0}}\n{{help:save-headers:0}}\n{{help:prefer-family:0}}\n{{help:show-progress:0}}\n{{help:ca-certificate:0}}\n{{help:no-directories:0}}\n{{help:exclude-domains:0}}\n{{help:http-keep-alive:0}}\n{{help:page-requisites:0}}\n{{help:remote-encoding:0}}\n{{help:server-response:0}}\n{{help:adjust-extension:0}}\n{{help:directory-prefix:0}}\n{{help:host-directories:0}}\n{{help:force-directories:0}}\n{{help:if-modified-since:0}}\n{{help:trust-server-names:0}}\n{{help:exclude-directories:0}}\n{{help:include-directories:0}}\n{{help:no-host-directories:0}}\n{{help:restrict-file-names:0}}\n{{help:retry-on-host-error:0}}\n{{help:protocol-directories:0}}\n{{help:quiet:0}}\n{{help:output-document:0}}\n{{help:output-file:0}}\n{{help:append-output:0}}\n{{help:input-file:0}}\n{{help:continue:0}}\n{{help:timestamping:0}}\n{{help:tries:0}}\n{{help:retry-connrefused:0}}\n{{help:retry-on-http-error:0}}\n{{help:waitretry:0}}\n                                 partial bytes survive retries and failures\n{{help:max-redirect:0}}\n{{help:content-disposition:0}}\n{{help:user-agent:0}}\n{{help:referer:0}}\n{{help:spider:0}}\n{{help:no-spider:0}}\n{{help:ignore-length:0}}\n{{help:no-ignore-length:0}}\n{{help:content-on-error:0}}\n{{help:no-content-on-error:0}}\n{{help:header:0}}\n{{help:config:0}}\n{{help:no-config:0}}\n{{help:execute:0}}\n{{help:user:0}}\n{{help:password:0}}\n{{help:http-user:0}}\n{{help:http-password:0}}\n      --auth-no-challenge[=on|off] send Basic credentials before a challenge when enabled\n{{help:load-cookies:0}}\n{{help:header:1}}\n{{help:save-cookies:0}}\n{{help:keep-session-cookies:0}}\n{{help:no-cookies:0}}\n{{help:method:0}}\n{{help:body-data:0}}\n{{help:body-file:0}}\n{{help:no-check-certificate:0}}\n{{help:no-proxy:0}}\n{{help:local-encoding:0}}\n{{help:timeout:0}}\n{{help:connect-timeout:0}}\n{{help:read-timeout:0}}\n{{help:idle-timeout:0}}\n\nCompatibility limits: HTTP/HTTPS only; --method accepts GET, HEAD, POST,\nPUT, DELETE, CONNECT, OPTIONS, TRACE, and PATCH. Timer values are bounded\nby the runtime millisecond timer range.\nThe passive_ftp configuration boolean is accepted without affecting HTTP.\nContent decoding is opt-in. Other protocols and advanced TLS options are unavailable.\nRaw space/TAB/CR/LF/DEL in URL paths or queries uses uppercase percent escapes.\nRedirect spaces use %20 and TAB uses %09; existing escapes remain encoded.\nSet-Cookie without '=' or a valid Max-Age numeric prefix is ignored.\nWget expiry accepts decimal/hex floating prefixes; exactly -1 rejects an update.\nZero requests deletion; nonzero negative values retain stale domain-chain entries.\nOverflow follows the fixed Linux/amd64 profile; saved expiry digits round via binary64.\nExpires uses four C-locale date formats, UTC normalization and the 69 year pivot.\nMissing/GMT/signed-digit timezone tails are accepted without applying offsets.\nGNU chunk payload/trailer EOF rules apply; missing size lines or CRLF fail.\nHTTP 416 succeeds without opening transfer output; -O is initialized first.\nUnsolicited 304 exits 8. Continued GET with --content-disposition selects\nthe filename with HEAD before choosing that file's resume offset.\nMultiple URL failures retain the lowest nonzero transfer exit code.\nBasic challenges are recognized across repeated fields and quoted comma lists.\nURL credentials take field-wise precedence; omitted and empty passwords differ.\nURL credentials wait for each hop's challenge; global credentials cache by hostname.\nHTTP 401 returns 6, including missing or unsupported challenges; other HTTP errors return 8.\nASCII response cookie domains use the complete pinned ICANN/PRIVATE suffix list.\nNon-ASCII domains/hosts use the fixed non-NLS Wget label/byte-length heuristic.\nAdmission strips leading dots separately from stored Domain identity.\nRejected domains discard a matching stored cookie after request-path validation.\nCookie request paths use raw prefix matching; missing Path uses the URL directory.\nImported cookie files retain Wget's separate admission policy.\nHost-only cookies isolate nondefault ports and preserve them in saved jars.\nCookie parameters accept quoted values; Secure ignores its value, HttpOnly is ignored.\nJar lookup skips single-label parent domains and hosts with more than 32 labels.\nUTF-8 URL hosts use pinned Unicode 15 IDNA with whole-host transitional fallback.\nHost brackets mapped colons and omits the scheme's default port.\nFailed conversion retains the raw host; other input encodings are unsupported.\n",
   "catalog_options": [
     "append-output",
     "body-data",
@@ -64,7 +64,13 @@
     "spider",
     "no-spider",
     "ignore-length",
-    "content-on-error"
+    "content-on-error",
+    "directory-prefix",
+    "no-clobber",
+    "post-data",
+    "server-response",
+    "recursive",
+    "compression"
   ],
   "options": [
     {
@@ -631,15 +637,17 @@
     {
       "name": "help",
       "aliases": [
-        "--help"
+        "--help",
+        "-h"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
-      ]
+        "  -h, --help  Display help and exit."
+      ],
+      "short": "h"
     },
     {
       "name": "cookies",
@@ -679,15 +687,17 @@
     {
       "name": "version",
       "aliases": [
-        "--version"
+        "--version",
+        "-V"
       ],
       "value": "none",
       "description": "Show help / package version.",
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
-      ]
+        "  -V, --version  Display version and exit."
+      ],
+      "short": "V"
     },
     {
       "name": "no-quiet",
@@ -854,6 +864,1950 @@
       "help_lines": [
         "      --no-content-on-error       discard HTTP error response bodies"
       ]
+    },
+    {
+      "name": "iri",
+      "aliases": [
+        "--iri"
+      ],
+      "description": "Enable UTF-8 host conversion.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --iri  Enable UTF-8 host conversion."
+      ]
+    },
+    {
+      "name": "base",
+      "aliases": [
+        "--base",
+        "-B"
+      ],
+      "description": "Resolve relative input URLs against this URL.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "B",
+      "help_lines": [
+        "  --base, -B VALUE  Resolve relative input URLs against this URL."
+      ]
+    },
+    {
+      "name": "glob",
+      "aliases": [
+        "--glob"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "hsts",
+      "aliases": [
+        "--hsts"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "wait",
+      "aliases": [
+        "--wait",
+        "-w"
+      ],
+      "description": "Wait between downloads.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "w",
+      "help_lines": [
+        "  --wait, -w VALUE  Wait between downloads."
+      ]
+    },
+    {
+      "name": "cache",
+      "aliases": [
+        "--cache"
+      ],
+      "description": "Control intermediary caching with --no-cache.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --cache  Control intermediary caching with --no-cache."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug",
+        "-d"
+      ],
+      "description": "Log HTTP response details.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d",
+      "help_lines": [
+        "  --debug, -d  Log HTTP response details."
+      ]
+    },
+    {
+      "name": "level",
+      "aliases": [
+        "--level",
+        "-l"
+      ],
+      "description": "Limit recursive link depth.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "l",
+      "help_lines": [
+        "  --level, -l VALUE  Limit recursive link depth."
+      ]
+    },
+    {
+      "name": "netrc",
+      "aliases": [
+        "--netrc"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "quota",
+      "aliases": [
+        "--quota",
+        "-Q"
+      ],
+      "description": "Stop before the next download once the quota is reached.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "Q",
+      "help_lines": [
+        "  --quota, -Q VALUE  Stop before the next download once the quota is reached."
+      ]
+    },
+    {
+      "name": "xattr",
+      "aliases": [
+        "--xattr"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "accept",
+      "aliases": [
+        "--accept",
+        "-A"
+      ],
+      "description": "Select filename suffixes or patterns during retrieval.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "A",
+      "help_lines": [
+        "  --accept, -A VALUE  Select filename suffixes or patterns during retrieval."
+      ]
+    },
+    {
+      "name": "mirror",
+      "aliases": [
+        "--mirror",
+        "-m"
+      ],
+      "description": "Enable recursive timestamped downloads with unlimited depth.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "m",
+      "help_lines": [
+        "  --mirror, -m  Enable recursive timestamped downloads with unlimited depth."
+      ]
+    },
+    {
+      "name": "no-iri",
+      "aliases": [
+        "--no-iri"
+      ],
+      "description": "Disable --iri.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "parent",
+      "aliases": [
+        "--parent"
+      ],
+      "description": "Allow links above the starting directory.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --parent  Allow links above the starting directory."
+      ]
+    },
+    {
+      "name": "reject",
+      "aliases": [
+        "--reject",
+        "-R"
+      ],
+      "description": "Exclude filename suffixes or patterns during retrieval.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "R",
+      "help_lines": [
+        "  --reject, -R VALUE  Exclude filename suffixes or patterns during retrieval."
+      ]
+    },
+    {
+      "name": "unlink",
+      "aliases": [
+        "--unlink"
+      ],
+      "description": "Remove an existing output before replacement.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --unlink  Remove an existing output before replacement."
+      ]
+    },
+    {
+      "name": "backups",
+      "aliases": [
+        "--backups"
+      ],
+      "description": "Keep numbered backups of replaced files.",
+      "value": "optional",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --backups=VALUE  Keep numbered backups of replaced files."
+      ]
+    },
+    {
+      "name": "ciphers",
+      "aliases": [
+        "--ciphers"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "clobber",
+      "aliases": [
+        "--clobber"
+      ],
+      "description": "Allow repeated downloads of an existing name.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --clobber  Allow repeated downloads of an existing name."
+      ]
+    },
+    {
+      "name": "domains",
+      "aliases": [
+        "--domains",
+        "-D"
+      ],
+      "description": "Limit linked hosts to these domains.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "D",
+      "help_lines": [
+        "  --domains, -D VALUE  Limit linked hosts to these domains."
+      ]
+    },
+    {
+      "name": "no-glob",
+      "aliases": [
+        "--no-glob"
+      ],
+      "description": "Disable --glob.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-hsts",
+      "aliases": [
+        "--no-hsts"
+      ],
+      "description": "Disable --hsts.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "--verbose",
+        "-v"
+      ],
+      "description": "Use verbose diagnostics.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "v",
+      "help_lines": [
+        "  --verbose, -v  Use verbose diagnostics."
+      ]
+    },
+    {
+      "name": "crl-file",
+      "aliases": [
+        "--crl-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "cut-dirs",
+      "aliases": [
+        "--cut-dirs"
+      ],
+      "description": "Omit leading remote directories from local paths.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --cut-dirs VALUE  Omit leading remote directories from local paths."
+      ]
+    },
+    {
+      "name": "ftp-user",
+      "aliases": [
+        "--ftp-user"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-cache",
+      "aliases": [
+        "--no-cache"
+      ],
+      "description": "Disable --cache.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-debug",
+      "aliases": [
+        "--no-debug"
+      ],
+      "description": "Disable --debug.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-netrc",
+      "aliases": [
+        "--no-netrc"
+      ],
+      "description": "Disable --netrc.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-xattr",
+      "aliases": [
+        "--no-xattr"
+      ],
+      "description": "Disable --xattr.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "progress",
+      "aliases": [
+        "--progress"
+      ],
+      "description": "Select bar or dot progress.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --progress VALUE  Select bar or dot progress."
+      ]
+    },
+    {
+      "name": "relative",
+      "aliases": [
+        "--relative",
+        "-L"
+      ],
+      "description": "Follow only relative links.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "L",
+      "help_lines": [
+        "  --relative, -L  Follow only relative links."
+      ]
+    },
+    {
+      "name": "warc-cdx",
+      "aliases": [
+        "--warc-cdx"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "dns-cache",
+      "aliases": [
+        "--dns-cache"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "hsts-file",
+      "aliases": [
+        "--hsts-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-mirror",
+      "aliases": [
+        "--no-mirror"
+      ],
+      "description": "Disable --mirror.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-parent",
+      "aliases": [
+        "--no-parent",
+        "-np"
+      ],
+      "description": "Disable --parent.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-parent, -np  Disable --parent."
+      ]
+    },
+    {
+      "name": "no-unlink",
+      "aliases": [
+        "--no-unlink"
+      ],
+      "description": "Disable --unlink.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "post-data",
+      "aliases": [
+        "--post-data"
+      ],
+      "description": "POST a string as form data.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --post-data VALUE  POST a string as form data."
+      ]
+    },
+    {
+      "name": "post-file",
+      "aliases": [
+        "--post-file"
+      ],
+      "description": "POST the bytes of a file.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --post-file VALUE  POST the bytes of a file."
+      ]
+    },
+    {
+      "name": "recursive",
+      "aliases": [
+        "--recursive",
+        "-r"
+      ],
+      "description": "Retrieve linked HTML documents.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "r",
+      "help_lines": [
+        "  --recursive, -r  Retrieve linked HTML documents."
+      ]
+    },
+    {
+      "name": "start-pos",
+      "aliases": [
+        "--start-pos"
+      ],
+      "description": "Request data starting at a byte offset.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --start-pos VALUE  Request data starting at a byte offset."
+      ]
+    },
+    {
+      "name": "warc-file",
+      "aliases": [
+        "--warc-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "background",
+      "aliases": [
+        "--background",
+        "-b"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "b"
+    },
+    {
+      "name": "follow-ftp",
+      "aliases": [
+        "--follow-ftp"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "force-html",
+      "aliases": [
+        "--force-html",
+        "-F"
+      ],
+      "description": "Read links from HTML input.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "F",
+      "help_lines": [
+        "  --force-html, -F  Read links from HTML input."
+      ]
+    },
+    {
+      "name": "https-only",
+      "aliases": [
+        "--https-only"
+      ],
+      "description": "Follow only HTTPS links.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --https-only  Follow only HTTPS links."
+      ]
+    },
+    {
+      "name": "inet4-only",
+      "aliases": [
+        "--inet4-only",
+        "-4"
+      ],
+      "description": "Connect over IPv4.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "4",
+      "help_lines": [
+        "  --inet4-only, -4  Connect over IPv4."
+      ]
+    },
+    {
+      "name": "inet6-only",
+      "aliases": [
+        "--inet6-only",
+        "-6"
+      ],
+      "description": "Connect over IPv6.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "6",
+      "help_lines": [
+        "  --inet6-only, -6  Connect over IPv6."
+      ]
+    },
+    {
+      "name": "limit-rate",
+      "aliases": [
+        "--limit-rate"
+      ],
+      "description": "Limit HTTP download speed in bytes per second.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --limit-rate VALUE  Limit HTTP download speed in bytes per second."
+      ]
+    },
+    {
+      "name": "no-backups",
+      "aliases": [
+        "--no-backups"
+      ],
+      "description": "Disable --backups.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-clobber",
+      "aliases": [
+        "--no-clobber",
+        "-nc"
+      ],
+      "description": "Disable --clobber.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-clobber, -nc  Disable --clobber."
+      ]
+    },
+    {
+      "name": "no-verbose",
+      "aliases": [
+        "--no-verbose",
+        "-nv"
+      ],
+      "description": "Disable --verbose.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-verbose, -nv  Disable --verbose."
+      ]
+    },
+    {
+      "name": "proxy-user",
+      "aliases": [
+        "--proxy-user"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "regex-type",
+      "aliases": [
+        "--regex-type"
+      ],
+      "description": "Select the POSIX regular expression engine.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --regex-type VALUE  Select the POSIX regular expression engine."
+      ]
+    },
+    {
+      "name": "span-hosts",
+      "aliases": [
+        "--span-hosts",
+        "-H"
+      ],
+      "description": "Permit links to other hosts.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "H",
+      "help_lines": [
+        "  --span-hosts, -H  Permit links to other hosts."
+      ]
+    },
+    {
+      "name": "warc-dedup",
+      "aliases": [
+        "--warc-dedup"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "certificate",
+      "aliases": [
+        "--certificate"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "compression",
+      "aliases": [
+        "--compression"
+      ],
+      "description": "Select auto, gzip or none for HTTP content coding.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --compression VALUE  Select auto, gzip or none for HTTP content coding."
+      ]
+    },
+    {
+      "name": "directories",
+      "aliases": [
+        "--directories"
+      ],
+      "description": "Keep the remote directory layout.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --directories  Keep the remote directory layout."
+      ]
+    },
+    {
+      "name": "dns-timeout",
+      "aliases": [
+        "--dns-timeout"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "follow-tags",
+      "aliases": [
+        "--follow-tags"
+      ],
+      "description": "Read links only from these HTML tags.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --follow-tags VALUE  Read links only from these HTML tags."
+      ]
+    },
+    {
+      "name": "ignore-case",
+      "aliases": [
+        "--ignore-case"
+      ],
+      "description": "Ignore case in filename filters.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --ignore-case  Ignore case in filename filters."
+      ]
+    },
+    {
+      "name": "ignore-tags",
+      "aliases": [
+        "--ignore-tags"
+      ],
+      "description": "Skip links in these HTML tags.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --ignore-tags VALUE  Skip links in these HTML tags."
+      ]
+    },
+    {
+      "name": "no-relative",
+      "aliases": [
+        "--no-relative"
+      ],
+      "description": "Disable --relative.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-warc-cdx",
+      "aliases": [
+        "--no-warc-cdx"
+      ],
+      "description": "Disable --warc-cdx.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "passive-ftp",
+      "aliases": [
+        "--passive-ftp"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "private-key",
+      "aliases": [
+        "--private-key"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "random-file",
+      "aliases": [
+        "--random-file"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "random-wait",
+      "aliases": [
+        "--random-wait"
+      ],
+      "description": "Vary the interval between downloads.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --random-wait  Vary the interval between downloads."
+      ]
+    },
+    {
+      "name": "use-askpass",
+      "aliases": [
+        "--use-askpass"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "warc-header",
+      "aliases": [
+        "--warc-header"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "accept-regex",
+      "aliases": [
+        "--accept-regex"
+      ],
+      "description": "Follow URLs matching a POSIX extended regular expression.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --accept-regex VALUE  Follow URLs matching a POSIX extended regular expression."
+      ]
+    },
+    {
+      "name": "ask-password",
+      "aliases": [
+        "--ask-password"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "bind-address",
+      "aliases": [
+        "--bind-address"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ca-directory",
+      "aliases": [
+        "--ca-directory"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "default-page",
+      "aliases": [
+        "--default-page"
+      ],
+      "description": "Set the output name for a URL ending in a slash.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --default-page VALUE  Set the output name for a URL ending in a slash."
+      ]
+    },
+    {
+      "name": "delete-after",
+      "aliases": [
+        "--delete-after"
+      ],
+      "description": "Remove files after successful downloads.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --delete-after  Remove files after successful downloads."
+      ]
+    },
+    {
+      "name": "ftp-password",
+      "aliases": [
+        "--ftp-password"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "no-dns-cache",
+      "aliases": [
+        "--no-dns-cache"
+      ],
+      "description": "Disable --dns-cache.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-recursive",
+      "aliases": [
+        "--no-recursive"
+      ],
+      "description": "Disable --recursive.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "pinnedpubkey",
+      "aliases": [
+        "--pinnedpubkey"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "reject-regex",
+      "aliases": [
+        "--reject-regex"
+      ],
+      "description": "Skip URLs matching a POSIX extended regular expression.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --reject-regex VALUE  Skip URLs matching a POSIX extended regular expression."
+      ]
+    },
+    {
+      "name": "rejected-log",
+      "aliases": [
+        "--rejected-log"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "report-speed",
+      "aliases": [
+        "--report-speed"
+      ],
+      "description": "Report download speed in bytes or bits.",
+      "value": "optional",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --report-speed=VALUE  Report download speed in bytes or bits."
+      ]
+    },
+    {
+      "name": "save-headers",
+      "aliases": [
+        "--save-headers"
+      ],
+      "description": "Write response headers before the body.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --save-headers  Write response headers before the body."
+      ]
+    },
+    {
+      "name": "warc-digests",
+      "aliases": [
+        "--warc-digests"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "warc-tempdir",
+      "aliases": [
+        "--warc-tempdir"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "convert-links",
+      "aliases": [
+        "--convert-links",
+        "-k"
+      ],
+      "description": "Convert downloaded HTML links to local paths.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "k",
+      "help_lines": [
+        "  --convert-links, -k  Convert downloaded HTML links to local paths."
+      ]
+    },
+    {
+      "name": "ftps-implicit",
+      "aliases": [
+        "--ftps-implicit"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-background",
+      "aliases": [
+        "--no-background"
+      ],
+      "description": "Disable --background.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-follow-ftp",
+      "aliases": [
+        "--no-follow-ftp"
+      ],
+      "description": "Disable --follow-ftp.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-force-html",
+      "aliases": [
+        "--no-force-html"
+      ],
+      "description": "Disable --force-html.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-https-only",
+      "aliases": [
+        "--no-https-only"
+      ],
+      "description": "Disable --https-only.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-inet4-only",
+      "aliases": [
+        "--no-inet4-only"
+      ],
+      "description": "Disable --inet4-only.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-inet6-only",
+      "aliases": [
+        "--no-inet6-only"
+      ],
+      "description": "Disable --inet6-only.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-span-hosts",
+      "aliases": [
+        "--no-span-hosts"
+      ],
+      "description": "Disable --span-hosts.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "prefer-family",
+      "aliases": [
+        "--prefer-family"
+      ],
+      "description": "Prefer IPv4 or IPv6 addresses.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --prefer-family VALUE  Prefer IPv4 or IPv6 addresses."
+      ]
+    },
+    {
+      "name": "retr-symlinks",
+      "aliases": [
+        "--retr-symlinks"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "show-progress",
+      "aliases": [
+        "--show-progress"
+      ],
+      "description": "Display transfer progress.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --show-progress  Display transfer progress."
+      ]
+    },
+    {
+      "name": "warc-keep-log",
+      "aliases": [
+        "--warc-keep-log"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "warc-max-size",
+      "aliases": [
+        "--warc-max-size"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "ca-certificate",
+      "aliases": [
+        "--ca-certificate"
+      ],
+      "description": "Trust certificates from a PEM file.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --ca-certificate VALUE  Trust certificates from a PEM file."
+      ]
+    },
+    {
+      "name": "no-directories",
+      "aliases": [
+        "--no-directories",
+        "-nd"
+      ],
+      "description": "Disable --directories.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-directories, -nd  Disable --directories."
+      ]
+    },
+    {
+      "name": "no-ignore-case",
+      "aliases": [
+        "--no-ignore-case"
+      ],
+      "description": "Disable --ignore-case.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-passive-ftp",
+      "aliases": [
+        "--no-passive-ftp"
+      ],
+      "description": "Disable --passive-ftp.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-random-wait",
+      "aliases": [
+        "--no-random-wait"
+      ],
+      "description": "Disable --random-wait.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "proxy-password",
+      "aliases": [
+        "--proxy-password"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "remove-listing",
+      "aliases": [
+        "--remove-listing"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "exclude-domains",
+      "aliases": [
+        "--exclude-domains"
+      ],
+      "description": "Exclude these linked domains.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --exclude-domains VALUE  Exclude these linked domains."
+      ]
+    },
+    {
+      "name": "ftps-resume-ssl",
+      "aliases": [
+        "--ftps-resume-ssl"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "http-keep-alive",
+      "aliases": [
+        "--http-keep-alive"
+      ],
+      "description": "Control the HTTP Connection request header.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --http-keep-alive  Control the HTTP Connection request header."
+      ]
+    },
+    {
+      "name": "no-ask-password",
+      "aliases": [
+        "--no-ask-password"
+      ],
+      "description": "Disable --ask-password.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-delete-after",
+      "aliases": [
+        "--no-delete-after"
+      ],
+      "description": "Disable --delete-after.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-save-headers",
+      "aliases": [
+        "--no-save-headers"
+      ],
+      "description": "Disable --save-headers.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-warc-digests",
+      "aliases": [
+        "--no-warc-digests"
+      ],
+      "description": "Disable --warc-digests.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "page-requisites",
+      "aliases": [
+        "--page-requisites",
+        "-p"
+      ],
+      "description": "Download embedded images, scripts and stylesheets.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p",
+      "help_lines": [
+        "  --page-requisites, -p  Download embedded images, scripts and stylesheets."
+      ]
+    },
+    {
+      "name": "remote-encoding",
+      "aliases": [
+        "--remote-encoding"
+      ],
+      "description": "Read UTF-8 links from HTML.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --remote-encoding VALUE  Read UTF-8 links from HTML."
+      ]
+    },
+    {
+      "name": "secure-protocol",
+      "aliases": [
+        "--secure-protocol"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "server-response",
+      "aliases": [
+        "--server-response",
+        "-S"
+      ],
+      "description": "Print HTTP response headers to the log.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "S",
+      "help_lines": [
+        "  --server-response, -S  Print HTTP response headers to the log."
+      ]
+    },
+    {
+      "name": "strict-comments",
+      "aliases": [
+        "--strict-comments"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "adjust-extension",
+      "aliases": [
+        "--adjust-extension",
+        "-E"
+      ],
+      "description": "Append an extension based on the response media type.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "E",
+      "help_lines": [
+        "  --adjust-extension, -E  Append an extension based on the response media type."
+      ]
+    },
+    {
+      "name": "backup-converted",
+      "aliases": [
+        "--backup-converted",
+        "-K"
+      ],
+      "description": "Keep the original HTML in a .orig file.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "K",
+      "help_lines": [
+        "  --backup-converted, -K  Keep the original HTML in a .orig file."
+      ]
+    },
+    {
+      "name": "certificate-type",
+      "aliases": [
+        "--certificate-type"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "directory-prefix",
+      "aliases": [
+        "--directory-prefix",
+        "-P"
+      ],
+      "description": "Save downloads under this directory.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "P",
+      "help_lines": [
+        "  --directory-prefix, -P VALUE  Save downloads under this directory."
+      ]
+    },
+    {
+      "name": "host-directories",
+      "aliases": [
+        "--host-directories"
+      ],
+      "description": "Include the host in directory output.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --host-directories  Include the host in directory output."
+      ]
+    },
+    {
+      "name": "no-convert-links",
+      "aliases": [
+        "--no-convert-links"
+      ],
+      "description": "Disable --convert-links.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftps-implicit",
+      "aliases": [
+        "--no-ftps-implicit"
+      ],
+      "description": "Disable --ftps-implicit.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-retr-symlinks",
+      "aliases": [
+        "--no-retr-symlinks"
+      ],
+      "description": "Disable --retr-symlinks.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-show-progress",
+      "aliases": [
+        "--no-show-progress"
+      ],
+      "description": "Disable --show-progress.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-warc-keep-log",
+      "aliases": [
+        "--no-warc-keep-log"
+      ],
+      "description": "Disable --warc-keep-log.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "private-key-type",
+      "aliases": [
+        "--private-key-type"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "warc-compression",
+      "aliases": [
+        "--warc-compression"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "convert-file-only",
+      "aliases": [
+        "--convert-file-only"
+      ],
+      "description": "Replace only the file name in local HTML links.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --convert-file-only  Replace only the file name in local HTML links."
+      ]
+    },
+    {
+      "name": "force-directories",
+      "aliases": [
+        "--force-directories",
+        "-x"
+      ],
+      "description": "Keep the remote directory layout.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "x",
+      "help_lines": [
+        "  --force-directories, -x  Keep the remote directory layout."
+      ]
+    },
+    {
+      "name": "if-modified-since",
+      "aliases": [
+        "--if-modified-since"
+      ],
+      "description": "Control the timestamping request header.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --if-modified-since  Control the timestamping request header."
+      ]
+    },
+    {
+      "name": "no-remove-listing",
+      "aliases": [
+        "--no-remove-listing"
+      ],
+      "description": "Disable --remove-listing.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftps-resume-ssl",
+      "aliases": [
+        "--no-ftps-resume-ssl"
+      ],
+      "description": "Disable --ftps-resume-ssl.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-http-keep-alive",
+      "aliases": [
+        "--no-http-keep-alive"
+      ],
+      "description": "Disable --http-keep-alive.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-page-requisites",
+      "aliases": [
+        "--no-page-requisites"
+      ],
+      "description": "Disable --page-requisites.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-server-response",
+      "aliases": [
+        "--no-server-response"
+      ],
+      "description": "Disable --server-response.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-strict-comments",
+      "aliases": [
+        "--no-strict-comments"
+      ],
+      "description": "Disable --strict-comments.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "trust-server-names",
+      "aliases": [
+        "--trust-server-names"
+      ],
+      "description": "Use the final URL for the output name.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --trust-server-names  Use the final URL for the output name."
+      ]
+    },
+    {
+      "name": "exclude-directories",
+      "aliases": [
+        "--exclude-directories",
+        "-X"
+      ],
+      "description": "Exclude selected linked directories.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "X",
+      "help_lines": [
+        "  --exclude-directories, -X VALUE  Exclude selected linked directories."
+      ]
+    },
+    {
+      "name": "include-directories",
+      "aliases": [
+        "--include-directories",
+        "-I"
+      ],
+      "description": "Limit linked paths to selected directories.",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "I",
+      "help_lines": [
+        "  --include-directories, -I VALUE  Limit linked paths to selected directories."
+      ]
+    },
+    {
+      "name": "no-adjust-extension",
+      "aliases": [
+        "--no-adjust-extension"
+      ],
+      "description": "Disable --adjust-extension.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-backup-converted",
+      "aliases": [
+        "--no-backup-converted"
+      ],
+      "description": "Disable --backup-converted.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-host-directories",
+      "aliases": [
+        "--no-host-directories",
+        "-nH"
+      ],
+      "description": "Disable --host-directories.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --no-host-directories, -nH  Disable --host-directories."
+      ]
+    },
+    {
+      "name": "no-warc-compression",
+      "aliases": [
+        "--no-warc-compression"
+      ],
+      "description": "Disable --warc-compression.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "restrict-file-names",
+      "aliases": [
+        "--restrict-file-names"
+      ],
+      "description": "Select unix, windows, lower or upper file names.",
+      "value": "optional",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --restrict-file-names=VALUE  Select unix, windows, lower or upper file names."
+      ]
+    },
+    {
+      "name": "retry-on-host-error",
+      "aliases": [
+        "--retry-on-host-error"
+      ],
+      "description": "Retry host connection errors.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --retry-on-host-error  Retry host connection errors."
+      ]
+    },
+    {
+      "name": "ftps-fallback-to-ftp",
+      "aliases": [
+        "--ftps-fallback-to-ftp"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-auth-no-challenge",
+      "aliases": [
+        "--no-auth-no-challenge"
+      ],
+      "description": "Disable --auth-no-challenge.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-convert-file-only",
+      "aliases": [
+        "--no-convert-file-only"
+      ],
+      "description": "Disable --convert-file-only.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-force-directories",
+      "aliases": [
+        "--no-force-directories"
+      ],
+      "description": "Disable --force-directories.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-if-modified-since",
+      "aliases": [
+        "--no-if-modified-since"
+      ],
+      "description": "Disable --if-modified-since.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "preserve-permissions",
+      "aliases": [
+        "--preserve-permissions"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "protocol-directories",
+      "aliases": [
+        "--protocol-directories"
+      ],
+      "description": "Prefix directory output with the protocol.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --protocol-directories  Prefix directory output with the protocol."
+      ]
+    },
+    {
+      "name": "no-trust-server-names",
+      "aliases": [
+        "--no-trust-server-names"
+      ],
+      "description": "Disable --trust-server-names.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "use-server-timestamps",
+      "aliases": [
+        "--use-server-timestamps"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-retry-on-host-error",
+      "aliases": [
+        "--no-retry-on-host-error"
+      ],
+      "description": "Disable --retry-on-host-error.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftps-fallback-to-ftp",
+      "aliases": [
+        "--no-ftps-fallback-to-ftp"
+      ],
+      "description": "Disable --ftps-fallback-to-ftp.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-preserve-permissions",
+      "aliases": [
+        "--no-preserve-permissions"
+      ],
+      "description": "Disable --preserve-permissions.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-protocol-directories",
+      "aliases": [
+        "--no-protocol-directories"
+      ],
+      "description": "Disable --protocol-directories.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-use-server-timestamps",
+      "aliases": [
+        "--no-use-server-timestamps"
+      ],
+      "description": "Disable --use-server-timestamps.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ftps-clear-data-connection",
+      "aliases": [
+        "--ftps-clear-data-connection"
+      ],
+      "description": "Unavailable in this HTTP transfer profile.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "no-ftps-clear-data-connection",
+      "aliases": [
+        "--no-ftps-clear-data-connection"
+      ],
+      "description": "Disable --ftps-clear-data-connection.",
+      "value": "none",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [
@@ -902,7 +2856,130 @@
         "referer",
         "spider",
         "ignore-length",
-        "content-on-error"
+        "content-on-error",
+        "version",
+        "iri",
+        "base",
+        "wait",
+        "cache",
+        "debug",
+        "level",
+        "quota",
+        "accept",
+        "mirror",
+        "no-iri",
+        "parent",
+        "reject",
+        "unlink",
+        "backups",
+        "clobber",
+        "domains",
+        "no-glob",
+        "no-hsts",
+        "verbose",
+        "cut-dirs",
+        "no-cache",
+        "no-debug",
+        "no-netrc",
+        "no-xattr",
+        "progress",
+        "relative",
+        "no-mirror",
+        "no-parent",
+        "no-unlink",
+        "post-data",
+        "post-file",
+        "recursive",
+        "start-pos",
+        "force-html",
+        "https-only",
+        "inet4-only",
+        "inet6-only",
+        "limit-rate",
+        "no-backups",
+        "no-clobber",
+        "no-verbose",
+        "regex-type",
+        "span-hosts",
+        "compression",
+        "directories",
+        "follow-tags",
+        "ignore-case",
+        "ignore-tags",
+        "no-relative",
+        "no-warc-cdx",
+        "random-wait",
+        "accept-regex",
+        "default-page",
+        "delete-after",
+        "no-dns-cache",
+        "no-recursive",
+        "reject-regex",
+        "report-speed",
+        "save-headers",
+        "no-background",
+        "no-follow-ftp",
+        "no-force-html",
+        "no-https-only",
+        "no-inet4-only",
+        "no-inet6-only",
+        "no-span-hosts",
+        "prefer-family",
+        "show-progress",
+        "ca-certificate",
+        "no-directories",
+        "no-ignore-case",
+        "no-passive-ftp",
+        "no-random-wait",
+        "exclude-domains",
+        "http-keep-alive",
+        "no-ask-password",
+        "no-delete-after",
+        "no-save-headers",
+        "no-warc-digests",
+        "page-requisites",
+        "remote-encoding",
+        "server-response",
+        "adjust-extension",
+        "directory-prefix",
+        "host-directories",
+        "no-convert-links",
+        "no-ftps-implicit",
+        "no-retr-symlinks",
+        "no-show-progress",
+        "no-warc-keep-log",
+        "force-directories",
+        "if-modified-since",
+        "no-remove-listing",
+        "no-ftps-resume-ssl",
+        "no-http-keep-alive",
+        "no-page-requisites",
+        "no-server-response",
+        "no-strict-comments",
+        "trust-server-names",
+        "exclude-directories",
+        "include-directories",
+        "no-adjust-extension",
+        "no-backup-converted",
+        "no-host-directories",
+        "no-warc-compression",
+        "restrict-file-names",
+        "retry-on-host-error",
+        "no-auth-no-challenge",
+        "no-convert-file-only",
+        "no-force-directories",
+        "no-if-modified-since",
+        "protocol-directories",
+        "no-trust-server-names",
+        "no-retry-on-host-error",
+        "no-ftps-fallback-to-ftp",
+        "no-preserve-permissions",
+        "no-protocol-directories",
+        "no-use-server-timestamps",
+        "convert-links",
+        "backup-converted",
+        "convert-file-only",
+        "no-ftps-clear-data-connection"
       ]
     },
     {
@@ -927,6 +3004,58 @@
         "no-spider",
         "no-ignore-length",
         "no-content-on-error"
+      ]
+    },
+    {
+      "function_name": "restricted_option_specs",
+      "import_alias": "cli",
+      "options": [
+        "glob",
+        "hsts",
+        "netrc",
+        "xattr",
+        "ciphers",
+        "crl-file",
+        "ftp-user",
+        "warc-cdx",
+        "dns-cache",
+        "hsts-file",
+        "warc-file",
+        "background",
+        "follow-ftp",
+        "proxy-user",
+        "warc-dedup",
+        "certificate",
+        "dns-timeout",
+        "passive-ftp",
+        "private-key",
+        "random-file",
+        "use-askpass",
+        "warc-header",
+        "ask-password",
+        "bind-address",
+        "ca-directory",
+        "ftp-password",
+        "pinnedpubkey",
+        "rejected-log",
+        "warc-digests",
+        "warc-tempdir",
+        "ftps-implicit",
+        "retr-symlinks",
+        "warc-keep-log",
+        "warc-max-size",
+        "proxy-password",
+        "remove-listing",
+        "ftps-resume-ssl",
+        "secure-protocol",
+        "strict-comments",
+        "certificate-type",
+        "private-key-type",
+        "warc-compression",
+        "ftps-fallback-to-ftp",
+        "preserve-permissions",
+        "use-server-timestamps",
+        "ftps-clear-data-connection"
       ]
     }
   ]
