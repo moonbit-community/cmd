@@ -316,47 +316,37 @@ async fn transfer_one(
   let scheme = url.split(":").next().unwrap().to_lower().to_owned()
   if options.schemes is Some(allowed) && !allowed.contains(scheme) {
     if !options.silent || options.show_error {
-      @stdio.stderr.write("curl: (1) Protocol \"" + scheme + "\" disabled\n")
+      @stdio.stderr.write("curl: (1) Protocol \"" + scheme + "\" is disabled\n")
     }
     return 1
   }
   guard output_for(options, url, index, slot?) is Some(output) else { return 0 }
-  let offset = if options.resume_at is Some(selection) {
-    let size = if output is @download.FileOutput(path~, ..) {
+  let offset = match (options.resume_at, output) {
+    (Some(Offset(n)), _) => n
+    (Some(Automatic), @download.FileOutput(path~, ..)) => {
       let path = @platform.normalize_input_separators(path)
       if @fs.exists(path) {
         @fs.file_size(path)
       } else {
         0L
       }
-    } else {
-      0L
     }
-    match selection {
-      Automatic => size
-      Offset(n) => {
-        if n > 0L && n != size && output is @download.FileOutput(..) {
-          if !options.silent || options.show_error {
-            @stdio.stderr.write(
-              "curl: (33) Resume offset differs from output size\n",
-            )
-          }
-          return 33
-        }
-        n
-      }
-    }
-  } else {
-    0L
+    _ => 0L
   }
   let output = match output {
-    @download.FileOutput(path~, ..) if offset > 0L =>
+    @download.FileOutput(path~, ..) if offset > 0L => {
+      let file = @fsops.open_output(path, AppendOrCreate) catch {
+        _ => raise OutputSetupError("cannot open '" + path + "'")
+      }
+      file.close()
+      info.filename = path
       @download.FileOutput(
         path~,
         mode=Append,
         content_disposition=false,
         remove_on_error=false,
       )
+    }
     _ => output
   }
   let upload = match options.uploads.get(index) {
@@ -753,7 +743,7 @@ async fn transfer_one(
 }
 
 ///|
-async fn run(options : Options) -> Int32 {
+async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
   if options.version {
     @stdio.stdout.write("curl \{MODULE_VERSION}\n")
     return 0
@@ -861,7 +851,7 @@ async fn run(options : Options) -> Int32 {
       info~,
     )
     if options.write_out is Some(format) {
-      info.write_out(format, code, url, index)
+      info.write_out(format, code, url, url_offset + index)
     }
     if options.cookie_jar is Some(path) && jar is Some(jar) {
       // Cookie-jar persistence does not change curl's transfer status.
@@ -1010,6 +1000,7 @@ pub async fn run_main() -> Unit {
   }
   data.groups.push(options)
   let mut status = 0
+  let mut url_offset = 0
   for group in data.groups {
     group.parallel = options.parallel
     group.concurrency = options.concurrency
@@ -1020,7 +1011,7 @@ pub async fn run_main() -> Unit {
     group.fail_early = options.fail_early
     group.progress_meter = options.progress_meter
     group.compact_progress = options.compact_progress
-    status = run(group) catch {
+    status = run(group, url_offset~) catch {
       OutputSetupError(detail) =>
         output_setup_failure(
           group, 23, detail, "Failed writing received data to disk/application",
@@ -1032,6 +1023,7 @@ pub async fn run_main() -> Unit {
         )
       err => raise err
     }
+    url_offset += group.urls.length()
     if group.help || group.version || (status != 0 && group.fail_early) {
       break
     }

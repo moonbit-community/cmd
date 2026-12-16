@@ -327,6 +327,20 @@ pub async fn transfer(
           options.resume_from is Some(offset) &&
           offset > 0L &&
           head.code == 200 {
+          if total == Some(offset) {
+            client.close()
+            emit(observer, Completed(received=0L, content_length=total))
+            return Some({
+              requested_url,
+              effective_url: parsed.to_url(),
+              status: head.code,
+              reason: head.reason,
+              headers: head.fields,
+              received: 0L,
+              output_path: output_path(output, filename),
+              redirects: redirect_count,
+            })
+          }
           raise transfer_error(
             ProtocolFailure,
             "HTTP server does not seem to support byte ranges. Cannot resume.",

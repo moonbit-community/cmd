@@ -108,6 +108,7 @@ priv struct Options {
 ///|
 priv suberror UsageError {
   UsageError(String)
+  InvalidProtocol(String?)
   MethodConflict(String, String, quiet~ : Bool)
 }
 
@@ -403,8 +404,11 @@ fn parse_options(
   options.default_scheme = parsed
     .last_value("proto-default")
     .map(s => s.to_lower())
-  options.schemes = protocols(parsed.values("proto"))
-  options.redirect_schemes = protocols(parsed.values("proto-redir"))
+  options.schemes = protocols(parsed.last_value("proto"))
+  options.redirect_schemes = protocols(
+    parsed.last_value("proto-redir"),
+    redirect=true,
+  )
   if options.schemes is Some(allowed) {
     let redirected = options.redirect_schemes.unwrap_or(allowed)
     options.redirect_schemes = Some(
@@ -657,36 +661,44 @@ fn nonnegative_bytes(text : String, option : String) -> Int64 raise UsageError {
 }
 
 ///|
-fn protocols(values : Array[String]) -> Set[String]? raise UsageError {
-  if values.is_empty() {
-    return None
+fn protocols(
+  value : String?,
+  redirect~ : Bool = false,
+) -> Set[String]? raise UsageError {
+  guard value is Some(value) else { return None }
+  // A valid protocol list may exclude every transport implemented by this build.
+  let all = [
+    "dict", "file", "ftp", "ftps", "gopher", "gophers", "http", "https", "imap",
+    "imaps", "ldap", "ldaps", "mqtt", "mqtts", "pop3", "pop3s", "rtsp", "smtp", "smtps",
+    "telnet", "tftp", "ws", "wss",
+  ]
+  let allowed = if redirect {
+    Set(["http", "https", "ftp", "ftps"])
+  } else {
+    Set(all)
   }
-  let all = ["file", "http", "https"]
-  let allowed = Set(all)
-  for value in values {
-    for part in value.to_lower().split(",") {
-      let mut remove = false
-      let mut name = part
-      while name.length() > 0 && name[0] is ('=' | '+' | '-') {
-        if name[0] == '=' {
-          allowed.clear()
-        }
-        remove = name[0] == '-'
-        name = name[1:]
-      }
-      if name.is_empty() {
-        raise UsageError("invalid protocol list")
-      }
-      for scheme in all {
-        if name == "all" || name == scheme[:] {
-          if remove {
-            allowed.remove(scheme)
-          } else {
-            allowed.insert(scheme)
-          }
-        }
+  for part in value.split(",") {
+    if part.is_empty() {
+      continue
+    }
+    let action = part[0]
+    let name = if action is ('=' | '+' | '-') { part[1:] } else { part }
+    let protocol = name.to_lower().to_owned()
+    if protocol != "all" && !all.contains(protocol) {
+      raise InvalidProtocol(Some(name.to_owned()))
+    }
+    if action == '=' {
+      allowed.clear()
+    }
+    let schemes = if protocol == "all" { all } else { [protocol] }
+    for scheme in schemes {
+      if action == '-' {
+        allowed.remove(scheme)
+      } else {
+        allowed.insert(scheme)
       }
     }
   }
+  guard !allowed.is_empty() else { raise InvalidProtocol(None) }
   Some(allowed)
 }

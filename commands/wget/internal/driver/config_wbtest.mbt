@@ -1,5 +1,5 @@
 ///|
-fn config_arguments(text : String) -> Array[String] raise UsageError {
+fn config_arguments(text : String) -> Array[String] raise {
   let args : Array[String] = []
   for raw in text.split("\n") {
     args.append(config_setting(raw.to_owned()))
@@ -27,6 +27,7 @@ test "wget config uses unquoted values and canonical setting names" {
   for text in ["", "# comment"] {
     try execute_arguments(text) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("empty execute command accepted")
     }
@@ -34,6 +35,7 @@ test "wget config uses unquoted values and canonical setting names" {
   for text in ["quiet yes", "quiet=maybe", "no_cookies=on", "missing=value"] {
     try config_arguments(text) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("invalid config accepted")
     }
@@ -79,6 +81,7 @@ test "FTP startup policy accepts booleans without changing HTTP options" {
           message,
           "passive_ftp: Invalid boolean '" + value + "'; use `on' or `off'.",
         )
+      error => raise error
     } noraise {
       _ => fail("invalid FTP configuration boolean accepted")
     }
@@ -86,6 +89,7 @@ test "FTP startup policy accepts booleans without changing HTTP options" {
   for value in [" \t", "\u0000passive_ftp=on", "  # passive_ftp=on"] {
     try execute_arguments(value) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("blank execute command accepted")
     }

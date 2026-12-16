@@ -4,6 +4,9 @@ pub(all) suberror FormatError {
 }
 
 ///|
+const MAX_FRACTION_WIDTH = 1000000
+
+///|
 fn space_pad(value : Int32) -> String {
   if value < 10 {
     " " + value.to_string()
@@ -130,6 +133,31 @@ pub fn format(
       'R' => "\{pad(value.hour(), 2)}:\{pad(value.minute(), 2)}"
       's' => value.to_unix_second().to_string()
       'N' => pad(value.nanosecond(), 9)
+      '0'..<='9' => {
+        let mut end = index + 1
+        let mut width = 0
+        while end < chars.length() && chars[end] is ('0'..<='9') {
+          width = width * 10 + chars[end].to_int() - 48
+          guard width <= MAX_FRACTION_WIDTH else {
+            raise FormatError("fractional width out of range")
+          }
+          end += 1
+        }
+        guard chars.get(end) == Some('N') else {
+          raise FormatError(
+            "unsupported format directive or modifier: %" + code.to_string(),
+          )
+        }
+        index = end - 1
+        let nanos = pad(value.nanosecond(), 9)
+        if width == 0 {
+          nanos
+        } else if width <= 9 {
+          nanos[:width].to_owned()
+        } else {
+          nanos + "0".repeat(width - 9)
+        }
+      }
       'z' => compact_offset(value.offset())
       'Z' => abbreviation.unwrap_or(value.offset().abbreviation())
       'C' => pad((value.year() - (value.year() % 100 + 100) % 100) / 100, 2)
@@ -215,7 +243,7 @@ pub fn format(
           hours + ":" + minutes
         }
       }
-      '-' | '_' | '^' | '#' | '+' | '0'..<='9' | 'E' | 'O' =>
+      '-' | '_' | '^' | '#' | '+' | 'E' | 'O' =>
         raise FormatError(
           "unsupported format directive or modifier: %" + code.to_string(),
         )

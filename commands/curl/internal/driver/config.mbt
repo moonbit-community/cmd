@@ -425,6 +425,10 @@ async fn expand_config_into(
         raise ConfigOptionError(arg, "is unknown")
       }
       if spec.name == "next" {
+        if options.url_count == 0 {
+          config_report(output, "missing URL before --next")
+          raise OptionConflict(name)
+        }
         let previous = default_options()
         previous.url_count = options.url_count
         previous.max_file_size = options.max_file_size
@@ -656,7 +660,15 @@ async fn expand_config_into(
       if takes_value &&
         spec.name != "config" &&
         !(spec.name == "header" && value.unwrap().has_prefix("@")) {
-        ignore(parse_options(current))
+        ignore(parse_options(current)) catch {
+          InvalidProtocol(protocol) => {
+            if protocol is Some(protocol) {
+              config_report(output, "unrecognized protocol '" + protocol + "'")
+            }
+            raise OptionConflict(name)
+          }
+          error => raise error
+        }
       }
       if (name == "--header" || name == "-H") &&
         value is Some(value) &&

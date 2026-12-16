@@ -22,7 +22,7 @@ Format the current time or a supplied date. Supports UTC, fractional epoch value
 | Option | Description |
 | --- | --- |
 | `-u`, `--utc`, `--universal` | Use UTC. |
-| `-d VALUE`, `--date VALUE` | Read an ISO date/time or @SECONDS. |
+| `-d VALUE`, `--date VALUE` | Read an ISO date/time with an optional zone or @SECONDS. |
 | `--iso VALUE` | ISO output: date, hours, minutes, seconds or ns. Default: `date`. |
 | `-R`, `--rfc-email` | Print an RFC email timestamp. |
 | `--help` | Show help. |
@@ -39,6 +39,8 @@ Format the current time or a supplied date. Supports UTC, fractional epoch value
 Use `--help` for the complete option list.
 
 ## Notes
+
+An explicit `Z`, `UTC`, `GMT` or numeric offset determines the input instant. `TZ` or `-u` selects the output zone. `%3N` and `%6N` print the first three or six fractional digits without rounding.
 
 `--resolution` reports the millisecond resolution of the runtime clock. `--debug` describes the parsed instant and output format. `--set` validates the input, then fails without changing the system clock.
 

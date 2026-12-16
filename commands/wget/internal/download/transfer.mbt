@@ -42,6 +42,7 @@ pub async fn transfer(
   let requested_url = url
   let mut parsed = @netops.parse_absolute_url(url).for_transfer(
     utf8_hosts=options.utf8_hosts,
+    decode_iri=options.decode_iri,
   )
   let mut request_method = options.request_method
   let mut body = options.body
@@ -215,6 +216,7 @@ pub async fn transfer(
           }
           let next = @netops.resolve_location(parsed, location).for_transfer(
             utf8_hosts=options.utf8_hosts,
+            decode_iri=options.decode_iri,
           ) catch {
             @netops.TransferError(message~, ..) => {
               client.close()
@@ -387,7 +389,7 @@ pub async fn transfer(
         let received = sink.with_scope(() => {
           try {
             sink.start(observer, response_offset)
-            if raw is Some(buffer) && options.resume_from is None {
+            if raw is Some(buffer) && offset.unwrap_or(0L) == 0L {
               sink.write(buffer.to_bytes())
             }
             let mut skip_remaining = skip_existing

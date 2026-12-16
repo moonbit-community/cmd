@@ -71,19 +71,60 @@ fn ParsedUrl::transfer_host(
 }
 
 ///|
-fn request_component(value : String) -> String {
-  let result = StringBuilder()
-  for character in value {
-    if unsafe_request_character(character) {
-      let code = character.to_int()
-      result.write_char('%')
-      result.write_char("0123456789ABCDEF".get_char(code >> 4).unwrap())
-      result.write_char("0123456789ABCDEF".get_char(code & 15).unwrap())
+fn request_component(value : String, decode_iri : Bool) -> String {
+  let input = @utf8.encode(value)
+  let result = Buffer()
+  let hex = b"0123456789ABCDEF"
+  let mut i = 0
+  while i < input.length() {
+    let b = input[i]
+    i += 1
+    if b == b'%' &&
+      i + 1 < input.length() &&
+      @netops.hex_value(input[i].to_char()) is Some(high) &&
+      @netops.hex_value(input[i + 1].to_char()) is Some(low) {
+      let decoded = ((high << 4) | low).to_byte()
+      // IRI conversion leaves reserved separators and unsafe bytes escaped.
+      if decode_iri &&
+        decoded
+        is (b'a'..<=b'z'
+        | b'A'..<=b'Z'
+        | b'0'..<=b'9'
+        | b'!'
+        | b'\''
+        | b'('
+        | b')'
+        | b'*'
+        | b'-'
+        | b'.'
+        | b'_'
+        | b'~') {
+        result.write_byte(decoded)
+      } else {
+        result.write_bytesview(input[i - 1:i + 2])
+      }
+      i += 2
+    } else if b <= 32 ||
+      b >= 127 ||
+      b
+      is (b'%'
+      | b'"'
+      | b'<'
+      | b'>'
+      | b'\\'
+      | b'^'
+      | b'\x60'
+      | b'{'
+      | b'|'
+      | b'}') {
+      result.write_byte(b'%')
+      result.write_byte(hex[b.to_int() >> 4])
+      result.write_byte(hex[b.to_int() & 15])
     } else {
-      result.write_char(character)
+      result.write_byte(b)
     }
   }
-  result.to_string()
+  @utf8.decode_lossy(result.to_bytes())
 }
 
 ///|
@@ -104,6 +145,7 @@ fn ParsedUrl::request_host(self : ParsedUrl) -> String {
 fn ParsedUrl::for_transfer(
   self : ParsedUrl,
   utf8_hosts~ : Bool = true,
+  decode_iri~ : Bool = false,
 ) -> ParsedUrl raise TransferError {
   if self.user_info is Some(info) && (info.is_empty() || info.has_prefix(":")) {
     raise invalid_url("URL username is empty")
@@ -132,9 +174,9 @@ fn ParsedUrl::for_transfer(
     host_normalized: true,
     ip_literal: self.ip_literal,
     port: self.port,
-    path: request_component(self.path),
+    path: request_component(self.path, decode_iri),
     query: match self.query {
-      Some(query) => Some(request_component(query))
+      Some(query) => Some(request_component(query, decode_iri))
       None => None
     },
   }

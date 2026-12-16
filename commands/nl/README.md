@@ -32,6 +32,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- Use `pBRE` with `-h`, `-b` or `-f` to number matching lines in the header, body or footer. For example, `-bp'^$'` numbers empty body lines.
 - Section delimiters and matching use the command's byte-oriented text profile.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -201,12 +201,12 @@
         "--continue"
       ],
       "value": "none",
-      "description": "resume after the already written prefix",
+      "description": "resume from the existing file, including a named -O output",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -c, --continue                  resume after the already written prefix"
+        "  -c, --continue                  resume from the existing file, including a named -O output"
       ],
       "default_value": "false",
       "default_binding": {
@@ -221,12 +221,12 @@
         "--timestamping"
       ],
       "value": "none",
-      "description": "do not re-retrieve unchanged files",
+      "description": "check timestamps unless -O is used",
       "short": "N",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -N, --timestamping              do not re-retrieve unchanged files"
+        "  -N, --timestamping              check timestamps unless -O is used"
       ],
       "default_value": "false",
       "default_binding": {
@@ -2300,13 +2300,13 @@
         "--adjust-extension",
         "-E"
       ],
-      "description": "Append an extension based on the response media type.",
+      "description": "Choose an extension by media type, defaulting to HTML when absent.",
       "value": "none",
       "repeatable": true,
       "allow_attached": false,
       "short": "E",
       "help_lines": [
-        "  --adjust-extension, -E  Append an extension based on the response media type."
+        "  --adjust-extension, -E  Choose an extension by media type, defaulting to HTML when absent."
       ]
     },
     {
@@ -2625,12 +2625,12 @@
       "aliases": [
         "--restrict-file-names"
       ],
-      "description": "Select unix, windows, lower or upper file names.",
+      "description": "Select unix, windows, vms, lowercase, uppercase, nocontrol or ascii.",
       "value": "optional",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  --restrict-file-names=VALUE  Select unix, windows, lower or upper file names."
+        "  --restrict-file-names=VALUE  Select unix, windows, vms, lowercase, uppercase, nocontrol or ascii."
       ]
     },
     {

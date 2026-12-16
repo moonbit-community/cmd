@@ -1772,13 +1772,13 @@
         "--next",
         "-:"
       ],
-      "description": "Start another transfer with fresh local options.",
+      "description": "Start a new group after at least one URL.",
       "value": "none",
       "repeatable": true,
       "allow_attached": false,
       "short": ":",
       "help_lines": [
-        "  --next, -:  Start another transfer with fresh local options."
+        "  --next, -:  Start a new group after at least one URL."
       ]
     },
     {
@@ -1861,12 +1861,12 @@
       "aliases": [
         "--proto"
       ],
-      "description": "Restrict allowed URL protocols.",
+      "description": "Select protocols with +, - or = and keep at least one enabled.",
       "value": "required",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  --proto VALUE  Restrict allowed URL protocols."
+        "  --proto VALUE  Select protocols with +, - or = and keep at least one enabled."
       ]
     },
     {
@@ -2769,13 +2769,13 @@
         "--write-out",
         "-w"
       ],
-      "description": "Print transfer fields using a format or @file.",
+      "description": "Print transfer fields including urlnum and redirect_url using a format or @file.",
       "value": "required",
       "repeatable": true,
       "allow_attached": true,
       "short": "w",
       "help_lines": [
-        "  --write-out, -w VALUE  Print transfer fields using a format or @file."
+        "  --write-out, -w VALUE  Print transfer fields including urlnum and redirect_url using a format or @file."
       ]
     },
     {

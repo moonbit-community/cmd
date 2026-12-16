@@ -42,9 +42,9 @@ async fn number_for_test(
 ) -> Unit {
   process_reader(
     reader,
-    "a",
-    "a",
-    "a",
+    All,
+    All,
+    All,
     1,
     ":",
     Ref(1),
@@ -173,9 +173,9 @@ async test "numbering batches preserve blank grouping section resets and signed 
   let number = Ref(-2)
   process_reader(
     reader,
-    "a",
-    "a",
-    "n",
+    All,
+    All,
+    Never,
     3,
     "|",
     number,
@@ -210,9 +210,9 @@ async test "numbering does not advance a declined oversized record after write f
     try {
       process_reader(
         reader,
-        "a",
-        "a",
-        "a",
+        All,
+        All,
+        All,
         1,
         ":",
         number,
@@ -246,9 +246,9 @@ async test "numbering empty input does not allocate a requested number field" {
   }
   process_reader(
     reader,
-    "a",
-    "a",
-    "a",
+    All,
+    All,
+    All,
     2147483647,
     "",
     Ref(1),

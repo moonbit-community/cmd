@@ -228,7 +228,13 @@ fn response_output(
   }
   let suffix = if options.adjust_extension {
     match
-      media_type.unwrap_or("").split(";").next().unwrap().trim().to_lower() {
+      media_type
+      .unwrap_or("text/html")
+      .split(";")
+      .next()
+      .unwrap()
+      .trim()
+      .to_lower() {
       "text/html" | "application/xhtml+xml" if !name
         .to_lower()
         .has_suffix(".htm") => ".html"

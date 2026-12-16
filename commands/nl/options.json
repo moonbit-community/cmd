@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "nl",
-  "help": "Usage: nl [-b STYLE] [-h STYLE] [-f STYLE] [-v NUMBER] [-i NUMBER] [-l NUMBER] [-n FORMAT] [-w NUMBER] [-s STRING] [-d STRING] [-p] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: nl [-b STYLE] [-h STYLE] [-f STYLE] [-v NUMBER] [-i NUMBER] [-l NUMBER] [-n FORMAT] [-w NUMBER] [-s STRING] [-d STRING] [-p] [FILE...]\nSTYLE is a (all), t (nonempty), n (none) or pBRE (matching lines).\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
   "catalog_options": [
     "body-numbering",
     "footer-numbering",
@@ -41,7 +41,7 @@
         "--header-numbering"
       ],
       "value": "required",
-      "description": "Set body / header / footer style: a (all), t (nonempty), n (none).",
+      "description": "Select the header style using a, t, n or pBRE.",
       "short": "h",
       "repeatable": true,
       "allow_attached": true,
@@ -58,7 +58,7 @@
         "--footer-numbering"
       ],
       "value": "required",
-      "description": "Set body / header / footer style: a (all), t (nonempty), n (none).",
+      "description": "Select the footer style using a, t, n or pBRE.",
       "short": "f",
       "repeatable": true,
       "allow_attached": true,

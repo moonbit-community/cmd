@@ -1,4 +1,35 @@
 ///|
+fn parse_style(
+  parsed : @cli.ParsedArgs,
+  section : String,
+  default_style : String,
+) -> Style raise Failure {
+  let styles = parsed.values(section + "-numbering")
+  let mut style = Never
+  for text in (if styles.is_empty() { [default_style] } else { styles }) {
+    style = match text {
+      ['a', ..] => All
+      ['t', ..] => Nonempty
+      ['n', ..] => Never
+      ['p', .. pattern] => {
+        let regex = @bytere.compile_posix(
+          pattern.to_owned(),
+          gnu_extensions=true,
+        ) catch {
+          error => raise Failure(error.gnu_message())
+        }
+        Matching(regex.record_matcher())
+      }
+      _ =>
+        raise Failure(
+          "invalid \{section} numbering style: '\{text}'\nTry 'nl --help' for more information.",
+        )
+    }
+  }
+  style
+}
+
+///|
 fn pad_left(text : String, width : Int32, fill~ : Char = ' ') -> String {
   let sb = StringBuilder()
   for _ in 0..<(width - text.length()) {
@@ -34,9 +65,9 @@ fn spaces(width : Int32) -> String {
 #warnings("-cancellable_defer")
 async fn process_reader(
   reader : &@io.BinaryReader,
-  header_style : String,
-  body_style : String,
-  footer_style : String,
+  header_style : Style,
+  body_style : Style,
+  footer_style : Style,
   width : Int32,
   separator : String,
   number : Ref[Int32],
@@ -103,26 +134,13 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  let body_style = parsed
-    .last_value("body-numbering")
-    .unwrap_or(DEFAULT_BODY_NUMBERING)
-  let header_style = parsed
-    .last_value("header-numbering")
-    .unwrap_or(DEFAULT_HEADER_NUMBERING)
-  let footer_style = parsed
-    .last_value("footer-numbering")
-    .unwrap_or(DEFAULT_FOOTER_NUMBERING)
-  for
-    entry in [
-      ("body", body_style),
-      ("header", header_style),
-      ("footer", footer_style),
-    ] {
-    let (label, style) = entry
-    if !(style is ("a" | "t" | "n")) {
-      @stdio.stderr.text.write(
-        "nl: invalid \{label} numbering style: '\{style}'\n",
-      )
+  let (header_style, body_style, footer_style) = (
+    parse_style(parsed, "header", DEFAULT_HEADER_NUMBERING),
+    parse_style(parsed, "body", DEFAULT_BODY_NUMBERING),
+    parse_style(parsed, "footer", DEFAULT_FOOTER_NUMBERING),
+  ) catch {
+    Failure(message) => {
+      @stdio.stderr.text.write("nl: \{message}\n")
       @env.exit(1)
       return
     }

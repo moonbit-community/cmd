@@ -30,6 +30,8 @@ moonx cli/stat -c '%y %n' notes.txt
 
 ## Notes
 
+Field widths count bytes. For example, `%08s` pads a size with zeroes and `%-12n` aligns a filename to the left. Longer values are printed in full.
+
 `%x`, `%y` and `%z` print access, modification and status-change times with nanoseconds and a numeric timezone. Uppercase `%X`, `%Y` and `%Z` print epoch seconds. `%B` is the 512-byte unit of a GNU block count. On Linux with procfs, `%i` prints the inode of a readable file or directory. `%d` and `%D` print its filesystem device number in decimal and hexadecimal. `%Hd` and `%Ld` print the major and minor parts. Use `-L` for the target of a symbolic link.
 
 `%r`, `%R`, `%Hr`, `%Lr`, `%t` and `%T` describe the device represented by a special file. They are zero for ordinary files. Raw special-file device numbers, permission bits, ownership and allocated block counts need additional metadata.

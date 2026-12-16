@@ -17,7 +17,7 @@ fn config_line(raw : String) -> StringView {
 }
 
 ///|
-fn config_setting(raw : String) -> Array[String] raise UsageError {
+fn config_setting(raw : String) -> Array[String] raise {
   let args : Array[String] = []
   let specs = option_specs()
   let line = config_line(raw)
@@ -80,7 +80,10 @@ fn config_setting(raw : String) -> Array[String] raise UsageError {
   } else {
     args.append(["--" + canonical, value])
   }
-  ignore(parse_options(args))
+  // A later setting or command-line argument can provide the method.
+  if !(canonical is ("body-data" | "body-file")) {
+    ignore(parse_options(args))
+  }
   args
 }
 
@@ -122,6 +125,7 @@ fn config_file_arguments(text : String, path : String) -> Array[String] raise {
         ])
         continue
       }
+      error => raise error
     }
     args.append(parsed)
   }
@@ -136,7 +140,7 @@ fn config_file_arguments(text : String, path : String) -> Array[String] raise {
 }
 
 ///|
-fn execute_arguments(text : String) -> Array[String] raise UsageError {
+fn execute_arguments(text : String) -> Array[String] raise {
   let line = config_line(text)
   if line.is_empty() || line.has_prefix("#") {
     raise UsageError("Invalid --execute command '" + text + "'")

@@ -22,7 +22,7 @@ Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and inc
 | Option | Description |
 | --- | --- |
 | `-s VALUE`, `--separator VALUE` | Replace the separator between values. |
-| `-w`, `--equal-width` | Pad values to equal width. |
+| `-w`, `--equal-width` | Pad to the width of the first and last operands, counting leading zeroes. |
 | `-f VALUE`, `--format VALUE` | Use one e/E/f/F/g/G/a/A conversion. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
@@ -30,6 +30,7 @@ Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and inc
 
 ## Notes
 
+- Without `-f`, the greater precision of the first value and the increment sets the number of decimal places. For example, `seq 1 0.50 2` prints `1.00`, `1.50` and `2.00`.
 - Floating-point behavior follows the fixed Linux amd64 extended-precision profile. Extreme textual precision, exponents and scales are bounded.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
