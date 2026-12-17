@@ -88,7 +88,9 @@ async fn run_driver() -> Unit {
       return
     }
   }
-  let args = expand_oracle_selection(oracle_options.arguments)
+  let (args, oracle_selection) = expand_oracle_selection(
+    oracle_options.arguments,
+  )
   if args.get(0) == Some("--mv-test-helper") {
     @filesystem.run_helper(args[1:])
     return
@@ -206,20 +208,24 @@ async fn run_driver() -> Unit {
     if !failures.is_empty() {
       fail(failures.join("\n"))
     }
-    let available = [
-      ..all,
-      ..registered_cohort_cases(registry),
-      ..metadata_cases(),
-    ]
-    let selected = @harness.select_cases(available, commands, ids).filter(item => {
-      case_in_suites(item, suites) &&
-      (
-        published is None ||
-        registry.release_commands.any(row => {
-          row.name == item.command && row.releasable
-        })
-      )
-    })
+    let selected = if oracle_selection is Some(selection) {
+      checked_oracle_cases(selection, all, registry)
+    } else {
+      let available = [
+        ..all,
+        ..registered_cohort_cases(registry),
+        ..metadata_cases(),
+      ]
+      @harness.select_cases(available, commands, ids).filter(item => {
+        case_in_suites(item, suites) &&
+        (
+          published is None ||
+          registry.release_commands.any(row => {
+            row.name == item.command && row.releasable
+          })
+        )
+      })
+    }
     if selected.is_empty() {
       fail("empty selection for requested suites")
     }

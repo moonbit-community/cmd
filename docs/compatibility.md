@@ -38,8 +38,8 @@ The [upstream option inventory](upstream-options.md) counts spellings, including
 ## Workspace and published packages
 
 Development CI reuses a previous Linux build only for a confirmed consumer
-retry within the same workflow run. The [validation guide](../tests/README.md)
-describes how the upstream comparison uses that build.
+retry within the same workflow run. The upstream driver requires the complete
+set of case IDs for the selected commands. See the [validation guide](../tests/README.md).
 
 Build from source with the latest stable MoonBit toolchain, as used in CI.
 The basename, date, dirname,

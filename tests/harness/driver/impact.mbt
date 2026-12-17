@@ -43,22 +43,16 @@ fn changed_paths(data : String) -> Array[String] raise {
 }
 
 ///|
-async fn expand_oracle_selection(args : Array[String]) -> Array[String] {
+async fn expand_oracle_selection(
+  args : Array[String],
+) -> (Array[String], OracleSelection?) {
   if args.get(0) != Some("--run-oracle-selection") {
-    return args
+    return (args, None)
   }
   guard args
     is ["--run-oracle-selection", path, report, "--oracle-image", image] else {
     fail("selected differential requires its pinned oracle image")
   }
-  [..oracle_selection_arguments(path, report), "--oracle-image", image]
-}
-
-///|
-async fn oracle_selection_arguments(
-  path : String,
-  report : String,
-) -> Array[String] {
   let selection : OracleSelection = @json.from_json(
     @json.parse(@fs.read_file(path).text()),
   )
@@ -74,11 +68,67 @@ async fn oracle_selection_arguments(
     @utf8.decode(current.output.stdout).trim() == selection.commit else {
     fail("differential selection commit mismatch")
   }
-  let args = ["--suite", "oracle", "--jobs", "2", "--report-dir", report]
-  for id in selection.case_ids {
-    args.append(["--case", id])
+  (
+    [
+      "--suite", "oracle", "--jobs", "2", "--report-dir", report, "--oracle-image",
+      image,
+    ],
+    Some(selection),
+  )
+}
+
+///|
+fn oracle_cases(
+  all : Array[@harness.Case],
+  commands : Array[String],
+  registry : @catalog.Registry,
+) -> Array[@harness.Case] raise {
+  if commands.is_empty() {
+    return []
   }
-  args
+  let cases = @harness.select_cases(all, commands, []).filter(fixture => {
+    case_in_suites(fixture, ["oracle"])
+  })
+  for command in commands {
+    if !cases.any(fixture => {
+        fixture.command == command ||
+        fixture.related_commands.unwrap_or([]).contains(command)
+      }) {
+      guard registry.release_commands.any(item => {
+        item.name == command && item.oracle_boundary.unwrap_or("") != ""
+      }) else {
+        fail("empty required oracle selection: " + command)
+      }
+    }
+  }
+  cases
+}
+
+///|
+fn checked_oracle_cases(
+  selection : OracleSelection,
+  all : Array[@harness.Case],
+  registry : @catalog.Registry,
+) -> Array[@harness.Case] raise {
+  let commands = Set::from_array(selection.commands)
+  guard !commands.is_empty() && commands.length() == selection.commands.length() else {
+    fail("empty or duplicate oracle command selection")
+  }
+  if selection.scope == "all" {
+    let catalog = @catalog.commands()
+    guard commands.length() == catalog.length() &&
+      catalog.all(item => commands.contains(item.name)) else {
+      fail("incomplete full oracle command selection")
+    }
+  }
+  let cases = oracle_cases(all, selection.commands, registry)
+  let ids = Set::from_array(selection.case_ids)
+  guard ids.length() == selection.case_ids.length() &&
+    ids.length() == cases.length() &&
+    cases.all(fixture => ids.contains(fixture.id)) else {
+    fail("oracle selection does not match the requested commands")
+  }
+  cases
 }
 
 ///|
@@ -218,25 +268,7 @@ async fn select_oracle_changes(
   }
   let (scope, reason, affected) = oracle_impact(paths, commands, all, metadata~)
   let registry = @catalog.load(root + "/tests/cases/index.json")
-  let cases = if scope == "none" {
-    []
-  } else {
-    @harness.select_cases(all, affected, []).filter(fixture => {
-      case_in_suites(fixture, ["oracle"])
-    })
-  }
-  for command in affected {
-    if !cases.any(fixture => {
-        fixture.command == command ||
-        fixture.related_commands.unwrap_or([]).contains(command)
-      }) {
-      guard registry.release_commands.any(item => {
-        item.name == command && item.oracle_boundary.unwrap_or("") != ""
-      }) else {
-        fail("empty required oracle selection: " + command)
-      }
-    }
-  }
+  let cases = oracle_cases(all, affected, registry)
   let scope = if scope != "none" && cases.is_empty() { "none" } else { scope }
   let reason = if !affected.is_empty() && cases.is_empty() {
     "explicit registered upstream boundaries: " + affected.join(", ")

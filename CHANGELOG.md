@@ -14,7 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-17
 
-- Development CI waits for the current Linux producer before choosing a build on retries.
+- Development CI verifies upstream selections against the command corpus and waits for the current Linux producer on retries.
 
 - Development aligns curl and wget resume and option handling, nl section patterns, seq precision, date offsets and fractional seconds, and stat field widths with the pinned commands.
 

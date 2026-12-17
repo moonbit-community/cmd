@@ -14,6 +14,18 @@ import {
 let driver = "_build/native/debug/build/mooxCLI/cmd-tests/harness/driver/driver.exe"
 
 ///|
+let selection_file = "oracle-selection.json"
+
+///|
+fn local_input(path : String, report : String) -> String {
+  if path == selection_file {
+    report + "/" + path
+  } else {
+    path
+  }
+}
+
+///|
 async fn run(args : Array[String]) -> Unit {
   @shell.Cmd(driver, args, stdout=Inherit, stderr=Inherit).run()
 }
@@ -27,12 +39,22 @@ fn required(name : String) -> String raise {
 }
 
 ///|
+async fn step_output(key : String, value : String) -> Unit {
+  @fs.write_file(
+    required("GITHUB_OUTPUT"),
+    key + "=" + value + "\n",
+    create_mode=OpenOrCreate,
+    append=true,
+  )
+}
+
+///|
 async fn build_paths() -> Array[String] {
   let source = @json.parse(@fs.read_file("tests/cases/manifest.json").text())
   guard source is { "commands": Array(commands), .. } && !commands.is_empty() else {
     fail("missing commands")
   }
-  let paths = [driver]
+  let paths = [selection_file, driver]
   for command in commands {
     guard command is { "name": String(name), .. } else {
       fail("invalid command")
@@ -65,10 +87,17 @@ fn selection_required(selection : Json, commit : String) -> Bool raise {
     }
     seen.insert(id)
   }
-  guard scope != "none" ||
-    reason == "no functional changes" ||
-    reason.has_prefix("explicit registered upstream boundaries: ") else {
-    fail("undeclared differential omission")
+  if scope == "none" {
+    guard selection is { "commands": Array(commands), .. } else {
+      fail("missing oracle command selection")
+    }
+    let names : Array[String] = @json.from_json(Json::array(commands))
+    let expected = if names.is_empty() {
+      "no functional changes"
+    } else {
+      "explicit registered upstream boundaries: " + names.join(", ")
+    }
+    guard reason == expected else { fail("undeclared differential omission") }
   }
   scope != "none"
 }
@@ -242,12 +271,7 @@ async fn pull_request_baseline(
     toolchain +
     "-"
   let tree = git_value(["rev-parse", merge + "^{tree}"])
-  @fs.write_file(
-    required("GITHUB_OUTPUT"),
-    "baseline_artifact=" + prefix + tree + "\n",
-    create_mode=OpenOrCreate,
-    append=true,
-  )
+  step_output("baseline_artifact", prefix + tree)
   if action != "synchronize" {
     return base
   }
@@ -361,22 +385,12 @@ async fn wait_for_inputs() -> Unit {
         Wait => break
         Previous => continue
         Download(name) => {
-          @fs.write_file(
-            required("GITHUB_OUTPUT"),
-            "artifact=" + name + "\n",
-            create_mode=OpenOrCreate,
-            append=true,
-          )
+          step_output("artifact", name)
           println("Prepared Linux inputs available: " + name)
           return
         }
         Rebuild => {
-          @fs.write_file(
-            required("GITHUB_OUTPUT"),
-            "rebuild=true\n",
-            create_mode=OpenOrCreate,
-            append=true,
-          )
+          step_output("rebuild", "true")
           println(
             "The prior producer artifact is unavailable; preparing this revision locally",
           )
@@ -490,6 +504,32 @@ async fn self_test() -> Unit {
     "case_ids": ["cat-value"],
   }
   assert_true(selection_required(valid, "sha"))
+  assert_false(
+    selection_required(
+      {
+        "schema": 1,
+        "commit": "sha",
+        "scope": "none",
+        "commands": [],
+        "reason": "no functional changes",
+        "case_ids": [],
+      },
+      "sha",
+    ),
+  )
+  assert_false(
+    selection_required(
+      {
+        "schema": 1,
+        "commit": "sha",
+        "scope": "none",
+        "commands": ["serve"],
+        "reason": "explicit registered upstream boundaries: serve",
+        "case_ids": [],
+      },
+      "sha",
+    ),
+  )
   for
     invalid in [
       Json::null(),
@@ -504,7 +544,8 @@ async fn self_test() -> Unit {
         "schema": 1,
         "commit": "sha",
         "scope": "none",
-        "reason": "unexpected skip",
+        "commands": ["cat"],
+        "reason": "no functional changes",
         "case_ids": [],
       },
       {
@@ -665,7 +706,7 @@ async fn main {
         "--select-oracle",
         comparison_base,
         head,
-        report + "/oracle-selection.json",
+        report + "/" + selection_file,
       ])
     }
     ["export"] => {
@@ -676,7 +717,7 @@ async fn main {
       let paths = build_paths()
       let files : Array[Json] = []
       for path in paths {
-        let bytes = @fs.read_file(path).binary()
+        let bytes = @fs.read_file(local_input(path, report)).binary()
         guard !bytes.is_empty() else { fail("empty build artifact: " + path) }
         let destination = bundle + "/" + path
         @fs.mkdir(
@@ -690,10 +731,6 @@ async fn main {
           "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
         })
       }
-      @fs.write_file(
-        bundle + "/oracle-selection.json",
-        @fs.read_file(report + "/oracle-selection.json").binary(),
-      )
       @fs.write_file(
         bundle + "/build.json",
         (
@@ -722,27 +759,19 @@ async fn main {
           build_paths(),
         ) {
         let bytes = checked_artifact(bundle + "/" + path, digest)
+        let destination = local_input(path, report)
         @fs.mkdir(
-          @path.Path(path).dirname().to_string(),
+          @path.Path(destination).dirname().to_string(),
           recursive=true,
           allow_exist=true,
         )
-        @fs.write_file(path, bytes)
+        @fs.write_file(destination, bytes)
       }
       @fs.chmod(driver, 0o755)
       let selection = @json.parse(
-        @fs.read_file(bundle + "/oracle-selection.json").text(),
+        @fs.read_file(report + "/" + selection_file).text(),
       )
-      let needed = selection_required(selection, commit)
-      @fs.write_file(
-        report + "/oracle-selection.json",
-        selection.stringify(indent=2) + "\n",
-      )
-      @fs.write_file(
-        required("GITHUB_OUTPUT"),
-        "required=" + needed.to_string() + "\n",
-        append=true,
-      )
+      step_output("required", selection_required(selection, commit).to_string())
     }
     ["differential"] => {
       let image = @fs.read_file(report + "/oracle-image.txt")
@@ -751,14 +780,14 @@ async fn main {
         .to_owned()
       run([
         "--run-oracle-selection",
-        report + "/oracle-selection.json",
+        report + "/" + selection_file,
         report + "/differential",
         "--oracle-image",
         image,
         "--oracle-profile",
         report + "/oracle-profile/profile.json",
       ])
-      @fs.write_file(required("GITHUB_OUTPUT"), "executed=true\n", append=true)
+      step_output("executed", "true")
     }
     _ =>
       fail(
