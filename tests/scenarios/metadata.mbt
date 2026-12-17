@@ -35,14 +35,10 @@ async fn metadata_scenario(
   root : String,
   work : String,
   observation_path : String,
-  selectors_only~ : Bool = false,
   oracle_image? : String,
 ) -> Unit {
-  guard !@fs.exists(observation_path) else {
-    fail("metadata infrastructure: preserve previous observations")
-  }
   let observations : Array[Json] = []
-  @fs.write_file(observation_path, "[]\n")
+  @fs.write_file(observation_path, "[]\n", create_mode=CreateNew)
   errdefer @async.protect_from_cancel(() => {
     observations.push({
       "phase": "incomplete",
@@ -69,23 +65,13 @@ async fn metadata_scenario(
     }
   })
   @fs.mkdir(isolated + "/work")
-  if selectors_only {
-    metadata_selector_matrix(
-      root,
-      isolated + "/work",
-      observation_path,
-      observations,
-      oracle_image?,
-    )
-  } else {
-    metadata_observations(
-      root,
-      isolated + "/work",
-      observation_path,
-      observations,
-      oracle_image?,
-    )
-  }
+  metadata_observations(
+    root,
+    isolated + "/work",
+    observation_path,
+    observations,
+    oracle_image?,
+  )
 }
 
 ///|

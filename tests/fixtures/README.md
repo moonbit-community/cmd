@@ -6,9 +6,10 @@ invalid UTF-8 without an implicit text conversion. The unified runner creates a
 fresh candidate directory and upstream directory for every case; fixture files
 must therefore use validated relative paths only.
 
-The unified runner also consumes the policy profiles in `policy/`. Policy tests
-execute pre-built Wasm artifacts with `moonrun --policy`; they never rebuild
-command packages. Public-network endpoints are not valid fixtures.
+The runner stages the profiles in `policy/` and their test input in a private
+temporary workspace. Relative grants are scoped to that workspace. Policy tests
+use pre-built Wasm artifacts or the selected published coordinates.
+Public-network endpoints are not valid fixtures.
 
 [`rg/`](rg/README.md) owns the imported regex corpus and ignore-file fixtures.
 CLI-level printer regressions live in the ordinary per-command case collection;

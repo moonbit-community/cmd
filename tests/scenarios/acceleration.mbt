@@ -49,8 +49,7 @@ async fn acceleration_backend(
       evidence_dir=work + "/../oracle",
       stdin=input,
     )
-    assert_false(original.timed_out)
-    assert_eq(original.cleanup_error, None)
+    original.require_completion(reference=true)
     assert_eq(original.output.status, result.status)
     assert_eq(original.output.stdout, expected)
     let ieee = messages.contains("using slicing-by-8 CRC32B software support")

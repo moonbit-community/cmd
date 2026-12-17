@@ -133,19 +133,7 @@ async fn observe_sleep_cancellation(
       no_wait=true,
     )
     @async.sleep(100)
-    let pending_before_cancel = child.try_wait() is None
-    child.cancel()
-    let terminal : Ref[Int32?] = Ref(None)
-    wait_for_direct_child("sleep cancellation", () => {
-      let status = child.wait()
-      terminal.val = Some(status)
-      status
-    })
-    guard pending_before_cancel && terminal.val is Some(status) else {
-      return false
-    }
-    child.try_wait() == Some(status) &&
-    (if @async.platform is Windows { status != 0 } else { status == -9 })
+    cancel_pending_child(child, "sleep cancellation")
   }
 }
 

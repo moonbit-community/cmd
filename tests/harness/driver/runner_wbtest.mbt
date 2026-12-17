@@ -1,7 +1,4 @@
 ///|
-using @filesystem {type OpenStdinObservation, open_stdin_observation_failures}
-
-///|
 async test "oracle equality cannot substitute for independent local assertions" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-local-contract-")
   defer @fs.rmdir(root, recursive=true)
@@ -147,73 +144,6 @@ test "byte differences identify offset and length" {
 }
 
 ///|
-test "open stdin observations reject deadlines cleanup errors and missing exit" {
-  let observed : OpenStdinObservation = {
-    run: {
-      output: { status: 1, stdout: b"", stderr: b"rejected\n", },
-      timed_out: false,
-      cleanup_error: None,
-    },
-    exited_before_stdin_close: true,
-  }
-  assert_eq(open_stdin_observation_failures(observed), [])
-  assert_eq(
-    open_stdin_observation_failures({
-      ..observed,
-      run: { ..observed.run, timed_out: true, },
-    }),
-    ["child exceeded the open-stdin deadline"],
-  )
-  assert_eq(
-    open_stdin_observation_failures({
-      ..observed,
-      run: { ..observed.run, cleanup_error: Some("wait failed"), },
-    }),
-    ["child cleanup failed: wait failed"],
-  )
-  assert_eq(
-    open_stdin_observation_failures({
-      ..observed,
-      exited_before_stdin_close: false,
-    }),
-    ["exit was not observed before closing stdin"],
-  )
-  assert_eq(
-    open_stdin_observation_failures({
-      run: {
-        ..observed.run,
-        timed_out: true,
-        cleanup_error: Some("wait failed"),
-      },
-      exited_before_stdin_close: false,
-    }).length(),
-    3,
-  )
-}
-
-///|
-test "one scenario execution preserves its selectable ID and failure" {
-  let fixture : @harness.Case = @json.from_json({
-    "id": "shared",
-    "command": "sh",
-    "args": [],
-    "files": [],
-    "environment": {},
-    "expected_status": 0,
-    "normalizations": [],
-  })
-  let reports : Array[@harness.CaseReport] = []
-  let base = @harness.suite_report("scenario:shared", "wasm", 0L, [
-    "observed failure",
-  ])
-  append_scenario_reports(reports, fixture, base)
-  assert_eq(reports.length(), 1)
-  assert_eq(reports[0].id, "shared")
-  assert_eq(reports[0].result, "fail")
-  assert_eq(reports[0].detail, "observed failure")
-}
-
-///|
 async test "unisolated scenario scheduler stays serial with eight requested jobs" {
   let fixture : @harness.Case = @json.from_json({
     "id": "serial",
@@ -239,7 +169,7 @@ async test "unisolated scenario scheduler stays serial with eight requested jobs
     assert_eq(active.val, 1)
     events.push("finish:" + fixture.id)
     active.val -= 1
-    @harness.suite_report("scenario:" + fixture.id, "wasm", @async.now(), [])
+    @harness.suite_report(fixture.id, "wasm", @async.now(), [])
   })
   assert_eq(peak.val, 1)
   assert_eq(active.val, 0)

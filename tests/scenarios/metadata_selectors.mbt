@@ -258,8 +258,7 @@ async fn metadata_selector_matrix(
               observation_path,
               Json(observations).stringify(indent=2) + "\n",
             )
-            assert_false(observed.timed_out)
-            assert_eq(observed.cleanup_error, None)
+            observed.require_completion(reference=true)
             assert_eq(observed.output.status, 0)
             assert_eq(observed.output.stderr, b"")
             assert_eq(observed.output.stdout, @utf8.encode(expected_output))

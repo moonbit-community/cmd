@@ -476,7 +476,8 @@ async fn network_http_cookie_scenario(
         })
         None
       } catch {
-        error => Some(error.to_string())
+        Failure(detail) => Some(detail)
+        error => raise error
       }
       @fs.write_file(
         evidence + "/phase-\{phase_index}.result.json",

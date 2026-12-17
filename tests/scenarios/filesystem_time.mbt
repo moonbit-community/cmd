@@ -132,7 +132,9 @@ async fn filesystem_time_scenario(
     "elapsed_ms": (end - minute_start).to_string(),
   })
   guard end >= minute_start && end / 1000L - fresh_ctime.0 < 50L else {
-    fail("time fixture infrastructure: minute-window margin exhausted")
+    raise @harness.ScenarioInfrastructure(
+      "time fixture infrastructure: minute-window margin exhausted",
+    )
   }
   for
     (token, selected) in [
@@ -305,7 +307,9 @@ async fn filesystem_error_scenario(
     "raw_mode_identity": filesystem_mode(work + "/locked").1,
   })
   guard denied else {
-    fail("predicate infrastructure: real search denial required")
+    raise @harness.ScenarioInfrastructure(
+      "predicate infrastructure: real search denial required",
+    )
   }
   let error = "find: 'denied-link': Permission denied\n"
   let mut comparisons = 0
@@ -475,8 +479,7 @@ async fn filesystem_error_scenario(
           "timed_out": oracle.timed_out,
           "cleanup_error": oracle.cleanup_error,
         })
-        assert_false(oracle.timed_out)
-        assert_eq(oracle.cleanup_error, None)
+        oracle.require_completion(reference=true)
         assert_eq(oracle.output.status, 1)
         assert_eq(oracle.output.stdout, b"")
         let diagnostic = @harness.scenario_text(oracle.output.stderr)

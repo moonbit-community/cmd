@@ -246,8 +246,7 @@ async fn gnu_gzip(
     evidence_dir=work + "/gnu-" + label,
     stdin=input,
   )
-  assert_false(result.timed_out)
-  assert_eq(result.cleanup_error, None)
+  result.require_completion(reference=true)
   assert_eq(result.output.status, 0)
   assert_eq(result.output.stderr, b"")
   result.output.stdout

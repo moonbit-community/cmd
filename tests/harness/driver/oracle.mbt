@@ -14,28 +14,6 @@ fn first_byte_difference(left : Bytes, right : Bytes) -> String {
 }
 
 ///|
-async fn run_external_https_fixture(args : ArrayView[String]) -> Int32 {
-  guard args.length() == 4 else { return 2 }
-  let output = @process.redirect_to_file(args[3])
-  @process.run(
-    "openssl",
-    [
-      "s_server",
-      "-accept",
-      "127.0.0.1:0",
-      "-cert",
-      args[1],
-      "-key",
-      args[2],
-      "-www",
-    ],
-    stdout=output,
-    stderr=output,
-    no_console_window=true,
-  )
-}
-
-///|
 fn unexpected_oracle_transport_status(status : Int32, expected : Int32) -> Bool {
   [125, 126, 127].contains(status) && status != expected
 }

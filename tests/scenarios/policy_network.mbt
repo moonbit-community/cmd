@@ -1,6 +1,6 @@
 ///|
 async fn check_allowed_network_policy(
-  root : String,
+  run : PolicyRun,
   failures : Array[String],
 ) -> Unit {
   @async.with_task_group <| group => {
@@ -15,24 +15,14 @@ async fn check_allowed_network_policy(
       })
     }
     let url = "http://127.0.0.1:\{server.addr.port()}/allowed"
-    let curl = moon_run(root, "net-local.json", "curl", ["-s", url]) catch {
-      err => {
-        failures.push("curl: allowed network invocation failed: \{err}")
-        return
-      }
-    }
-    let wget = moon_run(root, "net-local.json", "wget", ["-qO-", url]) catch {
-      err => {
-        failures.push("wget: allowed network invocation failed: \{err}")
-        return
-      }
-    }
-    record(
+    let curl = run.invoke("net-local.json", "curl", ["-s", url])
+    let wget = run.invoke("net-local.json", "wget", ["-qO-", url])
+    record_result(
       stdout_is(curl, b"policy-net-ok\n"),
       "curl: local network policy did not allow the configured endpoint",
       failures,
     )
-    record(
+    record_result(
       stdout_is(wget, b"policy-net-ok\n"),
       "wget: local network policy did not allow the configured endpoint",
       failures,

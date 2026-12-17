@@ -68,14 +68,24 @@ async test "cohort selection requires its unique typed registry owner" {
   let owners = @catalog.validate(registry)
   let fixtures = registered_cohort_cases(owners)
   assert_eq(fixtures.length(), @scenarios.cohort_cases().length())
-  for fixture in fixtures {
-    let reports = []
-    append_scenario_reports(reports, fixture, {
-      ..@harness.suite_report("cohort:" + fixture.id, "wasm", 0L, []),
-      command: fixture.command,
-    })
-    assert_eq(@harness.result_integrity_errors([fixture], reports), [])
-  }
+  let https = fixtures
+    .iter()
+    .find_first(item => item.id == "compat-https")
+    .unwrap()
+  assert_eq(https.host_platforms, Some(["posix"]))
+  let catalog = owners["cohort:compat-catalog"]
+  owners["cohort:compat-catalog"] = { ..catalog, platforms: ["excluded"], }
+  let excluded = registered_cohort_cases(owners)
+    .iter()
+    .find_first(item => item.id == "compat-catalog")
+    .unwrap()
+  let skipped = @scenarios.execute_cohort(
+    excluded, "missing", "wasm", root, "missing",
+  )
+  assert_eq(skipped.result, "skip")
+  assert_eq(skipped.stage, "platform")
+  assert_eq(skipped.observations, [])
+  assert_eq(@harness.result_integrity_errors([excluded], [skipped]), [])
   owners.remove("cohort:compat-catalog")
   let refused = try {
     ignore(registered_cohort_cases(owners))

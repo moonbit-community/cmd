@@ -51,20 +51,12 @@ async fn run_driver() -> Unit {
   let (args, oracle_selection) = expand_oracle_selection(
     oracle_options.arguments,
   )
-  if args.get(0) == Some("--mv-test-helper") {
-    @filesystem.run_helper(args[1:])
-    return
-  }
   if args.get(0) == Some("--test-helper") {
     @scenarios.run_test_helper(args[1:])
     return
   }
   if args.get(0) == Some("--http-fixture-server") {
     @harness.run_http_fixture_process()
-    return
-  }
-  if args.length() == 4 && args[0] == "--https-server" {
-    @env.exit(run_external_https_fixture(args))
     return
   }
   let project_root = workspace_root()
@@ -294,9 +286,8 @@ async fn run_driver() -> Unit {
           }
         "compat" | "stress" | "policy" =>
           for fixture in selected.filter(item => item.comparison == Some(suite)) {
-            append_scenario_reports(
+            @harness.append_report(
               reports,
-              fixture,
               @scenarios.execute_cohort(
                 fixture, bin_root, backend, project_root, wasm_root,
               ),

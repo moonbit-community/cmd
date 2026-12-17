@@ -68,7 +68,7 @@ async fn rejected_touch_timestamp_scenario(
   // services. Keep the sensitive observation interval in a private fixture.
   let isolated = @fs.tmpdir(prefix="mooncmd-touch-timestamps-")
   defer (@async.protect_from_cancel(() => @fs.rmdir(isolated, recursive=true)) catch {
-    error => fail("cleanup infrastructure: \{error}")
+    error => raise @harness.ScenarioCleanup(error.to_string())
   })
   let source = isolated + "/source"
   @fs.write_file(source, "preserve source", permission=0o640)

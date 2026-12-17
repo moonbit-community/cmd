@@ -152,8 +152,7 @@ async fn removal_guard_scenario(root : String, work : String) -> Unit {
     5000,
     cwd=work,
   )
-  assert_false(denied.timed_out)
-  assert_eq(denied.cleanup_error, None)
+  denied.require_completion()
   assert_true(denied.output.status != 0)
   assert_eq(@fs.read_file(work + "/sentinel").binary(), b"retained")
   let result = @harness.run_with_deadline(
@@ -162,8 +161,7 @@ async fn removal_guard_scenario(root : String, work : String) -> Unit {
     5000,
     cwd=work,
   )
-  assert_false(result.timed_out)
-  assert_eq(result.cleanup_error, None)
+  result.require_completion()
   let actual : Json = {
     "status": result.output.status,
     "stdout": @harness.scenario_text(result.output.stdout),
@@ -208,8 +206,7 @@ async fn xargs_tty_scenario(root : String, work : String) -> Unit {
         stdin=b"item\n",
         cwd=work,
       )
-      assert_false(result.timed_out)
-      assert_eq(result.cleanup_error, None)
+      result.require_completion()
       if !option.is_empty() && !has_console {
         assert_eq(result.output.status, 125)
         assert_eq(result.output.stdout, b"")
@@ -248,8 +245,7 @@ async fn xargs_tty_scenario(root : String, work : String) -> Unit {
       ["-q", "-e", "-c", command, "/dev/null"]
     }
     let result = @harness.run_with_deadline("script", args, 10000, cwd=work)
-    assert_false(result.timed_out)
-    assert_eq(result.cleanup_error, None)
+    result.require_completion()
     assert_eq(result.output.status, 0)
     // Some script implementations echo the terminal EOF control character.
     assert_true(

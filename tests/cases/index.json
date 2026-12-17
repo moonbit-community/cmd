@@ -14483,7 +14483,9 @@
       "source": "tests/scenarios/cohorts.mbt::compat-https",
       "case_id": "",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": ""
     },
     {

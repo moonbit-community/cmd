@@ -263,8 +263,6 @@ async test "cancellation after transfer return preserves execution before quiesc
         source_version: "returned-fixture",
         program: "returned-fixture",
         args: ["url"],
-        infrastructure_error: None,
-        retain_identity: true,
       }
     },
   }

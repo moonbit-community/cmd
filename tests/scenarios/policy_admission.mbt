@@ -209,7 +209,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
         continue
       }
     }
-    record(
+    record_result(
       manifest.contains("supported_targets = \"native+wasm\"") ||
       manifest.contains("supported_targets = \"wasm\""),
       "\{contract.name}: Wasm product target is missing",
@@ -224,7 +224,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
           continue
         }
       }
-      record(
+      record_result(
         !has_process_authority,
         "\{contract.name}: non-restricted command acquired process authority",
         failures,
@@ -243,7 +243,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       for entry in entries {
         if entry.has_suffix(".mbt") {
           let source = @fs.read_file(root_path(command_dir, entry)).text()
-          record(
+          record_result(
             !admission_has_unsafe_source(contract.name, entry, source),
             "\{contract.name}: source contains an unsafe direct host path",
             failures,
@@ -252,7 +252,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       }
     }
   }
-  record(
+  record_result(
     Set(restricted) == Set(expected_restricted),
     "unexpected restricted command set: " + restricted.join(", "),
     failures,
@@ -260,7 +260,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
   for name in ["make", "sh", "xargs"] {
     match @catalog.find(name) {
       Some(contract) =>
-        record(
+        record_result(
           @catalog.releasable(contract),
           "\{name}: direct-child semantics must not require process groups",
           failures,
@@ -270,7 +270,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
   }
   match @catalog.find("timeout") {
     Some(contract) =>
-      record(
+      record_result(
         !@catalog.releasable(contract),
         "timeout: must remain gated without process-group cancellation",
         failures,

@@ -182,6 +182,12 @@ pub async fn with_oracle_workers(String, String, Int32, async () -> Unit) -> Uni
 pub async fn write_reports(String, ArrayView[CaseReport]) -> Unit
 
 // Errors
+pub(all) suberror ScenarioError {
+  ScenarioInfrastructure(String)
+  ScenarioCleanup(String)
+  CandidateTimeout
+  ReferenceTimeout
+}
 
 // Types and methods
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
@@ -392,6 +398,7 @@ pub(all) struct TimedRun {
   timed_out : Bool
   cleanup_error : String?
 }
+pub fn TimedRun::require_completion(Self, reference? : Bool) -> Unit raise ScenarioError
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TransferFixtureRequest {

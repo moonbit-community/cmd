@@ -1,7 +1,22 @@
 ///|
+priv struct TransferDirectory {
+  path : String
+  intent : String?
+  oracle_child : Bool
+}
+
+///|
+async fn TransferDirectory::names(self : TransferDirectory) -> Array[String] {
+  let names = @fs.readdir(self.path).filter(name => {
+    self.intent != Some(name) && !(self.oracle_child && name == "oracle")
+  })
+  names.sort()
+  names
+}
+
+///|
 priv struct TransferFileObservation {
-  mut work : String?
-  mut evidence_name : String?
+  mut directory : TransferDirectory?
   snapshots : Array[Array[(String, Bool, Bytes)]]
 }
 
@@ -9,20 +24,23 @@ priv struct TransferFileObservation {
 async fn TransferFileObservation::capture(
   self : TransferFileObservation,
 ) -> Unit {
-  guard self.work is Some(work) else { return }
-  let names = @fs.readdir(work).filter(name => {
-    name != "oracle" && self.evidence_name != Some(name)
-  })
-  names.sort()
+  guard self.directory is Some(directory) else { return }
+  let names = directory.names()
   let snapshot : Array[(String, Bool, Bytes)] = []
   for name in names {
-    let path = work + "/" + name
+    let path = directory.path + "/" + name
     let regular = @fs.kind(path, follow_symlink=false) == @fs.Regular
     snapshot.push(
       (name, regular, if regular { @fs.read_file(path).binary() } else { b"" }),
     )
   }
   self.snapshots.push(snapshot)
+}
+
+///|
+// Invocation records can share a directory with command inputs and outputs.
+async fn write_evidence(path : String, contents : &@io.Data) -> Unit {
+  @fs.write_file(path, contents, create_mode=CreateNew)
 }
 
 ///|
@@ -54,15 +72,6 @@ async fn network_request(
   },
   trace_suffix~ : Bool = false,
 ) -> @harness.RunResult {
-  if transfer_files is Some(observation) {
-    observation.work = Some(work)
-    observation.evidence_name = None
-    observation.snapshots.clear()
-  }
-  defer (if transfer_files is Some(observation) {
-    observation.work = None
-    observation.evidence_name = None
-  })
   if transfer_requests is Some(requests) {
     requests.clear()
   }
@@ -72,13 +81,22 @@ async fn network_request(
   let evidence = evidence_work.unwrap_or(work)
   let name = "call-\{@fs.readdir(evidence).length()}"
   let prefix = evidence + "/" + name
-  if transfer_files is Some(observation) {
-    observation.evidence_name = if evidence == work {
+  let candidate : TransferDirectory = {
+    path: work,
+    intent: if evidence == work {
       Some(name + ".intent.json")
     } else {
       None
-    }
+    },
+    oracle_child: oracle_image is Some(_),
   }
+  if transfer_files is Some(observation) {
+    observation.directory = Some(candidate)
+    observation.snapshots.clear()
+  }
+  defer (if transfer_files is Some(observation) {
+    observation.directory = None
+  })
   if evidence == work && expected_files is Some(files) {
     assert_false(
       files.any(file => file.0 == name + ".intent.json"),
@@ -86,9 +104,8 @@ async fn network_request(
     )
   }
   let invoked_at = @async.now()
-  let returned = Ref(false)
-  let returned_at = Ref(invoked_at)
-  @fs.write_file(
+  let mut returned_at : Int64? = None
+  write_evidence(
     prefix + ".intent.json",
     (
       {
@@ -101,14 +118,13 @@ async fn network_request(
   )
   defer @async.protect_from_cancel(() => {
     // Without a returned execution there is no child status or cleanup verdict.
-    @fs.write_file(
+    write_evidence(
       prefix + ".invocation-end.json",
       (
         {
-          "returned": Json(returned.val),
+          "returned": Json(returned_at is Some(_)),
           "elapsed_ms": @json.to_json(
-            (if returned.val { returned_at.val } else { @async.now() }) -
-            invoked_at,
+            returned_at.unwrap_or(@async.now()) - invoked_at,
           ),
         } : Json).stringify(indent=2),
     )
@@ -120,8 +136,7 @@ async fn network_request(
     cwd: work,
     environment,
   })
-  returned_at.val = @async.now()
-  returned.val = true
+  returned_at = Some(@async.now())
   let result = execution.run.output
   let output_names = {
     // Persist even when file observation raises or the caller is cancelled.
@@ -130,55 +145,38 @@ async fn network_request(
       network_record_execution(prefix, command, args, stdin, execution)
     })
     if expected_files is Some(_) {
-      let names = @fs.readdir(work).filter(file => {
-        evidence != work || file != name + ".intent.json"
-      })
-      let names = if oracle_image is Some(_) {
-        names.filter(name => name != "oracle")
-      } else {
-        names
-      }
-      names.sort()
-      Some(names)
+      Some(candidate.names())
     } else {
       None
     }
   }
-  if execution.run.timed_out {
-    fail("candidate infrastructure deadline expired; streams are partial")
-  }
-  if execution.run.cleanup_error is Some(error) {
-    fail("candidate infrastructure cleanup failed: " + error)
-  }
-  if execution.infrastructure_error is Some(error) {
-    fail("candidate infrastructure failure: " + error)
-  }
+  execution.run.require_completion()
   if after_candidate is Some(observe) {
     observe()
   }
   let actual_requests = transfer_requests.map(requests => requests.copy())
   if request_wires is Some(wires) {
     for index, wire in wires {
-      @fs.write_file(prefix + ".request-wire-\{index}.bin", wire)
+      write_evidence(prefix + ".request-wire-\{index}.bin", wire)
     }
   }
   let actual_files_before_response = transfer_files.map(observation => {
     observation.snapshots.copy()
   })
   if actual_files_before_response is Some(snapshots) {
-    @fs.write_file(
+    write_evidence(
       prefix + ".files-before-response.json",
       @json.to_json(snapshots).stringify(indent=2),
     )
   }
   if actual_requests is Some(requests) {
-    @fs.write_file(
+    write_evidence(
       prefix + ".requests.json",
       @json.to_json(requests).stringify(indent=2),
     )
   }
   if output_names is Some(names) {
-    @fs.write_file(
+    write_evidence(
       prefix + ".files.json",
       @json.to_json(names).stringify(indent=2),
     )
@@ -186,8 +184,11 @@ async fn network_request(
   if oracle_image is Some(image) {
     let docker_user = @harness.docker_user()
     let oracle_work = work + "/oracle"
-    if !@fs.exists(oracle_work) {
-      @fs.mkdir(oracle_work)
+    @fs.mkdir(oracle_work, allow_exist=true)
+    let reference : TransferDirectory = {
+      path: oracle_work,
+      intent: None,
+      oracle_child: false,
     }
     let oracle_args = oracle_args
       .unwrap_or(args)
@@ -199,8 +200,7 @@ async fn network_request(
       wires.clear()
     }
     if transfer_files is Some(observation) {
-      observation.work = Some(oracle_work)
-      observation.evidence_name = None
+      observation.directory = Some(reference)
       observation.snapshots.clear()
     }
     let oracle_environment : Array[String] = []
@@ -248,17 +248,10 @@ async fn network_request(
       evidence_dir=prefix + ".oracle.lifecycle",
       stdin~,
     )
-    @fs.write_file(prefix + ".oracle.stdout.bin", run.output.stdout)
-    @fs.write_file(prefix + ".oracle.stderr.bin", run.output.stderr)
-    @fs.write_file(prefix + ".oracle.status.txt", run.output.status.to_string())
-    if trace_suffix {
-      let trace = @fs.read_file(trace_path).text()
-      guard trace.contains("/usr/share/publicsuffix/public_suffix_list.dat") &&
-        trace.contains("</usr/share/publicsuffix/public_suffix_list.dat>,") else {
-        fail("real oracle client did not read the pinned public suffix file")
-      }
-    }
-    @fs.write_file(
+    write_evidence(prefix + ".oracle.stdout.bin", run.output.stdout)
+    write_evidence(prefix + ".oracle.stderr.bin", run.output.stderr)
+    write_evidence(prefix + ".oracle.status.txt", run.output.status.to_string())
+    write_evidence(
       prefix + ".oracle.execution.json",
       @harness.canonical_json({
         "command": Json(command),
@@ -270,28 +263,27 @@ async fn network_request(
     let oracle_requests = transfer_requests.map(requests => requests.copy())
     if request_wires is Some(wires) {
       for index, wire in wires {
-        @fs.write_file(prefix + ".oracle.request-wire-\{index}.bin", wire)
+        write_evidence(prefix + ".oracle.request-wire-\{index}.bin", wire)
       }
     }
     let oracle_files_before_response = transfer_files.map(observation => {
       observation.snapshots.copy()
     })
     if oracle_files_before_response is Some(snapshots) {
-      @fs.write_file(
+      write_evidence(
         prefix + ".oracle.files-before-response.json",
         @json.to_json(snapshots).stringify(indent=2),
       )
     }
     if oracle_requests is Some(requests) {
-      @fs.write_file(
+      write_evidence(
         prefix + ".oracle.requests.json",
         @json.to_json(requests).stringify(indent=2),
       )
     }
     let oracle_output_names = if expected_files is Some(_) {
-      let names = @fs.readdir(oracle_work)
-      names.sort()
-      @fs.write_file(
+      let names = reference.names()
+      write_evidence(
         prefix + ".oracle.files.json",
         @json.to_json(names).stringify(indent=2),
       )
@@ -299,15 +291,20 @@ async fn network_request(
     } else {
       None
     }
-    if run.timed_out ||
-      run.cleanup_error is Some(_) ||
-      [125, 126, 127].contains(run.output.status) {
-      fail(
-        "oracle infrastructure failure: status " +
-        run.output.status.to_string() +
-        ", timeout " +
-        run.timed_out.to_string(),
+    run.require_completion(reference=true)
+    if [125, 126, 127].contains(run.output.status) {
+      raise @harness.ScenarioInfrastructure(
+        "oracle could not run the command (status \{run.output.status})",
       )
+    }
+    if trace_suffix {
+      let trace = @fs.read_file(trace_path).text()
+      guard trace.contains("/usr/share/publicsuffix/public_suffix_list.dat") &&
+        trace.contains("</usr/share/publicsuffix/public_suffix_list.dat>,") else {
+        raise @harness.ScenarioInfrastructure(
+          "real oracle client did not read the pinned public suffix file",
+        )
+      }
     }
     let differences : Array[String] = []
     if result.status != run.output.status {
@@ -431,34 +428,27 @@ async fn network_record_execution(
   execution : Execution,
 ) -> Unit {
   let result = execution.run.output
-  @fs.write_file(prefix + ".stdout.bin", result.stdout)
-  @fs.write_file(prefix + ".stderr.bin", result.stderr)
-  @fs.write_file(prefix + ".status.txt", result.status.to_string())
+  write_evidence(prefix + ".stdout.bin", result.stdout)
+  write_evidence(prefix + ".stderr.bin", result.stderr)
+  write_evidence(prefix + ".status.txt", result.status.to_string())
   if !stdin.is_empty() {
-    @fs.write_file(prefix + ".stdin.bin", stdin)
+    write_evidence(prefix + ".stdin.bin", stdin)
   }
-  let request : Json = if execution.retain_identity {
-    {
+  let request : Json = {
+    "command": Json(command),
+    "args": Json(args),
+    "source_version": Json(execution.source_version),
+  }
+  write_evidence(prefix + ".request.json", request.stringify(indent=2))
+  write_evidence(
+    prefix + ".execution.json",
+    @harness.canonical_json({
       "command": Json(command),
-      "args": Json(args),
       "source_version": Json(execution.source_version),
-    }
-  } else {
-    { "command": Json(command), "args": Json(args) }
-  }
-  @fs.write_file(prefix + ".request.json", request.stringify(indent=2))
-  if execution.retain_identity {
-    @fs.write_file(
-      prefix + ".execution.json",
-      @harness.canonical_json({
-        "command": Json(command),
-        "source_version": Json(execution.source_version),
-        "program": Json(execution.program),
-        "args": Json(execution.args),
-        "timed_out": Json(execution.run.timed_out),
-        "cleanup_error": @json.to_json(execution.run.cleanup_error),
-        "infrastructure_error": @json.to_json(execution.infrastructure_error),
-      }),
-    )
-  }
+      "program": Json(execution.program),
+      "args": Json(execution.args),
+      "timed_out": Json(execution.run.timed_out),
+      "cleanup_error": @json.to_json(execution.run.cleanup_error),
+    }),
+  )
 }

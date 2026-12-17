@@ -1,4 +1,34 @@
 ///|
+pub(all) suberror ScenarioError {
+  ScenarioInfrastructure(String)
+  ScenarioCleanup(String)
+  CandidateTimeout
+  ReferenceTimeout
+}
+
+///|
+pub fn TimedRun::require_completion(
+  self : TimedRun,
+  reference~ : Bool = false,
+) -> Unit raise ScenarioError {
+  if self.cleanup_error is Some(error) {
+    raise ScenarioCleanup(
+      if self.timed_out {
+        "after timeout: " + error
+      } else {
+        error
+      },
+    )
+  }
+  if self.timed_out {
+    if reference {
+      raise ReferenceTimeout
+    }
+    raise CandidateTimeout
+  }
+}
+
+///|
 pub fn suite_report(
   name : String,
   backend : String,

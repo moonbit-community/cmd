@@ -6,11 +6,7 @@ import {
 }
 
 // Values
-pub fn observations(String) -> Array[String]
-
 pub async fn run(String, Executor, String, oracle_image? : String) -> Unit
-
-pub fn supports(String) -> Bool
 
 // Errors
 
@@ -20,8 +16,6 @@ pub(all) struct Execution {
   source_version : String
   program : String
   args : Array[String]
-  infrastructure_error : String?
-  retain_identity : Bool
 }
 
 pub(all) struct Executor {

@@ -118,7 +118,9 @@ async fn mkdir_umask_scenario(
       @fs.chmod(directory + "/access-control", 0o700)
       @fs.rmdir(directory + "/access-control")
       guard (writable && searchable) == !boundary else {
-        fail("umask infrastructure: access-control precondition differs")
+        raise @harness.ScenarioInfrastructure(
+          "umask infrastructure: access-control precondition differs",
+        )
       }
       let args = if explicit {
         ["-p", "-v", "-m", "750", "parent/child/leaf", "later", "existing"]
@@ -183,8 +185,7 @@ async fn mkdir_umask_scenario(
         "timed_out": completed.timed_out,
         "cleanup_error": completed.cleanup_error,
       })
-      assert_false(completed.timed_out)
-      assert_eq(completed.cleanup_error, None)
+      completed.require_completion(reference=oracle_image is Some(_))
       let refused = boundary && oracle_image is None
       let prefix = if oracle_image is Some(_) {
         "/oracle/bin/mkdir"
@@ -391,8 +392,7 @@ async fn mkdir_mixed_error_controls(
       "timed_out": completed.timed_out,
       "cleanup_error": completed.cleanup_error,
     })
-    assert_false(completed.timed_out)
-    assert_eq(completed.cleanup_error, None)
+    completed.require_completion(reference=oracle_image is Some(_))
     let oracle = oracle_image is Some(_)
     let prefix = if oracle { "/oracle/bin/mkdir" } else { "mkdir" }
     let stdout = prefix +

@@ -205,6 +205,10 @@ For repeated tar member names or interrupted creation, `tar_records` checks each
 
 An HTTP fixture address in text stdin or an environment value starts the fixture server and gives the original process access to the same endpoint. Hexadecimal stdin is passed literally.
 
+The [scenario runner](scenarios/README.md) stages each host policy suite in
+a fresh directory. Cohorts use the platform declarations in the case index.
+The OpenSSL certificate cohort runs on POSIX and reports a skip on Windows.
+
 Within a differential run, at most two reusable containers own compatible mount
 and network configurations. Each invocation has a separate working directory,
 environment and temporary directory. The runner observes remaining processes

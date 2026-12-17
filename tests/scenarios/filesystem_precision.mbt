@@ -6,7 +6,9 @@ async fn prepare_subsecond_fixture(
   timeout_ms~ : Int32 = 10000,
 ) -> ((Int64, Int32), (Int64, Int32)) {
   guard attempt_limit > 0 && timeout_ms > 0 else {
-    fail("subsecond fixture infrastructure: invalid preparation budget")
+    raise @harness.ScenarioInfrastructure(
+      "subsecond fixture infrastructure: invalid preparation budget",
+    )
   }
   @async.with_timeout(
     timeout_ms,
@@ -38,13 +40,13 @@ async fn prepare_subsecond_fixture(
           return (early, late)
         }
       }
-      fail(
+      raise @harness.ScenarioInfrastructure(
         "subsecond fixture infrastructure: no valid pair after " +
         attempt_limit.to_string() +
         " preparations",
       )
     },
-    error=Failure(
+    error=@harness.ScenarioInfrastructure(
       "subsecond fixture infrastructure: preparation deadline expired",
     ),
   )
@@ -85,7 +87,7 @@ async fn filesystem_precision_scenario(
     early.1 >= 0 &&
     early.1 < late.1 &&
     late.1 < 1000000000 else {
-    fail(
+    raise @harness.ScenarioInfrastructure(
       "subsecond fixture infrastructure: distinct same-second timestamps required",
     )
   }

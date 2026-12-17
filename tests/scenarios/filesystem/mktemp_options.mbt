@@ -207,9 +207,7 @@ pub async fn check_mktemp_oracle(work : String, image : String) -> Unit {
       )
       @fs.write_file(work + "/" + name + ".stdout", run.output.stdout)
       @fs.write_file(work + "/" + name + ".stderr", run.output.stderr)
-      guard !run.timed_out && run.cleanup_error is None else {
-        fail("mktemp oracle lifecycle infrastructure failure")
-      }
+      run.require_completion(reference=true)
       run.output
     },
     check_mode=true,

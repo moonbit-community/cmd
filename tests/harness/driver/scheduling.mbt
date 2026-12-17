@@ -31,16 +31,6 @@ async fn run_scheduled_tasks(
 }
 
 ///|
-// One scenario execution produces one result using its selectable case ID.
-fn append_scenario_reports(
-  reports : Array[@harness.CaseReport],
-  fixture : @harness.Case,
-  report : @harness.CaseReport,
-) -> Unit {
-  @harness.append_report(reports, { ..report, id: fixture.id, })
-}
-
-///|
 // Only reviewed scenarios with private directories, servers and process state
 // opt into concurrency. Every event still executes its own steps in order.
 async fn run_scenario_batch(
@@ -52,7 +42,7 @@ async fn run_scenario_batch(
   run_scheduled_tasks(
     cases,
     jobs.min(4),
-    fixture => append_scenario_reports(reports, fixture, execute(fixture)),
+    fixture => @harness.append_report(reports, execute(fixture)),
     serial=fixture => fixture.isolated != Some(true),
   )
 }
