@@ -142,13 +142,11 @@ prevent tracing and make fixtures unreachable. Coreutils must also pass the
 reviewed glibc long-double formatting probe at image build time; Rosetta can
 change a configure result and select a different formatter from the same source.
 
-Oracle profile version 3 verifies the Dockerfile and inventory script bytes
-inside the immutable image, the complete executable inventory with empty stderr,
-and the source/distribution checksums. A digest plus matching local recipe files
-is insufficient: the earlier restructuring attempt used an obsolete image that
-lacked rg, rev and typst despite passing that weaker preflight. Its failed run
-and original-artifact controls remain historical evidence in CHANGELOG and the
-local execution reports. Reopen product defects only with independent original
+Oracle verification checks the Dockerfile, inventory script and entrypoint
+inside the immutable image, the complete executable inventory with empty stderr
+and the source/distribution checksums. An older image can lack executables
+even when the local recipe is current. Its entrypoint also controls the
+creation mask used for file comparisons. Reopen product defects only with independent original
 expectations and a fresh complete run in the required reference environment;
 never normalize these diagnostics, replace expectations or count unavailable
 observations as parity. Local differential acceptance still does not replace

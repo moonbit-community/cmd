@@ -2,7 +2,8 @@
 test "tool dependency and package configuration changes require differential execution" {
   for
     path in [
-      "tools/moon.mod", "tools/metadata/moon.pkg", "tools/release/moon.pkg",
+      "tools/moon.mod", "tools/metadata/moon.pkg", "tools/release/moon.pkg", "commands/removed/moon.mod",
+      ".gitattributes", "build/inputs.json",
     ] {
     let (scope, reason, selected) = oracle_impact(
       Some([path]),
@@ -109,7 +110,10 @@ test "impact selection keeps rename sources and destinations and fails closed" {
     ],
   )
   for
-    malformed in ["M\u0000", "M\u0000x", "Z\u0000x\u0000", "R100\u0000x\u0000"] {
+    malformed in [
+      "M\u0000", "M\u0000x", "Z\u0000x\u0000", "R100\u0000x\u0000", "Rbad\u0000x\u0000y\u0000",
+      "C101\u0000x\u0000y\u0000",
+    ] {
     try changed_paths(malformed) catch {
       _ => ()
     } noraise {
@@ -277,6 +281,7 @@ test "a parity change selects the owners of the case index, option inventory and
       (index, "{\"schema\":4,\"entries\":[]}"),
       (index, "{\"schema\":3,\"entries\":[],\"shared\":true}"),
       (inventory, "{\"commands\":{\"jq\":false}}"),
+      (inventory, spelling.stringify().replace(old="\"--seq\"", new="false")),
       (
         catalog,
         generated.replace(old="\"raw-output\",", new="some_function(),"),
@@ -332,6 +337,26 @@ async test "a missing comparison revision selects the full oracle suite" {
   let expected = cases.filter(fixture => case_in_suites(fixture, ["oracle"]))
   let selected = checked_oracle_cases(selection, cases, registry)
   assert_eq(selected.map(item => item.id), expected.map(item => item.id))
+  let pinned = expected[0]
+  let disconnected = {
+    ..pinned,
+    comparison: Some("contract"),
+    oracle: Some(false),
+  }
+  // A registered comparison cannot disappear just because the same missing
+  // route was used to build both the selection and the expected ID set.
+  let changed = cases.map(item => {
+    if item.id == pinned.id {
+      disconnected
+    } else {
+      item
+    }
+  })
+  try oracle_cases(changed, selection.commands, registry) catch {
+    error => assert_true(error.to_string().contains(pinned.id))
+  } noraise {
+    _ => fail("orphaned oracle registration passed")
+  }
   let cat = expected.filter(item => {
     item.command == "cat" || item.related_commands.unwrap_or([]).contains("cat")
   })

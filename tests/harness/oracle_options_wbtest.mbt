@@ -65,6 +65,7 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     sha256_text("source") +
     "\n"
   let inventory_recipe = "fixture version inventory recipe\n"
+  let entrypoint = "fixture entrypoint\n"
   let reviewed : OracleProfile = {
     schema: 1,
     id: "pinned-oracle-v1",
@@ -76,6 +77,7 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     versions_sha256: "",
     dockerfile_sha256: sha256_text(recipe),
     versions_script_sha256: sha256_text(inventory_recipe),
+    entrypoint_sha256: sha256_text(entrypoint),
     sources: [],
   }
   let original = canonical_json(ToJson::to_json(reviewed)) + "\n"
@@ -83,30 +85,33 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     @fs.write_file(directory + "/profile.json", original)
     @fs.write_file(directory + "/Dockerfile", recipe)
     @fs.write_file(directory + "/versions.sh", inventory_recipe)
+    @fs.write_file(directory + "/entrypoint.sh", entrypoint)
   }
   let staged_path = staged_dir + "/profile.json"
   let digest = "sha256:" + sha256_text("immutable image")
   let inventory = "fixture 1.0\n"
-  let calls : Array[Array[String]] = []
+  let inspected : Array[String] = []
+  let files : Array[String] = []
   let execute : async (Array[String]) -> RunResult = args => {
-    calls.push(args.copy())
-    {
-      status: 0,
-      stdout: @utf8.encode(
-        if args[0] == "image" {
-          digest + "\n"
-        } else if args.get(3) == Some("/bin/cat") {
-          if args.last() == Some("/usr/local/share/mooncmd-oracle/Dockerfile") {
-            recipe
-          } else {
-            inventory_recipe
-          }
-        } else {
-          inventory
-        },
-      ),
-      stderr: b"",
+    let text = match args {
+      ["image", "inspect", "--format={{.Id}}", image] => {
+        inspected.push(image)
+        digest + "\n"
+      }
+      ["run", "--rm", id, "/usr/local/bin/versions.sh"] if id == digest =>
+        inventory
+      ["run", "--rm", "--entrypoint", "/bin/cat", id, path] if id == digest => {
+        files.push(path)
+        match path {
+          "/usr/local/share/mooncmd-oracle/Dockerfile" => recipe
+          "/usr/local/bin/versions.sh" => inventory_recipe
+          "/usr/local/bin/entrypoint.sh" => entrypoint
+          _ => fail("unexpected recipe file")
+        }
+      }
+      _ => fail("unexpected oracle command or mutable image reference")
     }
+    { status: 0, stdout: @utf8.encode(text), stderr: b"", }
   }
   seal_oracle_profile_with(
     staged_path,
@@ -136,6 +141,8 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
       "pinned-oracle-v1",
     ]).is_empty(),
   )
+  let sealed_files = files.copy()
+  files.clear()
   let identity = verify_oracle_image_with(
     reviewed.image,
     staged_path,
@@ -146,19 +153,10 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
   assert_eq(identity.profile_id, reviewed.id)
   assert_eq(identity.digest, digest)
   assert_eq(identity.versions, inventory)
-  assert_eq(calls.length(), 8)
-  assert_eq(calls[0], ["image", "inspect", "--format={{.Id}}", digest])
-  assert_eq(calls[1], ["run", "--rm", digest, "/usr/local/bin/versions.sh"])
-  assert_eq(calls[2], [
-    "run", "--rm", "--entrypoint", "/bin/cat", digest, "/usr/local/share/mooncmd-oracle/Dockerfile",
-  ])
-  assert_eq(calls[3], [
-    "run", "--rm", "--entrypoint", "/bin/cat", digest, "/usr/local/bin/versions.sh",
-  ])
-  assert_eq(calls[4], ["image", "inspect", "--format={{.Id}}", reviewed.image])
-  assert_eq(calls[5], calls[1])
-  assert_eq(calls[6], calls[2])
-  assert_eq(calls[7], calls[3])
+  assert_eq(inspected, [digest, reviewed.image])
+  assert_eq(files.length(), 3)
+  assert_eq(files, sealed_files)
+  inspected.clear()
 
   // Reusing the reviewed ID cannot authorize a different recipe or inventory.
   for
@@ -166,6 +164,7 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
       { ..sealed_profile, id: "unrelated-profile", },
       { ..sealed_profile, profile_version: 2, },
       { ..sealed_profile, image: "unrelated:tag", },
+      { ..sealed_profile, entrypoint_sha256: sha256_text("other entrypoint"), },
       {
         ..sealed_profile,
         base_image_digest: "sha256:" + sha256_text("different base"),
@@ -194,24 +193,20 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     } noraise {
       _ => fail("unrelated profiles must fail before launching Docker")
     }
-    assert_eq(calls.length(), 8)
+    assert_true(inspected.is_empty())
   }
   @fs.write_file(staged_path, canonical_json(ToJson::to_json(sealed_profile)))
   try
-    verify_oracle_image_with(
-      sealed_profile.image,
-      staged_path,
-      execute,
-      expected_profile=reviewed,
-      required_profile_ids=["another-registry-profile"],
-    )
+    verify_oracle_image_with(sealed_profile.image, staged_path, execute, required_profile_ids=[
+      "another-registry-profile",
+    ])
   catch {
     error =>
       assert_true(error.to_string().contains("selected registry bindings"))
   } noraise {
     _ => fail("registry profile mismatch must fail")
   }
-  assert_eq(calls.length(), 8)
+  assert_true(inspected.is_empty())
   assert_eq(@fs.read_file(reviewed_dir + "/profile.json").text(), original)
   assert_false(
     oracle_profile_binding_errors(

@@ -535,7 +535,7 @@ pub async fn check_expected_files(
 }
 
 ///|
-async fn compare_expected_files(
+pub async fn compare_expected_files(
   expected : Array[ExpectedFile],
   root : String,
   entries : Array[SnapshotEntry],

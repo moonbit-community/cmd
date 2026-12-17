@@ -1,10 +1,13 @@
 ///|
 async fn lifecycle_oracle_profile(root : String) -> (String, OracleProfile) {
-  let recipe = "lifecycle fixture recipe\n"
+  let recipe = "ARG fixture-oracle_VERSION=1.0\nARG fixture-oracle_SHA256=" +
+    sha256_text("source fixture") +
+    "\n"
   let inventory_recipe = "lifecycle fixture inventory recipe\n"
   let versions = "fixture-oracle 1.0\n"
   @fs.write_file(root + "/Dockerfile", recipe)
   @fs.write_file(root + "/versions.sh", inventory_recipe)
+  @fs.write_file(root + "/entrypoint.sh", "fixture entrypoint\n")
   let profile : OracleProfile = {
     schema: 1,
     id: "lifecycle-oracle",
@@ -16,6 +19,7 @@ async fn lifecycle_oracle_profile(root : String) -> (String, OracleProfile) {
     versions_sha256: sha256_text(versions),
     dockerfile_sha256: sha256_text(recipe),
     versions_script_sha256: sha256_text(inventory_recipe),
+    entrypoint_sha256: sha256_text("fixture entrypoint\n"),
     sources: [
       {
         project: "fixture-oracle",
@@ -159,7 +163,10 @@ async test "matching local recipes cannot seal a stale or incomplete oracle imag
   let root = @fs.tmpdir(prefix="mooncmd-oracle-image-recipe-")
   defer (@fs.rmdir(root, recursive=true) catch { _ => () })
   let (profile_path, profile) = lifecycle_oracle_profile(root)
-  for defect in ["missing recipe", "stale recipe", "stale inventory recipe"] {
+  for
+    defect in [
+      "missing recipe", "stale recipe", "stale inventory recipe", "stale entrypoint",
+    ] {
     let original = @fs.read_file(profile_path).binary()
     try
       verify_oracle_image_with(profile.image, profile_path, args => {
@@ -177,20 +184,22 @@ async test "matching local recipes cannot seal a stale or incomplete oracle imag
             stderr: b"",
           }
         }
-        let recipe = args.last() ==
-          Some("/usr/local/share/mooncmd-oracle/Dockerfile")
-        if recipe && defect == "missing recipe" {
+        let file = @path.Path(args.last().unwrap()).basename().to_owned()
+        if file == "Dockerfile" && defect == "missing recipe" {
           return { status: 1, stdout: b"", stderr: b"missing image recipe", }
         }
-        let text = if (recipe && defect == "stale recipe") ||
-          (!recipe && defect == "stale inventory recipe") {
-          "obsolete recipe\n"
-        } else if recipe {
-          "lifecycle fixture recipe\n"
-        } else {
-          "lifecycle fixture inventory recipe\n"
+        let stale = match file {
+          "Dockerfile" => "stale recipe"
+          "versions.sh" => "stale inventory recipe"
+          "entrypoint.sh" => "stale entrypoint"
+          _ => fail("unknown oracle image input")
         }
-        { status: 0, stdout: @utf8.encode(text), stderr: b"", }
+        let stdout = if defect == stale {
+          b"obsolete recipe\n"
+        } else {
+          @fs.read_file(root + "/" + file).binary()
+        }
+        { status: 0, stdout, stderr: b"", }
       })
     catch {
       error =>

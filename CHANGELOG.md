@@ -12,7 +12,13 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-18
+
+- Development CI preserves failed differential workspaces with unusual filenames and reports worker startup and cleanup failures together.
+
 ## 2026-12-17
+
+- Development checks differential selection against the runtime index, verifies the reference image entrypoint and distinguishes candidate failures from reference failures.
 
 - Development fixes fixture cleanup after HTTPS startup errors, preserves file observations and exit status, and prevents test runs from overwriting prior reports.
 

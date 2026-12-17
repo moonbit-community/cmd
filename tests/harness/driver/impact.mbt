@@ -23,13 +23,13 @@ fn changed_paths(data : String) -> Array[String] raise {
   while index < fields.length() - 1 {
     let status = fields[index]
     index += 1
-    let count = if status.has_prefix("R") || status.has_prefix("C") {
-      2
-    } else {
-      1
-    }
-    guard ["A", "D", "M", "T", "U"].contains(status) || count == 2 else {
-      fail("unknown Git change status")
+    let count = match status {
+      "A" | "D" | "M" | "T" | "U" => 1
+      _ if status.length() == 4 &&
+        (status[0] == 'R' || status[0] == 'C') &&
+        status[1:].iter().all(c => c is ('0'..<='9')) &&
+        status[1:] <= "100" => 2
+      _ => fail("unknown Git change status")
     }
     for _ in 0..<count {
       guard fields.get(index) is Some(path) && @harness.safe_relative_path(path) else {
@@ -86,19 +86,34 @@ fn oracle_cases(
   if commands.is_empty() {
     return []
   }
-  let cases = @harness.select_cases(all, commands, []).filter(fixture => {
-    case_in_suites(fixture, ["oracle"])
-  })
-  for command in commands {
-    if !cases.any(fixture => {
-        fixture.command == command ||
-        fixture.related_commands.unwrap_or([]).contains(command)
-      }) {
-      guard registry.release_commands.any(item => {
-        item.name == command && item.oracle_boundary.unwrap_or("") != ""
-      }) else {
-        fail("empty required oracle selection: " + command)
+  let registered : Set[String] = Set([])
+  for entry in registry.entries {
+    if entry.is_case() && entry.oracle_profile != "" {
+      registered.insert(entry.case_id)
+    }
+  }
+  let cases = []
+  let covered : Set[String] = Set([])
+  for fixture in @harness.select_cases(all, commands, []) {
+    let routed = case_in_suites(fixture, ["oracle"])
+    guard routed == registered.contains(fixture.id) else {
+      fail("oracle route differs from registered profile: " + fixture.id)
+    }
+    if routed {
+      cases.push(fixture)
+      covered.insert(fixture.command)
+      for related in fixture.related_commands.unwrap_or([]) {
+        covered.insert(related)
       }
+    }
+  }
+  for command in commands {
+    guard covered.contains(command) ||
+      registry.release_commands.any(item => {
+        item.name == command &&
+        !item.oracle_boundary.unwrap_or("").trim().is_empty()
+      }) else {
+      fail("empty required oracle selection: " + command)
     }
   }
   cases
@@ -144,7 +159,8 @@ fn oracle_impact(
   let selected : Set[String] = Set([])
   let consumers : Map[String, Set[String]] = Map([])
   for fixture in cases {
-    for path in fixture.inputs.unwrap_or([]) {
+    guard fixture.inputs is Some(inputs) else { continue }
+    for path in inputs {
       let owners = consumers.get_or_init(path, () => Set([]))
       owners.insert(fixture.command)
       for command in fixture.related_commands.unwrap_or([]) {
@@ -202,19 +218,7 @@ fn oracle_impact(
     if consumers.contains(path) {
       continue
     }
-    if source ||
-      path.has_prefix("core/") ||
-      path.has_prefix("tests/") ||
-      path.has_prefix("tools/") ||
-      path.has_prefix(".github/workflows/") ||
-      path.has_prefix(".github/actions/") ||
-      ["moon.work", "moon.mod", "moon.pkg", ".gitmodules"].contains(path) {
-      return (
-        "all",
-        "shared or unclassified execution input: " + path,
-        commands,
-      )
-    }
+    return ("all", "shared or unclassified execution input: " + path, commands)
   }
   // jqlog consumes the jq engine, including changes attributed via metadata.
   if selected.contains("jq") && commands.contains("jqlog") {
@@ -236,7 +240,6 @@ async fn select_oracle_changes(
   head : String,
   output : String,
 ) -> Unit {
-  guard !@fs.exists(output) else { fail("selection output already exists") }
   let all = @harness.load_cases(root + "/tests/cases/manifest.json")
   validate_case_inputs(root, all)
   let commands = @catalog.commands().map(command => command.name)
@@ -249,7 +252,9 @@ async fn select_oracle_changes(
   let paths = if diff.output.status == 0 &&
     !diff.timed_out &&
     diff.cleanup_error is None {
-    Some(changed_paths(@utf8.decode(diff.output.stdout)))
+    Some(changed_paths(@utf8.decode(diff.output.stdout))) catch {
+      _ => None
+    }
   } else {
     None
   }
@@ -285,7 +290,11 @@ async fn select_oracle_changes(
     case_ids: cases.map(fixture => fixture.id),
     changed_paths: paths.unwrap_or([]),
   }
-  @fs.write_file(output, @json.to_json(selection).stringify(indent=2) + "\n")
+  @fs.write_file(
+    output,
+    @json.to_json(selection).stringify(indent=2) + "\n",
+    create_mode=CreateNew,
+  )
   println(
     "Oracle scope: " +
     scope +
@@ -302,8 +311,9 @@ async fn validate_case_inputs(
   cases : Array[@harness.Case],
 ) -> Unit {
   for fixture in cases {
+    guard fixture.inputs is Some(inputs) else { continue }
     let seen : Set[String] = Set([])
-    for path in fixture.inputs.unwrap_or([]) {
+    for path in inputs {
       guard @harness.safe_relative_path(path) && !seen.contains(path) else {
         fail(fixture.id + ": invalid fixture input: " + path)
       }

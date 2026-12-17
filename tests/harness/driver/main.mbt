@@ -419,112 +419,26 @@ async fn run_driver() -> Unit {
               let https_base = https.unwrap_or("")
               run_scheduled_tasks(selected, jobs.min(2), fixture => {
                 let begin = @async.now()
-                if !fixture.platform_applies() {
-                  let report = @harness.suite_report(
-                    fixture.id,
-                    backend,
-                    begin,
-                    [],
-                  )
-                  @harness.append_report(reports, {
-                    ..report,
-                    command: fixture.command,
-                    result: "skip",
-                    verification: "differential",
-                    stage: "platform",
-                    detail: "case excludes this platform",
-                    observations: [],
-                  })
-                  return
-                }
-                let outcome = run_case(
-                  fixture, bin_root, oracle_image, http_base, https_base, report_dir,
-                  docker_user,
-                ) catch {
-                  error =>
-                    {
-                      failures: ["infrastructure: " + error.to_string()],
-                      local_contract: None,
-                    }
-                }
-                let failures = outcome.failures
-                let report = @harness.suite_report(
-                  fixture.id,
-                  backend,
-                  begin,
-                  failures,
-                )
-                let infrastructure = failures.any(message => {
-                  message.contains("failed to start") ||
-                  message.has_prefix("infrastructure:")
-                })
-                let stage = if failures.any(message => {
-                    message.contains("cleanup")
-                  }) {
-                  "cleanup"
-                } else if failures.any(message => message.contains("timeout:")) {
-                  "timeout"
-                } else if failures.any(message => {
-                    message.contains("oracle failed") ||
-                    message.contains("oracle unavailable")
-                  }) {
-                  "oracle"
-                } else if infrastructure {
-                  "infrastructure"
-                } else if failures.is_empty() {
-                  "complete"
+                let (verdict, receipt) = if fixture.platform_applies() {
+                  run_case(
+                    fixture, bin_root, oracle_image, http_base, https_base, report_dir,
+                    docker_user,
+                  ) catch {
+                    error =>
+                      (
+                        Infrastructure("infrastructure: " + error.to_string()),
+                        None,
+                      )
+                  }
                 } else {
-                  "assertion"
+                  (Excluded, None)
                 }
-                @harness.append_report(reports, {
-                  ..report,
-                  command: fixture.command,
-                  source_version: fixture.source_version.unwrap_or(
-                    oracle_identity.image + "@" + oracle_identity.digest,
+                @harness.append_report(
+                  reports,
+                  oracle_case_report(
+                    fixture, verdict, receipt, backend, begin, oracle_identity, report_dir,
                   ),
-                  result: if infrastructure {
-                    "infra"
-                  } else {
-                    report.result
-                  },
-                  verification: if fixture.expected_rejection is Some(_) {
-                    "boundary"
-                  } else {
-                    "differential"
-                  },
-                  stage,
-                  observations: if failures.is_empty() {
-                    let observed = [
-                      "status",
-                      "stdout",
-                      "stderr",
-                      "content",
-                      "type",
-                      ..fixture.observe.unwrap_or([]),
-                    ]
-                    if outcome.local_contract is Some(receipt) {
-                      for dimension in receipt.observations {
-                        if !observed.contains(dimension) {
-                          observed.push(dimension)
-                        }
-                      }
-                    }
-                    observed
-                  } else {
-                    []
-                  },
-                  missing_observations: if infrastructure {
-                    fixture.observe.unwrap_or([])
-                  } else {
-                    []
-                  },
-                  local_contract: outcome.local_contract,
-                  evidence: if report.result == "pass" {
-                    None
-                  } else {
-                    Some(report_dir + "/" + fixture.id)
-                  },
-                })
+                )
               })
             })
           })

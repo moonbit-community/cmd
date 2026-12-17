@@ -33,6 +33,9 @@ async test "oracle equality cannot substitute for independent local assertions" 
     "",
   )
   assert_eq(checked.failures, [])
+  assert_true(
+    checked.files is Some([{ path: "kept", content: b"expected", .. }]),
+  )
   guard checked.local_contract is Some(receipt) else {
     fail("missing actual local receipt")
   }
@@ -95,6 +98,46 @@ async test "oracle equality cannot substitute for independent local assertions" 
     ).local_contract
     is None,
   )
+}
+
+///|
+test "both sides must retain every required diagnostic fragment" {
+  let fixture : OracleCase = @json.from_json({
+    "id": "find-debug",
+    "command": "find",
+    "args": [],
+    "files": [],
+    "environment": {},
+    "normalizations": [],
+    "expected_status": 0,
+    "expected_stderr_contains": "launched PID=",
+    "expected_stderr_contains_all": ["exit status 0"],
+    "diagnostic_reason": "The child process ID varies.",
+  })
+  let candidate : @harness.RunResult = {
+    status: 0,
+    stdout: b"",
+    stderr: b"launched PID=7 exit status 0",
+  }
+  let errors = []
+  compare_oracle_streams(
+    fixture,
+    candidate,
+    { ..candidate, stderr: b"launched PID=9 exit status 0", },
+    ".",
+    ".",
+    errors,
+  )
+  assert_eq(errors, [])
+  compare_oracle_streams(
+    fixture,
+    candidate,
+    { ..candidate, stderr: b"launched PID=9", },
+    ".",
+    ".",
+    errors,
+  )
+  assert_false(errors.is_empty())
 }
 
 ///|
