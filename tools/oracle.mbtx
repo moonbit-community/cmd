@@ -26,7 +26,7 @@ async fn main {
   )
   let directory = report_root + "/oracle-profile"
   @fs.mkdir(directory, recursive=true)
-  for name in ["profile.json", "Dockerfile", "versions.sh"] {
+  for name in ["profile.json", "Dockerfile", "versions.sh", "entrypoint.sh"] {
     @fs.write_file(
       directory + "/" + name,
       @fs.read_file("tests/fixtures/oracle/" + name).binary(),

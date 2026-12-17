@@ -29,8 +29,6 @@ pub fn check_contract(Case, RunResult, String, http_base? : String) -> Array[Str
 
 pub async fn check_expected_files(Case, String, http_base? : String, baseline? : Array[SnapshotEntry]) -> Array[String]
 
-pub fn check_oracle_identity(OracleProfile, String, String) -> Array[String]
-
 pub fn check_runtime_contract(Case, RunResult) -> Array[String]
 
 pub fn command_args(String, String, Array[String], policy? : String) -> Array[String] raise
@@ -348,12 +346,13 @@ pub(all) struct OracleProfile {
   versions_sha256 : String
   dockerfile_sha256 : String
   versions_script_sha256 : String
+  entrypoint_sha256 : String
   sources : Array[OracleSource]
 }
 pub fn OracleProfile::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn OracleProfile::to_json(Self) -> @json.Json
 
-#derive(@json.FromJson, @json.ToJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct OracleSource {
   project : String
   version : String

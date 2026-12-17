@@ -7,7 +7,6 @@ priv struct OracleProcessInvocation {
 
 ///|
 priv struct OracleContainerOwner {
-  name : String
   token : String
   evidence : String
   reservation : String
@@ -25,7 +24,7 @@ async fn save_oracle_lifecycle(
   @fs.write_file(
     owner.evidence + "/lifecycle.json",
     canonical_json({
-      "name": Json(owner.name),
+      "name": Json(owner.token),
       "owner_label": Json(oracle_owner_label),
       "owner_token": Json(owner.token),
       "reservation": Json(owner.reservation),
@@ -79,15 +78,20 @@ async fn oracle_control(
   record_oracle_file(
     owner,
     step + ".result.json",
-    canonical_json({
-      "status": Json(result.output.status),
-      "timed_out": Json(result.timed_out),
-      "cleanup_error": ToJson::to_json(result.cleanup_error),
-    }) +
-    "\n",
+    oracle_result_json(result),
     evidence_errors,
   )
   result
+}
+
+///|
+fn oracle_result_json(result : TimedRun) -> String {
+  canonical_json({
+    "status": Json(result.output.status),
+    "timed_out": Json(result.timed_out),
+    "cleanup_error": ToJson::to_json(result.cleanup_error),
+  }) +
+  "\n"
 }
 
 ///|
@@ -97,9 +101,7 @@ fn oracle_control_succeeded(result : TimedRun) -> Bool {
 
 ///|
 fn oracle_control_output(result : TimedRun, step : String) -> RunResult raise {
-  guard !result.timed_out &&
-    result.cleanup_error is None &&
-    result.output.status == 0 else {
+  guard oracle_control_succeeded(result) else {
     fail("oracle container " + step + " did not complete successfully")
   }
   result.output
@@ -137,7 +139,7 @@ fn verify_owned_oracle_container(
     } => {
       let labels : Map[String, String] = @json.from_json(labels)
       guard id == expected_id &&
-        name == "/" + owner.name &&
+        name == "/" + owner.token &&
         labels.get(oracle_owner_label) == Some(owner.token) else {
         fail("oracle container ownership mismatch; removal refused")
       }
@@ -368,19 +370,17 @@ async fn run_oracle_with_deadline_using(
   // Atomic directory creation reserves a fresh invocation token across drivers.
   // An uncertain cleanup retains this reservation for manual diagnosis.
   let reservation = @fs.tmpdir(prefix="mooncmd-oracle")
-  let retain_reservation = Ref(false)
-  defer (if !retain_reservation.val {
-    @fs.rmdir(reservation, recursive=true) catch {
-      _ => ()
-    }
+  let mut retain_reservation = false
+  defer (if !retain_reservation {
+    @async.protect_from_cancel(() => @fs.rmdir(reservation, recursive=true))
   })
   let token = @path.Path(reservation).basename().to_owned()
   @fs.mkdir(evidence_dir)
-  let owner = { name: token, token, evidence: evidence_dir, reservation, }
+  let owner = { token, evidence: evidence_dir, reservation, }
   let owned_args = [
     "run",
     "--name",
-    owner.name,
+    owner.token,
     "--label",
     oracle_owner_label + "=" + owner.token,
     ..args[1:],
@@ -390,116 +390,89 @@ async fn run_oracle_with_deadline_using(
     canonical_json(ToJson::to_json(owned_args)) + "\n",
   )
   save_oracle_lifecycle(owner, "running", None)
-  let cleaned = Ref(false)
-  let result_observed : Ref[TimedRun?] = Ref(None)
-  let failure : Ref[String?] = Ref(None)
-  defer (if !cleaned.val {
-    let phase = if @async.is_being_cancelled() {
-      "outer-cancelled"
-    } else {
-      "exception"
-    }
-    @async.protect_from_cancel(() => {
-      let error = cleanup_oracle_container(
-        owner,
-        phase,
-        execute,
-        interrupted=match result_observed.val {
-          None => true
-          Some(result) =>
-            result.timed_out ||
-            result.output.status < 0 ||
-            result.cleanup_error is Some(_)
-        },
-      )
-      if error is Some(_) {
-        retain_reservation.val = true
+  let result = {
+    let mut invocation_error : String? = None
+    errdefer {
+      let phase = if @async.is_being_cancelled() {
+        "outer-cancelled"
+      } else {
+        "exception"
       }
-      if failure.val is Some(invocation_error) {
-        @fs.write_file(
-          evidence_dir + "/invocation-error.txt",
-          invocation_error + "\n",
-        ) catch {
-          _ => retain_reservation.val = true
-        }
-      }
-      if error is Some(detail) {
-        fail(
-          detail +
-          (match failure.val {
-            Some(original) => "; invocation failed: " + original
-            None => ""
-          }),
+      @async.protect_from_cancel(() => {
+        let cleanup = cleanup_oracle_container(
+          owner,
+          phase,
+          execute,
+          interrupted=true,
         )
+        let errors = []
+        if cleanup is Some(detail) {
+          errors.push(detail)
+        }
+        if invocation_error is Some(detail) {
+          record_oracle_file(
+            owner,
+            "invocation-error.txt",
+            detail + "\n",
+            errors,
+          )
+        }
+        if !errors.is_empty() {
+          retain_reservation = true
+          if invocation_error is Some(detail) {
+            errors.push("oracle invocation failed: " + detail)
+          }
+          fail(errors.join("; "))
+        }
+      })
+    }
+    execute({ args: owned_args, timeout_ms, stdin, }) catch {
+      error => {
+        invocation_error = Some(error.to_string())
+        fail("oracle invocation failed: " + error.to_string())
       }
-    })
-  })
-  let result = execute({ args: owned_args, timeout_ms, stdin, }) catch {
-    error => {
-      failure.val = Some(error.to_string())
-      fail("oracle invocation failed: " + error.to_string())
     }
   }
-  result_observed.val = Some(result)
   if result.output.status != 125 && !result.timed_out {
     container_starts.val += 1
   }
-  let evidence_errors : Array[String] = []
-  record_oracle_file(
-    owner,
-    "run.result.json",
-    canonical_json({
-      "status": Json(result.output.status),
-      "timed_out": Json(result.timed_out),
-      "cleanup_error": ToJson::to_json(result.cleanup_error),
-    }) +
-    "\n",
-    evidence_errors,
-  )
-  if !result.timed_out &&
-    result.cleanup_error is None &&
-    result.output.status == 0 {
-    // Docker's normal --rm completion is the fast path. Abnormal completion
-    // and cancellation require independent daemon ownership observations.
-    save_oracle_lifecycle(owner, "completed-with-rm", None) catch {
-      error =>
-        evidence_errors.push(
-          "lifecycle normal completion: " + error.to_string(),
-        )
+  // Once the client has returned, finish recording and checking ownership
+  // without letting cancellation strand an abnormal exit between the two.
+  @async.protect_from_cancel(() => {
+    let errors : Array[String] = []
+    if result.cleanup_error is Some(detail) {
+      errors.push(detail)
     }
-    if evidence_errors.is_empty() {
-      cleaned.val = true
+    record_oracle_file(
+      owner,
+      "run.result.json",
+      oracle_result_json(result),
+      errors,
+    )
+    if oracle_control_succeeded(result) {
+      save_oracle_lifecycle(owner, "completed-with-rm", None) catch {
+        error =>
+          errors.push("lifecycle normal completion: " + error.to_string())
+      }
+      if errors.is_empty() {
+        return result
+      }
+    }
+    let interrupted = result.timed_out ||
+      result.output.status < 0 ||
+      result.cleanup_error is Some(_)
+    if cleanup_oracle_container(owner, "abnormal-exit", execute, interrupted~)
+      is Some(detail) {
+      errors.push(detail)
+    } else if !errors.is_empty() {
+      errors.push("retained reservation=" + reservation)
+    }
+    if errors.is_empty() {
       return result
     }
-  }
-  let cleanup_error = @async.protect_from_cancel(() => {
-    cleanup_oracle_container(
-      owner,
-      "abnormal-exit",
-      execute,
-      interrupted=result.timed_out ||
-        result.output.status < 0 ||
-        result.cleanup_error is Some(_),
-    )
+    retain_reservation = true
+    { ..result, cleanup_error: Some(errors.join("; ")), }
   })
-  cleaned.val = true
-  let cleanup_error = match (cleanup_error, evidence_errors.is_empty()) {
-    (None, true) => None
-    (Some(error), true) => Some(error)
-    (None, false) =>
-      Some(evidence_errors.join("; ") + "; retained reservation=" + reservation)
-    (Some(error), false) => Some(error + "; " + evidence_errors.join("; "))
-  }
-  retain_reservation.val = cleanup_error is Some(_) ||
-    result.cleanup_error is Some(_)
-  {
-    ..result,
-    cleanup_error: match (result.cleanup_error, cleanup_error) {
-      (Some(first), Some(second)) => Some(first + "; " + second)
-      (Some(error), None) | (None, Some(error)) => Some(error)
-      (None, None) => None
-    },
-  }
 }
 
 ///|
