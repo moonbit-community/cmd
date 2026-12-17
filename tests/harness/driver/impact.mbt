@@ -185,7 +185,6 @@ async fn select_oracle_changes(
   base : String,
   head : String,
   output : String,
-  step_output~ : String? = @env.get_env_var("GITHUB_OUTPUT"),
 ) -> Unit {
   guard !@fs.exists(output) else { fail("selection output already exists") }
   let all = @harness.load_cases(root + "/tests/cases/manifest.json")
@@ -255,14 +254,6 @@ async fn select_oracle_changes(
     changed_paths: paths.unwrap_or([]),
   }
   @fs.write_file(output, @json.to_json(selection).stringify(indent=2) + "\n")
-  if step_output is Some(path) {
-    @fs.write_file(
-      path,
-      "required=" + (if scope == "none" { "false" } else { "true" }) + "\n",
-      create_mode=OpenOrCreate,
-      append=true,
-    )
-  }
   println(
     "Oracle scope: " +
     scope +
