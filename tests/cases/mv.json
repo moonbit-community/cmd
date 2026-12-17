@@ -1034,6 +1034,9 @@
     },
     {
       "id": "mv-update-distinct-equal-time",
+      "aliases": [
+        "repair-fs-mv-equal-time-boundary"
+      ],
       "command": "mv",
       "args": [
         "-u",

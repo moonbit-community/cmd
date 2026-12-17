@@ -1,6 +1,8 @@
 # Exact-version MoonX acceptance
 
-`policy.json` owns release selection and support metadata. `candidate.json` is
+`policy.json` owns release selection and support metadata. Use one ID per case.
+Aliases resolve to their canonical workspace ID during generation.
+`candidate.json` is
 derived from that policy, current versions and `../cases/manifest.json` through
 `tools/release -- --generate-candidate --output tests/release/candidate.json`
 (run with `MOON_HOME="$HOME/.moon-accounts/cli" moon run --target native` from

@@ -11,6 +11,8 @@ import {
 }
 
 // Values
+pub const METADATA_STDIN : String = "metadata stdin must remain unread\n"
+
 pub fn append_report(Array[CaseReport], CaseReport) -> Unit
 
 pub fn assert_mode_pair(String, String, String, String) -> Unit raise

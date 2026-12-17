@@ -110,10 +110,9 @@ async fn published_coordinates(
     fail("empty release eligibility selection")
   }
   let coordinates : Map[String, String] = Map([])
+  let eligible = release_eligibility()
   for name in commands {
-    guard !coordinates.contains(name) &&
-      @catalog.find(name) is Some(contract) &&
-      @catalog.releasable(contract) else {
+    guard !coordinates.contains(name) && eligible.get(name) == Some(true) else {
       fail("invalid release eligibility: " + name)
     }
     coordinates[name] = module_coordinate(name, read_module(name))
@@ -135,19 +134,28 @@ async fn load_published_commands(path : String) -> (String, Array[String]) {
 }
 
 ///|
+fn release_eligibility() -> Map[String, Bool] {
+  Map::from_iter(
+    @catalog.commands()
+    .iter()
+    .map(item => (item.name, @catalog.releasable(item))),
+  )
+}
+
+///|
 fn published_case_commands(cases : Array[@harness.Case]) -> Array[String] raise {
+  let eligible = release_eligibility()
   let names : Set[String] = Set([])
   for fixture in cases {
-    guard @catalog.find(fixture.command) is Some(contract) &&
-      @catalog.releasable(contract) else {
+    guard eligible.get(fixture.command) == Some(true) else {
       fail("invalid primary release eligibility: " + fixture.command)
     }
     names.insert(fixture.command)
     for related in fixture.related_commands.unwrap_or([]) {
-      guard @catalog.find(related) is Some(contract) else {
+      guard eligible.get(related) is Some(releasable) else {
         fail("unknown related command: " + related)
       }
-      if @catalog.releasable(contract) {
+      if releasable {
         names.insert(related)
       }
     }

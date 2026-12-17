@@ -39,7 +39,7 @@ async fn invocation(
     @fs.realpath(@env.args()[0]),
     ["--metadata-observer", ..@harness.command_line(root, name, args)],
     15000,
-    stdin=b"metadata stdin must remain unread\n",
+    stdin=@utf8.encode(@harness.METADATA_STDIN),
     cwd=evidence + "/work",
     extra_env=@harness.controlled_environment(Map([])),
   )
@@ -57,7 +57,7 @@ async fn invocation(
   let observation : MetadataObservation = @json.from_json(
     @json.parse(@utf8.decode(completed.output.stdout)),
   )
-  let unread = observation.unread == "metadata stdin must remain unread\n"
+  let unread = observation.unread == @harness.METADATA_STDIN
   if !unread {
     @fs.write_file(
       evidence + "/" + probe + ".stdin-remaining.bin",

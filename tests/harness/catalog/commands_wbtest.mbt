@@ -1,10 +1,21 @@
 ///|
-test "catalog contains unique command names" {
+async test "command contracts match the release policy and metadata probes" {
   let catalog = commands()
-  let names : Map[String, Bool] = Map([])
-  for item in catalog {
-    assert_false(names.contains(item.name))
-    names[item.name] = true
+  let registry = load("tests/cases/index.json")
+  let policy = Map::from_iter(
+    registry.release_commands.iter().map(row => (row.name, row.releasable)),
+  )
+  let probes = registry.entries
+    .filter(entry => entry.implementation == "metadata-probe")
+    .map(entry => entry.command)
+  let names = catalog.map(item => item.name)
+  assert_eq(Set(names).length(), names.length())
+  names.sort()
+  probes.sort()
+  assert_eq(names, probes)
+  assert_eq(policy.length(), names.length())
+  for contract in catalog {
+    assert_eq(policy.get(contract.name), Some(releasable(contract)))
   }
   assert_true(find("cat") is Some({ tier: Core, .. }))
   assert_true(find("timeout") is Some({ tier: Restricted, .. }))

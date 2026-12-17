@@ -502,7 +502,6 @@
       "releasable": true,
       "case_ids": [
         "mktemp-option-effects",
-        "mktemp-option-effects-oracle",
         "mktemp-option-effects-windows",
         "o10-mktemp-last-X-run",
         "o10-mktemp-missing-short-directory",
@@ -1326,9 +1325,7 @@
         "transfer-curl-chunked-stdin-upload",
         "transfer-curl-cookie-line-injection",
         "network-auth-cookie",
-        "network-auth-cookie-oracle",
         "network-transfer-boundaries",
-        "network-transfer-boundaries-oracle",
         "quality-curl-data-raw-literal",
         "network-deadline-effects",
         "network-retry-effects",
@@ -1876,7 +1873,7 @@
         "f29-find-fifo-kind-negative",
         "f29-find-fifo-size-zero",
         "f29-find-fifo-not-empty",
-        "f29-metadata-selectors-oracle",
+        "metadata-relations",
         "f29-find-size-unreadable",
         "f29-find-xtype-file-link-positive",
         "f29-find-xtype-file-link-negative",
@@ -1893,11 +1890,8 @@
         "f29-find-short-circuit-true-or-exec",
         "f29-find-short-circuit-exec-false",
         "f29-sparse-size",
-        "f29-sparse-size-oracle",
         "f29-time-references",
-        "f29-time-references-oracle",
         "f29-predicate-errors",
-        "f29-predicate-errors-oracle",
         "f29-find-exec-single-missing",
         "f29-find-exec-grouped-missing",
         "f29-find-exec-false-short-circuit",
@@ -1948,7 +1942,6 @@
         "f29-find-macos-directory-size-unavailable",
         "f29-find-delete-preserves-enumeration-error",
         "f29-find-delete-failure-continues",
-        "f29-find-size-unreadable-oracle",
         "upstream-find-iname",
         "upstream-find-ipath",
         "upstream-find-iwholename",
@@ -3115,8 +3108,7 @@
         "f29-mkdir-windows-symbolic-parents",
         "f29-mkdir-windows-symbolic-mixed",
         "f29-mkdir-existing-noop-symbolic",
-        "f29-mkdir-umasks",
-        "f29-mkdir-umasks-oracle"
+        "f29-mkdir-umasks"
       ]
     },
     {
@@ -3621,7 +3613,6 @@
         "f31-sh-audit-continued-word-hash-control",
         "f31-sh-audit-stdin-case-continuation",
         "f31-sh-printf-state",
-        "f31-sh-printf-state-oracle",
         "f31-sh-boundary-additional-descriptor",
         "f31-sh-boundary-descriptor-close",
         "f31-sh-boundary-descriptor-direction",
@@ -3968,7 +3959,6 @@
         "release-metadata-tee-version",
         "tee-default-pipe-boundary",
         "tee-output-errors",
-        "tee-output-errors-oracle",
         "f17-tee-unknown-option"
       ]
     },
@@ -4312,7 +4302,6 @@
         "f29-test-missing-time-file--ot-file",
         "f29-test-size-unreadable",
         "f29-special-kinds",
-        "f29-special-kinds-oracle",
         "f29-windows-metadata",
         "f29-test-linux-directory-size",
         "f29-test-macos-directory-size-unavailable",
@@ -4419,9 +4408,7 @@
         "f29-test-followed-time-0",
         "f29-test-followed-time-1",
         "f29-test-followed-time-2",
-        "f29-test-followed-time-3",
-        "f29-subsecond-order-oracle",
-        "f29-test-size-unreadable-oracle"
+        "f29-test-followed-time-3"
       ]
     },
     {

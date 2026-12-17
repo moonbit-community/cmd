@@ -4,6 +4,7 @@ package "mooxCLI/cmd-tests/harness/catalog"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "mooxCLI/cmd-tests/harness",
 }
 
 // Values
@@ -15,7 +16,7 @@ pub async fn load(String) -> Registry raise Failure
 
 pub fn releasable(CommandContract) -> Bool
 
-pub fn validate(Registry) -> Array[String]
+pub fn validate(Registry, workspace_cases? : Array[@harness.Case]) -> Map[String, RegistryEntry] raise Failure
 
 // Errors
 
