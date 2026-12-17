@@ -1,21 +1,8 @@
-# Git Hooks
+# Optional pre-commit check
 
-## Pre-commit Hook
+Run `git config core.hooksPath .githooks` from the repository root to opt in.
+The hook runs `moon check --deny-warn` on the working tree with the current
+MoonBit environment. Unstaged edits can affect the result.
 
-This pre-commit hook performs automatic checks before finalizing your commit.
-
-### Usage Instructions
-
-To use this pre-commit hook:
-
-1. Make the hook executable if it isn't already:
-   ```bash
-   chmod +x .githooks/pre-commit
-   ```
-
-2. Configure Git to use the hooks in the .githooks directory:
-   ```bash
-   git config core.hooksPath .githooks
-   ```
-
-3. The hook will automatically run when you execute `git commit`
+Use the [shared validation entry](../tests/README.md) for generated inputs,
+package tests and command behavior.

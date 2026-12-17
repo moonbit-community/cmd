@@ -47,10 +47,10 @@ async test "selected differential preserves the pinned image through both option
     "--oracle-profile",
     root + "/profile.json",
   ])
-  let args = expand_oracle_selection(oracle.arguments)
+  let (args, plan) = expand_oracle_selection(oracle.arguments)
   let parsed = parse_driver_options(args, root, root + "/manifest.json")
   assert_eq(parsed.oracle_image, image)
-  assert_eq(parsed.ids, ["selected-cat"])
+  assert_eq(plan.unwrap().case_ids, ["selected-cat"])
   assert_eq(parsed.suites, ["oracle"])
   assert_eq(parsed.jobs, 2)
   assert_eq(oracle.profile_path, root + "/profile.json")
@@ -317,26 +317,51 @@ test "a parity change selects the owners of the case index, option inventory and
 }
 
 ///|
-async test "full selection retains the PR baseline output when a comparison revision is missing" {
-  let dir = @fs.tmpdir(prefix="cmd-oracle-step-output-")
+async test "a missing comparison revision selects the full oracle suite" {
+  let dir = @fs.tmpdir(prefix="cmd-oracle-baseline-")
   defer @fs.rmdir(dir, recursive=true)
-  let step = dir + "/outputs"
   let output = dir + "/selection.json"
-  @fs.write_file(step, "baseline_artifact=verified-tree\n")
   select_oracle_changes(
     workspace_root(),
     "absent-oracle-baseline",
     "HEAD",
     output,
-    step_output=Some(step),
-  )
-  assert_eq(
-    @fs.read_file(step).text(),
-    "baseline_artifact=verified-tree\nrequired=true\n",
   )
   let selection : OracleSelection = @json.from_json(
     @json.parse(@fs.read_file(output).text()),
   )
   assert_eq(selection.scope, "all")
-  assert_false(selection.case_ids.is_empty())
+  let root = workspace_root()
+  let cases = @harness.load_cases(root + "/tests/cases/manifest.json")
+  let registry = @catalog.load(root + "/tests/cases/index.json")
+  let expected = cases.filter(fixture => case_in_suites(fixture, ["oracle"]))
+  let selected = checked_oracle_cases(selection, cases, registry)
+  assert_eq(selected.map(item => item.id), expected.map(item => item.id))
+  let cat = expected.filter(item => {
+    item.command == "cat" || item.related_commands.unwrap_or([]).contains("cat")
+  })
+  let partial = {
+    ..selection,
+    scope: "commands",
+    commands: ["cat"],
+    case_ids: cat.map(item => item.id),
+  }
+  assert_eq(
+    checked_oracle_cases(partial, cases, registry).length(),
+    cat.length(),
+  )
+  for
+    invalid in [
+      { ..selection, case_ids: [expected[0].id], },
+      { ..partial, scope: "all", },
+      { ..partial, case_ids: [cat[0].id], },
+      { ..partial, case_ids: [..partial.case_ids, cat[0].id], },
+      { ..partial, case_ids: selection.case_ids, },
+    ] {
+    try checked_oracle_cases(invalid, cases, registry) catch {
+      _ => ()
+    } noraise {
+      _ => fail("inconsistent oracle selection accepted")
+    }
+  }
 }

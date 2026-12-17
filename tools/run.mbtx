@@ -25,18 +25,25 @@ async fn workspace_root() -> String {
 }
 
 ///|
-async fn scripts_in(directory : String, scripts : Array[String]) -> Unit {
-  for name in @fs.readdir(directory) {
-    if name.has_prefix(".") || ["_build", "target"].contains(name) {
-      continue
-    }
-    let path = directory + "/" + name
-    match @fs.kind(path, follow_symlink=false) {
-      Directory => scripts_in(path, scripts)
-      Regular if name.has_suffix(".mbtx") => scripts.push(path)
-      _ => ()
+async fn standalone_scripts(root : String) -> Array[String] {
+  let scripts = []
+  async fn collect(directory : String) -> Unit {
+    for name in @fs.readdir(directory) {
+      if name.has_prefix(".") || ["_build", "target"].contains(name) {
+        continue
+      }
+      let path = directory + "/" + name
+      match @fs.kind(path, follow_symlink=false) {
+        Directory => collect(path)
+        Regular if name.has_suffix(".mbtx") => scripts.push(path)
+        _ => ()
+      }
     }
   }
+  collect(root + "/tests")
+  collect(root + "/tools")
+  scripts.sort()
+  scripts
 }
 
 ///|
@@ -63,6 +70,19 @@ fn tool_arguments(profile : String, packages : Array[String]) -> Array[String] {
     args.push("--release")
   }
   args
+}
+
+///|
+async fn prepare(root : String, profile : String, published~ : Bool) -> Unit {
+  if published {
+    moon(
+      root,
+      tool_arguments("release", ["tests/harness/driver", "tools/release"]),
+    )
+  } else {
+    moon(root, ["build", "--target", "wasm", "--release", "--deny-warn"])
+    moon(root, tool_arguments(profile, ["tests/harness/driver"]))
+  }
 }
 
 ///|
@@ -188,19 +208,12 @@ async fn main {
   let rest = args[1:].to_owned()
   let prepared = @env.get_env_var("CMD_TEST_PREPARED") == Some("1")
   match args[0] {
-    "prepare" =>
-      match rest {
-        [] => {
-          moon(root, ["build", "--target", "wasm", "--release", "--deny-warn"])
-          moon(root, tool_arguments(profile, ["tests/harness/driver"]))
-        }
-        ["published"] =>
-          moon(
-            root,
-            tool_arguments("release", ["tests/harness/driver", "tools/release"]),
-          )
-        _ => fail("prepare accepts only published")
+    "prepare" => {
+      guard rest.is_empty() || rest == ["published"] else {
+        fail("prepare accepts only published")
       }
+      prepare(root, profile, published=!rest.is_empty())
+    }
     "check" => {
       guard rest.is_empty() || rest == ["inputs"] else {
         fail("check accepts only inputs")
@@ -209,11 +222,7 @@ async fn main {
         moon(root, ["check", "--target", "wasm", "--deny-warn"])
         moon(root, ["check", "--target", "native", "--deny-warn", ..tools])
       }
-      let scripts : Array[String] = []
-      scripts_in(root + "/tests", scripts)
-      scripts_in(root + "/tools", scripts)
-      scripts.sort()
-      for path in scripts {
+      for path in standalone_scripts(root) {
         moon(root, ["check", "--deny-warn", path])
       }
       moon(root, ["run", "tools/public_suffix.mbtx", "--", "check"])
@@ -245,11 +254,7 @@ async fn main {
         fail("format accepts only --check")
       }
       moon(root, ["fmt", ..rest])
-      let scripts : Array[String] = []
-      scripts_in(root + "/tests", scripts)
-      scripts_in(root + "/tools", scripts)
-      scripts.sort()
-      for path in scripts {
+      for path in standalone_scripts(root) {
         moon(root, ["fmt", ..rest, path])
       }
     }
@@ -284,14 +289,8 @@ async fn main {
         fail("use list/validate or the driver for diagnostic selections")
       }
       let published = args[0] == "published"
-      if published && !prepared {
-        moon(
-          root,
-          tool_arguments("release", ["tests/harness/driver", "tools/release"]),
-        )
-      } else if !published && !prepared {
-        moon(root, ["build", "--target", "wasm", "--release", "--deny-warn"])
-        moon(root, tool_arguments(profile, ["tests/harness/driver"]))
+      if !prepared {
+        prepare(root, profile, published~)
       }
       validate(root, published, if published { "release" } else { profile })
     }

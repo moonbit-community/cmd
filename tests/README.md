@@ -42,14 +42,24 @@ Tools default to debug, products and package tests to release. Published tools
 use release. Standalone commands build their required tools. Development CI runs `prepare`
 first and sets `CMD_TEST_PREPARED=1` for later commands; missing artifacts fail.
 Choose a fresh absolute `CMD_TEST_REPORT_ROOT` for each execution. Linux correctness
-exports prepared Wasm and Native tools before its test stages, bound to the commit,
-toolchain and complete artifact inventory. The upstream job consumes only the
-latest producer attempt's artifact within the same run and overlaps image preparation/comparison with
-correctness. Missing producer artifacts and failed, cancelled or incomplete jobs
-fail the final Linux gate. Diagnostic subsets
-do not qualify complete development or published acceptance.
+exports the products, driver and selection before its test stages. The
+upstream job checks the commit, toolchain, file inventory and digests before
+using them. On a consumer-only retry it can reuse the last producer in
+the same run or rebuild expired inputs. A missing current build fails CI.
+
+The driver reconstructs the upstream cases from the selected commands,
+including related consumers. A full selection must name every command.
+Missing, extra or duplicate case IDs fail before oracle execution.
+Diagnostic subsets do not qualify complete development or published acceptance.
 
 ## Ownership and assertions
+
+Wasm package tests cover command algorithms. The functional suites run
+the release Wasm commands on each supported host, including child commands,
+permission boundaries, streaming and cancellation. Native tests exercise
+the driver, observers and their failure paths. Linux uses the pinned
+upstream image for differential comparisons. Exact-version MoonX acceptance
+and resource measurements remain separate manual workflows.
 
 Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
 
