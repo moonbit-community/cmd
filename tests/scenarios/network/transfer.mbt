@@ -378,8 +378,9 @@ async fn transfer_scenario_call(
       call_failures.map(error => command + " " + label + ": " + error),
     )
   } catch {
-    error =>
-      oracle_failures.push(command + " " + label + ": " + error.to_string())
+    Failure(detail) =>
+      oracle_failures.push(command + " " + label + ": " + detail)
+    error => raise error
   }
 }
 
@@ -397,8 +398,7 @@ async fn network_transfer_scenario(
     group.add_defer(() => server.close())
     let requests : Array[@harness.TransferFixtureRequest] = []
     let transfer_files : TransferFileObservation = {
-      work: None,
-      evidence_name: None,
+      directory: None,
       snapshots: [],
     }
     group.spawn_bg(no_wait=true, () => {
@@ -487,9 +487,8 @@ async fn network_transfer_scenario(
       if @async.platform is Linux {
         for device in ["/dev/full", "/dev/null"] {
           guard @fs.kind(device, follow_symlink=false) == @fs.CharDevice else {
-            fail(
-              "infrastructure: output observation requires a character device: " +
-              device,
+            raise @harness.ScenarioInfrastructure(
+              "output observation requires a character device: " + device,
             )
           }
         }

@@ -33,6 +33,10 @@ the driver checks every selected case has exactly one terminal result.
 Only completed scenarios report observations. Child exit codes, candidate and
 reference timeouts, and cleanup errors are tracked separately. Follow-mode
 checks wait for each output marker before mutating the file or cancelling.
+
+Network invocation records are created exclusively. File snapshots exclude
+the current intent only when it lives beside the outputs. The reference
+subdirectory is reserved only for differential runs.
 Successful network observations are compacted into one JSONL stream per scenario
 before work files are removed. Each row preserves a relative path, file kind,
 exact content as hexadecimal and observed link metadata. Launch identities,

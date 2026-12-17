@@ -2,7 +2,7 @@
 async test "shared network executor retains exact identity and incomplete output evidence" {
   let directory = @fs.tmpdir(prefix="mooncmd-shared-network-")
   defer (@fs.rmdir(directory, recursive=true) catch { _ => () })
-  for index in 0..<4 {
+  for index in 0..<3 {
     let work = directory + "/" + index.to_string()
     @fs.mkdir(work)
     let executor : Executor = {
@@ -28,12 +28,6 @@ async test "shared network executor retains exact identity and incomplete output
           source_version: "cli/curl@0.2.3",
           program: "selected-moonx",
           args: ["cli/curl@0.2.3", "--", "--", "operand"],
-          infrastructure_error: if index == 3 {
-            Some("launcher failed")
-          } else {
-            None
-          },
-          retain_identity: true,
         }
       },
     }
@@ -46,13 +40,17 @@ async test "shared network executor retains exact identity and incomplete output
         stdin=b"\x00\xff",
       )
       assert_eq(result.status, 18)
-      ""
+      None
     } catch {
-      error => error.to_string()
+      error => Some(error)
     }
-    assert_eq(error.is_empty(), index == 0)
-    if index > 0 {
-      assert_true(error.contains("infrastructure"))
+    match index {
+      0 => assert_true(error is None)
+      1 => assert_true(error is Some(@harness.CandidateTimeout))
+      _ =>
+        assert_true(
+          error is Some(@harness.ScenarioCleanup("child cleanup failed")),
+        )
     }
     assert_eq(
       @fs.read_file(work + "/call-0.stdout.bin").binary(),
@@ -103,8 +101,6 @@ async test "returned execution survives observer failure cancellation and missin
           source_version: "returned-fixture",
           program: "returned-fixture",
           args: ["url"],
-          infrastructure_error: None,
-          retain_identity: true,
         }
       },
     }
@@ -222,8 +218,6 @@ async test "invocation intent does not appear among product-created files" {
         source_version: "fixture",
         program: "fixture",
         args: [],
-        infrastructure_error: None,
-        retain_identity: true,
       }
     },
   }
@@ -263,8 +257,6 @@ async test "external invocation evidence never hides a same-named product file" 
           source_version: "injected-test",
           program: "injected-test",
           args: [],
-          infrastructure_error: None,
-          retain_identity: true,
         }
       },
     }
@@ -301,9 +293,9 @@ async test "before-response snapshots exclude exactly the current invocation int
   let work = @fs.tmpdir(prefix="mooncmd-network-before-response-")
   defer (@fs.rmdir(work, recursive=true) catch { _ => () })
   @fs.write_file(work + "/call-999.intent.json", b"product")
+  @fs.write_file(work + "/oracle", b"payload")
   let observation : TransferFileObservation = {
-    work: None,
-    evidence_name: None,
+    directory: None,
     snapshots: [],
   }
   let executor : Executor = {
@@ -320,8 +312,6 @@ async test "before-response snapshots exclude exactly the current invocation int
         source_version: "fixture",
         program: "fixture",
         args: [],
-        infrastructure_error: None,
-        retain_identity: true,
       }
     },
   }
@@ -334,43 +324,57 @@ async test "before-response snapshots exclude exactly the current invocation int
       transfer_files=observation,
       expected_files=[
         ("call-999.intent.json", Some("product")),
+        ("oracle", Some("payload")),
         ("out.bin", Some("body")),
       ],
       expected_files_before_response=[
-        [("call-999.intent.json", "product")],
-        [("call-999.intent.json", "product"), ("out.bin", "body")],
+        [("call-999.intent.json", "product"), ("oracle", "payload")],
+        [
+          ("call-999.intent.json", "product"),
+          ("oracle", "payload"),
+          ("out.bin", "body"),
+        ],
       ],
     ),
   )
   assert_eq(observation.snapshots.length(), 2)
-  assert_eq(observation.work, None)
-  assert_eq(observation.evidence_name, None)
+  assert_true(observation.directory is None)
 }
 
 ///|
-async test "shared network observations preserve raw bytes across launch adapters" {
-  let work = @fs.tmpdir(prefix="mooncmd-network-adapter-")
-  defer (@fs.rmdir(work, recursive=true) catch { _ => () })
-  let executor : Executor = {
-    invoke: _ => {
-      run: {
-        output: { status: 0, stdout: b"ok", stderr: b"", },
-        timed_out: false,
-        cleanup_error: None,
+async test "network evidence cannot replace an existing input or a newly created output" {
+  for before in [true, false] {
+    let work = @fs.tmpdir(prefix="mooncmd-network-collision-")
+    defer @fs.rmdir(work, recursive=true)
+    let path = work +
+      (if before { "/call-1.intent.json" } else { "/call-0.stdout.bin" })
+    if before {
+      @fs.write_file(path, b"original")
+    }
+    let executor : Executor = {
+      invoke: _ => {
+        if !before {
+          @fs.write_file(path, b"original")
+        }
+        {
+          run: {
+            output: { status: 0, stdout: b"body", stderr: b"", },
+            timed_out: false,
+            cleanup_error: None,
+          },
+          source_version: "fixture",
+          program: "fixture",
+          args: [],
+        }
       },
-      source_version: "/actual/build/curl.wasm",
-      program: "moonrun",
-      args: ["/actual/build/curl.wasm", "--", "url"],
-      infrastructure_error: None,
-      retain_identity: false,
-    },
+    }
+    let rejected = try {
+      ignore(network_request(executor, work, "wget", ["url"]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_eq(@fs.read_file(path).binary(), b"original")
+    assert_true(rejected)
   }
-  ignore(network_request(executor, work, "curl", ["url"]))
-  assert_false(@fs.exists(work + "/call-0.execution.json"))
-  assert_eq(
-    @fs.read_file(work + "/call-0.request.json").text(),
-    ({ "command": Json("curl"), "args": Json(["url"]) } : Json).stringify(
-      indent=2,
-    ),
-  )
 }

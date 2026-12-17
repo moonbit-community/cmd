@@ -24,8 +24,6 @@ fn workspace_network_executor(root : String) -> @network.Executor {
         },
         program,
         args,
-        infrastructure_error: None,
-        retain_identity: true,
       }
     },
   }

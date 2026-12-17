@@ -13,8 +13,6 @@ pub(all) struct Execution {
   source_version : String
   program : String
   args : Array[String]
-  infrastructure_error : String?
-  retain_identity : Bool
 }
 
 ///|
