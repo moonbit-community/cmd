@@ -222,7 +222,7 @@ async test "pipe source failure remains fatal with early closure allowed and rea
   @fs.write_file(input, Bytes::make(131073, b'x'))
   let stdout = root + "/stdout"
   let calls = Ref(0)
-  let observed = measure_invocation_pipe_with_source(
+  let observed = measure_invocation_pipe(
     transport_observer_invocation(transport_wait_observer(), root, input),
     stdout,
     root + "/stderr",
@@ -263,7 +263,7 @@ async test "pipe deadline cancels a backpressured producer and reaps its direct 
   write_observer_input(input, 8388608)
   let read_bytes = Ref(0L)
   let stdout = root + "/stdout"
-  let observed = measure_invocation_pipe_with_source(
+  let observed = measure_invocation_pipe(
     transport_observer_invocation(transport_wait_observer(), root, input),
     stdout,
     root + "/stderr",

@@ -33,16 +33,13 @@ async fn copy_recipe_range(
 // comm inputs have declared overlap/duplicate regimes rather than self-input.
 async fn prepare_benchmark_recipe(
   workload : FunctionalWorkload,
-  prepared : PreparedCorpus?,
+  prepared : PreparedCorpus,
   root : String,
-  oracle~ : String = "",
-  environment~ : Map[String, String] = Map([]),
-  timeout_ms~ : Int32 = 120000,
+  oracle~ : String,
+  environment~ : Map[String, String],
+  timeout_ms~ : Int32,
 ) -> Unit {
   guard benchmark_file_recipe(workload.recipe) else { return }
-  guard prepared is Some(prepared) else {
-    fail("file-mode benchmark requires a declared input corpus")
-  }
   let recipe = workload.recipe.unwrap()
   if recipe == "real-file-pair" || recipe == "real-patch-pair" {
     guard workload.other_source is Some(other) else {

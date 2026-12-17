@@ -25,14 +25,6 @@ fn array(value : Json) -> Array[Json] raise {
 }
 
 ///|
-fn object(value : Json) -> Map[String, Json] raise {
-  guard value is Object(fields) else {
-    fail("expected protection registry object")
-  }
-  fields
-}
-
-///|
 fn text(value : Json) -> String raise {
   guard value is String(value) else {
     fail("expected protection registry string")
@@ -203,6 +195,17 @@ async fn main {
   guard baseline != built && !baseline.has_prefix(built + "/") else {
     fail("frozen baseline must be outside the candidate build root")
   }
+  let baseline_commands = command_inventory(baseline)
+  let baseline_hashes : Map[String, String] = Map([])
+  // Capture the reference before rebuilding any candidate, including when
+  // the caller supplied a baseline containing links to build artifacts.
+  for command in baseline_commands {
+    let suffix = "/" + command + "/" + command + ".wasm"
+    let saved = evidence + "/baseline" + suffix
+    let old = freeze(baseline + suffix, saved)
+    baseline_hashes[command] = old
+    identities.append([(baseline + suffix, old), (saved, old)])
+  }
   for command in command_inventory(built, shared_core=true) {
     let suffix = "/" + command + "/" + command + ".wasm"
     freeze(built + suffix, evidence + "/prebuild-artifacts" + suffix) |> ignore
@@ -232,24 +235,6 @@ async fn main {
     ],
     evidence + "/build-tools.log",
   )
-  let registry = @json.parse(
-    @fs.read_file("tests/benchmark/protection.json").text(),
-  )
-  guard field(registry, "schema") == Json(2) &&
-    field(registry, "artifact_count") == Json(82) &&
-    field(registry, "windows") == Json(2) &&
-    field(registry, "pairs") == Json(9) &&
-    field(registry, "mad_limit") == Json(0.05) &&
-    field(registry, "drift_limit") == Json(0.1) &&
-    field(registry, "slowdown_limit") == Json(1.05) else {
-    fail(
-      "protection registry differs from the real runner's fixed two-window policy",
-    )
-  }
-  guard field(registry, "profile_aliases") == Json::null() ||
-    object(field(registry, "profile_aliases")).is_empty() else {
-    fail("historical timing aliases cannot qualify real-corpus protection")
-  }
   let manifest_path = @fs.realpath("tests/benchmark/real.json")
   let manifest = @json.parse(@fs.read_file(manifest_path).text())
   guard field(manifest, "schema") == Json(3) else {
@@ -268,53 +253,14 @@ async fn main {
   let dispositions = array(
     field(@json.parse(@fs.read_file(coverage_path).text()), "commands"),
   )
-  let profiles = object(field(registry, "profiles"))
-  let registered : Set[String] = Set([])
-  for command, value in profiles {
-    let ids = array(value)
-    guard !ids.is_empty() else { fail("empty real timing profile: " + command) }
-    let specs = dispositions.filter(spec => {
-      field(spec, "command") == Json(command)
-    })
-    let correctness_only = specs is [spec] &&
-      field(spec, "disposition") == Json("correctness-only") &&
-      !array(field(spec, "local_case_ids")).is_empty()
-    for id in ids {
-      let id = text(id)
-      if id == "correctness-only:" + command {
-        guard correctness_only &&
-          ids.length() == 1 &&
-          !rows.any(row => field(row, "command") == Json(command)) &&
-          !registered.contains(id) else {
-          fail(
-            "correctness-only profile marker requires one explicit local-contract disposition and no timing row: " +
-            command,
-          )
-        }
-      } else {
-        guard !correctness_only &&
-          !registered.contains(id) &&
-          rows.filter(row => {
-            field(row, "id") == Json(id) &&
-            field(row, "command") == Json(command)
-          })
-          is [_] else {
-          fail(
-            "profile must bind one actual real timing workload: " +
-            command +
-            ":" +
-            id,
-          )
-        }
-      }
-      registered.insert(id)
-    }
-  }
-  let commands = command_inventory(baseline)
+  // The benchmark inventory has checked every disposition and required row
+  // against the command catalog and the independent protection profiles.
+  let commands = dispositions.map(spec => text(field(spec, "command")))
+  commands.sort()
   assert_eq(
-    commands.length(),
-    82,
-    msg="frozen baseline must contain all82 command artifacts",
+    baseline_commands,
+    commands,
+    msg="baseline does not match the reviewed commands",
   )
   assert_eq(
     command_inventory(built, shared_core=true),
@@ -326,12 +272,10 @@ async fn main {
   let mut changed_count = 0
   for command in commands {
     let suffix = "/" + command + "/" + command + ".wasm"
-    let old = freeze(baseline + suffix, evidence + "/baseline" + suffix)
+    let old = baseline_hashes[command]
     let current = freeze(built + suffix, evidence + "/candidate" + suffix)
     identities.append([
-      (baseline + suffix, old),
       (built + suffix, current),
-      (evidence + "/baseline" + suffix, old),
       (evidence + "/candidate" + suffix, current),
     ])
     let changed = old != current
@@ -347,16 +291,12 @@ async fn main {
     let correctness_only = specs.any(spec => {
       field(spec, "disposition") == Json("correctness-only")
     })
-    let covered = !correctness_only &&
-      !workloads.is_empty() &&
-      profiles.contains(command)
+    let covered = !correctness_only && !workloads.is_empty()
     let reason = if correctness_only {
       "correctness-only disposition cannot qualify changed performance: " +
       text(field(specs[0], "reason"))
     } else if workloads.is_empty() {
       "no real timing workload is registered"
-    } else if !profiles.contains(command) {
-      "real timing workloads lack a protection profile"
     } else {
       "registered real timing workloads"
     }
@@ -483,7 +423,7 @@ async fn main {
     "timing_passed": passed,
     "stage": "complete",
     "artifact_integrity": intact,
-    "artifact_count": 82,
+    "artifact_count": commands.length(),
     "changed_artifacts": changed_count,
     "required_workloads": rows.length(),
     "windows": 2,

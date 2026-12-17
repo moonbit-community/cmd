@@ -1,16 +1,22 @@
 ///|
-async fn functional_inventory(
-  options : Map[String, String],
-) -> Array[FunctionalWorkload] {
+priv struct Inventory {
+  manifest : Json
+  catalog : Json
+  rows : Array[FunctionalWorkload]
+  commands : Set[String]
+  cases : Array[@harness.Case]
+  witnesses : Set[String]
+}
+
+///|
+async fn functional_inventory(options : Map[String, String]) -> Inventory {
   let path = options.get("--manifest").unwrap_or("tests/benchmark/real.json")
-  let manifest : FunctionalManifest = @json.from_json(
-    @json.parse(@fs.read_file(path).text()),
-  )
+  let raw = @json.parse(@fs.read_file(path).text())
+  let manifest : FunctionalManifest = @json.from_json(raw)
   guard manifest.schema == 3 else {
     fail("benchmark inventory requires schema3 complete real-source workloads")
   }
-  validate_real_suite(path, manifest.workloads)
-  let rows = match options.get("--commands") {
+  let commands = match options.get("--commands") {
     Some(selection) => {
       let names = selection.split(",").map(name => name.to_owned()).to_array()
       let seen : Set[String] = Set([])
@@ -22,11 +28,31 @@ async fn functional_inventory(
         }
         seen.insert(name)
       }
-      manifest.workloads.filter(row => seen.contains(row.command))
+      seen
     }
-    None => manifest.workloads
+    None => real_command_scope()
   }
-  let errors = functional_workload_errors(rows)
+  let rows = manifest.workloads.filter(row => commands.contains(row.command))
+  let errors = functional_workload_errors(manifest.workloads)
   guard errors.is_empty() else { fail(errors.join("; ")) }
-  rows
+  let catalog = @json.parse(
+    @fs.read_file(
+      real_registry_path(real_text(real_field(raw, "source_catalog"))),
+    ).text(),
+  )
+  let coverage = @json.parse(
+    @fs.read_file(
+      real_registry_path(real_text(real_field(raw, "coverage_registry"))),
+    ).text(),
+  )
+  let cases = @harness.load_cases(real_registry_path(manifest.case_corpus))
+  let witnesses = validate_real_suite(
+    raw,
+    catalog,
+    coverage,
+    manifest.workloads,
+    commands,
+    cases,
+  )
+  { manifest: raw, catalog, rows, commands, cases, witnesses, }
 }

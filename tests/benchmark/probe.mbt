@@ -1,14 +1,36 @@
 ///|
-fn probe_pairs(options : Map[String, String]) -> Int32 raise {
-  match options.get("--probe-pairs") {
-    None => 0
-    Some(value) => {
-      let count = @string.parse_int(value)
-      guard count >= 3 && count <= 105 && count % 2 == 1 else {
-        fail("probe pairs must be odd and in 3..105")
+priv enum Measurement {
+  Baseline
+  Probe(Int32, Int32)
+  Formal(SamplingPlan)
+}
+
+///|
+fn measurement(
+  mode : String,
+  options : Map[String, String],
+) -> Measurement raise {
+  if mode != "probe" &&
+    (options.contains("--probe-pairs") || options.contains("--window")) {
+    fail("--probe-pairs and --window require probe")
+  }
+  match mode {
+    "baseline" => Baseline
+    "run" => Formal(sampling_plan())
+    "probe" => {
+      let count = @string.parse_int(
+        options.get("--probe-pairs").unwrap_or(PANEL_PAIRS.to_string()),
+      )
+      guard count >= 3 && count <= FORMAL_PAIRS && count % 2 == 1 else {
+        fail("probe pairs must be odd and in 3..\{FORMAL_PAIRS}")
       }
-      count
+      let window = @string.parse_int(options.get("--window").unwrap_or("0"))
+      guard window == 0 || window == 1 else {
+        fail("probe window must be 0 or 1")
+      }
+      Probe(count, window)
     }
+    _ => fail("unknown measurement mode: " + mode)
   }
 }
 
@@ -39,7 +61,7 @@ fn probe_summary(
   let cd = median(candidate.map(value => (value - cm).abs())) / cm
   let rd = median(upstream.map(value => (value - rm).abs())) / rm
   let ratio = cm / rm
-  let stable = cd <= 0.05 && rd <= 0.05 && finite_positive(ratio)
+  let stable = cd <= MAD_LIMIT && rd <= MAD_LIMIT && finite_positive(ratio)
   {
     "complete": true,
     "stable": stable,
@@ -74,63 +96,46 @@ fn benchmark_observers(workloads : Array[FunctionalWorkload]) -> Set[String] {
 }
 
 ///|
+fn benchmark_references(rows : Array[FunctionalWorkload]) -> Set[String] {
+  let names = benchmark_observers(rows)
+  for row in rows {
+    names.insert(row.command)
+  }
+  names
+}
+
+///|
 async fn freeze_functional_artifacts(
   options : Map[String, String],
-  workloads : Array[FunctionalWorkload],
+  inventory : Inventory,
   output : String,
 ) -> (Map[String, String], Array[(String, String)]) {
   let frozen = options.copy()
   let identities : Array[(String, String)] = []
-  let commands : Set[String] = Set([])
-  for row in workloads {
-    commands.insert(row.command)
+  let workloads = inventory.rows
+  let manifest = inventory.manifest
+  @fs.mkdir(output + "/artifacts/policy", recursive=true)
+  let paths = [
+    options.get("--manifest").unwrap_or("tests/benchmark/real.json"),
+    real_registry_path(real_text(real_field(manifest, "source_catalog"))),
+    real_registry_path(real_text(real_field(manifest, "coverage_registry"))),
+    real_registry_path(real_text(real_field(manifest, "case_corpus"))),
+    "tests/cases/index.json",
+    "tests/cases/manifest.json",
+    "tests/benchmark/protection.json",
+  ]
+  for index, path in paths {
+    identities.push((path, benchmark_file_sha256(path)))
+    let target = output + "/artifacts/policy/" + index.to_string() + ".json"
+    identities.push((target, freeze_benchmark_file(path, target)))
   }
-  let manifest_path = options
-    .get("--manifest")
-    .unwrap_or("tests/benchmark/real.json")
-  let manifest = @json.parse(@fs.read_file(manifest_path).text())
-  if real_field(manifest, "schema") == Json(3) {
-    @fs.mkdir(output + "/artifacts/policy", recursive=true)
-    for name in real_selected_commands(options, workloads) {
-      commands.insert(name)
-    }
-    let typed : FunctionalManifest = @json.from_json(manifest)
-    let paths = [
-      manifest_path,
-      real_registry_path(real_text(real_field(manifest, "source_catalog"))),
-      real_registry_path(real_text(real_field(manifest, "coverage_registry"))),
-      typed.case_corpus,
-      "tests/cases/index.json",
-      "tests/cases/manifest.json",
-      "tests/benchmark/protection.json",
-    ]
-    for index, path in paths {
-      identities.push((path, benchmark_file_sha256(path)))
-      let target = output + "/artifacts/policy/" + index.to_string() + ".json"
-      identities.push((target, freeze_benchmark_file(path, target)))
-    }
-  }
-  let observers = benchmark_observers(workloads)
-  let references : Set[String] = Set([])
-  for row in workloads {
-    references.insert(row.command)
-  }
-  for observer in observers {
-    references.insert(observer)
-  }
+  let references = benchmark_references(workloads)
   for key in ["--wasm-root", "--baseline-wasm-root"] {
     if options.get(key) is Some(root) {
       let dest = output +
         "/artifacts/" +
         (if key == "--wasm-root" { "candidate" } else { "baseline" })
-      @fs.mkdir(dest + "/cli", recursive=true)
-      for command in commands {
-        let source = @harness.wasm_path(root, command)
-        @fs.mkdir(dest + "/cli/" + command)
-        let target = @harness.wasm_path(dest, command)
-        identities.push((target, freeze_benchmark_file(source, target)))
-      }
-      frozen[key] = dest
+      frozen[key] = freeze_wasm_root(root, dest, inventory.commands, identities)
     }
   }
   for key in ["--moonrun", "--oracle-bin"] {

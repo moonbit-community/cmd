@@ -25,25 +25,6 @@ async fn measure_invocation_pipe(
   timeout_ms : Int32,
   chunk_bytes : Int32,
   allow_early_close~ : Bool = false,
-) -> ProcessObservation {
-  measure_invocation_pipe_with_source(
-    invocation,
-    stdout_path,
-    stderr_path,
-    timeout_ms,
-    chunk_bytes,
-    allow_early_close~,
-  )
-}
-
-///|
-async fn measure_invocation_pipe_with_source(
-  invocation : BenchmarkInvocation,
-  stdout_path : String,
-  stderr_path : String,
-  timeout_ms : Int32,
-  chunk_bytes : Int32,
-  allow_early_close~ : Bool = false,
   read_chunk~ : async (@fs.File, Int64, Int32) -> Bytes = (
     source,
     offset,
@@ -60,7 +41,7 @@ async fn measure_invocation_pipe_with_source(
   defer errors.close()
   let status : Ref[Int32?] = Ref(None)
   let cleanup_error : Ref[String?] = Ref(None)
-  let write_error : Ref[Error?] = Ref(None)
+  let mut write_error : Error? = None
   let started = @bench.monotonic_clock_start()
   let mut error : String? = None
   let finished = @async.with_timeout_opt(timeout_ms, () => {
@@ -112,17 +93,11 @@ async fn measure_invocation_pipe_with_source(
           // rather than promising the child's individual read boundaries.
           // Catch only this pipe write. A source read error must still cancel
           // the group, even when a workload permits an early consumer exit.
-          let written = try {
-            writer.write(bytes)
-            true
-          } catch {
+          writer.write(bytes) catch {
             failure => {
-              write_error.val = Some(failure)
-              false
+              write_error = Some(failure)
+              break
             }
-          }
-          if !written {
-            break
           }
           offset += length.to_int64()
         }
@@ -144,7 +119,7 @@ async fn measure_invocation_pipe_with_source(
       cleanup,
     )
   }
-  if !timed_out && error is None && write_error.val is Some(failure) {
+  if !timed_out && error is None && write_error is Some(failure) {
     if !(allow_early_close &&
       status.val == Some(0) &&
       pipe_writer_closed(failure)) {

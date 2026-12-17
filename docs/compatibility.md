@@ -18,6 +18,9 @@ of the permission profiles and their inputs. Failed and skipped scenarios
 do not claim completed observations. Network invocation records never
 replace command inputs or outputs.
 Published versions retain their own frozen expectations.
+[Performance protection](../tests/benchmark/PROTECTION.md) checks both
+artifact inventories against the command catalog before comparing timings.
+Manual resource observations have a separate scope.
 
 All command packages declare Wasm as their only build target. Core packages
 do the same except `platform` and `gzipops`, which retain Native support for

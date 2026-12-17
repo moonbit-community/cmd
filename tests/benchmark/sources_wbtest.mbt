@@ -122,7 +122,8 @@ async test "natural workload preparation rejects missing changed truncated and e
     Map([]),
     1000,
     Map([]),
-  ).unwrap()
+  )
+  assert_eq(prepared.identities, [(prepared.input, source.sha256)])
   assert_eq(@fs.read_file(prepared.input).binary(), b"original\x00\xff\n")
   assert_eq(prepared.input, prepared.source)
   let evidence = @json.parse(@fs.read_file(row + "/natural-source.json").text())

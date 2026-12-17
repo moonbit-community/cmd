@@ -33,8 +33,6 @@ fn functional_candidate(
 }
 
 ///|
-
-///|
 async fn execute_functional_side(
   side : String,
   workload : FunctionalWorkload,
@@ -45,7 +43,7 @@ async fn execute_functional_side(
   directory : String,
   http_base : String,
   timeout_ms : Int32,
-  corpus : PreparedCorpus?,
+  corpus : PreparedCorpus,
 ) -> FunctionalSide {
   let root = directory + "/" + side + ".work"
   reset_functional_fixture(root, fixture, http_base)
@@ -58,10 +56,7 @@ async fn execute_functional_side(
     environment~,
     timeout_ms~,
   )
-  guard corpus is Some(prepared) else {
-    fail("real-source invocation has no frozen genuine input")
-  }
-  let input = prepared.input
+  let input = corpus.input
   let actual_args = fixture.args.map(arg => {
     arg.replace_all(old="${INPUT}", new=input)
   })
@@ -154,14 +149,14 @@ async fn execute_functional_side(
     measure_invocation(invocation, stdout, stderr, timeout_ms)
   }
   let errors : Array[String] = []
-  if workload.command == "rev" && corpus is Some(prepared) {
+  if workload.command == "rev" {
     let expected = directory + "/independent-rev.stdout.bin"
-    if ascii_reversal_expected(prepared.source, expected) {
+    if ascii_reversal_expected(corpus.source, expected) {
       let valid = files_equal(stdout, expected)
       write_json(directory + "/" + side + ".reversal-calibration.json", {
         "relation": "per-record ASCII reversal preserving LF and final unterminated record",
         "passed": valid,
-        "source_sha256": benchmark_file_sha256(prepared.source),
+        "source_sha256": benchmark_file_sha256(corpus.source),
         "expected_sha256": benchmark_file_sha256(expected),
         "actual_sha256": benchmark_file_sha256(stdout),
         "role": if candidate {
@@ -202,15 +197,7 @@ async fn execute_functional_side(
       errors.append(
         @harness.check_contract(
           fixture,
-          {
-            status,
-            stdout: if corpus is Some(_) {
-              b""
-            } else {
-              bounded_capture(stdout)
-            },
-            stderr: bounded_capture(stderr),
-          },
+          { status, stdout: b"", stderr: bounded_capture(stderr), },
           root,
         ),
       )
@@ -227,7 +214,7 @@ async fn execute_functional_side(
           environment,
           timeout_ms,
         )
-        files_equal(decoded, prepared.source)
+        files_equal(decoded, corpus.source)
       } catch {
         failure => {
           errors.push("gzip observer: " + failure.to_string())
@@ -237,9 +224,8 @@ async fn execute_functional_side(
       if !equal {
         errors.push("gzip output does not decode to the original input")
       }
-    } else if corpus is Some(prepared) &&
-      (workload.command == "gunzip" || workload.command == "zcat") &&
-      !files_equal(stdout, prepared.source) {
+    } else if (workload.command == "gunzip" || workload.command == "zcat") &&
+      !files_equal(stdout, corpus.source) {
       errors.push("decoded output differs from the genuine source")
     }
     if workload.expected_stdout is Some(expected) &&
@@ -253,17 +239,15 @@ async fn execute_functional_side(
         "applied patch does not reproduce the complete genuine target release",
       )
     }
-    if workload.facets.unwrap_or([]).contains("network") &&
-      corpus is Some(prepared) {
-      errors.append(real_http_output_errors(prepared.source, stdout))
+    if workload.facets.unwrap_or([]).contains("network") {
+      errors.append(real_http_output_errors(corpus.source, stdout))
     }
-    if corpus is Some(prepared) &&
-      workload.recipe is Some(recipe) &&
+    if workload.recipe is Some(recipe) &&
       ["bench-split-byte-chunks", "bench-csplit-boundaries"].contains(recipe) {
       errors.append(
         check_partition_source(
           root,
-          prepared.source,
+          corpus.source,
           if recipe == "bench-csplit-boundaries" {
             if fixture.args.contains("/^SQLITE_API /") {
               Some(b"SQLITE_API ")
@@ -323,8 +307,6 @@ async fn compare_functional_sides(
 }
 
 ///|
-
-///|
 async fn functional_pair(
   workload : FunctionalWorkload,
   fixture : @harness.Case,
@@ -338,7 +320,7 @@ async fn functional_pair(
   block : Int32?,
   order : PairOrder,
   trials : Array[TrialRecord],
-  corpus : PreparedCorpus?,
+  corpus : PreparedCorpus,
 ) -> (PairedSample?, String) {
   let observed : Map[String, FunctionalSide] = Map([])
   for
@@ -408,15 +390,15 @@ async fn run_functional_row(
   output : String,
   http_base : String,
   timeout_ms : Int32,
-  sample : Bool,
-  completed_corpora : Map[String, Bool],
+  mode : Measurement,
+  completed_corpora : Map[String, String],
   real_http_payload : Ref[String?],
 ) -> FunctionalRow {
   let directory = output + "/" + workload.id
   @fs.mkdir(directory)
   write_json(directory + "/fixture.json", ToJson::to_json(fixture))
   write_json(directory + "/workload-evidence.json", {
-    "scope": benchmark_evidence_scope(sample),
+    "scope": benchmark_evidence_scope(!(mode is Baseline)),
     "output_sink": functional_output_sink(workload),
     "reference_profile": benchmark_reference_profile(
       workload.command,
@@ -452,32 +434,8 @@ async fn run_functional_row(
     timeout_ms,
     completed_corpora,
   )
-  let input_identities : Array[(String, String)] = []
-  if corpus is Some(prepared) {
-    input_identities.push(
-      (prepared.source, benchmark_file_sha256(prepared.source)),
-    )
-    if workload.other_source is Some(other) {
-      let path = @path.Path(prepared.source)
-        .dirname()
-        .join(Path("natural-" + other.sha256 + ".bin"))
-        .to_string()
-      input_identities.push((path, benchmark_file_sha256(path)))
-    }
-    for item in workload.inputs.unwrap_or([]) {
-      let path = @path.Path(prepared.source)
-        .dirname()
-        .join(Path("natural-" + item.source.sha256 + ".bin"))
-        .to_string()
-      if !input_identities.any(pair => pair.0 == path) {
-        input_identities.push((path, benchmark_file_sha256(path)))
-      }
-    }
-    if prepared.input != prepared.source {
-      input_identities.push(
-        (prepared.input, benchmark_file_sha256(prepared.input)),
-      )
-    }
+  let input_identities = corpus.identities
+  {
     write_json(directory + "/input-identities.json", Json(input_identities))
     let observations : Array[Json] = []
     for (path, expected) in input_identities {
@@ -505,98 +463,59 @@ async fn run_functional_row(
     write_json(directory + "/input-observations.json", Json(observations))
     let feature_errors = real_observation_errors(workload, observations)
     guard feature_errors.is_empty() else { fail(feature_errors.join("\n")) }
-    real_http_payload.val = Some(prepared.source)
+    real_http_payload.val = Some(corpus.source)
   }
   let trials : Array[TrialRecord] = []
   let samples : Array[PairedSample] = []
-  let mut detail = ""
-  let mut correct = true
-  let run = async fn(phase, pair, block, order) {
+  let mut failure : String? = None
+  let run = async fn(settings, phase, index, block, order) {
     let (observed, reason) = functional_pair(
-      workload, fixture, options, environment, directory, http_base, timeout_ms,
-      phase, pair, block, order, trials, corpus,
-    )
-    detail = reason
-    observed
-  }
-  // Compare actual work before admitting any timed sample.
-  if run("correctness", 0, None, CandidateFirst) is None {
-    correct = false
-  }
-  if correct && options.contains("--baseline-wasm-root") {
-    let native = options.copy()
-    ignore(native.remove("--baseline-wasm-root"))
-    let (observed, reason) = functional_pair(
-      workload,
-      fixture,
-      native,
-      environment,
-      directory,
-      http_base,
-      timeout_ms,
-      "native-correctness",
-      0,
-      None,
-      CandidateFirst,
-      trials,
-      corpus,
+      workload, fixture, settings, environment, directory, http_base, timeout_ms,
+      phase, index, block, order, trials, corpus,
     )
     if observed is None {
-      correct = false
-      detail = reason
+      failure = Some(reason)
     }
+    observed
   }
-  let count = probe_pairs(options)
-  if sample && correct && count > 0 {
-    let window = @string.parse_int(options.get("--window").unwrap_or("0"))
-    guard window == 0 || window == 1 else {
-      fail("probe window must be 0 or 1")
+  ignore(run(options, "correctness", 0, None, CandidateFirst))
+  if failure is None && options.contains("--baseline-wasm-root") {
+    let native = options.copy()
+    ignore(native.remove("--baseline-wasm-root"))
+    ignore(run(native, "native-correctness", 0, None, CandidateFirst))
+  }
+  if failure is None {
+    let (warmups, pairs) = match mode {
+      Baseline => ([], [])
+      Probe(count, window) =>
+        (
+          [pair_order(window)],
+          Array::makei(count, index => (None, pair_order(index + window + 1))),
+        )
+      Formal(plan) =>
+        (plan.warmups, plan.pairs.map(pair => (Some(pair.block), pair.order)))
     }
-    if run("warmup", 0, None, pair_order(window)) is None {
-      correct = false
-    }
-    if correct {
-      for index in 0..<count {
-        match run("measured", index, None, pair_order(index + window + 1)) {
-          Some(value) => samples.push(value)
-          None => {
-            correct = false
-            break
-          }
-        }
-      }
-    }
-  } else if sample && correct {
-    let plan = sampling_plan()
-    for index, order in plan.warmups {
-      if run("warmup", index, None, order) is None {
-        correct = false
+    for index, order in warmups {
+      if run(options, "warmup", index, None, order) is None {
         break
       }
     }
-    if correct {
-      for pair in plan.pairs {
-        match run("measured", pair.index, Some(pair.block), pair.order) {
-          Some(value) => samples.push(value)
-          None => {
-            correct = false
-            break
-          }
+    if failure is None {
+      for index, (block, order) in pairs {
+        guard run(options, "measured", index, block, order) is Some(value) else {
+          break
         }
+        samples.push(value)
       }
     }
   }
   for (path, expected) in input_identities {
     if benchmark_file_sha256(path) != expected {
-      correct = false
-      detail = "input changed during measurement: " + path
+      failure = Some("input changed during measurement: " + path)
     }
   }
-  let result = if sample && count == 0 {
-    Some(summarize_row(samples, correctness_ok=correct))
-  } else {
-    None
-  }
+  let correct = failure is None
+  let detail = failure.unwrap_or("")
   let row = {
     workload,
     role: "direct-wasm",
@@ -610,8 +529,12 @@ async fn run_functional_row(
     detail,
     trials,
     samples,
-    result,
-    probe: if count > 0 {
+    result: if mode is Formal(_) {
+      Some(summarize_row(samples, correctness_ok=correct))
+    } else {
+      None
+    },
+    probe: if mode is Probe(count, _) {
       Some(probe_summary(samples, count, correct))
     } else {
       None
@@ -639,22 +562,15 @@ fn failed_functional_row(
 }
 
 ///|
-async fn run_functional(options : Map[String, String], sample~ : Bool) -> Bool {
+async fn run_functional(
+  options : Map[String, String],
+  mode : Measurement,
+) -> Bool {
   require_frozen_timing_backend(options)
-  let manifest_path = options
-    .get("--manifest")
-    .unwrap_or("tests/benchmark/real.json")
-  let manifest : FunctionalManifest = @json.from_json(
-    @json.parse(@fs.read_file(manifest_path).text()),
-  )
-  guard manifest.schema == 3 else {
-    fail(
-      "functional comparisons require schema3 complete real-source workloads",
-    )
-  }
-  let ordered = functional_inventory(options)
-  validate_real_source_sizes(options, ordered)
-  let workloads = if options.get("--window") == Some("1") {
+  let inventory = functional_inventory(options)
+  validate_real_source_sizes(options, inventory)
+  let ordered = inventory.rows
+  let workloads = if mode is Probe(_, 1) {
     Array::makei(ordered.length(), i => ordered[ordered.length() - 1 - i])
   } else {
     ordered
@@ -679,7 +595,7 @@ async fn run_functional(options : Map[String, String], sample~ : Bool) -> Bool {
       fail("baseline Wasm comparison requires two absolute artifact roots")
     }
   }
-  let case_corpus = manifest.case_corpus
+  let case_corpus = real_field(inventory.manifest, "case_corpus")
   let output = @path.Path(
       options
       .get("--report-dir")
@@ -689,15 +605,14 @@ async fn run_functional(options : Map[String, String], sample~ : Bool) -> Bool {
     )
     .resolve()
     .to_string()
-  guard !@fs.exists(output) else { fail("choose a fresh report directory") }
-  @fs.mkdir(output, recursive=true)
+  @fs.mkdir(output, recursive=true, allow_exist=false)
   @fs.mkdir(output + "/corpora")
   let (options, artifact_identities) = freeze_functional_artifacts(
-    options, workloads, output,
+    options, inventory, output,
   )
   let oracle = options["--oracle-bin"]
   {
-    run_real_local_contracts(options, workloads, output)
+    run_real_local_contracts(options, inventory, output)
     artifact_identities.push(
       (
         output + "/local-cases.json",
@@ -732,16 +647,16 @@ async fn run_functional(options : Map[String, String], sample~ : Bool) -> Bool {
     "wasm_root": ToJson::to_json(options.get("--wasm-root")),
     "observations": ToJson::to_json(probes),
     "case_corpus": case_corpus,
-    "evidence_scope": benchmark_evidence_scope(sample),
+    "evidence_scope": benchmark_evidence_scope(!(mode is Baseline)),
     "input_policy": "Schema3 timing uses complete hash-pinned real sources, without repetition, padding or trimming. Generated timing inputs and legacy execution routes are absent.",
   })
-  write_json(output + "/manifest.json", ToJson::to_json(manifest))
+  write_json(output + "/manifest.json", inventory.manifest)
   write_json(output + "/selected-workloads.json", ToJson::to_json(workloads))
-  if sample && probe_pairs(options) == 0 {
-    write_json(output + "/sampling-plan.json", ToJson::to_json(sampling_plan()))
+  if mode is Formal(plan) {
+    write_json(output + "/sampling-plan.json", ToJson::to_json(plan))
   }
   let rows : Array[FunctionalRow] = []
-  let completed_corpora : Map[String, Bool] = Map([])
+  let completed_corpora : Map[String, String] = Map([])
   @async.with_task_group(group => {
     let real_http_payload : Ref[String?] = Ref(None)
     let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
@@ -753,23 +668,12 @@ async fn run_functional(options : Map[String, String], sample~ : Bool) -> Bool {
     let http_base = "http://127.0.0.1:" + server.addr.port().to_string()
     for workload in workloads {
       let fixture = functional_fixture(workload)
-      let fixture = {
-        ..fixture,
-        args: workload.args.unwrap_or(fixture.args),
-        expected_status: workload.expected_status.unwrap_or(
-          fixture.expected_status,
-        ),
-      }
       println("functional " + workload.id)
       let row = run_functional_row(
-        workload, fixture, options, environment, output, http_base, timeout_ms, sample,
+        workload, fixture, options, environment, output, http_base, timeout_ms, mode,
         completed_corpora, real_http_payload,
       ) catch {
-        error =>
-          {
-            ..failed_functional_row(workload, error.to_string()),
-            status: "failed",
-          }
+        error => failed_functional_row(workload, error.to_string())
       }
       rows.push(row)
     }
@@ -789,23 +693,24 @@ async fn run_functional(options : Map[String, String], sample~ : Bool) -> Bool {
     !rows.is_empty() &&
     rows.all(row => row.status == "checked")
   let passed = checked &&
-    (
-      !sample ||
-      rows.all(row => {
-        if probe_pairs(options) > 0 {
-          row.probe is Some({ "passed": True, .. })
-        } else {
-          row.result is Some(result) && result.verdict is Pass
-        }
-      })
-    )
+    rows.all(row => {
+      match mode {
+        Baseline => true
+        Probe(_, _) => row.probe is Some({ "passed": True, .. })
+        Formal(_) => row.result is Some(result) && result.verdict is Pass
+      }
+    })
   write_json(output + "/report.json", {
     "schema": 3,
-    "sampled": Json(sample),
-    "evidence_scope": benchmark_evidence_scope(sample),
+    "sampled": Json(!(mode is Baseline)),
+    "evidence_scope": benchmark_evidence_scope(!(mode is Baseline)),
     "passed": Json(passed),
     "scope": "selected command-mode/corpus rows only; diagnostic probe and formal statistics remain separate",
-    "probe_pairs": probe_pairs(options),
+    "probe_pairs": if mode is Probe(count, _) {
+      count
+    } else {
+      0
+    },
     "artifact_integrity": artifact_integrity,
     "rows": ToJson::to_json(rows),
   })

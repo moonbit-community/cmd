@@ -35,7 +35,7 @@ paths expands separately for each root. Explicit per-file delays retain their or
 | `functional` | Run applicable workspace assertions and verify complete results |
 | `oracle --image sha256:ID` | Prepare and verify the immutable Linux oracle |
 | `published` | Validate independent exact published coordinates and expectations |
-| `corpus`, `benchmark`, `protect` | Separate [performance protection](benchmark/PROTECTION.md) |
+| `corpus`, `benchmark`, `protect` | [Performance protection](benchmark/PROTECTION.md) with a frozen baseline and two timing windows |
 | `resources`, `resource-profiles` | Separate manual [resource observations](resources/README.md) |
 
 Tools default to debug, products and package tests to release. Published tools

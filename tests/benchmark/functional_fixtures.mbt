@@ -31,7 +31,7 @@ priv struct FunctionalWorkload {
 }
 
 ///|
-#derive(FromJson, ToJson)
+#derive(FromJson)
 priv struct FunctionalManifest {
   schema : Int32
   case_corpus : String

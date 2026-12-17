@@ -1,9 +1,9 @@
 ///|
 async test "real comparisons reject missing frozen artifacts before reading definitions" {
   require_frozen_timing_backend(Map([("--wasm-root", "/frozen")]))
-  for sample in [false, true] {
+  for mode in [Baseline, Probe(9, 0), Formal(sampling_plan())] {
     let reason = try {
-      ignore(run_functional(Map([("--manifest", "/must-not-read")]), sample~))
+      ignore(run_functional(Map([("--manifest", "/must-not-read")]), mode))
       "accepted"
     } catch {
       error => error.to_string()

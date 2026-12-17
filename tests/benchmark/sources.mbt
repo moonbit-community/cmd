@@ -113,7 +113,7 @@ async fn freeze_natural_input(
   source : NaturalSource,
   root : String,
   directory : String,
-  completed : Map[String, Bool],
+  completed : Map[String, String],
 ) -> (String, String) {
   let errors = natural_source_errors(source)
   guard errors.is_empty() else { fail(errors.join("; ")) }
@@ -130,7 +130,7 @@ async fn freeze_natural_input(
     .to_string()
   if !completed.contains(frozen) {
     ignore(freeze_benchmark_file(input, frozen, expected=source.sha256))
-    completed[frozen] = true
+    completed[frozen] = source.sha256
   }
   (input, frozen)
 }
@@ -143,17 +143,18 @@ async fn prepare_natural_source(
   oracle : String,
   environment : Map[String, String],
   timeout_ms : Int32,
-  completed : Map[String, Bool],
-) -> PreparedCorpus? {
-  guard workload.source is Some(source) else { return None }
-  let errors = natural_source_errors(source)
-  guard errors.is_empty() else { fail(errors.join("; ")) }
+  completed : Map[String, String],
+) -> PreparedCorpus {
+  guard workload.source is Some(source) else {
+    fail("missing source: " + workload.id)
+  }
   let requested_root = options.get("--corpus-root").unwrap_or("")
   guard @path.Path(requested_root).is_absolute() else {
     fail("natural input requires an absolute --corpus-root")
   }
   let root = @fs.realpath(requested_root)
   let (input, frozen) = freeze_natural_input(source, root, directory, completed)
+  let identities = [(frozen, source.sha256)]
   let additional : Array[Json] = []
   let secondary : Array[NaturalSource] = workload.inputs
     .unwrap_or([])
@@ -165,6 +166,9 @@ async fn prepare_natural_source(
     let (resolved, copy) = freeze_natural_input(
       other, root, directory, completed,
     )
+    if !identities.any(item => item.0 == copy) {
+      identities.push((copy, other.sha256))
+    }
     additional.push({
       "declared_source": Json(other),
       "resolved_source": resolved,
@@ -180,8 +184,9 @@ async fn prepare_natural_source(
       prepare_benchmark_gzip_input(
         mode, frozen, encoded, oracle, environment, timeout_ms,
       )
-      completed[encoded] = true
+      completed[encoded] = benchmark_file_sha256(encoded)
     }
+    identities.push((encoded, completed[encoded]))
     encoded
   } else {
     frozen
@@ -198,7 +203,7 @@ async fn prepare_natural_source(
     "bytes": @fs.file_size(frozen),
     "blind_holdout": false,
     "measured_input": measured,
-    "measured_input_sha256": benchmark_file_sha256(measured),
+    "measured_input_sha256": completed[measured],
     "transformation": if measured == frozen {
       "none; complete original file copied byte-for-byte"
     } else {
@@ -219,5 +224,5 @@ async fn prepare_natural_source(
       "frozen native gzip observer"
     },
   })
-  Some({ source: frozen, input: measured, })
+  { source: frozen, input: measured, identities, }
 }
