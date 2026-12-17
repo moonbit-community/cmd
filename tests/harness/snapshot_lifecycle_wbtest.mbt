@@ -61,6 +61,7 @@ async test "rejection detects same-content replacement of an existing file" {
     @fs.read_file(evidence + "/work/original").binary(),
     b"preserved bytes",
   )
+  assert_eq(@fs.read_file(evidence + "/status.txt").text(), "1")
   assert_false(@fs.exists(root + "/replacement"))
 }
 

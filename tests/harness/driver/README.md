@@ -29,9 +29,14 @@ MOON_HOME="$HOME/.moon-accounts/cli" ./_build/native/debug/build/mooxCLI/cmd-tes
 
 `--wasm-root` changes the prebuilt artifact directory. `--manifest` changes the
 case index. Repeat `--command` and `--case` to select diagnostics; unknown and
-empty selections fail. `--report-dir` must be fresh. Normal independent cases
-use `--jobs 4`; timestamped, delayed, network and stateful fixtures run serially.
-Failures retain bytes and fixture effects. No automatic assertion retries occur.
+empty selections fail. Choose a fresh `--report-dir` for each run. The driver
+creates report files exclusively and writes `run.json` last.
+
+Independent cases run with four jobs by default. Private fixtures with fixed
+input timestamps can overlap. Network cases, delayed cases and cases requesting
+time observations run serially. Only applicable cases start HTTP or HTTPS
+servers. Reviewed isolated scenarios use up to four jobs, or two in upstream
+comparisons. Other scenarios run serially.
 
 `--published-manifest FILE --moonx PATH` selects exact coordinates and their
 expected case snapshot. Every product child uses the same inventory. The
@@ -44,7 +49,9 @@ candidate invocation when both share the same fixture. Stateful comparisons
 retain separate fresh fixtures. `--oracle-image` and `--oracle-profile` must
 identify the fixed reference; unavailable references fail as infrastructure.
 
-The process observer records direct-child deadlines, output and cleanup errors.
+On an assertion failure the driver keeps the fixture, exit status and both
+output streams. A deadline preserves partial output and waits for the direct
+child to exit. Descendants that inherited handles can outlive that child.
 Container comparisons additionally retain the existing owned-container cleanup
 protocol. Report writing failures remain failures; no audit or source sealing
 is needed to report actual execution.

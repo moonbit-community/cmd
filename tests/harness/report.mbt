@@ -29,7 +29,8 @@ pub(all) struct CaseReport {
 pub fn CaseReport::semantic_pass(self : CaseReport) -> Bool {
   self.result == "pass" &&
   (self.verification == "contract" || self.verification == "differential") &&
-  self.missing_observations.is_empty()
+  self.missing_observations.is_empty() &&
+  !(self.local_contract is Some({ passed: false, .. }))
 }
 
 ///|
@@ -48,14 +49,21 @@ pub async fn write_reports(
 ) -> Unit {
   guard !reports.is_empty() else { fail("required suite produced no results") }
   @fs.mkdir(directory, recursive=true, allow_exist=true)
-  guard !@fs.exists(directory + "/summary.jsonl") else {
-    fail("report already exists: " + directory)
+  let results = StringBuilder()
+  let mut passed = 0
+  let mut skipped = 0
+  let mut failed = 0
+  for row in reports {
+    results.write_string(ToJson::to_json(row).stringify())
+    results.write_char('\n')
+    match row.result {
+      "pass" => passed += 1
+      "skip" => skipped += 1
+      _ => failed += 1
+    }
   }
-  let results_text = reports
-    .map(item => ToJson::to_json(item).stringify())
-    .join("\n") +
-    "\n"
-  @fs.write_file(directory + "/summary.jsonl", results_text)
+  let bytes = @utf8.encode(results.to_string())
+  @fs.write_file(directory + "/summary.jsonl", bytes, create_mode=CreateNew)
   let summary : Json = {
     "schema": 2,
     "platform": host_platform(),
@@ -68,20 +76,12 @@ pub async fn write_reports(
     "commands": published_commands,
     "completed_at_ms": @async.now(),
     "launches": launch_counts(),
-    "results_sha256": sha256_bytes(@utf8.encode(results_text)),
-    "passed": reports.filter(row => row.result == "pass").length(),
-    "failed": reports
-    .filter(row => row.result == "fail" || row.result == "infra")
-    .length(),
-    "skipped": reports.filter(row => row.result == "skip").length(),
+    "results_sha256": sha256_bytes(bytes),
+    "passed": passed,
+    "failed": failed,
+    "skipped": skipped,
   }
-  @fs.write_file(directory + "/run.json", summary.stringify(indent=2) + "\n")
   let lines = StringBuilder()
-  let passed = reports.filter(row => row.result == "pass").length()
-  let failed = reports
-    .filter(row => row.result == "fail" || row.result == "infra")
-    .length()
-  let skipped = reports.filter(row => row.result == "skip").length()
   lines.write(
     "Passed: \{passed}; failed: \{failed}; skipped: \{skipped}. Full results: summary.jsonl.\n\n",
   )
@@ -99,7 +99,17 @@ pub async fn write_reports(
       "| \{row.id} | \{row.result} | \{row.verification} | \{row.duration_ms} | \{detail} |\n",
     )
   }
-  @fs.write_file(directory + "/summary.md", lines.to_string())
+  @fs.write_file(
+    directory + "/summary.md",
+    lines.to_string(),
+    create_mode=CreateNew,
+  )
+  // Readers use run.json as the completion marker for this set of files.
+  @fs.write_file(
+    directory + "/run.json",
+    summary.stringify(indent=2) + "\n",
+    create_mode=CreateNew,
+  )
 }
 
 ///|
@@ -334,6 +344,18 @@ pub fn check_contract(
   http_base? : String,
 ) -> Array[String] {
   let errors = contract_errors(fixture)
+  compare_output(fixture, result, root, errors, http_base?)
+  errors
+}
+
+///|
+fn compare_output(
+  fixture : Case,
+  result : RunResult,
+  root : String,
+  errors : Array[String],
+  http_base? : String,
+) -> Unit {
   if fixture.expected_stdout_sha256 is Some(expected) {
     let actual = sha256_bytes(result.stdout)
     if actual != expected {
@@ -422,7 +444,6 @@ pub fn check_contract(
       errors.push("stderr contains forbidden text: " + word)
     }
   }
-  errors
 }
 
 ///|

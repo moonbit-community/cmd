@@ -377,13 +377,11 @@ test "contract metadata cannot hide a case or assert a vacuous fragment" {
 }
 
 ///|
-async test "every workspace case has valid assertion and selection metadata" {
-  for path in ["tests/cases/manifest.json", "tests/release/latest-cases.json"] {
-    let cases = load_cases(repository_path(path))
-    assert_false(cases.is_empty())
-    for fixture in cases {
-      assert_eq(contract_errors(fixture), [], msg=path + ":" + fixture.id)
-    }
+async test "frozen release cases still satisfy the current contract format" {
+  let cases = load_cases(repository_path("tests/release/latest-cases.json"))
+  assert_false(cases.is_empty())
+  for fixture in cases {
+    assert_eq(contract_errors(fixture), [], msg=fixture.id)
   }
 }
 

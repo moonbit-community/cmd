@@ -7,7 +7,10 @@ Support means the documented profile, not complete GNU, POSIX or upstream parity
 The [option inventory](upstream-options.md) counts pinned spellings. Both
 metadata checks and regeneration reject a missing declaration. The runtime
 index checks which cases, aliases and platforms the workspace actually selects.
-Published versions retain their own frozen expectations.
+The [test driver](../tests/harness/driver/README.md) checks one result per
+selected case on the running platform. A matching upstream result still
+requires any accompanying local contract to pass. Published versions retain
+their own frozen expectations.
 
 All command packages declare Wasm as their only build target. Core packages
 do the same except `platform` and `gzipops`, which retain Native support for

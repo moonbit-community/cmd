@@ -53,6 +53,14 @@ async test "missing product artifact and unavailable report destination fail clo
   } noraise {
     _ => fail("report write failure reported success")
   }
+  @fs.write_file(root + "/summary.md", b"previous run")
+  try write_reports(root, [report]) catch {
+    _ => ()
+  } noraise {
+    _ => fail("old report overwritten")
+  }
+  assert_eq(@fs.read_file(root + "/summary.md").binary(), b"previous run")
+  assert_false(@fs.exists(root + "/run.json"))
   try write_reports(root + "/empty", []) catch {
     _ => ()
   } noraise {

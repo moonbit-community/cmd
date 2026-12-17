@@ -10,22 +10,42 @@ async fn retain_execution_failure(
 ) -> Unit {
   execute() catch {
     error =>
-      @harness.append_report(reports, {
-        id: "runner:execution-infrastructure",
-        command: "runner",
-        result: "infra",
-        verification: "availability",
-        stage: "execution-lifecycle",
-        detail: error.to_string(),
-        platform: @harness.host_platform(),
-        backend,
-        source_version: "workspace",
-        duration_ms: @async.now() - started,
-        observations: [],
-        missing_observations: [],
-        local_contract: None,
-        evidence: None,
-      })
+      @harness.append_report(
+        reports,
+        runner_failure(
+          "execution-infrastructure",
+          "execution-lifecycle",
+          backend,
+          started,
+          error.to_string(),
+        ),
+      )
+  }
+}
+
+///|
+fn runner_failure(
+  name : String,
+  stage : String,
+  backend : String,
+  started : Int64,
+  detail : String,
+) -> @harness.CaseReport {
+  {
+    id: "runner:" + name,
+    command: "runner",
+    result: "infra",
+    verification: "availability",
+    stage,
+    detail,
+    platform: @harness.host_platform(),
+    backend,
+    source_version: "workspace",
+    duration_ms: @async.now() - started,
+    observations: [],
+    missing_observations: [],
+    local_contract: None,
+    evidence: None,
   }
 }
 

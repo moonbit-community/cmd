@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-17
 
+- Development fixes fixture cleanup after HTTPS startup errors, preserves file observations and exit status, and prevents test runs from overwriting prior reports.
+
 - Development checks every pinned option spelling and reconciles workspace cases, aliases and platforms with the runtime index. Release selections resolve each case once.
 
 - Development CI verifies upstream selections against the command corpus and waits for the current Linux producer on retries.

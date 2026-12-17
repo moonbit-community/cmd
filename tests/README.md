@@ -135,9 +135,15 @@ duplicate, unknown or substituted results cannot pass.
 
 ## Reports and lifecycle
 
-Each run retains the selection, structured result stream, stage durations and a
-short summary of counts and nonpassing results. Successful temporary fixtures
-are removed. Network success observations are compacted into one JSONL stream
+Each selected case must report once for the running platform. Only an explicit
+platform exclusion permits a skip. A failed local contract invalidates a
+passing comparison. The driver records the selection, stage durations and
+nonpassing results. `run.json` includes counts and the SHA-256 digest of the
+exact bytes written to `summary.jsonl`.
+
+File assertions and retained evidence use the same post-run observation so
+reading content cannot change the recorded access time between checks.
+Successful temporary fixtures are removed. Network success observations are compacted into one JSONL stream
 per scenario, preserving relative paths, file kinds and exact hexadecimal bytes.
 The ls hyperlink comparison gives its reference container a fixed hostname and checks the complete file URL. Failures retain raw directories and diagnostics. Compaction reads, writes and
 cleanup must complete before the scenario passes.

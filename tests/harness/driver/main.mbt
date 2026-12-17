@@ -220,15 +220,18 @@ async fn run_driver() -> Unit {
     return
   }
   let bin_root = @fs.realpath(wasm_root) catch { _ => wasm_root }
-  if !@fs.exists(report_dir) {
-    @fs.mkdir(report_dir, recursive=true)
-  }
+  @fs.mkdir(report_dir, recursive=true, allow_exist=true)
   report_dir = @fs.realpath(report_dir)
-  guard !@fs.exists(report_dir + "/selected-cases.json") &&
-    !@fs.exists(report_dir + "/run.json") else {
-    fail(
-      "choose a fresh report directory; preserve previous definitions/results",
-    )
+  for
+    file in [
+      "selected-cases.json", "run.json", "summary.jsonl", "summary.md", "stages.json",
+      "resolved-coordinates.json",
+    ] {
+    if @fs.exists(report_dir + "/" + file) {
+      fail(
+        "choose a fresh report directory; preserve previous definitions/results",
+      )
+    }
   }
   let definition_text = (
       {
@@ -238,7 +241,11 @@ async fn run_driver() -> Unit {
         "prepared_at_ms": @async.now(),
       } : Json).stringify(indent=2) +
     "\n"
-  @fs.write_file(report_dir + "/selected-cases.json", definition_text)
+  @fs.write_file(
+    report_dir + "/selected-cases.json",
+    definition_text,
+    create_mode=CreateNew,
+  )
   if published is Some(_) {
     let coordinates : Map[String, String] = Map([])
     for contract in @catalog.commands() {
@@ -249,6 +256,7 @@ async fn run_driver() -> Unit {
     @fs.write_file(
       report_dir + "/resolved-coordinates.json",
       Json(coordinates).stringify(indent=2) + "\n",
+      create_mode=CreateNew,
     )
   }
   let run_started = @async.now()
@@ -537,19 +545,24 @@ async fn run_driver() -> Unit {
   @fs.write_file(
     report_dir + "/stages.json",
     ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
+    create_mode=CreateNew,
   )
   let integrity_errors = @harness.result_integrity_errors(selected, reports)
   if !integrity_errors.is_empty() {
-    @harness.append_report(reports, {
-      ..@harness.suite_report(
-        "runner:result-integrity", backend, run_started, integrity_errors,
+    @harness.append_report(
+      reports,
+      runner_failure(
+        "result-integrity",
+        "result-integrity",
+        backend,
+        run_started,
+        integrity_errors.join("; "),
       ),
-      result: "infra",
-    })
+    )
   }
   @harness.write_reports(report_dir, reports)
   println(
-    "semantic passes: \{reports.filter(item => item.semantic_pass()).length()}; report: \{report_dir}",
+    "semantic passes: \{reports.iter().filter(item => item.semantic_pass()).count()}; report: \{report_dir}",
   )
   if reports.any(item => item.result == "fail" || item.result == "infra") {
     @env.exit(1)

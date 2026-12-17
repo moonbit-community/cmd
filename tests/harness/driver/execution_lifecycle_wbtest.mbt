@@ -31,9 +31,21 @@ async test "workspace fixture failures preserve completed results and infrastruc
     assert_false(reports[1].semantic_pass())
     assert_eq(reports[1].observations, [])
     @harness.write_reports(root, reports)
-    assert_true(@fs.exists(root + "/run.json"))
+    let summary = @fs.read_file(root + "/summary.jsonl")
+    let run = @json.parse(@fs.read_file(root + "/run.json").text())
+    guard run
+      is {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "results_sha256": String(digest),
+        ..
+      } else {
+      fail("invalid run metadata")
+    }
+    assert_eq(digest, @harness.sha256_bytes(summary.binary()))
     let rows : Array[Json] = []
-    for line in @fs.read_file(root + "/summary.jsonl").text().split("\n") {
+    for line in summary.text().split("\n") {
       if line != "" {
         rows.push(@json.parse(line.to_owned()))
       }
