@@ -39,14 +39,12 @@ pub async fn load(path : String) -> Registry raise Failure {
     let policy = @json.parse(
       @fs.read_file(@harness.repository_path("tests/release/policy.json")).text(),
     )
-    guard policy is { "schema": Number(1, ..), "commands": commands, .. } else {
+    guard policy is { "schema": Number(1, ..), "commands": rows, .. } else {
       fail("current release policy schema required")
     }
-    {
-      schema: 3,
-      entries: @json.from_json(entries),
-      release_commands: @json.from_json(commands),
-    }
+    let release_commands : Array[ReleaseCommandMetadata] = @json.from_json(rows)
+    check_release_inventory(release_commands)
+    { schema: 3, entries: @json.from_json(entries), release_commands, }
   } catch {
     error => fail("cannot read test index: " + error.to_string())
   }

@@ -91,6 +91,8 @@ pub async fn metadata_contract_snapshot(Array[Case]) -> @json.Json
 
 pub async fn metadata_version(String) -> String
 
+pub async fn module_version(String, String) -> String
+
 pub fn normalize_diagnostic(String, temporary_root? : String) -> String
 
 pub fn normalize_lf(String) -> String

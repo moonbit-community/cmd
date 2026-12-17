@@ -38,11 +38,11 @@ time observations run serially. Only applicable cases start HTTP or HTTPS
 servers. Reviewed isolated scenarios use up to four jobs, or two in upstream
 comparisons. Other scenarios run serially.
 
-`--published-manifest FILE --moonx PATH` selects exact coordinates and their
-expected case snapshot. Every product child uses the same inventory. The
-driver first resolves each selected coordinate serially with a bounded version
-probe. Publication diagnostics must use `--jobs 1` through the release wrapper.
-The driver never publishes or edits manifests.
+`--published-manifest FILE --moonx PATH` selects the expectation set. Each
+command's current module fixes its exact coordinate, including related commands.
+Startup probes run serially before any case starts. A failed probe reports the
+coordinate and stops the run at the `published-resolution` stage. After startup,
+each selected case must produce exactly one result. See [release acceptance](../../release/README.md).
 
 Linux `all` checks a contract and its matching upstream comparison using one
 candidate invocation when both share the same fixture. Stateful comparisons

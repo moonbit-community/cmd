@@ -17,7 +17,9 @@ On Windows it reports a platform skip. Host policy checks use isolated copies
 of the permission profiles and their inputs. Failed and skipped scenarios
 do not claim completed observations. Network invocation records never
 replace command inputs or outputs.
-Published versions retain their own frozen expectations.
+[Published acceptance](../tests/release/README.md) can select frozen expectations
+while running the checked-out ref's exact module versions. An unavailable
+coordinate or mismatched version stops acceptance before the first case.
 [Performance protection](../tests/benchmark/PROTECTION.md) checks both
 artifact inventories against the command catalog before comparing timings.
 Manual resource observations have a separate scope.

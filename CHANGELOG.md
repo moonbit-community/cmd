@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development validates release selections by canonical ID, preserves frozen inputs and reports exact MoonX startup failures before running cases.
+
 - Development ends resource sampling after child exit and output drain, and records the actual input layout for long records.
 
 - Development checks both performance inventories by command name, freezes the baseline before rebuilding and rejects incomplete timing windows.

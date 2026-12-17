@@ -1,6 +1,6 @@
 name = "mooxCLI/cmd-tests"
 
-version = "0.2.12"
+version = "0.2.13"
 
 readme = "README.md"
 
@@ -17,5 +17,6 @@ description = "Unified compatibility, policy, and pinned-oracle runner for the c
 import {
   "cli/core@0.11.71",
   "moonbitlang/async@0.22.11",
+  "moonbitlang/moon_config@0.4.6",
   "moonbitlang/x@0.5.9",
 }

@@ -1,27 +1,40 @@
 # Exact-version MoonX acceptance
 
-`policy.json` owns release selection and support metadata. Use one ID per case.
-Aliases resolve to their canonical workspace ID during generation.
-`candidate.json` is
-derived from that policy, current versions and `../cases/manifest.json` through
-`tools/release -- --generate-candidate --output tests/release/candidate.json`
-(run with `MOON_HOME="$HOME/.moon-accounts/cli" moon run --target native` from
-the repository root). `latest.json` records historical published coordinates and
-points to the independent frozen `latest-cases.json` expectations. Neither
-candidate generation nor acceptance rewrites those published inputs. At startup,
-acceptance reads each selected command's current `moon.mod` once and fixes that
-exact coordinate for the invocation. The manifest's historical version table
-is not a launch input. Missing registry versions and wrong `--version` output
-fail without fallback. `resolved-coordinates.json` records the fixed targets.
+Release selection and startup use separate inputs.
+
+- `policy.json` selects one ID per case for each releasable command. Generation
+  resolves aliases and writes the canonical IDs and current module versions to
+  `candidate.json`. Repeating one case under two names is an error.
+- `latest.json` records historical coordinates and selects independent
+  expectations from `latest-cases.json`. Both files stay frozen.
+- Startup reads each selected command's `moon.mod` once. The chosen ref fixes the
+  exact package versions for all probes and child commands, including when using
+  historical expectations. See `resolved-coordinates.json` for the actual targets.
+
+## Prepare a candidate
+
+```sh
+MOON_HOME="$HOME/.moon-accounts/cli" moon run --target native tools/release -- --generate-candidate --output tests/release/candidate.json
+```
+
+Choose a new file, an empty file or an existing candidate. Only a schema 2
+candidate can select `../cases/manifest.json`. That marker always refers to the
+workspace corpus, even when the output is outside the checkout. Other expectation
+paths are relative to the selection file and cannot traverse parent directories.
+
+## Run acceptance
 
 ```sh
 MOON_HOME="$HOME/.moon-accounts/cli" CMD_TEST_REPORT_ROOT=/absolute/fresh-report moon run tools/run.mbtx -- published
 ```
 
 The entry builds `tools/release` and invokes the same driver used for
-workspace validation. All product children resolve exact MoonX coordinates;
-startup probes and acceptance execute serially. On Linux, prepare the pinned
-oracle into the same report root first. The manual release workflow runs the
+workspace validation. Startup probes and cases run serially. All child
+commands use the same exact MoonX coordinates. An unavailable version or
+incorrect `--version` response stops the run at the failing coordinate. Case
+execution and result accounting begin only after the probes pass.
+
+On Linux, prepare the pinned oracle into the same report root first. The manual release workflow runs the
 `prepare published` entry once and shares release-profile tools between oracle
 setup and acceptance through `CMD_TEST_PREPARED=1`. It runs the
 full applicable suite on Linux, macOS and Windows and pinned comparisons on
@@ -29,22 +42,14 @@ Linux. It does not publish or modify committed files.
 
 In GitHub Actions, select [release acceptance](https://github.com/moonbit-community/cmd/actions/workflows/release-acceptance.yml)
 and **Run workflow**. Choose the ref whose `moon.mod` versions have been uploaded.
-`latest` selects frozen published expectations; `candidate` selects the current
-candidate cases. This choice does not override the ref's package versions.
+Select `latest` for frozen expectations or `candidate` for the current selection.
 
 `CMD_RELEASE_MANIFEST` selects another manifest, for example the candidate
 after its selected versions have been uploaded. The internal release runner
-accepts `functional`, `oracle` and `all`; it has no legacy suite aliases.
+accepts `functional`, `oracle`, `all` and `validate`. The last checks the functional
+selection and local module declarations without launching MoonX.
 `--command` and `--case` are diagnostic subsets, not full acceptance.
-Only a manifest explicitly marked as a candidate may select the canonical
-`../cases/manifest.json`; other parent-directory paths remain rejected.
 
-After a separately authorized publication and successful exact-coordinate
-acceptance, promote coordinates and their independent expectations through a
-reviewed change. Keep unchanged packages at their existing versions; timeout
-remains local-only. Package publication uses `moon publish` only.
-
-Retired snapshots and tools remain in
-[Git at 234f960](https://github.com/moonbit-community/cmd/tree/234f9602347e43bd6d7c86c454489fc3f672c722/tests/release_runner).
-The active tree has no overlay manifests, duplicate current-case index,
-source-gate wrapper, historical rotation or compatibility launch path.
+After separately authorized publication and successful acceptance, promote the
+coordinates and independent expectations through a reviewed change. Keep
+unchanged packages at their existing versions. `timeout` remains local-only.
