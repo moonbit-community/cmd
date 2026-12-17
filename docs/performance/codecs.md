@@ -18,10 +18,10 @@ that recovery buffer even when a successful token continues into the next file.
 Parsing is linear in input plus emitted path bytes. The live parser retains
 one chunk, one scalar and nesting/path state; a single huge string or deep path
 can grow. Events copy their paths and the evaluator owns each result.
-`--slurp` explicitly retains the complete event sequence. Decimal spelling in
-[stream_number.mbt](../../commands/jq/internal/driver/stream_number.mbt) preserves coefficient
-digits and bounded exponents without routing them through Double; arithmetic
-still follows the existing evaluator. Whole-document parsing was rejected for
+`--slurp` explicitly retains the complete event sequence.
+[`parse_number`](../../commands/jq/internal/ast/number.mbt) preserves coefficient
+digits and bounded exponents independently of the evaluator's Double value.
+Whole-document parsing was rejected for
 this mode because it loses early events and read/error ordering. The independent
 [jq fixture](../../tests/fixtures/jq/stream.json), fragmented-reader and injected
 failure tests govern this path; no timing or RSS acceptance is claimed.

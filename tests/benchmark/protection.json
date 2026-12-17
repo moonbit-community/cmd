@@ -457,8 +457,8 @@
         "core/bytere/cache.mbt",
         "core/platform",
         "core/process",
-        "commands/expand/internal/driver/tabs.mbt",
-        "commands/unexpand/internal/driver/tabs.mbt"
+        "commands/expand/internal/driver/main.mbt",
+        "commands/unexpand/internal/driver/main.mbt"
       ],
       "retain": "Explicit adaptive-cache failure state, required capability boundaries, launch policy and aligned/relative tab-stop overflow checks"
     }
