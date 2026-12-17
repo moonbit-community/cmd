@@ -51,8 +51,7 @@ fn metadata_rows(path : String, source : String) -> Map[String, Json] raise {
       for row in rows.values() {
         guard row
           is {
-            "declared": Array(_),
-            "unmapped": Array(_),
+            "spellings": Array(_),
             "source": String(_),
             "reference": String(_),
             ..

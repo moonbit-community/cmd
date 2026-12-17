@@ -14,46 +14,40 @@ pub(all) struct ReleaseCommandMetadata {
 }
 
 ///|
-fn validate_release_commands(registry : Registry) -> Array[String] {
-  let failures : Array[String] = []
-  let names : Map[String, Bool] = Map([])
-  for command in registry.release_commands {
+fn validate_release_commands(
+  commands : Array[ReleaseCommandMetadata],
+  owners : Map[String, RegistryEntry],
+) -> Unit raise Failure {
+  let names : Set[String] = Set([])
+  for command in commands {
     if command.name == "" || names.contains(command.name) {
-      failures.push(
+      fail(
         "registry: duplicate or empty release command '" + command.name + "'",
       )
     }
-    names[command.name] = true
+    names.insert(command.name)
     if command.package_name != "cli/" + command.name {
-      failures.push("registry: release package mismatch '" + command.name + "'")
+      fail("registry: release package mismatch '" + command.name + "'")
     }
     if command.compare_profile == "" {
-      failures.push(
-        "registry: release compare profile required '" + command.name + "'",
-      )
+      fail("registry: release compare profile required '" + command.name + "'")
     }
-    let options : Map[String, Bool] = Map([])
+    let options : Set[String] = Set([])
     for option in command.supported_options {
       if option == "" || options.contains(option) {
-        failures.push(
+        fail(
           "registry: duplicate or empty release option '" + command.name + "'",
         )
       }
-      options[option] = true
+      options.insert(option)
     }
-    let ids : Map[String, Bool] = Map([])
+    let ids : Set[String] = Set([])
     for id in command.case_ids.unwrap_or([]) {
-      if id == "" || ids.contains(id) {
-        failures.push(
-          "registry: duplicate or empty release case '" + command.name + "'",
-        )
-      }
-      ids[id] = true
-      let bindings = registry.entries.filter(entry => {
-        entry.is_case() && (entry.case_id == id || entry.aliases.contains(id))
-      })
-      if bindings.length() != 1 || bindings[0].command != command.name {
-        failures.push(
+      guard owners.get(id) is Some(entry) &&
+        entry.is_case() &&
+        entry.command == command.name &&
+        !id.has_prefix("case:") else {
+        fail(
           "registry: release case binding mismatch '" +
           command.name +
           "::" +
@@ -61,16 +55,21 @@ fn validate_release_commands(registry : Registry) -> Array[String] {
           "'",
         )
       }
+      if ids.contains(entry.case_id) {
+        fail(
+          "registry: duplicate release case '" + command.name + "::" + id + "'",
+        )
+      }
+      ids.insert(entry.case_id)
     }
-    if !command.releasable && !command.case_ids.unwrap_or([]).is_empty() {
-      failures.push(
+    if !command.releasable && !ids.is_empty() {
+      fail(
         "registry: nonreleasable command selects release cases '" +
         command.name +
         "'",
       )
     }
   }
-  failures
 }
 
 ///|

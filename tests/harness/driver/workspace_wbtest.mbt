@@ -65,7 +65,8 @@ async test "workspace inputs preserve caller paths and default outputs stay expl
 async test "cohort selection requires its unique typed registry owner" {
   let root = workspace_root()
   let registry = @catalog.load(workspace_path(root, "tests/cases/index.json"))
-  let fixtures = registered_cohort_cases(registry)
+  let owners = @catalog.validate(registry)
+  let fixtures = registered_cohort_cases(owners)
   assert_eq(fixtures.length(), @scenarios.cohort_cases().length())
   for fixture in fixtures {
     let reports = []
@@ -75,14 +76,9 @@ async test "cohort selection requires its unique typed registry owner" {
     })
     assert_eq(@harness.result_integrity_errors([fixture], reports), [])
   }
-  let removed = {
-    ..registry,
-    entries: registry.entries.filter(entry => {
-      entry.source != "tests/scenarios/cohorts.mbt::compat-catalog"
-    }),
-  }
+  owners.remove("cohort:compat-catalog")
   let refused = try {
-    ignore(registered_cohort_cases(removed))
+    ignore(registered_cohort_cases(owners))
     false
   } catch {
     error => error.to_string().contains("registered typed binding")
@@ -97,21 +93,13 @@ async test "declared differential cases require oracle bindings on every host" {
   let fixtures = @harness.load_cases(
     workspace_path(root, "tests/cases/manifest.json"),
   )
-  require_oracle_bindings(fixtures, registry)
+  let owners = @catalog.validate(registry, workspace_cases=fixtures)
+  assert_false(oracle_profiles(fixtures, owners).is_empty())
   let differential = fixtures.filter(fixture => fixture.oracle == Some(true))
   assert_false(differential.is_empty())
   let fixture = differential[0]
-  let missing = {
-    ..registry,
-    entries: registry.entries.map(entry => {
-      if entry.case_id == fixture.id || entry.aliases.contains(fixture.id) {
-        { ..entry, oracle_profile: "", }
-      } else {
-        entry
-      }
-    }),
-  }
-  try require_oracle_bindings([fixture], missing) catch {
+  owners[fixture.id] = { ..owners[fixture.id], oracle_profile: "", }
+  try oracle_profiles([fixture], owners) catch {
     Failure(message) =>
       assert_true(message.contains("registered oracle profile"))
   } noraise {

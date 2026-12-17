@@ -169,10 +169,6 @@ async fn run_driver() -> Unit {
   }
   let (manifest, selected, required_oracle_profiles) = try {
     let registry = @catalog.load(registry_path)
-    let registry_failures = @catalog.validate(registry)
-    guard registry_failures.is_empty() else {
-      fail(registry_failures.join("\n"))
-    }
     let manifest : Manifest = @json.from_json(
       @json.parse(
         @fs.read_file(
@@ -185,6 +181,11 @@ async fn run_driver() -> Unit {
       ),
     )
     let all = @harness.load_cases(manifest_path)
+    let owners = if published is None && manifest_path == canonical_corpus_path {
+      @catalog.validate(registry, workspace_cases=all)
+    } else {
+      @catalog.validate(registry)
+    }
     let all = match published {
       Some((_, ids)) => @harness.select_cases(all, [], ids)
       None => all
@@ -213,7 +214,7 @@ async fn run_driver() -> Unit {
     } else {
       let available = [
         ..all,
-        ..registered_cohort_cases(registry),
+        ..registered_cohort_cases(owners),
         ..metadata_cases(),
       ]
       @harness.select_cases(available, commands, ids).filter(item => {
@@ -229,18 +230,7 @@ async fn run_driver() -> Unit {
     if selected.is_empty() {
       fail("empty selection for requested suites")
     }
-    require_oracle_bindings(selected, registry)
-    let required_oracle_profiles = registry.entries
-      .filter(entry => {
-        entry.oracle_profile != "" &&
-        selected.any(fixture => {
-          entry.case_id == fixture.id ||
-          entry.aliases.contains(fixture.id) ||
-          entry.behavior_id == "scenario:" + fixture.id
-        })
-      })
-      .map(entry => entry.oracle_profile)
-    (manifest, selected, required_oracle_profiles)
+    (manifest, selected, oracle_profiles(selected, owners))
   } catch {
     error => {
       @stdio.stderr.write(error.to_string() + "\n")
@@ -666,18 +656,20 @@ async fn run_driver() -> Unit {
 ///|
 // A declared differential route must be complete even when this host runs
 // only its independent local assertions. Oracle execution remains separate.
-fn require_oracle_bindings(
+fn oracle_profiles(
   selected : Array[@harness.Case],
-  registry : @catalog.Registry,
-) -> Unit raise Failure {
+  owners : Map[String, @catalog.RegistryEntry],
+) -> Array[String] raise Failure {
+  let profiles : Set[String] = Set([])
   for fixture in selected {
-    if case_in_suites(fixture, ["oracle"]) {
-      guard registry.entries.any(entry => {
-        (entry.case_id == fixture.id || entry.aliases.contains(fixture.id)) &&
-        entry.oracle_profile != ""
-      }) else {
-        fail(fixture.id + ": differential requires a registered oracle profile")
-      }
+    if owners.get(fixture.id) is Some(entry) &&
+      entry.is_case() &&
+      entry.command == fixture.command &&
+      entry.oracle_profile != "" {
+      profiles.insert(entry.oracle_profile)
+    } else if case_in_suites(fixture, ["oracle"]) {
+      fail(fixture.id + ": differential requires a registered oracle profile")
     }
   }
+  profiles.iter().collect()
 }

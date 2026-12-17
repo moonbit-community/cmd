@@ -13,9 +13,8 @@ async fn module_field(path : String, key : String) -> String {
 ///|
 async fn generate_candidate(output : String) -> Unit {
   let registry = @catalog.load("tests/cases/index.json")
-  let failures = @catalog.validate(registry)
-  guard failures.is_empty() else { fail(failures.join("\n")) }
   let cases = @harness.load_cases("tests/cases/manifest.json")
+  let owners = @catalog.validate(registry, workspace_cases=cases)
   let commands = registry.release_commands.filter(row => row.releasable)
   commands.sort_by((a, b) => a.name.lexical_compare(b.name))
   let rows : Array[Json] = []
@@ -38,8 +37,8 @@ async fn generate_candidate(output : String) -> Unit {
     guard command.case_ids is Some(ids) && !ids.is_empty() else {
       fail("missing release cases: " + command.name)
     }
-    for fixture in @harness.select_cases(cases, [], ids) {
-      selected.insert(fixture.id)
+    for id in ids {
+      selected.insert(owners[id].case_id)
     }
   }
   let ids = selected.iter().collect()

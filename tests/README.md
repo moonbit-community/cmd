@@ -108,8 +108,10 @@ generated quality/coverage catalogs and assertion-source sealing are retired.
 Their historical content is preserved in Git at `aa65c57`. This does not retire
 original cases, corpus records, immutable oracle identity or performance baselines.
 
-The driver validates current bindings and assertion routes before platform
-filtering during execution. Generate a release candidate explicitly with
+Before platform filtering the driver checks workspace cases and scenarios
+against the runtime index, including aliases, command ownership, platforms
+and oracle bindings. Frozen collections can select historical IDs.
+Generate a release candidate explicitly with
 [`tools/release`](../tools/README.md) when preparing a release; ordinary CI does
 not compare this derived version table. Generation never rewrites
 `release/latest.json` or `latest-cases.json`.

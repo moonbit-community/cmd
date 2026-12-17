@@ -14376,7 +14376,7 @@
     },
     {
       "behavior_id": "scenario:process-lifecycle",
-      "command": "sh",
+      "command": "env",
       "status": "supported",
       "implementation": "stateful-scenario",
       "source": "tests/scenarios/dispatch.mbt::process-lifecycle",
@@ -30222,7 +30222,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-basic",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_basic"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30233,7 +30235,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-no-line-number",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_no_line_number"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30244,7 +30248,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-heading",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_heading"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30255,7 +30261,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-context",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_context"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30266,7 +30274,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-context-heading",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_context_heading"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30277,7 +30287,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-column-byte-offset",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_column_byte_offset"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30288,7 +30300,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-only-matching",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_only_matching"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30299,7 +30313,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-vimgrep",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_vimgrep"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30310,7 +30326,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-replace",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_replace"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30321,7 +30339,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-replace-only-matching",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_replace_only_matching"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30332,7 +30352,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-multiline",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_multiline"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30343,7 +30365,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-multiline-context",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_multiline_context"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30354,7 +30378,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-multiline-only-matching",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_multiline_only_matching"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30365,7 +30391,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-multiline-vimgrep",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_multiline_vimgrep"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30376,7 +30404,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-max-columns",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_max_columns"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30387,7 +30417,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-color-max-columns-preview",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_color_max_columns_preview"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30398,7 +30430,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-graphemes-max-columns-preview",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_graphemes_max_columns_preview"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30409,7 +30443,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-custom-colors",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_custom_colors"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30420,7 +30456,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-colors-none",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_colors_none"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30431,7 +30469,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-trim",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_trim"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30442,7 +30482,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-trim-only-matching",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_trim_only_matching"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30453,7 +30495,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-invert",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_invert"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30464,7 +30508,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-invert-context",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_invert_context"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30475,7 +30521,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-separators",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_separators"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30486,7 +30534,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-null-terminator",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_null_terminator"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30497,7 +30547,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-null-terminator-heading",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_null_terminator_heading"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30508,7 +30560,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-path-separator",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_path_separator"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30519,7 +30573,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-passthru",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_passthru"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30530,7 +30586,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-max-count-after",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_max_count_after"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30541,7 +30599,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-crlf",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_crlf"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30552,7 +30612,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-crlf-only-matching",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_crlf_only_matching"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30563,7 +30625,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-byte-offset-only-matching",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_byte_offset_only_matching"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30574,7 +30638,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-column-context",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_column_context"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30585,7 +30651,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-max-columns-context",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_max_columns_context"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30596,7 +30664,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-max-columns-only-matching-preview",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_max_columns_only_matching_preview"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30607,7 +30677,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-max-columns-preview-context",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_max_columns_preview_context"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30618,7 +30690,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-multiline-max-columns-preview",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_multiline_max_columns_preview"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30629,7 +30703,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-multiline-no-color",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_multiline_no_color"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30640,7 +30716,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-multiline-heading",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_multiline_heading"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30651,7 +30729,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-summary-count",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_summary_count"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30662,7 +30742,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-summary-count-matches",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_summary_count_matches"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30673,7 +30755,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-summary-files-with-matches",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_summary_files_with_matches"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30684,7 +30768,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-summary-files-with-matches-null",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_summary_files_with_matches_null"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30695,7 +30781,9 @@
       "implementation": "json-case",
       "source": "tests/cases/rg.json",
       "case_id": "rg-compat-summary-files-without-match",
-      "aliases": [],
+      "aliases": [
+        "rg_compat_summary_files_without_match"
+      ],
       "platforms": [],
       "oracle_profile": ""
     },
@@ -30955,7 +31043,7 @@
     {
       "behavior_id": "case:proof-chmod-reference-boundary-preserves-mode",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "proof-chmod-reference-boundary-preserves-mode",
@@ -51011,7 +51099,11 @@
         "network-cookie-suffix-oracle",
         "case:network-cookie-suffix-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51024,7 +51116,11 @@
       "aliases": [
         "scenario:network-cookie-suffix-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51038,7 +51134,11 @@
         "network-idna-oracle",
         "case:network-idna-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51051,7 +51151,11 @@
       "aliases": [
         "scenario:network-idna-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51065,7 +51169,9 @@
         "network-wget-cookies-oracle",
         "case:network-wget-cookies-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51094,7 +51200,9 @@
         "network-wget-authentication-oracle",
         "case:network-wget-authentication-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51107,7 +51215,9 @@
       "aliases": [
         "scenario:network-wget-authentication-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51121,7 +51231,9 @@
         "network-wget-cookie-expiry-oracle",
         "case:network-wget-cookie-expiry-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51150,7 +51262,9 @@
         "network-wget-cookie-dates-oracle",
         "case:network-wget-cookie-dates-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51179,7 +51293,9 @@
         "network-curl-cookie-domains-oracle",
         "case:network-curl-cookie-domains-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51208,7 +51324,9 @@
         "network-wget-cookie-domains-oracle",
         "case:network-wget-cookie-domains-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51237,7 +51355,11 @@
         "network-curl-cookie-lifecycle-oracle",
         "case:network-curl-cookie-lifecycle-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51250,7 +51372,11 @@
       "aliases": [
         "scenario:network-curl-cookie-lifecycle-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51264,7 +51390,11 @@
         "network-curl-http-cookie-oracle",
         "case:network-curl-http-cookie-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51277,7 +51407,11 @@
       "aliases": [
         "scenario:network-curl-http-cookie-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51291,7 +51425,11 @@
         "network-wget-http-cookie-oracle",
         "case:network-wget-http-cookie-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51304,7 +51442,11 @@
       "aliases": [
         "scenario:network-wget-http-cookie-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51318,7 +51460,11 @@
         "network-curl-http-retry-oracle",
         "case:network-curl-http-retry-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51331,7 +51477,11 @@
       "aliases": [
         "scenario:network-curl-http-retry-oracle"
       ],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -51342,7 +51492,11 @@
       "source": "tests/cases/wget.json",
       "case_id": "network-wget-authentication-session",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51353,7 +51507,11 @@
       "source": "tests/scenarios/dispatch.mbt::network-wget-authentication-session",
       "case_id": "",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51364,7 +51522,11 @@
       "source": "tests/cases/wget.json",
       "case_id": "network-wget-authentication-replay",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51375,7 +51537,11 @@
       "source": "tests/scenarios/dispatch.mbt::network-wget-authentication-replay",
       "case_id": "",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51386,7 +51552,11 @@
       "source": "tests/cases/wget.json",
       "case_id": "network-wget-authentication-rejection",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51397,7 +51567,11 @@
       "source": "tests/scenarios/dispatch.mbt::network-wget-authentication-rejection",
       "case_id": "",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51408,7 +51582,11 @@
       "source": "tests/cases/wget.json",
       "case_id": "network-wget-authentication-option-error",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -51419,7 +51597,11 @@
       "source": "tests/scenarios/dispatch.mbt::network-wget-authentication-option-error",
       "case_id": "",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -104048,7 +104230,9 @@
       "source": "tests/cases/gzip.json",
       "case_id": "upstream-gzip-force-ascii-quiet-posix",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -104059,7 +104243,9 @@
       "source": "tests/cases/gzip.json",
       "case_id": "upstream-gzip-force-compress-stdout",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -104070,7 +104256,9 @@
       "source": "tests/cases/gzip.json",
       "case_id": "upstream-gzip-force-compress-empty",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -105082,7 +105270,9 @@
       "source": "tests/cases/gunzip.json",
       "case_id": "upstream-gunzip-force-ascii-quiet-posix",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -106094,7 +106284,9 @@
       "source": "tests/cases/zcat.json",
       "case_id": "upstream-zcat-force-ascii-quiet-posix",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -110496,7 +110688,9 @@
       "source": "tests/cases/wc.json",
       "case_id": "upstream-wc-debug-newline-key",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -114500,7 +114694,7 @@
     {
       "behavior_id": "case:chmod-silent-windows-short",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-silent-windows-short",
@@ -114513,7 +114707,7 @@
     {
       "behavior_id": "case:chmod-silent-windows-long",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-silent-windows-long",
@@ -114526,7 +114720,7 @@
     {
       "behavior_id": "case:chmod-silent-windows-recursive",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-silent-windows-recursive",
@@ -117504,7 +117698,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-h-leaf",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-h-leaf",
@@ -117517,7 +117711,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-no-deref-dir-link",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-no-deref-dir-link",
@@ -117530,7 +117724,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-h-dangling",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-h-dangling",
@@ -117569,7 +117763,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-rp-h-leaf",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-rp-h-leaf",
@@ -117582,7 +117776,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-last-nofollow",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-last-nofollow",
@@ -156801,7 +156995,9 @@
       "source": "tests/cases/find.json",
       "case_id": "upstream-find-list-missing-literal-name",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -173520,7 +173716,9 @@
       "source": "tests/cases/awk.json",
       "case_id": "upstream-awk-file-search-exact",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -173531,7 +173729,9 @@
       "source": "tests/cases/awk.json",
       "case_id": "upstream-awk-file-search-empty",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -173916,7 +174116,9 @@
       "source": "tests/cases/awk.json",
       "case_id": "upstream-awk-include-link",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "posix"
+      ],
       "oracle_profile": "pinned-oracle-v1"
     },
     {
@@ -180672,6 +180874,19 @@
       "case_id": "zip-preview-command-no-archive",
       "aliases": [],
       "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:find-list-windows-invalid-literal-name",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "find-list-windows-invalid-literal-name",
+      "aliases": [],
+      "platforms": [
+        "windows"
+      ],
       "oracle_profile": ""
     }
   ]
