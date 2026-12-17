@@ -111,8 +111,7 @@ async fn shell_size_platform_scenario(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
-    assert_false(observed.timed_out)
-    assert_eq(observed.cleanup_error, None)
+    observed.require_completion()
     assert_eq(observed.output.status, 0)
     assert_eq(observed.output.stderr, b"")
     assert_true(
@@ -256,8 +255,7 @@ async fn shell_size_posix_scenario(root : String, work : String) -> Unit {
     5000,
     stdin=b"",
   )
-  assert_false(setup.timed_out)
-  assert_eq(setup.cleanup_error, None)
+  setup.require_completion(reference=true)
   assert_eq(setup.output.status, 0)
   assert_eq(setup.output.stderr, b"")
   assert_eq(@fs.kind(work + "/pipe"), Pipe)

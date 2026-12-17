@@ -14,7 +14,8 @@ checks the image entrypoint as well as the build recipe and version inventory.
 Failure to start or clean up a reference container is an infrastructure error.
 The HTTPS certificate cohort requires the local POSIX OpenSSL fixture.
 On Windows it reports a platform skip. Host policy checks use isolated copies
-of the permission profiles and their inputs.
+of the permission profiles and their inputs. Failed and skipped scenarios
+do not claim completed observations.
 Published versions retain their own frozen expectations.
 
 All command packages declare Wasm as their only build target. Core packages

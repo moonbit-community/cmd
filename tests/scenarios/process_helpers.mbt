@@ -55,12 +55,7 @@ async fn scenario_run(
   @fs.write_file(prefix + ".stdout.bin", completed.output.stdout)
   @fs.write_file(prefix + ".stderr.bin", completed.output.stderr)
   @fs.write_file(prefix + ".status.txt", completed.output.status.to_string())
-  if completed.cleanup_error is Some(error) {
-    fail("cleanup infrastructure: " + error)
-  }
-  if completed.timed_out {
-    fail("scenario command deadline expired; streams are partial")
-  }
+  completed.require_completion()
   completed.output
 }
 

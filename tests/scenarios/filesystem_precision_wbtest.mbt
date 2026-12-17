@@ -54,10 +54,8 @@ async test "precision preparation exhausts eight invalid pairs without a ninth a
       event => events.push(event),
     )
   catch {
-    error =>
-      assert_true(
-        error.to_string().contains("no valid pair after 8 preparations"),
-      )
+    @harness.ScenarioInfrastructure(_) => ()
+    error => raise error
   } noraise {
     _ => fail("unformed fixture must not pass")
   }
@@ -143,8 +141,8 @@ async test "precision preparation deadline includes attempt and observation pers
         timeout_ms=10,
       )
     catch {
-      error =>
-        assert_true(error.to_string().contains("preparation deadline expired"))
+      @harness.ScenarioInfrastructure(_) => ()
+      error => raise error
     } noraise {
       _ => fail("timed-out preparation must not pass")
     }

@@ -66,8 +66,7 @@ async fn yes_stream_lifecycle_scenario(
         15000,
         evidence_dir=work + "/yes-" + name + "-oracle",
       )
-      assert_false(compared.timed_out)
-      assert_eq(compared.cleanup_error, None)
+      compared.require_completion(reference=true)
       assert_eq(compared.output.status, 0)
       assert_eq(compared.output.stdout, @utf8.encode(expected))
       assert_eq(compared.output.stderr, b"")

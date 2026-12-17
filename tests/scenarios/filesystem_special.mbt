@@ -66,8 +66,7 @@ async fn filesystem_predicate_control(
       "timed_out": oracle.timed_out,
       "cleanup_error": oracle.cleanup_error,
     })
-    assert_false(oracle.timed_out)
-    assert_eq(oracle.cleanup_error, None)
+    oracle.require_completion(reference=true)
     assert_eq(oracle.output.status, status)
     assert_eq(oracle.output.stdout, @utf8.encode(stdout))
     // GNU uses the actual argv[0] path in each diagnostic. Only the expected
@@ -315,7 +314,9 @@ async fn filesystem_special_scenario(
     guard !created.timed_out &&
       created.cleanup_error is None &&
       created.output.status == 0 else {
-      fail("block fixture infrastructure unavailable")
+      raise @harness.ScenarioInfrastructure(
+        "block fixture infrastructure unavailable",
+      )
     }
     path
   }

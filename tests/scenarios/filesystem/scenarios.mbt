@@ -1,9 +1,4 @@
 ///|
-pub fn supports(id : String) -> Bool {
-  id == "mv-windows-wasm-links-boundary"
-}
-
-///|
 // Public filesystem APIs classify both reparse-point types as SymLink. The
 // fixed observer supplies their actual type and target; it never changes paths.
 async fn windows_mv_snapshot(
@@ -34,7 +29,7 @@ async fn windows_mv_snapshot(
       },
     ) catch {
       error =>
-        fail(
+        raise @harness.ScenarioInfrastructure(
           "infrastructure: required Windows mv link observer unavailable: \{error}",
         )
     }
@@ -47,13 +42,15 @@ async fn windows_mv_snapshot(
     guard !observed.timed_out &&
       observed.cleanup_error is None &&
       observed.output.status == 0 else {
-      fail(
+      raise @harness.ScenarioInfrastructure(
         "infrastructure: required Windows mv link observer failed; see " + trace,
       )
     }
     let json = @json.parse(@utf8.decode(observed.output.stdout)) catch {
       error =>
-        fail("infrastructure: invalid Windows mv observer JSON: \{error}")
+        raise @harness.ScenarioInfrastructure(
+          "infrastructure: invalid Windows mv observer JSON: \{error}",
+        )
     }
     guard json
       is {
@@ -62,10 +59,12 @@ async fn windows_mv_snapshot(
         ..
       } &&
       version != "" else {
-      fail("infrastructure: Windows mv observer omitted its version or links")
+      raise @harness.ScenarioInfrastructure(
+        "infrastructure: Windows mv observer omitted its version or links",
+      )
     }
     guard observations.length() == links.length() else {
-      fail(
+      raise @harness.ScenarioInfrastructure(
         "infrastructure: Windows mv observer returned an incomplete link inventory",
       )
     }
@@ -82,7 +81,7 @@ async fn windows_mv_snapshot(
         target != "" &&
         links.contains(path) &&
         !seen.contains(path) else {
-        fail(
+        raise @harness.ScenarioInfrastructure(
           "infrastructure: Windows mv observer returned invalid link properties",
         )
       }
@@ -130,7 +129,7 @@ async fn prepare_windows_mv_link(
     force_symlink=link_kind != "junction",
   ) catch {
     error =>
-      fail(
+      raise @harness.ScenarioInfrastructure(
         "infrastructure: Windows mv link fixture could not be created: \{error}",
       )
   }
@@ -182,29 +181,6 @@ fn expected_windows_mv_success(
 }
 
 ///|
-pub(all) struct OpenStdinObservation {
-  run : @harness.TimedRun
-  exited_before_stdin_close : Bool
-}
-
-///|
-pub fn open_stdin_observation_failures(
-  observed : OpenStdinObservation,
-) -> Array[String] {
-  let failures = []
-  if observed.run.timed_out {
-    failures.push("child exceeded the open-stdin deadline")
-  }
-  if observed.run.cleanup_error is Some(error) {
-    failures.push("child cleanup failed: " + error)
-  }
-  if !observed.exited_before_stdin_close {
-    failures.push("exit was not observed before closing stdin")
-  }
-  failures
-}
-
-///|
 // Retain the stdin writer until after child exit. Redirecting the two output
 // streams to evidence files also retains any prompt if the deadline expires.
 async fn observe_exit_with_open_stdin(
@@ -213,67 +189,58 @@ async fn observe_exit_with_open_stdin(
   directory : String,
   trace : String,
   timeout_ms~ : Int32 = 5000,
-) -> OpenStdinObservation {
+) -> @harness.TimedRun {
   let (input, writer) = @process.write_to_process()
   defer writer.close()
   let output = @process.redirect_to_file(trace + ".stdout.bin")
   let error_output = @process.redirect_to_file(trace + ".stderr.bin")
-  let status = Ref(-1)
-  let exited_with_stdin_open = Ref(false)
-  let cleanup_error : Ref[String?] = Ref(None)
   let started = @async.now()
-  let finished = @async.with_timeout_opt(timeout_ms, () => {
-    @async.with_task_group(group => {
-      let child = @harness.spawn(
-        group,
-        program,
-        args,
-        stdin=input,
-        stdout=output,
-        stderr=error_output,
-        cwd=directory,
-        no_wait=true,
-        no_console_window=true,
-        cancel_handler=@process.hard_cancel(),
-      )
-      group.add_defer(() => {
+  let (status, timed_out, cleanup_error) = @async.with_task_group(group => {
+    let child = @harness.spawn(
+      group,
+      program,
+      args,
+      stdin=input,
+      stdout=output,
+      stderr=error_output,
+      cwd=directory,
+      no_wait=true,
+      no_console_window=true,
+      cancel_handler=@process.hard_cancel(),
+    )
+    match @async.with_timeout_opt(timeout_ms, () => child.wait()) {
+      Some(status) => (status, false, None)
+      None => {
         child.cancel()
-        @async.protect_from_cancel(() => {
-          status.val = child.wait() catch {
-            error => {
-              cleanup_error.val = Some(error.to_string())
-              -1
-            }
-          }
-        })
-      })
-      status.val = child.wait()
-      exited_with_stdin_open.val = true
-    })
+        try {
+          let status = @async.protect_from_cancel(() => child.wait())
+          (status, true, None)
+        } catch {
+          error => (-1, true, Some(error.to_string()))
+        }
+      }
+    }
   })
-  @fs.write_file(trace + ".status.txt", status.val.to_string())
+  @fs.write_file(trace + ".status.txt", status.to_string())
   @fs.write_file(
     trace + ".stdin-lifecycle.json",
     @harness.canonical_json({
       "stdin_bytes_sent": 0,
       "deadline_ms": timeout_ms,
       "elapsed_ms": @async.now() - started,
-      "exit_observed_before_stdin_close": exited_with_stdin_open.val,
-      "timed_out": finished is None,
-      "cleanup_error": cleanup_error.val,
+      "exit_observed_before_stdin_close": !timed_out,
+      "timed_out": timed_out,
+      "cleanup_error": cleanup_error,
     }),
   )
   {
-    run: {
-      output: {
-        status: status.val,
-        stdout: @fs.read_file(trace + ".stdout.bin").binary(),
-        stderr: @fs.read_file(trace + ".stderr.bin").binary(),
-      },
-      timed_out: finished is None,
-      cleanup_error: cleanup_error.val,
+    output: {
+      status,
+      stdout: @fs.read_file(trace + ".stdout.bin").binary(),
+      stderr: @fs.read_file(trace + ".stderr.bin").binary(),
     },
-    exited_before_stdin_close: exited_with_stdin_open.val,
+    timed_out,
+    cleanup_error,
   }
 }
 
@@ -282,28 +249,26 @@ async fn windows_mv_open_stdin_controls(work : String) -> Unit {
   let program = @fs.realpath(@env.args()[0])
   let exited = observe_exit_with_open_stdin(
     program,
-    ["--mv-test-helper", "status-124"],
+    ["--test-helper", "status-124"],
     work,
     work + "/../stdin-control-exit",
   )
-  assert_eq(open_stdin_observation_failures(exited), [])
-  assert_eq(exited.run.output.status, 124)
-  assert_eq(exited.run.output.stdout, b"")
-  assert_eq(exited.run.output.stderr, b"")
+  exited.require_completion()
+  assert_eq(exited.output.status, 124)
+  assert_eq(exited.output.stdout, b"")
+  assert_eq(exited.output.stderr, b"")
   for mode in ["read-line", "capture-then-wait"] {
     let blocked = observe_exit_with_open_stdin(
       program,
-      ["--mv-test-helper", mode],
+      ["--test-helper", mode],
       work,
       work + "/../stdin-control-" + mode,
       timeout_ms=1000,
     )
-    assert_true(blocked.run.timed_out)
-    assert_false(blocked.exited_before_stdin_close)
-    assert_eq(blocked.run.cleanup_error, None)
-    assert_false(open_stdin_observation_failures(blocked).is_empty())
+    assert_true(blocked.timed_out)
+    assert_eq(blocked.cleanup_error, None)
     assert_eq(
-      blocked.run.output.stdout,
+      blocked.output.stdout,
       if mode == "read-line" {
         b""
       } else {
@@ -311,7 +276,7 @@ async fn windows_mv_open_stdin_controls(work : String) -> Unit {
       },
     )
     assert_eq(
-      blocked.run.output.stderr,
+      blocked.output.stderr,
       if mode == "read-line" {
         b""
       } else {
@@ -375,25 +340,19 @@ async fn windows_mv_link_round(
   args.push("target")
   let interactive = operation == "interactive-refusal" ||
     operation == "destination-link-interactive-refusal"
-  let observed : OpenStdinObservation = if interactive {
+  let result = if interactive {
     retain_launch(launch, args, trace)
-    observe_exit_with_open_stdin(
+    let observed = observe_exit_with_open_stdin(
       launch.program,
       launch.prefix + args,
       directory,
       trace,
     )
+    observed.require_completion()
+    observed.output
   } else {
-    {
-      run: {
-        output: run_mv(launch, work, args, directory),
-        timed_out: false,
-        cleanup_error: None,
-      },
-      exited_before_stdin_close: false,
-    }
+    run_mv(launch, work, args, directory)
   }
-  let result = observed.run.output
   let after = windows_mv_snapshot(directory, trace + ".after")
   @fs.write_file(
     trace + ".command.json",
@@ -405,17 +364,6 @@ async fn windows_mv_link_round(
       "args": args,
     }),
   )
-  if interactive {
-    let failures = open_stdin_observation_failures(observed)
-    guard failures.is_empty() else {
-      fail(
-        "mv open-stdin observation failed: " +
-        failures.join("; ") +
-        "; see " +
-        trace,
-      )
-    }
-  }
   assert_eq(result.stdout, b"")
   if operation == "no-clobber" {
     assert_eq(result.status, 0)
@@ -448,7 +396,13 @@ async fn windows_mv_link_round(
 }
 
 ///|
-pub async fn run(launch : Launch, work : String) -> Unit {
+pub async fn check_windows_mv(root : String, work : String) -> Unit {
+  let launch = {
+    program: @harness.command_program(),
+    prefix: @harness.command_args(root, "mv", []),
+    source_version: @harness.command_version("mv").unwrap_or("workspace"),
+    published: @harness.published_mode(),
+  }
   guard @async.platform is Windows else {
     fail("Windows mv scenario selected on another platform")
   }
@@ -460,7 +414,8 @@ pub async fn run(launch : Launch, work : String) -> Unit {
         "backup-failure-recovery", "interactive-refusal", "destination-link-interactive-refusal",
       ] {
       windows_mv_link_round(launch, work, link_kind, operation) catch {
-        error => fail("\{link_kind}/\{operation}: \{error}")
+        Failure(detail) => fail("\{link_kind}/\{operation}: \{detail}")
+        error => raise error
       }
     }
   }

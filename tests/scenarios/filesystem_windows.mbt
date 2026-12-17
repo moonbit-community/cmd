@@ -29,7 +29,9 @@ async fn filesystem_windows_observer(
     completed.cleanup_error is None &&
     completed.output.status == 0 &&
     completed.output.stderr == b"" else {
-    fail("required Windows observer infrastructure failed: " + phase)
+    raise @harness.ScenarioInfrastructure(
+      "required Windows observer infrastructure failed: " + phase,
+    )
   }
   stdout
 }
@@ -214,7 +216,7 @@ async fn filesystem_windows_scenario(
   )
   guard @json.parse(volume)
     is { "filesystem": String("NTFS"), "ready": True, .. } else {
-    fail(
+    raise @harness.ScenarioInfrastructure(
       "Windows identity infrastructure requires the observed NTFS fixture volume",
     )
   }

@@ -138,9 +138,7 @@ pub async fn check_helper_oracle(
   )
   @fs.write_file(work + ".stdout", run.output.stdout)
   @fs.write_file(work + ".stderr", run.output.stderr)
-  guard !run.timed_out && run.cleanup_error is None else {
-    fail(command + " oracle lifecycle infrastructure failure")
-  }
+  run.require_completion(reference=true)
   assert_eq(run.output.status, 0)
   assert_eq(run.output.stdout, b"")
   assert_eq(run.output.stderr, b"")

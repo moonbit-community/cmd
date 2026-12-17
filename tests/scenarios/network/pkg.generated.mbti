@@ -6,11 +6,7 @@ import {
 }
 
 // Values
-pub fn observations(String) -> Array[String]
-
 pub async fn run(String, Executor, String, oracle_image? : String) -> Unit
-
-pub fn supports(String) -> Bool
 
 // Errors
 

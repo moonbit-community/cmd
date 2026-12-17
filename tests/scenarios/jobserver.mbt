@@ -14,8 +14,7 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
       5000,
       stdin=b"",
     )
-    assert_false(setup.timed_out)
-    assert_eq(setup.cleanup_error, None)
+    setup.require_completion(reference=true)
     assert_eq(setup.output.status, 0)
     assert_eq(setup.output.stderr, b"")
     let keeper = @fs.open(fifo, mode=ReadWrite, create_mode=OpenExisting)
@@ -289,8 +288,7 @@ async fn make_gnu_jobserver_scenario(
     assert_eq(product.status, 0)
     assert_eq(product.stdout, b"")
     assert_eq(product.stderr, b"")
-    assert_false(oracle.timed_out)
-    assert_eq(oracle.cleanup_error, None)
+    oracle.require_completion(reference=true)
     assert_eq(oracle.output.status, 0)
     assert_eq(oracle.output.stdout, b"")
     assert_eq(oracle.output.stderr, b"")

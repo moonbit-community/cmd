@@ -45,8 +45,7 @@ async fn serve_static_scenario(
       ),
       5000,
     )
-    assert_false(denied.timed_out)
-    assert_eq(denied.cleanup_error, None)
+    denied.require_completion()
     assert_eq(denied.output.status, 1)
     assert_eq(denied.output.stdout, b"")
     assert_true(
@@ -68,8 +67,7 @@ async fn serve_static_scenario(
       ),
       5000,
     )
-    assert_false(bind_denied.timed_out)
-    assert_eq(bind_denied.cleanup_error, None)
+    bind_denied.require_completion()
     assert_eq(bind_denied.output.status, 1)
     assert_eq(bind_denied.output.stdout, b"")
     assert_true(
