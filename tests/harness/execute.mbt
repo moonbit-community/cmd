@@ -55,15 +55,16 @@ pub async fn execute_contract(
   let errors : Array[String] = []
   let mut outcome = "pass"
   let mut result : RunResult? = None
+  let mut checked_files : Array[SnapshotEntry]? = None
   let mut evidence_path = work
   let dimensions = contract_observations(fixture)
   try {
     prepare_fixture(fixture_root, fixture, http_base?, set_times?)
     let fixture = resolve_runtime_contract(fixture, fixture_root, http_base?)
-    let before = if fixture.expected_rejection is Some(_) ||
-      fixture.expected_files
-      .unwrap_or([])
-      .any(file => file.unchanged == Some(true)) {
+    let expected = fixture.expected_files.unwrap_or([])
+    let needs_baseline = fixture.expected_rejection is Some(_) ||
+      expected.any(file => file.unchanged == Some(true))
+    let before = if needs_baseline {
       snapshot(
         fixture_root,
         observe=dimensions,
@@ -101,32 +102,20 @@ pub async fn execute_contract(
       errors.push("runner deadline expired; captured streams are partial")
     } else {
       stage = "assertion"
-      match fixture.expected_rejection {
-        Some(reason) => {
-          let after = snapshot(
-            fixture_root,
-            observe=dimensions,
-            preserve_identity=true,
-          )
-          if observed.status == 0 || !contains_bytes(observed.stderr, reason) {
+      errors.append(check_contract(fixture, observed, fixture_root, http_base?))
+      errors.append(check_runtime_contract(fixture, observed))
+      if !expected.is_empty() || fixture.expected_rejection is Some(_) {
+        // Reading contents can change atime. Use one observation for every
+        // assertion and for the optional retained evidence.
+        let after = snapshot(
+          fixture_root,
+          observe=dimensions,
+          content=needs_baseline || dimensions.contains("content"),
+          preserve_identity=needs_baseline,
+        )
+        if fixture.expected_rejection is Some(reason) {
+          if !contains_bytes(observed.stderr, reason) {
             errors.push("expected rejection: " + reason)
-          }
-          if fixture.expected_status != 0 &&
-            observed.status != fixture.expected_status {
-            errors.push("rejection status differs from contract")
-          }
-          if fixture.expected_status != 0 {
-            errors.append(
-              check_contract(fixture, observed, fixture_root, http_base?),
-            )
-            errors.append(
-              check_expected_files(
-                fixture,
-                fixture_root,
-                http_base?,
-                baseline=before,
-              ),
-            )
           }
           if observed.stdout != b"" {
             errors.push("unsupported operation wrote stdout")
@@ -135,19 +124,22 @@ pub async fn execute_contract(
             errors.push("rejected operation changed fixture")
           }
         }
-        None => {
+        if !expected.is_empty() {
           errors.append(
-            check_contract(fixture, observed, fixture_root, http_base?),
-          )
-          errors.append(
-            check_expected_files(
-              fixture,
+            compare_expected_files(
+              expected,
               fixture_root,
-              http_base?,
+              after,
               baseline=before,
+              http_base?,
             ),
           )
-          errors.append(check_runtime_contract(fixture, observed))
+        }
+        if retain_success {
+          if needs_baseline && dimensions.contains("identity") {
+            normalize_identities(after)
+          }
+          checked_files = Some(after)
         }
       }
     }
@@ -172,20 +164,16 @@ pub async fn execute_contract(
         @fs.write_file(work + "/stdout.bin", observed.stdout)
         @fs.write_file(work + "/stderr.bin", observed.stderr)
         @fs.write_file(work + "/status.txt", observed.status.to_string())
-        @fs.write_file(
-          work + "/snapshot.txt",
-          snapshot_fingerprint(
+        let entries = match checked_files {
+          Some(entries) => entries
+          None =>
             snapshot(
               fixture_root,
               observe=dimensions,
-              content=dimensions.contains("content") ||
-                fixture.expected_rejection is Some(_) ||
-                fixture.expected_files
-                .unwrap_or([])
-                .any(file => file.unchanged == Some(true)),
-            ),
-          ),
-        )
+              content=dimensions.contains("content"),
+            )
+        }
+        @fs.write_file(work + "/snapshot.txt", snapshot_fingerprint(entries))
       }
     } catch {
       error => {

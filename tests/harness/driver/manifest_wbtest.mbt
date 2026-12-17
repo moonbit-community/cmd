@@ -74,13 +74,16 @@ test "workspace manifest accepts explicit link kinds without accepting invalid f
         cases: [{ ..fixture, files: [missing_target], }],
       }).any(error => error.contains("needs a target")),
     )
-    let absolute_target = { ..file, target: Some("/outside"), }
-    assert_true(
-      validate_manifest({
-        ..manifest,
-        cases: [{ ..fixture, files: [absolute_target], }],
-      }).any(error => error.contains("target must be relative")),
-    )
+    for target in ["/outside", "../outside", "C:\\outside"] {
+      let invalid = { ..file, target: Some(target), }
+      assert_true(
+        validate_manifest({
+          ..manifest,
+          cases: [{ ..fixture, files: [invalid], }],
+        }).any(error => error.contains("target must be relative")),
+        msg=target,
+      )
+    }
   }
   let unknown_kind : @harness.FixtureFile = @json.from_json({
     "path": "link",

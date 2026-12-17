@@ -122,6 +122,9 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
   if fixture.expected_rejection is Some(reason) && reason.trim().is_empty() {
     errors.push("rejection reason must be nonempty")
   }
+  if fixture.expected_rejection is Some(_) && fixture.expected_status == 0 {
+    errors.push("rejection requires an exact nonzero status")
+  }
   if fixture.comparison == Some("boundary") &&
     fixture.expected_rejection is None {
     errors.push("boundary comparison requires an explicit rejection")
@@ -230,8 +233,10 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         "absent file expectation cannot assert ignored metadata or content",
       )
     }
-    ignore(input_bytes(file.content_hex, file.content_text, file.path)) catch {
-      error => errors.push(error.to_string())
+    if file.content_hex is Some(_) {
+      ignore(input_bytes(file.content_hex, file.content_text, file.path)) catch {
+        error => errors.push(error.to_string())
+      }
     }
   }
   if fixture.comparison == Some("contract") &&
@@ -276,8 +281,10 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
       (fixture.expected_stdout_hex, fixture.expected_stdout_text, "stdout"),
       (fixture.expected_stderr_hex, fixture.expected_stderr_text, "stderr"),
     ] {
-    ignore(input_bytes(hex, text, field)) catch {
-      error => errors.push(error.to_string())
+    if hex is Some(_) {
+      ignore(input_bytes(hex, text, field)) catch {
+        error => errors.push(error.to_string())
+      }
     }
   }
   if fixture.comparison == Some("contract") &&
@@ -384,11 +391,11 @@ pub fn check_contract(
     }
   }
   if fixture.expected_stdout_contains is Some(value) &&
-    !contains_bytes(result.stdout, expand_text(value, root)) {
+    !contains_bytes(result.stdout, expand_text(value, root, http_base?)) {
     errors.push("stdout missing expected fragment")
   }
   if fixture.expected_stderr_contains is Some(value) &&
-    !contains_bytes(result.stderr, expand_text(value, root)) {
+    !contains_bytes(result.stderr, expand_text(value, root, http_base?)) {
     errors.push("stderr missing expected fragment")
   }
   for
@@ -397,7 +404,7 @@ pub fn check_contract(
       (result.stderr, fixture.expected_stderr_contains_all, "stderr"),
     ] {
     for fragment in fragments.unwrap_or([]) {
-      if !contains_bytes(data, expand_text(fragment, root)) {
+      if !contains_bytes(data, expand_text(fragment, root, http_base?)) {
         errors.push(field + " missing expected fragment: " + fragment)
       }
     }
@@ -411,7 +418,7 @@ pub fn check_contract(
     errors.push("stderr newline mismatch")
   }
   for word in fixture.forbidden_stderr.unwrap_or([]) {
-    if contains_bytes(result.stderr, word) {
+    if contains_bytes(result.stderr, expand_text(word, root, http_base?)) {
       errors.push("stderr contains forbidden text: " + word)
     }
   }
@@ -503,9 +510,21 @@ pub async fn check_expected_files(
     content=read_content,
     preserve_identity=baseline is Some(_),
   )
+  compare_expected_files(expected, root, entries, baseline?, http_base?)
+}
+
+///|
+async fn compare_expected_files(
+  expected : Array[ExpectedFile],
+  root : String,
+  entries : Array[SnapshotEntry],
+  baseline? : Array[SnapshotEntry],
+  http_base? : String,
+) -> Array[String] {
   let errors : Array[String] = []
+  let by_path = Map::from_iter(entries.iter().map(entry => (entry.path, entry)))
   for file in expected {
-    let found = entries.iter().find_first(entry => entry.path == file.path)
+    let found = by_path.get(file.path)
     if file.exists == Some(false) {
       if found is Some(_) {
         errors.push(file.path + ": unexpectedly exists")
@@ -560,9 +579,10 @@ pub async fn check_expected_files(
       errors.push(file.path + ": symlink target differs")
     }
     if file.same_identity_as is Some(reference) {
-      let other = entries.iter().find_first(entry => entry.path == reference)
+      let other = by_path.get(reference)
       if other is Some(other) {
-        if actual.metadata.get("identity") != other.metadata.get("identity") {
+        if !(actual.metadata.get("identity") is Some(id) &&
+          other.metadata.get("identity") == Some(id)) {
           errors.push(file.path + ": identity differs from " + reference)
         }
       } else {
@@ -576,7 +596,7 @@ pub async fn check_expected_files(
       }
     }
     if file.same_mtime_as is Some(reference) {
-      let other = entries.iter().find_first(entry => entry.path == reference)
+      let other = by_path.get(reference)
       if !(other is Some(other) &&
         actual.metadata.get("mtime") is Some(time) &&
         other.metadata.get("mtime") == Some(time)) {
@@ -603,7 +623,7 @@ pub async fn check_expected_files(
         ("identity", file.different_identity_as, false),
       ] {
       if reference is Some(reference) {
-        let other = entries.iter().find_first(entry => entry.path == reference)
+        let other = by_path.get(reference)
         if !(other is Some(other) &&
           actual.metadata.get(dimension) is Some(measured) &&
           other.metadata.get(dimension) is Some(control) &&

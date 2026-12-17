@@ -134,6 +134,29 @@ test "HTTP fixture selection follows text stdin and environment expansion" {
   let literal = { ..fixture, stdin_hex: Some("247b485454505f424153457d"), }
   assert_false(is_network_case(literal))
   assert_eq(literal.input(root="/case", http_base=base), b"${HTTP_BASE}")
+  let partial = {
+    ..input,
+    comparison: Some("contract"),
+    expected_stdout_text: Some(""),
+    expected_stderr_contains: Some("${HTTP_BASE}/one"),
+    expected_stderr_contains_all: Some(["${HTTP_BASE}/two"]),
+    forbidden_stderr: Some(["${HTTP_BASE}/three"]),
+    diagnostic_reason: Some("The temporary port varies by run."),
+  }
+  let output : RunResult = {
+    status: 0,
+    stdout: b"",
+    stderr: @utf8.encode(base + "/one " + base + "/two"),
+  }
+  assert_eq(check_contract(partial, output, "/case", http_base=base), [])
+  assert_false(
+    check_contract(
+      { ..partial, forbidden_stderr: Some(["${HTTP_BASE}/one"]), },
+      output,
+      "/case",
+      http_base=base,
+    ).is_empty(),
+  )
 }
 
 ///|

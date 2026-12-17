@@ -65,6 +65,36 @@ async test "rejection detects same-content replacement of an existing file" {
 }
 
 ///|
+async test "retained evidence records the atime checked before reading content" {
+  if host_platform() == "windows" {
+    return
+  }
+  require_lifecycle_observers(["/usr/bin/touch", "/usr/bin/true"])
+  let root = @fs.tmpdir(prefix="mooncmd-retained-atime-")
+  defer @fs.rmdir(root, recursive=true)
+  let fixture = assertion_case({
+    "files": [
+      { "path": "input", "content_text": "x", "atime": "200001010000.00" },
+    ],
+    "expected_files": [
+      { "path": "input", "content_text": "x", "atime": "946684800:0" },
+    ],
+    "expected_stdout_text": "",
+    "expected_stderr_text": "",
+  })
+  let report = execute_contract(
+    fixture,
+    root,
+    root,
+    retain_success=true,
+    observer="/usr/bin/true",
+  )
+  assert_eq(report.result, "pass", msg=report.detail)
+  let evidence = @fs.read_file(report.evidence.unwrap() + "/snapshot.txt").text()
+  assert_true(evidence.contains("atime=946684800:0"), msg=evidence)
+}
+
+///|
 async test "snapshot timestamps separate completed baseline reads from final observations" {
   if host_platform() == "windows" {
     return

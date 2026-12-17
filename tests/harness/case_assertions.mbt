@@ -28,9 +28,6 @@ fn case_assertion_errors(
   scenario_ids~ : Array[String] = [],
 ) -> Array[String] {
   let errors = contract_errors(fixture)
-  if fixture.expected_rejection is Some(_) && fixture.expected_status == 0 {
-    errors.push("rejection requires an exact nonzero status")
-  }
   if [Some("scenario"), Some("oracle-scenario")].contains(fixture.comparison) {
     if !scenario_ids.contains(fixture.id) {
       errors.push("scenario is not registered: " + fixture.id)

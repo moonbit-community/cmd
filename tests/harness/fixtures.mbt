@@ -469,9 +469,7 @@ async fn snapshot_into(
         }
         "size" =>
           if kind == Regular {
-            let file = @fs.open(child, mode=ReadOnly)
-            defer file.close()
-            metadata[dimension] = file.size().to_string()
+            metadata[dimension] = @fs.file_size(child).to_string()
           }
         "content" | "type" => ()
         _ => fail("unknown observation dimension: \{dimension}")
@@ -557,20 +555,22 @@ pub async fn snapshot(
   }
   // Independent fixtures compare their identity relations. Before/after
   // rejection checks preserve device/inode values to detect file replacement.
-  if !preserve_identity {
-    let representatives : Map[String, String] = Map([])
-    for entry in entries {
-      if entry.metadata.get("identity") is Some(identity) {
-        let representative = representatives.get_or_default(
-          identity,
-          entry.path,
-        )
-        representatives[identity] = representative
-        entry.metadata["identity"] = representative
-      }
-    }
+  if !preserve_identity && observe.contains("identity") {
+    normalize_identities(entries)
   }
   entries
+}
+
+///|
+fn normalize_identities(entries : ArrayView[SnapshotEntry]) -> Unit {
+  let representatives : Map[String, String] = Map([])
+  for entry in entries {
+    if entry.metadata.get("identity") is Some(identity) {
+      entry.metadata["identity"] = representatives.get_or_init(identity, () => {
+        entry.path
+      })
+    }
+  }
 }
 
 ///|
