@@ -15,6 +15,7 @@ import {
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/encoding/hex",
+  "moonbitlang/moon_config",
   "moonbitlang/x/crypto",
   "moonbitlang/x/path",
 }

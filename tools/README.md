@@ -38,7 +38,8 @@ Its tests live beside the tool. Frozen release inputs remain in
 [`tests/release`](../tests/release/README.md). No tool publishes packages as a
 side effect of preparation, validation or an ordinary push.
 
-Generate the current candidate when preparing a release:
+Generate the current candidate when preparing a release. The output can be
+a new file, an empty file or an existing candidate.
 
 ```sh
 MOON_HOME="$HOME/.moon-accounts/cli" moon run --target native tools/release -- --generate-candidate --output tests/release/candidate.json

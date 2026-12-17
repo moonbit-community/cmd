@@ -14,6 +14,26 @@ pub(all) struct ReleaseCommandMetadata {
 }
 
 ///|
+// Check the complete policy when loading it. A missing command would
+// otherwise disappear from both the candidate and its acceptance run.
+fn check_release_inventory(
+  rows : Array[ReleaseCommandMetadata],
+) -> Unit raise Failure {
+  let policy = Map::from_iter(
+    rows.iter().map(row => (row.name, row.releasable)),
+  )
+  let catalog = commands()
+  guard policy.length() == catalog.length() else {
+    fail("release policy must cover the command catalog")
+  }
+  for contract in catalog {
+    guard policy.get(contract.name) == Some(releasable(contract)) else {
+      fail("release eligibility mismatch: " + contract.name)
+    }
+  }
+}
+
+///|
 fn validate_release_commands(
   commands : Array[ReleaseCommandMetadata],
   owners : Map[String, RegistryEntry],
@@ -61,6 +81,9 @@ fn validate_release_commands(
         )
       }
       ids.insert(entry.case_id)
+    }
+    if command.releasable && ids.is_empty() {
+      fail("registry: missing release cases for " + command.name)
     }
     if !command.releasable && !ids.is_empty() {
       fail(

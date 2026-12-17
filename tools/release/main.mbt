@@ -77,11 +77,14 @@ async fn run() -> Unit {
       windows=@async.platform is Windows,
     ),
   )
-  @shell.Cmd(
+  let status = @shell.Cmd(
     driver,
     arguments,
     env={ "MOON_HOME": moon_home },
     stdout=Inherit,
     stderr=Inherit,
-  ).run()
+  ).status()
+  if status != 0 {
+    @env.exit(status)
+  }
 }

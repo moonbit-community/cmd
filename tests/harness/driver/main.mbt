@@ -89,58 +89,43 @@ async fn run_driver() -> Unit {
     return
   }
   let options = parse_driver_options(args, project_root, canonical_corpus_path)
-  let mut manifest_path = options.manifest_path
-  let published_manifest = options.published_manifest
-  let moonx = options.moonx
-  let mut wasm_root = options.wasm_root
+  let published = options.published_manifest
+  let manifest_path = if published is Some(_) {
+    canonical_corpus_path
+  } else {
+    workspace_input(project_root, options.manifest_path)
+  }
+  let wasm_root = workspace_input(project_root, options.wasm_root)
+  let mut report_dir = workspace_output(options.report_dir)
   let mut oracle_image = options.oracle_image
   let suites = options.suites
-  let commands = options.commands
-  let ids = options.ids
-  let mut jobs = options.jobs
-  let list = options.list
-  let validate_only = options.validate_only
-  let mut report_dir = options.report_dir
+  let jobs = if published is Some(_) { 1 } else { options.jobs }
   let backend = "wasm"
-  manifest_path = workspace_input(project_root, manifest_path)
-  wasm_root = workspace_input(project_root, wasm_root)
-  report_dir = workspace_output(report_dir)
-  let published = match published_manifest {
-    Some(path) =>
-      Some(load_published_commands(workspace_input(project_root, path)))
-    None => {
-      @harness.configure_commands(Map([]), "moonrun")
-      None
-    }
-  }
-  if published is Some((path, _)) {
-    manifest_path = path
-  }
-  if published is Some(_) {
-    jobs = 1
-  }
-  let (manifest, selected, required_oracle_profiles) = try {
+  let (manifest, selected, required_oracle_profiles, coordinates) = try {
     let registry = @catalog.load(registry_path)
     let manifest : Manifest = @json.from_json(
-      @json.parse(
-        @fs.read_file(
-          if published is Some(_) {
-            canonical_corpus_path
-          } else {
-            manifest_path
-          },
-        ).text(),
-      ),
+      @json.parse(@fs.read_file(manifest_path).text()),
     )
-    let all = @harness.load_cases(manifest_path)
+    let eligible = if published is Some(_) {
+      Map::from_iter(
+        registry.release_commands.iter().map(row => (row.name, row.releasable)),
+      )
+    } else {
+      Map([])
+    }
+    let all = match published {
+      Some(path) =>
+        load_published_cases(
+          workspace_input(project_root, path),
+          canonical_corpus_path,
+          eligible,
+        )
+      None => @harness.load_cases(manifest_path)
+    }
     let owners = if published is None && manifest_path == canonical_corpus_path {
       @catalog.validate(registry, workspace_cases=all)
     } else {
       @catalog.validate(registry)
-    }
-    let all = match published {
-      Some((_, ids)) => @harness.select_cases(all, [], ids)
-      None => all
     }
     let manifest = { ..manifest, cases: all, }
     if published is None {
@@ -164,25 +149,28 @@ async fn run_driver() -> Unit {
     let selected = if oracle_selection is Some(selection) {
       checked_oracle_cases(selection, all, registry)
     } else {
-      let available = [
-        ..all,
-        ..registered_cohort_cases(owners),
-        ..metadata_cases(),
-      ]
-      @harness.select_cases(available, commands, ids).filter(item => {
-        case_in_suites(item, suites) &&
-        (
-          published is None ||
-          registry.release_commands.any(row => {
-            row.name == item.command && row.releasable
-          })
-        )
+      let extra = [..registered_cohort_cases(owners), ..metadata_cases()]
+      let available = [..all]
+      for fixture in extra {
+        if published is None || eligible.get(fixture.command) == Some(true) {
+          available.push(fixture)
+        }
+      }
+      @harness.select_cases(available, options.commands, options.ids).filter(item => {
+        case_in_suites(item, suites)
       })
     }
     if selected.is_empty() {
       fail("empty selection for requested suites")
     }
-    (manifest, selected, oracle_profiles(selected, owners))
+    let coordinates = if published is Some(_) {
+      published_coordinates(selected, eligible, read_version=name => {
+        @harness.module_version(project_root, name)
+      })
+    } else {
+      Map([])
+    }
+    (manifest, selected, oracle_profiles(selected, owners), coordinates)
   } catch {
     error => {
       @stdio.stderr.write(error.to_string() + "\n")
@@ -190,22 +178,22 @@ async fn run_driver() -> Unit {
       return
     }
   }
-  let published_names = if published is Some(_) {
-    published_case_commands(selected)
-  } else {
-    []
-  }
-  if published is Some(_) {
-    @harness.configure_commands(published_coordinates(published_names), moonx)
-  }
-  if list {
+  @harness.configure_commands(
+    coordinates,
+    if published is Some(_) {
+      options.moonx
+    } else {
+      "moonrun"
+    },
+  )
+  if options.list {
     for fixture in selected {
       let level = fixture.comparison.unwrap_or("differential")
       println("\{fixture.id}\t\{fixture.command}\t\{level}")
     }
     return
   }
-  if validate_only {
+  if options.validate_only {
     println(
       "Manifest valid: \{manifest.commands.length()} commands, \{selected.length()} selected cases",
     )
@@ -239,12 +227,6 @@ async fn run_driver() -> Unit {
     create_mode=CreateNew,
   )
   if published is Some(_) {
-    let coordinates : Map[String, String] = Map([])
-    for contract in @catalog.commands() {
-      if @harness.command_version(contract.name) is Some(version) {
-        coordinates[contract.name] = "cli/" + contract.name + "@" + version
-      }
-    }
     @fs.write_file(
       report_dir + "/resolved-coordinates.json",
       Json(coordinates).stringify(indent=2) + "\n",
@@ -254,10 +236,17 @@ async fn run_driver() -> Unit {
   let run_started = @async.now()
   let reports : Array[@harness.CaseReport] = []
   let stage_durations : Map[String, Int64] = Map([])
-  retain_execution_failure(reports, backend, run_started, () => {
-    if published is Some(_) {
-      prime_published_commands(published_names, reports)
+  if published is Some(_) {
+    let ready = prime_published_commands(coordinates, reports)
+    stage_durations["published-resolution"] = @async.now() - run_started
+    if !ready {
+      // No case started, so a missing result for each case would obscure the
+      // one failed coordinate. The availability report still fails the run.
+      finish_run(report_dir, stage_durations, reports)
+      return
     }
+  }
+  retain_execution_failure(reports, backend, run_started, () => {
     let shared = shared_metadata_contracts(selected, suites)
     let shared_ids : Set[String] = Set([])
     for _, peers in shared {
@@ -447,11 +436,6 @@ async fn run_driver() -> Unit {
       stage_durations[suite] = @async.now() - started
     }
   })
-  @fs.write_file(
-    report_dir + "/stages.json",
-    ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
-    create_mode=CreateNew,
-  )
   let integrity_errors = @harness.result_integrity_errors(selected, reports)
   if !integrity_errors.is_empty() {
     @harness.append_report(
@@ -465,6 +449,20 @@ async fn run_driver() -> Unit {
       ),
     )
   }
+  finish_run(report_dir, stage_durations, reports)
+}
+
+///|
+async fn finish_run(
+  report_dir : String,
+  stage_durations : Map[String, Int64],
+  reports : Array[@harness.CaseReport],
+) -> Unit {
+  @fs.write_file(
+    report_dir + "/stages.json",
+    ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
+    create_mode=CreateNew,
+  )
   @harness.write_reports(report_dir, reports)
   println(
     "semantic passes: \{reports.iter().filter(item => item.semantic_pass()).count()}; report: \{report_dir}",

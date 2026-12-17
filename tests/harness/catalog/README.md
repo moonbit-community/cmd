@@ -4,7 +4,8 @@ This package validates `tests/cases/index.json` (schema 3) and
 `tests/release/policy.json` (schema 1). The former owns stable case IDs,
 aliases, executable bindings and platform applicability. The latter owns
 package coordinates, releasability, supported options and release selections;
-versions come from each command's `moon.mod`.
+versions come from each command's `moon.mod`. The policy must cover the command
+catalog with matching eligibility. Each releasable command selects at least one case.
 
 Validation resolves case IDs, aliases and qualified behavior IDs in one lookup
 table. The current manifest and index must agree on case and scenario ownership,

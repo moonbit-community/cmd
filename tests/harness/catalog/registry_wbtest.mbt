@@ -67,6 +67,8 @@ test "runtime index rejects duplicate identities and invalid release selections"
   }
   for
     invalid in [
+      { ..command, case_ids: None, },
+      { ..command, case_ids: Some([]), },
       { ..command, case_ids: Some(["echo-value", "old-echo"]), },
       { ..command, package_name: "cli/cat", },
       { ..command, case_ids: Some(["missing"]), },

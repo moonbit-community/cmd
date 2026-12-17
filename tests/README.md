@@ -115,7 +115,8 @@ Generate a release candidate explicitly with
 [`tools/release`](../tools/README.md) when preparing a release; ordinary CI does
 not compare this derived version table. Generation never rewrites
 `release/latest.json` or `latest-cases.json`.
-Case aliases do not cause duplicate execution.
+Published selections reject duplicate IDs, including aliases for the same case.
+Diagnostic filters can name both forms and still run the case once.
 The same rule covers network, filesystem metadata/umask, tee, mktemp and printf
 state events: current registrations select one scenario, and differential mode
 uses its candidate observations for assertions and comparison. Published aliases

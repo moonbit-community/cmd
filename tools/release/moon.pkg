@@ -6,6 +6,7 @@ import {
   "moonbitlang/async/shell",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/json",
 }
 
 supported_targets = "native"
