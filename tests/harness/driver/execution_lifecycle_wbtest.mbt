@@ -1,10 +1,5 @@
 ///|
 async test "workspace fixture failures preserve completed results and infrastructure evidence" {
-  for status in [125, 126, 127] {
-    assert_true(unexpected_oracle_transport_status(status, 0))
-    assert_false(unexpected_oracle_transport_status(status, status))
-  }
-  assert_false(unexpected_oracle_transport_status(1, 0))
   for phase in ["startup", "cleanup"] {
     let root = @fs.tmpdir(prefix="mooncmd-workspace-lifecycle-")
     defer (@fs.rmdir(root, recursive=true) catch { _ => () })
@@ -63,5 +58,56 @@ async test "workspace fixture failures preserve completed results and infrastruc
         ..
       },
     )
+  }
+}
+
+///|
+test "oracle verdicts classify failures independently of diagnostic text" {
+  for status in [125, 126, 127] {
+    assert_true(unexpected_oracle_transport_status(status, 0))
+    assert_false(unexpected_oracle_transport_status(status, status))
+  }
+  assert_false(unexpected_oracle_transport_status(1, 0))
+  let fixture : OracleCase = @json.from_json({
+    "id": "cleanup",
+    "command": "cat",
+    "args": [],
+    "files": [],
+    "environment": {},
+    "expected_status": 0,
+    "normalizations": [],
+  })
+  let identity : @harness.OracleIdentity = {
+    image: "image",
+    digest: "test",
+    versions: "version",
+    profile_id: "test",
+  }
+  for
+    (verdict, result, stage) in [
+      (
+        OracleVerdict::Compared(["cleanup: timeout: failed to start"]),
+        "fail",
+        "assertion",
+      ),
+      (CandidateTimeout, "fail", "timeout"),
+      (OracleTimeout, "infra", "timeout"),
+      (OracleUnavailable("cleanup"), "infra", "oracle"),
+      (CleanupFailed("mismatch"), "infra", "cleanup"),
+      (Infrastructure("timeout:"), "infra", "infrastructure"),
+    ] {
+    let report = oracle_case_report(
+      fixture,
+      verdict,
+      None,
+      "wasm",
+      @async.now(),
+      identity,
+      "reports",
+    )
+    assert_eq(report.result, result)
+    assert_eq(report.stage, stage)
+    assert_eq(report.observations, [])
+    assert_eq(report.evidence, Some("reports/cleanup"))
   }
 }

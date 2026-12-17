@@ -395,14 +395,12 @@ async fn verify_oracle_image_with(
   let profile = read_oracle_profile(profile_path)
   let errors = oracle_profile_errors(profile)
   guard errors.is_empty() else { fail(errors.join("; ")) }
-  if expected_profile is Some(expected) {
-    let binding_errors = oracle_profile_binding_errors(
-      profile,
-      expected,
-      required_profile_ids~,
-    )
-    guard binding_errors.is_empty() else { fail(binding_errors.join("; ")) }
-  }
+  let binding_errors = oracle_profile_binding_errors(
+    profile,
+    expected_profile.unwrap_or(profile),
+    required_profile_ids~,
+  )
+  guard binding_errors.is_empty() else { fail(binding_errors.join("; ")) }
   guard image == profile.image || image == profile.image_digest else {
     fail("oracle image is not bound to the selected profile")
   }

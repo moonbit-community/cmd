@@ -197,13 +197,9 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
   }
   @fs.write_file(staged_path, canonical_json(ToJson::to_json(sealed_profile)))
   try
-    verify_oracle_image_with(
-      sealed_profile.image,
-      staged_path,
-      execute,
-      expected_profile=reviewed,
-      required_profile_ids=["another-registry-profile"],
-    )
+    verify_oracle_image_with(sealed_profile.image, staged_path, execute, required_profile_ids=[
+      "another-registry-profile",
+    ])
   catch {
     error =>
       assert_true(error.to_string().contains("selected registry bindings"))

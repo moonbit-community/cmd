@@ -47,7 +47,13 @@ The driver never publishes or edits manifests.
 Linux `all` checks a contract and its matching upstream comparison using one
 candidate invocation when both share the same fixture. Stateful comparisons
 retain separate fresh fixtures. `--oracle-image` and `--oracle-profile` must
-identify the fixed reference; unavailable references fail as infrastructure.
+identify the fixed reference. A missing reference or a deadline in the
+reference process is an infrastructure error. A candidate deadline is a test
+failure. The driver records the failing stage independently of diagnostic text.
+
+Local assertions and differential comparison can use the same file snapshot
+when both need the same bytes and metadata. Separate observations preserve
+archive member comparisons, unreadable inputs and raw file identities.
 
 On an assertion failure the driver keeps the fixture, exit status and both
 output streams. A deadline preserves partial output and waits for the direct

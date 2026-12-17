@@ -179,7 +179,9 @@ on existing case registrations. Changes to the case index, upstream spelling
 inventory and generated option table select the commands whose entries changed.
 Changes attributed to jq also select its jqlog consumer. Shared or unclassified
 execution inputs, unrecognized shared formats and a missing comparison baseline
-select all registered differential cases. Pure prose
+select all registered differential cases. Each selected command's cases must
+agree with the runtime index about which ones require an upstream comparison.
+The scenario registration and its JSON case share one execution ID. Pure prose
 changes select none explicitly. An affected command without a differential case
 requires an explicit `oracle_boundary` in the existing release policy; an empty
 required selection fails. These boundaries do not establish parity.
@@ -218,10 +220,10 @@ The counters cover the runner's direct launch paths, not arbitrary descendants
 inside command oracles or the compiler. Three warm and one cold comparable runs
 are required before accepting the CI latency target.
 
-The oracle family remains `pinned-oracle-v1`, with reviewed profile version 3.
+The oracle family remains `pinned-oracle-v1`, with reviewed profile version 5.
 Sealing and execution preflight verify the immutable image ID, complete tool
-inventory, source/distribution checksums, and the Dockerfile and inventory script
-bytes inside that exact image. Inventory stderr must be empty; a missing command
+inventory, source/distribution checksums, and the Dockerfile, entrypoint and
+inventory script bytes inside that exact image. Inventory stderr must be empty; a missing command
 in a shell pipeline cannot be accepted as a successful version check. The build
 also checks the Linux amd64 glibc long-double formatting profile used by the
 independent printf expectations.

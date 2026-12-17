@@ -43,6 +43,8 @@ pub fn command_version(String) -> String?
 
 pub async fn compact_evidence(String) -> String
 
+pub async fn compare_expected_files(Array[ExpectedFile], String, Array[SnapshotEntry], baseline? : Array[SnapshotEntry], http_base? : String) -> Array[String]
+
 pub fn configure_commands(Map[String, String], String) -> Unit
 
 pub fn contains_bytes(Bytes, String) -> Bool

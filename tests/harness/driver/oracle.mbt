@@ -1,11 +1,4 @@
 ///|
-async fn ensure_directory(path : String) -> Unit {
-  if !@fs.exists(path) {
-    @fs.mkdir(path, recursive=true)
-  }
-}
-
-///|
 fn first_byte_difference(left : Bytes, right : Bytes) -> String {
   let shared = left.length().min(right.length())
   for index = 0; index < shared; index = index + 1 {
@@ -43,19 +36,6 @@ async fn run_external_https_fixture(args : ArrayView[String]) -> Int32 {
 }
 
 ///|
-fn expand_fixture_args(
-  args : ArrayView[String],
-  http_base : String,
-  https_base : String,
-) -> Array[String] {
-  args.map(arg => {
-    arg
-    .replace_all(old="${HTTP_BASE}", new=http_base)
-    .replace_all(old="${HTTPS_BASE}", new=https_base)
-  })
-}
-
-///|
 fn unexpected_oracle_transport_status(status : Int32, expected : Int32) -> Bool {
   [125, 126, 127].contains(status) && status != expected
 }
@@ -69,18 +49,14 @@ async fn run_case(
   https_base : String,
   report_dir : String,
   docker_user : String,
-) -> OracleCaseOutcome {
-  let failures : Array[String] = []
+) -> (OracleVerdict, @harness.LocalContractReceipt?) {
   guard @harness.safe_relative_path(fixture.id) else { fail("unsafe case ID") }
   let root = report_dir + "/" + fixture.id
-  if @fs.exists(root) {
-    fail("evidence exists: " + root)
-  }
   @fs.mkdir(root)
-  let candidate_root = @path.Path(root).join(Path("candidate")).to_string()
-  let oracle_root = @path.Path(root).join(Path("oracle")).to_string()
-  ensure_directory(candidate_root)
-  ensure_directory(oracle_root)
+  let candidate_root = root + "/candidate"
+  let oracle_root = root + "/oracle"
+  @fs.mkdir(candidate_root)
+  @fs.mkdir(oracle_root)
   @harness.prepare_fixture(
     candidate_root,
     fixture,
@@ -91,10 +67,11 @@ async fn run_case(
   let environment = controlled_environment(
     @harness.expand_environment(fixture.environment, candidate_root, http_base~),
   )
-  let args = @harness.expand_args(
-    expand_fixture_args(fixture.args, http_base, https_base),
-    candidate_root,
-  )
+  let args = if https_base.is_empty() {
+    fixture.args
+  } else {
+    fixture.args.map(arg => arg.replace_all(old="${HTTPS_BASE}", new=https_base))
+  }
   let candidate_before = if fixture.expected_rejection is Some(_) ||
     fixture.expected_files
     .unwrap_or([])
@@ -115,36 +92,36 @@ async fn run_case(
   )
   let candidate_run = @harness.run_with_deadline(
     @harness.command_program(),
-    @harness.command_args(bin_root, fixture.command, args),
+    @harness.command_args(
+      bin_root,
+      fixture.command,
+      @harness.expand_args(args, candidate_root, http_base~),
+    ),
     fixture.timeout_ms.unwrap_or(15000),
     stdin~,
     cwd=fixture.working_directory(candidate_root),
     extra_env=environment,
   ) catch {
-    err => {
-      failures.push("\{fixture.id}: candidate failed to start: \{err}")
-      return { failures, local_contract: None, }
-    }
+    err =>
+      return (
+        Infrastructure("\{fixture.id}: candidate failed to start: \{err}"),
+        None,
+      )
   }
   let candidate = candidate_run.output
   @fs.write_file(root + "/candidate.stdout.bin", candidate.stdout)
   @fs.write_file(root + "/candidate.stderr.bin", candidate.stderr)
   if candidate_run.cleanup_error is Some(error) {
-    return {
-      failures: ["infrastructure: cleanup: " + error],
-      local_contract: None,
-    }
+    return (CleanupFailed(error), None)
   }
   if candidate_run.timed_out {
-    return {
-      failures: ["candidate-timeout: partial streams retained"],
-      local_contract: None,
-    }
+    return (CandidateTimeout, None)
   }
   let contract_check = check_oracle_candidate_contract(
     fixture, assertion_fixture, candidate, candidate_root, candidate_before, http_base,
   )
-  failures.append(contract_check.failures)
+  let failures = contract_check.failures
+  let receipt = contract_check.local_contract
   let docker_args = [
     "run",
     "--user",
@@ -182,12 +159,7 @@ async fn run_case(
   docker_args.push("PATH=/oracle/bin")
   docker_args.push(oracle_image)
   docker_args.push(fixture.command)
-  docker_args.append(
-    @harness.expand_args(
-      expand_fixture_args(fixture.args, http_base, https_base),
-      oracle_root,
-    ),
-  )
+  docker_args.append(@harness.expand_args(args, oracle_root, http_base~))
   let oracle_run = @harness.run_oracle_with_deadline(
     "docker",
     docker_args,
@@ -196,38 +168,35 @@ async fn run_case(
     stdin=fixture.input(root=oracle_root, http_base~),
     inherit_env=true,
   ) catch {
-    err => {
-      failures.push("\{fixture.id}: oracle failed to start: \{err}")
-      return { failures, local_contract: contract_check.local_contract, }
-    }
+    err =>
+      return (
+        OracleUnavailable("\{fixture.id}: oracle failed to start: \{err}"),
+        receipt,
+      )
   }
   let oracle = oracle_run.output
   @fs.write_file(root + "/oracle.stdout.bin", oracle.stdout)
   @fs.write_file(root + "/oracle.stderr.bin", oracle.stderr)
   if oracle_run.cleanup_error is Some(error) {
-    return {
-      failures: ["infrastructure: cleanup: " + error],
-      local_contract: contract_check.local_contract,
-    }
+    return (CleanupFailed(error), receipt)
   }
   if oracle_run.timed_out {
-    return {
-      failures: ["infrastructure: oracle-timeout: partial streams retained"],
-      local_contract: contract_check.local_contract,
-    }
+    return (OracleTimeout, receipt)
   }
   if unexpected_oracle_transport_status(oracle.status, fixture.expected_status) {
-    return {
-      failures: [
+    return (
+      OracleUnavailable(
         "infrastructure: oracle unavailable, Docker status \{oracle.status}",
-      ],
-      local_contract: contract_check.local_contract,
-    }
+      ),
+      receipt,
+    )
+  }
+  if oracle.status != fixture.expected_status {
+    failures.push(
+      "\{fixture.id}: oracle status \{oracle.status}, expected \{fixture.expected_status}",
+    )
   }
   if fixture.expected_rejection is Some(reason) {
-    if oracle.status != fixture.expected_status {
-      failures.push("\{fixture.id}: upstream boundary oracle status mismatch")
-    }
     if candidate.status == 0 ||
       !@harness.contains_bytes(candidate.stderr, reason) {
       failures.push(
@@ -239,67 +208,100 @@ async fn run_case(
     }
     if !snapshots_equal(
         candidate_before,
-        snapshot(candidate_root, observe=fixture.observe.unwrap_or([])),
+        snapshot(
+          candidate_root,
+          observe=@harness.contract_observations(fixture),
+          preserve_identity=true,
+        ),
       ) {
       failures.push("\{fixture.id}: unsupported operation changed its fixture")
     }
-    if failures.is_empty() {
-      @fs.rmdir(root, recursive=true)
+  } else {
+    if receipt is None && candidate.status != fixture.expected_status {
+      failures.push(
+        "\{fixture.id}: candidate status \{candidate.status}, expected \{fixture.expected_status}",
+      )
     }
-    return { failures, local_contract: contract_check.local_contract, }
-  }
-  if candidate.status != fixture.expected_status {
-    failures.push(
-      "\{fixture.id}: candidate status \{candidate.status}, expected \{fixture.expected_status}",
+    compare_oracle_streams(
+      fixture, candidate, oracle, candidate_root, oracle_root, failures,
+    )
+    compare_oracle_files(
+      fixture,
+      contract_check.files,
+      candidate_root,
+      oracle_root,
+      failures,
     )
   }
-  if oracle.status != fixture.expected_status {
-    failures.push(
-      "\{fixture.id}: oracle status \{oracle.status}, expected \{fixture.expected_status}",
+  if failures.is_empty() {
+    @fs.rmdir(root, recursive=true) catch {
+      error => return (CleanupFailed(error.to_string()), receipt)
+    }
+  }
+  (Compared(failures), receipt)
+}
+
+///|
+fn compare_oracle_streams(
+  fixture : OracleCase,
+  candidate : @harness.RunResult,
+  oracle : @harness.RunResult,
+  candidate_root : String,
+  oracle_root : String,
+  failures : Array[String],
+) -> Unit {
+  for
+    (name, actual, reference) in [
+      ("stdout", candidate.stdout, oracle.stdout),
+      ("stderr", candidate.stderr, oracle.stderr),
+    ] {
+    let left = normalize_text(
+      actual,
+      name,
+      fixture.normalizations,
+      candidate_root,
     )
-  }
-  let candidate_stdout = normalize_text(
-    candidate.stdout,
-    "stdout",
-    fixture.normalizations,
-    candidate_root,
-  )
-  let oracle_stdout = normalize_text(
-    oracle.stdout,
-    "stdout",
-    fixture.normalizations,
-    oracle_root,
-  )
-  if !@harness.bytes_equal(candidate_stdout, oracle_stdout) {
-    failures.push(
-      "\{fixture.id}: stdout mismatch; " +
-      first_byte_difference(candidate_stdout, oracle_stdout),
+    let right = normalize_text(
+      reference,
+      name,
+      fixture.normalizations,
+      oracle_root,
     )
+    if name == "stderr" &&
+      fixture.diagnostic_reason is Some(_) &&
+      fixture.expected_stderr_contains is Some(first) {
+      for
+        fragment in [
+          first,
+          ..fixture.expected_stderr_contains_all.unwrap_or([]),
+        ] {
+        if !@harness.contains_bytes(left, fragment) ||
+          !@harness.contains_bytes(right, fragment) {
+          failures.push(
+            fixture.id + ": stderr missing required fragment: " + fragment,
+          )
+        }
+      }
+    } else if left != right {
+      failures.push(
+        fixture.id +
+        ": " +
+        name +
+        " mismatch; " +
+        first_byte_difference(left, right),
+      )
+    }
   }
-  let candidate_stderr = normalize_text(
-    candidate.stderr,
-    "stderr",
-    fixture.normalizations,
-    candidate_root,
-  )
-  let oracle_stderr = normalize_text(
-    oracle.stderr,
-    "stderr",
-    fixture.normalizations,
-    oracle_root,
-  )
-  let stderr_matches = match fixture.expected_stderr_contains {
-    Some(reason) if fixture.diagnostic_reason is Some(_) =>
-      @harness.contains_bytes(candidate_stderr, reason) &&
-      @harness.contains_bytes(oracle_stderr, reason)
-    _ => @harness.bytes_equal(candidate_stderr, oracle_stderr)
-  }
-  if !stderr_matches {
-    failures.push(
-      "\{fixture.id}: stderr mismatch; " +
-      first_byte_difference(candidate_stderr, oracle_stderr),
-    )
-  }
+}
+
+///|
+async fn compare_oracle_files(
+  fixture : OracleCase,
+  checked_files : Array[@harness.SnapshotEntry]?,
+  candidate_root : String,
+  oracle_root : String,
+  failures : Array[String],
+) -> Unit {
   let unreadable_inputs = fixture.files
     .filter(file => file.readable == Some(false))
     .map(file => file.path)
@@ -315,20 +317,20 @@ async fn run_case(
     .unwrap_or([])
     .filter(file => file.tar_records is Some(_))
     .map(file => file.path)
-  let candidate_files = snapshot(
-    candidate_root,
-    observe=dimensions,
-    unreadable_inputs~,
-    archive_outputs~,
-    tar_record_outputs~,
-  )
-  let oracle_files = snapshot(
-    oracle_root,
-    observe=dimensions,
-    unreadable_inputs~,
-    archive_outputs~,
-    tar_record_outputs~,
-  )
+  async fn observe_tree(root : String) -> Array[@harness.SnapshotEntry] {
+    snapshot(
+      root,
+      observe=dimensions,
+      unreadable_inputs~,
+      archive_outputs~,
+      tar_record_outputs~,
+    )
+  }
+  let candidate_files = match checked_files {
+    Some(entries) => entries
+    None => observe_tree(candidate_root)
+  }
+  let oracle_files = observe_tree(oracle_root)
   if !snapshots_equal(candidate_files, oracle_files) {
     failures.push(
       "\{fixture.id}: filesystem mismatch\n  candidate=" +
@@ -337,8 +339,4 @@ async fn run_case(
       repr(oracle_files),
     )
   }
-  if failures.is_empty() {
-    @fs.rmdir(root, recursive=true)
-  }
-  { failures, local_contract: contract_check.local_contract, }
 }

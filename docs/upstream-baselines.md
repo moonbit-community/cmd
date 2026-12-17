@@ -1,6 +1,6 @@
 # Upstream Baselines
 
-Updated 2026-12-03
+Updated 2026-12-17
 
 This file fixes the external behavior against which the workspace commands are
 measured. A baseline is an oracle for tests, not a runtime dependency. Product
@@ -77,8 +77,8 @@ Every downloaded source or official binary is verified before use:
 | Typst 0.15.1 `typst-x86_64-unknown-linux-musl.tar.xz` | `a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c` |
 | `rust-1.97.1-x86_64-unknown-linux-gnu.tar.xz` | `88f28fa9af20594179f85d6df67078dfd6fa93e2f6da5e1e9b0ac4997988ca4f` |
 
-The [Dockerfile](../tests/fixtures/oracle/Dockerfile) is the build authority; its
-18 component stages are assembled in a fixed order. The table above records
+The [Dockerfile](../tests/fixtures/oracle/Dockerfile) fixes the component stages
+and their assembly order. The table above records
 the current pins, not the latest versions available upstream. Apt build/runtime
 dependencies are not individually pinned by this recipe, so its base digest
 and source hashes alone do not identify a finished executable image.
@@ -87,8 +87,10 @@ The checked-in [profile template](../tests/fixtures/oracle/profile.json) deliber
 has no final image digest or inventory. Linux development and manual acceptance
 jobs pass the built content ID to [oracle.mbtx](../tools/oracle.mbtx), which
 records the actual image, tool versions and source/recipe checksums in a fresh
-run profile. [The verifier](../tests/harness/oracle.mbt) binds that profile to
-the reviewed recipe. The tag `mooncmd-oracle:phase0` is only a local build name;
+run profile. [The verifier](../tests/harness/oracle.mbt) checks the Dockerfile,
+version script and [entrypoint](../tests/fixtures/oracle/entrypoint.sh) against
+the reviewed digests both locally and inside the image. The entrypoint sets
+the creation mask before launching a command. The tag `mooncmd-oracle:phase0` is only a local build name;
 an unsealed template or historical image ID is not current differential evidence.
 
 A version, checksum, base-image digest, build option or recipe change requires
@@ -123,7 +125,9 @@ process on the Linux CI host; both candidate and pinned container receive the
 same endpoint and explicitly select their insecure/certificate-bypass option.
 
 The runner compares exit status, stdout, stderr, filesystem entries, file
-bytes, selected metadata, and child-process observations. It may normalize only
+bytes, selected metadata, and child-process observations. When diagnostics
+allow variable text such as child PIDs, both outputs must retain every
+required fragment. The runner may normalize only
 temporary paths, platform-specific path separators, and explicitly declared
 time fields. Each normalization has a fixture proving that it does not hide a
 semantic difference.
