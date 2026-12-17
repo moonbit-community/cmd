@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development ends resource sampling after child exit and output drain, and records the actual input layout for long records.
+
 - Development checks both performance inventories by command name, freezes the baseline before rebuilding and rejects incomplete timing windows.
 
 - Development isolates policy checks, records the Windows HTTPS fixture exclusion and protects command outputs from network evidence writes.

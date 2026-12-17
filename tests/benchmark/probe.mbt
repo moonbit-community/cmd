@@ -125,7 +125,7 @@ async fn freeze_functional_artifacts(
     "tests/benchmark/protection.json",
   ]
   for index, path in paths {
-    identities.push((path, benchmark_file_sha256(path)))
+    identities.push((path, @harness.sha256_file(path)))
     let target = output + "/artifacts/policy/" + index.to_string() + ".json"
     identities.push((target, freeze_benchmark_file(path, target)))
   }

@@ -106,7 +106,7 @@ async fn run_real_local_contracts(
     "commands": real_field(descriptors, "commands"),
     "cases": Json(definitions),
   })
-  let local_manifest_sha = benchmark_file_sha256(local_manifest)
+  let local_manifest_sha = @harness.sha256_file(local_manifest)
   let args = [
     "--suite",
     "functional",
@@ -141,7 +141,7 @@ async fn run_real_local_contracts(
     )
   }
   assert_eq(
-    benchmark_file_sha256(local_manifest),
+    @harness.sha256_file(local_manifest),
     local_manifest_sha,
     msg="local case manifest changed during execution",
   )
@@ -174,7 +174,7 @@ async fn run_real_local_contracts(
     "required_case_ids": Json(ids),
     "commands": Json(inventory.commands.to_array()),
     "skipped": real_field(run, "skipped"),
-    "driver_sha256": benchmark_file_sha256(driver),
+    "driver_sha256": @harness.sha256_file(driver),
     "results_sha256": real_field(run, "results_sha256"),
     "scope": "independent local contracts through the explicit frozen driver before real-input timing; fresh-source identity is established by the build wrappers; explicit platform exclusions retained; no oracle substituted",
   })

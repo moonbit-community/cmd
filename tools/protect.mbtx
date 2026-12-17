@@ -366,32 +366,34 @@ async fn main {
     identities.push((target, freeze(source, target, executable=true)))
   }
   write_json(evidence + "/artifact-identities.json", Json(identities))
-  let panel_status = capture(
-    evidence + "/tools/benchmark",
-    [
-      "panels",
-      "--manifest",
-      manifest_path,
-      "--wasm-root",
-      evidence + "/candidate",
-      "--baseline-wasm-root",
-      evidence + "/baseline",
-      "--moonrun",
-      evidence + "/tools/moonrun",
-      "--correctness-driver",
-      evidence + "/tools/correctness-driver",
-      "--oracle-bin",
-      oracle,
-      "--corpus-root",
-      corpus,
-      "--report-dir",
-      evidence + "/panels",
-    ],
-    evidence + "/panels.log",
+  let panel_status = Some(
+    capture(
+      evidence + "/tools/benchmark",
+      [
+        "panels",
+        "--manifest",
+        manifest_path,
+        "--wasm-root",
+        evidence + "/candidate",
+        "--baseline-wasm-root",
+        evidence + "/baseline",
+        "--moonrun",
+        evidence + "/tools/moonrun",
+        "--correctness-driver",
+        evidence + "/tools/correctness-driver",
+        "--oracle-bin",
+        oracle,
+        "--corpus-root",
+        corpus,
+        "--report-dir",
+        evidence + "/panels",
+      ],
+      evidence + "/panels.log",
+    ),
   ) catch {
     error => {
       @fs.write_file(evidence + "/panels-error.txt", error.to_string())
-      -999
+      None
     }
   }
   let panel = if @fs.exists(evidence + "/panels/panels.json") {
@@ -411,7 +413,7 @@ async fn main {
     })
   }
   write_json(evidence + "/artifact-identities-after.json", Json(checks))
-  let passed = panel_status == 0 &&
+  let passed = panel_status == Some(0) &&
     intact &&
     field(panel, "schema") == Json(3) &&
     field(panel, "passed") == Json(true) &&
@@ -421,14 +423,20 @@ async fn main {
     field(panel, "required_workloads") == Json(rows.length())
   write_json(evidence + "/verdict.json", {
     "timing_passed": passed,
-    "stage": "complete",
+    "stage": if field(panel, "complete") == Json(true) {
+      "complete"
+    } else {
+      "incomplete"
+    },
     "artifact_integrity": intact,
     "artifact_count": commands.length(),
     "changed_artifacts": changed_count,
     "required_workloads": rows.length(),
     "windows": 2,
     "pairs_per_window": 9,
-    "panels_exit_status": panel_status,
+    "panels_exit_status": panel_status
+    .map(code => Json(code))
+    .unwrap_or(Json::null()),
     "panels_report": evidence + "/panels/panels.json",
     "scope": "registered real-source workloads and independent local contracts only; unchanged artifacts and correctness-only dispositions do not establish changed-command performance",
     "general_performance_acceptance": false,

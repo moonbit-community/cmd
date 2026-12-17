@@ -29,10 +29,7 @@ async test "observed feature histograms retain both row and complete-byte weight
   @fs.write_file(path, text)
   let observed = observe_benchmark_features(path)
   assert_eq(feature_field(observed, "bytes"), Json(1289L))
-  assert_eq(
-    feature_field(observed, "sha256"),
-    Json(benchmark_file_sha256(path)),
-  )
+  assert_eq(feature_field(observed, "sha256"), Json(@harness.sha256_file(path)))
   let records = feature_field(observed, "records")
   assert_eq(feature_field(records, "count"), Json(5L))
   assert_eq(feature_field(records, "lf_count"), Json(5L))
@@ -207,10 +204,7 @@ async test "frozen input feature caching preserves actual identity and rejects m
     encoder_metadata,
   )
   assert_eq(ensure_benchmark_features(path), observed)
-  assert_eq(
-    feature_field(observed, "sha256"),
-    Json(benchmark_file_sha256(path)),
-  )
+  assert_eq(feature_field(observed, "sha256"), Json(@harness.sha256_file(path)))
   @fs.write_file(path + ".observed-features.json", "{}")
   let accepted = try {
     ignore(ensure_benchmark_features(path))

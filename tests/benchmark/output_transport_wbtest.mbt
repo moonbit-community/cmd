@@ -20,7 +20,7 @@ async test "slow output consumes exact binary bytes through backpressure" {
   assert_eq(observed.status, Some(0))
   assert_eq(observed.error, None)
   assert_false(observed.timed_out)
-  assert_true(files_equal(input, root + "/out"))
+  assert_true(@harness.files_equal(input, root + "/out"))
   assert_eq(@fs.file_size(root + "/err"), 0L)
 }
 

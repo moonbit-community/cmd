@@ -73,7 +73,7 @@ async fn prepare_natural_pair(
     .dirname()
     .join(Path("natural-" + other.sha256 + ".bin"))
     .to_string()
-  assert_eq(benchmark_file_sha256(secondary), other.sha256)
+  assert_eq(@harness.sha256_file(secondary), other.sha256)
   let parent = @path.Path(root).dirname().to_string()
   let prefix = parent +
     "/" +
@@ -157,10 +157,10 @@ async fn prepare_natural_pair(
     "input_transport": "distinct-named-files",
     "same_file_identity": false,
     "transformation": "fixed native cut and bytewise sort outside timing; complete originals retained",
-    "primary_sha256": benchmark_file_sha256(prepared.source),
+    "primary_sha256": @harness.sha256_file(prepared.source),
     "secondary_sha256": other.sha256,
-    "left_sha256": benchmark_file_sha256(root + "/left"),
-    "right_sha256": benchmark_file_sha256(root + "/right"),
+    "left_sha256": @harness.sha256_file(root + "/left"),
+    "right_sha256": @harness.sha256_file(root + "/right"),
     "key_overlap": overlap,
   })
 }

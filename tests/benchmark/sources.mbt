@@ -21,23 +21,6 @@ fn natural_source_errors(source : NaturalSource) -> Array[String] {
 }
 
 ///|
-// Hashing and freezing are setup work; neither is inside a measured interval.
-async fn benchmark_file_sha256(path : String) -> String {
-  guard @fs.kind(path) is Regular else {
-    fail("benchmark input is not a regular file: " + path)
-  }
-  let input = @fs.open(path, mode=ReadOnly)
-  defer input.close()
-  let hash = @crypto.SHA256::new()
-  let buffer = FixedArray::make(65536, b'\x00')
-  let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read(buffer) is count && count > 0 {
-    hash.update(bytes[:count])
-  }
-  @crypto.bytes_to_hex_string(hash.finalize())
-}
-
-///|
 // Admit only a complete checked copy. Existing evidence is never overwritten.
 async fn freeze_benchmark_file(
   source : String,
@@ -88,7 +71,7 @@ async fn freeze_benchmark_file(
   }
   output.close()
   @fs.rename(pending, target, replace=false)
-  assert_eq(benchmark_file_sha256(target), digest)
+  assert_eq(@harness.sha256_file(target), digest)
   digest
 }
 
@@ -184,7 +167,7 @@ async fn prepare_natural_source(
       prepare_benchmark_gzip_input(
         mode, frozen, encoded, oracle, environment, timeout_ms,
       )
-      completed[encoded] = benchmark_file_sha256(encoded)
+      completed[encoded] = @harness.sha256_file(encoded)
     }
     identities.push((encoded, completed[encoded]))
     encoded

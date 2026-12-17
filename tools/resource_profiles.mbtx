@@ -14,12 +14,35 @@ async fn main {
     fail("Usage: resource_profiles.mbtx --image SEALED_IMAGE_ID")
   }
   let image = args[2]
+  let profiles : Array[(String, Array[String])] = [
+    ("records", []),
+    ("long", ["--sizes", "67108864", "--long-record", "true"]),
+    (
+      "mixed-synthetic",
+      ["--sizes", "8388608", "--distribution", "mixed-synthetic"],
+    ),
+    ("kernel-rss-linux", ["--kernel-rss", "linux"]),
+    ("performance", []),
+  ]
+  let selected_profile = @env.get_env_var("CMD_RESOURCE_PROFILE").unwrap_or(
+    "all",
+  )
+  let selected_commands = @env.get_env_var("CMD_RESOURCE_COMMANDS").unwrap_or(
+    "",
+  )
+  guard selected_profile == "all" ||
+    profiles.any(row => row.0 == selected_profile) else {
+    fail("unknown resource profile: " + selected_profile)
+  }
+  guard @async.platform is Linux else {
+    fail("resource profiles require Linux")
+  }
   let workspace = @fs.realpath(".")
   let reports = workspace + "/test-reports/resources-linux"
   @fs.mkdir(reports, recursive=true, allow_exist=false)
   let prefix = reports + "/oracle"
   @fs.mkdir(prefix)
-  defer @fs.rmdir(prefix, recursive=true)
+  defer @async.protect_from_cancel(() => @fs.rmdir(prefix, recursive=true))
   {
     let created = @shell.Cmd("docker", ["create", image]).output()
     created.check()
@@ -70,34 +93,6 @@ async fn main {
     "--oracle-bin",
     prefix + "/bin",
   ]
-  let profiles : Array[(String, Array[String])] = [
-    ("records", ["--sizes", "8388608,67108864,536870912"]),
-    ("long", ["--sizes", "67108864", "--long-record", "true"]),
-    (
-      "mixed-synthetic",
-      ["--sizes", "8388608", "--distribution", "mixed-synthetic"],
-    ),
-    (
-      "kernel-rss-linux",
-      [
-        "--kernel-rss", "linux", "--commands", "rev,split,csplit,tac,column,sort,diff,cut,uniq,wc",
-        "--sizes", "8388608,67108864,536870912",
-      ],
-    ),
-    ("performance", []),
-  ]
-  let results : Array[Json] = []
-  let mut failures = 0
-  let selected_profile = @env.get_env_var("CMD_RESOURCE_PROFILE").unwrap_or(
-    "all",
-  )
-  let selected_commands = @env.get_env_var("CMD_RESOURCE_COMMANDS").unwrap_or(
-    "",
-  )
-  guard selected_profile == "all" ||
-    profiles.any(row => row.0 == selected_profile) else {
-    fail("unknown resource profile: " + selected_profile)
-  }
   if selected_profile != "performance" {
     let build = [
       "build", "--target", "native", "--deny-warn", "tests/resources",
@@ -107,84 +102,74 @@ async fn main {
     }
     @shell.Cmd("moon", build, cwd=workspace, stdout=Inherit, stderr=Inherit).run()
   }
+  let results : Array[Json] = []
+  let mut failures = 0
   for (name, options) in profiles {
     if selected_profile != "all" && name != selected_profile {
       continue
     }
-    let corpus_parent = if name == "performance" {
-      @fs.tmpdir(prefix="cmd-benchmark-corpora-")
-    } else {
-      ""
-    }
-    let corpus = if name == "performance" {
-      corpus_parent + "/inputs"
-    } else {
-      ""
-    }
-    defer (if !corpus_parent.is_empty() {
-      @fs.rmdir(corpus_parent, recursive=true)
-    })
-    if name == "performance" {
-      @shell.Cmd(
-        "moon",
-        ["run", workspace + "/tools/corpus.mbtx", "--", corpus, "--download"],
-        stdout=Inherit,
-        stderr=Inherit,
-      ).run()
-    }
-    let options = if selected_commands.is_empty() {
-      options
-    } else {
-      let filtered : Array[String] = []
-      let mut index = 0
-      while index < options.length() {
-        if options[index] == "--commands" {
-          index += 2
-        } else {
-          filtered.push(options[index])
-          index += 1
+    let status = try {
+      let code = if name == "performance" {
+        let parent = @fs.tmpdir(prefix="cmd-benchmark-corpora-")
+        defer @async.protect_from_cancel(() => @fs.rmdir(parent, recursive=true))
+        let corpus = parent + "/inputs"
+        @shell.Cmd(
+          "moon",
+          ["run", "tools/corpus.mbtx", "--", corpus, "--download"],
+          stdout=Inherit,
+          stderr=Inherit,
+        ).run()
+        @shell.Cmd(
+          "moon",
+          [
+            "run",
+            "tools/performance.mbtx",
+            "--",
+            reports + "/performance",
+            workspace + "/_build/wasm/release/build/cli",
+            prefix + "/bin",
+            selected_commands,
+          ],
+          env=Map([
+            ("LD_LIBRARY_PATH", libraries),
+            ("CMD_BENCH_CORPUS_ROOT", corpus),
+          ]),
+          stdout=Inherit,
+          stderr=Inherit,
+        ).status()
+      } else {
+        let args = [..common, "--report-dir", reports + "/" + name, ..options]
+        if !selected_commands.is_empty() {
+          args.append(["--commands", selected_commands])
+        } else if name == "kernel-rss-linux" {
+          args.append([
+            "--commands", "rev,split,csplit,tac,column,sort,diff,cut,uniq,wc",
+          ])
         }
+        @shell.Cmd(
+          observer,
+          args,
+          env=Map([("LD_LIBRARY_PATH", libraries)]),
+          stdout=Inherit,
+          stderr=Inherit,
+        ).status()
       }
-      [..filtered, "--commands", selected_commands]
-    }
-    let status = @shell.Cmd(
-      if name == "performance" {
-        "moon"
-      } else {
-        observer
-      },
-      if name == "performance" {
-        [
-          "run",
-          workspace + "/tools/performance.mbtx",
-          "--",
-          reports + "/performance",
-          workspace + "/_build/wasm/release/build/cli",
-          prefix + "/bin",
-          selected_commands,
-        ]
-      } else {
-        [..common, "--report-dir", reports + "/" + name, ..options]
-      },
-      cwd=workspace,
-      env=Map([
-        ("LD_LIBRARY_PATH", libraries),
-        ("CMD_BENCH_CORPUS_ROOT", corpus),
-      ]),
-      stdout=Inherit,
-      stderr=Inherit,
-    ).status() catch {
+      Some(code)
+    } catch {
       error => {
         @fs.write_file(reports + "/" + name + "-error.txt", error.to_string())
-        -999
+        None
       }
     }
-    results.push({ "profile": name, "status": status })
+    results.push({
+      "profile": name,
+      "status": status.map(code => Json(code)).unwrap_or(Json::null()),
+    })
     @fs.write_file(
       reports + "/profiles.json",
       Json(results).stringify(indent=2) + "\n",
     )
-    if status != 0 {
+    if status != Some(0) {
       failures += 1
     }
   }

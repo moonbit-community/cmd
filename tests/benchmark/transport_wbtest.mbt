@@ -113,8 +113,8 @@ async test "pipe transport preserves exact binary bytes across producer fragment
     assert_eq(observed.error, None)
     assert_false(observed.timed_out)
     assert_true(finite_positive(observed.elapsed_us))
-    assert_true(files_equal(input, output))
-    assert_true(files_equal(root + "/regular", output))
+    assert_true(@harness.files_equal(input, output))
+    assert_true(@harness.files_equal(root + "/regular", output))
     assert_eq(@fs.read_file(output + ".err").binary(), b"")
   }
   @fs.write_file(input, b"")

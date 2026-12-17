@@ -3,7 +3,7 @@ async fn real_http_output_errors(
   source : String,
   output : String,
 ) -> Array[String] {
-  if files_equal(source, output) {
+  if @harness.files_equal(source, output) {
     []
   } else {
     [

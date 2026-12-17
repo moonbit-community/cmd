@@ -18,20 +18,6 @@ fn field(value : Json, name : String) -> Json {
 }
 
 ///|
-async fn capture(program : String, args : Array[String], log : String) -> Int32 {
-  let output = @process.redirect_to_file(log)
-  defer output.close()
-  @process.run(program, args, stdout=output, stderr=output)
-}
-
-///|
-async fn run_checked(args : Array[String], log : String) -> Unit {
-  guard capture("moon", args, log) == 0 else {
-    fail("performance preparation failed; retained log: " + log)
-  }
-}
-
-///|
 async fn main {
   let args = @env.args()
   guard args.length() == 5 else {
@@ -75,36 +61,18 @@ async fn main {
       } : Json).stringify(indent=2) +
     "\n",
   )
-  run_checked(
-    [
-      "build", "--target", "native", "--release", "--deny-warn", "tests/benchmark",
-      "tests/harness/driver",
-    ],
-    root + "/build-tools.log",
-  )
-  let manifest = @fs.realpath("tests/benchmark/real.json")
-  guard field(@json.parse(@fs.read_file(manifest).text()), "schema") == Json(3) else {
-    fail("performance requires real.json schema3")
-  }
-  let benchmark = @fs.realpath(
-    "_build/native/release/build/mooxCLI/cmd-tests/benchmark/benchmark.exe",
-  )
-  let driver = @fs.realpath(
-    "_build/native/release/build/mooxCLI/cmd-tests/harness/driver/driver.exe",
-  )
   let located = @process.collect_output("which", ["moonrun"])
   guard located.0 == 0 else { fail("moonrun is required") }
   let runtime = @fs.realpath(located.1.text().trim())
   let actual = [
+    "run",
+    "tools/benchmark.mbtx",
+    "--",
     "panels",
-    "--manifest",
-    manifest,
     "--wasm-root",
     wasm,
     "--moonrun",
     runtime,
-    "--correctness-driver",
-    driver,
     "--oracle-bin",
     oracle,
     "--corpus-root",
@@ -115,10 +83,14 @@ async fn main {
   if !args[4].is_empty() {
     actual.append(["--commands", args[4]])
   }
-  let status = capture(benchmark, actual, root + "/panels.log") catch {
+  let status = try {
+    let log = @process.redirect_to_file(root + "/panels.log")
+    defer log.close()
+    Some(@process.run("moon", actual, stdout=log, stderr=log))
+  } catch {
     error => {
       @fs.write_file(root + "/panels-error.txt", error.to_string())
-      -999
+      None
     }
   }
   let report = if @fs.exists(root + "/panels/panels.json") {
@@ -129,7 +101,7 @@ async fn main {
   let required : Int32 = @json.from_json(field(report, "required_workloads")) catch {
     _ => 0
   }
-  let passed = status == 0 &&
+  let passed = status == Some(0) &&
     field(report, "schema") == Json(3) &&
     field(report, "passed") == Json(true) &&
     field(report, "complete") == Json(true) &&
@@ -141,8 +113,14 @@ async fn main {
     (
       {
         "passed": passed,
-        "stage": "complete",
-        "panels_exit_status": status,
+        "stage": if field(report, "complete") == Json(true) {
+          "complete"
+        } else {
+          "incomplete"
+        },
+        "panels_exit_status": status
+        .map(code => Json(code))
+        .unwrap_or(Json::null()),
         "panels_report": root + "/panels/panels.json",
         "required_workloads": required,
         "selected_commands": args[4],

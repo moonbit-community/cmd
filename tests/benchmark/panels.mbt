@@ -260,7 +260,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
     "cases": Json(inventory.cases),
   })
   for path in ["tests/cases/index.json", "tests/benchmark/protection.json"] {
-    fixed.push((path, benchmark_file_sha256(path)))
+    fixed.push((path, @harness.sha256_file(path)))
     fixed.push(
       (
         output + "/policy/" + path,
@@ -268,11 +268,11 @@ async fn run_panels(options : Map[String, String]) -> Bool {
       ),
     )
   }
-  fixed.push((case_path, benchmark_file_sha256(case_path)))
+  fixed.push((case_path, @harness.sha256_file(case_path)))
   frozen["case_corpus"] = Json(case_path)
   let frozen_manifest = output + "/manifest.json"
   write_json(frozen_manifest, Json(frozen))
-  fixed.push((frozen_manifest, benchmark_file_sha256(frozen_manifest)))
+  fixed.push((frozen_manifest, @harness.sha256_file(frozen_manifest)))
   let windows : Array[Json] = []
   let statuses : Array[Int32] = []
   for window in 0..<2 {
@@ -327,7 +327,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   )
   let mut intact = true
   for (path, expected) in fixed {
-    if benchmark_file_sha256(path) != expected {
+    if @harness.sha256_file(path) != expected {
       intact = false
     }
   }

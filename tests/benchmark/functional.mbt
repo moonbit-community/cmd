@@ -105,7 +105,7 @@ async fn execute_functional_side(
   if benchmark_file_recipe(workload.recipe) {
     for name in ["left", "right"] {
       let path = root + "/" + name
-      let digest = benchmark_file_sha256(path)
+      let digest = @harness.sha256_file(path)
       named_inputs.push((path, digest))
       let receipt = directory +
         "/" +
@@ -152,13 +152,13 @@ async fn execute_functional_side(
   if workload.command == "rev" {
     let expected = directory + "/independent-rev.stdout.bin"
     if ascii_reversal_expected(corpus.source, expected) {
-      let valid = files_equal(stdout, expected)
+      let valid = @harness.files_equal(stdout, expected)
       write_json(directory + "/" + side + ".reversal-calibration.json", {
         "relation": "per-record ASCII reversal preserving LF and final unterminated record",
         "passed": valid,
-        "source_sha256": benchmark_file_sha256(corpus.source),
-        "expected_sha256": benchmark_file_sha256(expected),
-        "actual_sha256": benchmark_file_sha256(stdout),
+        "source_sha256": @harness.sha256_file(corpus.source),
+        "expected_sha256": @harness.sha256_file(expected),
+        "actual_sha256": @harness.sha256_file(stdout),
         "role": if candidate {
           "candidate semantic relation"
         } else {
@@ -177,7 +177,7 @@ async fn execute_functional_side(
     }
   }
   for (path, digest) in named_inputs {
-    if benchmark_file_sha256(path) != digest {
+    if @harness.sha256_file(path) != digest {
       errors.push("named input changed during invocation: " + path)
     }
   }
@@ -214,7 +214,7 @@ async fn execute_functional_side(
           environment,
           timeout_ms,
         )
-        files_equal(decoded, corpus.source)
+        @harness.files_equal(decoded, corpus.source)
       } catch {
         failure => {
           errors.push("gzip observer: " + failure.to_string())
@@ -225,7 +225,7 @@ async fn execute_functional_side(
         errors.push("gzip output does not decode to the original input")
       }
     } else if (workload.command == "gunzip" || workload.command == "zcat") &&
-      !files_equal(stdout, corpus.source) {
+      !@harness.files_equal(stdout, corpus.source) {
       errors.push("decoded output differs from the genuine source")
     }
     if workload.expected_stdout is Some(expected) &&
@@ -234,7 +234,7 @@ async fn execute_functional_side(
     }
     if workload.recipe == Some("real-patch-pair") &&
       fixture.args.contains("-o") &&
-      !files_equal(stdout, root + "/right") {
+      !@harness.files_equal(stdout, root + "/right") {
       errors.push(
         "applied patch does not reproduce the complete genuine target release",
       )
@@ -287,13 +287,13 @@ async fn compare_functional_sides(
           bounded_capture(candidate.stdout),
           bounded_capture(upstream.stdout),
         )
-      _ => files_equal(candidate.stdout, upstream.stdout)
+      _ => @harness.files_equal(candidate.stdout, upstream.stdout)
     }
     if !same {
       errors.push("stdout declared relation differs")
     }
   }
-  if !files_equal(candidate.stderr, upstream.stderr) {
+  if !@harness.files_equal(candidate.stderr, upstream.stderr) {
     errors.push("stderr bytes differ")
   }
   errors.append(
@@ -510,7 +510,7 @@ async fn run_functional_row(
     }
   }
   for (path, expected) in input_identities {
-    if benchmark_file_sha256(path) != expected {
+    if @harness.sha256_file(path) != expected {
       failure = Some("input changed during measurement: " + path)
     }
   }
@@ -616,7 +616,7 @@ async fn run_functional(
     artifact_identities.push(
       (
         output + "/local-cases.json",
-        benchmark_file_sha256(output + "/local-cases.json"),
+        @harness.sha256_file(output + "/local-cases.json"),
       ),
     )
   }
@@ -685,7 +685,7 @@ async fn run_functional(
   })
   let mut artifact_integrity = true
   for (path, expected) in artifact_identities {
-    if benchmark_file_sha256(path) != expected {
+    if @harness.sha256_file(path) != expected {
       artifact_integrity = false
     }
   }

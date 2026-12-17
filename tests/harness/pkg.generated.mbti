@@ -73,6 +73,8 @@ pub fn expand_text(String, String, http_base? : String) -> String
 
 pub async fn file_digest(String) -> String
 
+pub async fn files_equal(String, String) -> Bool
+
 pub fn host_platform() -> String
 
 pub fn input_bytes(String?, String?, String) -> Bytes raise Failure
@@ -150,6 +152,8 @@ pub async fn serve_transfer_fixture(@http.Request, @http.ServerConnection, reque
 pub async fn serve_wire_fixture(@socket.Tcp, Array[TransferFixtureRequest], Array[Bytes]) -> Unit
 
 pub fn sha256_bytes(Bytes) -> String
+
+pub async fn sha256_file(String) -> String
 
 pub fn sha256_text(String) -> String
 

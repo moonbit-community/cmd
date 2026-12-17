@@ -59,7 +59,7 @@ It does not regenerate and compare the release candidate as another gate.
 | `public_suffix.mbtx` | Generate/check the pinned PSL table and compare it with the oracle. Called by `check` and `oracle.mbtx`. |
 | `idna.mbtx` | Generate/check pinned Unicode IDNA tables. Called by `check`. |
 | `corpus.mbtx` | Prepare hash-pinned genuine benchmark sources; optionally download them. Called manually or by resource profiles. |
-| `benchmark.mbtx` | Build the Native benchmark and correctness tools, then launch the generic timing engine. Called by `run.mbtx benchmark`. |
+| `benchmark.mbtx` | Build the Native benchmark and correctness tools, then launch the generic timing engine. Used by `run.mbtx benchmark` and the manual performance profile. |
 | `protect.mbtx` | Preserve and compare old/new Wasm artifacts using the registered performance workloads. Manual entry. |
 | `resource_profiles.mbtx` | Set up Linux reference tools and dispatch selected resource/timing profiles. Called by the manual resources workflow. |
 | `performance.mbtx` | Run the real-corpus timing suite and record its complete verdict. Called by `resource_profiles.mbtx`. |
