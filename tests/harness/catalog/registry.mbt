@@ -117,6 +117,9 @@ fn validate_workspace_cases(
       entry.platforms == fixture.host_platforms.unwrap_or([]) else {
       fail("case binding mismatch: " + fixture.id)
     }
+    if fixture.expected_rejection is Some(_) && entry.status != "boundary" {
+      fail("expected rejection requires a boundary: " + fixture.id)
+    }
     let aliases = fixture.aliases.unwrap_or([])
     // Qualified aliases also preserve older benchmark behavior references.
     if !entry.aliases.is_empty() || !aliases.is_empty() {

@@ -31043,7 +31043,7 @@
     {
       "behavior_id": "case:proof-chmod-reference-boundary-preserves-mode",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "proof-chmod-reference-boundary-preserves-mode",
@@ -114694,7 +114694,7 @@
     {
       "behavior_id": "case:chmod-silent-windows-short",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-silent-windows-short",
@@ -114707,7 +114707,7 @@
     {
       "behavior_id": "case:chmod-silent-windows-long",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-silent-windows-long",
@@ -114720,7 +114720,7 @@
     {
       "behavior_id": "case:chmod-silent-windows-recursive",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-silent-windows-recursive",
@@ -117698,7 +117698,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-h-leaf",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-h-leaf",
@@ -117711,7 +117711,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-no-deref-dir-link",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-no-deref-dir-link",
@@ -117724,7 +117724,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-h-dangling",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-h-dangling",
@@ -117763,7 +117763,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-rp-h-leaf",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-rp-h-leaf",
@@ -117776,7 +117776,7 @@
     {
       "behavior_id": "case:chmod-link-mode-macos-last-nofollow",
       "command": "chmod",
-      "status": "supported",
+      "status": "boundary",
       "implementation": "json-case",
       "source": "tests/cases/chmod.json",
       "case_id": "chmod-link-mode-macos-last-nofollow",

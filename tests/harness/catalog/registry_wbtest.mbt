@@ -39,6 +39,16 @@ test "runtime index rejects duplicate identities and invalid release selections"
     "aliases": ["old-echo"],
   })
   ignore(validate(index, workspace_cases=[fixture]))
+  let rejected = {
+    ..fixture,
+    expected_rejection: Some("unavailable"),
+    expected_status: 1,
+  }
+  try validate(index, workspace_cases=[rejected]) catch {
+    Failure(message) => assert_true(message.contains("expected rejection"))
+  } noraise {
+    _ => fail("rejection registered as supported")
+  }
   for
     entries in [
       [],

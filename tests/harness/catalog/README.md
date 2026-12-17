@@ -8,7 +8,8 @@ versions come from each command's `moon.mod`.
 
 Validation resolves case IDs, aliases and qualified behavior IDs in one lookup
 table. The current manifest and index must agree on case and scenario ownership,
-platforms and aliases. Qualified `case:` aliases preserve benchmark references.
+platforms and aliases. A case with an explicit rejection expectation requires
+boundary status. Qualified `case:` aliases preserve benchmark references.
 Release policy can select an old ID, but selecting both IDs for one case fails.
 Frozen published expectations and diagnostic subsets remain independent.
 
