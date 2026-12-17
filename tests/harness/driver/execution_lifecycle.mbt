@@ -28,3 +28,38 @@ async fn retain_execution_failure(
       })
   }
 }
+
+///|
+// A task group stops its no_wait children before running the group defers.
+// Register the TLS directory before startup so a missing certificate or a
+// cancelled handshake cannot leave it behind, even if no URL was returned.
+async fn with_network_fixtures(
+  cases : Array[@harness.Case],
+  fixture_directory : String,
+  execute : async (String?, String?) -> Unit,
+) -> Unit {
+  @async.with_task_group(group => {
+    let http = if cases.any(item => item.platform_applies() && item.needs_http()) {
+      let (_, reader, url) = @harness.spawn_http_fixture_process(group)
+      group.add_defer(() => reader.close())
+      Some(url)
+    } else {
+      None
+    }
+    let https = if cases.any(item => {
+        item.platform_applies() && item.needs_https()
+      }) {
+      let root = @fs.tmpdir(prefix="mooncmd-https-")
+      group.add_defer(() => @fs.rmdir(root, recursive=true))
+      let (_, url) = @harness.spawn_https_fixture_process(
+        group,
+        root,
+        fixture_directory~,
+      )
+      Some(url)
+    } else {
+      None
+    }
+    execute(http, https)
+  })
+}

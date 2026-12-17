@@ -334,12 +334,20 @@ async fn create_fixture_entry(
 
 ///|
 pub fn is_network_case(fixture : Case) -> Bool {
-  fixture.args.any(arg => {
-    arg.contains("${HTTP_BASE}") || arg.contains("${HTTPS_BASE}")
-  }) ||
-  fixture.stdin_text.unwrap_or("").contains("${HTTP_BASE}") ||
-  fixture.environment.values().any(value => value.contains("${HTTP_BASE}")) ||
-  fixture.files.any(file => {
+  fixture.needs_http() || fixture.needs_https()
+}
+
+///|
+pub fn Case::needs_https(self : Case) -> Bool {
+  self.args.any(arg => arg.contains("${HTTPS_BASE}"))
+}
+
+///|
+pub fn Case::needs_http(self : Case) -> Bool {
+  self.args.any(arg => arg.contains("${HTTP_BASE}")) ||
+  self.stdin_text.unwrap_or("").contains("${HTTP_BASE}") ||
+  self.environment.values().any(value => value.contains("${HTTP_BASE}")) ||
+  self.files.any(file => {
     file.content_text.unwrap_or("").contains("${HTTP_BASE}") ||
     file.content_hex
     .unwrap_or("")

@@ -235,6 +235,8 @@ pub(all) struct Case {
 }
 pub fn Case::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Case::input(Self, root? : String, http_base? : String) -> Bytes raise Failure
+pub fn Case::needs_http(Self) -> Bool
+pub fn Case::needs_https(Self) -> Bool
 pub fn Case::platform_applies(Self) -> Bool
 pub fn Case::to_json(Self) -> @json.Json
 pub fn Case::to_repr(Self) -> @debug.Repr
