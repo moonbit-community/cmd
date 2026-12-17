@@ -41,7 +41,7 @@ by themselves establish a measured speedup or reduced peak RSS.
 | --- | --- | --- |
 | [nl](../../commands/nl/internal/driver/numbering.mbt) | Cached record admission and coalesced number/record output | Sections, blank groups, number advancement and empty-input allocation |
 | [sed](../../commands/sed/internal/driver/execute.mbt) | Cached records, address-free selection and coalesced output | Flush before external input, completion or a later script error; n/N and append ordering |
-| [join](../../commands/join/output.mbt) | Complete joined-record output | Duplicate-key products, unpaired records and separators |
+| [join](../../commands/join/internal/driver/main.mbt) | Complete joined-record output in `write_joined` | Duplicate-key products, unpaired records and separators |
 | [comm](../../commands/comm/internal/driver/merge.mbt) | Merge already available immutable records until I/O is needed | Ordering diagnostics, column selection and ownership across refills |
 | [rg](search.md) / grep | Complete record or span admission | Match accounting, context, early stop and explicit line buffering |
 

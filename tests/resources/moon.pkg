@@ -6,7 +6,8 @@ import {
   "moonbitlang/core/bench",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
-  "moonbitlang/x/crypto",
+  "mooxCLI/cmd-tests/harness",
+  "moonbitlang/async/os_error",
 }
 
 supported_targets = "native"

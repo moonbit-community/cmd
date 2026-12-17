@@ -13,25 +13,26 @@ async fn main {
     }
     options[args[index]] = args[index + 1]
   }
-  let directory = options.get("--report-dir").unwrap()
-  let wasm = @fs.realpath(options.get("--wasm-root").unwrap())
-  let moonrun = @fs.realpath(options.get("--moonrun").unwrap())
-  let oracle = @fs.realpath(options.get("--oracle-bin").unwrap())
-  let commands = options
-    .get("--commands")
-    .unwrap_or(
-      "rev,strings,split,csplit,tac,column,sort,grep,gzip,diff,cut,uniq,wc",
-    )
-    .split(",")
-    .map(value => value.to_owned())
-    .collect()
+  for key in ["--report-dir", "--wasm-root", "--moonrun", "--oracle-bin"] {
+    guard options.get(key) is Some(value) && !value.is_empty() else {
+      fail("missing resource option: " + key)
+    }
+  }
+  let directory = options["--report-dir"]
+  let wasm = @fs.realpath(options["--wasm-root"])
+  let moonrun = @fs.realpath(options["--moonrun"])
+  let oracle = @fs.realpath(options["--oracle-bin"])
+  let supported = [
+    "rev", "strings", "split", "csplit", "tac", "column", "sort", "grep", "gzip",
+    "diff", "cut", "uniq", "wc",
+  ]
+  let commands = match options.get("--commands") {
+    Some(names) => names.split(",").map(name => name.to_owned()).to_array()
+    None => supported
+  }
   let seen : Set[String] = Set([])
   for command in commands {
-    guard [
-        "rev", "strings", "split", "csplit", "tac", "column", "sort", "grep", "gzip",
-        "diff", "cut", "uniq", "wc",
-      ].contains(command) &&
-      !seen.contains(command) else {
+    guard supported.contains(command) && !seen.contains(command) else {
       fail("unknown, empty or duplicate resource command: " + command)
     }
     seen.insert(command)
@@ -43,7 +44,9 @@ async fn main {
     .unwrap_or("8388608,67108864,536870912")
     .split(",") {
     let size = @string.parse_int64(value)
-    guard size > 0 else { fail("resource sizes must be positive") }
+    guard size > 0 && !sizes.contains(size) else {
+      fail("resource sizes must be positive and unique")
+    }
     sizes.push(size)
   }
   let long_option = options.get("--long-record").unwrap_or("false")
@@ -61,9 +64,12 @@ async fn main {
   guard timeout > 0 else { fail("resource timeout must be positive") }
   let rss_mode = options.get("--kernel-rss").unwrap_or("sampled")
   guard rss_mode == "sampled" || rss_mode == "linux" else {
-    fail("--kernel-rss must be linux")
+    fail("--kernel-rss must be sampled or linux")
   }
   let kernel = rss_mode == "linux"
+  guard !kernel || @async.platform is Linux else {
+    fail("kernel RSS requires Linux GNU time")
+  }
   @fs.mkdir(directory, recursive=true, allow_exist=false)
   let root = @fs.realpath(directory)
   let metadata : Json = {
@@ -71,7 +77,7 @@ async fn main {
     "sample_interval_ms": if kernel {
       0
     } else {
-      100
+      SAMPLE_INTERVAL_MS
     },
     "measurement": if kernel {
       "Linux GNU time %M reports kernel ru_maxrss in KiB, converted to bytes; file redirects retain byte/effect comparison; first output and sampled fields are unavailable; observer and time supervisor are outside candidate RSS"
@@ -91,8 +97,8 @@ async fn main {
     "blind_holdout": false,
     "general_performance_acceptance": false,
     "evidence_role": "synthetic-resource-regression",
-    "record_keys": "deterministic varying decimal keys; legacy mixed-synthetic widths7/89/4097/65537/128 with NUL/0xff on byte profiles; diff and csplit select ordinary80 or short-byte-dominant mixed32/64/96/128/512/4096 ASCII content modes",
-    "command_specific_overrides": "diff selects distinct-equal, sparse interior insert/delete and distributed interior edit modes; csplit selects repeated interior SECTION boundaries; these content modes use many short records; long-record additionally retains a separately named single-record-control control for each command",
+    "record_keys": "deterministic varying decimal keys; mixed-synthetic widths 7/89/4097/65537/128 with NUL/0xff on byte profiles; diff and csplit select ordinary 80 or short-byte-dominant mixed 32/64/96/128/512/4096 ASCII content modes",
+    "command_specific_overrides": "diff selects distinct-equal, sparse interior insert/delete and distributed interior edit modes; csplit selects repeated interior SECTION boundaries; these content modes use many short records; long-record additionally retains a separately named single-record control for each command",
   }
   @fs.write_file(root + "/metadata.json", metadata.stringify(indent=2))
   let summary = @fs.create(root + "/summary.jsonl")
@@ -101,9 +107,7 @@ async fn main {
   for size in sizes {
     let input = root + "/input-" + size.to_string()
     let changed = input + ".changed"
-    let mut last_record = -1L
-    let mut last_binary = false
-    let mut last_shape = ""
+    let mut previous : InputLayout? = None
     let mut content_features : ContentInput? = None
     for command in commands {
       let regimes = if command == "diff" {
@@ -120,37 +124,24 @@ async fn main {
       }
       for regime in regimes {
         let single_record = regime == "single-record-control"
-        let content = (command == "diff" || command == "csplit") &&
-          !single_record
-        let record = if content { 80L } else if long { size } else { 80L }
-        let mixed = !single_record &&
-          distribution == "mixed-synthetic" &&
-          (content || !long)
-        let binary = !single_record &&
-          distribution == "mixed-synthetic" &&
-          command != "rev" &&
-          !content
-        let shape = if single_record {
-          "single-record-control"
-        } else if command == "csplit" {
-          "interior-sections"
-        } else if command == "diff" {
-          "short-content"
-        } else {
-          "legacy-profile"
-        }
-        if record != last_record || binary != last_binary || shape != last_shape {
-          if content {
-            content_features = Some(
-              write_content_input(input, size, mixed, command == "csplit"),
-            )
+        let layout = input_layout(
+          command,
+          regime,
+          long,
+          distribution == "mixed-synthetic",
+        )
+        let content = layout is (DiffRecords | Sections)
+        let record = if layout is LongRecord { size } else { 80L }
+        let mixed = distribution == "mixed-synthetic" && !(layout is LongRecord)
+        let binary = layout is MixedBytes
+        if previous != Some(layout) {
+          content_features = if content {
+            Some(write_content_input(input, size, mixed, layout is Sections))
           } else {
-            content_features = None
             write_input(input, size, record, mixed, binary)
+            None
           }
-          last_record = record
-          last_binary = binary
-          last_shape = shape
+          previous = Some(layout)
         }
         let content_recipe : Json = if single_record {
           if command == "diff" {
@@ -205,9 +196,9 @@ async fn main {
         } else {
           Json::null()
         }
-        let input_hash = resource_sha256(input)
+        let input_hash = @harness.sha256_file(input)
         let changed_hash = if command == "diff" {
-          Some(resource_sha256(changed))
+          Some(@harness.sha256_file(changed))
         } else {
           None
         }
@@ -247,8 +238,8 @@ async fn main {
           "right_sha256": changed_hash,
           "requested_long_record": long,
           "actual_many_short_records": content,
-          "single_record_record_control": single_record,
-          "actual_single_record": single_record || (!content && long),
+          "single_record_control": single_record,
+          "actual_single_record": layout is LongRecord,
           "recipe": content_recipe,
         }
         @fs.write_file(
@@ -271,10 +262,10 @@ async fn main {
           timeout,
           kernel~,
         )
-        guard resource_sha256(input) == input_hash &&
+        guard @harness.sha256_file(input) == input_hash &&
           (
             changed_hash is None ||
-            Some(resource_sha256(changed)) == changed_hash
+            Some(@harness.sha256_file(changed)) == changed_hash
           ) else {
           fail(
             "resource candidate changed a shared input; refusing to run the oracle on different bytes",
@@ -288,10 +279,10 @@ async fn main {
           timeout,
           kernel~,
         )
-        guard resource_sha256(input) == input_hash &&
+        guard @harness.sha256_file(input) == input_hash &&
           (
             changed_hash is None ||
-            Some(resource_sha256(changed)) == changed_hash
+            Some(@harness.sha256_file(changed)) == changed_hash
           ) else {
           fail("resource oracle changed a shared input")
         }
@@ -301,74 +292,14 @@ async fn main {
         } else {
           0
         }
-        let mut same = !candidate.timed_out &&
-          !reference.timed_out &&
-          candidate.status == expected &&
-          reference.status == expected &&
+        let same = candidate.status == Some(expected) &&
+          reference.status == Some(expected) &&
+          candidate.residual_temp_entries == 0 &&
           @fs.file_size(directory + "/candidate/stderr") == 0L &&
-          @fs.file_size(directory + "/oracle/stderr") == 0L
-        if command == "gzip" && same {
-          same = decode(
-              oracle + "/gzip",
-              directory + "/candidate/stdout",
-              directory + "/decoded-candidate",
-            ) &&
-            decode(
-              oracle + "/gzip",
-              directory + "/oracle/stdout",
-              directory + "/decoded-oracle",
-            ) &&
-            equal_files(input, directory + "/decoded-candidate") &&
-            equal_files(input, directory + "/decoded-oracle")
-        } else if same {
-          same = equal_files(
-            directory + "/candidate/stdout",
-            directory + "/oracle/stdout",
+          @fs.file_size(directory + "/oracle/stderr") == 0L &&
+          outputs_match(
+            command, directory, input, oracle, expected, content_features,
           )
-        }
-        same = same &&
-          equal_effects(
-            directory + "/candidate/effects",
-            directory + "/oracle/effects",
-          ) &&
-          candidate.residual_temp_files == 0 &&
-          candidate.residual_temp_entries == 0
-        if command == "csplit" && same {
-          same = candidate.output_bytes == 0L && reference.output_bytes == 0L
-          if single_record {
-            same = same &&
-              single_record_fragments_match(
-                input,
-                directory + "/candidate/effects",
-              ) &&
-              single_record_fragments_match(
-                input,
-                directory + "/oracle/effects",
-              )
-          } else {
-            let features = content_features.unwrap()
-            same = same &&
-              content_fragments_match(
-                input,
-                directory + "/candidate/effects",
-                features,
-              ) &&
-              content_fragments_match(
-                input,
-                directory + "/oracle/effects",
-                features,
-              )
-          }
-        }
-        if command == "diff" && regime == "distinct-equal-content" && same {
-          same = candidate.output_bytes == 0L && reference.output_bytes == 0L
-        } else if command == "diff" && same {
-          same = candidate.output_bytes > 0L && reference.output_bytes > 0L
-        }
-        if command == "diff" && same {
-          same = @fs.readdir(directory + "/candidate/effects").is_empty() &&
-            @fs.readdir(directory + "/oracle/effects").is_empty()
-        }
         let result : Json = {
           "command": command,
           "regime": regime,
@@ -383,12 +314,12 @@ async fn main {
             record.to_string()
           },
           "distribution": distribution,
-          "actual_distribution": if single_record {
+          "actual_distribution": if layout is LongRecord {
             "ascii-single-record"
           } else {
             distribution
           },
-          "single_record_record_control": single_record,
+          "single_record_control": single_record,
           "binary_markers": binary,
           "expected_status": expected,
           "input_identities": input_identity,
@@ -401,7 +332,7 @@ async fn main {
         @fs.write_file(directory + "/result.json", result.stringify(indent=2))
         summary.write(result.stringify() + "\n")
         println(
-          "resource done \{command} bytes=\{size} equal=\{same} rss=\{candidate.sampled_rss_bytes} temp=\{candidate.sampled_temp_bytes}",
+          "resource done \{command} bytes=\{size} equal=\{same} rss=\{candidate.kernel_peak_rss_bytes.unwrap_or(candidate.sampled_rss_bytes)} temp=\{candidate.sampled_temp_bytes}",
         )
         if same {
           for side in ["candidate", "oracle"] {

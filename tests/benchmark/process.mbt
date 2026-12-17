@@ -59,26 +59,3 @@ async fn measure_invocation(
     error,
   }
 }
-
-///|
-// Large captures are compared after timing without retaining them in memory.
-async fn files_equal(left : String, right : String) -> Bool {
-  let left_file = @fs.open(left, mode=ReadOnly)
-  defer left_file.close()
-  let right_file = @fs.open(right, mode=ReadOnly)
-  defer right_file.close()
-  let size = left_file.size()
-  if size != right_file.size() {
-    return false
-  }
-  let mut offset = 0L
-  while offset < size {
-    let count = (size - offset).min(65536L).to_int()
-    if left_file.read_exactly_at(count, position=offset) !=
-      right_file.read_exactly_at(count, position=offset) {
-      return false
-    }
-    offset += count.to_int64()
-  }
-  true
-}

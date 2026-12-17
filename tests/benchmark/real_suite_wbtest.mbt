@@ -112,6 +112,28 @@ async test "real rows cannot claim fragmented input through the separate slow-ou
 }
 
 ///|
+async test "protection profiles require every workload exactly once under its owner" {
+  let (_, _, coverage, rows) = real_test_registry()
+  let policy = @json.parse(
+    @fs.read_file(real_registry_path("tests/benchmark/protection.json")).text(),
+  )
+  assert_eq(protection_errors(policy, coverage, rows), [])
+  guard policy is Object(fields) &&
+    fields["profiles"] is Object(profiles) &&
+    profiles["cat"] is Array([first, _, .. rest]) else {
+    fail("missing cat profiles")
+  }
+  let replaced = profiles.copy()
+  replaced["cat"] = Json([first, first, ..rest])
+  let extra = profiles.copy()
+  extra["undeclared"] = Json([first])
+  for changed in [replaced, extra] {
+    let registry = real_test_replace(policy, "profiles", Json(changed))
+    assert_false(protection_errors(registry, coverage, rows).is_empty())
+  }
+}
+
+///|
 async test "real coverage cannot remove a required command together with all its rows" {
   let (manifest, catalog, coverage, rows) = real_test_registry()
   let commands = real_array(real_field(coverage, "commands"))

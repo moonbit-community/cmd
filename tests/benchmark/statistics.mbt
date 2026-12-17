@@ -1,4 +1,19 @@
 ///|
+const BLOCK_PAIRS : Int32 = 21
+
+///|
+const BLOCKS : Int32 = 5
+
+///|
+const FORMAL_PAIRS : Int32 = BLOCKS * BLOCK_PAIRS
+
+///|
+const MAD_LIMIT : Double = 0.05
+
+///|
+const DRIFT_LIMIT : Double = 0.10
+
+///|
 #derive(ToJson)
 priv enum PairOrder {
   CandidateFirst
@@ -26,9 +41,9 @@ priv struct SamplingPlan {
 fn sampling_plan() -> SamplingPlan {
   {
     warmups: Array::makei(5, index => pair_order(index + 1)),
-    pairs: Array::makei(105, index => {
+    pairs: Array::makei(FORMAL_PAIRS, index => {
       index,
-      block: index / 21,
+      block: index / BLOCK_PAIRS,
       order: pair_order(index),
     }),
     bootstrap_seed: b"0123456789abcdef0123456789abcdef",
@@ -137,19 +152,21 @@ fn side_statistics(values : Array[Double]) -> SideStatistics {
   sorted.sort()
   let median_us = median_sorted(sorted)
   let mad_us = median(values.map(value => (value - median_us).abs()))
-  let block_medians_us = Array::makei(5, block => {
-    median(Array::makei(21, index => values[block * 21 + index]))
+  let block_medians_us = Array::makei(BLOCKS, block => {
+    median(
+      Array::makei(BLOCK_PAIRS, index => values[block * BLOCK_PAIRS + index]),
+    )
   })
   let sorted_blocks = block_medians_us.copy()
   sorted_blocks.sort()
-  let block_drift = (sorted_blocks[4] - sorted_blocks[0]) / median_us
+  let block_drift = (sorted_blocks[BLOCKS - 1] - sorted_blocks[0]) / median_us
   {
     median_us,
     p95_us: percentile_sorted(sorted, 95, 100),
     mad_us,
     block_medians_us,
     block_drift,
-    noisy: mad_us / median_us > 0.05 || block_drift > 0.10,
+    noisy: mad_us / median_us > MAD_LIMIT || block_drift > DRIFT_LIMIT,
   }
 }
 
@@ -196,11 +213,11 @@ fn summarize_row(
       reasons: ["execution or correctness check failed"],
     }
   }
-  if samples.length() != 105 {
+  if samples.length() != FORMAL_PAIRS {
     return {
       verdict: Inconclusive,
       statistics: None,
-      reasons: ["requires 105 complete measured pairs"],
+      reasons: ["requires \{FORMAL_PAIRS} complete measured pairs"],
     }
   }
   if samples.any(pair => {

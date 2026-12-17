@@ -72,7 +72,7 @@ async fn main {
   let args = @env.args()[1:]
   if args.is_empty() || args.contains("--help") {
     println(
-      "Usage: benchmark panels|baseline|run|probe --wasm-root ABS --moonrun ABS --oracle-bin ABS --correctness-driver ABS --corpus-root ABS --report-dir FRESH [--baseline-wasm-root ABS] [--commands NAMES]\n       benchmark inventory [--manifest FILE] [--commands NAMES]\n       benchmark report --report-dir DIR\n       Default manifest: real.json (schema3). One data-driven genuine-corpus suite for every measured command. Independent local contracts run before timing. Panels require two windows of nine pairs; run retains105pairs. Only schema3 complete real-source workloads are supported.",
+      "Usage: benchmark panels|baseline|run|probe --wasm-root ABS --moonrun ABS --oracle-bin ABS --correctness-driver ABS --corpus-root ABS --report-dir FRESH [--baseline-wasm-root ABS] [--commands NAMES]\n       benchmark inventory [--manifest FILE] [--commands NAMES]\n       benchmark report --report-dir DIR\n       Default manifest: real.json (schema3). One data-driven genuine-corpus suite for every measured command. Independent local contracts run before timing. Panels require two windows of nine pairs; run retains 105 pairs. Only schema3 complete real-source workloads are supported.",
     )
     return
   }
@@ -97,27 +97,11 @@ async fn main {
   match args[0] {
     "panels" => if !run_panels(options) { @env.exit(1) }
     "inventory" =>
-      println(Json(functional_inventory(options)).stringify(indent=2))
-    "run" => {
-      require_frozen_timing_backend(options)
-      guard !options.contains("--probe-pairs") && !options.contains("--window") else {
-        fail(
-          "diagnostic sampling requires probe; run retains its full formal sampling",
-        )
-      }
-      if !run_functional(options, sample=true) {
+      println(Json(functional_inventory(options).rows).stringify(indent=2))
+    "run" | "baseline" | "probe" =>
+      if !run_functional(options, measurement(args[0], options)) {
         @env.exit(1)
       }
-    }
-    "baseline" => if !run_functional(options, sample=false) { @env.exit(1) }
-    "probe" => {
-      if !options.contains("--probe-pairs") {
-        options["--probe-pairs"] = "9"
-      }
-      if !run_functional(options, sample=true) {
-        @env.exit(1)
-      }
-    }
     "report" => {
       guard options.get("--report-dir") is Some(directory) else {
         fail("report requires --report-dir")

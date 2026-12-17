@@ -1,4 +1,10 @@
 ///|
+const PANEL_PAIRS : Int32 = 9
+
+///|
+const SLOWDOWN_LIMIT : Double = 1.05
+
+///|
 fn panel_number(value : Json, field : String) -> Double raise {
   guard value is Object(fields) &&
     fields.get(field) is Some(Number(number, ..)) &&
@@ -14,34 +20,43 @@ fn panel_drift(a : Double, b : Double) -> Double {
 }
 
 ///|
+fn panel_rows(report : Json) -> Map[String, Json] {
+  let index : Map[String, Json] = Map([])
+  for row in real_array(real_field(report, "rows")) {
+    guard row is { "workload": { "id": String(id), .. }, .. } &&
+      !index.contains(id) else {
+      return Map([])
+    }
+    index[id] = row
+  }
+  index
+}
+
+///|
 fn combine_panel_windows(
   first : Json,
   second : Json,
   expected : Array[String],
   old_new : Bool,
 ) -> Json {
-  let left = real_array(real_field(first, "rows"))
-  let right = real_array(real_field(second, "rows"))
+  let left = panel_rows(first)
+  let right = panel_rows(second)
   let result : Array[Json] = []
-  let mut passed = [first, second].all(report => {
-      report is { "passed": True, "artifact_integrity": True, .. }
-    }) &&
-    !expected.is_empty() &&
+  let mut complete = !expected.is_empty() &&
+    Set(expected).length() == expected.length() &&
     left.length() == expected.length() &&
-    right.length() == expected.length()
-  let seen : Set[String] = Set([])
+    right.length() == expected.length() &&
+    [first, second].all(report => {
+      report is { "sampled": True, .. } &&
+      real_field(report, "schema") == Json(3) &&
+      real_field(report, "probe_pairs") == Json(PANEL_PAIRS)
+    })
+  let mut passed = [first, second].all(report => {
+    report is { "passed": True, "artifact_integrity": True, .. }
+  })
   for id in expected {
-    if seen.contains(id) {
-      passed = false
-    }
-    seen.insert(id)
-    let matches = fn(row : Json) {
-      row is { "workload": { "id": String(value), .. }, .. } && value == id
-    }
-    let a = left.filter(matches)
-    let b = right.filter(matches)
-    if a.length() != 1 || b.length() != 1 {
-      passed = false
+    guard left.get(id) is Some(a) && right.get(id) is Some(b) else {
+      complete = false
       result.push({
         "id": id,
         "passed": false,
@@ -49,17 +64,22 @@ fn combine_panel_windows(
       })
       continue
     }
-    let correct = [a[0], b[0]].all(row => {
+    let am = real_field(a, "probe")
+    let bm = real_field(b, "probe")
+    let ready = real_field(a, "workload") == real_field(b, "workload") &&
+      [a, b].all(row => {
         row
         is {
           "status": String("checked"),
-          "probe": { "complete": True, "passed": True, .. },
+          "probe": { "complete": True, .. },
           ..
-        }
-      }) &&
-      real_field(a[0], "workload") == real_field(b[0], "workload")
-    let am = real_field(a[0], "probe")
-    let bm = real_field(b[0], "probe")
+        } &&
+        real_field(real_field(row, "probe"), "pairs") == Json(PANEL_PAIRS)
+      })
+    complete = complete && ready
+    let correct = ready &&
+      am is { "passed": True, .. } &&
+      bm is { "passed": True, .. }
     let verdict : Json = try {
       let ac = panel_number(am, "candidate_median_us")
       let bc = panel_number(bm, "candidate_median_us")
@@ -68,9 +88,9 @@ fn combine_panel_windows(
       let cd = panel_drift(ac, bc)
       let rd = panel_drift(ar, br)
       let qualified = correct &&
-        cd <= 0.10 &&
-        rd <= 0.10 &&
-        (!old_new || (ac / ar <= 1.05 && bc / br <= 1.05))
+        cd <= DRIFT_LIMIT &&
+        rd <= DRIFT_LIMIT &&
+        (!old_new || (ac / ar <= SLOWDOWN_LIMIT && bc / br <= SLOWDOWN_LIMIT))
       passed = passed && qualified
       {
         "id": id,
@@ -82,14 +102,15 @@ fn combine_panel_windows(
       }
     } catch {
       error => {
-        passed = false
+        complete = false
         { "id": id, "passed": false, "detail": error.to_string() }
       }
     }
     result.push(verdict)
   }
   {
-    "passed": passed,
+    "passed": complete && passed,
+    "complete": complete,
     "rows": result,
     "required_rows": expected.length(),
     "windows": 2,
@@ -98,20 +119,23 @@ fn combine_panel_windows(
 }
 
 ///|
-async fn panel_stage_root(
+async fn freeze_wasm_root(
   root : String,
   target : String,
   commands : Set[String],
+  identities : Array[(String, String)],
 ) -> String {
+  let nested = @fs.exists(root + "/cli")
   @fs.mkdir(target + "/cli", recursive=true)
   for command in commands {
     @fs.mkdir(target + "/cli/" + command)
-    let source = if @fs.exists(root + "/cli") {
+    let source = if nested {
       @harness.wasm_path(root, command)
     } else {
       root + "/" + command + "/" + command + ".wasm"
     }
-    ignore(freeze_benchmark_file(source, @harness.wasm_path(target, command)))
+    let copy = @harness.wasm_path(target, command)
+    identities.push((copy, freeze_benchmark_file(source, copy)))
   }
   target
 }
@@ -143,12 +167,9 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   guard !options.contains("--probe-pairs") && !options.contains("--window") else {
     fail("unified panels fix two windows of nine measured pairs")
   }
-  let rows = functional_inventory(options)
-  let manifest_path = options
-    .get("--manifest")
-    .unwrap_or("tests/benchmark/real.json")
-  let original = @json.parse(@fs.read_file(manifest_path).text())
-  guard original is Object(fields) && real_field(original, "schema") == Json(3) else {
+  let inventory = functional_inventory(options)
+  let rows = inventory.rows
+  guard inventory.manifest is Object(fields) else {
     fail("all new panels use the unified real-corpus schema3 manifest")
   }
   @fs.mkdir(output, recursive=true, allow_exist=false)
@@ -157,17 +178,19 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   @fs.mkdir(output + "/policy/tests/cases/generated", recursive=true)
   @fs.mkdir(output + "/policy/tests/benchmark", recursive=true)
   let actual = options.copy()
-  let commands = real_selected_commands(options, rows)
-  actual["--wasm-root"] = panel_stage_root(
+  let commands = inventory.commands
+  actual["--wasm-root"] = freeze_wasm_root(
     options["--wasm-root"],
     output + "/input-candidate",
     commands,
+    fixed,
   )
   if options.get("--baseline-wasm-root") is Some(root) {
-    actual["--baseline-wasm-root"] = panel_stage_root(
+    actual["--baseline-wasm-root"] = freeze_wasm_root(
       root,
       output + "/input-baseline",
       commands,
+      fixed,
     )
   }
   for
@@ -197,14 +220,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
       ),
     ),
   )
-  let references : Set[String] = Set([])
-  for row in rows {
-    references.insert(row.command)
-  }
-  for name in benchmark_observers(rows) {
-    references.insert(name)
-  }
-  for name in references {
+  for name in benchmark_references(rows) {
     let suffix = "/" +
       name +
       (if @async.platform is Windows { ".exe" } else { "" })
@@ -227,13 +243,13 @@ async fn run_panels(options : Map[String, String]) -> Bool {
       ("source_catalog", "sources.json"),
       ("coverage_registry", "coverage.json"),
     ] {
-    let source = real_registry_path(real_text(real_field(original, field)))
+    let source = real_registry_path(
+      real_text(real_field(inventory.manifest, field)),
+    )
     let target = output + "/" + name
     fixed.push((target, freeze_benchmark_file(source, target)))
     frozen[field] = Json(target)
   }
-  let manifest : FunctionalManifest = @json.from_json(original)
-  let cases = @harness.load_cases(manifest.case_corpus)
   let case_path = output + "/cases.json"
   let command_catalog = @json.parse(
     @fs.read_file("tests/cases/manifest.json").text(),
@@ -241,10 +257,10 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   write_json(case_path, {
     "schema": 2,
     "commands": real_field(command_catalog, "commands"),
-    "cases": Json(cases),
+    "cases": Json(inventory.cases),
   })
   for path in ["tests/cases/index.json", "tests/benchmark/protection.json"] {
-    fixed.push((path, benchmark_file_sha256(path)))
+    fixed.push((path, @harness.sha256_file(path)))
     fixed.push(
       (
         output + "/policy/" + path,
@@ -252,19 +268,11 @@ async fn run_panels(options : Map[String, String]) -> Bool {
       ),
     )
   }
-  fixed.push((case_path, benchmark_file_sha256(case_path)))
+  fixed.push((case_path, @harness.sha256_file(case_path)))
   frozen["case_corpus"] = Json(case_path)
   let frozen_manifest = output + "/manifest.json"
   write_json(frozen_manifest, Json(frozen))
-  fixed.push((frozen_manifest, benchmark_file_sha256(frozen_manifest)))
-  for key in ["--wasm-root", "--baseline-wasm-root"] {
-    if actual.get(key) is Some(root) {
-      for command in commands {
-        let file = @harness.wasm_path(root, command)
-        fixed.push((file, benchmark_file_sha256(file)))
-      }
-    }
-  }
+  fixed.push((frozen_manifest, @harness.sha256_file(frozen_manifest)))
   let windows : Array[Json] = []
   let statuses : Array[Int32] = []
   for window in 0..<2 {
@@ -286,7 +294,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
       "--report-dir",
       target,
       "--probe-pairs",
-      "9",
+      PANEL_PAIRS.to_string(),
       "--window",
       window.to_string(),
     ]
@@ -319,7 +327,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   )
   let mut intact = true
   for (path, expected) in fixed {
-    if benchmark_file_sha256(path) != expected {
+    if @harness.sha256_file(path) != expected {
       intact = false
     }
   }
@@ -330,7 +338,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   write_json(output + "/panels.json", {
     "schema": 3,
     "passed": passed,
-    "complete": true,
+    "complete": real_field(combined, "complete"),
     "artifact_integrity": intact,
     "windows": 2,
     "comparison": combined,

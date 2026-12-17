@@ -14,17 +14,23 @@ fn panel_test_report(metric : Json, args~ : Array[String] = []) -> Json raise {
   }
   // Exercise the actual producer's derived field encoding, not a hand-written
   // approximation of Option's standalone JSON representation.
-  { "passed": true, "artifact_integrity": true, "rows": ToJson::to_json([row]) }
+  {
+    "schema": 3,
+    "sampled": true,
+    "probe_pairs": 9,
+    "passed": true,
+    "artifact_integrity": true,
+    "rows": ToJson::to_json([row]),
+  }
 }
 
 ///|
 test "required panels consume actual serialized rows and reject independent gate failures" {
-  let metric : Json = {
-    "complete": true,
-    "passed": true,
-    "candidate_median_us": 10.0,
-    "upstream_median_us": 10.0,
-  }
+  let metric = probe_summary(
+    Array::make(9, { candidate_us: 10.0, upstream_us: 10.0, }),
+    9,
+    true,
+  )
   let report = panel_test_report(metric)
   assert_true(
     report is { "rows": [{ "probe": { "complete": True, .. }, .. }], .. },
@@ -54,6 +60,7 @@ test "required panels consume actual serialized rows and reject independent gate
       (
         {
           "complete": true,
+          "pairs": 9,
           "passed": true,
           "candidate_median_us": 10.6,
           "upstream_median_us": 10.0,
@@ -61,6 +68,7 @@ test "required panels consume actual serialized rows and reject independent gate
       (
         {
           "complete": true,
+          "pairs": 9,
           "passed": false,
           "candidate_median_us": 10.0,
           "upstream_median_us": 10.0,
@@ -68,6 +76,7 @@ test "required panels consume actual serialized rows and reject independent gate
       (
         {
           "complete": false,
+          "pairs": 9,
           "passed": true,
           "candidate_median_us": 10.0,
           "upstream_median_us": 10.0,
@@ -75,6 +84,7 @@ test "required panels consume actual serialized rows and reject independent gate
       (
         {
           "complete": true,
+          "pairs": 9,
           "passed": true,
           "candidate_median_us": 0.0,
           "upstream_median_us": 10.0,
@@ -86,8 +96,20 @@ test "required panels consume actual serialized rows and reject independent gate
       is { "passed": False, .. },
     )
   }
+  let short = panel_test_report(
+    probe_summary(
+      Array::make(3, { candidate_us: 10.0, upstream_us: 10.0, }),
+      3,
+      true,
+    ),
+  )
+  assert_true(
+    combine_panel_windows(report, short, ["required"], true)
+    is { "passed": False, .. },
+  )
   let drifted = panel_test_report({
     "complete": true,
+    "pairs": 9,
     "passed": true,
     "candidate_median_us": 12.0,
     "upstream_median_us": 10.0,
@@ -96,23 +118,13 @@ test "required panels consume actual serialized rows and reject independent gate
     combine_panel_windows(report, drifted, ["required"], false)
     is { "passed": False, .. },
   )
-  guard report is Object(fields) && fields["rows"] is Array(rows) else {
-    fail("invalid actual report")
-  }
+  let rows = real_array(real_field(report, "rows"))
   for
     rejected in [
-      (
-        { "passed": false, "artifact_integrity": true, "rows": Json(rows) } :
-        Json),
-      (
-        { "passed": true, "artifact_integrity": false, "rows": Json(rows) } :
-        Json),
-      (
-        {
-          "passed": true,
-          "artifact_integrity": true,
-          "rows": [rows[0], rows[0]],
-        } : Json),
+      real_test_replace(report, "passed", Json(false)),
+      real_test_replace(report, "artifact_integrity", Json(false)),
+      real_test_replace(report, "probe_pairs", Json(3)),
+      real_test_replace(report, "rows", Json([rows[0], rows[0]])),
     ] {
     assert_true(
       combine_panel_windows(rejected, report, ["required"], true)

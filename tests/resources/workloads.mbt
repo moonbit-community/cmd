@@ -1,4 +1,35 @@
 ///|
+#derive(Eq)
+priv enum InputLayout {
+  Records
+  MixedText
+  MixedBytes
+  LongRecord
+  DiffRecords
+  Sections
+}
+
+///|
+fn input_layout(
+  command : String,
+  regime : String,
+  long : Bool,
+  mixed : Bool,
+) -> InputLayout {
+  if regime == "single-record-control" {
+    return LongRecord
+  }
+  match command {
+    "diff" => DiffRecords
+    "csplit" => Sections
+    _ if long => LongRecord
+    _ if !mixed => Records
+    "rev" => MixedText
+    _ => MixedBytes
+  }
+}
+
+///|
 fn arguments(
   command : String,
   input : String,

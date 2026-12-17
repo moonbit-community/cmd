@@ -31,7 +31,7 @@ priv struct FunctionalWorkload {
 }
 
 ///|
-#derive(FromJson, ToJson)
+#derive(FromJson)
 priv struct FunctionalManifest {
   schema : Int32
   case_corpus : String
@@ -91,7 +91,7 @@ async fn compare_functional_effects(
   let errors : Array[String] = []
   for entry in before {
     if entry.kind == "file" &&
-      !files_equal(left + "/" + entry.path, right + "/" + entry.path) {
+      !@harness.files_equal(left + "/" + entry.path, right + "/" + entry.path) {
       errors.push("file content differs: " + entry.path)
     }
   }

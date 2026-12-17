@@ -36,5 +36,5 @@ async fn gzip_roundtrip(
   let input = @binary_fs.open(compressed, mode=ReadOnly)
   defer input.close()
   let trailing = @gzipops.decode_reader(input, output, false)
-  !trailing && files_equal(decoded, expected)
+  !trailing && @harness.files_equal(decoded, expected)
 }

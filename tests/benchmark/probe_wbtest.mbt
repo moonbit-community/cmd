@@ -1,9 +1,26 @@
 ///|
 test "diagnostic probes cannot qualify incomplete noisy or invalid samples" {
-  assert_eq(probe_pairs(Map([])), 0)
-  for bad in ["0", "2", "4", "107", "not-a-number"] {
-    let rejected = probe_pairs(Map([("--probe-pairs", bad)])) catch { _ => -1 }
-    assert_eq(rejected, -1)
+  assert_true(measurement("probe", Map([])) is Probe(9, 0))
+  assert_true(
+    measurement("probe", Map([("--window", "1"), ("--probe-pairs", "3")]))
+    is Probe(3, 1),
+  )
+  for
+    (mode, key, value) in [
+      ("baseline", "--probe-pairs", "9"),
+      ("run", "--window", "0"),
+      ("probe", "--window", "2"),
+      ("probe", "--probe-pairs", "0"),
+      ("probe", "--probe-pairs", "2"),
+      ("probe", "--probe-pairs", "4"),
+      ("probe", "--probe-pairs", "107"),
+      ("probe", "--probe-pairs", "not-a-number"),
+    ] {
+    try measurement(mode, Map([(key, value)])) catch {
+      _ => ()
+    } noraise {
+      _ => fail("invalid sampling options accepted")
+    }
   }
   let samples : Array[PairedSample] = Array::make(9, {
     candidate_us: 20.0,

@@ -138,7 +138,11 @@ the documented C-byte whitespace profile. A verified immutable oracle profile
 is still required for upstream parity; executable hashes alone do not establish
 source provenance.
 
-`panels` now means two windows of this one generic inventory. Each window
+Only `probe` accepts `--window` and `--probe-pairs`. A shorter diagnostic
+run cannot qualify a panel. A complete panel may still fail its noise,
+drift or slowdown limits.
+
+`panels` uses two windows of the same inventory. Each window
 has a correctness pair, a warmup pair and nine alternating measured pairs;
 the second window reverses its initial order. Each side needs positive finite
 durations and MAD/median at most 5% per window. The two medians for each side
