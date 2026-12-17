@@ -136,23 +136,51 @@ fn inputs_ready(artifacts : Json, name : String) -> Bool raise {
 }
 
 ///|
-fn producer_completed(jobs : Json, attempt_start : String) -> Bool? raise {
+#derive(Eq, Debug)
+priv enum InputAction {
+  Wait
+  Previous
+  Download(String)
+  Rebuild
+}
+
+///|
+async fn input_action(
+  jobs : Json,
+  attempt_start : String,
+  producer : Int32,
+  attempt : Int32,
+  artifacts : async () -> Json,
+) -> InputAction {
   guard jobs is { "jobs": Array(items), .. } else {
     fail("invalid Actions jobs response")
   }
   for job in items {
-    if job is { "name": "linux-correctness", "status": String(status), .. } {
-      // The attempt endpoint includes successful jobs copied from earlier
-      // attempts, with new job IDs but their original execution timestamps.
-      if status == "completed" &&
-        job is { "completed_at": String(ended), .. } &&
-        ended < attempt_start {
-        return None
-      }
-      return Some(status == "completed")
+    guard job is { "name": "linux-correctness", "status": String(status), .. } else {
+      continue
     }
+    // Only a copied job proves that this attempt reused an earlier producer.
+    if status == "completed" {
+      guard job is { "completed_at": String(ended), .. } else {
+        fail("missing Linux producer completion time")
+      }
+      if ended < attempt_start {
+        return Previous
+      }
+    }
+    let name = "cmd-linux-build-" + producer.to_string()
+    if inputs_ready(artifacts(), name) {
+      return Download(name)
+    }
+    if status != "completed" {
+      return Wait
+    }
+    guard producer < attempt else {
+      fail("Linux producer completed without the prepared build artifact")
+    }
+    return Rebuild
   }
-  None
+  Wait
 }
 
 ///|
@@ -326,21 +354,27 @@ async fn wait_for_inputs() -> Unit {
       let jobs = actions_json(
         run + "/attempts/" + producer.to_string() + "/jobs?per_page=100",
       )
-      if producer_completed(jobs, attempt_starts[producer]) is Some(completed) {
-        let name = "cmd-linux-build-" + producer.to_string()
-        if inputs_ready(actions_json(run + "/artifacts?per_page=100"), name) {
+      match
+        input_action(jobs, attempt_starts[producer], producer, attempt, () => {
+          actions_json(run + "/artifacts?per_page=100")
+        }) {
+        Wait => break
+        Previous => continue
+        Download(name) => {
           @fs.write_file(
             required("GITHUB_OUTPUT"),
             "artifact=" + name + "\n",
+            create_mode=OpenOrCreate,
             append=true,
           )
           println("Prepared Linux inputs available: " + name)
           return
         }
-        if completed && producer < attempt {
+        Rebuild => {
           @fs.write_file(
             required("GITHUB_OUTPUT"),
             "rebuild=true\n",
+            create_mode=OpenOrCreate,
             append=true,
           )
           println(
@@ -348,10 +382,6 @@ async fn wait_for_inputs() -> Unit {
           )
           return
         }
-        guard !completed else {
-          fail("Linux producer completed without the prepared build artifact")
-        }
-        break
       }
     }
     @async.sleep(5000)
@@ -496,56 +526,45 @@ async fn self_test() -> Unit {
   } noraise {
     _ => fail("wrong selection source passed")
   }
-  let artifacts : Json = {
+  let start = "2026-12-05T08:57:00Z"
+  let running : Json = {
+    "jobs": [{ "name": "linux-correctness", "status": "in_progress" }],
+  }
+  let completed : Json = {
+    "jobs": [
+      {
+        "name": "linux-correctness",
+        "status": "completed",
+        "completed_at": start,
+      },
+    ],
+  }
+  let available : Json = {
     "artifacts": [{ "name": "cmd-linux-build-2", "expired": false }],
   }
-  assert_true(inputs_ready(artifacts, "cmd-linux-build-2"))
-  assert_false(inputs_ready(artifacts, "cmd-linux-build-3"))
-  assert_false(
-    inputs_ready(
-      { "artifacts": [{ "name": "cmd-linux-build-2", "expired": true }] },
-      "cmd-linux-build-2",
-    ),
-  )
-  let start = "2026-12-05T08:57:00Z"
-  assert_eq(producer_completed({ "jobs": [] }, start), None)
+  let expired : Json = {
+    "artifacts": [{ "name": "cmd-linux-build-2", "expired": true }],
+  }
+  assert_eq(input_action({ "jobs": [] }, start, 3, 3, () => available), Wait)
+  assert_eq(input_action(running, start, 3, 3, () => available), Wait)
   assert_eq(
-    producer_completed(
-      { "jobs": [{ "name": "linux-correctness", "status": "in_progress" }] },
-      start,
-    ),
-    Some(false),
+    input_action(running, start, 2, 2, () => available),
+    Download("cmd-linux-build-2"),
   )
   assert_eq(
-    producer_completed(
-      {
-        "jobs": [
-          {
-            "name": "linux-correctness",
-            "status": "completed",
-            "completed_at": "2026-12-05T08:57:40Z",
-          },
-        ],
-      },
-      start,
-    ),
-    Some(true),
+    input_action(completed, "2026-12-05T08:58:00Z", 3, 3, () => available),
+    Previous,
   )
   assert_eq(
-    producer_completed(
-      {
-        "jobs": [
-          {
-            "name": "linux-correctness",
-            "status": "completed",
-            "completed_at": "2026-12-05T08:47:51Z",
-          },
-        ],
-      },
-      start,
-    ),
-    None,
+    input_action(completed, start, 2, 3, () => available),
+    Download("cmd-linux-build-2"),
   )
+  assert_eq(input_action(completed, start, 2, 3, () => expired), Rebuild)
+  try input_action(completed, start, 2, 2, () => expired) catch {
+    _ => ()
+  } noraise {
+    _ => fail("missing current build artifact passed")
+  }
   let digest = @crypto.bytes_to_hex_string(@crypto.sha256(b"artifact"))
   let manifest : Json = {
     "schema": 1,
