@@ -54,6 +54,13 @@ Diagnostic subsets do not qualify complete development or published acceptance.
 
 ## Ownership and assertions
 
+Wasm package tests cover command algorithms. The functional suites run
+the release Wasm commands on each supported host, including child commands,
+permission boundaries, streaming and cancellation. Native tests exercise
+the driver, observers and their failure paths. Linux uses the pinned
+upstream image for differential comparisons. Exact-version MoonX acceptance
+and resource measurements remain separate manual workflows.
+
 Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
 
 Package tests own parser tables, numeric boundaries and private state. Keep
