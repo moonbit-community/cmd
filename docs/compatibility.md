@@ -11,6 +11,7 @@ The [test driver](../tests/harness/driver/README.md) checks one result per
 selected case on the running platform. A matching upstream result still
 requires any accompanying local contract to pass. The [Linux comparison](upstream-baselines.md)
 checks the image entrypoint as well as the build recipe and version inventory.
+Failure to start or clean up a reference container is an infrastructure error.
 Published versions retain their own frozen expectations.
 
 All command packages declare Wasm as their only build target. Core packages

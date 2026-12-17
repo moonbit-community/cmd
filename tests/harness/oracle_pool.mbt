@@ -158,6 +158,7 @@ async fn start_oracle_worker(
     @fs.mkdir(evidence, recursive=true)
   }
   let owner = { token, evidence, reservation, }
+  let errors : Array[String] = []
   errdefer @async.protect_from_cancel(() => {
     if cleanup_oracle_container(
         owner,
@@ -166,43 +167,47 @@ async fn start_oracle_worker(
         interrupted=true,
       )
       is Some(error) {
-      fail(error)
+      errors.push(error)
+      fail(errors.join("; "))
     }
     @fs.rmdir(reservation, recursive=true)
   })
-  let errors : Array[String] = []
-  let result = oracle_control(
-    owner,
-    "start",
-    [
-      "run",
-      "-d",
-      "--name",
-      token,
-      "--label",
-      oracle_owner_label + "=" + token,
-      ..configuration,
-      pool.image,
-      "/bin/sleep",
-      "infinity",
-    ],
-    pool.execute,
-    errors,
-  )
-  let output = oracle_control_output(result, "worker start")
-  let id = @utf8.decode(output.stdout).trim().to_owned()
-  guard valid_sha256(id) else { fail("invalid oracle worker identity") }
-  let inspected = oracle_control_output(
-    oracle_control(
+  try {
+    let result = oracle_control(
       owner,
-      "inspect-start",
-      ["container", "inspect", id],
+      "start",
+      [
+        "run",
+        "-d",
+        "--name",
+        token,
+        "--label",
+        oracle_owner_label + "=" + token,
+        ..configuration,
+        pool.image,
+        "/bin/sleep",
+        "infinity",
+      ],
       pool.execute,
       errors,
-    ),
-    "worker identity",
-  )
-  verify_owned_oracle_container(owner, id, inspected.stdout)
+    )
+    let output = oracle_control_output(result, "worker start")
+    let id = @utf8.decode(output.stdout).trim().to_owned()
+    guard valid_sha256(id) else { fail("invalid oracle worker identity") }
+    let inspected = oracle_control_output(
+      oracle_control(
+        owner,
+        "inspect-start",
+        ["container", "inspect", id],
+        pool.execute,
+        errors,
+      ),
+      "worker identity",
+    )
+    verify_owned_oracle_container(owner, id, inspected.stdout)
+  } catch {
+    error => errors.push(error.to_string())
+  }
   guard errors.is_empty() else { fail(errors.join("; ")) }
   container_starts.val += 1
   {

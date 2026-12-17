@@ -75,7 +75,7 @@ test "worker reuse requires compatible scoped mounts and no leftover processes" 
 async test "worker reuses clean invocations and destroys timed out or leaking workers" {
   for
     mode in [
-      "clean", "timeout", "leak", "observation", "cleanup", "timeout-cleanup",
+      "clean", "timeout", "leak", "observation", "cleanup", "timeout-cleanup", "start-cleanup",
     ] {
     let timeout = mode.has_prefix("timeout")
     let cleanup_failure = mode.has_suffix("cleanup")
@@ -99,6 +99,7 @@ async test "worker reuses clean invocations and destroys timed out or leaking wo
         }
         ["container", "inspect", ..] =>
           oracle_container_test_result(
+            timed_out=mode == "start-cleanup",
             stdout=oracle_container_test_inspect(name.val, name.val, id),
           )
         ["exec", ..] => {
@@ -143,25 +144,36 @@ async test "worker reuses clean invocations and destroys timed out or leaking wo
           assert_eq(observed.output.stdout, b"observed\n")
         }
       })
-      true
+      None
     } catch {
-      _ => false
+      error => Some(error.to_string())
     }
-    assert_eq(result, ["clean", "timeout"].contains(mode))
-    assert_eq(active.val, cleanup_failure)
-    assert_eq(starts.val, if timeout && !cleanup_failure { 2 } else { 1 })
-    assert_eq(removals.val, starts.val)
-    assert_eq(
-      executions.val,
-      if ["leak", "observation", "timeout-cleanup"].contains(mode) {
-        1
-      } else {
-        2
-      },
-    )
-    assert_true(oracle_pool.val is None)
     if cleanup_failure {
       clear_oracle_test_reservation(root + "/oracle-workers/" + name.val)
+    }
+    assert_eq(result is None, ["clean", "timeout"].contains(mode))
+    assert_eq(active.val, cleanup_failure)
+    assert_eq(starts.val, if timeout && !cleanup_failure { 2 } else { 1 })
+    assert_true(oracle_pool.val is None)
+    if mode == "start-cleanup" {
+      let message = result.unwrap()
+      assert_true(
+        message.contains("worker identity") && message.contains("timed out"),
+        msg=message,
+      )
+      assert_true(message.contains("absence is unproved"))
+      assert_eq(removals.val, 0)
+      assert_eq(executions.val, 0)
+    } else {
+      assert_eq(removals.val, starts.val)
+      assert_eq(
+        executions.val,
+        if ["leak", "observation", "timeout-cleanup"].contains(mode) {
+          1
+        } else {
+          2
+        },
+      )
     }
   }
 }

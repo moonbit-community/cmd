@@ -150,6 +150,9 @@ jobs:
             test-reports/oracle-*.txt
             test-reports/functional/*.json
             test-reports/functional/*.jsonl
+            test-reports/differential/*.json
+            test-reports/differential/*.jsonl
+            test-reports/differential/oracle-workers/*/*.json
           retention-days: 7
           if-no-files-found: warn
       - &save-compilation
@@ -206,6 +209,7 @@ jobs:
       executed: ${{ steps.compare.outputs.executed }}
     env:
       DOCKER_BUILD_RECORD_RETENTION_DAYS: 7
+      REPORT_PLATFORM: upstream
     steps:
       - *checkout
       - uses: ./.github/actions/setup-moonbit
@@ -262,14 +266,21 @@ jobs:
         if: steps.inputs.outputs.required == 'true'
         run: moon run tools/run.mbtx -- ci differential 2>&1 | tee test-reports/differential.log
       - *report-size
+      # Failed fixtures can contain newlines and other names rejected by artifact uploads.
+      - name: Archive failed differential evidence
+        id: archive
+        if: ${{ failure() && steps.compare.outcome == 'failure' }}
+        run: tar -C test-reports -cf "$RUNNER_TEMP/differential.tar" .
       - name: Preserve differential results
+        id: upload_results
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: cmd-test-reports-upstream-${{ github.run_attempt }}
-          path: test-reports
+          path: ${{ steps.archive.outcome == 'success' && format('{0}/differential.tar', runner.temp) || 'test-reports' }}
           retention-days: 7
           if-no-files-found: error
+      - *upload-diagnostics
 
   linux-required:
     name: ubuntu-24.04

@@ -208,8 +208,9 @@ An HTTP fixture address in text stdin or an environment value starts the fixture
 Within a differential run, at most two reusable containers own compatible mount
 and network configurations. Each invocation has a separate working directory,
 environment and temporary directory. The runner observes remaining processes
-before reuse; timeout, cancellation and uncertain cleanup destroy the owned
-container. Specialized incompatible container layouts retain the existing owned
+before reuse. Timeout or cancellation retires the worker. If cleanup cannot
+confirm removal, the pool stops lending workers and retains the reservation.
+Startup and cleanup errors are reported together. Specialized incompatible container layouts retain the existing owned
 single-invocation path, counted separately in run metadata. Frozen published
 execution remains supported. No dynamic candidate observation is cached.
 

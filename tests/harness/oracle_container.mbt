@@ -102,7 +102,10 @@ fn oracle_control_succeeded(result : TimedRun) -> Bool {
 ///|
 fn oracle_control_output(result : TimedRun, step : String) -> RunResult raise {
   guard oracle_control_succeeded(result) else {
-    fail("oracle container " + step + " did not complete successfully")
+    let reason = if result.timed_out { "timed out" } else { "failed" }
+    fail(
+      "oracle container \{step} \{reason}: \{oracle_result_json(result).trim()}",
+    )
   }
   result.output
 }

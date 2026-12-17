@@ -94,3 +94,5 @@ without its artifact fails the job. Import checks source, toolchain and
 artifact bytes before execution.
 Report artifacts also include the run attempt, so retries preserve earlier
 diagnostics without colliding with immutable artifact names.
+When the differential step fails, CI packs its reports into `differential.tar`
+to preserve fixture names that the artifact service rejects, including newlines.
