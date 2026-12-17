@@ -63,10 +63,6 @@ async fn run_driver() -> Unit {
     @harness.run_http_fixture_process()
     return
   }
-  if args.length() == 4 && args[0] == "--https-server" {
-    @env.exit(run_external_https_fixture(args))
-    return
-  }
   let project_root = workspace_root()
   if args is ["--select-oracle", base, head, output] {
     select_oracle_changes(project_root, base, head, output)

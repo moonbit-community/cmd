@@ -1,24 +1,18 @@
 ///|
 async fn check_split_filter_process_policy(
-  root : String,
+  run : PolicyRun,
   failures : Array[String],
 ) -> Unit {
   let args = @harness.expand_args(
     ["-b", "1", "--filter=${PRINTENV_CHILD} FILE"],
-    root,
+    run.work,
   )
-  let policy_name = "runtime-split-filter-process.json"
-  let policy_path = root_path(root, "tests/fixtures/policy/" + policy_name)
-  let policy : Map[String, Json] = { "fs": { "read": [Json(root)] } }
+  let policy_name = "split-filter-process.json"
+  let policy_path = root_path(run.work, policy_name)
+  let policy : Map[String, Json] = { "fs": { "read": [Json(run.work)] } }
   @fs.write_file(policy_path, Json::object(policy).stringify())
-  defer @fs.remove(policy_path)
-  let denied = moon_run(root, policy_name, "split", args, stdin=b"x") catch {
-    error => {
-      failures.push("split: denied filter invocation failed: \{error}")
-      return
-    }
-  }
-  record(
+  let denied = run.invoke(policy_name, "split", args, stdin=b"x")
+  record_result(
     denied.status != 0 &&
     denied.stdout.is_empty() &&
     @harness.contains_bytes(denied.stderr, "blocked process"),
@@ -34,13 +28,8 @@ async fn check_split_filter_process_policy(
     ],
   }
   @fs.write_file(policy_path, Json::object(policy).stringify())
-  let allowed = moon_run(root, policy_name, "split", args, stdin=b"x") catch {
-    error => {
-      failures.push("split: allowed filter invocation failed: \{error}")
-      return
-    }
-  }
-  record(
+  let allowed = run.invoke(policy_name, "split", args, stdin=b"x")
+  record_result(
     stdout_is(allowed, b"xaa\n") && allowed.stderr.is_empty(),
     "split: allowed filter must run the external child with FILE (status=\{allowed.status}, stdout=\{allowed.stdout}, stderr=\{allowed.stderr})",
     failures,
@@ -49,53 +38,33 @@ async fn check_split_filter_process_policy(
 
 ///|
 async fn check_process_and_network_policy(
-  root : String,
+  run : PolicyRun,
   failures : Array[String],
 ) -> Unit {
-  let makefile_rel = "tests/fixtures/policy/make-runner-fixture"
-  let makefile = root_path(root, makefile_rel)
-  @fs.write_file(makefile, b".PHONY: all\nall:\n\t@printf policy-make-ok\n")
-  defer (@fs.remove(makefile) catch { _ => () })
-  check_split_filter_process_policy(root, failures)
-  let env_setup = moon_run(root, "deny-all.json", "env", ["-C"]) catch {
-    err => {
-      failures.push("env: status-125 setup case failed to run: \{err}")
-      return
-    }
-  }
-  record(
+  let makefile = root_path(run.work, "makefile")
+  check_split_filter_process_policy(run, failures)
+  let env_setup = run.invoke("deny-all.json", "env", ["-C"])
+  record_result(
     env_setup.status == 125,
     "env: Wasm setup failure must return 125",
     failures,
   )
-  let env_denied = moon_run(root, "read-workspace.json", "env", [
-    "echo", "denied",
-  ]) catch {
-    err => {
-      failures.push("env: status-126 denial case failed to run: \{err}")
-      return
-    }
-  }
-  record(
+  let env_denied = run.invoke("read-workspace.json", "env", ["echo", "denied"])
+  record_result(
     env_denied.status == 126,
     "env: denied Wasm child must return 126",
     failures,
   )
-  let env_missing = moon_run(root, "process-missing.json", "env", [
+  let env_missing = run.invoke("process-missing.json", "env", [
     "mooncmd-command-that-does-not-exist",
-  ]) catch {
-    err => {
-      failures.push("env: status-127 lookup case failed to run: \{err}")
-      return
-    }
-  }
-  record(
+  ])
+  record_result(
     env_missing.status == 127,
     "env: missing Wasm child must return 127",
     failures,
   )
   expect_denied(
-    root,
+    run,
     "read-workspace.json",
     "env",
     ["-i", "echo", "denied"],
@@ -103,45 +72,45 @@ async fn check_process_and_network_policy(
     failures,
   )
   expect_denied(
-    root,
+    run,
     "process-echo.json",
     "env",
-    ["-C", "tests/fixtures/policy", "echo", "denied-cwd"],
+    ["-C", root_path(run.work, "policy"), "echo", "denied-cwd"],
     None,
     failures,
   )
   expect_denied(
-    root,
+    run,
     "read-workspace.json",
     "xargs",
     ["-n", "1", "echo"],
     Some(b"denied\n"),
     failures,
   )
-  let find = moon_run(root, "read-workspace.json", "find", [
-    "tests/fixtures/policy", "-maxdepth", "1", "-type", "f", "-print",
-  ]) catch {
-    err => {
-      failures.push("find: allowed metadata traversal failed: \{err}")
-      return
-    }
-  }
-  record(
-    find.status == 0 &&
-    @harness.contains_bytes(find.stdout, "process-echo.json"),
+  let find = run.invoke("read-workspace.json", "find", [
+    root_path(run.work, "policy"),
+    "-maxdepth",
+    "1",
+    "-type",
+    "f",
+    "-print",
+  ])
+  record_result(
+    find.status == 0 && @harness.contains_bytes(find.stdout, "input.jsonl"),
     "find: allowed metadata traversal mismatch",
     failures,
   )
   for (terminator, status) in [(";", 0), ("+", 1)] {
-    let denied_exec = moon_run(root, "read-workspace.json", "find", [
-      "tests/fixtures/policy", "-maxdepth", "0", "-exec", "echo", "{}", terminator,
-    ]) catch {
-      error => {
-        failures.push("find: denied child invocation failed: \{error}")
-        continue
-      }
-    }
-    record(
+    let denied_exec = run.invoke("read-workspace.json", "find", [
+      root_path(run.work, "policy"),
+      "-maxdepth",
+      "0",
+      "-exec",
+      "echo",
+      "{}",
+      terminator,
+    ])
+    record_result(
       denied_exec.status == status &&
       denied_exec.stdout.is_empty() &&
       @harness.contains_bytes(denied_exec.stderr, "blocked process spawn") &&
@@ -151,15 +120,15 @@ async fn check_process_and_network_policy(
     )
   }
   expect_denied(
-    root,
+    run,
     "read-workspace.json",
     "find",
-    ["tests/fixtures/policy", "-maxdepth", "1", "-type", "f", "-delete"],
+    [root_path(run.work, "policy"), "-maxdepth", "1", "-type", "f", "-delete"],
     None,
     failures,
   )
   expect_denied(
-    root,
+    run,
     "read-workspace.json",
     "timeout",
     ["1s", "echo", "denied"],
@@ -167,7 +136,7 @@ async fn check_process_and_network_policy(
     failures,
   )
   expect_denied(
-    root,
+    run,
     "read-workspace.json",
     "sh",
     ["-c", "printenv CMD_PROCESS_DENIAL"],
@@ -180,10 +149,10 @@ async fn check_process_and_network_policy(
     makefile, b".PHONY: all\nall:\n\t@printenv CMD_PROCESS_DENIAL\n",
   )
   expect_denied(
-    root,
+    run,
     "read-workspace.json",
     "make",
-    ["-s", "-f", makefile_rel],
+    ["-s", "-f", makefile],
     None,
     failures,
   )
@@ -200,155 +169,106 @@ async fn check_process_and_network_policy(
       },
     ],
   }
-  let allowed_policy = "runtime-process-child.json"
-  let allowed_cwd_policy = "runtime-process-child-cwd.json"
-  let allowed_path = root_path(root, "tests/fixtures/policy/" + allowed_policy)
-  let allowed_cwd_path = root_path(
-    root,
-    "tests/fixtures/policy/" + allowed_cwd_policy,
-  )
+  let allowed_policy = "process-child.json"
+  let allowed_cwd_policy = "process-child-cwd.json"
   @fs.write_file(
-    allowed_path,
+    root_path(run.work, allowed_policy),
     ({ "process": process_policy } : Json).stringify(),
   )
-  defer @fs.remove(allowed_path)
   @fs.write_file(
-    allowed_cwd_path,
-    ({ "fs": { "read": [Json(root)] }, "process": process_policy } : Json).stringify(),
+    root_path(run.work, allowed_cwd_policy),
+    ({ "fs": { "read": [Json(run.work)] }, "process": process_policy } : Json).stringify(),
   )
-  defer @fs.remove(allowed_cwd_path)
-  let env = moon_run(
-    root,
+  let env = run.invoke(
     allowed_policy,
     "env",
     ["-i", ..child_args, "process-policy-ok"],
-  ) catch {
-    err => {
-      failures.push("env: allowed process failed: \{err}")
-      return
-    }
-  }
-  record(
+  )
+  record_result(
     stdout_is(env, b"process-policy-ok\n"),
     "env: allowed process output mismatch: status=\{env.status}, stdout=\{env.stdout}, stderr=\{env.stderr}",
     failures,
   )
-  let env_cwd = moon_run(
-    root,
+  let env_cwd = run.invoke(
     allowed_cwd_policy,
     "env",
-    ["-C", "tests/fixtures/policy", ..child_args, "cwd-policy-ok"],
-  ) catch {
-    err => {
-      failures.push("env: allowed cwd process failed: \{err}")
-      return
-    }
-  }
-  record(
+    ["-C", root_path(run.work, "policy"), ..child_args, "cwd-policy-ok"],
+  )
+  record_result(
     stdout_is(env_cwd, b"cwd-policy-ok\n"),
     "env: -C must use the policy-visible child working directory: status=\{env_cwd.status}, stdout=\{env_cwd.stdout}, stderr=\{env_cwd.stderr}",
     failures,
   )
-  let xargs = moon_run(
-    root,
+  let xargs = run.invoke(
     allowed_policy,
     "xargs",
     ["-n", "1", ..child_args],
     stdin=b"one two\n",
-  ) catch {
-    err => {
-      failures.push("xargs: allowed process failed: \{err}")
-      return
-    }
-  }
-  record(
+  )
+  record_result(
     stdout_is(xargs, b"one\ntwo\n"),
     "xargs: allowed process output mismatch: status=\{xargs.status}, stdout=\{xargs.stdout}, stderr=\{xargs.stderr}",
     failures,
   )
-  let xargs_parallel = moon_run(
-    root,
+  let xargs_parallel = run.invoke(
     allowed_policy,
     "xargs",
     ["-P", "2", "-n", "1", ..child_args],
     stdin=b"parallel-one parallel-two\n",
-  ) catch {
-    err => {
-      failures.push("xargs: bounded parallel process failed: \{err}")
-      return
-    }
-  }
-  record(
+  )
+  record_result(
     xargs_parallel.status == 0 &&
     @harness.contains_bytes(xargs_parallel.stdout, "parallel-one") &&
     @harness.contains_bytes(xargs_parallel.stdout, "parallel-two"),
     "xargs: bounded parallel output mismatch: status=\{xargs_parallel.status}, stdout=\{xargs_parallel.stdout}, stderr=\{xargs_parallel.stderr}",
     failures,
   )
-  let find_exec = moon_run(
-    root,
+  let find_exec = run.invoke(
     allowed_cwd_policy,
     "find",
     [
-      "tests/fixtures/policy", "-maxdepth", "0", "-exec", ..child_args, "{}", ";",
+      root_path(run.work, "policy"),
+      "-maxdepth",
+      "0",
+      "-exec",
+      ..child_args,
+      "{}",
+      ";",
     ],
-  ) catch {
-    err => {
-      failures.push("find: allowed child process failed: \{err}")
-      return
-    }
-  }
-  record(
+  )
+  record_result(
     find_exec.status == 0 && @harness.contains_bytes(find_exec.stdout, "policy"),
     "find: allowed child output mismatch: status=\{find_exec.status}, stdout=\{find_exec.stdout}, stderr=\{find_exec.stderr}",
     failures,
   )
   if @harness.command_available("timeout") {
-    let timeout = moon_run(
-      root,
+    let timeout = run.invoke(
       allowed_policy,
       "timeout",
       ["1s", ..child_args, "timeout-policy-ok"],
-    ) catch {
-      err => {
-        failures.push("timeout: allowed process failed: \{err}")
-        return
-      }
-    }
-    record(
+    )
+    record_result(
       stdout_is(timeout, b"timeout-policy-ok\n"),
       "timeout: allowed process output mismatch: status=\{timeout.status}, stdout=\{timeout.stdout}, stderr=\{timeout.stderr}",
       failures,
     )
   }
-  let sh = moon_run(root, "process-printf.json", "sh", [
+  let sh = run.invoke("process-printf.json", "sh", [
     "-c", "printf '%s' \"$(printf policy-shell-ok)\"",
-  ]) catch {
-    err => {
-      failures.push("sh: allowed process failed: \{err}")
-      return
-    }
-  }
-  record(
+  ])
+  record_result(
     stdout_is(sh, b"policy-shell-ok"),
     "sh: allowed process output mismatch: status=\{sh.status}, stdout=\{sh.stdout}, stderr=\{sh.stderr}",
     failures,
   )
-  let make = moon_run(root, "process-printf.json", "make", [
-    "-s", "-f", makefile_rel,
-  ]) catch {
-    err => {
-      failures.push("make: allowed process failed: \{err}")
-      return
-    }
-  }
-  record(
+  let make = run.invoke("process-printf.json", "make", ["-s", "-f", makefile])
+  record_result(
     stdout_is(make, b"policy-make-ok"),
     "make: allowed process output mismatch: status=\{make.status}, stdout=\{make.stdout}, stderr=\{make.stderr}",
     failures,
   )
   expect_denied(
-    root,
+    run,
     "net-deny.json",
     "curl",
     ["http://127.0.0.1:1/"],
@@ -356,7 +276,7 @@ async fn check_process_and_network_policy(
     failures,
   )
   expect_denied(
-    root,
+    run,
     "net-deny.json",
     "wget",
     ["http://127.0.0.1:1/"],

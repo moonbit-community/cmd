@@ -45,9 +45,8 @@ async fn run_tail_follow_cases(
   if truncated.0 != b"before\nappend\nreset\n" ||
     !@harness.contains_bytes(truncated.1, "log-0") ||
     !@harness.contains_bytes(truncated.1, ": file truncated\n") {
-    compat_fail(
+    failures.push(
       "tail: unexpected truncation result stdout=\{truncated.0} stderr=\{truncated.1}",
-      failures,
     )
   }
   let multiple = run_tail_follow_process(
@@ -72,10 +71,7 @@ async fn run_tail_follow_cases(
   if !@harness.contains_bytes(with_headers.0, "==> ") ||
     !@harness.contains_bytes(with_headers.0, "header-one") ||
     !@harness.contains_bytes(with_headers.0, "header-two") {
-    compat_fail(
-      "tail: verbose follow headers missing: \{with_headers.0}",
-      failures,
-    )
+    failures.push("tail: verbose follow headers missing: \{with_headers.0}")
   }
   let default_interval = run_tail_follow_process(
     tail,

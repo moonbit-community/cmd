@@ -1,30 +1,21 @@
 ///|
-fn compat_fail(message : String, failures : Array[String]) -> Unit {
-  failures.push(message)
-}
-
-///|
 async fn cleanup_compat_fixture(root : String) -> Unit nocancel {
   @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
 }
 
 ///|
-async fn check_catalog(
-  bin_root : String,
-  require_binaries : Bool,
-  failures : Array[String],
-) -> Unit {
+async fn check_catalog(bin_root : String, failures : Array[String]) -> Unit {
   let catalog = @catalog.commands()
-  let names : Map[String, Bool] = Map([])
+  let names : Set[String] = Set([])
   for contract in catalog {
     if names.contains(contract.name) {
-      compat_fail("catalog: duplicate command '\{contract.name}'", failures)
+      failures.push("catalog: duplicate command '\{contract.name}'")
     }
-    names[contract.name] = true
-    if require_binaries && !@harness.published_mode() {
+    names.insert(contract.name)
+    if !@harness.published_mode() {
       let path = @harness.wasm_path(bin_root, contract.name)
       if !@fs.exists(path) {
-        compat_fail("catalog: missing Wasm artifact '\{path}'", failures)
+        failures.push("catalog: missing Wasm artifact '\{path}'")
       }
     }
   }
@@ -114,13 +105,12 @@ fn record_tail_follow_result(
   failures : Array[String],
 ) -> Unit {
   if !@harness.bytes_equal(result.0, expected_stdout) {
-    compat_fail(
+    failures.push(
       "tail: \{label} stdout mismatch; expected \{expected_stdout}, got \{result.0}",
-      failures,
     )
   }
   if result.1.length() != 0 {
-    compat_fail("tail: \{label} wrote unexpected stderr: \{result.1}", failures)
+    failures.push("tail: \{label} wrote unexpected stderr: \{result.1}")
   }
 }
 
@@ -137,15 +127,7 @@ async fn run_environment_boundary_cases(
     "sh",
     ["-c", "export"],
     extra_env=injected,
-  ) catch {
-    err => {
-      compat_fail(
-        "sh: environment boundary case failed to run: \{err}",
-        failures,
-      )
-      return
-    }
-  }
+  )
   record_result(
     sh.status == 0 && @harness.contains_bytes(sh.stdout, secret_value),
     "sh: parent environment variable did not cross the command shell boundary",
@@ -161,15 +143,7 @@ async fn run_environment_boundary_cases(
     "make",
     ["-s", "-f", makefile],
     extra_env=injected,
-  ) catch {
-    err => {
-      compat_fail(
-        "make: environment boundary case failed to run: \{err}",
-        failures,
-      )
-      return
-    }
-  }
+  )
   record_result(
     make.status == 0 && @harness.contains_bytes(make.stdout, secret_value),
     "make: parent environment variable did not cross the command recipe boundary",
@@ -183,15 +157,7 @@ async fn run_environment_boundary_cases(
     [..printenv, secret_name],
     stdin=b"",
     extra_env=injected,
-  ) catch {
-    err => {
-      compat_fail(
-        "xargs: environment boundary case failed to run: \{err}",
-        failures,
-      )
-      return
-    }
-  }
+  )
   record_result(
     xargs.status == 0 && @harness.contains_bytes(xargs.stdout, secret_value),
     "xargs: parent environment variable did not cross the command child boundary",
@@ -203,15 +169,7 @@ async fn run_environment_boundary_cases(
     "env",
     [..printenv, secret_name],
     extra_env=injected,
-  ) catch {
-    err => {
-      compat_fail(
-        "env: environment boundary case failed to run: \{err}",
-        failures,
-      )
-      return
-    }
-  }
+  )
   record_result(
     env.status == 0 && @harness.contains_bytes(env.stdout, secret_value),
     "env: parent environment variable did not cross the command child boundary",
@@ -226,7 +184,7 @@ fn record_result(
   failures : Array[String],
 ) -> Unit {
   if !condition {
-    compat_fail(message, failures)
+    failures.push(message)
   }
 }
 
@@ -244,16 +202,10 @@ async fn expect_round_trip(
     command,
     encode_args,
     stdin=input,
-  ) catch {
-    err => {
-      compat_fail("\{command}: encoder failed to run: \{err}", failures)
-      return
-    }
-  }
+  )
   if encoded.status != 0 {
-    compat_fail(
+    failures.push(
       "\{command}: encoder returned \{encoded.status}: \{encoded.stderr}",
-      failures,
     )
     return
   }
@@ -262,12 +214,7 @@ async fn expect_round_trip(
     command,
     decode_args,
     stdin=encoded.stdout,
-  ) catch {
-    err => {
-      compat_fail("\{command}: decoder failed to run: \{err}", failures)
-      return
-    }
-  }
+  )
   record_result(
     decoded.status == 0 && @harness.bytes_equal(decoded.stdout, input),
     "\{command}: chunk-boundary round trip failed: status=\{decoded.status}, stderr=\{decoded.stderr}",

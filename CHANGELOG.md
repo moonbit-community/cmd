@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development isolates policy checks, records the Windows HTTPS fixture exclusion and shares the local TLS fixture across suites.
+
 - Development CI preserves failed differential workspaces with unusual filenames and reports worker startup and cleanup failures together.
 
 ## 2026-12-17

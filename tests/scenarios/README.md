@@ -5,6 +5,12 @@ multi-command and permission selections. Both are bound by `cases/index.json`.
 The driver owns selection and reporting orchestration, while this package
 owns concrete assertions, shared fixture lifetimes and child coordination.
 
+The host policy suite runs in its own temporary workspace. Relative grants
+resolve from the staged profiles. Mutation checks use disposable files so
+concurrent runs cannot replace one another's inputs. Cohort platform limits
+come from the case index. The HTTPS certificate checks use the same POSIX
+OpenSSL fixture as the single-command contracts.
+
 On macOS, scenario files live under `work.noindex` so background indexing does
 not read fixtures and change their access times. Timestamp assertions remain
 exact; the runner neither resets observed timestamps nor disables atime updates.
