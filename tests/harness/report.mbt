@@ -29,7 +29,8 @@ pub(all) struct CaseReport {
 pub fn CaseReport::semantic_pass(self : CaseReport) -> Bool {
   self.result == "pass" &&
   (self.verification == "contract" || self.verification == "differential") &&
-  self.missing_observations.is_empty()
+  self.missing_observations.is_empty() &&
+  !(self.local_contract is Some({ passed: false, .. }))
 }
 
 ///|
@@ -48,14 +49,21 @@ pub async fn write_reports(
 ) -> Unit {
   guard !reports.is_empty() else { fail("required suite produced no results") }
   @fs.mkdir(directory, recursive=true, allow_exist=true)
-  guard !@fs.exists(directory + "/summary.jsonl") else {
-    fail("report already exists: " + directory)
+  let results = StringBuilder()
+  let mut passed = 0
+  let mut skipped = 0
+  let mut failed = 0
+  for row in reports {
+    results.write_string(ToJson::to_json(row).stringify())
+    results.write_char('\n')
+    match row.result {
+      "pass" => passed += 1
+      "skip" => skipped += 1
+      _ => failed += 1
+    }
   }
-  let results_text = reports
-    .map(item => ToJson::to_json(item).stringify())
-    .join("\n") +
-    "\n"
-  @fs.write_file(directory + "/summary.jsonl", results_text)
+  let bytes = @utf8.encode(results.to_string())
+  @fs.write_file(directory + "/summary.jsonl", bytes, create_mode=CreateNew)
   let summary : Json = {
     "schema": 2,
     "platform": host_platform(),
@@ -68,20 +76,12 @@ pub async fn write_reports(
     "commands": published_commands,
     "completed_at_ms": @async.now(),
     "launches": launch_counts(),
-    "results_sha256": sha256_bytes(@utf8.encode(results_text)),
-    "passed": reports.filter(row => row.result == "pass").length(),
-    "failed": reports
-    .filter(row => row.result == "fail" || row.result == "infra")
-    .length(),
-    "skipped": reports.filter(row => row.result == "skip").length(),
+    "results_sha256": sha256_bytes(bytes),
+    "passed": passed,
+    "failed": failed,
+    "skipped": skipped,
   }
-  @fs.write_file(directory + "/run.json", summary.stringify(indent=2) + "\n")
   let lines = StringBuilder()
-  let passed = reports.filter(row => row.result == "pass").length()
-  let failed = reports
-    .filter(row => row.result == "fail" || row.result == "infra")
-    .length()
-  let skipped = reports.filter(row => row.result == "skip").length()
   lines.write(
     "Passed: \{passed}; failed: \{failed}; skipped: \{skipped}. Full results: summary.jsonl.\n\n",
   )
@@ -99,7 +99,17 @@ pub async fn write_reports(
       "| \{row.id} | \{row.result} | \{row.verification} | \{row.duration_ms} | \{detail} |\n",
     )
   }
-  @fs.write_file(directory + "/summary.md", lines.to_string())
+  @fs.write_file(
+    directory + "/summary.md",
+    lines.to_string(),
+    create_mode=CreateNew,
+  )
+  // Readers use run.json as the completion marker for this set of files.
+  @fs.write_file(
+    directory + "/run.json",
+    summary.stringify(indent=2) + "\n",
+    create_mode=CreateNew,
+  )
 }
 
 ///|
@@ -121,6 +131,9 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
   }
   if fixture.expected_rejection is Some(reason) && reason.trim().is_empty() {
     errors.push("rejection reason must be nonempty")
+  }
+  if fixture.expected_rejection is Some(_) && fixture.expected_status == 0 {
+    errors.push("rejection requires an exact nonzero status")
   }
   if fixture.comparison == Some("boundary") &&
     fixture.expected_rejection is None {
@@ -230,8 +243,10 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
         "absent file expectation cannot assert ignored metadata or content",
       )
     }
-    ignore(input_bytes(file.content_hex, file.content_text, file.path)) catch {
-      error => errors.push(error.to_string())
+    if file.content_hex is Some(_) {
+      ignore(input_bytes(file.content_hex, file.content_text, file.path)) catch {
+        error => errors.push(error.to_string())
+      }
     }
   }
   if fixture.comparison == Some("contract") &&
@@ -276,8 +291,10 @@ pub fn contract_errors(fixture : Case) -> Array[String] {
       (fixture.expected_stdout_hex, fixture.expected_stdout_text, "stdout"),
       (fixture.expected_stderr_hex, fixture.expected_stderr_text, "stderr"),
     ] {
-    ignore(input_bytes(hex, text, field)) catch {
-      error => errors.push(error.to_string())
+    if hex is Some(_) {
+      ignore(input_bytes(hex, text, field)) catch {
+        error => errors.push(error.to_string())
+      }
     }
   }
   if fixture.comparison == Some("contract") &&
@@ -327,6 +344,18 @@ pub fn check_contract(
   http_base? : String,
 ) -> Array[String] {
   let errors = contract_errors(fixture)
+  compare_output(fixture, result, root, errors, http_base?)
+  errors
+}
+
+///|
+fn compare_output(
+  fixture : Case,
+  result : RunResult,
+  root : String,
+  errors : Array[String],
+  http_base? : String,
+) -> Unit {
   if fixture.expected_stdout_sha256 is Some(expected) {
     let actual = sha256_bytes(result.stdout)
     if actual != expected {
@@ -384,11 +413,11 @@ pub fn check_contract(
     }
   }
   if fixture.expected_stdout_contains is Some(value) &&
-    !contains_bytes(result.stdout, expand_text(value, root)) {
+    !contains_bytes(result.stdout, expand_text(value, root, http_base?)) {
     errors.push("stdout missing expected fragment")
   }
   if fixture.expected_stderr_contains is Some(value) &&
-    !contains_bytes(result.stderr, expand_text(value, root)) {
+    !contains_bytes(result.stderr, expand_text(value, root, http_base?)) {
     errors.push("stderr missing expected fragment")
   }
   for
@@ -397,7 +426,7 @@ pub fn check_contract(
       (result.stderr, fixture.expected_stderr_contains_all, "stderr"),
     ] {
     for fragment in fragments.unwrap_or([]) {
-      if !contains_bytes(data, expand_text(fragment, root)) {
+      if !contains_bytes(data, expand_text(fragment, root, http_base?)) {
         errors.push(field + " missing expected fragment: " + fragment)
       }
     }
@@ -411,11 +440,10 @@ pub fn check_contract(
     errors.push("stderr newline mismatch")
   }
   for word in fixture.forbidden_stderr.unwrap_or([]) {
-    if contains_bytes(result.stderr, word) {
+    if contains_bytes(result.stderr, expand_text(word, root, http_base?)) {
       errors.push("stderr contains forbidden text: " + word)
     }
   }
-  errors
 }
 
 ///|
@@ -503,9 +531,21 @@ pub async fn check_expected_files(
     content=read_content,
     preserve_identity=baseline is Some(_),
   )
+  compare_expected_files(expected, root, entries, baseline?, http_base?)
+}
+
+///|
+async fn compare_expected_files(
+  expected : Array[ExpectedFile],
+  root : String,
+  entries : Array[SnapshotEntry],
+  baseline? : Array[SnapshotEntry],
+  http_base? : String,
+) -> Array[String] {
   let errors : Array[String] = []
+  let by_path = Map::from_iter(entries.iter().map(entry => (entry.path, entry)))
   for file in expected {
-    let found = entries.iter().find_first(entry => entry.path == file.path)
+    let found = by_path.get(file.path)
     if file.exists == Some(false) {
       if found is Some(_) {
         errors.push(file.path + ": unexpectedly exists")
@@ -560,9 +600,10 @@ pub async fn check_expected_files(
       errors.push(file.path + ": symlink target differs")
     }
     if file.same_identity_as is Some(reference) {
-      let other = entries.iter().find_first(entry => entry.path == reference)
+      let other = by_path.get(reference)
       if other is Some(other) {
-        if actual.metadata.get("identity") != other.metadata.get("identity") {
+        if !(actual.metadata.get("identity") is Some(id) &&
+          other.metadata.get("identity") == Some(id)) {
           errors.push(file.path + ": identity differs from " + reference)
         }
       } else {
@@ -576,7 +617,7 @@ pub async fn check_expected_files(
       }
     }
     if file.same_mtime_as is Some(reference) {
-      let other = entries.iter().find_first(entry => entry.path == reference)
+      let other = by_path.get(reference)
       if !(other is Some(other) &&
         actual.metadata.get("mtime") is Some(time) &&
         other.metadata.get("mtime") == Some(time)) {
@@ -603,7 +644,7 @@ pub async fn check_expected_files(
         ("identity", file.different_identity_as, false),
       ] {
       if reference is Some(reference) {
-        let other = entries.iter().find_first(entry => entry.path == reference)
+        let other = by_path.get(reference)
         if !(other is Some(other) &&
           actual.metadata.get(dimension) is Some(measured) &&
           other.metadata.get(dimension) is Some(control) &&

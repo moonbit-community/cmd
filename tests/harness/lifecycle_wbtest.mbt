@@ -335,10 +335,13 @@ async test "deadline returns only after the direct child is reaped" {
   // child through exec. Signal zero also detects unreaped POSIX zombies.
   let result = run_with_deadline(
     "/bin/sh",
-    ["-c", "printf '%s\n' \"$$\"; exec sleep 30"],
+    [
+      "-c", "printf '%s\n' \"$$\"; printf partial >&2; exec 1>&- 2>&-; exec sleep 30",
+    ],
     500,
   )
   assert_true(result.timed_out)
+  assert_eq(result.output.stderr, b"partial")
   assert_eq(result.cleanup_error, None)
   assert_true(result.output.status != -1)
   let pid = @utf8.decode(result.output.stdout).trim().to_owned()

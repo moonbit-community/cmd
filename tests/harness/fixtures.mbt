@@ -334,12 +334,20 @@ async fn create_fixture_entry(
 
 ///|
 pub fn is_network_case(fixture : Case) -> Bool {
-  fixture.args.any(arg => {
-    arg.contains("${HTTP_BASE}") || arg.contains("${HTTPS_BASE}")
-  }) ||
-  fixture.stdin_text.unwrap_or("").contains("${HTTP_BASE}") ||
-  fixture.environment.values().any(value => value.contains("${HTTP_BASE}")) ||
-  fixture.files.any(file => {
+  fixture.needs_http() || fixture.needs_https()
+}
+
+///|
+pub fn Case::needs_https(self : Case) -> Bool {
+  self.args.any(arg => arg.contains("${HTTPS_BASE}"))
+}
+
+///|
+pub fn Case::needs_http(self : Case) -> Bool {
+  self.args.any(arg => arg.contains("${HTTP_BASE}")) ||
+  self.stdin_text.unwrap_or("").contains("${HTTP_BASE}") ||
+  self.environment.values().any(value => value.contains("${HTTP_BASE}")) ||
+  self.files.any(file => {
     file.content_text.unwrap_or("").contains("${HTTP_BASE}") ||
     file.content_hex
     .unwrap_or("")
@@ -469,9 +477,7 @@ async fn snapshot_into(
         }
         "size" =>
           if kind == Regular {
-            let file = @fs.open(child, mode=ReadOnly)
-            defer file.close()
-            metadata[dimension] = file.size().to_string()
+            metadata[dimension] = @fs.file_size(child).to_string()
           }
         "content" | "type" => ()
         _ => fail("unknown observation dimension: \{dimension}")
@@ -557,20 +563,22 @@ pub async fn snapshot(
   }
   // Independent fixtures compare their identity relations. Before/after
   // rejection checks preserve device/inode values to detect file replacement.
-  if !preserve_identity {
-    let representatives : Map[String, String] = Map([])
-    for entry in entries {
-      if entry.metadata.get("identity") is Some(identity) {
-        let representative = representatives.get_or_default(
-          identity,
-          entry.path,
-        )
-        representatives[identity] = representative
-        entry.metadata["identity"] = representative
-      }
-    }
+  if !preserve_identity && observe.contains("identity") {
+    normalize_identities(entries)
   }
   entries
+}
+
+///|
+fn normalize_identities(entries : ArrayView[SnapshotEntry]) -> Unit {
+  let representatives : Map[String, String] = Map([])
+  for entry in entries {
+    if entry.metadata.get("identity") is Some(identity) {
+      entry.metadata["identity"] = representatives.get_or_init(identity, () => {
+        entry.path
+      })
+    }
+  }
 }
 
 ///|

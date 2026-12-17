@@ -9,9 +9,23 @@ test "selected results reject omissions, duplicates, substitutions and undeclare
     command: fixture.command,
   }
   assert_eq(result_integrity_errors([fixture], [report]), [])
+  let other = if host_platform() == "windows" { "linux" } else { "windows" }
+  let excluded = { ..fixture, host_platforms: Some([other]), }
+  let failed_contract = {
+    ..report,
+    local_contract: Some({
+      definition_sha256: json_digest(ToJson::to_json(fixture)),
+      passed: false,
+      observations: [],
+    }),
+  }
+  assert_false(failed_contract.semantic_pass())
   for
     (selected, actual) in [
       ([], [report]),
+      ([fixture], [failed_contract]),
+      ([fixture], [{ ..report, platform: other, }]),
+      ([excluded], [report]),
       ([fixture], []),
       ([fixture, fixture], [report]),
       ([fixture], [report, report]),
@@ -23,11 +37,8 @@ test "selected results reject omissions, duplicates, substitutions and undeclare
     ] {
     assert_false(result_integrity_errors(selected, actual).is_empty())
   }
-  let other = if host_platform() == "windows" { "linux" } else { "windows" }
   assert_eq(
-    result_integrity_errors([{ ..fixture, host_platforms: Some([other]), }], [
-      { ..report, result: "skip", },
-    ]),
+    result_integrity_errors([excluded], [{ ..report, result: "skip", }]),
     [],
   )
 }

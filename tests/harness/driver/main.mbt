@@ -4,52 +4,12 @@ fn usage() -> String {
 }
 
 ///|
-using @harness {spawn_https_fixture_process}
-
-///|
 async fn main {
   run_driver() catch {
     error => {
       @stdio.stderr.write("infrastructure: " + error.to_string() + "\n")
       @env.exit(1)
     }
-  }
-}
-
-///|
-// One scenario execution produces one result using its selectable case ID.
-fn append_scenario_reports(
-  reports : Array[@harness.CaseReport],
-  fixture : @harness.Case,
-  report : @harness.CaseReport,
-) -> Unit {
-  @harness.append_report(reports, { ..report, id: fixture.id, })
-}
-
-///|
-// Only reviewed scenarios with private directories, servers and process state
-// opt into concurrency. Every event still executes its own steps in order.
-async fn run_scenario_batch(
-  cases : Array[@harness.Case],
-  reports : Array[@harness.CaseReport],
-  jobs : Int32,
-  execute : async (@harness.Case) -> @harness.CaseReport,
-) -> Unit {
-  guard jobs > 0 else { fail("scenario job limit must be positive") }
-  let independent : Array[async () -> Unit] = []
-  let serial : Array[@harness.Case] = []
-  for fixture in cases {
-    if fixture.isolated == Some(true) {
-      independent.push(() => {
-        append_scenario_reports(reports, fixture, execute(fixture))
-      })
-    } else {
-      serial.push(fixture)
-    }
-  }
-  ignore(@async.all(independent, max_concurrent=jobs.min(4)))
-  for fixture in serial {
-    append_scenario_reports(reports, fixture, execute(fixture))
   }
 }
 
@@ -260,15 +220,18 @@ async fn run_driver() -> Unit {
     return
   }
   let bin_root = @fs.realpath(wasm_root) catch { _ => wasm_root }
-  if !@fs.exists(report_dir) {
-    @fs.mkdir(report_dir, recursive=true)
-  }
+  @fs.mkdir(report_dir, recursive=true, allow_exist=true)
   report_dir = @fs.realpath(report_dir)
-  guard !@fs.exists(report_dir + "/selected-cases.json") &&
-    !@fs.exists(report_dir + "/run.json") else {
-    fail(
-      "choose a fresh report directory; preserve previous definitions/results",
-    )
+  for
+    file in [
+      "selected-cases.json", "run.json", "summary.jsonl", "summary.md", "stages.json",
+      "resolved-coordinates.json",
+    ] {
+    if @fs.exists(report_dir + "/" + file) {
+      fail(
+        "choose a fresh report directory; preserve previous definitions/results",
+      )
+    }
   }
   let definition_text = (
       {
@@ -278,7 +241,11 @@ async fn run_driver() -> Unit {
         "prepared_at_ms": @async.now(),
       } : Json).stringify(indent=2) +
     "\n"
-  @fs.write_file(report_dir + "/selected-cases.json", definition_text)
+  @fs.write_file(
+    report_dir + "/selected-cases.json",
+    definition_text,
+    create_mode=CreateNew,
+  )
   if published is Some(_) {
     let coordinates : Map[String, String] = Map([])
     for contract in @catalog.commands() {
@@ -289,6 +256,7 @@ async fn run_driver() -> Unit {
     @fs.write_file(
       report_dir + "/resolved-coordinates.json",
       Json(coordinates).stringify(indent=2) + "\n",
+      create_mode=CreateNew,
     )
   }
   let run_started = @async.now()
@@ -343,63 +311,33 @@ async fn run_driver() -> Unit {
           if cases.is_empty() {
             continue
           }
-          @async.with_task_group(group => {
-            let mut base : String? = None
-            let mut https_base : String? = None
-            if cases.any(item => @harness.is_network_case(item)) {
-              let (child, reader, url) = @harness.spawn_http_fixture_process(
-                group,
-              )
-              base = Some(url)
-              group.add_defer(() => {
-                reader.close()
-                child.cancel()
-                @async.protect_from_cancel(() => ignore(child.wait()))
-              })
-            }
-            if cases.any(item => {
-                item.platform_applies() &&
-                item.args.any(arg => arg.contains("${HTTPS_BASE}"))
-              }) {
-              let root = @fs.tmpdir(prefix="mooncmd-contract-https-")
-              let (child, url) = spawn_https_fixture_process(
-                group,
-                root,
-                fixture_directory=http_fixture_directory,
-              )
-              https_base = Some(url)
-              group.add_defer(() => {
-                child.cancel()
-                @async.protect_from_cancel(() => ignore(child.wait()))
-                @fs.rmdir(root, recursive=true)
-              })
-            }
+          with_network_fixtures(cases, http_fixture_directory, (
+            base,
+            https_base,
+          ) => {
             @harness.with_fixture_timestamps(cases, set_times => {
-              let tasks : Array[async () -> Unit] = cases.map(item => {
-                () => {
-                  let transformed = match https_base {
-                    Some(url) =>
-                      {
-                        ..item,
-                        args: item.args.map(arg => {
-                          arg.replace_all(old="${HTTPS_BASE}", new=url)
-                        }),
-                      }
-                    None => item
-                  }
-                  @harness.append_report(
-                    reports,
-                    @harness.execute_contract(
-                      transformed,
-                      bin_root,
-                      report_dir,
-                      http_base?=base,
-                      set_times~,
-                    ),
-                  )
+              run_scheduled_tasks(cases, jobs, item => {
+                let transformed = match https_base {
+                  Some(url) =>
+                    {
+                      ..item,
+                      args: item.args.map(arg => {
+                        arg.replace_all(old="${HTTPS_BASE}", new=url)
+                      }),
+                    }
+                  None => item
                 }
+                @harness.append_report(
+                  reports,
+                  @harness.execute_contract(
+                    transformed,
+                    bin_root,
+                    report_dir,
+                    http_base?=base,
+                    set_times~,
+                  ),
+                )
               })
-              run_scheduled_tasks(cases, tasks, jobs)
             })
           })
         }
@@ -454,7 +392,7 @@ async fn run_driver() -> Unit {
                 )
               }),
               reports,
-              jobs,
+              jobs.min(2),
               fixture => {
                 @scenarios.execute_scenario(
                   fixture,
@@ -470,151 +408,124 @@ async fn run_driver() -> Unit {
                 item.comparison,
               )
             })
-            if selected.is_empty() && !suites.contains("metadata") {
+            if selected.is_empty() {
               return
             }
-            @async.with_task_group(group => {
-              let mut http_base = ""
-              let mut https_base = ""
-              let fixture_root = @fs.tmpdir(prefix="mooncmd-oracle-http-")
-              defer @fs.rmdir(fixture_root, recursive=true)
-              if selected.any(item => @harness.is_network_case(item)) {
-                let (child, reader, url) = @harness.spawn_http_fixture_process(
-                  group,
-                )
-                http_base = url
-                group.add_defer(() => {
-                  reader.close()
-                  child.cancel()
-                  @async.protect_from_cancel(() => ignore(child.wait()))
-                })
-              }
-              if selected.any(item => {
-                  item.args.any(arg => arg.contains("${HTTPS_BASE}"))
-                }) {
-                let (child, url) = spawn_https_fixture_process(
-                  group,
-                  fixture_root,
-                  fixture_directory=http_fixture_directory,
-                )
-                https_base = url
-                group.add_defer(() => {
-                  child.cancel()
-                  @async.protect_from_cancel(() => ignore(child.wait()))
-                })
-              }
-              let tasks : Array[async () -> Unit] = selected.map(fixture => {
-                () => {
-                  let begin = @async.now()
-                  if !fixture.platform_applies() {
-                    let report = @harness.suite_report(
-                      fixture.id,
-                      backend,
-                      begin,
-                      [],
-                    )
-                    @harness.append_report(reports, {
-                      ..report,
-                      command: fixture.command,
-                      result: "skip",
-                      verification: "differential",
-                      stage: "platform",
-                      detail: "case excludes this platform",
-                      observations: [],
-                    })
-                    return
-                  }
-                  let outcome = run_case(
-                    fixture, bin_root, oracle_image, http_base, https_base, report_dir,
-                    docker_user,
-                  ) catch {
-                    error =>
-                      {
-                        failures: ["infrastructure: " + error.to_string()],
-                        local_contract: None,
-                      }
-                  }
-                  let failures = outcome.failures
+            with_network_fixtures(selected, http_fixture_directory, (
+              http,
+              https,
+            ) => {
+              let http_base = http.unwrap_or("")
+              let https_base = https.unwrap_or("")
+              run_scheduled_tasks(selected, jobs.min(2), fixture => {
+                let begin = @async.now()
+                if !fixture.platform_applies() {
                   let report = @harness.suite_report(
                     fixture.id,
                     backend,
                     begin,
-                    failures,
+                    [],
                   )
-                  let infrastructure = failures.any(message => {
-                    message.contains("failed to start") ||
-                    message.has_prefix("infrastructure:")
-                  })
-                  let stage = if failures.any(message => {
-                      message.contains("cleanup")
-                    }) {
-                    "cleanup"
-                  } else if failures.any(message => message.contains("timeout:")) {
-                    "timeout"
-                  } else if failures.any(message => {
-                      message.contains("oracle failed") ||
-                      message.contains("oracle unavailable")
-                    }) {
-                    "oracle"
-                  } else if infrastructure {
-                    "infrastructure"
-                  } else if failures.is_empty() {
-                    "complete"
-                  } else {
-                    "assertion"
-                  }
                   @harness.append_report(reports, {
                     ..report,
                     command: fixture.command,
-                    source_version: fixture.source_version.unwrap_or(
-                      oracle_identity.image + "@" + oracle_identity.digest,
-                    ),
-                    result: if infrastructure {
-                      "infra"
-                    } else {
-                      report.result
-                    },
-                    verification: if fixture.expected_rejection is Some(_) {
-                      "boundary"
-                    } else {
-                      "differential"
-                    },
-                    stage,
-                    observations: if failures.is_empty() {
-                      let observed = [
-                        "status",
-                        "stdout",
-                        "stderr",
-                        "content",
-                        "type",
-                        ..fixture.observe.unwrap_or([]),
-                      ]
-                      if outcome.local_contract is Some(receipt) {
-                        for dimension in receipt.observations {
-                          if !observed.contains(dimension) {
-                            observed.push(dimension)
-                          }
+                    result: "skip",
+                    verification: "differential",
+                    stage: "platform",
+                    detail: "case excludes this platform",
+                    observations: [],
+                  })
+                  return
+                }
+                let outcome = run_case(
+                  fixture, bin_root, oracle_image, http_base, https_base, report_dir,
+                  docker_user,
+                ) catch {
+                  error =>
+                    {
+                      failures: ["infrastructure: " + error.to_string()],
+                      local_contract: None,
+                    }
+                }
+                let failures = outcome.failures
+                let report = @harness.suite_report(
+                  fixture.id,
+                  backend,
+                  begin,
+                  failures,
+                )
+                let infrastructure = failures.any(message => {
+                  message.contains("failed to start") ||
+                  message.has_prefix("infrastructure:")
+                })
+                let stage = if failures.any(message => {
+                    message.contains("cleanup")
+                  }) {
+                  "cleanup"
+                } else if failures.any(message => message.contains("timeout:")) {
+                  "timeout"
+                } else if failures.any(message => {
+                    message.contains("oracle failed") ||
+                    message.contains("oracle unavailable")
+                  }) {
+                  "oracle"
+                } else if infrastructure {
+                  "infrastructure"
+                } else if failures.is_empty() {
+                  "complete"
+                } else {
+                  "assertion"
+                }
+                @harness.append_report(reports, {
+                  ..report,
+                  command: fixture.command,
+                  source_version: fixture.source_version.unwrap_or(
+                    oracle_identity.image + "@" + oracle_identity.digest,
+                  ),
+                  result: if infrastructure {
+                    "infra"
+                  } else {
+                    report.result
+                  },
+                  verification: if fixture.expected_rejection is Some(_) {
+                    "boundary"
+                  } else {
+                    "differential"
+                  },
+                  stage,
+                  observations: if failures.is_empty() {
+                    let observed = [
+                      "status",
+                      "stdout",
+                      "stderr",
+                      "content",
+                      "type",
+                      ..fixture.observe.unwrap_or([]),
+                    ]
+                    if outcome.local_contract is Some(receipt) {
+                      for dimension in receipt.observations {
+                        if !observed.contains(dimension) {
+                          observed.push(dimension)
                         }
                       }
-                      observed
-                    } else {
-                      []
-                    },
-                    missing_observations: if infrastructure {
-                      fixture.observe.unwrap_or([])
-                    } else {
-                      []
-                    },
-                    local_contract: outcome.local_contract,
-                    evidence: if report.result == "pass" {
-                      None
-                    } else {
-                      Some(report_dir + "/" + fixture.id)
-                    },
-                  })
-                }
+                    }
+                    observed
+                  } else {
+                    []
+                  },
+                  missing_observations: if infrastructure {
+                    fixture.observe.unwrap_or([])
+                  } else {
+                    []
+                  },
+                  local_contract: outcome.local_contract,
+                  evidence: if report.result == "pass" {
+                    None
+                  } else {
+                    Some(report_dir + "/" + fixture.id)
+                  },
+                })
               })
-              run_scheduled_tasks(selected, tasks, jobs.min(2))
             })
           })
         }
@@ -634,19 +545,24 @@ async fn run_driver() -> Unit {
   @fs.write_file(
     report_dir + "/stages.json",
     ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
+    create_mode=CreateNew,
   )
   let integrity_errors = @harness.result_integrity_errors(selected, reports)
   if !integrity_errors.is_empty() {
-    @harness.append_report(reports, {
-      ..@harness.suite_report(
-        "runner:result-integrity", backend, run_started, integrity_errors,
+    @harness.append_report(
+      reports,
+      runner_failure(
+        "result-integrity",
+        "result-integrity",
+        backend,
+        run_started,
+        integrity_errors.join("; "),
       ),
-      result: "infra",
-    })
+    )
   }
   @harness.write_reports(report_dir, reports)
   println(
-    "semantic passes: \{reports.filter(item => item.semantic_pass()).length()}; report: \{report_dir}",
+    "semantic passes: \{reports.iter().filter(item => item.semantic_pass()).count()}; report: \{report_dir}",
   )
   if reports.any(item => item.result == "fail" || item.result == "infra") {
     @env.exit(1)

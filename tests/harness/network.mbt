@@ -549,19 +549,12 @@ async fn[X] await_fixture_startup(
   startup : async () -> X,
   cleanup : async () -> Unit,
 ) -> X {
-  let completed = Ref(false)
-  let failure : Ref[String?] = Ref(None)
-  defer (if !completed.val {
-    @async.protect_from_cancel(() => {
-      cleanup() catch {
-        error =>
-          fail(
-            failure.val.unwrap_or(label + " fixture startup cancelled") +
-            "; direct child cleanup failed: " +
-            error.to_string(),
-          )
-      }
-    })
+  let mut failure = label + " fixture startup cancelled"
+  errdefer @async.protect_from_cancel(() => {
+    cleanup() catch {
+      error =>
+        fail(failure + "; direct child cleanup failed: " + error.to_string())
+    }
   })
   let result = try @async.with_timeout_opt(timeout_ms, startup) catch {
     error => Err(error)
@@ -569,19 +562,13 @@ async fn[X] await_fixture_startup(
     value => Ok(value)
   }
   match result {
-    Ok(Some(value)) => {
-      completed.val = true
-      value
-    }
+    Ok(Some(value)) => value
     Ok(None) => {
-      let detail = label + " fixture startup deadline exceeded"
-      failure.val = Some(detail)
-      fail(detail)
+      failure = label + " fixture startup deadline exceeded"
+      fail(failure)
     }
     Err(error) => {
-      failure.val = Some(
-        label + " fixture startup failed: " + error.to_string(),
-      )
+      failure = label + " fixture startup failed: " + error.to_string()
       raise error
     }
   }
@@ -605,8 +592,7 @@ pub async fn spawn_http_fixture_process(
   timeout_ms~ : Int32 = 2000,
 ) -> (@process.Process, @process.ReadFromProcess, String) {
   let (port_reader, port_writer) = @process.read_from_process()
-  let handed_off = Ref(false)
-  defer (if !handed_off.val { port_reader.close() })
+  errdefer port_reader.close()
   let program = @env.args()[0]
   let process = spawn(
     group,
@@ -631,7 +617,6 @@ pub async fn spawn_http_fixture_process(
       ignore(process.wait())
     },
   )
-  handed_off.val = true
   (process, port_reader, "http://127.0.0.1:\{port}")
 }
 
