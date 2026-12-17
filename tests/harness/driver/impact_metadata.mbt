@@ -51,11 +51,12 @@ fn metadata_rows(path : String, source : String) -> Map[String, Json] raise {
       for row in rows.values() {
         guard row
           is {
-            "spellings": Array(_),
+            "spellings": Array(spellings),
             "source": String(_),
             "reference": String(_),
             ..
-          } else {
+          } &&
+          spellings.all(item => item is String(_)) else {
           fail("unknown upstream option row")
         }
       }
