@@ -4,6 +4,11 @@ This guide describes the current workspace's supported command behavior.
 The workspace command modules use pure MoonBit on MoonX/Wasm.
 Support means the documented profile, not complete GNU, POSIX or upstream parity.
 
+The [option inventory](upstream-options.md) counts pinned spellings. Both
+metadata checks and regeneration reject a missing declaration. The runtime
+index checks which cases, aliases and platforms the workspace actually selects.
+Published versions retain their own frozen expectations.
+
 All command packages declare Wasm as their only build target. Core packages
 do the same except `platform` and `gzipops`, which retain Native support for
 test-tool consumers. The execution tools under `tests` and `tools` remain Native.

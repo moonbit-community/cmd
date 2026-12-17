@@ -8,110 +8,110 @@ Each short or long spelling counts once per command. The reference for find incl
 
 Declarations include documented restrictions. The [compatibility guide](compatibility.md) describes runtime behavior and the [process tests](../tests/cases/) check arguments, streams, status and side effects. Filter languages, option values and platform-specific behavior require those separate checks.
 
-| Command | Reference | Declared / inventoried | Missing spellings |
-| --- | --- | ---: | ---: |
-| [awk](../commands/awk/options.json) | [GNU Awk 5.4.1](https://ftp.gnu.org/gnu/gawk/gawk-5.4.1.tar.xz) | 59 / 59 | 0 |
-| [base32](../commands/base32/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [base64](../commands/base64/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [basename](../commands/basename/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [cat](../commands/cat/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 19 / 19 | 0 |
-| [chmod](../commands/chmod/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 / 20 | 0 |
-| [cksum](../commands/cksum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 21 / 21 | 0 |
-| [clear](../commands/clear/options.json) | [ncurses 6.4 / Ubuntu 24.04](https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz) | 3 / 3 | 0 |
-| [cmp](../commands/cmp/options.json) | [GNU Diffutils 3.12](https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz) | 14 / 14 | 0 |
-| [column](../commands/column/options.json) | [util-linux 2.40](https://github.com/util-linux/util-linux/blob/v2.40/text-utils/column.c) | 52 / 52 | 0 |
-| [comm](../commands/comm/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 11 / 11 | 0 |
-| [cp](../commands/cp/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 51 / 51 | 0 |
-| [csplit](../commands/csplit/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 16 / 16 | 0 |
-| [curl](../commands/curl/options.json) | [curl 8.22.0](https://github.com/curl/curl/blob/curl-8_22_0/src/tool_getparam.c) | 607 / 607 | 0 |
-| [cut](../commands/cut/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 22 / 22 | 0 |
-| [date](../commands/date/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 / 20 | 0 |
-| [df](../commands/df/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 28 / 28 | 0 |
-| [diff](../commands/diff/options.json) | [GNU Diffutils 3.12](https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz) | 86 / 86 | 0 |
-| [dirname](../commands/dirname/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 4 / 4 | 0 |
-| [du](../commands/du/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 45 / 45 | 0 |
-| [echo](../commands/echo/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 5 / 5 | 0 |
-| [env](../commands/env/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 / 20 | 0 |
-| [expand](../commands/expand/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 6 / 6 | 0 |
-| [expr](../commands/expr/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [false](../commands/false/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [find](../commands/find/options.json) | [GNU findutils 4.10.0](https://ftp.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz) | 86 / 86 | 0 |
-| [fmt](../commands/fmt/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 16 / 16 | 0 |
-| [fold](../commands/fold/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 10 / 10 | 0 |
-| [free](../commands/free/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 35 / 35 | 0 |
-| [grep](../commands/grep/options.json) | [GNU grep 3.12](https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz) | 84 / 84 | 0 |
-| [groups](../commands/groups/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [gunzip](../commands/gunzip/options.json) | [GNU gzip 1.14](https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz) | 49 / 49 | 0 |
-| [gzip](../commands/gzip/options.json) | [GNU gzip 1.14](https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz) | 49 / 49 | 0 |
-| [head](../commands/head/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 13 / 13 | 0 |
-| [hexdump](../commands/hexdump/options.json) | [util-linux 2.40](https://github.com/util-linux/util-linux/blob/v2.40/text-utils/hexdump.c) | 30 / 30 | 0 |
-| [hostname](../commands/hostname/options.json) | [hostname 3.23 / Ubuntu 24.04](https://packages.ubuntu.com/noble/hostname) | 26 / 26 | 0 |
-| [id](../commands/id/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [install](../commands/install/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 33 / 33 | 0 |
-| [join](../commands/join/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [jq](../commands/jq/options.json) | [jq 1.8.2](https://github.com/jqlang/jq/releases/tag/jq-1.8.2) | 49 / 49 | 0 |
-| [jqlog](../commands/jqlog/options.json) | [bobzhang/jqlog 0.1.0 source snapshot](https://github.com/moonbit-community/moonbit-jq/blob/06a529211343c773d30d2c3aa0231a2456665b7a/cmd/jqlog/main_native.mbt) | 4 / 4 | 0 |
-| [kill](../commands/kill/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 12 / 12 | 0 |
-| [ln](../commands/ln/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 29 / 29 | 0 |
-| [ls](../commands/ls/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 84 / 84 | 0 |
-| [make](../commands/make/options.json) | [GNU Make 4.4.1](https://ftp.gnu.org/gnu/make/make-4.4.1.tar.lz) | 69 / 69 | 0 |
-| [md5sum](../commands/md5sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [mkdir](../commands/mkdir/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 10 / 10 | 0 |
-| [mktemp](../commands/mktemp/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 12 / 12 | 0 |
-| [mv](../commands/mv/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 26 / 26 | 0 |
-| [nl](../commands/nl/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 24 / 24 | 0 |
-| [nproc](../commands/nproc/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 4 / 4 | 0 |
-| [od](../commands/od/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 28 / 28 | 0 |
-| [paste](../commands/paste/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [patch](../commands/patch/options.json) | [GNU patch 2.8](https://ftp.gnu.org/gnu/patch/patch-2.8.tar.xz) | 66 / 66 | 0 |
-| [printenv](../commands/printenv/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 4 / 4 | 0 |
-| [printf](../commands/printf/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [ps](../commands/ps/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 86 / 86 | 0 |
-| [pwd](../commands/pwd/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 6 / 6 | 0 |
-| [readlink](../commands/readlink/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 16 / 16 | 0 |
-| [realpath](../commands/realpath/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 21 / 21 | 0 |
-| [rev](../commands/rev/options.json) | [util-linux 2.40](https://github.com/util-linux/util-linux/blob/v2.40/text-utils/rev.c) | 6 / 6 | 0 |
-| [rg](../commands/rg/options.json) | [ripgrep 15.2.0 / 3fce3b5](https://github.com/BurntSushi/ripgrep/blob/3fce3b5bb0236da2df6d99672afb8a719642eca7/crates/core/flags/defs.rs) | 194 / 194 | 0 |
-| [rm](../commands/rm/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [rmdir](../commands/rmdir/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 7 / 7 | 0 |
-| [sed](../commands/sed/options.json) | [GNU sed 4.9](https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz) | 26 / 26 | 0 |
-| [seq](../commands/seq/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [serve](../commands/serve/options.json) | [Project contract](https://github.com/moonbit-community/cmd/blob/f4644938f1beef69de34e5a6f2a8be7baaa81c04/commands/serve/README.md) | project contract | — |
-| [sh](../commands/sh/options.json) | [POSIX.1-2024 / Dash 0.5.12](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html) | 19 / 19 | 0 |
-| [sha1sum](../commands/sha1sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [sha256sum](../commands/sha256sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [sha512sum](../commands/sha512sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 / 17 | 0 |
-| [sleep](../commands/sleep/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [sort](../commands/sort/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 52 / 52 | 0 |
-| [split](../commands/split/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 25 / 25 | 0 |
-| [stat](../commands/stat/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 12 / 12 | 0 |
-| [strings](../commands/strings/options.json) | [GNU Binutils 2.44](https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.xz) | 27 / 27 | 0 |
-| [tac](../commands/tac/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [tail](../commands/tail/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 22 / 22 | 0 |
-| [tar](../commands/tar/options.json) | [GNU tar 1.35 / Ubuntu](https://www.gnu.org/software/tar/manual/html_node/Option-Summary.html) | 216 / 216 | 0 |
-| [tee](../commands/tee/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 / 8 | 0 |
-| [test](../commands/test/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 33 / 33 | 0 |
-| [timeout](../commands/timeout/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 12 / 12 | 0 |
-| [touch](../commands/touch/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 15 / 15 | 0 |
-| [tput](../commands/tput/options.json) | [ncurses 6.4 / Ubuntu 24.04](https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz) | 5 / 5 | 0 |
-| [tr](../commands/tr/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 11 / 11 | 0 |
-| [tree](../commands/tree/options.json) | [tree 2.2.1](https://oldmanprogrammer.net/tar/tree/tree-2.2.1.tgz) | 65 / 65 | 0 |
-| [true](../commands/true/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [truncate](../commands/truncate/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 10 / 10 | 0 |
-| [tty](../commands/tty/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 5 / 5 | 0 |
-| [typst](../commands/typst/options.json) | [Typst 0.15.1 (subcommands)](https://github.com/typst/typst/releases/tag/v0.15.1) | 40 / 40 | 0 |
-| [uname](../commands/uname/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 / 20 | 0 |
-| [unexpand](../commands/unexpand/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 7 / 7 | 0 |
-| [uniq](../commands/uniq/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 21 / 21 | 0 |
-| [unlink](../commands/unlink/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [unzip](../commands/unzip/options.json) | [Info-ZIP UnZip 6.0 (including ZipInfo)](https://archive.ubuntu.com/ubuntu/pool/main/u/unzip/unzip_6.0-28ubuntu4.1_amd64.deb) | 55 / 55 | 0 |
-| [uptime](../commands/uptime/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 8 / 8 | 0 |
-| [wc](../commands/wc/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 15 / 15 | 0 |
-| [wget](../commands/wget/options.json) | [GNU Wget 1.25.0](https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz) | 266 / 266 | 0 |
-| [which](../commands/which/options.json) | [Project contract](https://github.com/moonbit-community/cmd/blob/f4644938f1beef69de34e5a6f2a8be7baaa81c04/commands/which/README.md) | project contract | — |
-| [whoami](../commands/whoami/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [xargs](../commands/xargs/options.json) | [GNU findutils 4.10.0](https://ftp.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz) | 35 / 35 | 0 |
-| [xxd](../commands/xxd/options.json) | [Vim 9.1.0000 xxd](https://github.com/vim/vim/blob/v9.1.0000/src/xxd/xxd.c) | 38 / 38 | 0 |
-| [yes](../commands/yes/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 / 2 | 0 |
-| [zcat](../commands/zcat/options.json) | [GNU gzip 1.14](https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz) | 49 / 49 | 0 |
-| [zip](../commands/zip/options.json) | [Info-ZIP Zip 3.0](https://archive.ubuntu.com/ubuntu/pool/main/z/zip/zip_3.0-13build1_amd64.deb) | 166 / 166 | 0 |
+| Command | Reference | Declared spellings |
+| --- | --- | ---: |
+| [awk](../commands/awk/options.json) | [GNU Awk 5.4.1](https://ftp.gnu.org/gnu/gawk/gawk-5.4.1.tar.xz) | 59 |
+| [base32](../commands/base32/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [base64](../commands/base64/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [basename](../commands/basename/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [cat](../commands/cat/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 19 |
+| [chmod](../commands/chmod/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 |
+| [cksum](../commands/cksum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 21 |
+| [clear](../commands/clear/options.json) | [ncurses 6.4 / Ubuntu 24.04](https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz) | 3 |
+| [cmp](../commands/cmp/options.json) | [GNU Diffutils 3.12](https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz) | 14 |
+| [column](../commands/column/options.json) | [util-linux 2.40](https://github.com/util-linux/util-linux/blob/v2.40/text-utils/column.c) | 52 |
+| [comm](../commands/comm/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 11 |
+| [cp](../commands/cp/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 51 |
+| [csplit](../commands/csplit/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 16 |
+| [curl](../commands/curl/options.json) | [curl 8.22.0](https://github.com/curl/curl/blob/curl-8_22_0/src/tool_getparam.c) | 607 |
+| [cut](../commands/cut/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 22 |
+| [date](../commands/date/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 |
+| [df](../commands/df/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 28 |
+| [diff](../commands/diff/options.json) | [GNU Diffutils 3.12](https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz) | 86 |
+| [dirname](../commands/dirname/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 4 |
+| [du](../commands/du/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 45 |
+| [echo](../commands/echo/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 5 |
+| [env](../commands/env/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 |
+| [expand](../commands/expand/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 6 |
+| [expr](../commands/expr/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [false](../commands/false/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [find](../commands/find/options.json) | [GNU findutils 4.10.0](https://ftp.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz) | 86 |
+| [fmt](../commands/fmt/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 16 |
+| [fold](../commands/fold/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 10 |
+| [free](../commands/free/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 35 |
+| [grep](../commands/grep/options.json) | [GNU grep 3.12](https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz) | 84 |
+| [groups](../commands/groups/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [gunzip](../commands/gunzip/options.json) | [GNU gzip 1.14](https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz) | 49 |
+| [gzip](../commands/gzip/options.json) | [GNU gzip 1.14](https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz) | 49 |
+| [head](../commands/head/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 13 |
+| [hexdump](../commands/hexdump/options.json) | [util-linux 2.40](https://github.com/util-linux/util-linux/blob/v2.40/text-utils/hexdump.c) | 30 |
+| [hostname](../commands/hostname/options.json) | [hostname 3.23 / Ubuntu 24.04](https://packages.ubuntu.com/noble/hostname) | 26 |
+| [id](../commands/id/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [install](../commands/install/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 33 |
+| [join](../commands/join/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [jq](../commands/jq/options.json) | [jq 1.8.2](https://github.com/jqlang/jq/releases/tag/jq-1.8.2) | 49 |
+| [jqlog](../commands/jqlog/options.json) | [bobzhang/jqlog 0.1.0 source snapshot](https://github.com/moonbit-community/moonbit-jq/blob/06a529211343c773d30d2c3aa0231a2456665b7a/cmd/jqlog/main_native.mbt) | 4 |
+| [kill](../commands/kill/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 12 |
+| [ln](../commands/ln/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 29 |
+| [ls](../commands/ls/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 84 |
+| [make](../commands/make/options.json) | [GNU Make 4.4.1](https://ftp.gnu.org/gnu/make/make-4.4.1.tar.lz) | 69 |
+| [md5sum](../commands/md5sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [mkdir](../commands/mkdir/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 10 |
+| [mktemp](../commands/mktemp/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 12 |
+| [mv](../commands/mv/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 26 |
+| [nl](../commands/nl/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 24 |
+| [nproc](../commands/nproc/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 4 |
+| [od](../commands/od/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 28 |
+| [paste](../commands/paste/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [patch](../commands/patch/options.json) | [GNU patch 2.8](https://ftp.gnu.org/gnu/patch/patch-2.8.tar.xz) | 66 |
+| [printenv](../commands/printenv/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 4 |
+| [printf](../commands/printf/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [ps](../commands/ps/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 86 |
+| [pwd](../commands/pwd/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 6 |
+| [readlink](../commands/readlink/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 16 |
+| [realpath](../commands/realpath/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 21 |
+| [rev](../commands/rev/options.json) | [util-linux 2.40](https://github.com/util-linux/util-linux/blob/v2.40/text-utils/rev.c) | 6 |
+| [rg](../commands/rg/options.json) | [ripgrep 15.2.0 / 3fce3b5](https://github.com/BurntSushi/ripgrep/blob/3fce3b5bb0236da2df6d99672afb8a719642eca7/crates/core/flags/defs.rs) | 194 |
+| [rm](../commands/rm/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [rmdir](../commands/rmdir/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 7 |
+| [sed](../commands/sed/options.json) | [GNU sed 4.9](https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz) | 26 |
+| [seq](../commands/seq/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [serve](../commands/serve/options.json) | [Project contract](https://github.com/moonbit-community/cmd/blob/f4644938f1beef69de34e5a6f2a8be7baaa81c04/commands/serve/README.md) | project contract |
+| [sh](../commands/sh/options.json) | [POSIX.1-2024 / Dash 0.5.12](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html) | 19 |
+| [sha1sum](../commands/sha1sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [sha256sum](../commands/sha256sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [sha512sum](../commands/sha512sum/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 17 |
+| [sleep](../commands/sleep/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [sort](../commands/sort/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 52 |
+| [split](../commands/split/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 25 |
+| [stat](../commands/stat/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 12 |
+| [strings](../commands/strings/options.json) | [GNU Binutils 2.44](https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.xz) | 27 |
+| [tac](../commands/tac/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [tail](../commands/tail/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 22 |
+| [tar](../commands/tar/options.json) | [GNU tar 1.35 / Ubuntu](https://www.gnu.org/software/tar/manual/html_node/Option-Summary.html) | 216 |
+| [tee](../commands/tee/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 8 |
+| [test](../commands/test/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 33 |
+| [timeout](../commands/timeout/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 12 |
+| [touch](../commands/touch/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 15 |
+| [tput](../commands/tput/options.json) | [ncurses 6.4 / Ubuntu 24.04](https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz) | 5 |
+| [tr](../commands/tr/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 11 |
+| [tree](../commands/tree/options.json) | [tree 2.2.1](https://oldmanprogrammer.net/tar/tree/tree-2.2.1.tgz) | 65 |
+| [true](../commands/true/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [truncate](../commands/truncate/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 10 |
+| [tty](../commands/tty/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 5 |
+| [typst](../commands/typst/options.json) | [Typst 0.15.1 (subcommands)](https://github.com/typst/typst/releases/tag/v0.15.1) | 40 |
+| [uname](../commands/uname/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 20 |
+| [unexpand](../commands/unexpand/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 7 |
+| [uniq](../commands/uniq/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 21 |
+| [unlink](../commands/unlink/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [unzip](../commands/unzip/options.json) | [Info-ZIP UnZip 6.0 (including ZipInfo)](https://archive.ubuntu.com/ubuntu/pool/main/u/unzip/unzip_6.0-28ubuntu4.1_amd64.deb) | 55 |
+| [uptime](../commands/uptime/options.json) | [procps-ng 4.0.4 / Ubuntu 24.04](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) | 8 |
+| [wc](../commands/wc/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 15 |
+| [wget](../commands/wget/options.json) | [GNU Wget 1.25.0](https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz) | 266 |
+| [which](../commands/which/options.json) | [Project contract](https://github.com/moonbit-community/cmd/blob/f4644938f1beef69de34e5a6f2a8be7baaa81c04/commands/which/README.md) | project contract |
+| [whoami](../commands/whoami/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [xargs](../commands/xargs/options.json) | [GNU findutils 4.10.0](https://ftp.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz) | 35 |
+| [xxd](../commands/xxd/options.json) | [Vim 9.1.0000 xxd](https://github.com/vim/vim/blob/v9.1.0000/src/xxd/xxd.c) | 38 |
+| [yes](../commands/yes/options.json) | [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz) | 2 |
+| [zcat](../commands/zcat/options.json) | [GNU gzip 1.14](https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz) | 49 |
+| [zip](../commands/zip/options.json) | [Info-ZIP Zip 3.0](https://archive.ubuntu.com/ubuntu/pool/main/z/zip/zip_3.0-13build1_amd64.deb) | 166 |

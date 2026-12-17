@@ -204,12 +204,7 @@ test "a parity change selects the owners of the case index, option inventory and
   }
   let spelling : Json = {
     "commands": {
-      "jq": {
-        "declared": [],
-        "unmapped": ["--seq"],
-        "source": "upstream",
-        "reference": "jq",
-      },
+      "jq": { "spellings": ["--seq"], "source": "upstream", "reference": "jq" },
     },
   }
   let generated =

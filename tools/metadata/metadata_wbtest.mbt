@@ -115,6 +115,20 @@ test "generated defaults reject nonliteral values and invalid constant names" {
       {
         ..option,
         default_binding: Some({
+          ..option.default_binding.unwrap(),
+          type_: "String",
+        }),
+      },
+      {
+        ..option,
+        default_binding: Some({
+          ..option.default_binding.unwrap(),
+          name: "2ND",
+        }),
+      },
+      {
+        ..option,
+        default_binding: Some({
           name: "default_output",
           type_: "Int32",
           scale: None,
@@ -225,21 +239,18 @@ fn sample() -> Metadata raise {
 }
 
 ///|
-test "upstream inventory accounts for newly implemented spellings and preserves unmapped options" {
+test "every pinned spelling requires a declaration including later additions" {
   let baseline : UpstreamOptions = {
     reference: "Example 1.0",
     source: "https://example.org/source",
-    declared: ["-o"],
-    unmapped: ["--output", "-v"],
+    spellings: ["-o", "--output"],
   }
-  assert_eq(unmapped_spellings("example", baseline, Set(["-o", "--output"])), [
-    "-v",
-  ])
+  validate_spellings("example", baseline, Set(["-o", "--output", "-v"]))
   for
     (base, declared, expected) in [
-      (baseline, Set(["--output"]), "lost option declaration: example -o"),
+      (baseline, Set(["-o"]), "lost option declaration: example --output"),
       (
-        { ..baseline, unmapped: ["-o"], },
+        { ..baseline, spellings: ["-o", "-o"], },
         Set(["-o"]),
         "invalid or duplicate upstream spelling: example -o",
       ),
@@ -249,7 +260,7 @@ test "upstream inventory accounts for newly implemented spellings and preserves 
         "missing upstream source: example",
       ),
     ] {
-    try unmapped_spellings("example", base, declared) catch {
+    try validate_spellings("example", base, declared) catch {
       error => assert_true(error.to_string().contains(expected))
     } noraise {
       _ => fail("invalid upstream inventory accepted")
@@ -258,20 +269,20 @@ test "upstream inventory accounts for newly implemented spellings and preserves 
 }
 
 ///|
-test "metadata rejects duplicate options missing parser bindings and adapted grammars" {
+test "metadata rejects duplicate options, spellings and generated names" {
   let metadata = sample()
   validate(metadata)
   for
     invalid in [
       { ..metadata, options: [..metadata.options, metadata.options[0]], },
-      { ..metadata, options: metadata.options[:2].to_owned(), },
+      { ..metadata, readme_options: Some(["help", "help"]), },
       { ..metadata, tables: [..metadata.tables, metadata.tables[0]], },
       {
         ..metadata,
         options: [
           metadata.options[0],
           metadata.options[1],
-          { ..metadata.options[2], value: "adapter", },
+          { ..metadata.options[2], aliases: ["-o", "-o"], },
         ],
       },
     ] {
@@ -286,8 +297,29 @@ test "metadata rejects duplicate options missing parser bindings and adapted gra
 ///|
 test "generated parser order repetition and attached value policy remain explicit" {
   let metadata = sample()
+  let table = metadata.tables[0]
+  for
+    invalid in [
+      { ..table, kind: Some("unknown"), },
+      { ..table, kind: Some("flags"), },
+      { ..table, kind: Some("options"), },
+      { ..table, options: ["output", "output"], },
+      { ..table, options: ["missing"], },
+    ] {
+    try parser_table(invalid, metadata.options) catch {
+      _ => ()
+    } noraise {
+      _ => fail("invalid parser binding accepted")
+    }
+  }
+  let adapted = { ..metadata.options[2], value: "adapter", }
+  try parser_table(table, [adapted, ..metadata.options[:2]]) catch {
+    _ => ()
+  } noraise {
+    _ => fail("adapter passed to generated parser")
+  }
   assert_eq(
-    parser_table(metadata.tables[0], metadata.options),
+    parser_table(table, metadata.options),
     "///|\nfn option_specs() -> Array[@cli.OptionSpec] {\n  [\n    @cli.option(\"output\", short='o', allow_attached=false),\n    @cli.flag(\"help\", repeatable=false),\n  ]\n}\n",
   )
 }
@@ -295,29 +327,15 @@ test "generated parser order repetition and attached value policy remain explici
 ///|
 test "generated drift comparison preserves literal whitespace and ignores formatting only" {
   assert_eq(
-    tokens("[option(\"reference\", allow_hyphen_values=true),]").map(token => {
-      token.text
-    }),
-    tokens("[option(\"reference\", allow_hyphen_values=true)]").map(token => {
-      token.text
-    }),
+    tokens("[option(\"reference\", allow_hyphen_values=true),]"),
+    tokens("[option(\"reference\", allow_hyphen_values=true)]"),
   )
   assert_false(
-    tokens("[option(\"reference\", allow_hyphen_values=true)]").map(token => {
-      token.text
-    }) ==
-    tokens("[option(\"reference\", allow_hyphen_values=false)]").map(token => {
-      token.text
-    }),
+    tokens("[option(\"reference\", allow_hyphen_values=true)]") ==
+    tokens("[option(\"reference\", allow_hyphen_values=false)]"),
   )
-  assert_eq(
-    tokens("fn a() { \"a b\" }").map(token => token.text),
-    tokens("fn a ( ) {\n\"a b\"\n}").map(token => token.text),
-  )
-  assert_false(
-    tokens("\"a b\"").map(token => token.text) ==
-    tokens("\"ab\"").map(token => token.text),
-  )
+  assert_eq(tokens("fn a() { \"a b\" }"), tokens("fn a ( ) {\n\"a b\"\n}"))
+  assert_false(tokens("\"a b\"") == tokens("\"ab\""))
   try tokens("\"unterminated") catch {
     _ => ()
   } noraise {
