@@ -77,6 +77,14 @@ releases line/multiline allocations above 1 MiB, including after errors.
 This limits retained exceptional buffers between searches, not active fallback
 records, multiline input, allocator retention or total process RSS.
 
+The [literal prefilter](../../commands/rg/internal/regex/automata/prefilter.mbt)
+passes byte strings directly to [Teddy](../../core/bytesearch/teddy.mbt).
+The size check precedes byte copies. Each accepted literal has one owned copy.
+All matches at one position share the masked prefix and therefore one bucket,
+where the [first verified literal](../../core/bytesearch/memchr_test.mbt)
+has priority. For a single literal, search and line counting use the same
+32-position pair filter. Only line counting skips to the next delimiter.
+
 ## Cache, file and output lifetime
 
 NFAs compile eagerly so syntax/size errors and group metadata retain their

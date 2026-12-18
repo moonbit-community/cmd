@@ -135,7 +135,7 @@ fn naive_multi(
 ) -> (Int32, Int32)? {
   for i in s..<e {
     for l in lits {
-      if naive_find(hay, l, i, e) == i {
+      if l.length() <= e - i && naive_find(hay, l, i, i + l.length()) == i {
         return Some((i, i + l.length()))
       }
     }
@@ -172,4 +172,35 @@ test "teddy agrees with naive multi-literal search" {
       }
     }
   }
+}
+
+///|
+test "count drains all matching lanes before byte accumulators wrap" {
+  let hay = FixedArray::make(8200, b'\xff')
+  for length in [4079, 4080, 4095, 4096, 8161] {
+    assert_eq(@bytesearch.count(b'\xff', hay, 3, 3 + length), length)
+  }
+}
+
+///|
+test "teddy preserves literal bytes and priority after caller mutation" {
+  let literals = [b"foobar".to_fixedarray(), b"foo".to_fixedarray()]
+  let search = @bytesearch.Teddy::new(literals).unwrap()
+  literals[0][0] = b'x'
+  literals[1] = b"bar".to_fixedarray()
+  let hay = b".foobar.............foo".to_fixedarray()
+  assert_eq(search.find(hay, 1, hay.length()), Some((1, 7)))
+  assert_eq(search.find(hay, 1, 5), Some((1, 4)))
+  assert_eq(search.find(hay, 7, hay.length()), Some((20, 23)))
+}
+
+///|
+test "teddy rejects invalid lists and preserves byte string priority" {
+  assert_true(@bytesearch.Teddy::from_bytes([]) is None)
+  assert_true(@bytesearch.Teddy::from_bytes([b"foo", b""]) is None)
+  assert_true(@bytesearch.Teddy::from_bytes(Array::make(65, b"x")) is None)
+  let literals = [b"foo", b"foobar"]
+  let search = @bytesearch.Teddy::from_bytes(literals).unwrap()
+  literals.clear()
+  assert_eq(search.find_span(b".foobar".to_fixedarray(), 1, 7), (1L << 32) | 4L)
 }

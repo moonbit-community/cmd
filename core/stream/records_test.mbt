@@ -72,28 +72,9 @@ async test "a complete record is returned while the producer remains open" {
 }
 
 ///|
-priv struct PartialWriter {
-  bytes : Array[Byte]
-  mut calls : Int32
-}
-
-///|
-impl @io.Writer for PartialWriter with fn write_once(self, bytes, offset~, len~) {
-  self.calls += 1
-  if self.calls > 1 {
-    fail("injected output failure")
-  }
-  let count = len.min(2)
-  for index in offset..<(offset + count) {
-    self.bytes.push(bytes[index])
-  }
-  count
-}
-
-///|
 #warnings("-deprecated")
 async test "legacy flush consumes partial writes once even when cleanup runs" {
-  let writer = PartialWriter::{ bytes: [], calls: 0, }
+  let writer = OutputProbe::{ bytes: [], calls: 0, limit: 2, fail_after: 1, }
   let output = @buffer.Buffer()
   output.write_bytesview(b"abcdef")
   let failed = try {

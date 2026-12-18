@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development preserves literal search priority after input mutation and prevents reentrant or repeated output during failed binary flushes.
+
 - Development distinguishes `tput dl N` from `dl1` and preserves `-V` when a preceding terminal type looks like an option.
 - Development skips escape decoding for literal palette components and avoids repeated terminfo directory probes.
 

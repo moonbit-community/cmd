@@ -10,7 +10,7 @@
 
 ///|
 pub struct Teddy {
-  priv lits : Array[FixedArray[Byte]]
+  priv lits : FixedArray[FixedArray[Byte]]
   priv buckets : FixedArray[Array[Int32]]
   priv masks : Int32
   priv lo : FixedArray[Byte]
@@ -24,20 +24,28 @@ pub struct Teddy {
 const TEDDY_MAX_LITERALS : Int32 = 64
 
 ///|
-/// Builds a Teddy searcher for `lits` (in priority order). Returns `None` if
-/// there are no literals, too many, or an empty one.
+/// Snapshot the literals in priority order, including their mutable bytes.
+/// Empty literals and lists outside the supported size return `None`.
 pub fn Teddy::new(lits : Array[FixedArray[Byte]]) -> Teddy? {
-  let n = lits.length()
-  if n == 0 || n > TEDDY_MAX_LITERALS || lits.iter().any(l => l.length() == 0) {
-    return None
-  }
+  Teddy::build(lits.length(), i => lits[i].copy())
+}
+
+///|
+/// Build directly from byte strings without an intermediate mutable array.
+pub fn Teddy::from_bytes(lits : ArrayView[Bytes]) -> Teddy? {
+  Teddy::build(lits.length(), i => lits[i].to_fixedarray())
+}
+
+///|
+fn Teddy::build(n : Int32, literal : (Int32) -> FixedArray[Byte]) -> Teddy? {
+  guard n > 0 && n <= TEDDY_MAX_LITERALS else { return None }
+  let lits = FixedArray::makei(n, literal)
   let mut min_len = lits[0].length()
-  for l in lits {
-    if l.length() < min_len {
-      min_len = l.length()
-    }
+  for lit in lits {
+    min_len = min_len.min(lit.length())
   }
-  let masks = if min_len < 3 { min_len } else { 3 }
+  guard min_len > 0 else { return None }
+  let masks = min_len.min(3)
   // Literals sharing their first `masks` bytes go to the same bucket.
   let key = (l : FixedArray[Byte]) => {
     let mut k = 0
@@ -91,16 +99,6 @@ pub fn Teddy::new(lits : Array[FixedArray[Byte]]) -> Teddy? {
 }
 
 ///|
-fn lit_at(lit : FixedArray[Byte], hay : FixedArray[Byte], at : Int32) -> Bool {
-  for j in 0..<lit.length() {
-    if hay[at + j] != lit[j] {
-      return false
-    }
-  }
-  true
-}
-
-///|
 /// Verifies the literals in the buckets `bits` at `at`, returning the index
 /// of the highest priority literal matching there (or `-1`).
 fn Teddy::verify(
@@ -110,23 +108,19 @@ fn Teddy::verify(
   at : Int32,
   bits : Int32,
 ) -> Int32 {
-  let mut best = -1
+  // All true matches share the masked prefix, hence one priority-ordered bucket.
   let mut bits = bits
   while bits != 0 {
     let b = bits.ctz()
     bits = bits & (bits - 1)
     for idx in self.buckets[b] {
-      if best >= 0 && idx >= best {
-        break
-      }
       let lit = self.lits[idx]
-      if at + lit.length() <= end && lit_at(lit, hay, at) {
-        best = idx
-        break
+      if lit.length() <= end - at && matches_at(lit, hay, at) {
+        return idx
       }
     }
   }
-  best
+  -1
 }
 
 ///|

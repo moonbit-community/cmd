@@ -2,10 +2,11 @@ import {
   "moonbitlang/core/simd",
 }
 
-// `moonbitlang/core/simd` (SIMD) is marked experimental; using it is the
-// point of this package.
+import {
+  "moonbitlang/core/simd",
+} for "test"
 
-warnings = "-implicit_impl_as_method-alert_experimental"
+warnings = "-alert_experimental"
 
 supported_targets = "wasm"
 

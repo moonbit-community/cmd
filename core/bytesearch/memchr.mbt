@@ -264,14 +264,32 @@ pub fn Finder::needle(self : Finder) -> FixedArray[Byte] {
 }
 
 ///|
-fn Finder::verify(self : Finder, hay : FixedArray[Byte], at : Int32) -> Bool {
-  let needle = self.needle
+fn matches_at(
+  needle : FixedArray[Byte],
+  hay : FixedArray[Byte],
+  at : Int32,
+) -> Bool {
   for j in 0..<needle.length() {
     if hay[at + j] != needle[j] {
       return false
     }
   }
   true
+}
+
+///|
+#inline
+fn pair_candidates(
+  hay : FixedArray[Byte],
+  first : Int32,
+  second : Int32,
+  v1 : V128,
+  v2 : V128,
+) -> V128 {
+  @simd.v128_and_(
+    @simd.i8x16_eq(@simd.v128_load(hay, first), v1),
+    @simd.i8x16_eq(@simd.v128_load(hay, second), v2),
+  )
 }
 
 ///|
@@ -283,7 +301,8 @@ pub fn Finder::find(
   start : Int32,
   end : Int32,
 ) -> Int32 {
-  let n = self.needle.length()
+  let needle = self.needle
+  let n = needle.length()
   if n == 0 {
     return if start <= end { start } else { -1 }
   }
@@ -293,12 +312,12 @@ pub fn Finder::find(
     return -1
   }
   if n == 1 {
-    return memchr(self.needle[0], hay, start, end)
+    return memchr(needle[0], hay, start, end)
   }
   let i1 = self.i1
   let i2 = self.i2
-  let b1 = self.needle[i1]
-  let b2 = self.needle[i2]
+  let b1 = needle[i1]
+  let b2 = needle[i2]
   let mut i = start
   if limit - start >= LANES {
     let v1 = @simd.i8x16_splat(b1)
@@ -306,19 +325,13 @@ pub fn Finder::find(
     // Loads at `i + i1` and `i + i2` stay in bounds while `i + 16 <= limit`.
     // 32 positions at a time, with a cheap "any candidate" test first.
     while i + 2 * LANES <= limit {
-      let e0 = @simd.v128_and_(
-        @simd.i8x16_eq(@simd.v128_load(hay, i + i1), v1),
-        @simd.i8x16_eq(@simd.v128_load(hay, i + i2), v2),
-      )
-      let e1 = @simd.v128_and_(
-        @simd.i8x16_eq(@simd.v128_load(hay, i + 16 + i1), v1),
-        @simd.i8x16_eq(@simd.v128_load(hay, i + 16 + i2), v2),
-      )
+      let e0 = pair_candidates(hay, i + i1, i + i2, v1, v2)
+      let e1 = pair_candidates(hay, i + LANES + i1, i + LANES + i2, v1, v2)
       if @simd.v128_any_true(@simd.v128_or_(e0, e1)) {
-        let mut m = @simd.i8x16_bitmask(e0) | (@simd.i8x16_bitmask(e1) << 16)
+        let mut m = @simd.i8x16_bitmask(e0) | (@simd.i8x16_bitmask(e1) << LANES)
         while m != 0 {
           let at = i + m.ctz()
-          if self.verify(hay, at) {
+          if matches_at(needle, hay, at) {
             return at
           }
           m = m & (m - 1)
@@ -326,15 +339,12 @@ pub fn Finder::find(
       }
       i += 2 * LANES
     }
-    while i + LANES <= limit {
-      let eq = @simd.v128_and_(
-        @simd.i8x16_eq(@simd.v128_load(hay, i + i1), v1),
-        @simd.i8x16_eq(@simd.v128_load(hay, i + i2), v2),
-      )
+    if i + LANES <= limit {
+      let eq = pair_candidates(hay, i + i1, i + i2, v1, v2)
       let mut m = @simd.i8x16_bitmask(eq)
       while m != 0 {
         let at = i + m.ctz()
-        if self.verify(hay, at) {
+        if matches_at(needle, hay, at) {
           return at
         }
         m = m & (m - 1)
@@ -343,7 +353,7 @@ pub fn Finder::find(
     }
   }
   while i < limit {
-    if hay[i + i1] == b1 && hay[i + i2] == b2 && self.verify(hay, i) {
+    if hay[i + i1] == b1 && hay[i + i2] == b2 && matches_at(needle, hay, i) {
       return i
     }
     i += 1
