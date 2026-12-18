@@ -69,39 +69,41 @@ pub fn sync_stdout() -> Unit raise {
 }
 
 ///|
-fn regular_stdin(
-  from_path : (String) -> Int64 raise,
-  from_handle : (@file.File) -> Int64 raise,
-) -> Int64? raise {
+/// Size used to format counts for a redirected regular file. Leaves stdin in place.
+pub fn regular_stdin_size() -> Int64? raise {
   inspect_descriptor(
     0,
     path => {
       if @file.kind(path) is Regular {
-        Some(from_path(path))
+        Some(@file.file_size(path))
+      } else {
+        None
+      }
+    },
+    handle => if handle.kind() is Regular { Some(handle.size()) } else { None },
+  )
+}
+
+///|
+/// Modification time of a redirected regular input, in Unix seconds.
+pub fn regular_stdin_mtime() -> Int64? raise {
+  inspect_descriptor(
+    0,
+    path => {
+      if @file.kind(path) is Regular {
+        Some(@file.mtime(path).sec())
       } else {
         None
       }
     },
     handle => {
       if handle.kind() is Regular {
-        Some(from_handle(handle))
+        Some(handle.mtime().sec())
       } else {
         None
       }
     },
   )
-}
-
-///|
-/// Size used to format counts for a redirected regular file. Leaves stdin in place.
-pub fn regular_stdin_size() -> Int64? raise {
-  regular_stdin(path => @file.file_size(path), handle => handle.size())
-}
-
-///|
-/// Modification time of a redirected regular input, in Unix seconds.
-pub fn regular_stdin_mtime() -> Int64? raise {
-  regular_stdin(path => @file.mtime(path).sec(), handle => handle.mtime().sec())
 }
 
 ///|
