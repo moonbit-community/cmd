@@ -435,6 +435,30 @@ test "GNU predicates do not request output capture registers" {
 }
 
 ///|
+test "byte patterns reject out-of-range literals even when escaped" {
+  for source in ["Ā", "\\Ā", "\\😀", "[Ā]"] {
+    try @bytere.compile_posix(source) catch {
+      @bytere.PatternError::PatternError(reason) =>
+        assert_eq(reason, "regular expression requires a byte string")
+    } noraise {
+      _ => fail("accepted non-byte pattern " + source)
+    }
+  }
+  let encoded = @bytere.argument("Ā")
+  assert_eq(@bytere.compile(encoded).find_span(encoded), Some((0, 2)))
+  let scalar = @bytere.compile_utf8(
+    ["\\Ā"],
+    fixed=false,
+    extended=false,
+    ignore_case=false,
+  )
+  assert_eq(
+    scalar.find_span(@bytere.Utf8Record::new(b"\xc4\x80")),
+    Some((0, 2)),
+  )
+}
+
+///|
 test "byte regex invalid syntax fails at compilation" {
   for
     source in [
@@ -480,4 +504,16 @@ test "ASCII case folding preserves assertion grammar and negated classes" {
   let hit = pattern.find("Aa").unwrap()
   assert_eq(hit.groups, [Some("Aa"), Some("A")])
   assert_true(@bytere.compile("A").find("a") is None)
+}
+
+///|
+test "backreference jumps keep capture and word offsets in the full record" {
+  let pattern = @bytere.compile("([a-z]+)-\\1!", extended=true)
+  let input = "xabc-abc! abc-abc!"
+  assert_eq(pattern.find_span(input, start=1, word=true), Some((10, 18)))
+  let hit = pattern.find(input, start=2).unwrap()
+  assert_eq((hit.start, hit.end), (10, 18))
+  assert_eq(hit.groups, [Some("abc-abc!"), Some("abc")])
+  assert_eq(pattern.find_span(input, start=1), Some((1, 9)))
+  assert_eq(pattern.find_span("----abc-abd!", start=4), None)
 }

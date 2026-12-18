@@ -39,25 +39,13 @@ pub fn Spans::group(self : Spans, index : Int32) -> (Int32, Int32)? {
 }
 
 ///|
-fn word_byte(value : StringView, index : Int32) -> Bool {
-  if index < 0 || index >= value.length() {
-    return false
-  }
-  let c = value[index].to_int()
-  c == 95 ||
-  (c >= 48 && c <= 57) ||
-  (c >= 65 && c <= 90) ||
-  (c >= 97 && c <= 122)
-}
-
-///|
 fn Assertion::holds(
   self : Assertion,
   value : StringView,
   position : Int32,
 ) -> Bool {
-  let left = word_byte(value, position - 1)
-  let right = word_byte(value, position)
+  let left = span_word(value, position - 1)
+  let right = span_word(value, position)
   match self {
     Begin => position == 0
     End => position == value.length()
@@ -68,18 +56,6 @@ fn Assertion::holds(
     WordBoundary => left != right
     NotWordBoundary => left == right
   }
-}
-
-///|
-fn accepted(
-  value : StringView,
-  start : Int32,
-  end : Int32,
-  whole : Bool,
-  word : Bool,
-) -> Bool {
-  (!whole || (start == 0 && end == value.length())) &&
-  (!word || (!word_byte(value, start - 1) && !word_byte(value, end)))
 }
 
 ///|
@@ -101,14 +77,20 @@ fn better(best : Spans?, start : Int32, end : Int32) -> Bool {
 }
 
 ///|
+priv enum MatchMode {
+  Acceptance
+  Span
+  Captures
+}
+
+///|
 fn Pattern::search(
   self : Pattern,
   value : StringView,
   start : Int32,
   whole : Bool,
   word : Bool,
-  need_captures : Bool,
-  restore_registers~ : Bool = true,
+  mode : MatchMode,
 ) -> Spans? {
   if start < 0 || start > value.length() || (whole && start != 0) {
     return None
@@ -148,16 +130,16 @@ fn Pattern::search(
     }
     return None
   }
-  if self.backreferences {
+  if self.references is Some(refs) {
     for left in start..<=value.length() {
       if self.prefix_at(value, left) {
         match
-          self.reference_result(
+          refs.reference_result(
             ByteText(value),
             left,
             whole,
             word,
-            restore_registers,
+            !(mode is Acceptance),
           ) {
           Matched(hit) => return Some(hit)
           InvalidSelection => return None
@@ -170,7 +152,11 @@ fn Pattern::search(
     }
     return None
   }
-  self.ordinary(value, start, whole, word, need_captures)
+  if mode is Captures && self.groups > 0 {
+    self.tagged(value, start, whole, word)
+  } else {
+    self.span_ordinary(value, start, whole, word, false)
+  }
 }
 
 ///|
@@ -182,18 +168,14 @@ fn Pattern::search(
 /// erase Save operations and visit O(program size) states per byte.
 /// Captures can create many distinct tag states; they are never merged merely
 /// because their program counters agree.
-fn Pattern::ordinary(
+fn Pattern::tagged(
   self : Pattern,
   value : StringView,
   start : Int32,
   whole : Bool,
   word : Bool,
-  need_captures : Bool,
   start_only~ : Bool = false,
 ) -> Spans? {
-  if !need_captures {
-    return self.span_ordinary(value, start, whole, word, start_only)
-  }
   let mut threads : Array[Thread] = []
   let mut best : Spans? = None
   let mut position = start
@@ -210,16 +192,9 @@ fn Pattern::ordinary(
     if best is None &&
       (!start_only || position == start) &&
       (!whole || position == 0) &&
-      (!word || !word_byte(value, position - 1)) &&
+      (!word || !span_word(value, position - 1)) &&
       self.prefix_at(value, position) {
-      let captures = Array::make(
-        if need_captures {
-          self.groups * 2
-        } else {
-          0
-        },
-        -1,
-      )
+      let captures = Array::make(self.groups * 2, -1)
       threads.push({
         pc: self.entry,
         start: position,
@@ -231,7 +206,7 @@ fn Pattern::ordinary(
     for i = threads.length() - 1; i >= 0; i = i - 1 {
       stack.push(threads[i])
     }
-    let seen : Map[Tags, Bool] = Map([])
+    let seen : Set[Tags] = Set([])
     let next_threads : Array[Thread] = []
     while stack.pop() is Some(thread) {
       if best is Some(hit) && thread.start > hit.start {
@@ -242,10 +217,9 @@ fn Pattern::ordinary(
         captures: thread.captures,
         previous: thread.previous,
       }
-      if seen.contains(key) {
+      if !seen.insert_and_check(key) {
         continue
       }
-      seen[key] = true
       match self.program[thread.pc] {
         Accept =>
           if accepted(value, thread.start, position, whole, word) &&
@@ -260,32 +234,26 @@ fn Pattern::ordinary(
           stack.push({ ..thread, pc: second, })
           stack.push({ ..thread, pc: first, })
         }
-        Save(slot, next) =>
-          if need_captures {
-            let (captures, previous) = save_tags(
-              thread.captures,
-              thread.previous,
-              slot,
-              position,
-              false,
-            )
-            stack.push({ ..thread, pc: next, captures, previous, })
-          } else {
-            stack.push({ ..thread, pc: next, })
-          }
-        SaveOptional(group, next) =>
-          if need_captures {
-            let (captures, previous) = save_tags(
-              thread.captures,
-              thread.previous,
-              group * 2 + 1,
-              position,
-              true,
-            )
-            stack.push({ ..thread, pc: next, captures, previous, })
-          } else {
-            stack.push({ ..thread, pc: next, })
-          }
+        Save(slot, next) => {
+          let (captures, previous) = save_tags(
+            thread.captures,
+            thread.previous,
+            slot,
+            position,
+            false,
+          )
+          stack.push({ ..thread, pc: next, captures, previous, })
+        }
+        SaveOptional(group, next) => {
+          let (captures, previous) = save_tags(
+            thread.captures,
+            thread.previous,
+            group * 2 + 1,
+            position,
+            true,
+          )
+          stack.push({ ..thread, pc: next, captures, previous, })
+        }
         Assert(assertion, next) =>
           if assertion.holds(value, position) {
             stack.push({ ..thread, pc: next, })

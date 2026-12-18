@@ -201,22 +201,14 @@ pub fn WholeRegex::compile(
 pub fn WholeRegex::matches(self : WholeRegex, value : String) -> Bool {
   match self {
     BytePattern(pattern) =>
-      pattern.search(
-        argument(value),
-        0,
-        true,
-        false,
-        false,
-        restore_registers=false,
-      )
-      is Some(_)
+      pattern.search(argument(value), 0, true, false, Acceptance) is Some(_)
     ScalarPattern(pattern) => {
       let record = Utf8Record::new(@utf8.encode(value))
-      if pattern.entry >= 0 {
+      if pattern.entry is Some(_) {
         pattern.regular(record, 0, true, false) is Some(_)
       } else {
         let input = CaptureInput::ScalarText(record, pattern.sets)
-        pattern.captures.any(re => {
+        pattern.references.any(re => {
           re.reference_result(input, 0, true, false, false) is Matched(_)
         })
       }

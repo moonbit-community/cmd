@@ -32,7 +32,7 @@ fn Pattern::span_ordinary(
     if best_start < 0 &&
       (!start_only || position == start) &&
       (!whole || position == 0) &&
-      (!word || !word_byte(value, position - 1)) &&
+      (!word || !span_word(value, position - 1)) &&
       self.prefix_at(value, position) {
       pcs.push(self.entry)
       starts.push(position)

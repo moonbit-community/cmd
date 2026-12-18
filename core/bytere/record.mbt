@@ -34,32 +34,56 @@ pub fn RecordMatcher::required_literal(self : RecordMatcher) -> Bytes {
 }
 
 ///|
+fn Pattern::missing_literal(self : Pattern, value : BytesView) -> Bool {
+  self.required_literal.length() >= 2 &&
+  value.find(self.required_literal) is None
+}
+
+///|
+fn RecordMatcher::record_dfa(self : RecordMatcher) -> EngineCache[RecordDfa] {
+  if self.dfa is Uninitialized {
+    self.dfa = engine_cache(RecordDfa::new(self.pattern))
+  }
+  self.dfa
+}
+
+///|
+fn RecordMatcher::plan(self : RecordMatcher) -> EngineCache[SpanPlan] {
+  if self.span_plan is Uninitialized {
+    self.span_plan = engine_cache(SpanPlan::new(self.pattern))
+  }
+  self.span_plan
+}
+
+///|
+fn RecordDfa::select(self : RecordDfa, value : BytesView) -> Bool? {
+  if self.pattern.required_literal.is_empty() &&
+    value.length() >= RECORD_ACCELERATION_MIN_BYTES {
+    self.matches_accelerated(value)
+  } else {
+    self.matches(value)
+  }
+}
+
+///|
 pub fn RecordMatcher::matches(
   self : RecordMatcher,
   value : BytesView,
   whole~ : Bool = false,
   word~ : Bool = false,
 ) -> Bool {
-  let required = self.pattern.required_literal
-  if required.length() >= 2 && value.find(required) is None {
+  if self.pattern.missing_literal(value) {
     return false
   }
-  if self.anchored_linear && !whole && !word {
-    return self.pattern.matches_anchored_linear(value)
-  }
-  if !whole && !word && self.dfa is Uninitialized {
-    self.dfa = engine_cache(RecordDfa::new(self.pattern))
-  }
-  if !whole && !word && self.dfa is Ready(dfa) {
-    let result = if required.is_empty() &&
-      value.length() >= RECORD_ACCELERATION_MIN_BYTES {
-      dfa.matches_accelerated(value)
-    } else {
-      dfa.matches(value)
+  if !whole && !word {
+    if self.anchored_linear {
+      return self.pattern.matches_anchored_linear(value)
     }
-    match result {
-      Some(result) => return result
-      None => self.dfa = Disabled
+    if self.record_dfa() is Ready(dfa) {
+      match dfa.select(value) {
+        Some(result) => return result
+        None => self.dfa = Disabled
+      }
     }
   }
   self.find_span(text(value), whole~, word~) is Some(_)
@@ -75,18 +99,10 @@ pub fn RecordMatcher::find_span(
   whole~ : Bool = false,
   word~ : Bool = false,
 ) -> (Int32, Int32)? {
-  if self.pattern.literal is None && self.span_plan is Uninitialized {
-    self.span_plan = engine_cache(SpanPlan::new(self.pattern))
-  }
-  if self.span_plan is Ready(plan) {
+  if self.pattern.literal is None && self.plan() is Ready(plan) {
     return plan.find(self.pattern, value[:], start, whole, word)
   }
   self.pattern.find_span(value, start~, whole~, word~)
-}
-
-///|
-priv struct RecordState {
-  nodes : Array[Int32]
 }
 
 ///|
@@ -94,11 +110,10 @@ priv struct RecordDfa {
   pattern : Pattern
   classes : FixedArray[Int32]
   representatives : Array[Int32]
-  states : Array[RecordState]
+  states : Array[Array[Int32]]
   ids : Map[Array[Int32], Int32]
   edges : FixedArray[Int32]
-  skip_plans : FixedArray[RecordSkip?]
-  skip_planned : FixedArray[Bool]
+  skip_plans : FixedArray[EngineCache[RecordSkip]]
   mut skip_budget : Int32
 }
 
@@ -113,14 +128,16 @@ fn Instruction::consumes(self : Instruction, byte : Int32) -> Bool {
 }
 
 ///|
+// Position-dependent assertions and references need context or registers.
+fn Pattern::supports_closure(self : Pattern) -> Bool {
+  self.program.length() <= RECORD_NFA_STATE_LIMIT &&
+  self.references is None &&
+  !self.program.iter().any(instruction => instruction is Assert(_, _))
+}
+
+///|
 fn RecordDfa::new(pattern : Pattern) -> RecordDfa? {
-  // Bound both the NFA and cached subsets. Assertions need position/word context,
-  // and references need registers; neither is approximated by this byte DFA.
-  if pattern.program.length() > RECORD_NFA_STATE_LIMIT ||
-    pattern.backreferences ||
-    pattern.program.iter().any(instruction => instruction is Assert(_, _)) {
-    return None
-  }
+  guard pattern.supports_closure() else { return None }
   let (classes, representatives) = byte_classes(pattern.program)
   let dfa = RecordDfa::{
     pattern,
@@ -132,12 +149,12 @@ fn RecordDfa::new(pattern : Pattern) -> RecordDfa? {
       RECORD_DFA_STATE_LIMIT * representatives.length(),
       -1,
     ),
-    skip_plans: FixedArray::make(RECORD_DFA_STATE_LIMIT, None),
-    skip_planned: FixedArray::make(RECORD_DFA_STATE_LIMIT, false),
+    skip_plans: FixedArray::make(RECORD_DFA_STATE_LIMIT, Uninitialized),
     skip_budget: RECORD_SKIP_PLAN_LIMIT,
   }
-  let nodes = dfa.closure([pattern.entry])
-  dfa.states.push({ nodes, })
+  let nodes = pattern.closure([pattern.entry])
+  nodes.sort()
+  dfa.states.push(nodes)
   dfa.ids[nodes] = 0
   Some(dfa)
 }
@@ -148,18 +165,18 @@ fn byte_classes(
 ) -> (FixedArray[Int32], Array[Int32]) {
   let classes = FixedArray::make(256, 0)
   for instruction in program {
-    let partitions : Map[(Int32, Bool), Int32] = Map([])
+    guard instruction is (Byte(_) | Class(_)) else { continue }
+    // A byte's old class splits into at most two by this predicate.
+    let partitions = FixedArray::make(512, -1)
+    let mut count = 0
     for byte in 0..<256 {
-      let key = (classes[byte], instruction.consumes(byte))
-      let class = match partitions.get(key) {
-        Some(class) => class
-        None => {
-          let class = partitions.length()
-          partitions[key] = class
-          class
-        }
+      let key = classes[byte] * 2 +
+        (if instruction.consumes(byte) { 1 } else { 0 })
+      if partitions[key] < 0 {
+        partitions[key] = count
+        count += 1
       }
-      classes[byte] = class
+      classes[byte] = partitions[key]
     }
   }
   let representatives : Array[Int32] = []
@@ -172,15 +189,15 @@ fn byte_classes(
 }
 
 ///|
-fn RecordDfa::closure(self : RecordDfa, stack : Array[Int32]) -> Array[Int32] {
-  let visited = FixedArray::make(self.pattern.program.length(), false)
+fn Pattern::closure(self : Pattern, stack : Array[Int32]) -> Array[Int32] {
+  let visited = FixedArray::make(self.program.length(), false)
   let nodes : Array[Int32] = []
   while stack.pop() is Some(pc) {
     if visited[pc] {
       continue
     }
     visited[pc] = true
-    match self.pattern.program[pc] {
+    match self.program[pc] {
       Split(first, second) => {
         stack.push(first)
         stack.push(second)
@@ -189,7 +206,6 @@ fn RecordDfa::closure(self : RecordDfa, stack : Array[Int32]) -> Array[Int32] {
       _ => nodes.push(pc)
     }
   }
-  nodes.sort()
   nodes
 }
 
@@ -208,7 +224,7 @@ fn RecordDfa::transition(
   let byte = self.representatives[class]
   // In an unanchored boolean search a fresh start is eligible after every byte.
   let seeds = [self.pattern.entry]
-  for pc in row.nodes {
+  for pc in row {
     let instruction = self.pattern.program[pc]
     if instruction.consumes(byte) {
       match instruction {
@@ -217,7 +233,8 @@ fn RecordDfa::transition(
       }
     }
   }
-  let nodes = self.closure(seeds)
+  let nodes = self.pattern.closure(seeds)
+  nodes.sort()
   // Accept is instruction zero in every emitted program.
   if nodes[0] == 0 {
     self.edges[slot] = -2
@@ -232,7 +249,7 @@ fn RecordDfa::transition(
   }
   let next = self.states.length()
   self.ids[nodes] = next
-  self.states.push({ nodes, })
+  self.states.push(nodes)
   self.edges[slot] = next * width
   next * width
 }
@@ -240,7 +257,7 @@ fn RecordDfa::transition(
 ///|
 #inline
 fn RecordDfa::matches_accelerated(self : RecordDfa, value : BytesView) -> Bool? {
-  if self.states[0].nodes[0] == 0 {
+  if self.states[0][0] == 0 {
     return Some(true)
   }
   let mut state = 0
@@ -275,7 +292,7 @@ fn RecordDfa::matches_accelerated(self : RecordDfa, value : BytesView) -> Bool? 
 // original small scalar DFA loop without per-byte accelerator bookkeeping.
 #inline
 fn RecordDfa::matches(self : RecordDfa, value : BytesView) -> Bool? {
-  if self.states[0].nodes[0] == 0 {
+  if self.states[0][0] == 0 {
     return Some(true)
   }
   let mut state = 0

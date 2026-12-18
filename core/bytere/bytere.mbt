@@ -26,13 +26,9 @@ pub fn argument(value : String) -> String {
 ///|
 struct Pattern {
   program : Array[Instruction]
-  conditions : Array[Array[Assertion]]
-  empty_next : Array[Int32]
-  original_nodes : Int32
   entry : Int32
   groups : Int32
-  backreferences : Bool
-  ignore_case : Bool
+  references : ReferenceProgram?
   literal : LiteralPattern?
   prefix : String
   required_literal : Bytes
@@ -73,43 +69,22 @@ fn compile_bytes(
   grammar : Grammar,
   ignore_case : Bool,
 ) -> Pattern raise PatternError {
-  let parser = Parser::{
-    source: pattern,
-    scalar_sets: None,
-    grammar,
-    ignore_case,
-    index: 0,
-    groups: 0,
-    available: 0,
-    backreferences: false,
-    depth: 0,
-  }
-  let tree = parser.expression()
-  guard parser.index == pattern.length() else {
-    raise PatternError("unmatched closing parenthesis")
-  }
+  let parser = Parser::new(pattern, grammar, ignore_case)
+  let tree = parser.parse()
   let program = [Instruction::Accept]
   let entry = tree.emit(program, 0)
-  let original_nodes = program.length()
-  let (conditions, empty_next) = if parser.backreferences {
-    constrain_program(program)
+  let references = if parser.backreferences {
+    Some(ReferenceProgram::new(parser, program, entry))
   } else {
-    (
-      Array::makei(program.length(), _ => []),
-      Array::makei(program.length(), _ => 0),
-    )
+    None
   }
   let prefix = StringBuilder()
   ignore(tree.literal_prefix(prefix))
   {
     program,
-    conditions,
-    empty_next,
-    original_nodes,
+    references,
     entry,
     groups: parser.groups,
-    backreferences: parser.backreferences,
-    ignore_case,
     literal: tree.literal_pattern(),
     prefix: prefix.to_string(),
     required_literal: bytes(tree.required_literal()),
@@ -136,7 +111,7 @@ pub fn Pattern::find_spans(
   value : StringView,
   start~ : Int32 = 0,
 ) -> Spans? {
-  self.search(value, start, false, false, true)
+  self.search(value, start, false, false, Captures)
 }
 
 ///|
@@ -167,7 +142,7 @@ pub fn Pattern::find_span(
   whole~ : Bool = false,
   word~ : Bool = false,
 ) -> (Int32, Int32)? {
-  self.search(value, start, whole, word, false).map(hit => (hit.start, hit.end))
+  self.search(value, start, whole, word, Span).map(hit => (hit.start, hit.end))
 }
 
 ///|
@@ -175,7 +150,7 @@ pub fn Pattern::find_span(
 /// and sed regex addresses do. Ambiguous backreferences can be accepted even
 /// when GNU's separate output-register selection would fail.
 pub fn Pattern::is_match(self : Pattern, value : String) -> Bool {
-  self.search(value, 0, false, false, false, restore_registers=false) is Some(_)
+  self.search(value, 0, false, false, Acceptance) is Some(_)
 }
 
 ///|
@@ -195,14 +170,13 @@ pub fn Pattern::rfind_span(
     if !self.prefix_at(value, start) {
       continue
     }
-    if self.backreferences {
-      match self.reference_result(ByteText(value), start, false, false, true) {
+    if self.references is Some(refs) {
+      match refs.reference_result(ByteText(value), start, false, false, true) {
         Matched(hit) => return Some((hit.start, hit.end))
         InvalidSelection => return None
         Miss => ()
       }
-    } else if self.ordinary(value, start, false, false, false, start_only=true)
-      is Some(hit) {
+    } else if self.span_ordinary(value, start, false, false, true) is Some(hit) {
       return Some((hit.start, hit.end))
     }
   }

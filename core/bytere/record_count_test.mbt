@@ -8,6 +8,7 @@ test "block boolean counts agree with independent record matching and ignore inc
     for separator in [b'\n', b'\x00', b'a'] {
       let pattern = @bytere.compile(source, extended=true)
       let matcher = pattern.record_matcher()
+      let individual = pattern.record_matcher()
       for
         data in [
           b"",
@@ -21,7 +22,7 @@ test "block boolean counts agree with independent record matching and ignore inc
         let mut records = 0
         for i in 0..<data.length() {
           if data[i] == separator {
-            if pattern.record_matcher().matches(data[start:i]) {
+            if individual.matches(data[start:i]) {
               matched += 1
             }
             records += 1

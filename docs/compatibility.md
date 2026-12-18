@@ -10,6 +10,10 @@ GNU scanning share argument traversal. Commands still choose abbreviation,
 operand ordering and diagnostic policy. A short option declared by a library
 caller consumes one Unicode character. Shipped command spellings are unchanged.
 
+`bytere.compile` and `compile_posix` reject literals above U+00FF even after a
+backslash. Use `bytere.argument` to search UTF-8 as bytes or `compile_utf8` to
+match Unicode scalars. Both modes report byte offsets.
+
 `bytesearch.Teddy` preserves literal bytes and priority if the caller later
 mutates its input. The `rg` prefilter uses `Teddy::from_bytes` directly.
 `stream.BlockWriter` rejects reentrant writes during binary flushes. A failed
