@@ -49,6 +49,7 @@ An explicit `Z`, `UTC`, `GMT` or numeric offset determines the input instant. `T
 `-r FILE` formats the file's modification time. `--rfc-3339=seconds` includes the timezone offset. Calendar formats include the ISO week-year (`%G`), week (`%V`), weekday (`%u`), quarter (`%q`) and colon-separated timezone offsets (`%:z`).
 
 - Ambiguous or nonexistent local times are rejected. Full GNU relative-date grammar and setting the system clock are unsupported.
+- Weekdays and week numbers follow the proleptic Gregorian calendar, including year zero. Recurring POSIX daylight rules also apply in years −9999 and 9999 when both the local and UTC dates are representable.
 - Timezone file access and local-zone discovery depend on the host and launcher permissions. Linux uses UTC if its local timezone file is absent. An inline daylight timezone can use the GNU fallback transitions when the host has no zone data.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

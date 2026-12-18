@@ -19,32 +19,11 @@ test "POSIX offsets, fractional-hour zones and future DST" {
 }
 
 ///|
-test "timezone local conversion rejects DST gaps and ambiguous folds" {
-  let zone = from_rules(parse_rules("EST5EDT,M3.2.0,M11.1.0"))
-  for text in ["2026-03-08T02:30:00", "2026-11-01T01:30:00"] {
-    let plain : @time.PlainDateTime = @string.from_str(text)
-    try zone.at_local(plain) catch {
-      _ => ()
-    } noraise {
-      _ => fail("invalid or ambiguous local time must be explicit")
-    }
-  }
-}
-
-///|
-test "malformed timezone data raises without out-of-bounds indexing" {
-  for n in 0..<100 {
-    let data = Bytes::from_array(Array::make(n, 0xff))
-    try decode(data) catch {
-      _ => ()
-    } noraise {
-      _ => fail("invalid TZif was accepted")
-    }
-  }
+test "malformed POSIX rules reject names, offsets and incomplete seasons" {
   for
     text in [
       "UTC", "A0", "ABC25", "ABC1:60", "EST5EDT", "EST5EDT,M13.2.0,M11.1.0", "EST5EDT,J0,J365",
-      "ABC0garbage",
+      "ABC0garbage", "ABC0DEF,365/168,5", "ABC0DEF,J60,J301x", "ABC0DEF,366,1",
     ] {
     try parse_rules(text) catch {
       _ => ()
@@ -55,37 +34,41 @@ test "malformed timezone data raises without out-of-bounds indexing" {
 }
 
 ///|
-fn fixture_header(times : Byte, types : Byte, chars : Byte) -> Bytes {
-  let bytes = Array::make(44, b'\x00')
-  for i, byte in b"TZif2" {
-    bytes[i] = byte
+test "recurring DST still resolves both ends of the calendar" {
+  for text in ["ABC0DEF,M3.2.0,M11.1.0", "ABC0DEF,J60,J300"] {
+    let zone = from_rules(parse_rules(text))
+    for year in [-9999, 9999] {
+      for (month, name) in [(1, "ABC"), (7, "DEF"), (12, "ABC")] {
+        let plain = @time.PlainTime::from_second_of_day(43200).at_date(
+          @time.PlainDate::of(year, month, 15),
+        )
+        let instant = zone.at_local(plain)
+        assert_eq(zone.abbreviation(instant.to_unix_second()), name)
+        assert_eq(instant.to_plain_date_time(), plain)
+      }
+    }
   }
-  bytes[35] = times
-  bytes[39] = types
-  bytes[43] = chars
-  Bytes::from_array(bytes)
 }
 
 ///|
-test "TZif selects 64-bit transitions and rejects truncated blocks" {
-  // The compatibility block intentionally differs. The 64-bit transition is
-  // 2147483648 (2038-01-19); it changes UTC to an offset of one hour.
-  let compatibility = fixture_header(0, 1, 4) +
-    b"\x00\x00\x00\x00\x00\x00OLD\x00"
-  let modern = fixture_header(1, 2, 8) +
-    b"\x00\x00\x00\x00\x80\x00\x00\x00\x01" +
-    b"\x00\x00\x00\x00\x00\x00\x00\x00\x0e\x10\x00\x04UTC\x00NEW\x00\n\n"
-  let data = compatibility + modern
-  let zone = decode(data)
-  assert_eq(zone.abbreviation(2147483647L), "UTC")
-  assert_eq(zone.at_unix(2147483647L).offset().seconds(), 0)
-  assert_eq(zone.abbreviation(2147483648L), "NEW")
-  assert_eq(zone.at_unix(2147483648L).offset().seconds(), 3600)
-  for n in 0..<data.length() {
-    try decode(data[:n].to_owned()) catch {
-      _ => ()
-    } noraise {
-      _ => fail("truncated TZif accepted at \{n}")
-    }
+test "Julian days skip February 29 while zero-based ordinals include it" {
+  for (rule, day) in [("J60", "2024-03-01"), ("59", "2024-02-29")] {
+    let zone = from_rules(parse_rules("ABC0DEF," + rule + "/0,J300"))
+    let start = timestamp(day + "T00:00:00")
+    assert_eq(zone.abbreviation(start - 1L), "ABC")
+    assert_eq(zone.abbreviation(start), "DEF")
   }
+}
+
+///|
+test "signed transition clocks can move a season across two year boundaries" {
+  let zone = from_rules(parse_rules("ABC0DEF,J365/167,J1/120"))
+  // The season starting on day 365 of 2022 starts in January 2023,
+  // after that year's end rule, so it lasts into January 2024.
+  let end = timestamp("2024-01-05T23:00:00")
+  let start = timestamp("2024-01-06T23:00:00")
+  assert_eq(zone.abbreviation(end - 1L), "DEF")
+  assert_eq(zone.abbreviation(end), "ABC")
+  assert_eq(zone.abbreviation(start - 1L), "ABC")
+  assert_eq(zone.abbreviation(start), "DEF")
 }

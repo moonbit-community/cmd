@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development corrects weekdays and week numbers around year zero, resolves recurring time zones at the calendar limits and avoids decoding standard TZif histories twice.
+
 - Development preserves numeric prefixes whose large exponents cancel fractional places. `seq` shares binary rounding with `cli/core/numfmt`.
 - Development avoids temporary digit arrays when formatting integer fields in `od`.
 

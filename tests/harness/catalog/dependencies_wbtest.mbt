@@ -75,7 +75,7 @@ async test "workspace dependency manifests keep one async baseline and the selec
   // A newer core publication does not upgrade unchanged consumers' exact pins.
   let retained_core_coordinates = [
     "cli/core@0.11.3", "cli/core@0.11.12", "cli/core@0.11.63", "cli/core@0.11.69",
-    "cli/core@0.11.73", "cli/core@0.11.74", "cli/core@0.11.75",
+    "cli/core@0.11.73", "cli/core@0.11.74", "cli/core@0.11.75", "cli/core@0.11.77",
   ]
   let contracts = commands().map(contract => contract.name)
   contracts.sort()
