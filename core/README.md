@@ -70,6 +70,8 @@ The optional `inspect_directory` callback can keep all children, select one chil
 
 `pathresolve.missing_reason` distinguishes a missing path from a regular-file ancestor when Windows reports a failed path lookup.
 
+The `textwidth` decoder returns each invalid byte separately and keeps an incomplete UTF-8 prefix until more input or EOF. `TabStops.next` accepts nonnegative display columns in any order. [Display columns and quoting](../docs/performance/streams.md#display-columns-and-quoting) covers lookup and byte handling.
+
 The `quoting` package renders GNU file name styles from byte views. Callers can select the locale profile and additional bytes to quote. Literal and shell output can preserve non-UTF-8 bytes.
 
 The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`.

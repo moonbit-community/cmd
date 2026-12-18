@@ -268,7 +268,7 @@ execution or selection defect, not to reproduce assertions in another format.
 | numfmt / time_zone | Exact fixed-profile numeric formatting / checked timezone conversion |
 | jq engine and internals | One parser/evaluator and AST adaptation, an opaque public value-filter API and private CLI effects; preserve lexical bindings, assignment paths and original shared expectations |
 | jqlog command internals | Private JSONL driver consuming cli/jq/engine; retain line admission, option meanings and per-record output |
-| quoting / expand and unexpand internals | Shared byte quoting / command-local tab grids and dialects |
+| textwidth / quoting | Shared scalar decoding, display widths and tab stops / byte-preserving file name quoting. Commands own column movement and diagnostics. |
 
 The network boundary is command adaptation, private download policy and one
 shared transport exchange. `with_response` closes its streaming response on

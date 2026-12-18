@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.71",
+  "core_version": "0.11.72",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {

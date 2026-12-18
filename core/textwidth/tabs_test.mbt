@@ -29,6 +29,22 @@ test "tab stops distinguish periodic aligned and relative continuation" {
 }
 
 ///|
+test "a stop lookup is independent of earlier columns and option boundaries" {
+  let stops = @textwidth.TabStops::parse(["2,5,+4", "9,12"], default_width=8)
+  for
+    (column, next) in [
+      (12L, 16L),
+      (4L, 5L),
+      (5L, 9L),
+      (1L, 2L),
+      (11L, 12L),
+      (20L, 24L),
+    ] {
+    assert_eq(stops.next(column), Some(next))
+  }
+}
+
+///|
 test "tab stop validation preserves diagnostics and overflow rejection" {
   for
     (value, message) in [
@@ -37,6 +53,7 @@ test "tab stop validation preserves diagnostics and overflow rejection" {
       ("0", "tab size cannot be 0"),
       ("4,4", "tab sizes must be ascending"),
       ("4,+8,/8", "'/' specifier is mutually exclusive with '+'"),
+      ("4+2", "'+' specifier not at start of number: '+2'"),
       ("4x", "tab size contains invalid character(s): 'x'"),
       ("9223372036854775808", "tab stop is too large '9223372036854775808'"),
     ] {

@@ -6,8 +6,13 @@ pub(all) suberror TabError {
 ///|
 pub struct TabStops {
   priv columns : Array[Int64]
-  priv interval : Int64
-  priv origin : Int64
+  priv tail : TabTail
+}
+
+///|
+priv enum TabTail {
+  Finite
+  Repeat(width~ : Int64, origin~ : Int64)
 }
 
 ///|
@@ -28,6 +33,7 @@ pub fn TabStops::parse(
   let mut increment = 0L
   for text in values {
     let mut offset = 0
+    // A prefix persists across separators, but a new -t starts in column mode.
     let mut specifier : TabSpecifier = Column
     while offset < text.length() {
       if text[offset] is (',' | ' ' | '\t') {
@@ -44,7 +50,7 @@ pub fn TabStops::parse(
         continue
       }
       let start = offset
-      while offset < text.length() && text[offset] >= '0' && text[offset] <= '9' {
+      while offset < text.length() && text[offset] is ('0'..<='9') {
         offset += 1
       }
       if offset == start {
@@ -93,53 +99,50 @@ pub fn TabStops::parse(
     }
     previous = stop
   }
-  if absolute_interval != 0 && increment != 0 {
-    raise TabError("'/' specifier is mutually exclusive with '+'")
-  }
-  let interval = if absolute_interval != 0 {
-    absolute_interval
-  } else {
-    increment
-  }
-  if columns.is_empty() {
-    {
-      columns,
-      interval: if interval == 0 {
-        guard default_width > 0 else {
-          raise TabError("tab size must be positive")
-        }
-        default_width.to_int64()
-      } else {
-        interval
-      },
-      origin: 0L,
+  // GNU treats a zero suffix as absent. A lone stop then sets the period.
+  match (columns[:], absolute_interval, increment) {
+    ([], 0, 0) => {
+      guard default_width > 0 else {
+        raise TabError("tab size must be positive")
+      }
+      { columns, tail: Repeat(width=default_width.to_int64(), origin=0), }
     }
-  } else if columns.length() == 1 && interval == 0 {
-    { columns: [], interval: columns[0], origin: 0L, }
-  } else {
-    { columns, interval, origin: if increment == 0L { 0L } else { previous }, }
+    ([width], 0, 0) => { columns: [], tail: Repeat(width~, origin=0), }
+    (_, 0, 0) => { columns, tail: Finite, }
+    (_, width, 0) => { columns, tail: Repeat(width~, origin=0), }
+    (_, 0, width) => { columns, tail: Repeat(width~, origin=previous), }
+    _ => raise TabError("'/' specifier is mutually exclusive with '+'")
   }
 }
 
 ///|
-/// Find the next stop after a nonnegative display column.
+/// Find the first stop strictly after a nonnegative display column.
 pub fn TabStops::next(
   stops : TabStops,
   column : Int64,
 ) -> Int64? raise TabError {
-  for stop in stops.columns {
-    if stop > column {
-      return Some(stop)
+  let columns = stops.columns
+  // Keep the first strictly greater stop in [lo, hi]. Backspace can move
+  // a caller to an earlier stop, so the search has no shared cursor.
+  if !columns.is_empty() && column < columns[columns.length() - 1] {
+    for lo = 0, hi = columns.length() - 1; lo < hi; {
+      let mid = lo + (hi - lo) / 2
+      if column < columns[mid] {
+        continue lo, mid
+      }
+      continue mid + 1, hi
+    } nobreak {
+      return Some(columns[lo])
     }
   }
-  if stops.interval == 0 {
-    if column == 9223372036854775807L {
+  guard stops.tail is Repeat(width~, origin~) else {
+    if column == @int64.MAX_VALUE {
       raise TabError("input line is too long")
     }
     return None
   }
-  let distance = stops.interval - (column - stops.origin) % stops.interval
-  if column > 9223372036854775807L - distance {
+  let distance = width - (column - origin) % width
+  if column > @int64.MAX_VALUE - distance {
     raise TabError("input line is too long")
   }
   Some(column + distance)
