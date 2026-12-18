@@ -61,8 +61,13 @@ responses, encoded traversal, POSIX outside-root links, and restrictive policy.
 Rmdir retains the directory-only operation in `moonbitlang/async/fs`. The
 standard `core/async/fs.remove` also removes regular files, and `x/fs.remove_dir`
 recursively removes nonempty directories. Temporary directory cleanup also uses
-`async/fs.rmdir` so it rejects a file substituted at the owned path. Sort uses the
-file-only removal operation for individual runs.
+`async/fs.rmdir`. Before recursive removal, [tempio](../../core/tempio/directory.mbt)
+compares the non-followed identity with the one recorded at creation. This
+costs two metadata queries per directory and preserves an unrelated replacement.
+Where the filesystem lacks comparable IDs, only the entry type is checked.
+Identity reuse and concurrent changes between lookup and removal remain
+outside the guarantee. Revisit when Wasm supports removal by directory handle.
+Sort uses the file-only removal operation for individual runs.
 
 Rmdir's ignore-nonempty policy classifies a failed removal, rather than reading
 a directory first and reporting simulated success. Typed OSError values identify
@@ -386,7 +391,10 @@ The same metadata boundary applies to overwriting a named destination with `-f`.
 
 Gzip can synchronize inherited regular-file output through `/proc/self/fd/1` on Linux and `/dev/fd/1` on macOS. File data is synchronized on a separately opened handle and the original output position is preserved. The public Windows API exposes the standard output descriptor but cannot borrow it as a synchronizable file or identify its kind. A public inherited-handle synchronization operation would permit Windows data processing with `--synchronous`.
 
-Readlink and realpath use the same component resolver. A resolved pathname
+Readlink and realpath share the [component resolver](../../core/pathresolve/resolve.mbt).
+Following [GNU canonicalization](https://github.com/coreutils/gnulib/blob/master/lib/canonicalize.c),
+trailing separators require a directory when the leaf exists and do not turn
+a missing leaf into a missing parent in all-but-last mode. A resolved pathname
 answers canonicalization queries. Relative and dangling link text requires
 a binding that returns the bytes from the runtime. The released Preview 1
 peter-jerry-ye/wasi wrapper returns the byte count as a string. Its raw public

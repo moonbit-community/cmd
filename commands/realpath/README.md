@@ -37,6 +37,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- The default `-E` accepts a missing final name even with trailing slashes. A slash after a regular file is an error. Use `-e` to require the final name to exist.
+- With `-sE`, a missing path such as `new/child` can be normalized lexically. A following `..` or a final `.` requires an existing directory.
 - Physical resolution requires readable link targets. Lexical mode does not establish physical containment.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

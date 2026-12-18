@@ -430,7 +430,7 @@
         "version"
       ],
       "source_version": "workspace cli/chmod@0.2.5 metadata contract",
-      "expected_stdout_text": "chmod 0.2.16\n",
+      "expected_stdout_text": "chmod 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -6144,7 +6144,7 @@
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.16\n",
+      "expected_stdout_text": "chmod 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -6166,7 +6166,7 @@
         "silent"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "chmod 0.2.16\n",
+      "expected_stdout_text": "chmod 0.2.17\n",
       "expected_stderr_text": ""
     },
     {

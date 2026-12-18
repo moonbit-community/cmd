@@ -8,7 +8,13 @@ pub suberror TemporaryError {
 /// Cleanup errors propagate; callers explicitly choose their error precedence.
 struct Directory {
   path : String
-  mut closed : Bool
+  mut state : State
+}
+
+///|
+priv enum State {
+  Open(@xfs.FileIdentity?)
+  Closed
 }
 
 ///|
@@ -19,9 +25,16 @@ pub async fn Directory::new(
   guard !prefix.contains("/") && !prefix.contains("\\") else {
     raise TemporaryError("temporary prefix must be a file name")
   }
-  guard parent is Some(parent) else {
-    return { path: @fs.tmpdir(prefix~), closed: false, }
+  let path = match parent {
+    None => @fs.tmpdir(prefix~)
+    Some(parent) => create_in(parent, prefix)
   }
+  errdefer @legacy_fs.rmdir(path)
+  { path, state: Open(@xfs.identity(path, follow_symlink=false)), }
+}
+
+///|
+async fn create_in(parent : String, prefix : String) -> String {
   for _ in 0..<32 {
     let random = match @env.rand(16) {
       Some(bytes) => @hex.encode(bytes[:])
@@ -32,7 +45,7 @@ pub async fn Directory::new(
       @os_error.OsError(AlreadyExists, ..) => ()
       error => raise error
     } noraise {
-      _ => return { path, closed: false, }
+      _ => return path
     }
   }
   raise TemporaryError("cannot create an exclusive temporary directory")
@@ -46,8 +59,14 @@ pub fn Directory::path(self : Directory) -> String {
 ///|
 /// Idempotent after success. A failed cleanup remains retryable.
 pub async fn Directory::close(self : Directory) -> Unit nocancel {
-  if !self.closed {
-    @legacy_fs.rmdir(self.path, recursive=true)
-    self.closed = true
+  guard self.state is Open(identity) else { return }
+  // The removal API opens the path again. As with other staged writes, the
+  // caller must control the parent until removal finishes.
+  let same = match identity {
+    Some(_) => @xfs.identity(self.path, follow_symlink=false) == identity
+    None => @xfs.kind(self.path, follow_symlink=false) is Directory
   }
+  guard same else { raise TemporaryError("temporary directory was replaced") }
+  @legacy_fs.rmdir(self.path, recursive=true)
+  self.state = Closed
 }

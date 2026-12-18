@@ -29,6 +29,8 @@ moonx cli/readlink -m new/folder
 
 ## Notes
 
+`-f` accepts a missing final name followed by slashes. It rejects a missing parent or a trailing slash on a regular file.
+
 Physical canonicalization can resolve existing links. Reading stored link text, including the spelling of a dangling target, requires a public Wasm binding.
 
 See the [compatibility guide](../../docs/compatibility.md).

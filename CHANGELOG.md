@@ -14,6 +14,9 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development accepts trailing slashes on a missing final component in `realpath -E` and `readlink -f`, and reduces permission and path resolution work.
+- Development checks temporary directory identity before recursive cleanup on filesystems with comparable IDs.
+
 - Development corrects weekdays and week numbers around year zero, resolves recurring time zones at the calendar limits and avoids decoding standard TZif histories twice.
 
 - Development preserves numeric prefixes whose large exponents cancel fractional places. `seq` shares binary rounding with `cli/core/numfmt`.
