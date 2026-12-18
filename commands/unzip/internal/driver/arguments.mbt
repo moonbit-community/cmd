@@ -5,7 +5,7 @@ priv suberror ParameterError {
 
 ///|
 priv struct Invocation {
-  options : @cli.ParsedArgs
+  options : @args.ParsedArgs
   info : @listing.ZipInfo?
   names : @listing.NameCase
   conversion : Conversion
@@ -151,7 +151,14 @@ fn parse_args(args : ArrayView[String]) -> Invocation raise {
   } else {
     None
   }
-  let options = @cli.parse(if info_mode { [] } else { leading }, option_specs())
+  let options = @args.parse(
+    if info_mode {
+      []
+    } else {
+      leading
+    },
+    option_specs(),
+  )
   for charset in options.values("charset") {
     check_charset(charset)
   }

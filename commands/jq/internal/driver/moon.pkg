@@ -3,7 +3,7 @@ import {
   "cli/jq/internal/ast",
   "cli/jq/engine",
   "cli/jq/internal/filter",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/platform",
   "moonbitlang/async/fs",
   "moonbitlang/async/io",

@@ -35,7 +35,6 @@
     {
       "kind": "flags",
       "function_name": "command_flags",
-      "import_alias": "argparse",
       "options": [
         "help",
         "version"

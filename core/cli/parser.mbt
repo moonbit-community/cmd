@@ -1,10 +1,9 @@
 ///|
-fn long_spec(specs : ArrayView[OptionSpec], name : String) -> OptionSpec? {
+fn long_spec(specs : ArrayView[OptionSpec], name : StringView) -> OptionSpec? {
   for spec in specs {
     let matches = match spec.spellings {
-      Some(spellings) =>
-        spellings.any(s => s.has_prefix("--") && s[2:] == name[:])
-      None => spec.name == name
+      Some(spellings) => spellings.any(s => s.has_prefix("--") && s[2:] == name)
+      None => spec.name[:] == name
     }
     if matches {
       return Some(spec)
@@ -19,7 +18,9 @@ fn short_spec(specs : ArrayView[OptionSpec], short : Char) -> OptionSpec? {
     let matches = match spec.spellings {
       Some(spellings) =>
         spellings.any(s => {
-          s.length() == 2 && s[0] == '-' && s[1].to_int() == short.to_int()
+          s.length() == 1 + short.utf16_len() &&
+          s[0] == '-' &&
+          s.get_char(1) == Some(short)
         })
       None => spec.short == Some(short)
     }
@@ -28,16 +29,6 @@ fn short_spec(specs : ArrayView[OptionSpec], short : Char) -> OptionSpec? {
     }
   }
   None
-}
-
-///|
-fn split_long_option(arg : String) -> (String, String?) {
-  for index, char in arg {
-    if char == '=' {
-      return (arg[2:index].to_owned(), Some(arg[index + 1:].to_owned()))
-    }
-  }
-  (arg[2:].to_owned(), None)
 }
 
 ///|
@@ -81,108 +72,184 @@ pub fn parse(
   on_operand? : (String, Int32) -> Unit,
 ) -> ParsedArgs raise CliError {
   let occurrences : Map[String, Array[String?]] = Map([])
-  let operands : Array[String] = []
-  let order : Array[String] = []
-  let mut options = true
-  let mut index = 0
-  while index < args.length() {
-    let arg = args[index]
-    if options && arg == "--" {
-      options = false
-      index += 1
-      continue
-    }
-    if !options || arg == "-" || !arg.has_prefix("-") {
-      operands.push(arg)
+  let order = []
+  let operands = scan(
+    args,
+    specs,
+    Exact(nonempty_attached),
+    on_operand=arg => {
       if on_operand is Some(observe) {
         observe(arg, order.length())
       }
-      index += 1
-      continue
-    }
-    if arg.has_prefix("--") {
-      let (name, attached) = split_long_option(arg)
-      guard long_spec(specs, name) is Some(spec) else {
-        raise CliError(
-          kind=UnknownOption,
-          option=name,
-          message="unknown option",
-        )
-      }
-      if spec.attached_only {
-        add_occurrence(occurrences, order, spec, attached)
-      } else if spec.takes_value {
-        let value = match attached {
-          Some("") if nonempty_attached.contains(spec.name) =>
-            raise CliError(
-              kind=MissingOptionValue,
-              option=name + "=",
-              message="option requires a value",
-            )
-          Some(value) => value
-          None => {
-            index += 1
-            if index >= args.length() {
-              raise missing_value(spec)
-            }
-            args[index]
-          }
-        }
-        add_occurrence(occurrences, order, spec, Some(value))
-      } else {
-        if attached is Some(_) {
+    },
+    (spec, value) => {
+      add_occurrence(occurrences, order, spec, value)
+      false
+    },
+  )
+  { occurrences, operands, order, }
+}
+
+///|
+priv enum Syntax {
+  Exact(ArrayView[String])
+  Gnu(posix~ : Bool, exact_only~ : ArrayView[String], ignore_invalid~ : Bool)
+}
+
+///|
+fn read_long(
+  arg : String,
+  specs : ArrayView[OptionSpec],
+  syntax : Syntax,
+  remaining : Iter[String],
+) -> (OptionSpec, String?) raise CliError {
+  let equals = arg.find("=")
+  let name = arg[2:equals.unwrap_or(arg.length())]
+  let (spec, spelling) = match long_spec(specs, name) {
+    Some(spec) => (spec, name)
+    None =>
+      match syntax {
+        Exact(_) =>
           raise CliError(
-            kind=UnexpectedOptionValue,
-            option=name,
-            message="flag does not accept a value",
+            kind=UnknownOption,
+            option=name.to_owned(),
+            message="unknown option",
+          )
+        Gnu(exact_only~, ..) => gnu_prefix(arg, name, specs, exact_only)
+      }
+  }
+  if equals is Some(offset) {
+    if !spec.takes_value {
+      let (option, message) = match syntax {
+        Exact(_) => (name.to_owned(), "flag does not accept a value")
+        Gnu(..) =>
+          ("--\{spelling}", "option '--\{spelling}' doesn't allow an argument")
+      }
+      raise CliError(kind=UnexpectedOptionValue, option~, message~)
+    }
+    let attached = arg[offset + 1:]
+    if attached.is_empty() &&
+      !spec.attached_only &&
+      syntax is Exact(nonempty) &&
+      nonempty.contains(spec.name) {
+      raise CliError(
+        kind=MissingOptionValue,
+        option=name.to_owned() + "=",
+        message="option requires a value",
+      )
+    }
+    return (spec, Some(attached.to_owned()))
+  }
+  if !spec.takes_value || spec.attached_only {
+    return (spec, None)
+  }
+  guard remaining.next() is Some(value) else {
+    if syntax is Exact(_) {
+      raise missing_value(spec)
+    }
+    let option = "--\{spelling}"
+    raise CliError(
+      kind=MissingOptionValue,
+      option~,
+      message="option '" + option + "' requires an argument",
+    )
+  }
+  (spec, Some(value))
+}
+
+///|
+fn scan(
+  args : ArrayView[String],
+  specs : ArrayView[OptionSpec],
+  syntax : Syntax,
+  on_operand? : (String) -> Unit,
+  visit : (OptionSpec, String?) -> Bool raise CliError,
+) -> Array[String] raise CliError {
+  let operands = []
+  let permissive = syntax is Gnu(ignore_invalid=true, ..)
+  let mut options = true
+  let remaining = args.iter()
+  while remaining.next() is Some(arg) {
+    if options && arg == "--" {
+      options = false
+    } else if !options || arg == "-" || !arg.has_prefix("-") {
+      operands.push(arg)
+      if on_operand is Some(observe) {
+        observe(arg)
+      }
+      if syntax is Gnu(posix=true, ..) {
+        options = false
+      }
+    } else if arg.has_prefix("--") {
+      let (spec, value) = read_long(arg, specs, syntax, remaining) catch {
+        _ if permissive => continue
+        error => raise error
+      }
+      if visit(spec, value) {
+        break
+      }
+    } else {
+      for offset, short in arg[1:] {
+        guard short_spec(specs, short) is Some(spec) else {
+          if permissive {
+            continue
+          }
+          // Preserve the exact parser's diagnostic for an unknown surrogate pair.
+          if syntax is Exact(_) && short.utf16_len() != 1 {
+            raise CliError(
+              kind=UnknownOption,
+              option="",
+              message="short option is not an ASCII character",
+            )
+          }
+          let option = short.to_string()
+          raise CliError(
+            kind=UnknownOption,
+            option~,
+            message=if syntax is Exact(_) {
+              "unknown short option"
+            } else {
+              "invalid option -- '" + option + "'"
+            },
           )
         }
-        add_occurrence(occurrences, order, spec, None)
-      }
-      index += 1
-      continue
-    }
-    let cluster = arg[1:]
-    let mut offset = 0
-    while offset < cluster.length() {
-      guard cluster[offset].to_char() is Some(short) else {
-        raise CliError(
-          kind=UnknownOption,
-          option=cluster[offset:offset + 1].to_owned(),
-          message="short option is not an ASCII character",
-        )
-      }
-      guard short_spec(specs, short) is Some(spec) else {
-        raise CliError(
-          kind=UnknownOption,
-          option=short.to_string(),
-          message="unknown short option",
-        )
-      }
-      if spec.attached_only && offset + 1 == cluster.length() {
-        add_occurrence(occurrences, order, spec, None)
-        break
-      } else if spec.takes_value {
-        let remaining = cluster[offset + 1:].to_owned()
-        let value = if remaining != "" && spec.allow_attached {
-          remaining
-        } else {
-          index += 1
-          if index >= args.length() {
-            raise missing_value(spec)
+        if !spec.takes_value {
+          if visit(spec, None) {
+            return operands
           }
-          args[index]
+          continue
         }
-        add_occurrence(occurrences, order, spec, Some(value))
-        offset = cluster.length()
-      } else {
-        add_occurrence(occurrences, order, spec, None)
-        offset += 1
+        let start = offset + 1 + short.utf16_len()
+        let value = if start < arg.length() &&
+          (spec.allow_attached || syntax is Gnu(..)) {
+          Some(arg[start:].to_owned())
+        } else if spec.attached_only {
+          None
+        } else {
+          guard remaining.next() is Some(value) else {
+            if permissive {
+              break
+            }
+            if syntax is Exact(_) {
+              raise missing_value(spec)
+            }
+            let option = short.to_string()
+            raise CliError(
+              kind=MissingOptionValue,
+              option~,
+              message="option requires an argument -- '" + option + "'",
+            )
+          }
+          Some(value)
+        }
+        if visit(spec, value) {
+          return operands
+        }
+        break
       }
     }
-    index += 1
   }
-  { occurrences, operands, order, }
+  operands
 }
 
 ///|

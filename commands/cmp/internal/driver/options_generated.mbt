@@ -6,15 +6,15 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("silent", short='s'),
-    @cli.flag("quiet"),
-    @cli.flag("verbose", short='l'),
-    @cli.flag("print-bytes", short='b'),
-    @cli.option("bytes", short='n'),
-    @cli.option("ignore-initial", short='i'),
-    @cli.flag("help"),
-    @cli.flag("version", short='v', repeatable=false),
+    @args.flag("silent", short='s'),
+    @args.flag("quiet"),
+    @args.flag("verbose", short='l'),
+    @args.flag("print-bytes", short='b'),
+    @args.option("bytes", short='n'),
+    @args.option("ignore-initial", short='i'),
+    @args.flag("help"),
+    @args.flag("version", short='v', repeatable=false),
   ]
 }

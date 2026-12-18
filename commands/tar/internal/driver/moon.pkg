@@ -9,7 +9,7 @@ import {
   "moonbitlang/core/async/io",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/fswalk",
   "cli/core/stream",
   "cli/core/fsops",

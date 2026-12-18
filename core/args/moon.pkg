@@ -1,0 +1,5 @@
+import {
+  "cli/core/cli",
+}
+
+supported_targets = "wasm"

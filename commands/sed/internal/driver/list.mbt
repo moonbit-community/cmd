@@ -1,5 +1,5 @@
 ///|
-fn list_width(parsed : @cli.ParsedArgs) -> Int32 {
+fn list_width(parsed : @args.ParsedArgs) -> Int32 {
   fn decimal(value : String) -> Int32 {
     let text = value.trim_start(chars=" \t\n\r\u000b\u000c")
     let mut end = if text.has_prefix("+") || text.has_prefix("-") {

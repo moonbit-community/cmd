@@ -4,6 +4,12 @@ This guide describes the current workspace's supported command behavior.
 The workspace command modules use pure MoonBit on MoonX/Wasm.
 Support means the documented profile, not complete GNU, POSIX or upstream parity.
 
+Command drivers import `cli/core/args`. Existing consumers can keep importing
+`cli/core/cli`, including code that matches `@cli.CliError`. Exact parsing and
+GNU scanning share argument traversal. Commands still choose abbreviation,
+operand ordering and diagnostic policy. A short option declared by a library
+caller consumes one Unicode character. Shipped command spellings are unchanged.
+
 The [option inventory](upstream-options.md) counts pinned spellings. Both
 metadata checks and regeneration reject a missing declaration. The runtime
 index checks which cases, aliases and platforms the workspace actually selects.

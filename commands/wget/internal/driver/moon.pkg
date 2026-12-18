@@ -1,6 +1,6 @@
 import {
   "cli/wget/internal/download",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/netops",
   "cli/core/fsops",
   "cli/core/pathresolve",

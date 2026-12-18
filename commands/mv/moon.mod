@@ -1,6 +1,6 @@
 name = "cli/mv"
 
-version = "0.2.16"
+version = "0.2.17"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "mv command for MoonX."
 
 import {
-  "cli/core@0.11.63",
+  "cli/core@0.11.73",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

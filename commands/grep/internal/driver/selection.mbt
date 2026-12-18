@@ -63,7 +63,7 @@ fn directory_action(value : String) -> DirectoryAction raise SelectionError {
 }
 
 ///|
-async fn selection_from_args(parsed : @cli.ParsedArgs) -> Selection {
+async fn selection_from_args(parsed : @args.ParsedArgs) -> Selection {
   let selection : Selection = {
     directories: Read,
     follow: false,

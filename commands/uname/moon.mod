@@ -1,6 +1,6 @@
 name = "cli/uname"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print selected kernel information."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.73",
 }

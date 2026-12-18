@@ -1,6 +1,6 @@
 ///|
 async fn run() -> Unit {
-  let (flags, operands) = @cli.parse_gnu_flags(
+  let (flags, operands) = @args.parse_gnu_flags(
     @env.args()[1:],
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),

@@ -116,7 +116,7 @@ fn byte_count(n : Int32) -> String {
 async fn progress(
   archive : String,
   written : ArrayView[@encoding.StoredEntry],
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   endings : @encoding.LineEndings,
   verbose~ : Bool,
 ) -> Unit {

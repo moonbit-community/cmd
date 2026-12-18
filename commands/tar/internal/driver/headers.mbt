@@ -221,7 +221,7 @@ fn auto_gzip(path : String) -> Bool raise {
 }
 
 ///|
-fn top_directory(parsed : @cli.ParsedArgs, path : String) -> String? raise {
+fn top_directory(parsed : @args.ParsedArgs, path : String) -> String? raise {
   guard parsed.occurrences.get("one-top-level") is Some(values) else {
     return None
   }

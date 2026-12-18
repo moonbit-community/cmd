@@ -1,6 +1,6 @@
 import {
   "cli/core/checksum",
-  "cli/core/cli" @args,
+  "cli/core/args",
   "cli/core/platform",
   "cli/core/quoting",
   "cli/core/stream",

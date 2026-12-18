@@ -6,14 +6,14 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.option("lines", short='n'),
-    @cli.option("bytes", short='c'),
-    @cli.flag("help"),
+    @args.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
+    @args.flag("verbose", short='v'),
+    @args.flag("zero-terminated", short='z'),
+    @args.option("lines", short='n'),
+    @args.option("bytes", short='c'),
+    @args.flag("help"),
   ]
 }
 

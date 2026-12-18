@@ -64,7 +64,7 @@ async fn install_side_file(
 
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.write(metadata_help())
     return 0
@@ -545,7 +545,7 @@ pub async fn run_main() -> Unit {
       @stdio.stderr.write("patch: \{message}\n")
       2
     }
-    @cli.CliError(option~, message~, ..) => {
+    @args.CliError::CliError(option~, message~, ..) => {
       @stdio.stderr.write("patch: \{message}: '\{option}'\n")
       2
     }

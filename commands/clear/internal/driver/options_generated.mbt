@@ -6,12 +6,12 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("terminal", short='T'),
-    @cli.flag("keep-scrollback", short='x'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false).with_spellings(["--version"]),
-    @cli.flag("curses-version", short='V').with_spellings(["-V"]),
+    @args.option("terminal", short='T'),
+    @args.flag("keep-scrollback", short='x'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false).with_spellings(["--version"]),
+    @args.flag("curses-version", short='V').with_spellings(["-V"]),
   ]
 }

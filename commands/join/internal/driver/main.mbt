@@ -138,7 +138,7 @@ fn parse_output_field(value : String) -> (Int32, Int32)? {
 
 ///|
 fn parse_file_numbers(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   name : String,
 ) -> Array[Int32] raise {
   let values : Array[Int32] = []
@@ -493,7 +493,7 @@ async fn merge_readers(
 }
 
 ///|
-fn join_fields(parsed : @cli.ParsedArgs) -> (Int32, Int32) raise Failure {
+fn join_fields(parsed : @args.ParsedArgs) -> (Int32, Int32) raise Failure {
   let fields : FixedArray[Int32?] = [None, None]
   let indices : Map[String, Int32] = Map([])
   for name in parsed.order {
@@ -528,8 +528,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("join: \{message}: '\{option}'\n")
       @env.exit(1)
       return

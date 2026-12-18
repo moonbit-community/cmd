@@ -326,7 +326,7 @@ pub async fn run_main() -> Unit {
       return
     }
     @archivefs.ArchiveError(msg) => msg
-    @cli.CliError(option~, message~, ..) => message + ": " + option
+    @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()
   } noraise {
     _ => return

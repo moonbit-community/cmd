@@ -12,7 +12,7 @@ pub async fn run_main() -> Unit {
   let mut verbose = false
   let mut action = None
   let mut warnings = 0
-  let directories = @cli.scan_gnu_options(
+  let directories = @args.scan_gnu_options(
     @env.args()[1:],
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -29,7 +29,7 @@ pub async fn run_main() -> Unit {
       action is Some(_)
     },
   ) catch {
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       action = Some(Invalid(message))
       []
     }

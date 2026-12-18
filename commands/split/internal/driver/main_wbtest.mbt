@@ -23,7 +23,7 @@ async fn split_fixture(
 }
 
 ///|
-fn invalid_options(args : Array[String]) -> String raise @cli.CliError {
+fn invalid_options(args : Array[String]) -> String raise @args.CliError {
   let parsed = parse_args(args)
   try {
     ignore(options(parsed))

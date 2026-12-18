@@ -38,7 +38,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
   let mut sig = "TERM"
   let mut grace = 0
-  let operands = @cli.scan_gnu_options(args, option_specs(), posix=true, (
+  let operands = @args.scan_gnu_options(args, option_specs(), posix=true, (
     name,
     value,
   ) => {
@@ -47,7 +47,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       "kill-after" =>
         grace = duration(value.unwrap()) catch {
           Failure(message) =>
-            raise @cli.CliError(kind=InvalidValue, option=name, message~)
+            raise CliError(kind=InvalidValue, option=name, message~)
         }
       "signal" => {
         let upper = value.unwrap().to_upper()
@@ -57,7 +57,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
           "INT" | "2" => "INT"
           "KILL" | "9" => "KILL"
           _ =>
-            raise @cli.CliError(
+            raise CliError(
               kind=InvalidValue,
               option=name,
               message="unsupported signal: " + value.unwrap(),
@@ -153,7 +153,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let code = run(@env.args()[1:]) catch {
-    @cli.CliError(message~, ..) | Failure(message) => {
+    @args.CliError::CliError(message~, ..) | Failure(message) => {
       @stdio.stderr.text.write("timeout: \{message}\n")
       125
     }

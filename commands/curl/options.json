@@ -4807,7 +4807,6 @@
   "tables": [
     {
       "function_name": "transfer_option_specs",
-      "import_alias": "cli",
       "options": [
         "disable",
         "config",
@@ -5022,7 +5021,6 @@
     },
     {
       "function_name": "negative_option_specs",
-      "import_alias": "cli",
       "options": [
         "no-silent",
         "no-show-error",
@@ -5039,7 +5037,6 @@
     },
     {
       "function_name": "restricted_option_specs",
-      "import_alias": "cli",
       "options": [
         "ech",
         "key",

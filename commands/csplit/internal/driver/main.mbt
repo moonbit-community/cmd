@@ -192,8 +192,8 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("csplit \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
-    @cli.CliError(message~, option~, ..) => {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(message~, option~, ..) => {
       @stdio.stderr.write("csplit: \{message}: '\{option}'\n")
       @env.exit(1)
       return

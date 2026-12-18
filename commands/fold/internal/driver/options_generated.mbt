@@ -6,14 +6,14 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("bytes", short='b'),
-    @cli.flag("characters", short='c'),
-    @cli.flag("spaces", short='s'),
-    @cli.option("width", short='w'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("bytes", short='b'),
+    @args.flag("characters", short='c'),
+    @args.flag("spaces", short='s'),
+    @args.option("width", short='w'),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }
 

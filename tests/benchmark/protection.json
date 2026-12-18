@@ -402,6 +402,7 @@
     {
       "sources": [
         "tests/harness/catalog",
+        "core/args",
         "core/cli"
       ],
       "retain": "Catalog ownership separated from parsing, with unchanged option precedence and metadata contracts"

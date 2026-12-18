@@ -212,7 +212,7 @@ fn parse_arguments(args : ArrayView[String]) -> Invocation raise Failure {
   let mut max_unchanged = DEFAULT_MAX_UNCHANGED.to_int64()
   let events = []
   let mut syntax_error = None
-  let sources = @cli.scan_gnu_options(
+  let sources = @args.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -222,13 +222,13 @@ fn parse_arguments(args : ArrayView[String]) -> Invocation raise Failure {
       name is ("help" | "version")
     },
   ) catch {
-    @cli.CliError(kind=UnknownOption, option~, ..) if option is ['0'..<='9'] => {
+    CliError(kind=UnknownOption, option~, ..) if option is ['0'..<='9'] => {
       syntax_error = Some(
         Failure("option used in invalid context -- " + option),
       )
       []
     }
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       syntax_error = Some(usage_error(message))
       []
     }
@@ -241,11 +241,11 @@ fn parse_arguments(args : ArrayView[String]) -> Invocation raise Failure {
       "zero-terminated" => delimiter = b'\x00'
       "follow-descriptor" => follow = Descriptor
       "follow" => {
-        let mode = @cli.gnu_choice("--follow", value.unwrap_or("descriptor"), [
+        let mode = @args.gnu_choice("--follow", value.unwrap_or("descriptor"), [
           ["descriptor"],
           ["name"],
         ]) catch {
-          @cli.CliError(message~, ..) => raise usage_error(message)
+          CliError(message~, ..) => raise usage_error(message)
         }
         follow = if mode == "name" { Name } else { Descriptor }
       }

@@ -1,6 +1,6 @@
 ///|
 async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
+  let parsed = @args.parse(@env.args()[1:], option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -92,7 +92,7 @@ async fn run() -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @cli.CliError(option~, message~, ..) => {
+    @args.CliError::CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("kill: \{message}: '\{option}'\n")
       @env.exit(1)
     }

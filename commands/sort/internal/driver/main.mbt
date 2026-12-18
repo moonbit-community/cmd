@@ -6,7 +6,7 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(args) catch {
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("sort: \{message}: '\{option}'\n")
       @env.exit(2)
       return

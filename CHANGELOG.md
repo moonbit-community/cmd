@@ -14,6 +14,9 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development moves command parsers to `cli/core/args`, keeps the original import and avoids building GNU option tables on each scan.
+- Development fixes value boundaries for short options declared with supplementary Unicode characters.
+
 - Development speeds up long tab-stop lists and writes quoted names in contiguous spans.
 
 - Development validates release selections by canonical ID, preserves frozen inputs and reports exact MoonX startup failures before running cases.

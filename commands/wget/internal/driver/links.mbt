@@ -19,7 +19,7 @@ priv struct LinkPolicy {
 }
 
 ///|
-fn link_policy(parsed : @cli.ParsedArgs) -> LinkPolicy? raise UsageError {
+fn link_policy(parsed : @args.ParsedArgs) -> LinkPolicy? raise UsageError {
   let requisites = enabled(parsed, "page-requisites")
   let recursive = enabled(parsed, "recursive") || enabled(parsed, "mirror")
   let level = match parsed.last_value("level") {

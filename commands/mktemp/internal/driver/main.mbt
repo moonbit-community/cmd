@@ -145,8 +145,8 @@ async fn create_unique(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @cli.parse(mktemp_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(kind=MissingOptionValue, option~, ..) => {
+  let parsed = @args.parse(mktemp_args(@env.args()[1:]), option_specs()) catch {
+    CliError(kind=MissingOptionValue, option~, ..) => {
       let description = if option == "tmpdir" {
         "option requires an argument -- 'p'"
       } else {
@@ -158,7 +158,7 @@ pub async fn run_main() -> Unit {
       @env.exit(1)
       return
     }
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("mktemp: \{message}: '\{option}'\n")
       @env.exit(1)
       return

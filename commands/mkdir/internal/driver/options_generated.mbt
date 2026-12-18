@@ -6,14 +6,14 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
-    @cli.optional("context").with_spellings(["--context"]),
-    @cli.option("mode", short='m'),
-    @cli.flag("parents", short='p'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("default-context", short='Z').with_spellings(["-Z"]),
+    @args.optional("context").with_spellings(["--context"]),
+    @args.option("mode", short='m'),
+    @args.flag("parents", short='p'),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
   ]
 }

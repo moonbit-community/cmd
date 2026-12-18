@@ -6,6 +6,6 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
-  [@cli.flag("help"), @cli.flag("version", repeatable=false)]
+fn option_specs() -> Array[@args.OptionSpec] {
+  [@args.flag("help"), @args.flag("version", repeatable=false)]
 }

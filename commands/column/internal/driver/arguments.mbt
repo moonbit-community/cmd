@@ -75,7 +75,7 @@ fn parse_request(
   let mut tree_id : String? = None
   let mut tree_parent : String? = None
   let mut immediate : Request? = None
-  let operands = @cli.scan_gnu_options(args, option_specs(), posix~, (
+  let operands = @args.scan_gnu_options(args, option_specs(), posix~, (
     name,
     value,
   ) => {
@@ -206,7 +206,7 @@ fn parse_request(
     }
     immediate is Some(_)
   }) catch {
-    @cli.CliError(message~, ..) =>
+    CliError(message~, ..) =>
       return Invalid(message + "\nTry 'column --help' for more information.")
   }
   if immediate is Some(request) {

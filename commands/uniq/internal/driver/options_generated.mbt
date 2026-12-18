@@ -6,20 +6,20 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("count", short='c'),
-    @cli.flag("repeated", short='d'),
-    @cli.option("all-repeated"),
-    @cli.flag("all-repeated", short='D'),
-    @cli.option("group"),
-    @cli.flag("unique", short='u'),
-    @cli.flag("ignore-case", short='i'),
-    @cli.option("skip-fields", short='f'),
-    @cli.option("skip-chars", short='s'),
-    @cli.option("check-chars", short='w'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.flag("help"),
+    @args.flag("count", short='c'),
+    @args.flag("repeated", short='d'),
+    @args.option("all-repeated"),
+    @args.flag("all-repeated", short='D'),
+    @args.option("group"),
+    @args.flag("unique", short='u'),
+    @args.flag("ignore-case", short='i'),
+    @args.option("skip-fields", short='f'),
+    @args.option("skip-chars", short='s'),
+    @args.option("check-chars", short='w'),
+    @args.flag("zero-terminated", short='z'),
+    @args.flag("help"),
   ]
 }
 

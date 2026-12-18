@@ -6,7 +6,7 @@ priv suberror ArgumentError {
 ///|
 fn parse_arguments(
   args : ArrayView[String],
-) -> @cli.ParsedArgs raise ArgumentError {
+) -> @args.ParsedArgs raise ArgumentError {
   let order = []
   let occurrences : Map[String, Array[String?]] = Map([])
   let record = (name : String, value : String?) => {
@@ -17,7 +17,7 @@ fn parse_arguments(
     }
   }
   let mut invalid = None
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -38,12 +38,12 @@ fn parse_arguments(
         } else {
           "--" + name
         }
-        let when = @cli.gnu_choice(option, value.unwrap_or("always"), [
+        let when = @args.gnu_choice(option, value.unwrap_or("always"), [
           ["always", "yes", "force"],
           ["never", "no", "none"],
           ["auto", "tty", "if-tty"],
         ]) catch {
-          @cli.CliError(message~, ..) => {
+          CliError(message~, ..) => {
             invalid = Some(
               (
                 "ls: " + message + "\nTry 'ls --help' for more information.\n",
@@ -76,7 +76,7 @@ fn parse_arguments(
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(message~, ..) =>
+    CliError(message~, ..) =>
       raise ArgumentError(
         "ls: " + message + "\nTry 'ls --help' for more information.\n",
         2,

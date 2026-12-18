@@ -12,7 +12,7 @@ fn usage_error(message : String) -> Failure {
 
 ///|
 fn arguments(args : ArrayView[String], posix~ : Bool) -> Request raise Failure {
-  let (flags, operands) = @cli.parse_gnu_flags(args, option_specs(), posix~, stop=[
+  let (flags, operands) = @args.parse_gnu_flags(args, option_specs(), posix~, stop=[
     "help", "version", "context",
   ]) catch {
     Failure::Failure(message) => raise usage_error(message)

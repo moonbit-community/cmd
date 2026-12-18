@@ -1,6 +1,6 @@
 import {
   "cli/core/tempio",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/platform",
   "cli/core/bytere",
   "moonbitlang/async",

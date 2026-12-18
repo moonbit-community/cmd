@@ -1,7 +1,7 @@
 ///|
 async fn run() -> Unit {
   let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   let mut running = false
   let mut bsd_all = false
   let mut bsd_no_tty = false
@@ -96,7 +96,7 @@ async fn run() -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @cli.CliError(option~, message~, ..) => {
+    @args.CliError::CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("ps: \{message}: '\{option}'\n")
       @env.exit(1)
     }

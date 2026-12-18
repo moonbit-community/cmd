@@ -356,8 +356,8 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @cli.parse(interaction_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(interaction_args(@env.args()[1:]), option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("rm: \{message}: '\{option}'\n")
       @env.exit(1)
       return

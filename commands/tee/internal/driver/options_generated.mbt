@@ -6,13 +6,13 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("append", short='a'),
-    @cli.option("output-error"),
-    @cli.flag("output-error", short='p'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("ignore-interrupts", short='i'),
+    @args.flag("append", short='a'),
+    @args.option("output-error"),
+    @args.flag("output-error", short='p'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("ignore-interrupts", short='i'),
   ]
 }

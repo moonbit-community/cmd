@@ -1,6 +1,6 @@
 name = "cli/stat"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print selected GNU stat fields for filesystem entries."
 
 import {
-  "cli/core@0.11.69",
+  "cli/core@0.11.73",
 }

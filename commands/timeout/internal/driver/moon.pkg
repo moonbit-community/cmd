@@ -1,6 +1,6 @@
 import {
   "cli/core/process",
-  "cli/core/cli",
+  "cli/core/args",
   "moonbitlang/core/async/process" @child,
   "moonbitlang/core/async",
   "moonbitlang/core/async/os_error",

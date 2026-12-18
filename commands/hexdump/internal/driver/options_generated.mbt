@@ -6,23 +6,23 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("one-byte-octal", short='b'),
-    @cli.flag("one-byte-char", short='c'),
-    @cli.flag("canonical", short='C'),
-    @cli.flag("two-bytes-decimal", short='d'),
-    @cli.flag("two-bytes-octal", short='o'),
-    @cli.flag("two-bytes-hex", short='x'),
-    @cli.flag("one-byte-hex", short='X'),
-    @cli.option("format", short='e'),
-    @cli.option("format-file", short='f'),
-    @cli.option("color"),
-    @cli.option("length", short='n'),
-    @cli.option("skip", short='s'),
-    @cli.flag("no-squeezing", short='v'),
-    @cli.flag("help", short='h'),
-    @cli.flag("version", short='V'),
+    @args.flag("one-byte-octal", short='b'),
+    @args.flag("one-byte-char", short='c'),
+    @args.flag("canonical", short='C'),
+    @args.flag("two-bytes-decimal", short='d'),
+    @args.flag("two-bytes-octal", short='o'),
+    @args.flag("two-bytes-hex", short='x'),
+    @args.flag("one-byte-hex", short='X'),
+    @args.option("format", short='e'),
+    @args.option("format-file", short='f'),
+    @args.option("color"),
+    @args.option("length", short='n'),
+    @args.option("skip", short='s'),
+    @args.flag("no-squeezing", short='v'),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='V'),
   ]
 }
 

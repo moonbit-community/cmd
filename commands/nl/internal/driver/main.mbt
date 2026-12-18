@@ -1,6 +1,6 @@
 ///|
 fn parse_style(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   section : String,
   default_style : String,
 ) -> Style raise Failure {
@@ -123,8 +123,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("nl: \{message}: '\{option}'\n")
       @env.exit(1)
       return

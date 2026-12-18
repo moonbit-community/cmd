@@ -11,7 +11,7 @@ priv suberror ZipFailure {
 }
 
 ///|
-fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
+fn zip_arguments(args : ArrayView[String]) -> @args.ParsedArgs raise {
   let normalized = []
   let displays : Set[String] = Set([])
   fn display(name : String, enabled : Bool) -> Unit {
@@ -209,7 +209,7 @@ fn zip_arguments(args : ArrayView[String]) -> @cli.ParsedArgs raise {
       }
     }
   }
-  @cli.parse([..displays, ..normalized], option_specs())
+  @args.parse([..displays, ..normalized], option_specs())
 }
 
 ///|

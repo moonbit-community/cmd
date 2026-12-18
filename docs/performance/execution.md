@@ -1,5 +1,24 @@
 # Traversal, Batching and Execution
 
+## Argument scanning
+
+The [scanner](../../core/cli/parser.mbt) advances one iterator through the
+arguments. A required value takes the next word even if it looks like an
+option. A short option with a value ends its cluster. Operand callbacks run
+in place so neither mode needs to reorder the input.
+
+Like [glibc getopt](https://github.com/bminor/glibc/blob/master/posix/getopt.c#L194-L230),
+the [GNU matcher](../../core/cli/gnu_flags.mbt) tries full names before prefixes.
+Aliases share a canonical name. Exact matches borrow the name before `=`.
+A prefix costs one more pass over declared spellings and checks any exact-only
+exclusions. The scanner builds a list only on conflicting meanings.
+With small command tables, linear lookup avoids a per-call index, including
+on invocations with only short options or operands. Scanning needs constant
+auxiliary space apart from values, results and error text.
+
+[Parser tests](../../core/args/args_test.mbt) cover ambiguity, option order,
+early return and missing values.
+
 ## Find: observe only what the expression needs
 
 [walk_find](../../commands/find/internal/driver/walk.mbt) traverses an explicit stack and derives

@@ -1,6 +1,6 @@
 name = "cli/zip"
 
-version = "0.1.5"
+version = "0.1.6"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "Create and edit ZIP archives containing files and directories."
 
 import {
-  "cli/core@0.11.69",
+  "cli/core@0.11.73",
   "justjavac/crc32@0.1.1",
 }

@@ -6,13 +6,13 @@ priv enum When {
 }
 
 ///|
-fn When::parse(option : String, raw : String) -> When raise @cli.CliError {
+fn When::parse(option : String, raw : String) -> When raise @args.CliError {
   let choices = if option == "--sparse" {
     [["never"], ["auto"], ["always"]]
   } else {
     [["auto"], ["always"], ["never"]]
   }
-  match @cli.gnu_choice(option, raw, choices) {
+  match @args.gnu_choice(option, raw, choices) {
     "auto" => Auto
     "always" => Always
     _ => Never

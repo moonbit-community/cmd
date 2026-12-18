@@ -1,6 +1,6 @@
 import {
   "cli/core/bytere",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",

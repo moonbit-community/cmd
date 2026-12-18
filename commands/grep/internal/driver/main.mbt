@@ -292,8 +292,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let specs = option_specs()
-  let parsed = @cli.parse(context_args(args, specs), specs) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(context_args(args, specs), specs) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("grep: \{message}: '\{option}'\n")
       @env.exit(2)
       return

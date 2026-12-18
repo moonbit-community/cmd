@@ -32,7 +32,7 @@ fn finish_archive(body : @buffer.Buffer, record_size : Int32) -> Bytes raise {
 async fn write_image(
   path : String,
   image : BytesView,
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   editing~ : Bool,
 ) -> Unit {
   if editing {
@@ -46,7 +46,7 @@ async fn write_image(
 }
 
 ///|
-fn backup_suffix(parsed : @cli.ParsedArgs) -> String? raise {
+fn backup_suffix(parsed : @args.ParsedArgs) -> String? raise {
   guard parsed.contains("backup") else { return None }
   match parsed.last_value("backup") {
     Some("none" | "off") => None
@@ -62,7 +62,7 @@ fn backup_suffix(parsed : @cli.ParsedArgs) -> String? raise {
 }
 
 ///|
-fn checkpoint(parsed : @cli.ParsedArgs) -> Int32 raise {
+fn checkpoint(parsed : @args.ParsedArgs) -> Int32 raise {
   if parsed.last_value("totals") is Some(_) {
     raise TarUsage("Signal-triggered totals are unavailable")
   }
@@ -84,7 +84,7 @@ fn checkpoint(parsed : @cli.ParsedArgs) -> Int32 raise {
 
 ///|
 async fn report_records(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   interval : Int32,
   size : Int32,
   record_size : Int32,

@@ -127,7 +127,7 @@ async fn output_for(
 
 ///|
 fn transfer_outputs(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   from_list~ : Set[Int32],
 ) -> Array[OutputName] {
   let outputs : Array[OutputName] = []

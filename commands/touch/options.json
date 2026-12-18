@@ -171,7 +171,6 @@
     {
       "kind": "flags",
       "function_name": "command_flags",
-      "import_alias": "argparse",
       "options": [
         "no-create",
         "access-time",
@@ -184,7 +183,6 @@
     {
       "kind": "options",
       "function_name": "command_options",
-      "import_alias": "argparse",
       "options": [
         "date",
         "reference",

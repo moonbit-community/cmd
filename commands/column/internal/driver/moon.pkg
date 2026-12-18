@@ -6,7 +6,7 @@ import {
 import {
   "cli/core/tempio",
   "cli/core/platform",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",

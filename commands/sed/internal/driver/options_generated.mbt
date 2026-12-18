@@ -6,24 +6,24 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("quiet", short='n'),
-    @cli.flag("silent"),
-    @cli.flag("regexp-extended", short='E'),
-    @cli.flag("extended", short='r'),
-    @cli.option("expression", short='e'),
-    @cli.option("file", short='f'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("separate", short='s'),
-    @cli.flag("null-data", short='z'),
-    @cli.optional("in-place", short='i'),
-    @cli.flag("follow-symlinks"),
-    @cli.flag("unbuffered", short='u'),
-    @cli.option("line-length", short='l'),
-    @cli.flag("sandbox"),
-    @cli.flag("posix"),
-    @cli.flag("debug"),
+    @args.flag("quiet", short='n'),
+    @args.flag("silent"),
+    @args.flag("regexp-extended", short='E'),
+    @args.flag("extended", short='r'),
+    @args.option("expression", short='e'),
+    @args.option("file", short='f'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("separate", short='s'),
+    @args.flag("null-data", short='z'),
+    @args.optional("in-place", short='i'),
+    @args.flag("follow-symlinks"),
+    @args.flag("unbuffered", short='u'),
+    @args.option("line-length", short='l'),
+    @args.flag("sandbox"),
+    @args.flag("posix"),
+    @args.flag("debug"),
   ]
 }

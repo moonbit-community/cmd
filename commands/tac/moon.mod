@@ -1,6 +1,6 @@
 name = "cli/tac"
 
-version = "0.1.12"
+version = "0.1.13"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "tac command for MoonX."
 
 import {
-  "cli/core@0.11.12",
+  "cli/core@0.11.73",
   "moonbitlang/async@0.22.11",
 }

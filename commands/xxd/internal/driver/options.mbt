@@ -163,7 +163,7 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
 }
 
 ///|
-fn options(parsed : @cli.ParsedArgs) -> Options raise CliError {
+fn options(parsed : @args.ParsedArgs) -> Options raise CliError {
   let mut style : @codec.Style = Normal
   let mut autoskip = false
   for name in parsed.order {

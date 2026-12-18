@@ -145,7 +145,7 @@ test "uniq optional methods reset in order and reject conflicting selection" {
       ["--all-repeated-method", "prepend"],
     ] {
     try parse_args(args) catch {
-      @cli.CliError(option~, message~, ..) => {
+      CliError(option~, message~, ..) => {
         assert_eq(option, "all-repeated-method")
         assert_eq(message, "unknown option")
       }

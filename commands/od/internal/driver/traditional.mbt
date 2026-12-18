@@ -50,7 +50,7 @@ fn traditional_offset(text : String) -> Int64? raise OdError {
 
 ///|
 fn traditional_operands(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
 ) -> (Array[String], Int64?, Int64?) raise OdError {
   let traditional = parsed.contains("traditional")
   let modern = [

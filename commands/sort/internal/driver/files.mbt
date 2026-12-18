@@ -1,5 +1,5 @@
 ///|
-async fn input_files(parsed : @cli.ParsedArgs) -> Array[String] {
+async fn input_files(parsed : @args.ParsedArgs) -> Array[String] {
   guard parsed.last_value("files0-from") is Some(path) else {
     return if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
   }

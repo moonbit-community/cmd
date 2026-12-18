@@ -13,7 +13,7 @@ priv struct LnOptions {
 ///|
 fn normalized_args(
   args : ArrayView[String],
-) -> Array[String] raise @cli.CliError {
+) -> Array[String] raise @args.CliError {
   let result : Array[String] = []
   let mut options = true
   let mut value_next = false
@@ -25,11 +25,7 @@ fn normalized_args(
     }
     if options &&
       (arg == "--backup-control" || arg.has_prefix("--backup-control=")) {
-      raise @cli.CliError(
-        kind=UnknownOption,
-        option=arg,
-        message="unknown option",
-      )
+      raise CliError(kind=UnknownOption, option=arg, message="unknown option")
     }
     if options && arg == "--" {
       options = false
@@ -175,8 +171,8 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("ln \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("ln: \{message}: '\{option}'\n")
       @env.exit(1)
       return

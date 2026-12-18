@@ -6,16 +6,16 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("suppress-1", short='1'),
-    @cli.flag("suppress-2", short='2'),
-    @cli.flag("suppress-3", short='3'),
-    @cli.option("output-delimiter"),
-    @cli.flag("total"),
-    @cli.flag("help", short='h'),
-    @cli.flag("check-order"),
-    @cli.flag("nocheck-order"),
-    @cli.flag("zero-terminated", short='z'),
+    @args.flag("suppress-1", short='1'),
+    @args.flag("suppress-2", short='2'),
+    @args.flag("suppress-3", short='3'),
+    @args.option("output-delimiter"),
+    @args.flag("total"),
+    @args.flag("help", short='h'),
+    @args.flag("check-order"),
+    @args.flag("nocheck-order"),
+    @args.flag("zero-terminated", short='z'),
   ]
 }

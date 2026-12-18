@@ -2,7 +2,7 @@
 async fn report(path : String, error : Error) -> Unit {
   let message = match error {
     Failure(reason) => reason
-    @cli.CliError(option~, message~, ..) => message + ": " + option
+    @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     other => other.to_string()
   }
   @stdio.stderr.text.write(
@@ -12,7 +12,7 @@ async fn report(path : String, error : Error) -> Unit {
 
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0

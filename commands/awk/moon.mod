@@ -1,6 +1,6 @@
 name = "cli/awk"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "awk command for MoonX."
 
 import {
-  "cli/core@0.11.69",
+  "cli/core@0.11.73",
   "moonbitlang/x@0.5.9",
   "zhengming2004/awk@0.10.2",
 }

@@ -7,8 +7,8 @@ pub const CURSES_VERSION : String = "ncurses 6.4.20240113"
 /// contain V, and an invalid option ahead of -V still takes precedence.
 pub fn arguments(
   args : ArrayView[String],
-  specs : ArrayView[@cli.OptionSpec],
-) -> @cli.ParsedArgs raise {
+  specs : ArrayView[@args.OptionSpec],
+) -> @args.ParsedArgs raise {
   let mut i = 0
   while i < args.length() {
     let arg = args[i]
@@ -27,7 +27,7 @@ pub fn arguments(
           'V' => {
             let prefix = args[:i].to_owned()
             prefix.push(arg[:j + 1].to_owned())
-            return @cli.parse(prefix, specs)
+            return @args.parse(prefix, specs)
           }
           _ => ()
         }
@@ -35,11 +35,11 @@ pub fn arguments(
     }
     i += 1
   }
-  @cli.parse(args, specs)
+  @args.parse(args, specs)
 }
 
 ///|
-pub fn option_diagnostic(kind : @cli.ErrorKind, option : String) -> String {
+pub fn option_diagnostic(kind : @args.ErrorKind, option : String) -> String {
   match kind {
     MissingOptionValue => "option requires an argument -- 'T'"
     _ =>

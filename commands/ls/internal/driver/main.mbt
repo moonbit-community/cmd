@@ -408,13 +408,13 @@ async fn print_directory(
 }
 
 ///|
-fn parse_time(value : String) -> @fsops.TimestampKind raise @cli.CliError {
+fn parse_time(value : String) -> @fsops.TimestampKind raise @args.CliError {
   match value {
     "atime" | "access" | "use" => AccessTime
     "ctime" | "status" => StatusChangeTime
     "mtime" | "modification" => ModificationTime
     _ =>
-      raise @cli.CliError(
+      raise CliError(
         kind=InvalidValue,
         option="time",
         message="invalid time selector",
@@ -423,23 +423,23 @@ fn parse_time(value : String) -> @fsops.TimestampKind raise @cli.CliError {
 }
 
 ///|
-fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
+fn ls_options(parsed : @args.ParsedArgs) -> Options raise @args.CliError {
   guard selected_layout(parsed) is Some(layout) else {
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="-l",
       message="long format requires file modes, link counts and numeric owner and group IDs",
     )
   }
   if parsed.contains("inode") {
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="--inode",
       message="numeric inode numbers are unavailable",
     )
   }
   if parsed.contains("size") {
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="--size",
       message="allocated block counts are unavailable",
@@ -453,7 +453,7 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
     Some("quoting-style") => {
       let value = parsed.last_value("quoting-style").unwrap()
       guard quote_style(value) is Some(style) else {
-        raise @cli.CliError(
+        raise CliError(
           kind=InvalidValue,
           option=value,
           message="invalid quoting style",
@@ -582,7 +582,7 @@ pub async fn run_main() -> Unit {
     }
   }
   let mut options = ls_options(parsed) catch {
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("ls: \{message}: '\{option}'\n")
       @env.exit(2)
       return

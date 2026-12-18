@@ -176,7 +176,7 @@ fn parse_nonnegative(value : String, option : String) -> Int32 raise UsageError 
 
 ///|
 fn parse_seconds(value : String, option : String) -> Int32 raise UsageError {
-  @cli.parse_idle_timeout(value) catch {
+  @args.parse_idle_timeout(value) catch {
     _ => raise UsageError("\{option}: invalid time period '\{value}'")
   }
 }
@@ -234,7 +234,7 @@ fn parse_statuses(value : String) -> Array[Int32] raise UsageError {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   let specs = transfer_option_specs()
   specs.append(restricted_option_specs())
   specs.append(negative_option_specs())
@@ -243,7 +243,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
 }
 
 ///|
-fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
+fn enabled(parsed : @args.ParsedArgs, name : String) -> Bool {
   parsed.last_occurrence([name, "no-" + name]) == Some(name)
 }
 
@@ -278,8 +278,8 @@ priv suberror InvocationError {
 ///|
 fn parse_options(args : ArrayView[String]) -> Options raise {
   let specs = option_specs()
-  let parsed = @cli.parse(args, specs) catch {
-    @cli.CliError(option~, message~, ..) =>
+  let parsed = @args.parse(args, specs) catch {
+    CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
   for spec in restricted_option_specs() {

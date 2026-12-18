@@ -11,10 +11,10 @@ fn Preservation::apply(
   self : Preservation,
   list : String,
   preserve~ : Bool,
-) -> Unit raise @cli.CliError {
+) -> Unit raise @args.CliError {
   let option = if preserve { "--preserve" } else { "--no-preserve" }
   for word in list.split(",") {
-    let name = @cli.gnu_choice(option, word.to_owned(), [
+    let name = @args.gnu_choice(option, word.to_owned(), [
       ["mode"],
       ["timestamps"],
       ["ownership"],

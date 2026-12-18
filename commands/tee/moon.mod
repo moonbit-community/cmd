@@ -1,6 +1,6 @@
 name = "cli/tee"
 
-version = "0.2.9"
+version = "0.2.10"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "tee command for MoonX."
 
 import {
-  "cli/core@0.11.12",
+  "cli/core@0.11.73",
   "moonbitlang/async@0.22.11",
 }

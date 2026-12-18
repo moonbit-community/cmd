@@ -100,7 +100,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut suffix = None
   let mut action = None
   let warnings = []
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -130,7 +130,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       action is Some(_)
     },
   ) catch {
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       action = Some(Invalid(usage(message)))
       []
     }
