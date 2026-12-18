@@ -33,10 +33,7 @@ priv enum LoopSkip {
 
 ///|
 fn SpanDfa::new(pattern : Pattern) -> SpanDfa? {
-  if pattern.literal is Some(_) ||
-    pattern.program.length() > 256 ||
-    pattern.backreferences ||
-    pattern.program.iter().any(instruction => instruction is Assert(_, _)) {
+  if pattern.literal is Some(_) || !pattern.supports_closure() {
     return None
   }
   let (classes, representatives) = byte_classes(pattern.program)
@@ -103,9 +100,15 @@ fn EndpointDfa::new(
     representatives,
     states: [],
     ids: Map([]),
-    edges: FixedArray::make(256 * representatives.length(), -1),
-    accepting: FixedArray::make(256 * representatives.length(), false),
-    skips: FixedArray::make(256, Unknown),
+    edges: FixedArray::make(
+      RECORD_DFA_STATE_LIMIT * representatives.length(),
+      -1,
+    ),
+    accepting: FixedArray::make(
+      RECORD_DFA_STATE_LIMIT * representatives.length(),
+      false,
+    ),
+    skips: FixedArray::make(RECORD_DFA_STATE_LIMIT, Unknown),
   }
   let initial = self.closure([self.entry])
   self.accepting[0] = initial.contains(self.accept)
@@ -157,7 +160,7 @@ fn EndpointDfa::transition(
   } else if self.ids.get(nodes) is Some(id) {
     id * width
   } else {
-    if self.states.length() >= 256 {
+    if self.states.length() >= RECORD_DFA_STATE_LIMIT {
       return -3
     }
     let id = self.states.length()

@@ -41,6 +41,23 @@ Owners: [literal planning](../../core/bytere/literal_set.mbt),
 Bounded automata give linear scanning for an admitted fixed machine; this is
 not a complexity guarantee for general backreferences or every regex query.
 
+## Byte regex captures
+
+[Ordinary matching](../../core/bytere/matcher.mbt) tracks capture histories
+only for callers requesting groups from a pattern that has them. Patterns
+with backreferences also need [assertion constraints](../../core/bytere/constraints.mbt).
+Their [candidate log](../../core/bytere/candidates.mbt) grows from the attempted
+start to the furthest scheduled position, including gaps crossed by a reference.
+For a span of length L this takes O(L + 1) rows per attempt, plus the nodes
+and candidate intervals they contain. A failed first byte costs one row.
+
+[Backward pruning](../../core/bytere/prune.mbt) and
+[register selection](../../core/bytere/backreference.mbt) use the original
+record positions so word boundaries and group offsets survive a nonzero start.
+Boolean acceptance can skip register selection. Ambiguous captures can still
+require many paths. [Regression tests](../../core/bytere/bytere_test.mbt)
+cover empty captures, reference jumps and selection failures.
+
 ## Rg streaming counts and replay
 
 [Literal counting](../../commands/rg/internal/searcher/count_stream.mbt) retains

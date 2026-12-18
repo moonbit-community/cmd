@@ -1,4 +1,16 @@
 ///|
+/// Only backreferences need assertion-specific copies and empty transitions.
+priv struct ReferenceProgram {
+  program : Array[Instruction]
+  entry : Int32
+  groups : Int32
+  ignore_case : Bool
+  original_nodes : Int32
+  conditions : Array[Array[Assertion]]
+  empty_next : Array[Int32]
+}
+
+///|
 priv struct ConstraintCompiler {
   program : Array[Instruction]
   conditions : Array[Array[Assertion]]
@@ -60,9 +72,11 @@ fn ConstraintCompiler::copy(
 }
 
 ///|
-fn constrain_program(
+fn ReferenceProgram::new(
+  parser : Parser,
   program : Array[Instruction],
-) -> (Array[Array[Assertion]], Array[Int32]) {
+  entry : Int32,
+) -> ReferenceProgram {
   let original = program.length()
   let compiler = ConstraintCompiler::{
     program,
@@ -80,12 +94,20 @@ fn constrain_program(
       program[pc] = Assert(assertion, compiler.copy(next, [assertion], pc))
     }
   }
-  (compiler.conditions, compiler.empty_next)
+  {
+    program,
+    entry,
+    groups: parser.groups,
+    ignore_case: parser.ignore_case,
+    original_nodes: original,
+    conditions: compiler.conditions,
+    empty_next: compiler.empty_next,
+  }
 }
 
 ///|
-fn Pattern::allows(
-  self : Pattern,
+fn ReferenceProgram::allows(
+  self : ReferenceProgram,
   value : CaptureInput,
   pc : Int32,
   position : Int32,
@@ -94,8 +116,8 @@ fn Pattern::allows(
 }
 
 ///|
-fn Pattern::previous_allows(
-  self : Pattern,
+fn ReferenceProgram::previous_allows(
+  self : ReferenceProgram,
   value : CaptureInput,
   pc : Int32,
   position : Int32,
@@ -106,7 +128,7 @@ fn Pattern::previous_allows(
 }
 
 ///|
-fn Pattern::node_order(self : Pattern, pc : Int32) -> Int32 {
+fn ReferenceProgram::node_order(self : ReferenceProgram, pc : Int32) -> Int32 {
   if pc < self.original_nodes {
     self.original_nodes - 1 - pc
   } else {
@@ -115,11 +137,11 @@ fn Pattern::node_order(self : Pattern, pc : Int32) -> Int32 {
 }
 
 ///|
-fn Pattern::ordered_nodes(
-  self : Pattern,
-  nodes : Map[Int32, Bool],
+fn ReferenceProgram::ordered_nodes(
+  self : ReferenceProgram,
+  nodes : Set[Int32],
 ) -> Array[Int32] {
-  let ordered = nodes.keys().to_array()
+  let ordered = nodes.iter().to_array()
   ordered.sort_by((a, b) => self.node_order(a).compare(self.node_order(b)))
   ordered
 }

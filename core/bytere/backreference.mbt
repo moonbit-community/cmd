@@ -35,8 +35,8 @@ fn reference_end(
 }
 
 ///|
-fn Pattern::reference_result(
-  self : Pattern,
+fn ReferenceProgram::reference_result(
+  self : ReferenceProgram,
   value : CaptureInput,
   start : Int32,
   whole : Bool,
@@ -61,13 +61,13 @@ fn Pattern::reference_result(
 ///|
 // Candidate spans determine the endpoint before output registers are restored.
 // A failed register selection ends the search, including later starting bytes.
-fn Pattern::select_registers(
-  self : Pattern,
+fn ReferenceProgram::select_registers(
+  self : ReferenceProgram,
   value : CaptureInput,
   start : Int32,
   end : Int32,
   terminal : Int32,
-  nodes : Array[Map[Int32, Bool]],
+  nodes : NodeLog,
 ) -> Array[Int32]? {
   let captures = Array::make(self.groups * 2, -1)
   let stack = [
@@ -79,14 +79,15 @@ fn Pattern::select_registers(
       epsilon: [],
     },
   ]
-  let seen : Map[RegisterState, Bool] = Map([])
+  let seen : Set[RegisterState] = Set([])
   while stack.pop() is Some(state) {
     let position = state.position
     let pc = state.pc
-    if position > end || !nodes[position].contains(pc) || seen.contains(state) {
+    if position > end ||
+      !nodes[position].contains(pc) ||
+      !seen.insert_and_check(state) {
       continue
     }
-    seen[state] = true
     let instruction = self.program[pc]
     let (captures, previous) = match instruction {
       Save(slot, _) =>

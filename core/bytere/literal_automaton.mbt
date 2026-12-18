@@ -1,4 +1,7 @@
 ///|
+const LITERAL_OFFSET_BITS : Int32 = 19
+
+///|
 priv struct LiteralAutomaton {
   classes : FixedArray[Int32]
   transitions : FixedArray[Int32]
@@ -73,7 +76,8 @@ fn LiteralAutomaton::new(
   // Store both in one positive Int32, avoiding a second table load per byte.
   for slot in 0..<transitions.length() {
     let target = transitions[slot]
-    transitions[slot] = (target * width) | (terminal[target] << 19)
+    transitions[slot] = (target * width) |
+      (terminal[target] << LITERAL_OFFSET_BITS)
   }
   Some({
     classes,
@@ -100,9 +104,9 @@ fn LiteralAutomaton::search(
       position += offset
     }
     let target = self.transitions[state + self.classes[value[position].to_int()]]
-    state = target & 0x7FFFF
+    state = target & ((1 << LITERAL_OFFSET_BITS) - 1)
     position += 1
-    let length = target >> 19
+    let length = target >> LITERAL_OFFSET_BITS
     if length > 0 {
       let begin = position - length
       if first_only {

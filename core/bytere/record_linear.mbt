@@ -4,7 +4,8 @@
 // A bounded, branch-free program with a leading Begin assertion has exactly
 // one candidate start. Resolve it directly on bytes for boolean record queries.
 fn Pattern::is_anchored_linear(self : Pattern) -> Bool {
-  if self.backreferences || self.program.length() > 256 {
+  if self.references is Some(_) ||
+    self.program.length() > RECORD_NFA_STATE_LIMIT {
     return false
   }
   let mut pc = self.entry

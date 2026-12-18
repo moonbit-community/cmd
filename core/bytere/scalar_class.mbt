@@ -1,7 +1,7 @@
 ///|
 priv enum ScalarTerm {
   Range(Char, Char)
-  Named(String)
+  Named(CharacterClass)
 }
 
 ///|
@@ -24,37 +24,41 @@ fn scalar_word(c : Char?) -> Bool {
 }
 
 ///|
-fn scalar_class(name : String, c : Char, fold : Bool) -> Bool {
+fn CharacterClass::matches_scalar(
+  self : CharacterClass,
+  c : Char,
+  fold : Bool,
+) -> Bool {
   let blank = @textwidth.is_blank(Some(c))
   let space = blank || c is ('\n'..<'\r' | '\r' | '\u2028' | '\u2029')
-  match name {
-    "alpha" => scalar_alpha(c)
-    "alnum" => c.is_ascii_digit() || scalar_alpha(c)
-    "word" => scalar_word(Some(c))
-    "digit" => c.is_ascii_digit()
-    "xdigit" => c.is_ascii_hexdigit()
-    "space" => space
-    "blank" => blank
-    "cntrl" => c.is_control() || c == '\u2028' || c == '\u2029'
-    "lower" | "upper" => {
+  match self {
+    Alpha => scalar_alpha(c)
+    Alnum => c.is_ascii_digit() || scalar_alpha(c)
+    Word => scalar_word(Some(c))
+    Digit => c.is_ascii_digit()
+    Xdigit => c.is_ascii_hexdigit()
+    Space => space
+    Blank => blank
+    Cntrl => c.is_control() || c == '\u2028' || c == '\u2029'
+    Lower | Upper => {
       let lower = @unicode.is_lowercase(c) ||
         @unicode.to_simple_uppercase(c) != c
       let upper = @unicode.is_uppercase(c) ||
         @unicode.to_simple_lowercase(c) != c
       if fold {
         lower || upper
-      } else if name == "lower" {
+      } else if self is Lower {
         lower
       } else {
         upper
       }
     }
-    _ => {
+    Print | Graph | Punct => {
       let printable = !(@unicode.general_category(c) is (Cn | Cs | Cc | Zl | Zp))
       let graphic = printable && !space
-      match name {
-        "print" => printable
-        "graph" => graphic
+      match self {
+        Print => printable
+        Graph => graphic
         _ => graphic && !c.is_ascii_digit() && !scalar_alpha(c)
       }
     }
@@ -93,7 +97,7 @@ fn ScalarSet::contains(self : ScalarSet, ch : Char?) -> Bool {
     let found = match term {
       Range(a, b) =>
         (a <= c && c <= b) || (self.fold && a <= upper && upper <= b)
-      Named(name) => scalar_class(name, c, self.fold)
+      Named(kind) => kind.matches_scalar(c, self.fold)
     }
     if found {
       return !self.invert

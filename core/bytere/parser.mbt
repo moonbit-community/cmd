@@ -39,6 +39,35 @@ priv struct Parser {
 }
 
 ///|
+fn Parser::new(
+  source : String,
+  grammar : Grammar,
+  ignore_case : Bool,
+  scalar_sets? : Array[ScalarSet],
+) -> Parser {
+  {
+    source,
+    scalar_sets,
+    grammar,
+    ignore_case,
+    index: 0,
+    groups: 0,
+    available: 0,
+    backreferences: false,
+    depth: 0,
+  }
+}
+
+///|
+fn Parser::parse(self : Parser) -> Tree raise PatternError {
+  let tree = self.expression()
+  guard self.index == self.source.length() else {
+    raise PatternError("unmatched closing parenthesis")
+  }
+  tree
+}
+
+///|
 fn Parser::code(self : Parser, index : Int32) -> Int32 {
   self.source[index].to_int()
 }
@@ -347,28 +376,26 @@ fn Parser::atom(self : Parser, first : Bool) -> Tree raise PatternError {
         66 => Assert(NotWordBoundary)
         96 => Assert(Begin)
         39 => Assert(End)
-        119 => self.make_class([Named("word")], false)
-        87 => self.make_class([Named("word")], true)
-        115 => self.make_class([Named("space")], false)
-        83 => self.make_class([Named("space")], true)
+        119 => self.make_class([Named(Word)], false)
+        87 => self.make_class([Named(Word)], true)
+        115 => self.make_class([Named(Space)], false)
+        83 => self.make_class([Named(Space)], true)
         _ => self.literal(escaped)
       }
     }
-    _ => {
-      guard self.scalar_sets is Some(_) || c <= 255 else {
-        raise PatternError("regular expression requires a byte string")
-      }
-      self.literal(c)
-    }
+    _ => self.literal(c)
   }
 }
 
 ///|
-fn Parser::literal(self : Parser, code : Int32) -> Tree {
+fn Parser::literal(self : Parser, code : Int32) -> Tree raise PatternError {
   if self.scalar_sets is Some(sets) {
     let c = code.unsafe_to_char()
     sets.push(ScalarSet::new([Range(c, c)], self.ignore_case, false))
     return Literal(sets.length() - 1)
+  }
+  guard code <= 255 else {
+    raise PatternError("regular expression requires a byte string")
   }
   if self.ignore_case &&
     ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) {
@@ -389,42 +416,64 @@ fn ascii_fold(code : Int32) -> Int32 {
 }
 
 ///|
-fn byte_class(name : String) -> Array[Bool] raise PatternError {
-  guard name
-    is ("alnum"
-    | "alpha"
-    | "blank"
-    | "cntrl"
-    | "digit"
-    | "graph"
-    | "lower"
-    | "print"
-    | "punct"
-    | "space"
-    | "upper"
-    | "xdigit"
-    | "word") else {
-    raise PatternError("invalid character class name")
+priv enum CharacterClass {
+  Alnum
+  Alpha
+  Blank
+  Cntrl
+  Digit
+  Graph
+  Lower
+  Print
+  Punct
+  Space
+  Upper
+  Xdigit
+  Word
+}
+
+///|
+fn CharacterClass::parse(
+  name : StringView,
+  gnu : Bool,
+) -> CharacterClass raise PatternError {
+  match name {
+    "alnum" => Alnum
+    "alpha" => Alpha
+    "blank" => Blank
+    "cntrl" => Cntrl
+    "digit" => Digit
+    "graph" => Graph
+    "lower" => Lower
+    "print" => Print
+    "punct" => Punct
+    "space" => Space
+    "upper" => Upper
+    "xdigit" => Xdigit
+    "word" if !gnu => Word
+    _ => raise PatternError("invalid character class name")
   }
-  Array::makei(256, c => {
-    let alpha = (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
-    let digit = c >= 48 && c <= 57
-    match name {
-      "alnum" => alpha || digit
-      "alpha" => alpha
-      "blank" => c == 9 || c == 32
-      "cntrl" => c < 32 || c == 127
-      "digit" => digit
-      "graph" => c >= 33 && c <= 126
-      "lower" => c >= 97 && c <= 122
-      "print" => c >= 32 && c <= 126
-      "punct" => c >= 33 && c <= 126 && !alpha && !digit
-      "space" => c == 32 || (c >= 9 && c <= 13)
-      "upper" => c >= 65 && c <= 90
-      "xdigit" => digit || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
-      _ => alpha || digit || c == 95
-    }
-  })
+}
+
+///|
+fn CharacterClass::matches_byte(self : CharacterClass, c : Int32) -> Bool {
+  let alpha = (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+  let digit = c >= 48 && c <= 57
+  match self {
+    Alnum => alpha || digit
+    Alpha => alpha
+    Blank => c == 9 || c == 32
+    Cntrl => c < 32 || c == 127
+    Digit => digit
+    Graph => c >= 33 && c <= 126
+    Lower => c >= 97 && c <= 122
+    Print => c >= 32 && c <= 126
+    Punct => c >= 33 && c <= 126 && !alpha && !digit
+    Space => c == 32 || (c >= 9 && c <= 13)
+    Upper => c >= 65 && c <= 90
+    Xdigit => digit || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
+    Word => alpha || digit || c == 95
+  }
 }
 
 ///|
@@ -436,14 +485,12 @@ fn Parser::next_code(self : Parser) -> Int32 {
 
 ///|
 fn Parser::bracket_item(self : Parser) -> ScalarTerm raise PatternError {
-  let c = self.next_code()
+  let mut c = self.next_code()
   if c == 92 &&
     self.grammar.bracket_escapes &&
     self.index < self.source.length() {
-    let ch = self.next_code().unsafe_to_char()
-    return Range(ch, ch)
-  }
-  if c == 91 &&
+    c = self.next_code()
+  } else if c == 91 &&
     self.index < self.source.length() &&
     (
       (self.code(self.index) == 58 && self.grammar.named_classes) ||
@@ -461,26 +508,7 @@ fn Parser::bracket_item(self : Parser) -> ScalarTerm raise PatternError {
     let name = self.source[begin:self.index]
     self.index += 2
     if marker == 58 {
-      guard name
-        is ("alnum"
-        | "alpha"
-        | "blank"
-        | "cntrl"
-        | "digit"
-        | "graph"
-        | "lower"
-        | "print"
-        | "punct"
-        | "space"
-        | "upper"
-        | "xdigit"
-        | "word") else {
-        raise PatternError("invalid character class name")
-      }
-      if self.grammar.gnu_compile && name == "word" {
-        raise PatternError("invalid character class name")
-      }
-      return Named(name.to_owned())
+      return Named(CharacterClass::parse(name, self.grammar.gnu_compile))
     }
     guard name.iter().next() is Some(ch) &&
       name.length() == ch.utf16_len() &&
@@ -504,7 +532,7 @@ fn Parser::make_class(
   self : Parser,
   terms : Array[ScalarTerm],
   negated : Bool,
-) -> Tree raise PatternError {
+) -> Tree {
   if self.scalar_sets is Some(sets) {
     sets.push(ScalarSet::new(terms, self.ignore_case, negated))
     return Literal(sets.length() - 1)
@@ -516,12 +544,12 @@ fn Parser::make_class(
         for c in a.to_int()..<=b.to_int() {
           members[c] = true
         }
-      Named(name) => {
-        let class = byte_class(name)
+      Named(kind) =>
         for i in 0..<256 {
-          members[i] = members[i] || class[i]
+          if kind.matches_byte(i) {
+            members[i] = true
+          }
         }
-      }
     }
   }
   if self.ignore_case {

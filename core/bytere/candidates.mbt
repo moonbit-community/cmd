@@ -2,19 +2,53 @@
 type CandidateCache = Map[(Int32, Int32), Array[(Int32, Int32)]]
 
 ///|
-fn Pattern::epsilon_nodes(
-  self : Pattern,
+/// Stored relative to the attempted start. Assertions and captures always
+/// address the original record.
+priv struct NodeLog {
+  start : Int32
+  rows : Array[Set[Int32]]
+}
+
+///|
+fn NodeLog::new(start : Int32, end : Int32) -> NodeLog {
+  { start, rows: Array::makei(end - start + 1, _ => Set([])), }
+}
+
+///|
+#alias("_[_]")
+fn NodeLog::at(self : NodeLog, position : Int32) -> Set[Int32] {
+  self.rows[position - self.start]
+}
+
+///|
+#alias("_[_]=_")
+fn NodeLog::set(self : NodeLog, position : Int32, nodes : Set[Int32]) -> Unit {
+  self.rows[position - self.start] = nodes
+}
+
+///|
+fn Instruction::closes(self : Instruction, group : Int32) -> Bool {
+  match self {
+    Save(slot, _) => slot == group * 2 + 1
+    SaveOptional(capture, _) => capture == group
+    _ => false
+  }
+}
+
+///|
+fn ReferenceProgram::epsilon_nodes(
+  self : ReferenceProgram,
   value : CaptureInput,
   position : Int32,
   node : Int32,
-  nodes : Map[Int32, Bool],
+  nodes : Set[Int32],
 ) -> Unit {
   let pending = [node]
   while pending.pop() is Some(pc) {
     if nodes.contains(pc) || !self.previous_allows(value, pc, position) {
       continue
     }
-    nodes[pc] = true
+    nodes.insert(pc)
     match self.program[pc] {
       Split(first, second) => {
         pending.push(second)
@@ -31,8 +65,8 @@ fn Pattern::epsilon_nodes(
 }
 
 ///|
-fn Pattern::byte_next(
-  self : Pattern,
+fn ReferenceProgram::byte_next(
+  self : ReferenceProgram,
   value : CaptureInput,
   pc : Int32,
   position : Int32,
@@ -44,8 +78,8 @@ fn Pattern::byte_next(
 }
 
 ///|
-fn Pattern::arrival(
-  self : Pattern,
+fn ReferenceProgram::arrival(
+  self : ReferenceProgram,
   value : CaptureInput,
   from : (Int32, Int32),
   to : (Int32, Int32),
@@ -54,14 +88,13 @@ fn Pattern::arrival(
   cache : CandidateCache,
 ) -> Bool {
   let stack = [from]
-  let seen : Map[(Int32, Int32), Bool] = Map([])
+  let seen : Set[(Int32, Int32)] = Set([])
   while stack.pop() is Some((pc, position)) {
     if position > to.1 ||
-      seen.contains((pc, position)) ||
+      !seen.insert_and_check((pc, position)) ||
       !self.previous_allows(value, pc, position) {
       continue
     }
-    seen[(pc, position)] = true
     if (pc, position) == to {
       return true
     }
@@ -112,46 +145,43 @@ fn Pattern::arrival(
 // Keep the ordered node set at each byte separately from capture registers.
 // GNU selects the first closing node at a byte, then checks arrival without
 // crossing another close/open of that group. Cache spans, not report tags.
-fn Pattern::candidate_log(
-  self : Pattern,
+fn ReferenceProgram::candidate_log(
+  self : ReferenceProgram,
   value : CaptureInput,
   start : Int32,
   whole : Bool,
   word : Bool,
-) -> (CandidateCache, Int32?, Array[Map[Int32, Bool]]) {
-  let log : Array[Map[Int32, Bool]] = Array::makei(value.length() + 1, _ => {
-    Map([])
-  })
-  let pending : Array[Array[Int32]] = Array::makei(value.length() + 1, _ => [])
+) -> (CandidateCache, Int32?, NodeLog) {
+  let log = NodeLog::{ start, rows: [], }
+  // References can jump over positions. Keep the gap until the last scheduled
+  // destination, but never allocate the unmatched tail of the record.
+  let pending = [[self.entry]]
+  fn schedule(position : Int32, pc : Int32) {
+    let index = position - start
+    while pending.length() <= index {
+      pending.push([])
+    }
+    pending[index].push(pc)
+  }
   let cache : CandidateCache = Map([])
   let tops : Array[(Int32, Int32)] = []
-  let registered : Map[(Int32, Int32), Bool] = Map([])
-  pending[start].push(self.entry)
+  let registered : Set[(Int32, Int32)] = Set([])
   let mut end : Int32? = None
-  for position in start..<=value.length() {
-    let nodes = log[position]
-    for pc in pending[position] {
+  for index = 0; index < pending.length(); index = index + 1 {
+    let position = start + index
+    let nodes : Set[Int32] = Set([])
+    log.rows.push(nodes)
+    for pc in pending[index] {
       self.epsilon_nodes(value, position, pc, nodes)
     }
     if position == start {
       let mut changed = true
       while changed {
         changed = false
-        for pc in nodes.keys().to_array() {
+        for pc in nodes.iter().to_array() {
           if self.program[pc] is Reference(group, _) &&
             !nodes.contains(self.empty_next[pc]) {
-            let mut closed = false
-            for candidate in nodes.keys() {
-              match self.program[candidate] {
-                Save(slot, _) => if slot == group * 2 + 1 { closed = true }
-                SaveOptional(capture, _) =>
-                  if capture == group {
-                    closed = true
-                  }
-                _ => ()
-              }
-            }
-            if closed {
+            if nodes.iter().any(pc => self.program[pc].closes(group)) {
               let before = nodes.length()
               self.epsilon_nodes(value, position, self.empty_next[pc], nodes)
               changed = changed || before != nodes.length()
@@ -167,8 +197,7 @@ fn Pattern::candidate_log(
       for pc in ordered {
         if self.program[pc] is Save(slot, _) &&
           slot % 2 == 0 &&
-          !registered.contains((pc, position)) {
-          registered[(pc, position)] = true
+          registered.insert_and_check((pc, position)) {
           tops.push((pc, position))
         }
       }
@@ -191,13 +220,8 @@ fn Pattern::candidate_log(
                 break
               }
               let mut closing = -1
-              for candidate in log[right].keys() {
-                let closes = match self.program[candidate] {
-                  Save(slot, _) => slot == group * 2 + 1
-                  SaveOptional(capture, _) => capture == group
-                  _ => false
-                }
-                if closes &&
+              for candidate in log[right].iter() {
+                if self.program[candidate].closes(group) &&
                   (
                     closing < 0 ||
                     self.node_order(candidate) < self.node_order(closing)
@@ -233,21 +257,21 @@ fn Pattern::candidate_log(
             if destination == position {
               self.epsilon_nodes(value, position, self.empty_next[pc], nodes)
             } else {
-              pending[destination].push(next)
+              schedule(destination, next)
             }
           }
         }
       }
     }
     if nodes
-      .keys()
+      .iter()
       .any(pc => self.program[pc] is Accept && self.allows(value, pc, position)) &&
       value.accepts(start, position, whole, word) {
       end = Some(position)
     }
-    for pc in nodes.keys() {
+    for pc in nodes.iter() {
       if self.byte_next(value, pc, position) is Some(next) {
-        pending[position + 1].push(next)
+        schedule(position + 1, next)
       }
     }
   }

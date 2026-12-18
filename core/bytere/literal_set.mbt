@@ -10,8 +10,15 @@ struct LiteralSet {
 
 ///|
 priv enum LiteralPlan {
-  Shift(LiteralShift, EngineCache[LiteralAutomaton])
+  Shift(LiteralShift, LiteralFallback)
   Automaton(LiteralAutomaton)
+}
+
+///|
+priv enum LiteralFallback {
+  Pending(Array[Bytes])
+  Disabled
+  Ready(LiteralAutomaton)
 }
 
 ///|
@@ -31,17 +38,19 @@ priv enum LiteralPlan {
 /// }
 /// ```
 pub fn LiteralSet::new(patterns : Array[Bytes]) -> LiteralSet? {
-  if patterns.is_empty() || patterns.iter().any(pattern => pattern.is_empty()) {
+  if patterns.is_empty() {
     return None
   }
   let classes = FixedArray::make(256, 0)
   let mut width = 1
   let mut total = 0
+  let mut minimum = LITERAL_SET_BYTE_LIMIT
   for pattern in patterns {
-    if pattern.length() > LITERAL_SET_BYTE_LIMIT - total {
+    if pattern.is_empty() || pattern.length() > LITERAL_SET_BYTE_LIMIT - total {
       return None
     }
     total += pattern.length()
+    minimum = minimum.min(pattern.length())
     for byte in pattern {
       if classes[byte.to_int()] == 0 {
         classes[byte.to_int()] = width
@@ -49,8 +58,8 @@ pub fn LiteralSet::new(patterns : Array[Bytes]) -> LiteralSet? {
       }
     }
   }
-  if LiteralShift::new(patterns) is Some(shift) {
-    return Some({ classes, plan: Shift(shift, Uninitialized), })
+  if minimum >= 3 {
+    return Some({ classes, plan: LiteralPlan::shift(patterns, minimum), })
   }
   guard LiteralAutomaton::new(patterns, classes) is Some(automaton) else {
     return None
@@ -118,16 +127,18 @@ fn LiteralSet::search(
       match found.outcome {
         Resume => {
           let next_start = found.start
-          let prepared = if cached is Uninitialized {
-            let prepared = engine_cache(
-              LiteralAutomaton::new(shift.patterns, self.classes),
-            )
-            self.plan = Shift(shift, prepared)
-            prepared
+          let fallback = if cached is Pending(patterns) {
+            let fallback : LiteralFallback = match
+              LiteralAutomaton::new(patterns, self.classes) {
+              Some(automaton) => Ready(automaton)
+              None => Disabled
+            }
+            self.plan = Shift(shift, fallback)
+            fallback
           } else {
             cached
           }
-          if prepared is Ready(automaton) {
+          if fallback is Ready(automaton) {
             return automaton.search(value, next_start, first_only)
           }
           // Budget exhaustion resumes after fully rejected starts. It neither

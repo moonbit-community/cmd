@@ -4,7 +4,7 @@
 priv trait SpanInput {
   fn span_length(Self) -> Int32
   fn span_code(Self, Int32) -> Int32
-  fn span_prefix(Self, String, Bytes?, Int32) -> Int32?
+  fn span_prefix(Self, String, Bytes, Int32) -> Int32?
 }
 
 ///|
@@ -34,10 +34,7 @@ impl SpanInput for BytesView with fn span_code(self, index) {
 
 ///|
 impl SpanInput for BytesView with fn span_prefix(self, _, prefix, start) {
-  match prefix {
-    Some(prefix) => self[start:].find(prefix)
-    None => None
-  }
+  self[start:].find(prefix)
 }
 
 ///|
@@ -47,6 +44,18 @@ fn[I : SpanInput] span_word(value : I, index : Int32) -> Bool {
   }
   let code = value.span_code(index)
   code == 95 || code is (48..<=57 | 65..<=90 | 97..<=122)
+}
+
+///|
+fn[I : SpanInput] accepted(
+  value : I,
+  start : Int32,
+  end : Int32,
+  whole : Bool,
+  word : Bool,
+) -> Bool {
+  (!whole || (start == 0 && end == value.span_length())) &&
+  (!word || (!span_word(value, start - 1) && !span_word(value, end)))
 }
 
 ///|
@@ -70,7 +79,6 @@ fn[I : SpanInput] span_prefix_at(
 /// Borrow one record and cache fallback decoding once across resumed searches.
 struct RecordSearch {
   matcher : RecordMatcher
-  value : BytesView
   whole : Bool
   word : Bool
   input : RecordText
@@ -104,7 +112,6 @@ pub fn RecordMatcher::search_bytes(
 ) -> RecordSearch {
   {
     matcher: self,
-    value,
     whole,
     word,
     input: { value, decoded: None, },
@@ -137,7 +144,6 @@ pub fn search_bytes(
   let input : RecordText = { value, decoded: None, }
   patterns.map(matcher => {
     matcher,
-    value,
     whole,
     word,
     input,
@@ -153,12 +159,12 @@ pub fn RecordSearch::find_span(
   self : RecordSearch,
   start~ : Int32 = 0,
 ) -> (Int32, Int32)? {
-  if start < 0 || start > self.value.length() || (self.whole && start != 0) {
+  let value = self.input.value
+  if start < 0 || start > value.length() || (self.whole && start != 0) {
     return None
   }
   let matcher = self.matcher
-  let required = matcher.pattern.required_literal
-  if start == 0 && required.length() >= 2 && self.value.find(required) is None {
+  if start == 0 && matcher.pattern.missing_literal(value) {
     return None
   }
   if matcher.pattern.literal is Some(literal) &&
@@ -171,17 +177,17 @@ pub fn RecordSearch::find_span(
     }
     if matcher.span_dfa is Ready(dfa) {
       if self.starts is None {
-        self.starts = dfa.starts(self.value)
+        self.starts = dfa.starts(value)
       }
       match self.starts {
         Some(bits) => {
           guard next_start(bits, start) is Some(left) else { return None }
-          if self.suffix is None && self.value.length() - left >= 4096 {
+          if self.suffix is None && value.length() - left >= 4096 {
             self.suffix = Some({ state: -1, start: 0, accepting: false, })
           }
           let right = match self.suffix {
-            Some(suffix) => dfa.longest_skipping(self.value, left, suffix)
-            None => dfa.longest(self.value, left)
+            Some(suffix) => dfa.longest_skipping(value, left, suffix)
+            None => dfa.longest(value, left)
           }
           if right >= left {
             return Some((left, right))
@@ -193,34 +199,18 @@ pub fn RecordSearch::find_span(
       matcher.span_dfa = Disabled
     }
   }
-  if matcher.span_plan is Uninitialized {
-    matcher.span_plan = engine_cache(SpanPlan::new(matcher.pattern))
-  }
-  if matcher.span_plan is Ready(plan) {
-    return plan.find(matcher.pattern, self.value, start, self.whole, self.word)
+  if matcher.plan() is Ready(plan) {
+    return plan.find(matcher.pattern, value, start, self.whole, self.word)
   }
   let decoded = match self.input.decoded {
     Some(decoded) => decoded
     None => {
-      let decoded = text(self.input.value)
+      let decoded = text(value)
       self.input.decoded = Some(decoded)
       decoded
     }
   }
   matcher.pattern.find_span(decoded, start~, whole=self.whole, word=self.word)
-}
-
-///|
-fn RecordSearch::accepts(
-  self : RecordSearch,
-  left : Int32,
-  end : Int32,
-) -> Bool {
-  (!self.whole || (left == 0 && end == self.value.length())) &&
-  (
-    !self.word ||
-    (!span_word(self.value, left - 1) && !span_word(self.value, end))
-  )
 }
 
 ///|
@@ -230,7 +220,7 @@ fn RecordSearch::find_literal(
   needle : BytesView,
   start : Int32,
 ) -> (Int32, Int32)? {
-  let value = self.value
+  let value = self.input.value
   if literal.begin || literal.end {
     let left = if literal.begin { 0 } else { value.length() - needle.length() }
     let end = left + needle.length()
@@ -238,7 +228,7 @@ fn RecordSearch::find_literal(
       end <= value.length() &&
       (!literal.end || end == value.length()) &&
       value[left:end] == needle &&
-      self.accepts(left, end) {
+      accepted(value, left, end, self.whole, self.word) {
       Some((left, end))
     } else {
       None
@@ -249,7 +239,7 @@ fn RecordSearch::find_literal(
     guard value[position:].find(needle) is Some(relative) else { return None }
     let left = position + relative
     let end = left + needle.length()
-    if self.accepts(left, end) {
+    if accepted(value, left, end, self.whole, self.word) {
       return Some((left, end))
     }
     position = left + 1

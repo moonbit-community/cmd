@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development rejects escaped non-byte literals in byte regexes and limits backreference tracking to the positions reached by each search.
 - Development preserves literal search priority after input mutation and prevents reentrant or repeated output during failed binary flushes.
 
 - Development distinguishes `tput dl N` from `dl1` and preserves `-V` when a preceding terminal type looks like an option.

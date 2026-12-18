@@ -474,6 +474,7 @@ slowdowns or permission to waive a failed gate. Full measurements remain in the
 
 | Decision | Recorded cost and condition for reconsideration |
 | --- | --- |
+| Byte regex plans | On 2026-12-18 local nl numbering took 3.08% and 0.53% longer. In a focused repeat, tac RFC reversal took 3.74% longer and 0.57% less, and 257-byte pipe writes took 3.52% longer and 0.05% less. These default workloads skip regex matching. Retain the bounded candidate log and remeasure when changing startup or record handling. The 65,537-byte pipe measurements were unstable even with identical binaries. |
 | Literal and stream ownership | On 2026-12-18 the local uniq RFC adjacent-record windows took 3.14% and 1.55% longer. The rg regex-count windows took 0.20% and 3.89% longer. Keep stable literal priority and single-consumption output. Remeasure when changing record iteration, literal filtering or buffering. |
 | Terminal palette decoding | On 2026-12-18 the two local recursive ls windows measured 0.65% and 3.16% longer than the previous build. Keep the direct literal path and remeasure both tree workloads when changing ls startup or color handling. |
 | Tail retained views; xargs streaming lifecycle | 2026-11-01: tail regular stdin 2.52–4.18%; final xargs UnicodeData 3.79–4.54%. Preserve lifetime/error assertions and remeasure all affected modes before changing ownership. Later xargs stability failure remains failed. |
