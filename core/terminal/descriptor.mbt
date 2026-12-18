@@ -7,22 +7,20 @@ fn[T] inspect_descriptor(
   guard fd >= 0 && fd <= 2 else {
     raise TerminalError(2, "unsupported descriptor")
   }
-  let dir = match @async.platform {
-    Linux => "/proc/self/fd/"
-    MacOS => "/dev/fd/"
+  match @async.platform {
+    // Read metadata through procfs without reopening pipes or sockets.
+    Linux => from_path("/proc/self/fd/" + fd.to_string())
+    MacOS => {
+      // Darwin fdescfs metadata describes the descriptor node. Opening it
+      // duplicates the inherited descriptor without consuming its contents.
+      let handle = @file.open(
+        "/dev/fd/" + fd.to_string(),
+        mode=if fd == 0 { ReadOnly } else { WriteOnly },
+      )
+      defer handle.close()
+      from_handle(handle)
+    }
     _ => raise TerminalError(2, "descriptor inspection is unavailable")
-  }
-  if @async.platform is MacOS {
-    // Darwin fdescfs path metadata describes the descriptor node. Opening it
-    // duplicates the existing description and exposes the underlying file kind.
-    let handle = @file.open(
-      dir + fd.to_string(),
-      mode=if fd == 0 { ReadOnly } else { WriteOnly },
-    )
-    defer handle.close()
-    from_handle(handle)
-  } else {
-    from_path(dir + fd.to_string())
   }
 }
 
@@ -68,41 +66,39 @@ pub fn sync_stdout() -> Unit raise {
 }
 
 ///|
-/// Size used to format counts for a redirected regular file. Leaves stdin in place.
-pub fn regular_stdin_size() -> Int64? raise {
+fn regular_stdin(
+  from_path : (String) -> Int64 raise,
+  from_handle : (@file.File) -> Int64 raise,
+) -> Int64? raise {
   inspect_descriptor(
     0,
     path => {
       if @file.kind(path) is Regular {
-        Some(@file.file_size(path))
-      } else {
-        None
-      }
-    },
-    handle => if handle.kind() is Regular { Some(handle.size()) } else { None },
-  )
-}
-
-///|
-/// Modification time of a redirected regular input, in Unix seconds.
-pub fn regular_stdin_mtime() -> Int64? raise {
-  inspect_descriptor(
-    0,
-    path => {
-      if @file.kind(path) is Regular {
-        Some(@file.mtime(path).sec())
+        Some(from_path(path))
       } else {
         None
       }
     },
     handle => {
       if handle.kind() is Regular {
-        Some(handle.mtime().sec())
+        Some(from_handle(handle))
       } else {
         None
       }
     },
   )
+}
+
+///|
+/// Size used to format counts for a redirected regular file. Leaves stdin in place.
+pub fn regular_stdin_size() -> Int64? raise {
+  regular_stdin(path => @file.file_size(path), handle => handle.size())
+}
+
+///|
+/// Modification time of a redirected regular input, in Unix seconds.
+pub fn regular_stdin_mtime() -> Int64? raise {
+  regular_stdin(path => @file.mtime(path).sec(), handle => handle.mtime().sec())
 }
 
 ///|

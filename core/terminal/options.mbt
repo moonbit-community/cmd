@@ -15,6 +15,10 @@ pub fn arguments(
     if arg == "--" {
       break
     }
+    if arg == "--terminal" {
+      i += 2
+      continue
+    }
     if arg.has_prefix("-") && !arg.has_prefix("--") {
       for j = 1; j < arg.length(); j = j + 1 {
         match arg[j] {

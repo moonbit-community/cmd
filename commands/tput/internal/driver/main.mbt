@@ -24,8 +24,8 @@ async fn Query::execute(
         self.dimension(name)
       } else {
         let raw = @terminal.capability(self.entry, name, [], self.explicit_type)
-        if !args.is_empty() && self.entry.get_str(name) is Some(fmt) {
-          let (expanded, used, expected) = @parameters.expand(fmt, name, args)
+        if !args.is_empty() && @terminal.is_string_capability(self.entry, name) {
+          let (expanded, used, expected) = @parameters.expand(raw, name, args)
           if self.verbose && used != expected {
             let count = if used < expected { "missing" } else { "extra" }
             @stdio.stderr.text.write(

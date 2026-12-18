@@ -14,6 +14,9 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-18
 
+- Development distinguishes `tput dl N` from `dl1` and preserves `-V` when a preceding terminal type looks like an option.
+- Development skips escape decoding for literal palette components and avoids repeated terminfo directory probes.
+
 - Development moves command parsers to `cli/core/args`, keeps the original import and avoids building GNU option tables on each scan.
 - Development fixes value boundaries for short options declared with supplementary Unicode characters.
 
