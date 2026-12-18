@@ -10,7 +10,7 @@ test "streaming SHA1 matches standard vectors across padding boundaries" {
           bytes[offset:(offset + chunk_size).min(length)].to_owned(),
         )
       }
-      assert_eq((hasher.finish)(), expected)
+      assert_eq((hasher.finish)(length.to_uint64()), expected)
     }
   }
 }
@@ -57,4 +57,27 @@ async test "IEEE CRC-32 starts at zero and extends in GNU output byte order" {
     assert_eq(digest, expected)
     assert_eq(size, input.length().to_uint64())
   }
+}
+
+///|
+async test "invalid digest widths fail before reading and fixed prefixes preserve bytes" {
+  let reader = @io.MemoryReader(writer => writer.write(b"abc"))
+  defer reader.close()
+  let invalid : Array[DigestSpec] = [
+    { algorithm: Sha2, bits: 128, },
+    { algorithm: Sha3, bits: 0, },
+    { algorithm: Blake2b, bits: 7, },
+    { algorithm: Fixed(Sha1), bits: 168, },
+    { algorithm: Crc, bits: -8, },
+  ]
+  for spec in invalid {
+    let result = Ok(digest_reader(spec, reader)) catch { error => Err(error) }
+    assert_true(result is Err(Failure::Failure(_)))
+  }
+  let (prefix, size) = digest_reader(
+    { algorithm: Fixed(Md5), bits: 24, },
+    reader,
+  )
+  assert_eq(prefix, b"\x90\x01\x50")
+  assert_eq(size, 3UL)
 }

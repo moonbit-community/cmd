@@ -2,16 +2,6 @@
 using @checksum {type Algorithm, type Digest, type DigestSpec}
 
 ///|
-fn digest_tag(spec : DigestSpec) -> String {
-  match spec.algorithm {
-    Sha2 => "SHA\{spec.bits}"
-    Sha3 => "SHA3-\{spec.bits}"
-    Blake2b if spec.bits != 512 => "BLAKE2b-\{spec.bits}"
-    _ => spec.algorithm.label()
-  }
-}
-
-///|
 async fn digest_source(
   spec : DigestSpec,
   path : String,
@@ -49,13 +39,4 @@ fn error_message(error : Error) -> String {
     @os_error.OsError(NotDirectory, ..) => "Not a directory"
     _ => error.to_string()
   }
-}
-
-///|
-fn legacy_number(bytes : Bytes) -> UInt32 {
-  let mut value = 0U
-  for byte in bytes {
-    value = (value << 8) | byte.to_uint()
-  }
-  value
 }

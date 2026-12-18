@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.82",
+  "core_version": "0.11.83",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -84,7 +84,7 @@
     {
       "name": "cksum",
       "package_name": "cli/cksum",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -775,7 +775,7 @@
     {
       "name": "md5sum",
       "package_name": "cli/md5sum",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1124,7 +1124,7 @@
     {
       "name": "sha1sum",
       "package_name": "cli/sha1sum",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1137,7 +1137,7 @@
     {
       "name": "sha256sum",
       "package_name": "cli/sha256sum",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1150,7 +1150,7 @@
     {
       "name": "sha512sum",
       "package_name": "cli/sha512sum",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

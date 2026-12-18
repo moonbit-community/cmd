@@ -2,6 +2,80 @@
   "schema": 2,
   "cases": [
     {
+      "id": "cksum-tagged-width-and-base64-padding",
+      "command": "cksum",
+      "args": [
+        "--warn",
+        "-c"
+      ],
+      "files": [
+        {
+          "path": "a#",
+          "content_text": "abc"
+        },
+        {
+          "path": "a'b",
+          "content_text": "abc"
+        },
+        {
+          "path": "two words",
+          "content_text": "abc"
+        },
+        {
+          "path": "[a]",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "MD5-030 (a#) = 900150\nMD5-0x18 (a'b) = 900150\nMD5 (two words) = kAFQmDzST7DWlj99KOF/cg==\nMD5 ([a]) = kAFQmDzST7DWlj99KOF/ch==\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 1,
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "expected_stdout_text": "a#: OK\n\"a'b\": OK\n'two words': OK\n'[a]': FAILED\n",
+      "expected_stderr_text": "cksum: WARNING: 1 computed checksum did NOT match\n"
+    },
+    {
+      "id": "cksum-selected-width-across-manifests",
+      "command": "cksum",
+      "args": [
+        "-a",
+        "md5",
+        "-cw",
+        "--strict",
+        "first",
+        "second"
+      ],
+      "files": [
+        {
+          "path": "payload",
+          "content_text": "abc"
+        },
+        {
+          "path": "first",
+          "content_text": "MD5-24 (payload) = 900150\n"
+        },
+        {
+          "path": "second",
+          "content_text": "900150  payload\n900150983cd24fb0d6963f7d28e17f72  payload\n"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 1,
+      "oracle": true,
+      "source_version": "GNU coreutils 9.11",
+      "expected_stdout_text": "payload: OK\npayload: OK\n",
+      "expected_stderr_text": "cksum: second: 2: improperly formatted MD5 checksum line\ncksum: WARNING: 1 line is improperly formatted\n"
+    },
+    {
       "id": "cksum-posix-default-marker",
       "command": "cksum",
       "args": [
@@ -74,7 +148,7 @@
         "help"
       ],
       "source_version": "workspace cli/cksum@0.1.5 metadata contract",
-      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
+      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           verify files from UTF-8 checksum records\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
       "expected_stderr_text": ""
     },
     {
@@ -93,7 +167,7 @@
         "version"
       ],
       "source_version": "workspace cli/cksum@0.1.5 metadata contract",
-      "expected_stdout_text": "cksum 0.1.11\n",
+      "expected_stdout_text": "cksum 0.1.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -5636,7 +5710,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
+      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           verify files from UTF-8 checksum records\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
       "expected_stderr_text": ""
     },
     {
@@ -5658,7 +5732,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           read checksum records and verify files\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
+      "expected_stdout_text": "Usage: cksum [OPTION]... [FILE]...\nPrint or check checksums. With no FILE, or FILE -, read stdin.\n\n  -a, --algorithm=TYPE  bsd, sysv, crc (default), crc32b, md5, sha1,\n                        sha224, sha256, sha384, sha512, sha2, sha3, blake2b, sm3\n  -l, --length=BITS     SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8\n      --untagged        omit algorithm tags (modern digests default to tags)\n      --debug           report the selected CRC implementation\n      --base64          encode modern digests in Base64\n      --raw             write digest bytes without names or separators\n  -b, --binary          mark untagged output as binary\n  -t, --text            mark untagged output as text (POSIX default)\n      --tag             print BSD tagged records\n  -c, --check           verify files from UTF-8 checksum records\n  -z, --zero            end output records with NUL; disable escaping\n      --ignore-missing  skip missing files when checking\n      --quiet           suppress successful verification output\n      --status          suppress verification results and summaries\n      --strict          fail if a checksum line is malformed\n  -w, --warn            warn for each malformed checksum line\n      --help            display this help and exit\n      --version         display version and exit\n\nInput bytes are unchanged by -b or -t on every supported platform.\n",
       "expected_stderr_text": ""
     },
     {
@@ -5679,7 +5753,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "cksum 0.1.11\n",
+      "expected_stdout_text": "cksum 0.1.12\n",
       "expected_stderr_text": ""
     },
     {
@@ -5701,7 +5775,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "cksum 0.1.11\n",
+      "expected_stdout_text": "cksum 0.1.12\n",
       "expected_stderr_text": ""
     },
     {

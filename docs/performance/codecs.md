@@ -128,6 +128,20 @@ the public 65536-byte read limit with a shifted quantum. CLI vectors in
 [base64.json](../../tests/cases/base64.json) have independent expected bytes.
 These correctness changes make no new timing or memory-acceptance claim.
 
+## Streaming checksums
+
+The [digest reader](../../core/checksum/engine.mbt) counts input bytes once
+and supplies the final length to the POSIX CRC. A full-width digest is
+returned directly. Only a shortened fixed digest needs a prefix copy.
+
+[BLAKE2b](../../core/checksum/blake2b.mbt) keeps one 128-byte block pending.
+The next byte proves that a full block can be compressed without the final
+flag. At EOF the pending block gets the flag, including for exact multiples
+of 128. Bulk copies fill the buffer and sixteen little-endian loads read its
+words. This keeps one path for split and whole blocks with linear work and
+constant state. The [incremental vectors](../../core/checksum/algorithms_wbtest.mbt)
+cover empty input, full blocks and reader boundaries.
+
 ## DEFLATE encoding
 
 The [gzip codec](../../core/gzipops/codec.mbt) feeds 64 KiB input slices to

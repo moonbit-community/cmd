@@ -31,15 +31,13 @@ fn crc_length(value : UInt32, length : UInt64) -> UInt32 {
 ///|
 fn posix_crc_hasher() -> Hasher {
   let mut crc = 0U
-  let mut length = 0UL
   {
     update: bytes => {
-      length += bytes.length().to_uint64()
       for byte in bytes {
         crc = crc_update(crc, byte)
       }
     },
-    finish: () => integer_digest(crc_length(crc, length), 4),
+    finish: length => integer_digest(crc_length(crc, length), 4),
   }
 }
 
@@ -52,7 +50,7 @@ fn bsd_hasher() -> Hasher {
         sum = (((sum >> 1) | ((sum & 1U) << 15)) + byte.to_uint()) & 65535U
       }
     },
-    finish: () => integer_digest(sum, 2),
+    finish: _ => integer_digest(sum, 2),
   }
 }
 
@@ -65,7 +63,7 @@ fn sysv_hasher() -> Hasher {
         sum += byte.to_uint()
       }
     },
-    finish: () => {
+    finish: _ => {
       let folded = (sum & 65535U) + (sum >> 16)
       integer_digest((folded & 65535U) + (folded >> 16), 2)
     },

@@ -1,6 +1,6 @@
 name = "cli/cksum"
 
-version = "0.1.11"
+version = "0.1.12"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "cksum command for MoonX."
 
 import {
-  "cli/core@0.11.63",
+  "cli/core@0.11.83",
 }

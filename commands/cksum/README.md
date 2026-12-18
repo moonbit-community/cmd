@@ -23,7 +23,7 @@ Default output contains the POSIX CRC checksum, byte count and optional filename
 | Option | Description |
 | --- | --- |
 | `-l VALUE`, `--length VALUE` | SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8 |
-| `-c`, `--check` | read checksum records and verify files |
+| `-c`, `--check` | verify files from UTF-8 checksum records |
 | `--quiet` | suppress successful verification output |
 | `--status` | suppress verification results and summaries |
 | `-a VALUE`, `--algorithm VALUE` | Select the checksum algorithm listed above. |
@@ -40,6 +40,8 @@ Use `--help` for the complete option list.
 Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
 
 `--debug` reports the POSIX CRC lookup table once per invocation or the IEEE CRC-32 implementation for each opened input. Other algorithms run silently. Long options accept unique abbreviations. With `POSIXLY_CORRECT` set, option parsing ends at the first file.
+
+When checking files, use UTF-8 names in the manifest. Invalid UTF-8 counts as a malformed line. Use `--strict` to fail on any such line. Tagged records select the digest and may specify a width. Base64 checks compare the exact padded encoding.
 
 - Supported algorithms include bsd, sysv, crc, crc32b, md5, sha1, sha224, sha256, sha384, sha512, sha2, sha3, blake2b and sm3.
 - Legacy checksum algorithms do not support manifest checking. Raw output requires one input. Binary/text flags select manifest markers without translating file bytes.

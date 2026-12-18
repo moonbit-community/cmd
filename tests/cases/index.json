@@ -2034,6 +2034,17 @@
       "oracle_profile": ""
     },
     {
+      "behavior_id": "case:md5sum-invalid-utf8-manifest-name",
+      "command": "md5sum",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/md5sum.json",
+      "case_id": "md5sum-invalid-utf8-manifest-name",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "case:md5sum-posix-default-marker",
       "command": "md5sum",
       "status": "supported",
@@ -2083,6 +2094,28 @@
       "platforms": [
         "posix"
       ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:cksum-tagged-width-and-base64-padding",
+      "command": "cksum",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/cksum.json",
+      "case_id": "cksum-tagged-width-and-base64-padding",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:cksum-selected-width-across-manifests",
+      "command": "cksum",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/cksum.json",
+      "case_id": "cksum-selected-width-across-manifests",
+      "aliases": [],
+      "platforms": [],
       "oracle_profile": "pinned-oracle-v1"
     },
     {

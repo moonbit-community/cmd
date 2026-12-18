@@ -66,12 +66,12 @@
         "--check"
       ],
       "value": "none",
-      "description": "read checksum records and verify files",
+      "description": "verify files from UTF-8 checksum records",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -c, --check           read checksum records and verify files"
+        "  -c, --check           verify files from UTF-8 checksum records"
       ]
     },
     {

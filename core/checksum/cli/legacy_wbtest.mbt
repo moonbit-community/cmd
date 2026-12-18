@@ -10,10 +10,14 @@ async test "legacy digest encodings preserve GNU checksums and byte counts" {
     let spec : DigestSpec = { algorithm, bits, }
     let reader = @io.MemoryReader(writer => writer.write(b"abc\n"))
     defer reader.close()
-    let (digest, _) = @checksum.digest_reader(spec, reader)
+    let (digest, count) = @checksum.digest_reader(spec, reader)
     assert_eq(
       output_record(
-        spec, digest, 4UL, "payload", false, true, false, false, false,
+        spec,
+        digest,
+        count,
+        "payload",
+        Legacy(implicit_stdin=false),
       ),
       expected,
     )

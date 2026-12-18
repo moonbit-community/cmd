@@ -20,8 +20,10 @@ async test "POSIX CRC-32 vectors include the input length" {
 
 ///|
 test "length bytes are folded from low to high order" {
-  assert_eq(crc_length(0U, 0UL), 0xFFFFFFFFU)
-  assert_eq(crc_length(0U, 1UL), 4215202376U)
+  assert_eq(
+    crc_length(0U, 0x0102UL),
+    crc_update(crc_update(0U, b'\x02'), b'\x01').lnot(),
+  )
 }
 
 ///|
@@ -88,7 +90,7 @@ test "modern digest vectors include all SHA2 and SHA3 widths" {
     let state = make_hasher({ algorithm, bits, })
     (state.update)(b"ab")
     (state.update)(b"c\n")
-    assert_eq(@hex.encode((state.finish)()), expected)
+    assert_eq(@hex.encode((state.finish)(4UL)), expected)
   }
   for length in [0, 111, 112, 127, 128, 129, 65537] {
     let input = Bytes::make(length, b'\x00')
@@ -101,7 +103,7 @@ test "modern digest vectors include all SHA2 and SHA3 widths" {
         (state.update)(input[offset:end].to_owned())
         offset = end
       }
-      assert_eq(@hex.encode((state.finish)()), expected)
+      assert_eq(@hex.encode((state.finish)(length.to_uint64())), expected)
     }
   }
 }

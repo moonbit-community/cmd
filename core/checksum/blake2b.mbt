@@ -76,12 +76,10 @@ fn Blake2bState::mix(
 
 ///|
 fn Blake2bState::compress(self : Blake2bState, last : Bool) -> Unit {
+  // The pending block always holds 128 bytes, zero padded for the last read.
+  let block = self.block.unsafe_reinterpret_as_bytes()
   for i in 0..<16 {
-    let mut value = 0UL
-    for j in 0..<8 {
-      value = value | (self.block[i * 8 + j].to_uint64() << (j * 8))
-    }
-    self.words[i] = value
+    self.words[i] = block.unsafe_read_uint64_le(i * 8)
     self.work[i] = if i < 8 { self.h[i] } else { blake_iv[i - 8] }
   }
   self.work[12] = self.work[12] ^ self.count_low
@@ -125,9 +123,7 @@ fn Blake2bState::update(self : Blake2bState, bytes : BytesView) -> Unit {
       self.used = 0
     }
     let amount = (128 - self.used).min(bytes.length() - offset)
-    for i in 0..<amount {
-      self.block[self.used + i] = bytes[offset + i]
-    }
+    self.block.blit_from_bytesview(self.used, bytes[offset:offset + amount])
     self.used += amount
     offset += amount
   }
