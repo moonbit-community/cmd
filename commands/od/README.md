@@ -32,6 +32,6 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-- Numeric interpretation follows a fixed Linux profile, not every host ABI. Locale-dependent character formatting is unsupported.
+- Numeric interpretation follows a fixed Linux profile. Octal and hexadecimal fields use leading zeros. Decimal fields use spaces. Locale-dependent character formatting is unsupported.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

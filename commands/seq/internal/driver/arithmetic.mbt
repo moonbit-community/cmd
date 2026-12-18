@@ -1,98 +1,4 @@
 ///|
-fn limits(profile : @numfmt.Profile) -> (Int32, Int32, Int32) {
-  match profile {
-    Binary16 => (11, -14, 15)
-    BFloat16 => (8, -126, 127)
-    Binary32 => (24, -126, 127)
-    Binary64 => (53, -1022, 1023)
-    Extended80 => (64, -16382, 16383)
-    Binary128 => (113, -16382, 16383)
-  }
-}
-
-///|
-fn rounded_quotient(numerator : BigInt, denominator : BigInt) -> (BigInt, Bool) {
-  let quotient = numerator / denominator
-  let remainder = numerator % denominator
-  let order = (remainder << 1).compare(denominator)
-  let odd = !(quotient % BigInt::from_int(2)).is_zero()
-  (
-    if order > 0 || (order == 0 && odd) {
-      quotient + BigInt::from_int(1)
-    } else {
-      quotient
-    },
-    !remainder.is_zero(),
-  )
-}
-
-///|
-fn round_ratio(
-  negative : Bool,
-  numerator : BigInt,
-  denominator : BigInt,
-  profile : @numfmt.Profile,
-) -> (@numfmt.Value, Bool) {
-  if numerator.is_zero() {
-    return (@numfmt.zero(negative~), false)
-  }
-  let (precision, minimum, maximum) = limits(profile)
-  let mut leading = numerator.bit_length() - denominator.bit_length()
-  let lower = if leading >= 0 {
-    numerator.compare(denominator << leading) < 0
-  } else {
-    (numerator << -leading).compare(denominator) < 0
-  }
-  if lower {
-    leading -= 1
-  }
-  if leading > maximum {
-    return (Infinity(negative), true)
-  }
-  let mut exponent = Int32::max(
-    leading - precision + 1,
-    minimum - precision + 1,
-  )
-  let (scaled_numerator, scaled_denominator) = if exponent >= 0 {
-    (numerator, denominator << exponent)
-  } else {
-    (numerator << -exponent, denominator)
-  }
-  let (rounded, inexact) = rounded_quotient(
-    scaled_numerator, scaled_denominator,
-  )
-  if rounded.is_zero() {
-    return (@numfmt.zero(negative~), true)
-  }
-  let mut coefficient = rounded
-  if coefficient.bit_length() > precision {
-    coefficient = coefficient >> 1
-    exponent += 1
-  }
-  if coefficient.bit_length() - 1 + exponent > maximum {
-    return (Infinity(negative), true)
-  }
-  let range_error = leading < minimum && inexact
-  let trailing = coefficient.ctz()
-  (Finite(negative, coefficient >> trailing, exponent + trailing), range_error)
-}
-
-///|
-fn round_dyadic(
-  negative : Bool,
-  coefficient : BigInt,
-  exponent : Int32,
-  profile : @numfmt.Profile,
-) -> @numfmt.Value {
-  let (numerator, denominator) = if exponent >= 0 {
-    (coefficient << exponent, BigInt::from_int(1))
-  } else {
-    (coefficient, BigInt::from_int(1) << -exponent)
-  }
-  round_ratio(negative, numerator, denominator, profile).0
-}
-
-///|
 fn compare_binary(left : @numfmt.Value, right : @numfmt.Value) -> Int32 {
   match (left, right) {
     (NaN(_), _) | (_, NaN(_)) => 0
@@ -129,19 +35,19 @@ fn sequence_value(
   index : BigInt,
   profile : @numfmt.Profile,
 ) -> @numfmt.Value {
-  let index = round_dyadic(false, index, 0, profile)
+  // The index, multiplication and addition each round at the host precision.
+  let index = @numfmt.Finite(false, index, 0).round(profile)
   match (first, step, index) {
     (
       Finite(sign1, coefficient1, exponent1),
       Finite(sign2, coefficient2, exponent2),
       Finite(_, count, count_exponent),
     ) => {
-      let product = round_dyadic(
+      let product = @numfmt.Finite(
         sign2,
         coefficient2 * count,
         exponent2 + count_exponent,
-        profile,
-      )
+      ).round(profile)
       guard product
         is Finite(product_sign, product_coefficient, product_exponent) else {
         return product
@@ -153,14 +59,7 @@ fn sequence_value(
         (if product_sign { -right } else { right })
       let negative = sum.compare_int(0) < 0 ||
         (sum.is_zero() && sign1 && product_sign)
-      round_dyadic(
-        negative,
-        if negative {
-          -sum
-        } else {
-          sum
-        },
-        exponent,
+      @numfmt.Finite(negative, if negative { -sum } else { sum }, exponent).round(
         profile,
       )
     }

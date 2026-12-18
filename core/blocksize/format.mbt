@@ -25,11 +25,7 @@ pub fn UnitSize::format(
     unit *= base
     power += 1
   }
-  let suffix = if power == 1 && base == 1000UL {
-    "k"
-  } else {
-    " KMGTPE"[power:power + 1].to_owned()
-  }
+  let suffix = unit_symbol(power, base == 1000UL)
   if value / unit < 10UL {
     let rounded = value / unit * 10UL + blocks(value % unit * 10UL, unit)
     if rounded < 100UL {
@@ -42,4 +38,13 @@ pub fn UnitSize::format(
 ///|
 fn blocks(value : UInt64, unit : UInt64) -> UInt64 {
   value / unit + (if value % unit == 0UL { 0UL } else { 1UL })
+}
+
+///|
+fn unit_symbol(power : Int32, decimal : Bool) -> String {
+  if power == 1 && decimal {
+    "k"
+  } else {
+    " KMGTPE"[power:power + 1].to_owned()
+  }
 }

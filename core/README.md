@@ -6,6 +6,8 @@ The `archivefs` package can enumerate portable input paths in sorted or filesyst
 
 Archive collection can preserve relative source spellings and report missing operands individually. In that mode, repeated references to one regular-file path produce a hard-link member pointing to its first archived name. Pass `hard_dereference=true` to read and store each occurrence independently.
 The `blocksize` package parses GNU block units and signed byte thresholds. It rounds and formats counts across the unsigned 64-bit range.
+The `numfmt` package parses decimal and hexadecimal prefixes, decodes binary values and formats them at a selected precision. `Value::round` rounds an exact binary value to the nearest representable value in a profile, breaking ties toward an even significand.
+The `filevercmp` package compares filename bytes in GNU version order. Numeric runs with different leading zeros can compare equal.
 The `mountinfo` package reads Linux descriptor and mount metadata. It verifies a descriptor's identity before and after reading its inode and mount ID. A mount table resolves the ID to a filesystem type and device number. Physical links and special files use their parent mount and have no inode available.
 The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
 The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile. Wildcards can also be restricted to individual path components.

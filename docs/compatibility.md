@@ -231,7 +231,7 @@ identify the principal refusals and platform differences.
 | [mktemp](../commands/mktemp/README.md) | Exclusive temporary files/directories with templates and suffixes. | `-u` and `--dry-run` print an available name without reserving it. |
 | [mv](../commands/mv/README.md) | Rename, explicit target directories, stripped source slashes, --no-copy, overwrite/update selection and simple or numbered backups. Default labeling takes no argument. `--debug` reports renames, backup names and skips. Backups honor `VERSION_CONTROL` and `SIMPLE_BACKUP_SUFFIX`. A failed --no-copy rename retains the backup at its backup name. `--exchange` checks operands, backup conflicts and overwrite policies, including a declined prompt or a successful skip. | Swapping entries requires a public atomic exchange primitive. No cross-filesystem fallback; Windows link restrictions; equal-time `-i` / `-u` use file identities on POSIX. |
 | [nl](../commands/nl/README.md) | Page and section numbering, basic regular expressions for header, body and footer lines, width and separators. | Byte-oriented matching and delimiters. |
-| [od](../commands/od/README.md) | Typed byte dumps, offsets, widths and limits. | Fixed Linux numeric profile; C locale. |
+| [od](../commands/od/README.md) | Typed byte dumps, offsets, widths and limits. Octal and hexadecimal fields use zero padding. Decimal fields use spaces. | Fixed Linux numeric profile, C locale. |
 | [paste](../commands/paste/README.md) | Parallel/serial joining, delimiter cycles and NUL records. | Byte delimiters. |
 | [patch](../commands/patch/README.md) | Unified, context and normal diffs, offsets, fuzz, loose whitespace, CRLF handling, direction controls, `-D`, reject formats, read-only policies, backup naming, `-b` and mismatch backups and `-E` removal after a clean match. | Noninteractive defaults. Backups request mode `0600`. Use `--dry-run` or `-o -` for existing content changes. Named output, existing explicit reject files and Git binary, mode or rename patches are unsupported. |
 | [printenv](../commands/printenv/README.md) | All or selected environment values; NUL output. | Launcher-visible environment only. |
@@ -516,7 +516,10 @@ diagnostic requesting an explicit input. [Implicit input tracking](https://githu
   C.UTF-8. Regional language collations require additional locale data.
   The Unicode regex profile in rg and JSON string handling in jq are separate.
   Numeric tools with extended-precision formatting use the documented fixed
-  Linux amd64 profile, not an arbitrary host ABI.
+  Linux amd64 profile. `seq` rounds the index, product and sum separately.
+  The shared numeric parser combines the exponent with the position of the
+  decimal or hexadecimal point before checking the range. Individual commands
+  retain their input length and precision limits.
 - **Filesystem:** `x/fs` offers optional file identity on POSIX and NTFS. Windows
   volume-type detection, raw mode, ownership, handle truncation, umask and
   timestamp setters remain unavailable for the operations below. Commands reject affected operations
