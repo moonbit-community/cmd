@@ -22,6 +22,6 @@ moonx cli/groups root daemon
 
 ## Notes
 
-With no operands, group names come from the process credentials. Named operands use login names from the Linux account database. Each line starts with the requested name and ` : `. Supplementary membership must be provided by local files. An account error preserves the output for other operands.
+With no operands, group names come from the process credentials. Named operands use login names from the Linux account database. Each line starts with the requested name and ` : `. Supplementary membership must be provided by local files. An account error preserves the output for other operands. Commented entries are ignored. When several groups share an ID, the first valid record supplies its name.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

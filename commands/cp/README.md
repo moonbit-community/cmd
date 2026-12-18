@@ -67,7 +67,7 @@ Use `--help` for the complete option list.
 - On POSIX, `-s` stores the source spelling in a new link. Relative sources require the link's parent to be the current directory. `-sf` stages a replacement in the same directory. Creating a hard link or preserving source hard links is unavailable.
 - `--attributes-only` opens existing regular files without truncation. It follows a destination link to a regular file and rejects a dangling link. It cannot set unavailable metadata.
 - During recursion, `--copy-contents` streams pipes and devices into regular files. A pipe can block and a device can produce unbounded data. Combine this option with `--keep-directory-symlink` only in a trusted destination tree.
-- On Linux with procfs, `-Rx` creates an empty directory at a device boundary. A mounted regular file is still copied.
+- On Linux with procfs, `-Rx` creates an empty directory at a device boundary. A mounted regular file is still copied. A bind mount on the same device stays in scope.
 - `--sparse=always` skips zero blocks. Automatic mode uses buffered copying because source allocation is unavailable. `--debug` reports the actual transfer method. Bare `--reflink` and `--reflink=always` fail before replacing a file if a data clone is required.
 
 The pinned GNU build uses default labeling with `-Z` or bare `--context`. Each `--context=CTX` emits a warning and copying proceeds. Explicitly preserving a security context or extended attributes returns the pinned build's error. A host with active labeling needs a public MoonBit labeling API.

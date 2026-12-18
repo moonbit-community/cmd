@@ -6,14 +6,19 @@ pub struct Mount {
 }
 
 ///|
+priv struct Snapshot {
+  mounts : Map[String, Mount]
+  root_type : String?
+}
+
+///|
 pub struct Table {
-  priv mut mounts : Map[String, Mount]?
-  priv mut root_type : String
+  priv mut snapshot : Snapshot?
 }
 
 ///|
 pub fn Table::new() -> Table {
-  { mounts: None, root_type: "", }
+  { snapshot: None, }
 }
 
 ///|
@@ -29,17 +34,26 @@ pub fn Mount::device(self : Mount) -> UInt64 {
 }
 
 ///|
-fn Table::parse(self : Table, text : String) -> Map[String, Mount] raise {
+async fn Table::refresh(self : Table) -> Snapshot {
+  self.parse(@fs.read_file("/proc/self/mountinfo").text())
+}
+
+///|
+fn Table::parse(self : Table, text : String) -> Snapshot raise {
   let mounts : Map[String, Mount] = Map([])
+  let mut root_type = None
   for line in text.split("\n") {
     if line.is_empty() {
       continue
     }
     guard line.split_once(" - ") is Some((fields, rest)) &&
-      fields.split(" ").collect() is [id, _, device, _, target, ..] &&
-      rest.split_once(" ") is Some((name, _)) &&
+      fields.split(" ").take(6).collect() is [id, _, device, _, target, _] &&
+      valid_mount_id(id) &&
+      rest.split_once(" ") is Some((name, source)) &&
+      !name.is_empty() &&
+      source.contains(" ") &&
       device.split_once(":") is Some((major, minor)) else {
-      fail("invalid mountinfo record")
+      raise Failure::Failure("invalid mountinfo record")
     }
     let mount : Mount = {
       major: @string.parse_uint(major, radix=10),
@@ -47,20 +61,14 @@ fn Table::parse(self : Table, text : String) -> Map[String, Mount] raise {
       kind: name.to_owned(),
     }
     if target == "/" {
-      self.root_type = mount.kind
+      root_type = Some(mount.kind)
     }
     mounts[id.to_owned()] = mount
   }
-  self.mounts = Some(mounts)
-  mounts
-}
-
-///|
-async fn Table::load(self : Table) -> Map[String, Mount] {
-  if self.mounts is Some(mounts) {
-    return mounts
-  }
-  self.parse(@fs.read_file("/proc/self/mountinfo").text())
+  // A failed refresh must leave the previous root and its devices together.
+  let snapshot = { mounts, root_type, }
+  self.snapshot = Some(snapshot)
+  snapshot
 }
 
 ///|
@@ -73,10 +81,13 @@ pub(all) enum Presence {
 ///|
 /// Locate a filesystem type in the current mount namespace.
 pub async fn Table::classify(self : Table, kind : String) -> Presence {
-  let mounts = self.load()
-  if kind == self.root_type {
+  let snapshot = match self.snapshot {
+    Some(snapshot) => snapshot
+    None => self.refresh()
+  }
+  if snapshot.root_type == Some(kind) {
     Root
-  } else if mounts.values().any(m => m.kind == kind) {
+  } else if snapshot.mounts.values().any(m => m.kind == kind) {
     Mounted
   } else {
     Absent
@@ -85,13 +96,12 @@ pub async fn Table::classify(self : Table, kind : String) -> Presence {
 
 ///|
 pub async fn Table::lookup(self : Table, id : String) -> Mount {
-  if self.load().get(id) is Some(mount) {
+  if self.snapshot is Some(snapshot) && snapshot.mounts.get(id) is Some(mount) {
     return mount
   }
   // A mount may have appeared after we read the table.
-  self.mounts = None
-  guard self.load().get(id) is Some(mount) else {
-    fail("unknown mount ID " + id)
+  guard self.refresh().mounts.get(id) is Some(mount) else {
+    raise Failure::Failure("unknown mount ID " + id)
   }
   mount
 }

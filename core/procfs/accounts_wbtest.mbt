@@ -89,3 +89,49 @@ async test "external NSS entries leave only authoritative results available" {
     )
   }
 }
+
+///|
+test "current and named lookups use the first valid decimal account record" {
+  let passwd = "#old:x:7:4:\nbad:x:7:oops:\nalice:x:007:008:\nalias:x:7:9:\nbob:x:8:9:\n"
+  let group = "#old:x:8:alice\nstaff:x:008:alice\nother:x:8:bob\n"
+  assert_eq(resolve_names(Passwd, ["8", "7", "7"], passwd), [
+    "bob", "alice", "alice",
+  ])
+  assert_eq(Users::parse(passwd).by_id["7"].name, "alice")
+  assert_eq(resolve_names(Group, ["8"], group), ["staff"])
+  let groups = Groups::parse(group)
+  assert_eq(groups.names["8"], "staff")
+  assert_eq(groups.memberships["alice"], ["8"])
+  try resolve_names(Passwd, ["7", "9"], passwd) catch {
+    Failure(message) => assert_eq(message, "no local passwd entry for 9")
+    error => raise error
+  } noraise {
+    _ => fail("a missing ID must not return a partial name list")
+  }
+}
+
+///|
+test "process IDs and groups come from one complete status record" {
+  let ids = parse_credentials(
+    "Name:\ttest\nGroups:\t8 9 10 7 \nGid:\t7\t8\t8\t8\nUid: 3 4 4 4\n",
+  )
+  assert_eq([ids.real_uid, ids.effective_uid], ["3", "4"])
+  assert_eq([ids.real_gid, ids.effective_gid], ["7", "8"])
+  assert_eq(ids.groups, ["7", "8", "9", "10"])
+  let status = "Uid:\t3 3 3 3\nGid:\t7 7 7 7\n"
+  assert_eq(parse_credentials(status + "Groups:\n").groups, ["7"])
+  for
+    broken in [
+      status,
+      status + "Groups: 8 invalid\n",
+      "Uid: 1 2\nGid: 4 4 4 4\nGroups:\n",
+      "Uid: 1 2 3 4\nGid: 2 4294967296 3 4\nGroups:\n",
+    ] {
+    try parse_credentials(broken) catch {
+      Failure(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("accepted incomplete or invalid credentials")
+    }
+  }
+}

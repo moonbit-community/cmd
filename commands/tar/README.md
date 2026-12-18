@@ -221,6 +221,8 @@ On Windows, `-C` accepts drive paths, UNC paths and relative paths beginning wit
 
 During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
 
+On Linux, `--one-file-system` records a directory on another device but skips its children. Bind mounts on the same device remain in scope.
+
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
 
 When wildcards are enabled, `--exclude='tmp[\-_.]*'` skips names such as `tmp-1` and `tmp.txt`.

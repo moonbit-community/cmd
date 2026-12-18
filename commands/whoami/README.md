@@ -21,6 +21,6 @@ moonx cli/whoami
 
 ## Notes
 
-Reads process credentials from Linux procfs. Names must resolve from the first configured local files source in /etc/nsswitch.conf. External directory lookups and named operands are unsupported.
+Reads process credentials from Linux procfs. Names must resolve from the first configured local files source in /etc/nsswitch.conf. External directory lookups and named operands are unsupported. The first valid local record for the effective UID supplies the login name. Commented entries are ignored.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

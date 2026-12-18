@@ -5,23 +5,36 @@ pub struct Numbers {
 }
 
 ///|
+fn valid_mount_id(id : StringView) -> Bool {
+  for digit in id.code_units() {
+    if !(digit is ('0'..<='9')) {
+      return false
+    }
+  }
+  !id.is_empty()
+}
+
+///|
 fn parse_descriptor(text : String, own_inode : Bool) -> Numbers raise {
   let mut inode = None
   let mut mount_id = None
   for line in text.split("\n") {
-    if line.split_once(":") is Some((key, value)) {
-      match key {
-        "ino" if own_inode =>
-          inode = Some(@string.parse_uint64(value.trim(), radix=10))
-        "mnt_id" => mount_id = Some(value.trim().to_owned())
-        _ => ()
-      }
+    if line.strip_prefix("mnt_id:") is Some(value) {
+      mount_id = Some(value.trim())
+    } else if own_inode && line.strip_prefix("ino:") is Some(value) {
+      inode = Some(@string.parse_uint64(value.trim(), radix=10))
+    }
+    if mount_id is Some(_) && (!own_inode || inode is Some(_)) {
+      break
     }
   }
   guard mount_id is Some(id) && !id.is_empty() else {
-    fail("missing mount ID in fdinfo")
+    raise Failure::Failure("missing mount ID in fdinfo")
   }
-  { inode, mount_id: id, }
+  guard valid_mount_id(id) else {
+    raise Failure::Failure("invalid mount ID in fdinfo")
+  }
+  { inode, mount_id: id.to_owned(), }
 }
 
 ///|
