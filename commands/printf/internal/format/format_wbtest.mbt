@@ -1,21 +1,4 @@
 ///|
-test "shell quote preserves GNU C byte and apostrophe choices" {
-  for
-    (input, expected) in [
-      ("", "''"),
-      ("safe_word-1", "safe_word-1"),
-      ("two words", "'two words'"),
-      ("single'quote", "\"single'quote\""),
-      ("double\"quote", "'double\"quote'"),
-      ("line\nnext", "'line'$'\\n''next'"),
-      ("tab\there", "'tab'$'\\t''here'"),
-      ("é", "''$'\\303\\251'"),
-    ] {
-    assert_eq(shell_quote(input), expected)
-  }
-}
-
-///|
 test "hex and quote conversions retain missing reuse and fatal output prefix" {
   let context : Context = {
     out: [],

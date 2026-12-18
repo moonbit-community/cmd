@@ -50,6 +50,27 @@ is not automatically faster: the recorded separate-fragment sed trial regressed
 and was restored. A future change must preserve the same visibility and failed-
 write assertions and qualify both hit and miss workloads.
 
+## Display columns and quoting
+
+[TabStops](../../core/textwidth/tabs.mbt) validates ascending columns once.
+A binary search finds the first stop strictly beyond the current column in
+O(log n) time with O(1) scratch space. Backspaces and line resets need no
+cursor repair. A periodic grid or a position beyond the last explicit stop
+takes constant time. The final addition checks the remaining signed 64-bit
+range before advancing. [Tab tests](../../core/textwidth/tabs_test.mbt)
+
+[Decoder](../../core/textwidth/decoder.mbt) borrows the input except at a split
+UTF-8 scalar. At most three bytes carry over. A rejected prefix emits each
+pending byte separately and leaves the new chunk available for decoding.
+[Decoder tests](../../core/textwidth/decoder_test.mbt)
+
+[Shell quoting](../../core/quoting/shell.mbt) chooses the outer quotes before
+writing. An apostrophe can favor double quotes until a later character rules
+them out. Unquoted string arguments reuse the original string. Both shell and
+[C-style quoting](../../core/quoting/style.mbt) copy printable spans together
+and escape nonprinting units byte by byte. Time is linear in the input size.
+[Shell tests](../../core/quoting/shell_test.mbt) · [Style tests](../../core/quoting/style_test.mbt)
+
 ## Printable strings in byte, fixed-width and UTF-8 input
 
 For byte encodings, `strings` sends contiguous printable spans to the writer directly. For 16-bit and 32-bit input it tests each code unit in the selected byte order. An accepted unit advances by its width. A rejected unit terminates the run and advances by one byte, so the next run can begin at a different alignment. At most three undecoded bytes span successive input chunks. The scanner retains printable characters until it reaches the requested minimum, then emits the run incrementally. It computes displayed offsets from positions in the original byte stream. Runtime is linear in the number of input bytes, with memory bounded by the minimum length and one input chunk. [Scanner](../../commands/strings/internal/extract/scanner.mbt) · [Boundary tests](../../commands/strings/internal/extract/scanner_wbtest.mbt)

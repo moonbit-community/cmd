@@ -118,7 +118,9 @@ For users upgrading from November 28, the following versions changed observable 
 
 ## Command support
 
-In the workspace, `expand` and `unexpand` share tab-stop parsing and overflow diagnostics. HTTP response framing and range validation are shared by `curl` and `wget`. Each command still decides how to handle an incomplete transfer and when to commit file output.
+In the workspace, `expand` and `unexpand` share [tab-stop lookup](performance/streams.md#display-columns-and-quoting) and overflow diagnostics. Both select the first stop strictly beyond the current column, including after a backspace. A trailing `/N` aligns to multiples of N, while `+N` counts from the last explicit stop.
+
+HTTP response framing and range validation are shared by `curl` and `wget`. Each command still decides how to handle an incomplete transfer and when to commit file output.
 
 Wget resumes a named `-O` output with `-c`. `--start-pos` takes precedence and positive offsets suppress saved headers. `-O` disables timestamp checks. The combinations `-N -nc`, `-q -v` and `--method` with POST shortcuts exit 1. `-E` assumes HTML when the server omits the media type. Filename restrictions use `lowercase` and `uppercase`. The `windows` and `vms` filename modes use `@` before a query. With ASCII input, `--no-iri` preserves unreserved percent escapes in the HTTP request target.
 
