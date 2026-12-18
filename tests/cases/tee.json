@@ -159,7 +159,7 @@
         "version"
       ],
       "source_version": "workspace cli/tee@0.2.4 metadata contract",
-      "expected_stdout_text": "tee 0.2.9\n",
+      "expected_stdout_text": "tee 0.2.10\n",
       "expected_stderr_text": ""
     },
     {

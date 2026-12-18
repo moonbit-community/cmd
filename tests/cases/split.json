@@ -171,7 +171,7 @@
         "version"
       ],
       "source_version": "workspace cli/split@0.1.6 metadata contract",
-      "expected_stdout_text": "split 0.1.16\n",
+      "expected_stdout_text": "split 0.1.17\n",
       "expected_stderr_text": ""
     },
     {

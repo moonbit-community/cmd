@@ -15,7 +15,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "zip 0.1.5\n",
+      "expected_stdout_text": "zip 0.1.6\n",
       "expected_stderr_text": ""
     },
     {
@@ -6421,7 +6421,7 @@
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
-      "expected_stdout_text": "zip 0.1.5\n",
+      "expected_stdout_text": "zip 0.1.6\n",
       "expected_stderr_text": ""
     },
     {

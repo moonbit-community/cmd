@@ -1117,7 +1117,7 @@
         "version"
       ],
       "source_version": "workspace cli/grep@0.3.12 metadata contract",
-      "expected_stdout_text": "grep 0.3.14\n",
+      "expected_stdout_text": "grep 0.3.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2006,7 +2006,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "grep 0.3.14\n",
+      "expected_stdout_text": "grep 0.3.15\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
