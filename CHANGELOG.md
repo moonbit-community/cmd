@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-19
 
+- Development fixes backslash escapes in filename brackets and reuses path encodings across exclusion rules.
 - Development protects occupied destinations during backup recovery and checks source aliases in `install`.
 - Development fixes `ln` backup defaults and preserves hard-linked simple backups in `ln` and `mv`.
 

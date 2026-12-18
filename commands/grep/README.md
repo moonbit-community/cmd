@@ -53,6 +53,8 @@ With regular-file stdin on Linux and macOS, `-m` leaves the next reader at the e
 
 `-r` follows links named on the command line. `-R` follows links within the tree and reports recursive directory loops. `--exclude-dir` prunes directories before listing their children. For files, the last matching `--include`, `--exclude` or `--exclude-from` rule wins. `--line-buffered` emits complete matches while a pipe is still open.
 
+Use `--include='log[\-_.]*'` with `-r` to search files such as `log-1` and `log.txt`. The backslash quotes the hyphen in the filename pattern.
+
 `-m NUM` limits selected lines separately for each input. Use `-Z` to terminate filename prefixes with NUL and `--label=NAME` to name standard input. `--group-separator=TEXT` and `--no-group-separator` control the break between context groups.
 
 Directory enumeration uses the filesystem's hidden-entry policy. Search options control which returned files are searched.

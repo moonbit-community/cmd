@@ -7871,6 +7871,28 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:find-name-quoted-bracket-members",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "find-name-quoted-bracket-members",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:find-name-collating-and-quoted-hyphen",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "find-name-collating-and-quoted-hyphen",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:phase4-find-prune-depth",
       "command": "find",
       "status": "supported",

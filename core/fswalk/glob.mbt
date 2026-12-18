@@ -29,30 +29,53 @@ fn escape_glob_literal(out : StringBuilder, char : Char) -> Unit {
 }
 
 ///|
-fn bracket_end(chars : Array[Char], start : Int32) -> Int32? {
+fn bracket(chars : Array[Char], start : Int32) -> (String, Int32)? {
+  let out = StringBuilder()
+  out.write_char('[')
   let mut i = start + 1
   if chars.get(i) is Some('!' | '^') {
+    out.write_char('^')
     i += 1
   }
   if chars.get(i) == Some(']') {
+    out.write_char(']')
     i += 1
   }
   while i < chars.length() {
-    if chars[i] == ']' {
-      return Some(i)
-    }
-    if chars[i] == '\\' {
-      i += 1
-    } else if chars[i] == '[' &&
-      chars.get(i + 1) is Some(':' | '.' | '=' as marker) {
-      i += 2
-      while i + 1 < chars.length() &&
-            !(chars[i] == marker && chars[i + 1] == ']') {
+    match chars[i] {
+      ']' => {
+        out.write_char(']')
+        return Some((out.to_string(), i + 1))
+      }
+      '\\' => {
+        guard chars.get(i + 1) is Some(ch) else { return None }
+        // Regex brackets treat backslashes literally. A single-character
+        // collating element also quotes punctuation at a range endpoint.
+        match ch {
+          '[' | ']' | '^' | '-' => out.write_string("[.\{ch}.]")
+          _ => out.write_char(ch)
+        }
+        i += 2
+      }
+      '[' if chars.get(i + 1) is Some(':' | '.' | '=' as marker) => {
+        out.write_char('[')
+        out.write_char(marker)
+        i += 2
+        while i + 1 < chars.length() &&
+              !(chars[i] == marker && chars[i + 1] == ']') {
+          out.write_char(chars[i])
+          i += 1
+        }
+        guard i + 1 < chars.length() else { return None }
+        out.write_char(marker)
+        out.write_char(']')
+        i += 2
+      }
+      ch => {
+        out.write_char(ch)
         i += 1
       }
-      i += 1
     }
-    i += 1
   }
   None
 }
@@ -68,7 +91,7 @@ pub fn Glob::compile(
     Utf8 => compile_glob(pattern, scalars=true, insensitive~, match_slash~)
     CBytes =>
       compile_glob(
-        @bytere.argument(pattern),
+        byte_string(pattern),
         scalars=false,
         insensitive~,
         match_slash~,
@@ -83,7 +106,17 @@ pub fn Glob::from_bytes(
   insensitive~ : Bool = false,
   match_slash~ : Bool = true,
 ) -> Glob {
-  if @textwidth.current() is Utf8 {
+  compile_bytes(pattern, @textwidth.current(), insensitive~, match_slash~)
+}
+
+///|
+fn compile_bytes(
+  pattern : BytesView,
+  profile : @textwidth.Profile,
+  insensitive~ : Bool,
+  match_slash~ : Bool,
+) -> Glob {
+  if profile is Utf8 {
     try @utf8.decode(pattern, ignore_bom=false) catch {
       _ => ()
     } noraise {
@@ -101,7 +134,17 @@ fn compile_glob(
   insensitive~ : Bool,
   match_slash~ : Bool,
 ) -> Glob {
-  let chars : Array[Char] = pattern.iter().collect()
+  // A run of unmatched '[' must not rescan the rest of the pattern for each opener.
+  let chars : Array[Char] = Array(capacity=pattern.length())
+  let mut last_close = -1
+  let mut quoted = false
+  for ch in pattern {
+    if ch == ']' && !quoted {
+      last_close = chars.length()
+    }
+    quoted = ch == '\\' && !quoted
+    chars.push(ch)
+  }
   let components : Array[Glob] = []
   let mut out = StringBuilder()
   let mut i = 0
@@ -126,20 +169,12 @@ fn compile_glob(
         i += 1
         escape_glob_literal(out, ch)
       }
-      '[' =>
-        match bracket_end(chars, i) {
+      '[' if i < last_close =>
+        match bracket(chars, i) {
           None => escape_glob_literal(out, '[')
-          Some(end) => {
-            out.write_char('[')
-            i += 1
-            if chars[i] is ('!' | '^') {
-              out.write_char('^')
-              i += 1
-            }
-            while i <= end {
-              out.write_char(chars[i])
-              i += 1
-            }
+          Some((source, next)) => {
+            out.write_string(source)
+            i = next
             continue
           }
         }
@@ -180,15 +215,51 @@ fn compile_segment(
 }
 
 ///|
-pub fn Glob::matches(self : Glob, path : String) -> Bool {
-  match self {
-    Bytes(pattern) =>
-      pattern.find_span(@bytere.argument(path), whole=true) is Some(_)
-    Scalars(pattern) =>
-      pattern.find_span(@bytere.Utf8Record::new(@utf8.encode(path)), whole=true)
-      is Some(_)
+fn byte_string(name : String) -> String {
+  for unit in name.code_units() {
+    if unit >= 128 {
+      return @bytere.argument(name)
+    }
+  }
+  name
+}
+
+///|
+/// One exclusion set can mix Unicode patterns with malformed byte patterns.
+/// Prepare each representation only if a rule actually needs it.
+priv struct Candidate {
+  path : String
+  mut bytes : String?
+  mut scalars : @bytere.Utf8Record?
+}
+
+///|
+fn Candidate::new(path : String) -> Candidate {
+  { path, bytes: None, scalars: None, }
+}
+
+///|
+fn Candidate::matches(self : Candidate, glob : Glob) -> Bool {
+  match glob {
+    Bytes(pattern) => {
+      let name = self.bytes.unwrap_or_else(() => {
+        let name = byte_string(self.path)
+        self.bytes = Some(name)
+        name
+      })
+      pattern.find_span(name, whole=true) is Some(_)
+    }
+    Scalars(pattern) => {
+      let record = self.scalars.unwrap_or_else(() => {
+        let record = @bytere.Utf8Record::new(@utf8.encode(self.path))
+        self.scalars = Some(record)
+        record
+      })
+      pattern.find_span(record, whole=true) is Some(_)
+    }
+    Components([only]) => !self.path.contains("/") && self.matches(only)
     Components(patterns) => {
-      let parts = path.split("/")
+      let parts = self.path.split("/")
       for pattern in patterns {
         guard parts.next() is Some(part) && pattern.matches(part.to_owned()) else {
           return false
@@ -198,4 +269,9 @@ pub fn Glob::matches(self : Glob, path : String) -> Bool {
     }
     Never => false
   }
+}
+
+///|
+pub fn Glob::matches(self : Glob, path : String) -> Bool {
+  Candidate::new(path).matches(self)
 }

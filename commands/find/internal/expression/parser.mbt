@@ -155,11 +155,6 @@ fn Parser::take(self : Parser) -> String raise ParseError {
 }
 
 ///|
-fn glob_regex(source : String, insensitive~ : Bool = false) -> @fswalk.Glob {
-  @fswalk.Glob::compile(source, insensitive~)
-}
-
-///|
 fn parse_depth(text : String, option : String) -> Int32 raise ParseError {
   guard !text.is_empty() && text.iter().all(c => c is ('0'..<='9')) else {
     raise ParseError(
@@ -400,13 +395,13 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
         )
       }
       Name(
-        glob_regex(pattern, insensitive=token == "-iname"),
+        @fswalk.Glob::compile(pattern, insensitive=token == "-iname"),
         rate=pattern_rate(pattern),
       )
     }
     "-path" | "-wholename" | "-ipath" | "-iwholename" => {
       let pattern = self.operand(token)
-      let glob = glob_regex(
+      let glob = @fswalk.Glob::compile(
         pattern,
         insensitive=token == "-ipath" || token == "-iwholename",
       )

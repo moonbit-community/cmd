@@ -97,6 +97,8 @@ GNU diffutils 3.12 retains the lookup directory for that side after matching a d
 
 Directory exclusions match each entry’s basename, including dotfiles. A matching directory skips its entire subtree. `-X FILE` reads one pattern per line, and `-X -` reads standard input. An empty list filename reports a missing file. `-S FILE` skips earlier entries in the two top-level directories and compares all entries inside a selected subdirectory.
 
+Use `-x 'log[\-_.]*'` to skip names that start with `log-`, `log_` or `log.`.
+
 `--ignore-file-name-case` pairs directory entries such as `Src/File` and `src/file` and preserves each name in the output. It also finds matching basenames when comparing a directory to a file. `-S` uses the final name comparison setting. Each `-x` or `-X` pattern keeps the case setting in effect when it was supplied. `--no-ignore-file-name-case` restores case-sensitive matching.
 
 `-d` retains repeated lines for the search for a minimal edit script. `--horizon-lines=N` retains additional equal lines at the edges of the comparison. In ed format, an incomplete final input line is reported with exit status 2. RCS output preserves an incomplete inserted line.

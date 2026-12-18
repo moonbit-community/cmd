@@ -412,6 +412,8 @@ The pinned Linux build of GNU Awk prints an empty line followed by `0`.
 
 ## Shared boundaries
 
+Filename patterns in `diff`, `du`, `find`, `grep`, `ls`, `tar` and `wget` honor backslash escapes inside bracket expressions. For example, `[a\-z]` selects the three characters `a`, `-` and `z`, while `[a-z]` selects a range. This applies when wildcard matching is enabled.
+
 With `diff --no-dereference`, a symbolic link and a regular file produce a type difference even when the link points to that file. Dangling links participate in directory comparisons. Comparing two distinct links requires their stored target text and reports an explicit capability error with status 2 on MoonX. An alias of the same directory entry can be reported identical.
 
 GNU diff pagination uses 66-line pages with a date, comparison title and page number. Each file pair starts a new sequence and honors embedded form feeds. Directory, binary and identical-file messages appear after paginated patches. MoonX renders the pages directly.

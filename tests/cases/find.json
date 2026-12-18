@@ -117,6 +117,100 @@
       ]
     },
     {
+      "id": "find-name-quoted-bracket-members",
+      "command": "find",
+      "args": [
+        "f-",
+        "fa",
+        "fb",
+        "fz",
+        "f]",
+        "-name",
+        "f[a\\-z\\]]",
+        "-print"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "f-",
+          "content_text": ""
+        },
+        {
+          "path": "fa",
+          "content_text": ""
+        },
+        {
+          "path": "fb",
+          "content_text": ""
+        },
+        {
+          "path": "fz",
+          "content_text": ""
+        },
+        {
+          "path": "f]",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "f-\nfa\nfz\nf]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "find-name-collating-and-quoted-hyphen",
+      "command": "find",
+      "args": [
+        "f-",
+        "fa",
+        "fb",
+        "fz",
+        "f]",
+        "-name",
+        "f[[.a.]\\-]",
+        "-print"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "f-",
+          "content_text": ""
+        },
+        {
+          "path": "fa",
+          "content_text": ""
+        },
+        {
+          "path": "fb",
+          "content_text": ""
+        },
+        {
+          "path": "fz",
+          "content_text": ""
+        },
+        {
+          "path": "f]",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "f-\nfa\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "phase4-find-prune-depth",
       "command": "find",
       "args": [
@@ -270,7 +364,7 @@
         "version"
       ],
       "source_version": "workspace cli/find@0.2.35 metadata contract",
-      "expected_stdout_text": "find 0.2.36\n",
+      "expected_stdout_text": "find 0.2.37\n",
       "expected_stderr_text": ""
     },
     {

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.80",
+  "core_version": "0.11.81",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -291,7 +291,7 @@
     {
       "name": "diff",
       "package_name": "cli/diff",
-      "version": "0.2.24",
+      "version": "0.2.25",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -332,7 +332,7 @@
     {
       "name": "du",
       "package_name": "cli/du",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -433,7 +433,7 @@
     {
       "name": "find",
       "package_name": "cli/find",
-      "version": "0.2.36",
+      "version": "0.2.37",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [
@@ -494,7 +494,7 @@
     {
       "name": "grep",
       "package_name": "cli/grep",
-      "version": "0.3.15",
+      "version": "0.3.16",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -713,7 +713,7 @@
     {
       "name": "ls",
       "package_name": "cli/ls",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1301,7 +1301,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.25",
+      "version": "0.1.26",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1621,7 +1621,7 @@
     {
       "name": "wget",
       "package_name": "cli/wget",
-      "version": "0.2.19",
+      "version": "0.2.20",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
