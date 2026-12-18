@@ -47,7 +47,9 @@ path of length n, the [matcher](../../core/fswalk/glob.mbt) prepares each
 required byte or Unicode representation once per lookup in O(n) space.
 Rules can mix malformed byte patterns with UTF-8 patterns. A single-component
 pattern rejects paths containing a slash before splitting or encoding them.
-[Pattern tests](../../core/fswalk/glob_test.mbt) cover both cases.
+Compilation records the last unquoted `]` while collecting characters.
+An unmatched suffix of opening brackets then takes one pass, even if it
+ends in a quoted `]`. See the [pattern tests](../../core/fswalk/glob_test.mbt).
 
 [FindBatch](../../commands/find/internal/driver/batch.mbt) runs completed `-exec ... +` batches
 during traversal instead of retaining all paths until EOF. Its UTF-8 argv-byte

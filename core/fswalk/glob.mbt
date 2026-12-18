@@ -134,7 +134,17 @@ fn compile_glob(
   insensitive~ : Bool,
   match_slash~ : Bool,
 ) -> Glob {
-  let chars : Array[Char] = pattern.iter().collect()
+  // A run of unmatched '[' must not rescan the rest of the pattern for each opener.
+  let chars : Array[Char] = Array(capacity=pattern.length())
+  let mut last_close = -1
+  let mut quoted = false
+  for ch in pattern {
+    if ch == ']' && !quoted {
+      last_close = chars.length()
+    }
+    quoted = ch == '\\' && !quoted
+    chars.push(ch)
+  }
   let components : Array[Glob] = []
   let mut out = StringBuilder()
   let mut i = 0
@@ -159,7 +169,7 @@ fn compile_glob(
         i += 1
         escape_glob_literal(out, ch)
       }
-      '[' =>
+      '[' if i < last_close =>
         match bracket(chars, i) {
           None => escape_glob_literal(out, '[')
           Some((source, next)) => {

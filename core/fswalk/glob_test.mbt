@@ -69,6 +69,9 @@ test "bracket escapes quote members and range endpoints without adding a backsla
   assert_true(negated.matches("a/x"))
   assert_false(negated.matches("a/]"))
   assert_false(negated.matches("a//"))
+  let suffix = @fswalk.Glob::compile("[\\\\][[[\\]")
+  assert_true(suffix.matches("\\[[[]"))
+  assert_false(suffix.matches("\\["))
 }
 
 ///|
