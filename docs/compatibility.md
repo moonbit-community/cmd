@@ -516,7 +516,10 @@ diagnostic requesting an explicit input. [Implicit input tracking](https://githu
   C.UTF-8. Regional language collations require additional locale data.
   The Unicode regex profile in rg and JSON string handling in jq are separate.
   Numeric tools with extended-precision formatting use the documented fixed
-  Linux amd64 profile, not an arbitrary host ABI.
+  Linux amd64 profile. `seq` rounds the index, product and sum separately.
+  The shared numeric parser combines the exponent with the position of the
+  decimal or hexadecimal point before checking the range. Individual commands
+  retain their input length and precision limits.
 - **Filesystem:** `x/fs` offers optional file identity on POSIX and NTFS. Windows
   volume-type detection, raw mode, ownership, handle truncation, umask and
   timestamp setters remain unavailable for the operations below. Commands reject affected operations

@@ -42,6 +42,30 @@ cache must preserve arbitrary precision, stable/unique/check behavior, marker
 collisions and all six integer/fractional/spill controls. See the
 [historical sort trials](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr/0003-streams.md#sort-inputcomparison-and-diff-bytescript-pilots-2026-11-01).
 
+The [version comparator](../../core/filevercmp/compare.mbt) locates successive
+file suffixes from the end, then compares the stems before using the full names
+to resolve ties. It skips leading zeros and compares digit counts before
+comparing the digits themselves. Work is linear in the input lengths, with
+constant auxiliary space even for [long runs](../../core/filevercmp/compare_test.mbt).
+
+## Binary rounding and decimal output
+
+The [numeric scanner](../../core/numfmt/parse.mbt) reads only the prefix and
+removes insignificant zeros before building a big integer. It splits decimal
+powers into a power of five and a binary scale. [Rounding](../../core/numfmt/binary.mbt)
+checks the leading bit at that scale before shifting. This keeps the cost of
+very large written exponents proportional to their digit count when the
+result is already out of range.
+
+[Decimal output](../../core/numfmt/decimal.mbt) keeps one exact expansion
+per value. Each candidate precision borrows its significant prefix or carries
+through trailing nines. The [round-trip search](../../core/numfmt/format.mbt)
+reuses the expansion across attempts. Expansion still requires space for the
+full decimal digits, especially for subnormals. After expansion each rendering
+takes linear time in the retained digits and output length. The
+[format tests](../../core/numfmt/format_test.mbt) cover exponent cancellation,
+halfway cases and changes of notation after rounding.
+
 ## Diff and patch: bytes, keys and edit scripts
 
 Pagination scans the rendered patch once and writes slices from its original byte buffer. A page holds 56 body lines. Input form feeds advance the page and can consume the following newline. Deferred file-status messages use memory proportional to their combined length. [Page rendering](../../commands/diff/internal/driver/pagination.mbt) · [Process tests](../../tests/cases/diff.json)

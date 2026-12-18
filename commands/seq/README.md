@@ -31,6 +31,6 @@ Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and inc
 ## Notes
 
 - Without `-f`, the greater precision of the first value and the increment sets the number of decimal places. For example, `seq 1 0.50 2` prints `1.00`, `1.50` and `2.00`.
-- Floating-point behavior follows the fixed Linux amd64 extended-precision profile. Extreme textual precision, exponents and scales are bounded.
+- Floating-point sequences use the Linux amd64 extended-precision profile. The index, product and sum round separately. Extreme textual precision, exponents and scales are bounded.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

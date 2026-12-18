@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.76",
+  "core_version": "0.11.77",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -1081,7 +1081,7 @@
     {
       "name": "seq",
       "package_name": "cli/seq",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
