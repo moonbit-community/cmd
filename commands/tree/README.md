@@ -79,7 +79,7 @@ Use `--help` for the complete option list.
 - `-o FILE` creates or truncates FILE before traversal. A file inside the listed directory appears in the results. With `--info --metafirst`, leading spaces for the metadata column on description lines still go to standard output.
 - `--charset` selects branch bytes and the document encoding label. It does not transcode filenames. `-A` selects ANSI graphics and `-S` selects IBM437.
 - In HTML, `--nolinks` omits link addresses. `--hintro FILE` and `--houtro FILE` substitute raw fragments for the default header and footer. An unreadable fragment contributes no bytes.
-- On Linux with procfs, `-x` lists a mount point but skips its children if it has a different device number from the starting directory. Text and HTML show the operand's own numbers. JSON and XML use zero at the root. Names supplied in a list have zero inode and device numbers.
+- On Linux with procfs, `-x` lists a mount point but skips its children if it has a different device number from the starting directory. Text and HTML show the operand's own numbers. JSON and XML use zero at the root. Names supplied in a list have zero inode and device numbers. A bind mount that shares the starting device remains traversable.
 - `-F` marks directories with `/`, executable files with `*`, pipes with `|`, sockets with `=` and symbolic link operands with `@`. The executable check uses the current user's access. It can differ from checking all three execute bits.
 - Nested filesystem links appear as leaves. JSON and XML use the target's numbers or zero if the link cannot be resolved. An explicit link to a directory lists its contents. Link-target text and mode-based colors need additional host metadata.
 

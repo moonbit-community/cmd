@@ -9,24 +9,60 @@ pub(all) struct Credentials {
 }
 
 ///|
-fn status_ids(status : String, key : String) -> Array[String] raise {
+fn process_id(value : StringView) -> String raise {
+  guard decimal_id(value) is Some(id) else {
+    raise Failure::Failure("invalid Linux process credential")
+  }
+  id
+}
+
+///|
+fn id_pair(fields : StringView) -> (String, String) raise {
+  guard words(fields).to_array() is [real, effective, saved, filesystem] &&
+    decimal_id(saved) is Some(_) &&
+    decimal_id(filesystem) is Some(_) else {
+    raise Failure::Failure("incomplete Linux process credentials")
+  }
+  (process_id(real), process_id(effective))
+}
+
+///|
+fn parse_credentials(status : String) -> Credentials raise {
+  let mut uid = None
+  let mut gid = None
+  let mut extra = None
   for line in status.split("\n") {
-    if line.strip_prefix(key) is Some(rest) {
-      return rest
-        .trim()
-        .split(" ")
-        .flat_map(part => part.split("\t"))
-        .filter_map(part => {
-          if part.is_empty() {
-            None
-          } else {
-            Some(part.to_owned())
-          }
-        })
-        .to_array()
+    guard line.split_once(":") is Some((key, fields)) else { continue }
+    match key {
+      "Uid" => uid = Some(id_pair(fields))
+      "Gid" => gid = Some(id_pair(fields))
+      "Groups" => extra = Some(fields)
+      _ => continue
+    }
+    if uid is Some(_) && gid is Some(_) && extra is Some(_) {
+      break
     }
   }
-  raise Failure::Failure("missing process credential " + key)
+  guard uid is Some((real_uid, effective_uid)) else {
+    raise Failure::Failure("missing process credential Uid:")
+  }
+  guard gid is Some((real_gid, effective_gid)) else {
+    raise Failure::Failure("missing process credential Gid:")
+  }
+  guard extra is Some(fields) else {
+    raise Failure::Failure("missing process credential Groups:")
+  }
+  let groups = [real_gid]
+  if effective_gid != real_gid {
+    groups.push(effective_gid)
+  }
+  for value in words(fields) {
+    let id = process_id(value)
+    if id != real_gid && id != effective_gid {
+      groups.push(id)
+    }
+  }
+  { real_uid, effective_uid, real_gid, effective_gid, groups, }
 }
 
 ///|
@@ -34,57 +70,5 @@ pub async fn credentials() -> Credentials {
   guard @async.platform is Linux else {
     raise Failure::Failure("process credentials require Linux procfs")
   }
-  let status = @fs.read_text("/proc/self/status")
-  guard status_ids(status, "Uid:") is [real_uid, effective_uid, _, _] &&
-    status_ids(status, "Gid:") is [real_gid, effective_gid, _, _] else {
-    raise Failure::Failure("incomplete Linux process credentials")
-  }
-  let groups = [real_gid]
-  if effective_gid != real_gid {
-    groups.push(effective_gid)
-  }
-  for gid in status_ids(status, "Groups:") {
-    if gid != real_gid && gid != effective_gid {
-      groups.push(gid)
-    }
-  }
-  { real_uid, effective_uid, real_gid, effective_gid, groups, }
-}
-
-///|
-pub(all) enum NameDatabase {
-  Passwd
-  Group
-}
-
-///|
-/// Resolve an ID only if the local file is the authoritative first NSS source.
-pub async fn local_names(
-  database : NameDatabase,
-  ids : Array[String],
-) -> Array[String] {
-  let name = match database {
-    Passwd => "passwd"
-    Group => "group"
-  }
-  let config = @fs.read_text("/etc/nsswitch.conf")
-  guard name_sources(config).get(name) is Some(Files | FilesFirst) else {
-    raise name_service(name)
-  }
-  let names : Map[String, String] = Map([])
-  for line in @fs.read_text("/etc/" + name).split("\n") {
-    let fields = line.split(":").to_array()
-    if fields is [login, _, id, ..] &&
-      !login.is_empty() &&
-      !names.contains(id.to_owned()) {
-      names[id.to_owned()] = login.to_owned()
-    }
-  }
-  ids.map(id => {
-    names
-    .get(id)
-    .unwrap_or_else(() => {
-      raise Failure::Failure("no local " + name + " entry for " + id)
-    })
-  })
+  parse_credentials(@fs.read_text("/proc/self/status"))
 }

@@ -473,6 +473,7 @@ slowdowns or permission to waive a failed gate. Full measurements remain in the
 
 | Decision | Recorded cost and condition for reconsideration |
 | --- | --- |
+| Linux mount snapshots | On 2026-12-19 the two focused small-file cp windows took 3.07% and 0.80% longer. This regular copy runs without `--one-file-system` and skips mount lookup. Keep the consistent snapshot and remeasure when changing cp startup or regular-file copying. |
 | Filesystem backup recovery | On 2026-12-19 local curl downloads took 0.12% less and 3.08% longer in the two windows. The download path uses output creation and bypasses backup selection. Keep non-replacing recovery and remeasure when changing curl startup or output handling. |
 | Byte regex plans | On 2026-12-18 local nl numbering took 3.08% and 0.53% longer. In a focused repeat, tac RFC reversal took 3.74% longer and 0.57% less, and 257-byte pipe writes took 3.52% longer and 0.05% less. These default workloads skip regex matching. Retain the bounded candidate log and remeasure when changing startup or record handling. The 65,537-byte pipe measurements were unstable even with identical binaries. |
 | Literal and stream ownership | On 2026-12-18 the local uniq RFC adjacent-record windows took 3.14% and 1.55% longer. The rg regex-count windows took 0.20% and 3.89% longer. Keep stable literal priority and single-consumption output. Remeasure when changing record iteration, literal filtering or buffering. |

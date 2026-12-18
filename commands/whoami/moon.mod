@@ -1,6 +1,6 @@
 name = "cli/whoami"
 
-version = "0.1.1"
+version = "0.1.2"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print the current effective user name on Linux."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.82",
 }

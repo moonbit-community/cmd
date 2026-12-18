@@ -56,6 +56,8 @@ The standalone `test -t` reports false for redirected POSIX standard descriptors
 
 ## System information
 
+Linux `id`, `groups` and `whoami` resolve local names by decimal ID. Comment lines and records with invalid numeric fields are ignored. When IDs repeat, the first valid entry supplies the name. Missing or invalid process ID fields produce an error.
+
 | Command | Supported host observations |
 | --- | --- |
 | [uname](../commands/uname/README.md) | Linux reads kernel fields from procfs. `-m` and `-a` use the host executable's ELF architecture on x86-64, AArch64 and RV64. `-p` and `-i` print `unknown` and are omitted from `-a`. macOS supports the Darwin kernel and operating-system names. Windows queries are unavailable. |
@@ -411,6 +413,8 @@ With default `FS`, `a \r\n` has one field here and two in GNU Awk with
 The pinned Linux build of GNU Awk prints an empty line followed by `0`.
 
 ## Shared boundaries
+
+Linux `cp`, `du`, `find`, `stat`, `tar` and `tree` use decimal mount IDs from procfs to obtain device numbers. A cache miss reads the current mount table once. A failed read or malformed record reports an error without mixing device numbers and root types from different reads.
 
 Filename patterns in `diff`, `du`, `find`, `grep`, `ls`, `tar` and `wget` honor backslash escapes inside bracket expressions. For example, `[a\-z]` selects the three characters `a`, `-` and `z`, while `[a-z]` selects a range. This applies when wildcard matching is enabled.
 

@@ -169,6 +169,19 @@ ready/ack timing observations do not establish throughput or constant-memory use
 
 ## Copy and filesystem operations
 
+The Linux [mount table](../../core/mountinfo/mounts.mbt) reads only the
+required prefix and filesystem fields from each record. A lookup uses a
+cached ID or reads one new snapshot. A refresh takes linear time in the
+input size and keeps the previous snapshot until the new one is complete.
+[Tests](../../core/mountinfo/metadata_wbtest.mbt) cover failed and successful refreshes.
+
+For current [process IDs](../../core/procfs/identity.mbt), one scan of
+`/proc/self/status` collects the user, group and supplementary group fields.
+[Name lookup](../../core/procfs/accounts.mbt) stops parsing the account file
+when all requested IDs have names. The input file is read in full but the
+lookup stores only the requested IDs and names. Named operands share lazy
+indexes for repeated queries. Both paths use the same [record rules](../../core/procfs/accounts_wbtest.mbt).
+
 The [path resolver](../../core/pathresolve/resolve.mbt) walks borrowed
 components from the root or the resolved working directory. It visits a
 physical link before processing a following `..`. Lexical missing mode can

@@ -65,6 +65,6 @@ An unreadable directory is counted and reported before traversal continues. POSI
 
 An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. An empty file-list or exclusion-list filename reports a missing file. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.
 
-`-x` compares each included entry with its starting filesystem on Linux with procfs. It skips mounted files and directories on other devices. `-L` compares link targets. Each operand starts a new comparison. Without device IDs, `-x` can count files and directories with no included children.
+`-x` compares each included entry with its starting filesystem on Linux with procfs. It skips mounted files and directories on other devices. `-L` compares link targets. Each operand starts a new comparison. Without device IDs, `-x` can count files and directories with no included children. A new mount ID on the same device does not exclude an entry.
 
 See the [compatibility guide](../../docs/compatibility.md).
