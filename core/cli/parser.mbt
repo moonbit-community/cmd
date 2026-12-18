@@ -1,12 +1,14 @@
 ///|
 fn long_spec(specs : ArrayView[OptionSpec], name : StringView) -> OptionSpec? {
   for spec in specs {
-    let matches = match spec.spellings {
-      Some(spellings) => spellings.any(s => s.has_prefix("--") && s[2:] == name)
-      None => spec.name[:] == name
-    }
-    if matches {
-      return Some(spec)
+    match spec.spellings {
+      None => if spec.name[:] == name { return Some(spec) }
+      Some(spellings) =>
+        for spelling in spellings {
+          if spelling.has_prefix("--") && spelling[2:] == name {
+            return Some(spec)
+          }
+        }
     }
   }
   None
@@ -14,18 +16,24 @@ fn long_spec(specs : ArrayView[OptionSpec], name : StringView) -> OptionSpec? {
 
 ///|
 fn short_spec(specs : ArrayView[OptionSpec], short : Char) -> OptionSpec? {
+  let length = 1 + short.utf16_len()
   for spec in specs {
-    let matches = match spec.spellings {
+    match spec.spellings {
+      None => if spec.short is Some(c) && c == short { return Some(spec) }
       Some(spellings) =>
-        spellings.any(s => {
-          s.length() == 1 + short.utf16_len() &&
-          s[0] == '-' &&
-          s.get_char(1) == Some(short)
-        })
-      None => spec.short == Some(short)
-    }
-    if matches {
-      return Some(spec)
+        for spelling in spellings {
+          if spelling.length() != length || spelling[0] != '-' {
+            continue
+          }
+          let matches = if length == 2 {
+            spelling[1].to_int() == short.to_int()
+          } else {
+            spelling.get_char(1) == Some(short)
+          }
+          if matches {
+            return Some(spec)
+          }
+        }
     }
   }
   None
@@ -97,12 +105,14 @@ priv enum Syntax {
 }
 
 ///|
+/// The caller has already advanced past the option. Only a separate
+/// required value consumes an additional word.
 fn read_long(
   arg : String,
   specs : ArrayView[OptionSpec],
   syntax : Syntax,
-  remaining : Iter[String],
-) -> (OptionSpec, String?) raise CliError {
+  next : String?,
+) -> (OptionSpec, String?, Int32) raise CliError {
   let equals = arg.find("=")
   let name = arg[2:equals.unwrap_or(arg.length())]
   let (spec, spelling) = match long_spec(specs, name) {
@@ -138,12 +148,12 @@ fn read_long(
         message="option requires a value",
       )
     }
-    return (spec, Some(attached.to_owned()))
+    return (spec, Some(attached.to_owned()), 0)
   }
   if !spec.takes_value || spec.attached_only {
-    return (spec, None)
+    return (spec, None, 0)
   }
-  guard remaining.next() is Some(value) else {
+  guard next is Some(value) else {
     if syntax is Exact(_) {
       raise missing_value(spec)
     }
@@ -154,7 +164,7 @@ fn read_long(
       message="option '" + option + "' requires an argument",
     )
   }
-  (spec, Some(value))
+  (spec, Some(value), 1)
 }
 
 ///|
@@ -168,8 +178,10 @@ fn scan(
   let operands = []
   let permissive = syntax is Gnu(ignore_invalid=true, ..)
   let mut options = true
-  let remaining = args.iter()
-  while remaining.next() is Some(arg) {
+  let mut index = 0
+  while index < args.length() {
+    let arg = args[index]
+    index += 1
     if options && arg == "--" {
       options = false
     } else if !options || arg == "-" || !arg.has_prefix("-") {
@@ -181,10 +193,16 @@ fn scan(
         options = false
       }
     } else if arg.has_prefix("--") {
-      let (spec, value) = read_long(arg, specs, syntax, remaining) catch {
+      let (spec, value, consumed) = read_long(
+        arg,
+        specs,
+        syntax,
+        args.get(index),
+      ) catch {
         _ if permissive => continue
         error => raise error
       }
+      index += consumed
       if visit(spec, value) {
         break
       }
@@ -226,7 +244,7 @@ fn scan(
         } else if spec.attached_only {
           None
         } else {
-          guard remaining.next() is Some(value) else {
+          guard args.get(index) is Some(value) else {
             if permissive {
               break
             }
@@ -240,6 +258,7 @@ fn scan(
               message="option requires an argument -- '" + option + "'",
             )
           }
+          index += 1
           Some(value)
         }
         if visit(spec, value) {

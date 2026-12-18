@@ -2,8 +2,8 @@
 
 ## Argument scanning
 
-The [scanner](../../core/cli/parser.mbt) advances one iterator through the
-arguments. A required value takes the next word even if it looks like an
+The [scanner](../../core/cli/parser.mbt) uses one index for the argument
+list. A required value takes the next word even if it looks like an
 option. A short option with a value ends its cluster. Operand callbacks run
 in place so neither mode needs to reorder the input.
 
