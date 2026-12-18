@@ -19,6 +19,19 @@ async test "POSIX CRC-32 vectors include the input length" {
 }
 
 ///|
+test "POSIX CRC word updates preserve the byte recurrence across chunk splits" {
+  let data = Bytes::makei(263, i => (i * 157 + 91).to_byte())
+  let mut expected = 0U
+  for byte in data {
+    expected = crc_update(expected, byte)
+  }
+  for split in 0..<=data.length() {
+    let prefix = crc_chunk(0U, data[:split].to_owned())
+    assert_eq(crc_chunk(prefix, data[split:].to_owned()), expected)
+  }
+}
+
+///|
 test "length bytes are folded from low to high order" {
   assert_eq(
     crc_length(0U, 0x0102UL),
