@@ -90,10 +90,10 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | Package | Purpose |
 | --- | --- |
 | args | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |
-| stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
+| stream, tempio | Bounded binary reads, record scanning, buffered output and exclusive temporary directories. Cleanup rejects replacements when a stable file identity is available. Callers must control the parent until cleanup completes. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
-| filemode | Octal and symbolic permissions. `parse` selects modes independent of current file permissions. `creation` applies clauses to the supplied initial bits (zero by default) and records which bits they affect. |
-| pathresolve | Physical and lexical canonicalization with explicit component-existence policies. |
+| filemode | Octal and symbolic permissions. `parse` checks independence from existing permissions across at most eight representative modes. `creation` applies clauses to the supplied initial bits (zero by default) and records which bits they affect. |
+| pathresolve | Physical and lexical canonicalization. `AllButLast` allows a missing leaf even with trailing separators. Existing entries followed by separators must be directories in this mode. |
 | bytesearch, bytere | Byte searching and C-byte/UTF-8 regex matching. `compile` and `compile_posix` accept byte literals (U+0000–U+00FF), including escapes. Use `argument` for UTF-8 bytes or `compile_utf8` for Unicode scalars. `Pattern::find_spans` returns match and capture byte ranges. Whole-string predicates support GNU findutils regex dialects. |
 | archivefs | Bounded regular-file and directory collection, ZIP directory reads and archive extraction. |
 | zip_glob | Info-ZIP member patterns for selection and unmatched-pattern diagnostics. |

@@ -3,6 +3,7 @@ import {
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/env",
+  "moonbitlang/x/fs" @xfs,
   "moonbitlang/core/encoding/hex",
 }
 

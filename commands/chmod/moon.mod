@@ -1,6 +1,6 @@
 name = "cli/chmod"
 
-version = "0.2.16"
+version = "0.2.17"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "chmod command for MoonX."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.79",
   "moonbitlang/x@0.5.9",
 }

@@ -160,6 +160,26 @@ ready/ack timing observations do not establish throughput or constant-memory use
 
 ## Copy and filesystem operations
 
+The [path resolver](../../core/pathresolve/resolve.mbt) walks borrowed
+components from the root or the resolved working directory. It visits a
+physical link before processing a following `..`. Lexical missing mode can
+normalize the entire operand without looking up components. Physical mode
+performs O(n) component lookups and constructs the prefixes required by the
+path-based API. See the [existence tests](../../core/pathresolve/resolve_test.mbt)
+and [link tests](../../commands/realpath/internal/driver/paths_wbtest.mbt).
+
+[Symbolic modes](../../core/filemode/symbolic.mbt) follow the clause order of
+[GNU modechange](https://github.com/coreutils/gnulib/blob/master/lib/modechange.c).
+To prove that an assignment ignores old permissions, compare the results for
+zero and all bits set. This suffices for monotone operations, including
+removing `X`, which simply clears selected execute bits. Subtracting a copied
+class requires six further inputs. Read, write and execute columns never
+mix, so each output column depends on just three input bits. Test all eight
+combinations in parallel across columns. Special bits are never copied.
+This bounds evaluation at eight linear passes over the parsed actions.
+[Selection tests](../../core/filemode/selection_test.mbt) cover a subtraction
+where both endpoints agree but an intermediate input gives a different result.
+
 Cp reuses [fsops](../../core/fsops/) preflight and exclusive-copy mechanisms with
 a reusable 64 KiB block. Capability checks and ordered prompt/update effects
 precede mutation where required. Existing-file overwrite, preservation, alias

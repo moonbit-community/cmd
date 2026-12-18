@@ -38,3 +38,64 @@ test "creation starts from zero and distinguishes files from directories" {
     }
   }
 }
+
+///|
+test "parse distinguishes numeric modes from closed symbolic expressions" {
+  for
+    (text, bits) in [
+      ("0", 0),
+      ("0755", 0o755),
+      ("0640", 0o640),
+      ("7777", 0o7777),
+      ("000000000000007", 7),
+    ] {
+    guard @filemode.parse(text) is Numeric(value) else { fail(text) }
+    assert_eq(value, bits)
+  }
+  for
+    (text, bits) in [
+      ("a=rw,u+x", 0o766),
+      ("u=rw,g=u,o=", 0o660),
+      ("a=x,g+X,o-x,u+s,g+s,o+t", 0o7110),
+      ("a=rw+X", 0o666),
+      ("a=rwx,g-u", 0o707),
+      ("a-rwxst", 0),
+      ("a=rwx", 0o777),
+      ("u=rw,g=r,o=", 0o640),
+      ("u=r,g=rw,o=x", 0o461),
+      ("a-s,a-u,g=,o=", 0),
+    ] {
+    guard @filemode.parse(text) is Symbolic(value) else { fail(text) }
+    assert_eq(value, bits)
+  }
+}
+
+///|
+test "parse reports syntax before omitted classes and dependence on old bits" {
+  for
+    text in [
+      "0o", "0o644", "8", " 7", "777777777777777777777", "+r,u+7", "u+r,", "u+🌙",
+    ] {
+    try @filemode.parse(text) catch {
+      @filemode.Invalid => ()
+      error => raise error
+    } noraise {
+      _ => fail(text)
+    }
+  }
+  try @filemode.parse("u+x,+r") catch {
+    @filemode.OmittedClasses => ()
+    error => raise error
+  } noraise {
+    _ => fail("accepted omitted classes")
+  }
+  // Both all-zero and all-one inputs yield zero for the last expression.
+  for text in ["u+x", "u=rw", "a-s,o=,u-g,g="] {
+    try @filemode.parse(text) catch {
+      @filemode.ExistingBits => ()
+      error => raise error
+    } noraise {
+      _ => fail(text)
+    }
+  }
+}

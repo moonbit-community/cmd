@@ -40,5 +40,6 @@ Use `--help` for the complete option list.
 - The portable filesystem API cannot read permission bits. A successful `-v` report gives the requested mode. Comparing old modes for `--changes` or copying a reference mode requires a permission reader. Windows permission changes are unavailable.
 - Regular files accept expressions whose result is independent of their initial mode. For example, `a=rw,u+x` sets 0766 and `=640,u+x` sets 0740. Octal clauses such as `+111` and `-022` can follow an assignment. Explicit classes, permission copies, conditional execute and special bits are supported. A bare `u+x` still needs the existing bits.
 - Symbolic expressions require regular-file operands. Numeric modes can change directories.
+- Permission copies use the result of preceding clauses. For example, `a=rwx,g-u` always sets 0707 on a regular file.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
