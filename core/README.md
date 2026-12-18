@@ -102,7 +102,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | checksum, checksum/cli | Digest algorithms and shared checksum command handling. |
 | gzipops, gzipops/cli | Gzip streams and shared codec command handling. |
 | [netops](netops/README.md) | HTTP transport over standard async TCP and TLS, response framing and range validation, URL, IDNA and public-suffix mechanisms. |
-| time_zone | Timezone selection, TZif/POSIX conversion, local-time validation and fractional-second formatting with `%N`, `%3N` or another numeric width. |
+| time_zone | TZif and POSIX conversion, rejection of missing or ambiguous local times, Gregorian and ISO week fields across year zero, and fractional seconds with `%N`, `%3N` or another numeric width. |
 | process, shell | Standard async child processes, redirection and the supported shell language. |
 
 The generated `pkg.generated.mbti` in each package lists its current public

@@ -66,6 +66,26 @@ takes linear time in the retained digits and output length. The
 [format tests](../../core/numfmt/format_test.mbt) cover exponent cancellation,
 halfway cases and changes of notation after rounding.
 
+## Time zone conversion
+
+The [TZif reader](../../core/time_zone/tzif.mbt) checks block sizes with
+64-bit arithmetic and borrows slices of the input. Standard files go straight
+to the public loader. A [legacy history](../../core/time_zone/zone.mbt) stores
+one fixed zone or deferred error per type. Finding the last transition at or
+before an instant takes O(log n) for n transitions. Resolving a local time
+tries each offset and checks which ones map back. Zero matches mean a gap
+and two distinct matches mean a fold.
+
+[POSIX rules](../../core/time_zone/posix.mbt) use the Gregorian 400-year cycle
+to keep adjacent years in range. Only the rule lookup uses a shifted instant.
+Signed transition clocks can cross New Year, so lookup includes starts from
+two years earlier through the following year. This costs constant time.
+[Formatting](../../core/time_zone/format.mbt) appends literal spans and
+two-digit fields directly, taking linear time in template and output length.
+See the [transition](../../core/time_zone/tzif_wbtest.mbt),
+[calendar](../../core/time_zone/zone_wbtest.mbt) and
+[format](../../core/time_zone/format_test.mbt) tests.
+
 ## Diff and patch: bytes, keys and edit scripts
 
 Pagination scans the rendered patch once and writes slices from its original byte buffer. A page holds 56 body lines. Input form feeds advance the page and can consume the following newline. Deferred file-status messages use memory proportional to their combined length. [Page rendering](../../commands/diff/internal/driver/pagination.mbt) · [Process tests](../../tests/cases/diff.json)

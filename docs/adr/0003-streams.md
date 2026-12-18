@@ -291,17 +291,16 @@ contract, without command-identity branching.
 
 Timezone conversion uses the declared released `x/time` public TZif loader and
 `ZonedDateTime::from_plain(..., disambiguation=Reject)` for validated equivalent
-inputs. The adapter retains TZ/TZDIR/path I/O and the existing rejection boundary
-for malformed and leap-bearing data. It keeps POSIX strings and compatibility
-conversion for literal nonstandard abbreviations, footer disagreement, deferred
-out-of-range offsets and unqualified recurring-rule forms. Compatible TZif zones
-retain only the upstream representation after admission; no duplicate transition
-lookup runs beside it. Existing gap/fold diagnostics and nanoseconds remain.
+inputs. The adapter owns TZ/TZDIR/path I/O, bounds both TZif blocks and rejects
+leap records. It decodes a local history only for literal nonstandard names or
+when the public loader rejects the file. This preserves footer disagreement,
+deferred out-of-range offsets and older versions with extended rule clocks.
+Inline POSIX strings use the same [recurring rules](../performance/ordering.md#time-zone-conversion).
+Both paths retain gap/fold diagnostics and nanoseconds.
 Reopen the retained paths when released public APIs preserve those contracts;
 do not import x/internal, add FFI or use host local_zone on Wasm to force
-replacement. The separately authorized dependency refresh declares x 0.5.7
-explicitly and verifies standalone core, so another workspace module cannot
-silently supply the public API required by this adapter.
+replacement. Core declares its own x dependency so standalone builds use the
+same public loader.
 
 The compatibility boundary for internal restructuring is `moonx cli/<command>`:
 accepted arguments, output/status, error ordering, filesystem effects and

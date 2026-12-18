@@ -1,22 +1,27 @@
 ///|
-priv struct Offset {
-  seconds : Int32
-  name : String
-  dst : Bool
+priv enum TransitionDay {
+  Month(Int32, Int32, Int32)
+  Julian(Int32)
+  Ordinal(Int32)
 }
 
 ///|
-priv enum Rule {
-  Month(Int32, Int32, Int32, Int32)
-  Day(Int32, Bool, Int32)
+priv struct Rule {
+  day : TransitionDay
+  seconds : Int32
+}
+
+///|
+priv struct Daylight {
+  offset : Offset
+  start : Rule
+  end : Rule
 }
 
 ///|
 priv struct Rules {
   standard : Offset
-  daylight : Offset?
-  start : Rule?
-  end : Rule?
+  daylight : Daylight?
 }
 
 ///|
@@ -33,7 +38,7 @@ fn Cursor::number(self : Cursor) -> Int32 raise {
     self.index += 1
   }
   guard self.index > start else { fail("invalid POSIX timezone number") }
-  @string.parse_int(self.source[start:self.index].to_owned())
+  @string.parse_int(self.source[start:self.index], radix=10)
 }
 
 ///|
@@ -83,7 +88,7 @@ fn Cursor::clock(self : Cursor, maximum_hour : Int32) -> Int32 raise {
 
 ///|
 fn Cursor::rule(self : Cursor) -> Rule raise {
-  if self.take('M') {
+  let day = if self.take('M') {
     let month = self.number()
     guard self.take('.') else { fail("invalid timezone transition") }
     let week = self.number()
@@ -92,17 +97,19 @@ fn Cursor::rule(self : Cursor) -> Rule raise {
     guard month >= 1 && month <= 12 && week >= 1 && week <= 5 && weekday <= 6 else {
       fail("invalid timezone transition")
     }
-    let seconds = if self.take('/') { self.clock(167) } else { 7200 }
-    Month(month, week, weekday, seconds)
-  } else {
-    let julian = self.take('J')
+    Month(month, week, weekday)
+  } else if self.take('J') {
     let day = self.number()
-    guard (if julian { day >= 1 && day <= 365 } else { day <= 365 }) else {
+    guard day >= 1 && day <= 365 else {
       fail("invalid timezone transition day")
     }
-    let seconds = if self.take('/') { self.clock(167) } else { 7200 }
-    Day(day, julian, seconds)
+    Julian(day)
+  } else {
+    let day = self.number()
+    guard day <= 365 else { fail("invalid timezone transition day") }
+    Ordinal(day)
   }
+  { day, seconds: if self.take('/') { self.clock(167) } else { 7200 }, }
 }
 
 ///|
@@ -113,9 +120,9 @@ fn parse_rules(
   let parser = { source: text, index: 0, }
   let name = parser.name()
   let seconds = -parser.clock(24)
-  let standard = { seconds, name, dst: false, }
+  let standard = Offset::new(seconds, name)
   if parser.index == text.length() {
-    return { standard, daylight: None, start: None, end: None, }
+    return { standard, daylight: None, }
   }
   let name = parser.name()
   let seconds = if parser.index < text.length() && text[parser.index] != ',' {
@@ -123,67 +130,77 @@ fn parse_rules(
   } else {
     seconds + 3600
   }
-  let daylight = Some({ seconds, name, dst: true, })
-  if allow_missing_dates && parser.index == text.length() {
-    return { standard, daylight, start: None, end: None, }
+  let offset = Offset::new(seconds, name, dst=true)
+  let (start, end) = if allow_missing_dates && parser.index == text.length() {
+    // glibc fallback when the host has no posixrules file.
+    (
+      { day: Month(3, 2, 0), seconds: 7200, },
+      { day: Month(11, 1, 0), seconds: 7200, },
+    )
+  } else {
+    guard parser.take(',') else {
+      fail("POSIX DST timezone requires explicit transition rules")
+    }
+    let start = parser.rule()
+    guard parser.take(',') else { fail("missing POSIX DST end rule") }
+    let end = parser.rule()
+    guard parser.index == text.length() else {
+      fail("unsupported POSIX timezone suffix")
+    }
+    (start, end)
   }
-  guard parser.take(',') else {
-    fail("POSIX DST timezone requires explicit transition rules")
-  }
-  let start = Some(parser.rule())
-  guard parser.take(',') else { fail("missing POSIX DST end rule") }
-  let end = Some(parser.rule())
-  guard parser.index == text.length() else {
-    fail("unsupported POSIX timezone suffix")
-  }
-  { standard, daylight, start, end, }
+  { standard, daylight: Some({ offset, start, end, }), }
 }
 
 ///|
-fn transition(rule : Rule, year : Int32, offset : Int32) -> Int64 raise {
-  let (day, seconds) = match rule {
-    Month(month, week, weekday, seconds) => {
+/// Sunday is zero. The Unix epoch began on Thursday.
+fn weekday(date : @time.PlainDate) -> Int32 {
+  ((date.to_unix_day() + 4L) % 7L + 7L).to_int() % 7
+}
+
+///|
+fn Rule::transition(self : Rule, year : Int32, offset : Int32) -> Int64 raise {
+  let day = match self.day {
+    Month(month, week, target) => {
       let first = @time.PlainDate::of(year, month, 1)
-      let weekday_first = ((first.to_unix_day() + 4L) % 7L + 7L).to_int() % 7
-      let mut n = 1 + (weekday - weekday_first + 7) % 7 + (week - 1) * 7
-      let next_month = first.add_months(1L).to_unix_day()
-      if first.to_unix_day() + (n - 1).to_int64() >= next_month {
-        n -= 7
-      }
-      (first.to_unix_day() + (n - 1).to_int64(), seconds)
+      let n = (target - weekday(first) + 7) % 7 + (week - 1) * 7
+      let index = if n >= first.days_in_month() { n - 7 } else { n }
+      first.to_unix_day() + index.to_int64()
     }
-    Day(n, julian, seconds) => {
-      let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-      let n = if julian {
-        n - 1 + (if leap && n >= 60 { 1 } else { 0 })
-      } else {
-        n
-      }
-      (@time.PlainDate::of(year, 1, 1).to_unix_day() + n.to_int64(), seconds)
+    Julian(n) => {
+      let first = @time.PlainDate::of(year, 1, 1)
+      let leap = if n >= 60 && first.in_leap_year() { 1 } else { 0 }
+      first.to_unix_day() + (n - 1 + leap).to_int64()
     }
+    Ordinal(n) => @time.PlainDate::of(year, 1, 1).to_unix_day() + n.to_int64()
   }
-  day * 86400L + seconds.to_int64() - offset.to_int64()
+  day * 86400L + (self.seconds - offset).to_int64()
 }
 
 ///|
 fn Rules::offset(self : Rules, instant : Int64) -> Offset raise {
-  guard self.daylight is Some(daylight) &&
-    self.start is Some(start) &&
-    self.end is Some(end) else {
-    return self.standard
-  }
-  let year = @time.unix(instant).year()
-  // Check intervals starting in adjacent years too: southern hemisphere DST
-  // spans New Year; signed /time fields may cross a date or year boundary.
-  for y in (year - 1)..<=(year + 1) {
-    let begin = transition(start, y, self.standard.seconds)
-    let mut finish = transition(end, y, daylight.seconds)
-    if finish <= begin {
-      finish = transition(end, y + 1, daylight.seconds)
+  guard self.daylight is Some(season) else { return self.standard }
+  // Gregorian weekdays repeat every 400 years. Evaluate only the rule in a
+  // representative cycle so adjacent years never leave x/time's date range.
+  let second = instant % (146097L * 86400L)
+  let year = @time.unix(second).year()
+  // Signed clocks can move a December start into January, or an end into
+  // the year after the next. Overlapping seasons have no standard-time gap.
+  for y in (year + 1)>=..(year - 2) {
+    let start = season.start.transition(y, self.standard.seconds)
+    if start > second {
+      continue
     }
-    if instant >= begin && instant < finish {
-      return daylight
+    let mut end_year = y
+    let mut end = season.end.transition(y, season.offset.seconds)
+    while end <= start {
+      end_year += 1
+      end = season.end.transition(end_year, season.offset.seconds)
     }
+    if second < end {
+      return season.offset
+    }
+    break
   }
   self.standard
 }

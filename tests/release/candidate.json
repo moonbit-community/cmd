@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.77",
+  "core_version": "0.11.78",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -259,7 +259,7 @@
     {
       "name": "date",
       "package_name": "cli/date",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
