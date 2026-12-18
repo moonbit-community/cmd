@@ -35,6 +35,7 @@ pub(all) enum Digest {
 pub fn Digest::default_bits(Self) -> Int32
 pub fn Digest::label(Self) -> String
 pub fn Digest::legacy(Self) -> Bool
+pub fn Digest::supports_bits(Self, Int32) -> Bool
 
 pub(all) struct DigestSpec {
   algorithm : Digest

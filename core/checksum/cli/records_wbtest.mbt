@@ -1,35 +1,35 @@
 ///|
 fn parse_record(algorithm : Algorithm, line : String) -> (String, String)? {
-  let format : ManifestFormat = {
-    reversed: 0,
-    label: algorithm.label(),
-    sha2_tag: None,
+  let format = ManifestFormat::new(FixedSum, Fixed(algorithm))
+  format.layout = Marked
+  guard format.parse(line[:]) is Some({ expected: Hex(digest), name, .. }) else {
+    return None
   }
-  manifest_record(line, Some(Fixed(algorithm)), false, format).map(record => {
-    (@hex.encode(record.expected), record.name)
-  })
+  Some((@hex.encode(digest), name))
 }
 
 ///|
 test "checksum records preserve escaped filenames and markers" {
   let digest = "900150983cd24fb0d6963f7d28e17f72"
+  let spec : DigestSpec = { algorithm: Fixed(Md5), bits: 128, }
+  let bytes = @hex.decode(digest[:])
   assert_eq(
-    format_record(digest, "payload", false, false),
+    output_record(spec, bytes, 3UL, "payload", Untagged(binary=false)),
     digest + "  payload\n",
   )
   assert_eq(
-    format_record(digest, "payload", true, false),
+    output_record(spec, bytes, 3UL, "payload", Untagged(binary=true)),
     digest + " *payload\n",
   )
   let name = "a\\b\nc\r"
-  let record = format_record(digest, name, false, false)
+  let record = output_record(spec, bytes, 3UL, name, Untagged(binary=false))
   assert_eq(record, "\\" + digest + "  a\\\\b\\nc\\r\n")
   assert_eq(
     parse_record(Md5, record[:record.length() - 1].to_owned()),
     Some((digest, name)),
   )
   assert_eq(
-    format_record(digest, name, false, true),
+    output_record(spec, bytes, 3UL, name, Untagged(binary=false), zero=true),
     digest + "  " + name + "\u0000",
   )
 }

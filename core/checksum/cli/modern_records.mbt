@@ -1,329 +1,237 @@
 ///|
 priv struct ManifestRecord {
   spec : DigestSpec
-  expected : Bytes
+  expected : Expected
   name : String
 }
 
 ///|
-priv struct ManifestFormat {
-  mut reversed : Int32
-  mut label : String
-  mut sha2_tag : Digest?
+priv enum Expected {
+  Hex(Bytes)
+  Base64(StringView)
 }
 
 ///|
-fn blank(char : UInt16) -> Bool {
-  char is (' ' | '\t')
-}
-
-///|
-fn parse_bits(value : String) -> Int32? {
-  if value.is_empty() || !value.iter().all(c => c is ('0'..<='9')) {
-    return None
+fn Expected::matches(self : Expected, actual : Bytes) -> Bool {
+  match self {
+    Hex(bytes) => bytes == actual
+    // GNU compares the canonical text, including unused bits before padding.
+    Base64(text) => @base64.encode(actual[:])[:] == text
   }
-  Some(@string.parse_int(value)) catch {
+}
+
+///|
+priv enum ManifestKind {
+  TaggedOnly
+  Explicit
+  FixedSum
+}
+
+///|
+priv enum Layout {
+  Undecided
+  Marked
+  Reversed
+}
+
+///|
+// GNU keeps tag selection and the interpretation of leading filename
+// markers across all manifests in one invocation.
+priv struct ManifestFormat {
+  kind : ManifestKind
+  mut spec : DigestSpec
+  mut layout : Layout
+}
+
+///|
+fn ManifestFormat::new(
+  kind : ManifestKind,
+  algorithm : Digest,
+) -> ManifestFormat {
+  {
+    kind,
+    spec: { algorithm, bits: algorithm.default_bits(), },
+    layout: Undecided,
+  }
+}
+
+///|
+fn tag_width(value : StringView) -> Int32? {
+  let (digits, base) = if value.has_prefix("0x") || value.has_prefix("0X") {
+    (value[2:], 16)
+  } else if value.has_prefix("0") {
+    (value, 8)
+  } else {
+    (value, 10)
+  }
+  guard digits.iter().all(c => c.is_ascii_hexdigit()) else { return None }
+  Some(@string.parse_int(digits, radix=base)) catch {
     _ => None
   }
 }
 
 ///|
-fn valid_width(algorithm : Digest, bits : Int32) -> Bool {
-  match algorithm {
-    Sha2 | Sha3 => bits is (224 | 256 | 384 | 512)
-    _ => bits > 0 && bits % 8 == 0 && bits <= algorithm.default_bits()
+fn expected_digest(
+  value : StringView,
+  bits : Int32,
+  fixed_sum : Bool,
+) -> Expected? {
+  let size = bits / 8
+  // Base64 takes precedence when both encodings have the same length.
+  if !fixed_sum && value.length() == (size + 2) / 3 * 4 {
+    let padding = (3 - size % 3) % 3
+    let end = value.length() - padding
+    guard value[:end]
+      .iter()
+      .all(c => {
+        c.is_ascii_alphabetic() || c.is_ascii_digit() || c is ('+' | '/')
+      }) &&
+      value[end:].iter().all(c => c == '=') else {
+      return None
+    }
+    return Some(Base64(value))
+  }
+  guard value.length() == bits / 4 else { return None }
+  Some(Hex(@hex.decode(value))) catch {
+    _ => None
   }
 }
 
 ///|
-fn tagged_spec(tag : String, selected : Digest?, modern : Bool) -> DigestSpec? {
-  let mut base = tag
-  let mut width : Int32? = None
-  if tag.find("-") is Some(index) {
-    if !modern {
-      return None
-    }
-    base = tag[:index].to_owned()
-    width = parse_bits(tag[index + 1:].to_owned())
-    if width is None {
-      return None
-    }
+fn inferred_bits(value : StringView) -> Int32 {
+  if value.iter().all(c => c.is_ascii_hexdigit()) {
+    return value.length() * 4
   }
-  let algorithm : Digest = match base {
-    "MD5" => Fixed(Md5)
-    "SHA1" => Fixed(Sha1)
-    "SHA224" => Sha224
-    "SHA256" => Fixed(Sha256)
-    "SHA384" => Sha384
-    "SHA512" => Fixed(Sha512)
-    "SHA2" => Sha2
-    "SHA3" => Sha3
-    "BLAKE2b" => Blake2b
-    "SM3" => Sm3
-    _ => return None
-  }
-  if selected is Some(choice) {
-    let compatible = if choice is Sha2 {
-      algorithm is (Sha2 | Sha224 | Sha384 | Fixed(Sha256 | Sha512))
-    } else {
-      algorithm.label() == choice.label()
-    }
-    if !compatible {
-      return None
-    }
-  }
-  let bits = width.unwrap_or(algorithm.default_bits())
-  if !valid_width(algorithm, bits) {
-    return None
-  }
-  Some({ algorithm, bits, })
-}
-
-///|
-fn decode_digest(value : String, bits : Int32, modern : Bool) -> Bytes? {
-  if value.length() == bits / 4 &&
-    value.iter().all(c => c is ('0'..<='9' | 'a'..<='f' | 'A'..<='F')) {
-    return Some(@hex.decode(value[:])) catch { _ => None }
-  }
-  if modern && value.length() == (bits / 8 + 2) / 3 * 4 {
-    let decoded = @base64.decode(value[:]) catch { _ => return None }
-    if decoded.length() == bits / 8 {
-      return Some(decoded)
-    }
-  }
-  None
-}
-
-///|
-fn untagged_spec(
-  algorithm : Digest,
-  value : String,
-  modern : Bool,
-) -> DigestSpec? {
-  if algorithm is (Sha2 | Sha3 | Blake2b) {
-    let hex = value.iter().all(c => c is ('0'..<='9' | 'a'..<='f' | 'A'..<='F'))
-    let bits = if hex {
-      value.length() * 4
-    } else if modern {
-      let decoded = @base64.decode(value[:]) catch { _ => return None }
-      decoded.length() * 8
-    } else {
-      return None
-    }
-    if valid_width(algorithm, bits) {
-      Some({ algorithm, bits, })
-    } else {
-      None
-    }
+  let padding = if value.has_suffix("==") {
+    2
+  } else if value.has_suffix("=") {
+    1
   } else {
-    Some({ algorithm, bits: algorithm.default_bits(), })
+    0
   }
+  (value.length() / 4 * 3 - padding) * 8
 }
 
 ///|
-fn manifest_record(
-  line : String,
-  selected : Digest?,
-  modern : Bool,
-  format : ManifestFormat,
+fn ManifestFormat::parse(
+  self : ManifestFormat,
+  line : StringView,
 ) -> ManifestRecord? {
-  // GNU locks an explicit SHA2 selection to the first fixed SHA tag it reads.
-  let selected = if selected is Some(Sha2) {
-    Some(format.sha2_tag.unwrap_or(Sha2))
-  } else {
-    selected
+  let trimmed = line.trim_start(chars=" \t")
+  let escaped = trimmed.has_prefix("\\")
+  let record = if escaped { trimmed[1:] } else { trimmed }
+  // Explicit SHA2 follows the first fixed SHA2 tag, even on a bad line.
+  if self.kind is TaggedOnly || self.spec.algorithm is Sha2 {
+    let end = record
+      .find_by(c => c is (' ' | '\t' | '(' | '-'))
+      .unwrap_or(record.length())
+    let tag = record[:end]
+    let found = named_digests
+      .iter()
+      .find_first(pair => pair.1.label()[:] == tag)
+    if self.kind is TaggedOnly {
+      guard found is Some((_, algorithm)) && !algorithm.legacy() else {
+        return None
+      }
+      self.spec = { algorithm, bits: algorithm.default_bits(), }
+    } else if found is Some((_, algorithm)) &&
+      algorithm is (Sha224 | Sha384 | Fixed(Sha256 | Sha512)) {
+      self.spec = { algorithm, bits: algorithm.default_bits(), }
+    }
   }
-  let mut start = 0
-  while start < line.length() && blank(line[start]) {
-    start += 1
-  }
-  let escaped = start < line.length() && line[start] == '\\'
-  if escaped {
-    start += 1
-  }
-  let record = line[start:].to_owned()
-  let mut spec : DigestSpec? = None
-  let mut encoded_name = ""
-  let mut digest = ""
-  if record.find("(") is Some(open) {
-    let raw_tag = record[:open].to_owned()
-    let tag = if raw_tag.has_suffix(" ") {
-      raw_tag[:raw_tag.length() - 1].to_owned()
+  let algorithm = self.spec.algorithm
+  if record.strip_prefix(algorithm.label()[:]) is Some(rest) {
+    let (bits, suffix) = if !(self.kind is FixedSum) &&
+      rest.strip_prefix("-") is Some(width) {
+      let end = width.find_by(c => c is (' ' | '(')).unwrap_or(width.length())
+      guard tag_width(width[:end]) is Some(n) && algorithm.supports_bits(n) else {
+        return None
+      }
+      (n, width[end:])
     } else {
-      raw_tag
+      (algorithm.default_bits(), rest)
     }
-    if tagged_spec(tag, selected, modern) is Some(parsed) {
-      if selected is Some(Sha2) {
-        format.sha2_tag = Some(parsed.algorithm)
-      }
-      format.label = parsed.algorithm.label()
-      let mut close = record.length() - 1
-      while close > open && record[close] != ')' {
-        close -= 1
-      }
-      if close <= open {
-        return None
-      }
-      let mut tail = close + 1
-      while tail < record.length() && blank(record[tail]) {
-        tail += 1
-      }
-      if tail >= record.length() || record[tail] != '=' {
-        return None
-      }
-      tail += 1
-      while tail < record.length() && blank(record[tail]) {
-        tail += 1
-      }
-      spec = Some(parsed)
-      encoded_name = record[open + 1:close].to_owned()
-      digest = record[tail:].to_owned()
+    self.spec = { algorithm, bits, }
+    if suffix.strip_prefix(" ").unwrap_or(suffix).strip_prefix("(")
+      is Some(fields) {
+      return self.parse_tagged(fields, escaped)
     }
   }
-  if spec is None {
-    guard selected is Some(algorithm) else { return None }
-    let mut end = 0
-    while end < record.length() && !blank(record[end]) {
-      end += 1
-    }
-    if end == record.length() {
-      return None
-    }
-    digest = record[:end].to_owned()
-    spec = untagged_spec(algorithm, digest, modern)
-    guard spec is Some(parsed) else { return None }
-    if decode_digest(digest, parsed.bits, modern) is None {
-      return None
-    }
-    let mut name_start = end + 1
-    if name_start >= record.length() {
-      return None
-    }
-    let reversed = record.length() - name_start == 1 ||
-      !(record[name_start] is (' ' | '*'))
-    if reversed {
-      if format.reversed == 0 {
-        return None
-      }
-      format.reversed = 1
-    } else if format.reversed != 1 {
-      format.reversed = 0
-      name_start += 1
-    }
-    encoded_name = record[name_start:].to_owned()
-  }
-  guard spec is Some(spec) else { return None }
-  guard decode_digest(digest, spec.bits, modern) is Some(expected) else {
+  guard !(self.kind is TaggedOnly) else { return None }
+  self.parse_untagged(record, escaped)
+}
+
+///|
+fn ManifestFormat::parse_tagged(
+  self : ManifestFormat,
+  fields : StringView,
+  escaped : Bool,
+) -> ManifestRecord? {
+  guard fields.rev_find(")") is Some(close) else { return None }
+  let tail = fields[close + 1:].trim_start(chars=" \t")
+  guard tail.strip_prefix("=") is Some(digest) else { return None }
+  let value = digest.trim_start(chars=" \t")
+  guard expected_digest(value, self.spec.bits, self.kind is FixedSum)
+    is Some(expected) else {
     return None
   }
+  finish_record(self.spec, expected, fields[:close], escaped)
+}
+
+///|
+fn ManifestFormat::parse_untagged(
+  self : ManifestFormat,
+  record : StringView,
+  escaped : Bool,
+) -> ManifestRecord? {
+  let algorithm = self.spec.algorithm
+  guard record.find_by(c => c is (' ' | '\t')) is Some(end) &&
+    end + 1 < record.length() else {
+    return None
+  }
+  let value = record[:end]
+  if algorithm is (Sha2 | Sha3 | Blake2b) {
+    guard value.length() <= algorithm.default_bits() / 4 else { return None }
+    let bits = inferred_bits(value)
+    guard algorithm.supports_bits(bits) else { return None }
+    self.spec = { algorithm, bits, }
+  }
+  guard expected_digest(value, self.spec.bits, self.kind is FixedSum)
+    is Some(expected) else {
+    return None
+  }
+  let name = record[end + 1:]
+  let marked = name.length() > 1 && name[0] is (' ' | '*')
+  match self.layout {
+    Undecided => self.layout = if marked { Marked } else { Reversed }
+    Marked if !marked => return None
+    _ => ()
+  }
+  finish_record(
+    self.spec,
+    expected,
+    if self.layout is Marked {
+      name[1:]
+    } else {
+      name
+    },
+    escaped,
+  )
+}
+
+///|
+fn finish_record(
+  spec : DigestSpec,
+  expected : Expected,
+  encoded : StringView,
+  escaped : Bool,
+) -> ManifestRecord? {
+  guard !encoded.is_empty() && !encoded.contains("\u0000") else { return None }
   let name = if escaped {
-    match decode_filename(encoded_name) {
-      Some(name) => name
-      None => return None
-    }
+    guard decode_filename(encoded) is Some(name) else { return None }
+    name
   } else {
-    encoded_name
-  }
-  if name.is_empty() || name.contains("\u0000") {
-    return None
+    encoded.to_owned()
   }
   Some({ spec, expected, name, })
-}
-
-///|
-fn output_record(
-  spec : DigestSpec,
-  bytes : Bytes,
-  length : UInt64,
-  source : String,
-  implicit_stdin : Bool,
-  tagged : Bool,
-  binary : Bool,
-  zero : Bool,
-  base64 : Bool,
-) -> String {
-  let end = if zero { "\u0000" } else { "\n" }
-  if spec.algorithm.legacy() {
-    let number = legacy_number(bytes).to_string()
-    let count = match spec.algorithm {
-      Bsd =>
-        (length / 1024UL + (if length % 1024UL != 0UL { 1UL } else { 0UL })).to_string()
-      Sysv =>
-        (length / 512UL + (if length % 512UL != 0UL { 1UL } else { 0UL })).to_string()
-      _ => length.to_string()
-    }
-    let fields = if spec.algorithm is Bsd {
-      "0".repeat((5 - number.length()).max(0)) +
-      number +
-      " " +
-      " ".repeat((5 - count.length()).max(0)) +
-      count
-    } else {
-      number + " " + count
-    }
-    return fields + (if implicit_stdin { "" } else { " " + source }) + end
-  }
-  let digest = if base64 {
-    @base64.encode(bytes[:])
-  } else {
-    @hex.encode(bytes)
-  }
-  if !tagged {
-    return format_record(digest, source, binary, zero)
-  }
-  let (name, escaped) = if zero {
-    (source, false)
-  } else {
-    encode_filename(source)
-  }
-  (if escaped { "\\" } else { "" }) +
-  "\{digest_tag(spec)} (\{name}) = \{digest}\{end}"
-}
-
-///|
-// Match the C-locale shell quoting used by GNU checksum verification results.
-fn quote_name(name : String) -> String {
-  let safe = !name.is_empty() &&
-    name
-    .iter()
-    .all(c => {
-      c
-      is ('a'..<='z'
-      | 'A'..<='Z'
-      | '0'..<='9'
-      | '_'
-      | '-'
-      | '.'
-      | '/'
-      | '+'
-      | ','
-      | ':'
-      | '@'
-      | '%')
-    })
-  if safe {
-    return name
-  }
-  if name.contains("'") &&
-    !name.contains("\"") &&
-    !name.contains("\\") &&
-    !name.contains("$") &&
-    !name
-    .iter()
-    .any(c => c.to_int() < 32 || c.to_int() == 96 || c.to_int() == 127) {
-    return "\"" + name + "\""
-  }
-  let output = StringBuilder()
-  output.write_char('\'')
-  for char in name {
-    match char {
-      '\'' => output.write_string("'\\''")
-      '\n' => output.write_string("'$'\\n''")
-      '\r' => output.write_string("'$'\\r''")
-      '\t' => output.write_string("'$'\\t''")
-      _ => output.write_char(char)
-    }
-  }
-  output.write_char('\'')
-  output.to_string()
 }

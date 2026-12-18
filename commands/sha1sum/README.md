@@ -21,7 +21,7 @@ Files and stdin are hashed incrementally. Omit the filename or use `-` to read s
 | Option | Description |
 | --- | --- |
 | `--tag` | print BSD tagged records |
-| `-c`, `--check` | read checksum records and verify files |
+| `-c`, `--check` | verify files from UTF-8 checksum records |
 | `--ignore-missing` | skip missing files when checking |
 | `--quiet` | suppress successful verification output |
 | `--status` | suppress verification results and summaries |
@@ -36,6 +36,6 @@ Use `--help` for the complete option list.
 
 Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
 
-- Binary/text flags select manifest markers without translating input bytes. --ignore-missing still requires a successfully checked file.
+Use UTF-8 filenames in checksum records. Invalid UTF-8 counts as a malformed line. Use `--strict` to fail on any such line. With `--ignore-missing`, at least one file must still pass verification.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -168,6 +168,10 @@ Missing link privileges/observers fail the fixture. See
 
 ## Paths, modes and display
 
+Checksum commands classify manifest lines with invalid UTF-8 as malformed.
+Replacing bad bytes with U+FFFD could verify a different existing file.
+Opening the original byte path requires a public byte-path filesystem API.
+
 Mkdir validates octal input at its mode boundary with the public integer parser,
 retaining ASCII octal digits, optional `0o`/`0O`, arbitrary leading zeroes and the
 `0..07777` range before falling back to symbolic parsing. It does not depend on
