@@ -51001,6 +51001,58 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:ln-empty-suffix-enables-backup",
+      "command": "ln",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-empty-suffix-enables-backup",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ln-backup-env-hardlink",
+      "command": "ln",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-backup-env-hardlink",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ln-backup-env-numbered",
+      "command": "ln",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-backup-env-numbered",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:ln-backup-explicit-before-bare",
+      "command": "ln",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/ln.json",
+      "case_id": "ln-backup-explicit-before-bare",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:ln-backup-number-gap",
       "command": "ln",
       "status": "supported",

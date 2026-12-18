@@ -128,6 +128,58 @@ fn same_contents(source : @xfs.File, dest : String) -> Bool raise {
 }
 
 ///|
+async fn save_destination(
+  source : String,
+  source_id : @xfs.FileIdentity,
+  dest : String,
+  backup : @fsops.BackupControl,
+  suffix : String,
+) -> String? {
+  let to = @quoting.shell_name(dest, force=true)
+  // Existing mode checks the simple name even with a numbered history.
+  if backup != NumberedBackup {
+    let simple = dest + suffix
+    let conflict = match @fsops.kind_if_exists(simple) {
+      Some(Regular) =>
+        @xfs.identity(simple) == Some(source_id) &&
+        (
+          @fsops.basename(source) == @fsops.basename(simple) ||
+          !@fsops.distinct_entries(source, simple)
+        )
+      Some(SymLink) =>
+        @xfs.identity(simple, follow_symlink=false) is Some(id) &&
+        @xfs.identity(source, follow_symlink=false) == Some(id) &&
+        !@fsops.distinct_entries(source, simple)
+      _ => false
+    }
+    if conflict {
+      raise Failure(
+        "backing up " +
+        to +
+        " might destroy source;  " +
+        @quoting.shell_name(source, force=true) +
+        " not copied",
+      )
+    }
+  }
+  let selected = @fsops.select_backup(dest, backup, suffix~) catch {
+    @backup_error.OSError(code, ..) =>
+      raise @os_error.OsError::from_errno(code, context="cannot backup " + to)
+    error => raise error
+  }
+  guard selected is Some(saved) else { return None }
+  // Install leaves hard-linked backup names attached. Exclusive creation
+  // reports the collision, unlike ln and mv which need a vacant name.
+  @fs.rename(dest, saved.path, replace=saved.replace) catch {
+    @os_error.OsError(NotFound, ..) => return None
+    @os_error.OsError(_, ..) as error =>
+      raise error.wrap_context(_ => "cannot backup " + to)
+    error => raise error
+  }
+  Some(saved.path)
+}
+
+///|
 pub async fn file(
   source : String,
   dest : String,
@@ -223,36 +275,23 @@ pub async fn file(
         }
         None
       } else {
-        if backup != NumberedBackup &&
-          @fsops.basename(source) == @fsops.basename(dest) + suffix &&
-          (@xfs.identity(dest + suffix) catch { @xfs.IOError(_) => None }) ==
-          Some(source_id) {
-          raise Failure(
-            "backing up " +
-            to +
-            " might destroy source;  " +
-            from +
-            " not copied",
-          )
-        }
-        @fsops.backup_destination(dest, backup, suffix~) catch {
-          @backup_error.OSError(_) as error if error.is_ENOENT() => None
-          @backup_error.OSError(code, ..) =>
-            raise @os_error.OsError::from_errno(
-              code,
-              context="cannot backup " + to,
-            )
-          error =>
-            raise Failure("cannot backup " + to + ": " + error_text(error))
-        }
+        save_destination(source, source_id, dest, backup, suffix)
       }
     }
     Some(_) => raise Failure("unsupported existing destination: " + dest)
   }
   {
+    let mut created = false
     errdefer @async.protect_from_cancel(() => {
       if saved is Some(path) {
-        @fs.rename(path, dest, replace=true) catch {
+        @fs.rename(path, dest, replace=created) catch {
+          // A backup rename between two hard links was already a no-op.
+          @os_error.OsError(AlreadyExists, ..) if @xfs.identity(
+              path,
+              follow_symlink=false,
+            )
+            is Some(id) &&
+            @xfs.identity(dest, follow_symlink=false) == Some(id) => ()
           error =>
             raise Failure(
               "cannot un-backup " +
@@ -297,6 +336,7 @@ pub async fn file(
         raise Failure("cannot create regular file " + to + ": " + reason)
       }
     }
+    created = true
     defer out.close()
     let buffer = FixedArray::make(BUFFER_SIZE, b'\x00')
     let bytes = buffer.unsafe_reinterpret_as_bytes()

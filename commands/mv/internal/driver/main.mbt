@@ -67,8 +67,6 @@ async fn rename_move_entry(
 }
 
 ///|
-// Rollback stays cancellable because cancellation may follow a committed rename.
-#warnings("-cancellable_defer")
 async fn move_one(
   source : String,
   target : String,
@@ -242,51 +240,23 @@ async fn move_one(
   } else {
     None
   }
-  let mut failure_message = "move did not complete"
-  let mut restore_on_failure = backup
-  errdefer (if restore_on_failure is Some(path) {
-    restore(target, path) catch {
-      recovery => {
-        let recovery_message = match recovery {
-          @fsops.FsOpError(message) => message
-          _ => recovery.to_string()
-        }
-        raise @fsops.FsOpError(
-          "\{failure_message}; cannot restore '\{target}' from backup '\{path}': \{recovery_message}",
-        )
-      }
-    }
-  })
-  let committed = try {
-    rename(source, target, backup is None) catch {
-      @os_error.OSError(_) as error if options.no_copy => {
-        // GNU --no-copy leaves the backed-up entry at its backup name
-        // when the final rename syscall fails.
-        restore_on_failure = None
-        raise error
-      }
-      error => raise error
-    }
-    if @fsops.kind_if_exists(source) is Some(_) {
-      // POSIX rename of hard-link aliases succeeds without removing the source.
-      // Verify the operation's postcondition; never infer identity from contents.
-      raise @fsops.FsOpError(
-        "rename left the source entry in place (possible same file)",
-      )
-    }
-    Ok(())
-  } catch {
-    primary => Err(primary)
-  }
-  match committed {
-    Ok(_) => ()
-    Err(primary) => {
-      failure_message = match primary {
-        @fsops.FsOpError(message) => message
-        _ => primary.to_string()
+  rename(source, target, backup is None) catch {
+    // GNU --no-copy retains the backup when the final rename syscall fails.
+    @os_error.OSError(_) as error if options.no_copy => raise error
+    primary if backup is Some(path) => {
+      restore(target, path) catch {
+        recovery => raise @fsops.recovery_error(target, path, primary, recovery)
       }
       raise primary
     }
+    error => raise error
+  }
+  // A post-rename lookup cannot establish that the target is safe to undo.
+  // POSIX rename of hard-link aliases can succeed without removing the source.
+  if @fsops.kind_if_exists(source) is Some(_) {
+    raise @fsops.FsOpError(
+      "rename left the source entry in place (possible same file)",
+    )
   }
   if moved_targets is Some(targets) {
     targets[@fsops.basename(target)] = source_id
@@ -373,13 +343,7 @@ pub async fn run_main() -> Unit {
     verbose: parsed.contains("verbose") || parsed.contains("debug"),
     update,
     backup,
-    suffix: if suffix == "" ||
-      suffix.contains("/") ||
-      (@async.platform is Windows && suffix.contains("\\")) {
-      DEFAULT_SUFFIX
-    } else {
-      suffix
-    },
+    suffix,
   }
   let mut failed = false
   let into_directory = !options.no_target_directory &&

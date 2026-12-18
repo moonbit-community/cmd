@@ -88,46 +88,6 @@ pub fn destination_in(directory : String, source : String) -> String {
 }
 
 ///|
-fn comparable(path : String) -> String {
-  if @platform.is_windows() {
-    path.to_lower()
-  } else {
-    path
-  }
-}
-
-///|
-fn is_same_or_descendant(path : String, root : String) -> Bool {
-  let normalized_path = canonical_path(path)
-  let normalized_root = canonical_path(root)
-  if comparable(normalized_path) == comparable(normalized_root) {
-    return true
-  }
-  let prefix = if normalized_root.has_suffix(@path.sep.to_string()) {
-    normalized_root
-  } else {
-    normalized_root + @path.sep.to_string()
-  }
-  comparable(normalized_path).has_prefix(comparable(prefix))
-}
-
-///|
-fn canonical_path(path : String) -> String {
-  let separator = @path.sep.to_string()
-  let mut normalized = @path.Path(@platform.normalize_input_separators(path))
-    .normalize()
-    .to_string()
-  while normalized.has_suffix(separator) {
-    let parent = @path.Path(normalized).dirname().to_string()
-    if comparable(parent) == comparable(normalized) {
-      break
-    }
-    normalized = normalized[:normalized.length() - separator.length()].to_owned()
-  }
-  normalized
-}
-
-///|
 pub async fn kind_if_exists(path : String) -> @fs.FileKind? {
   let path = @platform.normalize_input_separators(path)
   try @fs.kind(path, follow_symlink=false) catch {
@@ -178,12 +138,6 @@ pub async fn open_output(
 }
 
 ///|
-async fn canonical_new_path(path : String) -> String {
-  let parent = dirname(path)
-  destination_in(@fs.realpath(parent), path)
-}
-
-///|
 pub async fn ensure_not_nested_destination(
   source : String,
   destination : String,
@@ -197,9 +151,9 @@ pub async fn ensure_not_nested_destination(
         "refusing to use symbolic-link destination: '\{destination}'",
       )
     Some(_) => @fs.realpath(destination)
-    None => canonical_new_path(destination)
+    None => destination_in(@fs.realpath(dirname(destination)), destination)
   }
-  if is_same_or_descendant(destination_real, source_real) {
+  if @pathresolve.inside(destination_real, source_real) {
     raise FsOpError("directory destination is inside the source")
   }
 }

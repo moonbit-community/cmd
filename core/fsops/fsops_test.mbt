@@ -111,3 +111,69 @@ async test "output modes preserve create truncate and append semantics" {
   truncated.close()
   assert_eq(@fs.read_file(path).binary(), b"last")
 }
+
+///|
+async test "restoring a backup never removes an occupied file or directory" {
+  let root = @fs.tmpdir(prefix="fsops-restore-")
+  defer @fs.rmdir(root, recursive=true)
+  let path = root + "/target"
+  let backup = path + "~"
+  @fs.write_file(backup, b"original")
+  for directory in [false, true] {
+    if directory {
+      @fs.mkdir(path)
+    }
+    let other = if directory { path + "/keep" } else { path }
+    @fs.write_file(other, b"other")
+    try @fsops.restore_backup(path, backup) catch {
+      @os_error.OSError(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("an occupied destination must block restoration")
+    }
+    assert_eq(@fs.read_file(other).binary(), b"other")
+    assert_eq(@fs.read_file(backup).binary(), b"original")
+    @fsops.remove_path(path, true)
+  }
+  @fsops.restore_backup(path, backup)
+  assert_eq(@fs.read_file(path).binary(), b"original")
+  assert_true(@fsops.kind_if_exists(backup) is None)
+}
+
+///|
+async test "empty backup suffix keeps the original under a distinct name" {
+  let root = @fs.tmpdir(prefix="fsops-suffix-")
+  defer @fs.rmdir(root, recursive=true)
+  let path = root + "/target"
+  @fs.write_file(path, b"original")
+  assert_eq(
+    @fsops.backup_destination(path, SimpleBackup, suffix=""),
+    Some(path + "~"),
+  )
+  assert_true(@fsops.kind_if_exists(path) is None)
+  assert_eq(@fs.read_file(path + "~").binary(), b"original")
+}
+
+///|
+async test "directory transfers distinguish physical descendants from neighboring prefixes" {
+  let root = @fs.tmpdir(prefix="fsops-nested-")
+  defer @fs.rmdir(root, recursive=true)
+  let source = root + "/dir"
+  @fs.mkdir(source)
+  @fs.mkdir(source + "/child")
+  @fsops.ensure_not_nested_destination(source + "/", root + "/dir2")
+  let targets = [source, source + "/child", source + "/child/missing"]
+  if @platform.symbolic_link_creation_supported() {
+    @fs.symlink(root + "/alias", target=source)
+    targets.push(root + "/alias/new")
+  }
+  for target in targets {
+    try @fsops.ensure_not_nested_destination(source + "/", target) catch {
+      @fsops.FsOpError(message) =>
+        assert_eq(message, "directory destination is inside the source")
+      error => raise error
+    } noraise {
+      _ => fail("accepted a nested destination")
+    }
+  }
+}

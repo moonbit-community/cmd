@@ -135,19 +135,22 @@ parser or a host implementation of the command. Alias tests observe the volume
 before asserting either shared or distinct-name behavior. No timing acceptance
 is claimed for the additional metadata lookups.
 
-Ln preserves the original creation error after successful backup restoration.
-When restoration also fails, it reports both errors with the destination and
-backup paths. The diagnostic describes the attempted recovery without claiming
-that either path necessarily retains its old contents. Private injected-runtime
-tests in [ln/recovery_wbtest.mbt](../../commands/ln/internal/driver/recovery_wbtest.mbt) perform
-real backups and assert successful restoration, recovery failures both before
-and after mutation, and exact diagnostics. Rollback stays cancellable because
-cancellation may follow a committed creation; an acknowledged-commit test checks
-that the new entry and backup survive. POSIX checks a real symlink; Windows uses
-an injected file commit to test cancellation ownership and makes no link-support
-claim. This diagnostic repair ships in ln 0.2.6 and does not strengthen the filesystem
-transaction guarantee. Reconsider cancellation rollback only with a public API
-that establishes commit state and handle-relative identity.
+For ln and mv, a [POSIX rename](https://pubs.opengroup.org/onlinepubs/9799919799/functions/rename.html)
+between hard links to one inode leaves both names in place. If a simple backup
+already names that inode, compare the entries without following final links.
+Detach only the original name after confirming that the backup is distinct.
+Numbered backups still require a fresh name. An empty or multi-component
+rename suffix falls back to `~`. Patch can select a custom copy path separately.
+
+Only a failed link creation or rename starts recovery. A failed post-rename
+lookup cannot undo a completed move. Restoration uses a non-replacing rename,
+so a newly occupied path and its contents survive. Successful recovery preserves
+the primary error. A second failure reports both errors and paths.
+[Link recovery tests](../../commands/ln/internal/driver/recovery_wbtest.mbt)
+and [move tests](../../commands/mv/internal/driver/) cover failed recovery
+and cancellation after commit. Path lookups require a caller-controlled tree.
+Reconsider stronger guarantees when the host provides handle-relative operations
+and a reliable commit result under cancellation.
 
 GNU mv 9.11 preserves an explicit backup at its backup name when a final
 `--no-copy` rename fails. On Linux, compare the source and its hard link,
@@ -403,7 +406,7 @@ Preview 2 filesystem interfaces require a different host import namespace.
 Hard-link creation and changing owners or groups also lack released callable
 operations on the supported MoonX host.
 
-Install opens the regular source before detaching an existing destination and creates the replacement exclusively. A directory link can be followed as a target directory or replaced as a leaf under `-T`. For regular files with matching identities, install and cp compare the containing directories and entry names before detaching a distinct hard link. Install refuses to detach the source symlink itself. Only explicitly numbered backups permit overwriting a destination installed earlier in the same invocation. Backup selection uses the shared filesystem version allocator. Failed data copies restore the renamed backup, while a failure applying the final mode leaves the completed copy and its backup in place. POSIX mode setting and replacement require a caller-controlled destination tree.
+Install opens the regular source before detaching an existing destination and creates the replacement exclusively. A directory link can be followed as a target directory or replaced as a leaf under `-T`. For regular files with matching identities, install and cp compare the containing directories and entry names before detaching a distinct hard link. Install refuses to detach the source symlink itself. Only explicitly numbered backups permit overwriting a destination installed earlier in the same invocation. Install checks the simple name for source aliases even in existing mode. It uses the shared version allocator but keeps the POSIX hard-link rename result so that exclusive creation detects a collision. Recovery can replace a partial copy only after exclusive creation succeeds. A failure applying the final mode leaves the completed copy and its backup in place. POSIX mode setting and replacement require a caller-controlled destination tree.
 
 [GNU install](https://github.com/coreutils/coreutils/blob/v9.11/src/install.c)
 checks permissions, ownership and contents before skipping a copy. MoonX can

@@ -31,7 +31,7 @@ fn normalized_args(
       options = false
       result.push(arg)
     } else if options && arg == "--backup" {
-      result.push("--backup-control=existing")
+      result.push("-b")
     } else if options && arg.has_prefix("--backup=") {
       result.push("--backup-control=" + arg[9:].to_owned())
     } else {
@@ -80,8 +80,6 @@ async fn symlink_entry(link_path : String, target : String) -> Unit {
 }
 
 ///|
-// Rollback stays cancellable because cancellation may follow a committed link.
-#warnings("-cancellable_defer")
 async fn create_symlink(
   link_path : String,
   target : String,
@@ -89,35 +87,15 @@ async fn create_symlink(
   create~ : async (String, String) -> Unit = symlink_entry,
   restore~ : async (String, String) -> Unit = @fsops.restore_backup,
 ) -> Unit {
-  let mut failure_message = "link creation did not complete"
-  errdefer (if backup_path is Some(backup) {
-    restore(link_path, backup) catch {
-      recovery => {
-        let recovery_message = match recovery {
-          @fsops.FsOpError(message) => message
-          _ => recovery.to_string()
-        }
-        raise @fsops.FsOpError(
-          "\{failure_message}; cannot restore '\{link_path}' from backup '\{backup}': \{recovery_message}",
-        )
-      }
-    }
-  })
-  let created = try {
-    create(link_path, target)
-    Ok(())
-  } catch {
-    primary => Err(primary)
-  }
-  match created {
-    Ok(_) => ()
-    Err(primary) => {
-      failure_message = match primary {
-        @fsops.FsOpError(message) => message
-        _ => primary.to_string()
+  create(link_path, target) catch {
+    primary if backup_path is Some(backup) => {
+      restore(link_path, backup) catch {
+        recovery =>
+          raise @fsops.recovery_error(link_path, backup, primary, recovery)
       }
       raise primary
     }
+    error => raise error
   }
 }
 
@@ -196,10 +174,20 @@ pub async fn run_main() -> Unit {
   }
   let operands = parsed.operands
   let target_directory = parsed.last_value("target-directory")
-  let backup_text = match parsed.last_occurrence(["backup", "backup-control"]) {
-    Some("backup") => "existing"
-    Some("backup-control") => parsed.last_value("backup-control").unwrap()
-    _ => "none"
+  let backup = if parsed.contains("backup") ||
+    parsed.contains("backup-control") ||
+    parsed.contains("suffix") {
+    @fsops.backup_control(parsed.last_value("backup-control")) catch {
+      @fsops.FsOpError(message) => {
+        @stdio.stderr.write(
+          "ln: \{message}\nTry 'ln --help' for more information.\n",
+        )
+        @env.exit(1)
+        return
+      }
+    }
+  } else {
+    @fsops.NoBackup
   }
   let options : LnOptions = {
     force: parsed.last_occurrence(["force", "interactive"]) == Some("force"),
@@ -209,14 +197,12 @@ pub async fn run_main() -> Unit {
     no_dereference_target: parsed.contains("no-dereference"),
     relative: parsed.contains("relative"),
     verbose: parsed.contains("verbose"),
-    backup: @fsops.parse_backup_control(backup_text) catch {
-      @fsops.FsOpError(message) => {
-        @stdio.stderr.write("ln: \{message}\n")
-        @env.exit(1)
-        return
-      }
-    },
-    suffix: parsed.last_value("suffix").unwrap_or(DEFAULT_SUFFIX),
+    backup,
+    suffix: parsed
+    .last_value("suffix")
+    .unwrap_or_else(() => {
+      @env.get_env_var("SIMPLE_BACKUP_SUFFIX").unwrap_or(DEFAULT_SUFFIX)
+    }),
   }
   let (targets, destination) = match target_directory {
     Some(directory) => {

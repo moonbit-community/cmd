@@ -48,7 +48,7 @@ For a directory destination, the source basename is appended after the filesyste
 
 - `--no-copy` moves by rename. If the rename fails after `-b` saved the destination, its previous contents remain at the backup name. The default move restores that backup on failure. Cross-filesystem copying remains unsupported. Windows rejects moving symlinks/junctions and backing up destination links.
 - On POSIX, `-u` skips distinct files with equal timestamps and `-i` prompts before replacing them. Without backups, both detect hard-link aliases before moving. Windows retains the equal-time refusal because the filesystem type cannot be verified.
-- If both a move and backup restoration fail, inspect the destination and backup paths named in the diagnostic before retrying.
+- On POSIX, a simple backup already hard-linked to the destination keeps the old file. If the move fails and another entry occupies the destination, restoration leaves both entries in place and reports both errors.
 
 `--exchange` applies target-directory, interactive, no-clobber and update rules before an exchange. Backup requests conflict with `--exchange`. A move that needs to swap two entries reports the missing atomic exchange operation and preserves both entries.
 

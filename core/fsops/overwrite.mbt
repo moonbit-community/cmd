@@ -81,7 +81,7 @@ pub fn overwrite_decision(
 }
 
 ///|
-fn backup_number(name : String) -> (String, String)? {
+fn backup_number(name : String) -> (StringView, StringView)? {
   guard name.has_suffix("~") && name.rev_find(".~") is Some(marker) else {
     return None
   }
@@ -93,17 +93,17 @@ fn backup_number(name : String) -> (String, String)? {
   if !(digits[0] is ('1'..<='9')) {
     return None
   }
-  for digit in digits {
+  for digit in digits[1:] {
     if !(digit is ('0'..<='9')) {
       return None
     }
   }
-  Some((name[:marker].to_owned(), digits.to_owned()))
+  Some((name[:marker], digits))
 }
 
 ///|
-async fn backup_alias_exists(path : String, number : String) -> Bool {
-  try (kind_if_exists(path + ".~" + number + "~") is Some(_)) catch {
+async fn backup_alias_exists(path : String, number : StringView) -> Bool {
+  try (kind_if_exists("\{path}.~\{number}~") is Some(_)) catch {
     // An unrelated short basename can have a suffix too long for this target.
     @os_error.OSError(code, ..) if code == name_too_long_code() => false
     error => raise error
@@ -131,7 +131,7 @@ async fn highest_backup_number(path : String) -> String? {
     include_special=false,
     sort=false,
   )
-  let mut highest : String? = None
+  let mut highest : StringView? = None
   for entry in entries {
     if backup_number(entry) is Some((entry_base, number)) {
       let larger = match highest {
@@ -140,13 +140,13 @@ async fn highest_backup_number(path : String) -> String? {
           (number.length() == previous.length() && number > previous)
         None => true
       }
-      if larger && (entry_base == base || backup_alias_exists(path, number)) {
+      if larger && (entry_base == base[:] || backup_alias_exists(path, number)) {
         // Let the filesystem identify aliases; never assume case folding.
         highest = Some(number)
       }
     }
   }
-  highest
+  highest.map(n => n.to_owned())
 }
 
 ///|
@@ -204,7 +204,20 @@ async fn rename_backup(
   destination : String,
   replace : Bool,
 ) -> Unit {
-  @fs.rename(source, destination, replace~)
+  // POSIX rename is a no-op for two links to one inode. The backup
+  // already holds the old data, but creation still needs a free name.
+  if replace &&
+    !@platform.is_windows() &&
+    kind_if_exists(destination) is Some(_) &&
+    @xfs.identity(source, follow_symlink=false) is Some(id) &&
+    @xfs.identity(destination, follow_symlink=false) == Some(id) {
+    guard distinct_entries(source, destination) else {
+      raise FsOpError("backup would replace the original entry")
+    }
+    @fs.remove(source)
+  } else {
+    @fs.rename(source, destination, replace~)
+  }
 }
 
 ///|
@@ -215,7 +228,16 @@ async fn backup_entry(
   before_replace? : async (String) -> Unit,
   rename~ : async (String, String, Bool) -> Unit = rename_backup,
 ) -> String? {
-  guard kind_if_exists(path) is Some(_) else { return None }
+  guard control != NoBackup && kind_if_exists(path) is Some(_) else {
+    return None
+  }
+  let suffix = if suffix.is_empty() ||
+    suffix.contains("/") ||
+    (@platform.is_windows() && suffix.contains("\\")) {
+    "~"
+  } else {
+    suffix
+  }
   guard select_backup(path, control, suffix~) is Some(backup) else {
     return None
   }
@@ -237,13 +259,29 @@ pub async fn backup_destination(
 }
 
 ///|
+/// Only a vacant name can be restored. A failed creation or move does
+/// not give the caller ownership of an entry found there afterwards.
 pub async fn restore_backup(path : String, backup : String) -> Unit {
-  match kind_if_exists(path) {
-    Some(Directory) => remove_path(path, true)
-    Some(_) => remove_path(path, false)
-    None => ()
-  }
   @fs.rename(backup, path, replace=false)
+}
+
+///|
+/// Keep both failures visible without assuming which names still exist.
+pub fn recovery_error(
+  path : String,
+  backup : String,
+  primary : Error,
+  recovery : Error,
+) -> FsOpError {
+  fn describe(error : Error) -> String {
+    match error {
+      FsOpError(message) => message
+      _ => error.to_string()
+    }
+  }
+  FsOpError(
+    "\{describe(primary)}; cannot restore '\{path}' from backup '\{backup}': \{describe(recovery)}",
+  )
 }
 
 ///|

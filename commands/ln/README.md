@@ -25,7 +25,8 @@ Use -s to create a symbolic link. Relative targets, explicit target directories,
 | `-r`, `--relative` | Make the target relative to the physical link directory. |
 | `-n`, `--no-dereference` | Do not follow a destination directory symlink. |
 | `-t VALUE`, `--target-directory VALUE` | Create links in DIR. |
-| `--backup=CONTROL` | Select the documented backup naming policy. |
+| `--backup=CONTROL` | Select simple, numbered, existing or disabled backups. |
+| `-S VALUE`, `--suffix VALUE` | Enable backups and set the simple backup suffix. Default: `~`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-L`, `--logical` | Follow source links in hard-link mode. |
@@ -42,6 +43,7 @@ Use `--help` for the complete option list.
 A directory operand may contain a symbolic link followed by `..`. `-sr` computes the stored target from the physical parent of the new link. If an existing target link cannot be resolved, `-sr` reports the `readlink` limitation before replacing the destination.
 
 - Hard links and Windows link creation are unsupported. Declining a replacement, including EOF, returns status 1.
-- If creation and backup restoration both fail, the diagnostic names both paths; inspect them before retrying.
+- `-b` and `--backup` use `VERSION_CONTROL` unless a backup type is given. `-S` enables backups and overrides `SIMPLE_BACKUP_SUFFIX`. An empty suffix uses `~`.
+- If the simple backup is already a distinct hard link to the old file, it keeps that file. Recovery leaves a newly occupied destination alone and reports both errors and paths.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
