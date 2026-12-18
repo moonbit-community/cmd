@@ -7,20 +7,23 @@ fn[T] inspect_descriptor(
   guard fd >= 0 && fd <= 2 else {
     raise TerminalError(2, "unsupported descriptor")
   }
-  match @async.platform {
-    // Read metadata through procfs without reopening pipes or sockets.
-    Linux => from_path("/proc/self/fd/" + fd.to_string())
-    MacOS => {
-      // Darwin fdescfs metadata describes the descriptor node. Opening it
-      // duplicates the inherited descriptor without consuming its contents.
-      let handle = @file.open(
-        "/dev/fd/" + fd.to_string(),
-        mode=if fd == 0 { ReadOnly } else { WriteOnly },
-      )
-      defer handle.close()
-      from_handle(handle)
-    }
+  let dir = match @async.platform {
+    // Procfs provides metadata without reopening pipes or sockets.
+    Linux => "/proc/self/fd/"
+    MacOS => "/dev/fd/"
     _ => raise TerminalError(2, "descriptor inspection is unavailable")
+  }
+  if @async.platform is MacOS {
+    // Darwin fdescfs path metadata describes the descriptor node. Opening it
+    // duplicates the existing description and exposes the underlying file kind.
+    let handle = @file.open(
+      dir + fd.to_string(),
+      mode=if fd == 0 { ReadOnly } else { WriteOnly },
+    )
+    defer handle.close()
+    from_handle(handle)
+  } else {
+    from_path(dir + fd.to_string())
   }
 }
 
