@@ -87,6 +87,8 @@ Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `sear
 
 Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
 
+In a `-name` or `-path` bracket expression, a backslash quotes the next character. For example, `-name 'part[a\-z]'` matches `parta`, `part-` and `partz`.
+
 `-P` visits symbolic links as links. `-H` follows links supplied as starting points. `-L` follows links at every depth. Put these flags before the paths. The last flag takes precedence. `-follow` in an expression enables `-L` traversal and applies to reference operands to its right, including the reference file for `-newer`.
 
 `-type f,d` selects regular files and directories under the chosen link mode. For a physical link, `-xtype` tests the target. For a followed link, `-xtype l` matches the link itself. `%y` prints the type used for traversal. `%Y` prints the target type, `N` for a missing target, or `L` for a cyclic link chain. Directory traversal reports links back to an ancestor and visits separate paths to the same directory.

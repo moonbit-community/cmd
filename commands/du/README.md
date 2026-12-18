@@ -59,6 +59,8 @@ Each starting path has depth zero. `-d 2` prints through the second level and in
 
 `-t SIZE` filters displayed totals. `--exclude` and `-X` omit matching subtrees from the counts. `--files0-from` reads NUL-separated roots, including names with spaces or newlines. `--time` reports the latest selected timestamp among entries contributing to each total.
 
+For example, `--exclude='tmp[\-_.]*'` omits `tmp-old` and `tmp.cache` while keeping `tmp2`.
+
 An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or recursive traversal, and use physical traversal for directory trees.
 
 An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. An empty file-list or exclusion-list filename reports a missing file. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.

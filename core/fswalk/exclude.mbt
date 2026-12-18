@@ -38,12 +38,16 @@ pub fn fold_name(name : String, profile : @textwidth.Profile) -> String {
 
 ///|
 pub fn Exclusions::matches(self : Exclusions, path : String) -> Bool {
-  self.literals.contains(path) ||
-  (
-    !self.folded_literals.is_empty() &&
-    self.folded_literals.contains(fold_name(path, self.profile))
-  ) ||
-  self.patterns.any(p => p.matches(path))
+  if self.literals.contains(path) ||
+    (
+      !self.folded_literals.is_empty() &&
+      self.folded_literals.contains(fold_name(path, self.profile))
+    ) {
+    return true
+  }
+  guard !self.patterns.is_empty() else { return false }
+  let candidate = Candidate::new(path)
+  self.patterns.any(p => candidate.matches(p))
 }
 
 ///|
@@ -64,7 +68,7 @@ pub fn Exclusions::add(
     match pattern[i] {
       b'*' | b'?' | b'[' => {
         self.patterns.push(
-          Glob::from_bytes(pattern, insensitive~, match_slash~),
+          compile_bytes(pattern, self.profile, insensitive~, match_slash~),
         )
         return
       }
@@ -75,7 +79,7 @@ pub fn Exclusions::add(
       _ => i += 1
     }
   }
-  let literal = if escaped {
+  if escaped {
     let out = @buffer.Buffer(capacity=pattern.length())
     let mut i = 0
     while i < pattern.length() {
@@ -85,11 +89,10 @@ pub fn Exclusions::add(
       out.write_byte(pattern[i])
       i += 1
     }
-    out.to_bytes()
+    self.add_literal(out.to_bytes(), insensitive~)
   } else {
-    pattern.to_owned()
+    self.add_literal(pattern, insensitive~)
   }
-  self.add_literal(literal, insensitive~)
 }
 
 ///|

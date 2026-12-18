@@ -223,6 +223,8 @@ During creation, tar visits each directory's children in filesystem order by def
 
 `-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
 
+When wildcards are enabled, `--exclude='tmp[\-_.]*'` skips names such as `tmp-1` and `tmp.txt`.
+
 Use `--exclude-ignore=.skip` before a directory to read patterns from
 `.skip` files while descending its tree. `--exclude-vcs-ignores` reads
 `.gitignore`, `.cvsignore`, `.hgignore` and `.bzrignore` using tar's pattern
