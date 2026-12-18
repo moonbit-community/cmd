@@ -259,6 +259,33 @@
       ]
     },
     {
+      "id": "tput-ncurses-delete-lines",
+      "command": "tput",
+      "args": [
+        "-T",
+        "b03term",
+        "-S"
+      ],
+      "stdin_text": "dl1\ndl 3\n",
+      "files": [
+        {
+          "path": "db/b/b03term",
+          "content_hex": "1a011a00000000006b0010006230337465726d7c4230332074657374207465726d696e616c00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff04006f6e650064656c657465257031256400"
+        }
+      ],
+      "environment": {
+        "TERMINFO": "db",
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "onedelete3",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "ncurses tic -x; dl1=one, dl=delete%p1%d"
+    },
+    {
       "id": "tput-ncurses-batch-main",
       "command": "tput",
       "args": [

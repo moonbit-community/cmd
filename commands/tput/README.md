@@ -27,7 +27,7 @@ printf 'cols\ncup 2 3\n' | moonx cli/tput -S -T xterm
 
 ## Notes
 
-Several capability names can follow one another. Numeric arguments and the standard ncurses string parameters for program keys, labels, `Cs` and `Ms` are supported. With `-v`, a string capability reports missing or extra parameters. `-x clear` preserves scrollback. `-V` prints the pinned ncurses compatibility version. `--version` prints the command package version.
+Several capability names can follow one another. `dl 3` deletes three lines and `dl1` deletes one. Numeric arguments and the standard ncurses string parameters for program keys, labels, `Cs` and `Ms` are supported. With `-v`, a string capability reports missing or extra parameters. `-x clear` preserves scrollback. `-V` prints the pinned ncurses compatibility version unless it is the value of `-T`. `--version` prints the command package version.
 
 `-S` reads ASCII-whitespace-separated capabilities from stdin. Blank lines are ignored. An absent boolean or string increments the failure count and execution continues. If any are absent, the final exit status is four plus that count, modulo 256. An unknown capability exits immediately with status 4.
 

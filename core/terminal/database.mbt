@@ -25,33 +25,41 @@ pub async fn lookup(specified : String?) -> @terminfo.Entry {
     raise TerminalError(3, "invalid terminal type")
   }
   let system = ["/etc/terminfo", "/lib/terminfo", "/usr/share/terminfo"]
-  let dirs : Array[String] = []
+  let dirs : Set[String] = Set([])
   if @env.get_env_var("TERMINFO") is Some(path) && !path.is_empty() {
     guard !path.has_prefix("hex:") && !path.has_prefix("b64:") else {
       raise TerminalError(3, "inline terminal databases are unsupported")
     }
-    dirs.push(path)
+    dirs.insert(path)
   }
   if @env.get_env_var("HOME") is Some(home) && !home.is_empty() {
-    dirs.push(home + "/.terminfo")
+    dirs.insert(home + "/.terminfo")
   }
   if @env.get_env_var("TERMINFO_DIRS") is Some(paths) {
     let separator = if @async.platform is Windows { ";" } else { ":" }
     for path in paths.split(separator) {
       if path.is_empty() {
-        dirs.append(system)
+        for dir in system {
+          dirs.insert(dir)
+        }
       } else {
-        dirs.push(path.to_owned())
+        dirs.insert(path.to_owned())
       }
     }
   }
   if !(@async.platform is Windows) {
-    dirs.append(system)
+    for dir in system {
+      dirs.insert(dir)
+    }
   }
   let first = name.iter().next().unwrap()
+  let suffixes = [
+    "/" + first.to_string() + "/" + name,
+    "/" + first.to_int().to_byte().to_hex() + "/" + name,
+  ]
   for dir in dirs {
-    for key in [first.to_string(), first.to_int().to_byte().to_hex()] {
-      let bytes = @fs.read_binary(dir + "/" + key + "/" + name) catch {
+    for suffix in suffixes {
+      let bytes = @fs.read_binary(dir + suffix) catch {
         @os_error.OsError(NotFound, ..) => continue
         @os_error.OsError(NotDirectory, ..) =>
           raise TerminalError(3, "unsupported terminal database " + dir)
@@ -68,10 +76,8 @@ pub async fn lookup(specified : String?) -> @terminfo.Entry {
 
 ///|
 fn output_bytes(data : Bytes) -> Bytes raise {
-  for i = 1; i < data.length(); i = i + 1 {
-    if data[i - 1] == b'$' && data[i] == b'<' {
-      raise TerminalError(4, "capability requires terminal padding")
-    }
+  if data.find(b"$<") is Some(_) {
+    raise TerminalError(4, "capability requires terminal padding")
   }
   data
 }
@@ -81,12 +87,18 @@ pub fn clear(entry : @terminfo.Entry, keep_scrollback : Bool) -> Bytes raise {
   guard entry.get_str_code("clear") is Some(screen) else {
     raise TerminalError(1, "")
   }
-  let extra = if keep_scrollback {
-    b""
-  } else {
-    entry.get_str("E3").unwrap_or(b"")
+  if !keep_scrollback && entry.get_str("E3") is Some(extra) {
+    return output_bytes(screen + extra)
   }
-  output_bytes(screen + extra)
+  output_bytes(screen)
+}
+
+///|
+/// Only string capabilities consume parameters in a chain of tput queries.
+pub fn is_string_capability(entry : @terminfo.Entry, name : String) -> Bool {
+  standard_strings.contains(name) ||
+  entry.ext_strings.contains(name) ||
+  entry.ext_canceled_strings.contains(name)
 }
 
 ///|
@@ -105,9 +117,7 @@ pub fn capability(
   if name is ("init" | "reset") {
     raise TerminalError(4, "terminal initialization is unsupported")
   }
-  let standard = standard_capabilities.contains(name)
-  if (standard && @terminfo.bool_code_index.contains(name)) ||
-    entry.ext_booleans.contains(name) {
+  if standard_booleans.contains(name) || entry.ext_booleans.contains(name) {
     guard args.is_empty() else {
       raise TerminalError(2, "boolean capability takes no parameters")
     }
@@ -116,8 +126,7 @@ pub fn capability(
     }
     raise TerminalError(1, "")
   }
-  if (standard && @terminfo.num_code_index.contains(name)) ||
-    entry.ext_numbers.contains(name) {
+  if standard_numbers.contains(name) || entry.ext_numbers.contains(name) {
     guard args.is_empty() else {
       raise TerminalError(2, "numeric capability takes no parameters")
     }
@@ -128,10 +137,10 @@ pub fn capability(
     }
     return @utf8.encode(entry.get_num(name).unwrap_or(-1).to_string() + "\n")
   }
-  if (standard && @terminfo.str_code_index.contains(name)) ||
-    entry.ext_strings.contains(name) ||
-    entry.ext_canceled_strings.contains(name) {
-    guard entry.get_str(name) is Some(seq) else { raise TerminalError(1, "") }
+  if is_string_capability(entry, name) {
+    // The termcap alias dl means dl1. In terminfo dl takes a line count.
+    let key = if name == "dl" { "parm_delete_line" } else { name }
+    guard entry.get_str(key) is Some(seq) else { raise TerminalError(1, "") }
     if args.is_empty() {
       return output_bytes(seq)
     }

@@ -64813,6 +64813,17 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:tput-ncurses-delete-lines",
+      "command": "tput",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tput.json",
+      "case_id": "tput-ncurses-delete-lines",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:tput-ncurses-batch-main",
       "command": "tput",
       "status": "supported",

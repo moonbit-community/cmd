@@ -8,6 +8,7 @@ fn[T] inspect_descriptor(
     raise TerminalError(2, "unsupported descriptor")
   }
   let dir = match @async.platform {
+    // Procfs provides metadata without reopening pipes or sockets.
     Linux => "/proc/self/fd/"
     MacOS => "/dev/fd/"
     _ => raise TerminalError(2, "descriptor inspection is unavailable")

@@ -12,7 +12,7 @@ The `fswalk` package supports case-sensitive and case-insensitive filename exclu
 The `netops` HTTP reader accepts per-command policies for response length and body-bearing status codes while retaining the original header fields. `netops.ResponseBodyReader` optionally decodes gzip or zlib-wrapped deflate and limits the incoming byte rate.
 The `args` GNU argument matcher resolves unambiguous value abbreviations and groups synonymous spellings in diagnostics. The GNU scanner can limit a project alias to its exact spelling while retaining GNU long-option abbreviations. The `fsops` transfer parser applies shared copy and move options in command-line order. Copy, move and install use `fsops.backup_control` for GNU backup names, abbreviations and `VERSION_CONTROL`.
 `fsops.transfer_operands` verifies explicit target directories and the final operand of a multi-source transfer. `fsops.transfer_destination_kind` follows a directory link when a two-operand command can enter the target. Copy and install use `fsops.distinct_entries` to distinguish separate hard links from two spellings of the same entry. Source slash stripping preserves filesystem roots. `fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.
-The `terminal` package handles the immediate ncurses `-V` option, reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets.
+The `terminal` package handles the immediate ncurses `-V` option, reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets. A terminal type consumes its entire value even when it starts with a dash. Use `is_string_capability` to decide whether a query takes parameters. The `dl` template accepts a line count and `dl1` deletes one line.
 On Windows, `process.run` suppresses console creation by default. Pass `no_console_window=false` when a child needs to inherit its parent's console.
 
 ## Usage
@@ -78,7 +78,7 @@ The `textwidth` decoder returns each invalid byte separately and keeps an incomp
 
 The `quoting` package renders GNU file name styles from byte views. Callers can select the locale profile and additional bytes to quote. Literal and shell output can preserve non-UTF-8 bytes.
 
-The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`.
+The `terminal` package decodes control characters, octal bytes, hexadecimal bytes and escaped separators in GNU terminal palettes shared by `ls` and `diff`. Components without escapes are copied directly from the input.
 
 | Package | Purpose |
 | --- | --- |

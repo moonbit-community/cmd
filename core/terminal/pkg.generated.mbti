@@ -18,6 +18,8 @@ pub fn clear(@terminfo.Entry, Bool) -> Bytes raise
 
 pub fn descriptor_kind(Int32) -> @fs.FileKind raise
 
+pub fn is_string_capability(@terminfo.Entry, String) -> Bool
+
 pub async fn lookup(String?) -> @terminfo.Entry
 
 pub fn option_diagnostic(@cli.ErrorKind, String) -> String

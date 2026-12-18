@@ -474,6 +474,7 @@ slowdowns or permission to waive a failed gate. Full measurements remain in the
 
 | Decision | Recorded cost and condition for reconsideration |
 | --- | --- |
+| Terminal palette decoding | On 2026-12-18 the two local recursive ls windows measured 0.65% and 3.16% longer than the previous build. Keep the direct literal path and remeasure both tree workloads when changing ls startup or color handling. |
 | Tail retained views; xargs streaming lifecycle | 2026-11-01: tail regular stdin 2.52–4.18%; final xargs UnicodeData 3.79–4.54%. Preserve lifetime/error assertions and remeasure all affected modes before changing ownership. Later xargs stability failure remains failed. |
 | Sort batch/comparator phase | 2026-11-01: decimal-key 3.30–3.71% against its preceding phase. Later exact-decimal repairs supersede its implementation scope; retain integer, fractional and spill controls. |
 | Earlier base32 byte-kernel phase | 2026-11-01: small binary input 1.36–1.57% in one phase and 2.80% in one cumulative window. Superseded by streaming encoding; these are historical costs, not present acceptance. |
