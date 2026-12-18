@@ -85,7 +85,6 @@
     {
       "kind": "flags",
       "function_name": "command_flags",
-      "import_alias": "argparse",
       "options": [
         "parents",
         "ignore-fail-on-non-empty",

@@ -4,7 +4,7 @@ priv suberror SortError {
 }
 
 ///|
-fn sort_mode(parsed : @cli.ParsedArgs) -> @ordering.Sort raise SortError {
+fn sort_mode(parsed : @args.ParsedArgs) -> @ordering.Sort raise SortError {
   let mut mode : @ordering.Sort = Name
   let values = parsed.values("sort").iter()
   for item in parsed.order {

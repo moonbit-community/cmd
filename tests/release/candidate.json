@@ -1,13 +1,13 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.72",
+  "core_version": "0.11.73",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
       "name": "awk",
       "package_name": "cli/awk",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -24,7 +24,7 @@
     {
       "name": "base32",
       "package_name": "cli/base32",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -36,7 +36,7 @@
     {
       "name": "base64",
       "package_name": "cli/base64",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -48,7 +48,7 @@
     {
       "name": "basename",
       "package_name": "cli/basename",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -72,7 +72,7 @@
     {
       "name": "chmod",
       "package_name": "cli/chmod",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -103,7 +103,7 @@
     {
       "name": "clear",
       "package_name": "cli/clear",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -117,7 +117,7 @@
     {
       "name": "cmp",
       "package_name": "cli/cmp",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -130,7 +130,7 @@
     {
       "name": "column",
       "package_name": "cli/column",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -147,7 +147,7 @@
     {
       "name": "comm",
       "package_name": "cli/comm",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -167,7 +167,7 @@
     {
       "name": "cp",
       "package_name": "cli/cp",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -182,7 +182,7 @@
     {
       "name": "csplit",
       "package_name": "cli/csplit",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -202,7 +202,7 @@
     {
       "name": "curl",
       "package_name": "cli/curl",
-      "version": "0.2.29",
+      "version": "0.2.30",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -235,7 +235,7 @@
     {
       "name": "cut",
       "package_name": "cli/cut",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -259,7 +259,7 @@
     {
       "name": "date",
       "package_name": "cli/date",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -278,7 +278,7 @@
     {
       "name": "df",
       "package_name": "cli/df",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -291,7 +291,7 @@
     {
       "name": "diff",
       "package_name": "cli/diff",
-      "version": "0.2.23",
+      "version": "0.2.24",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -332,7 +332,7 @@
     {
       "name": "du",
       "package_name": "cli/du",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -397,7 +397,7 @@
     {
       "name": "expand",
       "package_name": "cli/expand",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -449,7 +449,7 @@
     {
       "name": "fmt",
       "package_name": "cli/fmt",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -464,7 +464,7 @@
     {
       "name": "fold",
       "package_name": "cli/fold",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -476,7 +476,7 @@
     {
       "name": "free",
       "package_name": "cli/free",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -494,7 +494,7 @@
     {
       "name": "grep",
       "package_name": "cli/grep",
-      "version": "0.3.14",
+      "version": "0.3.15",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -520,7 +520,7 @@
     {
       "name": "groups",
       "package_name": "cli/groups",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -556,7 +556,7 @@
     {
       "name": "head",
       "package_name": "cli/head",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -568,7 +568,7 @@
     {
       "name": "hexdump",
       "package_name": "cli/hexdump",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -584,7 +584,7 @@
     {
       "name": "hostname",
       "package_name": "cli/hostname",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -597,7 +597,7 @@
     {
       "name": "id",
       "package_name": "cli/id",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -615,7 +615,7 @@
     {
       "name": "install",
       "package_name": "cli/install",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -630,7 +630,7 @@
     {
       "name": "join",
       "package_name": "cli/join",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -655,7 +655,7 @@
     {
       "name": "jq",
       "package_name": "cli/jq",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "published": false,
       "compare_profile": "jq",
       "supported_options": [
@@ -675,7 +675,7 @@
     {
       "name": "jqlog",
       "package_name": "cli/jqlog",
-      "version": "0.2.14",
+      "version": "0.2.15",
       "published": false,
       "compare_profile": "jqlog",
       "supported_options": [
@@ -688,7 +688,7 @@
     {
       "name": "kill",
       "package_name": "cli/kill",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -701,7 +701,7 @@
     {
       "name": "ln",
       "package_name": "cli/ln",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -713,7 +713,7 @@
     {
       "name": "ls",
       "package_name": "cli/ls",
-      "version": "0.2.14",
+      "version": "0.2.15",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -788,7 +788,7 @@
     {
       "name": "mkdir",
       "package_name": "cli/mkdir",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -801,7 +801,7 @@
     {
       "name": "mktemp",
       "package_name": "cli/mktemp",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -818,7 +818,7 @@
     {
       "name": "mv",
       "package_name": "cli/mv",
-      "version": "0.2.16",
+      "version": "0.2.17",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -832,7 +832,7 @@
     {
       "name": "nl",
       "package_name": "cli/nl",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -844,7 +844,7 @@
     {
       "name": "nproc",
       "package_name": "cli/nproc",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -858,7 +858,7 @@
     {
       "name": "od",
       "package_name": "cli/od",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -879,7 +879,7 @@
     {
       "name": "paste",
       "package_name": "cli/paste",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -891,7 +891,7 @@
     {
       "name": "patch",
       "package_name": "cli/patch",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -940,7 +940,7 @@
     {
       "name": "ps",
       "package_name": "cli/ps",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -954,7 +954,7 @@
     {
       "name": "pwd",
       "package_name": "cli/pwd",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -966,7 +966,7 @@
     {
       "name": "readlink",
       "package_name": "cli/readlink",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -985,7 +985,7 @@
     {
       "name": "realpath",
       "package_name": "cli/realpath",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1037,7 +1037,7 @@
     {
       "name": "rm",
       "package_name": "cli/rm",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1065,7 +1065,7 @@
     {
       "name": "sed",
       "package_name": "cli/sed",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1175,7 +1175,7 @@
     {
       "name": "sort",
       "package_name": "cli/sort",
-      "version": "0.2.16",
+      "version": "0.2.17",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1213,7 +1213,7 @@
     {
       "name": "split",
       "package_name": "cli/split",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1238,7 +1238,7 @@
     {
       "name": "stat",
       "package_name": "cli/stat",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1254,7 +1254,7 @@
     {
       "name": "strings",
       "package_name": "cli/strings",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1273,7 +1273,7 @@
     {
       "name": "tac",
       "package_name": "cli/tac",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1288,7 +1288,7 @@
     {
       "name": "tail",
       "package_name": "cli/tail",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1301,7 +1301,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.24",
+      "version": "0.1.25",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1334,7 +1334,7 @@
     {
       "name": "tee",
       "package_name": "cli/tee",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1373,7 +1373,7 @@
     {
       "name": "tput",
       "package_name": "cli/tput",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1398,7 +1398,7 @@
     {
       "name": "tree",
       "package_name": "cli/tree",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1449,7 +1449,7 @@
     {
       "name": "truncate",
       "package_name": "cli/truncate",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1464,7 +1464,7 @@
     {
       "name": "tty",
       "package_name": "cli/tty",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1507,7 +1507,7 @@
     {
       "name": "uname",
       "package_name": "cli/uname",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1523,7 +1523,7 @@
     {
       "name": "unexpand",
       "package_name": "cli/unexpand",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1535,7 +1535,7 @@
     {
       "name": "uniq",
       "package_name": "cli/uniq",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1569,7 +1569,7 @@
     {
       "name": "unzip",
       "package_name": "cli/unzip",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [
@@ -1588,7 +1588,7 @@
     {
       "name": "uptime",
       "package_name": "cli/uptime",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1602,7 +1602,7 @@
     {
       "name": "wc",
       "package_name": "cli/wc",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1621,7 +1621,7 @@
     {
       "name": "wget",
       "package_name": "cli/wget",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1647,7 +1647,7 @@
     {
       "name": "whoami",
       "package_name": "cli/whoami",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1680,7 +1680,7 @@
     {
       "name": "xxd",
       "package_name": "cli/xxd",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "vim",
       "supported_options": [
@@ -1730,7 +1730,7 @@
     {
       "name": "zip",
       "package_name": "cli/zip",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [

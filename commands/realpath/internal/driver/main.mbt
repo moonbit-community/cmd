@@ -23,9 +23,8 @@ async fn resolve(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if option ==
-      "relative-to" ||
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(kind=MissingOptionValue, option~, ..) if option == "relative-to" ||
       option == "relative-base" => {
       @stdio.stderr.write(
         "realpath: option '--\{option}' requires an argument\nTry 'realpath --help' for more information.\n",
@@ -33,7 +32,7 @@ pub async fn run_main() -> Unit {
       @env.exit(1)
       return
     }
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("realpath: \{message}: '\{option}'\n")
       @env.exit(1)
       return

@@ -6,13 +6,13 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("list", short='l'),
-    @cli.flag("help", short='h'),
-    @cli.flag("version", short='V', repeatable=false),
-    @cli.option("signal", short='s'),
-    @cli.option("queue", short='q'),
-    @cli.flag("table", short='L'),
+    @args.flag("list", short='l'),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='V', repeatable=false),
+    @args.option("signal", short='s'),
+    @args.option("queue", short='q'),
+    @args.flag("table", short='L'),
   ]
 }

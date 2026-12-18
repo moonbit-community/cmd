@@ -6,12 +6,12 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("decode", short='d'),
-    @cli.flag("ignore-garbage", short='i'),
-    @cli.option("wrap", short='w'),
-    @cli.flag("help"),
+    @args.flag("decode", short='d'),
+    @args.flag("ignore-garbage", short='i'),
+    @args.option("wrap", short='w'),
+    @args.flag("help"),
   ]
 }
 

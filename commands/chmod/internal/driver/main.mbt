@@ -14,7 +14,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let mut reporting = ""
   let mut traversal : @permissions.Traversal = Operands
   let mut dereference : @permissions.Dereference = Default
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -35,7 +35,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(message~, ..) => return usage_error(message)
+    CliError(message~, ..) => return usage_error(message)
   }
   if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())

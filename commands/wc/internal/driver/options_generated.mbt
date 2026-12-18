@@ -6,17 +6,17 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("bytes", short='c'),
-    @cli.flag("chars", short='m'),
-    @cli.flag("lines", short='l'),
-    @cli.flag("words", short='w'),
-    @cli.flag("debug"),
-    @cli.option("files0-from"),
-    @cli.flag("max-line-length", short='L'),
-    @cli.option("total"),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("bytes", short='c'),
+    @args.flag("chars", short='m'),
+    @args.flag("lines", short='l'),
+    @args.flag("words", short='w'),
+    @args.flag("debug"),
+    @args.option("files0-from"),
+    @args.flag("max-line-length", short='L'),
+    @args.option("total"),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }

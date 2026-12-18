@@ -3,7 +3,7 @@ import {
   "cli/core/bytesearch",
   "cli/core/stream",
   "cli/core/terminal",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/quoting",
   "moonbitlang/core/async/fs" @async_fs,
   "moonbitlang/core/async/io",

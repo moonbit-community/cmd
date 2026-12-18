@@ -20,10 +20,7 @@ async fn generate_shared(declarations : Array[Metadata], check : Bool) -> Unit {
     options : Array[OptionMetadata],
     function_name : String,
   ) -> String raise {
-    parser_table(
-      { kind: None, function_name, import_alias: "args", options: names, },
-      options,
-    )
+    parser_table({ kind: None, function_name, options: names, }, options)
   }
   let fixed_table = table(common, fixed.options, "common_options")
   let fixed_help = render_help(fixed)

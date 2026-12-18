@@ -6,20 +6,20 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("utc", short='u'),
-    @cli.option("date", short='d'),
-    @cli.option("iso"),
-    @cli.flag("rfc-email", short='R'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.option("reference", short='r'),
-    @cli.option("rfc-3339"),
-    @cli.option("file", short='f'),
-    @cli.flag("resolution"),
-    @cli.flag("debug"),
-    @cli.option("set", short='s'),
+    @args.flag("utc", short='u'),
+    @args.option("date", short='d'),
+    @args.option("iso"),
+    @args.flag("rfc-email", short='R'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("reference", short='r'),
+    @args.option("rfc-3339"),
+    @args.option("file", short='f'),
+    @args.flag("resolution"),
+    @args.flag("debug"),
+    @args.option("set", short='s'),
   ]
 }
 

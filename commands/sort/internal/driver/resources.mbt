@@ -81,7 +81,9 @@ fn buffer_size(value : String) -> Int64 raise CliError {
 }
 
 ///|
-fn resource_controls(parsed : @cli.ParsedArgs) -> (Int64, Int32) raise CliError {
+fn resource_controls(
+  parsed : @args.ParsedArgs,
+) -> (Int64, Int32) raise CliError {
   let sizes = parsed.values("buffer-size")
   let mut budget = if sizes.is_empty() { 67108864L } else { 0L }
   for value in sizes {

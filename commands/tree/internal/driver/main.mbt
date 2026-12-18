@@ -242,7 +242,7 @@ fn parse_file_limit(value : String) -> Int32 {
 /// --opt-toggle affects following switches only. Some switches also set
 /// another flag, so reducing occurrence counts would lose option order.
 fn parse_switches(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
 ) -> (Set[String], Array[(@pattern.RuleFile, String)]) {
   let gitfiles = parsed.values("gitfile").iter()
   let infofiles = parsed.values("infofile").iter()
@@ -290,15 +290,15 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
     "sort", "filelimit", "charset", "hintro", "houtro", "gitfile", "infofile", "timefmt",
     "scheme", "authority",
   ]
-  let parsed = @cli.parse(args, option_specs(), nonempty_attached~) catch {
-    @cli.CliError(kind=MissingOptionValue, option="output", ..) =>
+  let parsed = @args.parse(args, option_specs(), nonempty_attached~) catch {
+    CliError(kind=MissingOptionValue, option="output", ..) =>
       raise TreeError("Missing argument to -o option.")
-    @cli.CliError(kind=MissingOptionValue, option="charset", ..) =>
+    CliError(kind=MissingOptionValue, option="charset", ..) =>
       raise TreeError("Missing argument to --charset\n" + charset_help())
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if nonempty_attached.contains(
+    CliError(kind=MissingOptionValue, option~, ..) if nonempty_attached.contains(
         option.trim_end(chars="=").to_owned(),
       ) => raise TreeError("Missing argument to --" + option)
-    @cli.CliError(message~, ..) => raise TreeError(message)
+    CliError(message~, ..) => raise TreeError(message)
   }
   let (enabled, rule_files) = parse_switches(parsed)
   if ["permissions", "owner", "group"].any(name => enabled.contains(name)) {

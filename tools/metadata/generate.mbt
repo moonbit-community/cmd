@@ -1,9 +1,9 @@
 ///|
 fn parser_table(table : Table, options : Array[OptionMetadata]) -> String raise {
-  let type_ = match table.kind {
-    None => "OptionSpec"
-    Some("flags") => "FlagArg"
-    Some("options") => "OptionArg"
+  let (pkg, type_) = match table.kind {
+    None => ("args", "OptionSpec")
+    Some("flags") => ("argparse", "FlagArg")
+    Some("options") => ("argparse", "OptionArg")
     Some(other) => fail("unknown parser table kind: " + other)
   }
   let by_name = Map::from_iter(
@@ -17,7 +17,7 @@ fn parser_table(table : Table, options : Array[OptionMetadata]) -> String raise 
     "///|\nfn " +
     table.function_name +
     "() -> Array[@" +
-    table.import_alias +
+    pkg +
     "." +
     type_ +
     "] {\n  [\n",
@@ -38,7 +38,7 @@ fn parser_table(table : Table, options : Array[OptionMetadata]) -> String raise 
     }
     out.write_string(
       "    @" +
-      table.import_alias +
+      pkg +
       "." +
       kind +
       "(" +

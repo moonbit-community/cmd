@@ -359,12 +359,12 @@ fn parse_dimension(value : String) -> (UInt64, Bool)? {
 
 ///|
 fn dimension(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   option : String,
   env : String,
   default : UInt64,
   needed : Bool,
-) -> (UInt64, String?) raise @cli.CliError {
+) -> (UInt64, String?) raise @args.CliError {
   if parsed.last_value(option) is Some(value) {
     let result = parse_dimension(value)
     let good = result is Some((_, false))
@@ -381,7 +381,7 @@ fn dimension(
     if good && result is Some((number, _)) && number <= 9223372036854775807UL {
       return (number, None)
     }
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option=value,
       message=if option == "width" {

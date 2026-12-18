@@ -1,7 +1,7 @@
 import {
   "cli/core/filemode" @mode,
   "cli/chmod/internal/permissions",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/platform",
   "cli/core/quoting",
   "moonbitlang/core/async",

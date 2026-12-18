@@ -3,7 +3,7 @@ import {
 }
 
 import {
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/fsops",
   "cli/core/quoting",
   "moonbitlang/core/encoding/utf8",

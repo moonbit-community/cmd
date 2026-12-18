@@ -1,5 +1,5 @@
 import {
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/platform",
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",

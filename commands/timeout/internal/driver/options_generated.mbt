@@ -6,14 +6,14 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("foreground", short='f'),
-    @cli.option("kill-after", short='k'),
-    @cli.flag("preserve-status", short='p'),
-    @cli.option("signal", short='s'),
-    @cli.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("foreground", short='f'),
+    @args.option("kill-after", short='k'),
+    @args.flag("preserve-status", short='p'),
+    @args.option("signal", short='s'),
+    @args.flag("verbose", short='v'),
   ]
 }

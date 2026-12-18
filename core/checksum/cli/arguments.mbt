@@ -23,7 +23,7 @@ fn parse_algorithm(value : String) -> Digest raise @args.CliError {
     return digest
   }
   let choices = named_digests.map(pair => "  - " + @quoting.locale_word(pair.0))
-  raise @args.CliError(
+  raise CliError(
     kind=InvalidValue,
     option="algorithm",
     message="invalid argument " +
@@ -41,7 +41,7 @@ fn parse_length(value : String) -> Int64 raise @args.CliError {
   let negative = text.has_prefix("-")
   let digits = if negative || text.has_prefix("+") { text[1:] } else { text }
   guard !digits.is_empty() && digits.iter().all(c => c >= '0' && c <= '9') else {
-    raise @args.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="length",
       message="invalid length: " + @quoting.locale_word(value),
@@ -50,7 +50,7 @@ fn parse_length(value : String) -> Int64 raise @args.CliError {
   // GNU clamps positive overflow before checking the chosen algorithm's range.
   let count = @string.parse_int64(digits) catch { _ => 9223372036854775807L }
   if negative && count > 0L {
-    raise @args.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="length",
       message="invalid length: " +

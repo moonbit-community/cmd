@@ -89,9 +89,16 @@ real-command scenarios, observation facilities, benchmark/resource programs and
 frozen acceptance inputs remain under `tests`. There are no forwarding entries
 at the retired paths. Tool tests are adjacent to their owning packages.
 
+The parser entry point is `cli/core/args`. It re-exports the original
+`cli/core/cli` declarations. Moving the error definitions would change the
+identity of errors used in callbacks and break qualified constructor patterns
+in existing consumers. Revisit ownership when the compiler can re-export
+those patterns unchanged or at a breaking API release.
+
 Each command's `options.json` owns option spellings, value forms, descriptions,
 mechanically stated defaults and parser bindings. The pure MoonBit metadata
-tool emits ordinary CLI and argparse tables, rg flag definitions, typst argument
+tool chooses the package from each table kind and emits args and argparse
+tables, rg flag definitions, typst argument
 definitions, structured help, README tables and catalog option IDs. Semantic
 catalog IDs remain coverage bindings, not additional CLI spellings. Custom
 normalization, validation callbacks, priority and error ordering stay in the
@@ -255,7 +262,7 @@ execution or selection defect, not to reproduce assertions in another format.
 
 | Package | Responsibility |
 | --- | --- |
-| core/cli / tests/harness/catalog | Runtime argument parsing and diagnostics / validation-only command records, case index and release policy |
+| core/args / tests/harness/catalog | Runtime argument parsing and diagnostics / validation-only command records, case index and release policy |
 | platform / process | Honest capability queries / execution context and direct-child lifetime |
 | fsops | Shared path relationships, output handles, timestamps and backup mechanisms; command-local copy, removal and mode policies |
 | fswalk | Directory handles and requested observations; callers own sorting, pruning and links |

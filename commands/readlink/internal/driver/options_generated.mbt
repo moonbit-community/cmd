@@ -6,17 +6,17 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("canonicalize", short='f'),
-    @cli.flag("canonicalize-existing", short='e'),
-    @cli.flag("canonicalize-missing", short='m'),
-    @cli.flag("zero", short='z'),
-    @cli.flag("no-newline", short='n'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("quiet", short='q').with_spellings([
+    @args.flag("canonicalize", short='f'),
+    @args.flag("canonicalize-existing", short='e'),
+    @args.flag("canonicalize-missing", short='m'),
+    @args.flag("zero", short='z'),
+    @args.flag("no-newline", short='n'),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("quiet", short='q').with_spellings([
       "-q", "--quiet", "-s", "--silent",
     ]),
   ]

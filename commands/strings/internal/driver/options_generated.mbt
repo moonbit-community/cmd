@@ -6,21 +6,21 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("all", short='a'),
-    @cli.flag("print-file-name", short='f'),
-    @cli.option("bytes", short='n'),
-    @cli.flag("octal", short='o'),
-    @cli.option("radix", short='t'),
-    @cli.option("encoding", short='e'),
-    @cli.option("unicode", short='U'),
-    @cli.option("output-separator", short='s'),
-    @cli.flag("help", short='h'),
-    @cli.flag("version", short='v'),
-    @cli.flag("include-all-whitespace", short='w'),
-    @cli.flag("data", short='d'),
-    @cli.option("target", short='T'),
+    @args.flag("all", short='a'),
+    @args.flag("print-file-name", short='f'),
+    @args.option("bytes", short='n'),
+    @args.flag("octal", short='o'),
+    @args.option("radix", short='t'),
+    @args.option("encoding", short='e'),
+    @args.option("unicode", short='U'),
+    @args.option("output-separator", short='s'),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='v'),
+    @args.flag("include-all-whitespace", short='w'),
+    @args.flag("data", short='d'),
+    @args.option("target", short='T'),
   ]
 }
 

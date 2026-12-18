@@ -385,7 +385,7 @@
         "version"
       ],
       "source_version": "workspace cli/diff@0.2.23 metadata contract",
-      "expected_stdout_text": "diff 0.2.23\n",
+      "expected_stdout_text": "diff 0.2.24\n",
       "expected_stderr_text": ""
     },
     {
@@ -4078,7 +4078,7 @@
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "diff 0.2.23\n",
+      "expected_stdout_text": "diff 0.2.24\n",
       "expected_stderr_text": ""
     },
     {

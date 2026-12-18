@@ -1,6 +1,6 @@
 ///|
 async fn run(args : ArrayView[String]) -> Unit {
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -49,7 +49,7 @@ async fn run(args : ArrayView[String]) -> Unit {
 pub async fn run_main() -> Unit {
   let message = try run(@env.args()[1:]) catch {
     Failure(reason) => reason
-    @cli.CliError(option~, message~, ..) => message + ": " + option
+    @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()
   } noraise {
     _ => return

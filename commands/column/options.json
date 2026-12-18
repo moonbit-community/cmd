@@ -432,7 +432,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "table",
         "separator",

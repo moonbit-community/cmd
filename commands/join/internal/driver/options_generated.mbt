@@ -6,22 +6,22 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("field1", short='1'),
-    @cli.option("field2", short='2'),
-    @cli.option("separator", short='t'),
-    @cli.option("after", short='a'),
-    @cli.option("only", short='v'),
-    @cli.option("empty", short='e'),
-    @cli.option("output", short='o'),
-    @cli.flag("ignore-case", short='i'),
-    @cli.flag("header"),
-    @cli.flag("help", short='h'),
-    @cli.flag("check-order"),
-    @cli.flag("nocheck-order"),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.option("join-field", short='j'),
+    @args.option("field1", short='1'),
+    @args.option("field2", short='2'),
+    @args.option("separator", short='t'),
+    @args.option("after", short='a'),
+    @args.option("only", short='v'),
+    @args.option("empty", short='e'),
+    @args.option("output", short='o'),
+    @args.flag("ignore-case", short='i'),
+    @args.flag("header"),
+    @args.flag("help", short='h'),
+    @args.flag("check-order"),
+    @args.flag("nocheck-order"),
+    @args.flag("zero-terminated", short='z'),
+    @args.option("join-field", short='j'),
   ]
 }
 

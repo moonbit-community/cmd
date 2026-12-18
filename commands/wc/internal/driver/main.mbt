@@ -250,9 +250,9 @@ priv enum TotalMode {
 }
 
 ///|
-fn parse_total_mode(value : String) -> TotalMode raise @cli.CliError {
+fn parse_total_mode(value : String) -> TotalMode raise @args.CliError {
   match
-    @cli.gnu_choice("--total", value, [
+    @args.gnu_choice("--total", value, [
       ["auto"],
       ["always"],
       ["only"],
@@ -395,7 +395,7 @@ pub async fn run_main() -> Unit {
   let mut mode = Auto
   let mut files_from : String? = None
   let posix = @env.get_env_var("POSIXLY_CORRECT") is Some(_)
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     @env.args()[1:],
     option_specs(),
     posix~,
@@ -408,7 +408,7 @@ pub async fn run_main() -> Unit {
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       @stdio.stderr.text.write(
         "wc: " + message + "\nTry 'wc --help' for more information.\n",
       )

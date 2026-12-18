@@ -1,10 +1,10 @@
 ///|
 test "realpath options parse existing and zero modes" {
-  let parsed = @cli.parse(["-ez", "--", "one", "two"], [
-    @cli.flag("canonicalize-existing", short='e'),
-    @cli.flag("zero", short='z'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+  let parsed = @args.parse(["-ez", "--", "one", "two"], [
+    @args.flag("canonicalize-existing", short='e'),
+    @args.flag("zero", short='z'),
+    @args.flag("help"),
+    @args.flag("version"),
   ])
   assert_true(parsed.contains("canonicalize-existing"))
   assert_true(parsed.contains("zero"))

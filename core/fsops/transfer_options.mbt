@@ -4,13 +4,13 @@
 pub fn parse_transfer_options(
   command : String,
   args : ArrayView[String],
-  specs : ArrayView[@cli.OptionSpec],
-  observe? : (String, String?) -> Unit raise @cli.CliError,
-) -> (@cli.ParsedArgs, UpdateMode) raise FsOpError {
+  specs : ArrayView[@args.OptionSpec],
+  observe? : (String, String?) -> Unit raise @args.CliError,
+) -> (@args.ParsedArgs, UpdateMode) raise FsOpError {
   let order = []
   let occurrences : Map[String, Array[String?]] = Map([])
   let mut update = UpdateAll
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     args,
     specs,
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -22,7 +22,7 @@ pub fn parse_transfer_options(
             Some(text) => gnu_update_mode(text)
           }
         "target-directory" if occurrences.contains(name) =>
-          raise @cli.CliError(
+          raise CliError(
             kind=DuplicateOption,
             option=name,
             message="multiple target directories specified",
@@ -40,9 +40,8 @@ pub fn parse_transfer_options(
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(kind=DuplicateOption, message~, ..) =>
-      raise FsOpError(message)
-    @cli.CliError(message~, ..) =>
+    CliError(kind=DuplicateOption, message~, ..) => raise FsOpError(message)
+    CliError(message~, ..) =>
       raise FsOpError(
         message + "\nTry '" + command + " --help' for more information.",
       )
@@ -53,7 +52,7 @@ pub fn parse_transfer_options(
 ///|
 pub fn transfer_backup(
   command : String,
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   update : UpdateMode,
   no_clobber~ : Bool,
 ) -> BackupControl raise FsOpError {
@@ -88,13 +87,13 @@ pub fn backup_control(explicit : String?) -> BackupControl raise FsOpError {
   if control == "" {
     return ExistingBackup
   }
-  let canonical = @cli.gnu_choice(label, control, [
+  let canonical = @args.gnu_choice(label, control, [
     ["none", "off"],
     ["simple", "never"],
     ["existing", "nil"],
     ["numbered", "t"],
   ]) catch {
-    @cli.CliError(message~, ..) => raise FsOpError(message)
+    CliError(message~, ..) => raise FsOpError(message)
   }
   parse_backup_control(canonical)
 }

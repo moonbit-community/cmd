@@ -6,25 +6,25 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("output"),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.option("block-size", short='B'),
-    @cli.flag("si", short='H'),
-    @cli.flag("portability", short='P'),
-    @cli.flag("print-type", short='T'),
-    @cli.flag("all", short='a'),
-    @cli.flag("human-readable", short='h'),
-    @cli.flag("inodes", short='i'),
-    @cli.flag("k", short='k').with_spellings(["-k"]),
-    @cli.flag("local", short='l'),
-    @cli.option("type", short='t'),
-    @cli.flag("v", short='v').with_spellings(["-v"]),
-    @cli.option("exclude-type", short='x'),
-    @cli.flag("sync"),
-    @cli.flag("no-sync"),
-    @cli.flag("total"),
+    @args.option("output"),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("block-size", short='B'),
+    @args.flag("si", short='H'),
+    @args.flag("portability", short='P'),
+    @args.flag("print-type", short='T'),
+    @args.flag("all", short='a'),
+    @args.flag("human-readable", short='h'),
+    @args.flag("inodes", short='i'),
+    @args.flag("k", short='k').with_spellings(["-k"]),
+    @args.flag("local", short='l'),
+    @args.option("type", short='t'),
+    @args.flag("v", short='v').with_spellings(["-v"]),
+    @args.option("exclude-type", short='x'),
+    @args.flag("sync"),
+    @args.flag("no-sync"),
+    @args.flag("total"),
   ]
 }

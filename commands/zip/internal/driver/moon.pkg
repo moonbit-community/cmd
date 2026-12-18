@@ -10,7 +10,7 @@ import {
   "moonbitlang/core/async/fs",
   "cli/zip/internal/encoding",
   "cli/zip/internal/inputs",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/time_zone",
   "moonbitlang/core/buffer",
   "cli/core/archivefs",

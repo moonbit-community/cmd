@@ -6,20 +6,20 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("only-delimited", short='s'),
-    @cli.option("delimiter", short='d'),
-    @cli.option("fields", short='f'),
-    @cli.option("bytes", short='b'),
-    @cli.option("characters", short='c'),
-    @cli.flag("complement"),
-    @cli.option("output-delimiter", short='O'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.flag("help"),
-    @cli.flag("no-partial", short='n'),
-    @cli.option("blank-fields", short='F').with_spellings(["-F"]),
-    @cli.optional("whitespace-delimited"),
-    @cli.flag("blank-runs", short='w').with_spellings(["-w"]),
+    @args.flag("only-delimited", short='s'),
+    @args.option("delimiter", short='d'),
+    @args.option("fields", short='f'),
+    @args.option("bytes", short='b'),
+    @args.option("characters", short='c'),
+    @args.flag("complement"),
+    @args.option("output-delimiter", short='O'),
+    @args.flag("zero-terminated", short='z'),
+    @args.flag("help"),
+    @args.flag("no-partial", short='n'),
+    @args.option("blank-fields", short='F').with_spellings(["-F"]),
+    @args.optional("whitespace-delimited"),
+    @args.flag("blank-runs", short='w').with_spellings(["-w"]),
   ]
 }

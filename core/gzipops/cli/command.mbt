@@ -56,7 +56,7 @@ pub async fn run(
       if option == "bits" &&
         value is Some(bits) &&
         bits.iter().any(c => c < '0' || c > '9') {
-        raise @args.CliError(
+        raise CliError(
           kind=InvalidValue,
           option="bits",
           message="-b operand is not an integer",
@@ -73,7 +73,7 @@ pub async fn run(
       (option == "suffix" && suffix.contains("/"))
     })
   } catch {
-    @args.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       @stdio.stderr.text.write(
         "gzip: " + message + "\nTry `gzip --help' for more information.\n",
       )

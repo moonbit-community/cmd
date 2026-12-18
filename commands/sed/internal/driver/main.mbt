@@ -22,10 +22,10 @@ priv enum EndOfOptions {
 fn parse_options(
   args : ArrayView[String],
   posix~ : Bool,
-) -> @cli.ParsedArgs raise @cli.CliError {
+) -> @args.ParsedArgs raise @args.CliError {
   let order = []
   let occurrences : Map[String, Array[String?]] = Map([])
-  let operands = @cli.scan_gnu_options(args, option_specs(), posix~, (
+  let operands = @args.scan_gnu_options(args, option_specs(), posix~, (
     name,
     value,
   ) => {
@@ -242,7 +242,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
-    @cli.CliError(message~, ..) => {
+    @args.CliError::CliError(message~, ..) => {
       @stdio.stderr.text.write("sed: \{message}\n")
       1
     }

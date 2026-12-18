@@ -50,7 +50,7 @@ fn Warnings::change(self : Warnings, value : String) -> Warnings raise {
   let enable = !value.has_prefix("no-")
   let key = if enable { value } else { value[3:].to_owned() }
   // All GNU categories take part in abbreviation and ambiguity checks.
-  let category = @cli.gnu_choice("--warning", key, [
+  let category = @args.gnu_choice("--warning", key, [
     ["all"],
     ["alone-zero-block"],
     ["bad-dumpdir"],
@@ -79,7 +79,7 @@ fn Warnings::change(self : Warnings, value : String) -> Warnings raise {
     ["missing-zero-blocks"],
     ["verbose"],
   ]) catch {
-    @cli.CliError(message~, ..) => raise @archivefs.ArchiveError(message)
+    CliError(message~, ..) => raise @archivefs.ArchiveError(message)
   }
   match category {
     "all" => Warnings::all(enable)

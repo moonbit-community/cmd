@@ -231,7 +231,6 @@ fn sample() -> Metadata raise {
       {
         "function_name": "option_specs",
         "source": "internal/driver/main.mbt",
-        "import_alias": "cli",
         "options": ["output", "help"],
       },
     ],
@@ -320,7 +319,7 @@ test "generated parser order repetition and attached value policy remain explici
   }
   assert_eq(
     parser_table(table, metadata.options),
-    "///|\nfn option_specs() -> Array[@cli.OptionSpec] {\n  [\n    @cli.option(\"output\", short='o', allow_attached=false),\n    @cli.flag(\"help\", repeatable=false),\n  ]\n}\n",
+    "///|\nfn option_specs() -> Array[@args.OptionSpec] {\n  [\n    @args.option(\"output\", short='o', allow_attached=false),\n    @args.flag(\"help\", repeatable=false),\n  ]\n}\n",
   )
 }
 

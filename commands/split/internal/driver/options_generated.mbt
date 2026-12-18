@@ -6,25 +6,25 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("lines", short='l'),
-    @cli.option("bytes", short='b'),
-    @cli.option("line-bytes", short='C'),
-    @cli.option("number", short='n'),
-    @cli.option("suffix-length", short='a'),
-    @cli.option("additional-suffix"),
-    @cli.option("numeric-suffixes"),
-    @cli.flag("numeric-suffixes", short='d'),
-    @cli.option("hex-suffixes"),
-    @cli.flag("hex-suffixes", short='x'),
-    @cli.flag("elide-empty-files", short='e'),
-    @cli.option("filter"),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.option("separator", short='t'),
-    @cli.flag("unbuffered", short='u'),
-    @cli.flag("verbose"),
+    @args.option("lines", short='l'),
+    @args.option("bytes", short='b'),
+    @args.option("line-bytes", short='C'),
+    @args.option("number", short='n'),
+    @args.option("suffix-length", short='a'),
+    @args.option("additional-suffix"),
+    @args.option("numeric-suffixes"),
+    @args.flag("numeric-suffixes", short='d'),
+    @args.option("hex-suffixes"),
+    @args.flag("hex-suffixes", short='x'),
+    @args.flag("elide-empty-files", short='e'),
+    @args.option("filter"),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("separator", short='t'),
+    @args.flag("unbuffered", short='u'),
+    @args.flag("verbose"),
   ]
 }
 

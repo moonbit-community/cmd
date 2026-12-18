@@ -63,7 +63,7 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
 }
 
 ///|
-async fn program(parsed : @cli.ParsedArgs) -> @format.Program {
+async fn program(parsed : @args.ParsedArgs) -> @format.Program {
   let entries : Array[@format.Entry] = []
   let mut colors = false
   for value in parsed.values("color") {

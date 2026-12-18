@@ -1,5 +1,5 @@
 ///|
-async fn execute(parsed : @cli.ParsedArgs, opts : Options) -> Unit {
+async fn execute(parsed : @args.ParsedArgs, opts : Options) -> Unit {
   let path = parsed.operands.get(0).unwrap_or("-")
   let destination = parsed.operands.get(1).unwrap_or("-")
   let input = if path == "-" {
@@ -56,9 +56,11 @@ async fn execute(parsed : @cli.ParsedArgs, opts : Options) -> Unit {
 }
 
 ///|
-fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise @cli.CliError {
+fn parse_args(
+  args : ArrayView[String],
+) -> @args.ParsedArgs raise @args.CliError {
   let args = normalized_args(args)
-  @cli.parse(args[:], option_specs())
+  @args.parse(args[:], option_specs())
 }
 
 ///|
@@ -69,12 +71,12 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(args) catch {
-    @cli.CliError(kind=MissingOptionValue, option="color", ..) => {
+    CliError(kind=MissingOptionValue, option="color", ..) => {
       @stdio.stderr.text.write(metadata_help())
       @env.exit(1)
       return
     }
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("xxd: \{message}: '\{option}'\n")
       @env.exit(1)
       return

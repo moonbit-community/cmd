@@ -9,8 +9,9 @@ Standalone scripts that use `moonbitlang/x` pin version 0.5.9. The benchmark
 launcher forwards the child process status through `moonbitlang/core/env`.
 
 `metadata check|update` owns generated option artifacts. Each command declares
-its options in `options.json`; the generator preserves parser-table order,
-repeatability, attached-value rules and explicit custom adapters. Help layout
+its options in `options.json`. The table kind selects `@args` for core option
+specifications or `@argparse` for flag and option arguments. The generator
+preserves order, repeatability, attached-value rules and custom adapters. Help layout
 is stored separately from the README wording so historical output remains
 stable. Custom validators and option precedence stay in command code. Generated
 catalog IDs retain their existing semantic bindings and do not establish

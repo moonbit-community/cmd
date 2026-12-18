@@ -159,7 +159,7 @@ fn Column::render(self : Column, value : String, last : Bool) -> String {
 
 ///|
 pub async fn rows(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   bsd_all~ : Bool,
   bsd_no_tty~ : Bool,
   running~ : Bool,

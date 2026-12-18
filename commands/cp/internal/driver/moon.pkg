@@ -5,7 +5,7 @@ import {
   "cli/core/tempio",
   "cli/core/pathresolve",
   "moonbitlang/async",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/fsops",
   "cli/core/quoting",
   "moonbitlang/async/fs",

@@ -185,11 +185,11 @@ async fn transfer(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @cli.parse(
+  let parsed = @args.parse(
     optional_output_error(@env.args()[1:]),
     option_specs(),
   ) catch {
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("tee: \{message}: '\{option}'\n")
       @env.exit(1)
       return

@@ -1,5 +1,5 @@
 ///|
-fn settings(parsed : @cli.ParsedArgs) -> DumpState raise OdError {
+fn settings(parsed : @args.ParsedArgs) -> DumpState raise OdError {
   let base = match
     parsed.last_value("address-radix").unwrap_or(DEFAULT_ADDRESS_RADIX) {
     "d" => 10
@@ -124,8 +124,8 @@ pub async fn run_main() -> Unit {
       },
     )
   }
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("od: \{message}: '\{option}'\n")
       @env.exit(1)
       return

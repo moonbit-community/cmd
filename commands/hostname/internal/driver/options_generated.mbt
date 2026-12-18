@@ -6,19 +6,19 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("short", short='s'),
-    @cli.flag("help", short='h'),
-    @cli.flag("version", short='V', repeatable=false),
-    @cli.flag("fqdn", short='f').with_spellings(["-f", "--fqdn", "--long"]),
-    @cli.flag("domain", short='d'),
-    @cli.flag("alias", short='a'),
-    @cli.flag("ip-address", short='i'),
-    @cli.flag("yp", short='y').with_spellings(["-y", "--yp", "--nis"]),
-    @cli.flag("all-fqdns", short='A'),
-    @cli.flag("all-ip-addresses", short='I'),
-    @cli.flag("boot", short='b'),
-    @cli.option("file", short='F'),
+    @args.flag("short", short='s'),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='V', repeatable=false),
+    @args.flag("fqdn", short='f').with_spellings(["-f", "--fqdn", "--long"]),
+    @args.flag("domain", short='d'),
+    @args.flag("alias", short='a'),
+    @args.flag("ip-address", short='i'),
+    @args.flag("yp", short='y').with_spellings(["-y", "--yp", "--nis"]),
+    @args.flag("all-fqdns", short='A'),
+    @args.flag("all-ip-addresses", short='I'),
+    @args.flag("boot", short='b'),
+    @args.option("file", short='F'),
   ]
 }

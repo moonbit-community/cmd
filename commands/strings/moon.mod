@@ -1,6 +1,6 @@
 name = "cli/strings"
 
-version = "0.1.12"
+version = "0.1.13"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "strings command for MoonX."
 
 import {
-  "cli/core@0.11.3",
+  "cli/core@0.11.73",
 }

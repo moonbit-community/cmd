@@ -6,17 +6,17 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("width", short='w'),
-    @cli.option("goal", short='g'),
-    @cli.flag("split-only", short='s'),
-    @cli.flag("uniform-spacing", short='u'),
-    @cli.flag("crown-margin", short='c'),
-    @cli.flag("tagged-paragraph", short='t'),
-    @cli.option("prefix", short='p'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.option("width", short='w'),
+    @args.option("goal", short='g'),
+    @args.flag("split-only", short='s'),
+    @args.flag("uniform-spacing", short='u'),
+    @args.flag("crown-margin", short='c'),
+    @args.flag("tagged-paragraph", short='t'),
+    @args.option("prefix", short='p'),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }
 

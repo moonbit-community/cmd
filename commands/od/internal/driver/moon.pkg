@@ -3,7 +3,7 @@ import {
 }
 
 import {
-  "cli/core/cli",
+  "cli/core/args",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",

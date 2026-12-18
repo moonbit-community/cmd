@@ -6,23 +6,25 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("symbolic", short='s'),
-    @cli.flag("force", short='f'),
-    @cli.flag("interactive", short='i'),
-    @cli.flag("relative", short='r'),
-    @cli.flag("no-dereference", short='n'),
-    @cli.flag("no-target-directory", short='T'),
-    @cli.option("target-directory", short='t'),
-    @cli.flag("backup", short='b'),
-    @cli.option("backup-control"),
-    @cli.option("suffix", short='S'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
-    @cli.flag("logical", short='L'),
-    @cli.flag("physical", short='P'),
-    @cli.flag("directory", short='d').with_spellings(["-d", "-F", "--directory"]),
+    @args.flag("symbolic", short='s'),
+    @args.flag("force", short='f'),
+    @args.flag("interactive", short='i'),
+    @args.flag("relative", short='r'),
+    @args.flag("no-dereference", short='n'),
+    @args.flag("no-target-directory", short='T'),
+    @args.option("target-directory", short='t'),
+    @args.flag("backup", short='b'),
+    @args.option("backup-control"),
+    @args.option("suffix", short='S'),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("logical", short='L'),
+    @args.flag("physical", short='P'),
+    @args.flag("directory", short='d').with_spellings([
+      "-d", "-F", "--directory",
+    ]),
   ]
 }
 

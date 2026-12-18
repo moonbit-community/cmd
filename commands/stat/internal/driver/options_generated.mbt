@@ -6,15 +6,15 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("format", short='c'),
-    @cli.flag("dereference", short='L'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.option("printf"),
-    @cli.option("cached"),
-    @cli.flag("file-system", short='f'),
-    @cli.flag("terse", short='t'),
+    @args.option("format", short='c'),
+    @args.flag("dereference", short='L'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("printf"),
+    @args.option("cached"),
+    @args.flag("file-system", short='f'),
+    @args.flag("terse", short='t'),
   ]
 }

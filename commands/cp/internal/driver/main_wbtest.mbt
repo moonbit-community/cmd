@@ -1,9 +1,9 @@
 ///|
 test "cp overwrite flags are absent by default" {
-  let parsed = @cli.parse(["source", "destination"], [
-    @cli.flag("force", short='f'),
-    @cli.flag("no-clobber", short='n'),
-    @cli.flag("interactive", short='i'),
+  let parsed = @args.parse(["source", "destination"], [
+    @args.flag("force", short='f'),
+    @args.flag("no-clobber", short='n'),
+    @args.flag("interactive", short='i'),
   ]) catch {
     _ => fail("parse failed")
   }

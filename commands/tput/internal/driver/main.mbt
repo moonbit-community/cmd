@@ -184,7 +184,7 @@ pub async fn run_main() -> Unit {
       }
       @env.exit(code)
     }
-    @cli.CliError(kind~, option~, ..) => {
+    @args.CliError::CliError(kind~, option~, ..) => {
       let diagnostic = @terminal.option_diagnostic(kind, option)
       @stdio.stderr.text.write("tput: " + diagnostic + "\n" + usage_error())
       @env.exit(2)

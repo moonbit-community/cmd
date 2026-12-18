@@ -3,7 +3,7 @@ import {
   "cli/core/fswalk",
   "cli/core/bytere",
   "cli/core/textwidth",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/terminal",
   "cli/core/platform",
   "cli/grep/internal/render",

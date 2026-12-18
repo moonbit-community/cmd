@@ -8,7 +8,7 @@ fn zip_file(path : String) -> String {
 }
 
 ///|
-fn edit_mode(parsed : @cli.ParsedArgs) -> String? raise {
+fn edit_mode(parsed : @args.ParsedArgs) -> String? raise {
   let mut mode = None
   for key in parsed.order {
     match key {
@@ -71,7 +71,7 @@ async fn save_archive(
 async fn select_archive(
   old : @zip.Archive,
   paths : ArrayView[String],
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   deleting~ : Bool,
   quiet~ : Bool,
 ) -> Bytes {
@@ -163,7 +163,7 @@ async fn changed_entries(
 }
 
 ///|
-fn dot_interval(parsed : @cli.ParsedArgs) -> Int32 raise {
+fn dot_interval(parsed : @args.ParsedArgs) -> Int32 raise {
   guard parsed.last_value("dot-size") is Some(value) else {
     return if parsed.contains("display-dots") ||
       parsed.contains("display-globaldots") {
@@ -188,7 +188,7 @@ fn dot_interval(parsed : @cli.ParsedArgs) -> Int32 raise {
 
 ///|
 async fn report_entries(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   name : String,
   output : String,
   written : ArrayView[@encoding.StoredEntry],

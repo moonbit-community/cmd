@@ -64,7 +64,7 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(@env.args()[1:]) catch {
-    @cli.CliError(message~, option~, ..) => {
+    CliError(message~, option~, ..) => {
       @stdio.stderr.write("split: \{message}: '\{option}'\n")
       @env.exit(1)
       return

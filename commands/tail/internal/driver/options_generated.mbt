@@ -6,23 +6,23 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("follow-descriptor", short='f').with_spellings(["-f"]),
-    @cli.optional("follow"),
-    @cli.flag("follow-name", short='F'),
-    @cli.flag("retry"),
-    @cli.option("max-unchanged-stats"),
-    @cli.option("pid"),
-    @cli.flag("debug"),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.option("lines", short='n'),
-    @cli.option("bytes", short='c'),
-    @cli.option("sleep-interval", short='s'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
+    @args.flag("verbose", short='v'),
+    @args.flag("follow-descriptor", short='f').with_spellings(["-f"]),
+    @args.optional("follow"),
+    @args.flag("follow-name", short='F'),
+    @args.flag("retry"),
+    @args.option("max-unchanged-stats"),
+    @args.option("pid"),
+    @args.flag("debug"),
+    @args.flag("zero-terminated", short='z'),
+    @args.option("lines", short='n'),
+    @args.option("bytes", short='c'),
+    @args.option("sleep-interval", short='s'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
   ]
 }
 

@@ -173,8 +173,8 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write("date \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(normalize_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(normalize_args(@env.args()[1:]), option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("date: \{message}: '\{option}'\n")
       @env.exit(1)
       return

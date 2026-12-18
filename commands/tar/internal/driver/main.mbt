@@ -1,7 +1,7 @@
 ///|
 fn parse_args(
   args : ArrayView[String],
-) -> (@cli.ParsedArgs, Array[MemberArgument]) raise {
+) -> (@args.ParsedArgs, Array[MemberArgument]) raise {
   let specs = option_specs()
   let tokens = if args is [first, ..] &&
     !first.is_empty() &&
@@ -28,7 +28,7 @@ fn parse_args(
   let members : Array[MemberArgument] = []
   let order = []
   let occurrences : Map[String, Array[String?]] = Map([])
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     tokens,
     specs,
     posix=false,
@@ -47,7 +47,7 @@ fn parse_args(
       | "show-snapshot-field-ranges")
     },
   ) catch {
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       // A fatal value in the consumed prefix precedes a later syntax error.
       ignore(archive_options({ order, occurrences, operands: [], }))
       raise TarSyntax(message)
@@ -947,7 +947,7 @@ pub async fn run_main() -> Unit {
       return
     }
     @archivefs.ArchiveError(msg) => msg
-    @cli.CliError(option~, message~, ..) => message + ": " + option
+    @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()
   } noraise {
     _ => return

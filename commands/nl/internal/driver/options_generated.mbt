@@ -6,20 +6,20 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("body-numbering", short='b'),
-    @cli.option("header-numbering", short='h'),
-    @cli.option("footer-numbering", short='f'),
-    @cli.option("number-width", short='w'),
-    @cli.option("number-separator", short='s'),
-    @cli.option("starting-line-number", short='v'),
-    @cli.option("line-increment", short='i'),
-    @cli.option("join-blank-lines", short='l'),
-    @cli.option("number-format", short='n'),
-    @cli.option("section-delimiter", short='d'),
-    @cli.flag("no-renumber", short='p'),
-    @cli.flag("help"),
+    @args.option("body-numbering", short='b'),
+    @args.option("header-numbering", short='h'),
+    @args.option("footer-numbering", short='f'),
+    @args.option("number-width", short='w'),
+    @args.option("number-separator", short='s'),
+    @args.option("starting-line-number", short='v'),
+    @args.option("line-increment", short='i'),
+    @args.option("join-blank-lines", short='l'),
+    @args.option("number-format", short='n'),
+    @args.option("section-delimiter", short='d'),
+    @args.flag("no-renumber", short='p'),
+    @args.flag("help"),
   ]
 }
 

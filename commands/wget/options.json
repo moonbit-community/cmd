@@ -2813,7 +2813,6 @@
   "tables": [
     {
       "function_name": "transfer_option_specs",
-      "import_alias": "cli",
       "options": [
         "config",
         "no-config",
@@ -2984,7 +2983,6 @@
     },
     {
       "function_name": "enabled_option_specs",
-      "import_alias": "cli",
       "options": [
         "cookies",
         "check-certificate",
@@ -2993,7 +2991,6 @@
     },
     {
       "function_name": "negative_option_specs",
-      "import_alias": "cli",
       "options": [
         "no-quiet",
         "no-continue",
@@ -3008,7 +3005,6 @@
     },
     {
       "function_name": "restricted_option_specs",
-      "import_alias": "cli",
       "options": [
         "glob",
         "hsts",

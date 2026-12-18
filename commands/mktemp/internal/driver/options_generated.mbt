@@ -6,15 +6,15 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("directory", short='d'),
-    @cli.flag("quiet", short='q'),
-    @cli.option("tmpdir", short='p'),
-    @cli.flag("tmpdir", short='t'),
-    @cli.option("suffix"),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("dry-run", short='u'),
+    @args.flag("directory", short='d'),
+    @args.flag("quiet", short='q'),
+    @args.option("tmpdir", short='p'),
+    @args.flag("tmpdir", short='t'),
+    @args.option("suffix"),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("dry-run", short='u'),
   ]
 }

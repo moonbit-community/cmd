@@ -564,7 +564,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       ["--unified-lines", "--context-lines"].any(name => {
         arg == name || arg.has_prefix(name + "=")
       }) {
-      raise @cli.CliError(
+      raise @args.CliError::CliError(
         kind=UnknownOption,
         option=arg,
         message="unknown option",
@@ -581,13 +581,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
       value_next = option_takes_next(arg)
     }
   }
-  let parsed = @cli.parse(normalized, option_specs()) catch {
-    @cli.CliError(kind=UnexpectedOptionValue, option~, ..) =>
+  let parsed = @args.parse(normalized, option_specs()) catch {
+    CliError(kind=UnexpectedOptionValue, option~, ..) =>
       raise usage_error("option '--\{option}' doesn't allow an argument")
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if option
+    CliError(kind=MissingOptionValue, option~, ..) if option
       is ("tabsize" | "horizon-lines" | "from-file" | "to-file") =>
       raise usage_error("option '--\{option}' requires an argument")
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if option
+    CliError(kind=MissingOptionValue, option~, ..) if option
       is ("label"
       | "palette"
       | "exclude"
@@ -997,7 +997,7 @@ pub async fn run_main() -> Unit {
       @stdio.stderr.text.write("diff: \{message}\n")
       2
     }
-    @cli.CliError(message~, ..) => {
+    @args.CliError::CliError(message~, ..) => {
       @stdio.stderr.text.write("diff: \{message}\n")
       2
     }

@@ -19,8 +19,8 @@ pub async fn run_main() -> Unit {
     err => raise err
   }
   let (args, numeric) = normalize(expanded)
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("strings: \{message}: '\{option}'\n")
       @env.exit(1)
       return

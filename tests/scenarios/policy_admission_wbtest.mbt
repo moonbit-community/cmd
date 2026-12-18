@@ -58,8 +58,8 @@ test "policy admission rejects unknown incomplete and mixed import syntax" {
       "import {\n  \"moonbitlang/async/process\",\n} for \"wbtest\" for \"test\"\n",
       "import {\n  \"moonbitlang/async/process\",\n", "import {\n  \"moonbitlang/async/process\",\n}\nfor \"wbtest\"\n",
       "import { \"moonbitlang/async/process\" } for \"wbtest\"\n", "import {\n  \"moonbitlang/async/process\" @observer extra,\n} for \"wbtest\"\n",
-      "import {\n  \"moonbitlang/async/process\" @,\n} for \"wbtest\"\n", "import {\n  \"moonbitlang/async/process\"\n  \"cli/core/cli\",\n} for \"wbtest\"\n",
-      "import {\n  \"moonbitlang/async/process,\n} for \"wbtest\"\n", "import {\n  \"cli/core/cli\",\nimport {\n  \"moonbitlang/async/process\",\n} for \"wbtest\"\n",
+      "import {\n  \"moonbitlang/async/process\" @,\n} for \"wbtest\"\n", "import {\n  \"moonbitlang/async/process\"\n  \"cli/core/args\",\n} for \"wbtest\"\n",
+      "import {\n  \"moonbitlang/async/process,\n} for \"wbtest\"\n", "import {\n  \"cli/core/args\",\nimport {\n  \"moonbitlang/async/process\",\n} for \"wbtest\"\n",
       "import {\n  \"moonbitlang/async/process\",\n} for [\"wbtest\", \"production\"]\n",
     ] {
     try admission_has_process_authority(manifest) catch {

@@ -6,23 +6,23 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("operand-links", short='H').with_spellings(["-H"]),
-    @cli.flag("logical", short='L').with_spellings(["-L"]),
-    @cli.flag("physical", short='P').with_spellings(["-P"]),
-    @cli.flag("dereference").with_spellings(["--dereference"]),
-    @cli.flag("recursive", short='R'),
-    @cli.flag("no-dereference", short='h').with_spellings([
+    @args.flag("operand-links", short='H').with_spellings(["-H"]),
+    @args.flag("logical", short='L').with_spellings(["-L"]),
+    @args.flag("physical", short='P').with_spellings(["-P"]),
+    @args.flag("dereference").with_spellings(["--dereference"]),
+    @args.flag("recursive", short='R'),
+    @args.flag("no-dereference", short='h').with_spellings([
       "-h", "--no-dereference",
     ]),
-    @cli.flag("no-preserve-root"),
-    @cli.flag("preserve-root"),
-    @cli.flag("silent", short='f').with_spellings(["-f", "--silent", "--quiet"]),
-    @cli.option("reference"),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("changes", short='c'),
+    @args.flag("no-preserve-root"),
+    @args.flag("preserve-root"),
+    @args.flag("silent", short='f').with_spellings(["-f", "--silent", "--quiet"]),
+    @args.option("reference"),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("changes", short='c'),
   ]
 }

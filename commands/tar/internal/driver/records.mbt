@@ -86,7 +86,7 @@ fn MemberOrder::apply(
 }
 
 ///|
-fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
+fn archive_options(parsed : @args.ParsedArgs) -> ArchiveOptions raise {
   let formats = parsed.values("format").iter()
   let warning_values = parsed.values("warning").iter()
   let mut warnings = { ..Warnings::all(true), existing_file: false, }
@@ -190,12 +190,12 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
         }
       }
       "sort" => {
-        let value = @cli.gnu_choice("--sort", orders.next().unwrap(), [
+        let value = @args.gnu_choice("--sort", orders.next().unwrap(), [
           ["none"],
           ["name"],
           ["inode"],
         ]) catch {
-          @cli.CliError(message~, ..) => raise @archivefs.ArchiveError(message)
+          CliError(message~, ..) => raise @archivefs.ArchiveError(message)
         }
         order = match value {
           "name" => Name

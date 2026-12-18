@@ -6,38 +6,38 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("table", short='t'),
-    @cli.option("separator", short='s'),
-    @cli.option("output-separator", short='o'),
-    @cli.option("output-width", short='c').with_spellings([
+    @args.flag("table", short='t'),
+    @args.option("separator", short='s'),
+    @args.option("output-separator", short='o'),
+    @args.option("output-width", short='c').with_spellings([
       "-c", "--output-width", "--columns",
     ]),
-    @cli.flag("fillrows", short='x'),
-    @cli.flag("json", short='J'),
-    @cli.option("table-name", short='n'),
-    @cli.option("table-column", short='C'),
-    @cli.option("table-columns", short='N'),
-    @cli.flag("table-noheadings", short='d'),
-    @cli.option("table-columns-limit", short='l'),
-    @cli.option("table-hide", short='H'),
-    @cli.option("table-right", short='R'),
-    @cli.option("table-order", short='O'),
-    @cli.option("table-truncate", short='T'),
-    @cli.option("table-noextreme", short='E'),
-    @cli.option("table-wrap", short='W'),
-    @cli.flag("table-maxout", short='m'),
-    @cli.option("tree", short='r'),
-    @cli.option("tree-id", short='i'),
-    @cli.option("tree-parent", short='p'),
-    @cli.flag("table-header-repeat", short='e'),
-    @cli.flag("keep-empty-lines", short='L').with_spellings([
+    @args.flag("fillrows", short='x'),
+    @args.flag("json", short='J'),
+    @args.option("table-name", short='n'),
+    @args.option("table-column", short='C'),
+    @args.option("table-columns", short='N'),
+    @args.flag("table-noheadings", short='d'),
+    @args.option("table-columns-limit", short='l'),
+    @args.option("table-hide", short='H'),
+    @args.option("table-right", short='R'),
+    @args.option("table-order", short='O'),
+    @args.option("table-truncate", short='T'),
+    @args.option("table-noextreme", short='E'),
+    @args.option("table-wrap", short='W'),
+    @args.flag("table-maxout", short='m'),
+    @args.option("tree", short='r'),
+    @args.option("tree-id", short='i'),
+    @args.option("tree-parent", short='p'),
+    @args.flag("table-header-repeat", short='e'),
+    @args.flag("keep-empty-lines", short='L').with_spellings([
       "-L", "--keep-empty-lines", "--table-empty-lines",
     ]),
-    @cli.flag("help", short='h'),
-    @cli.flag("upstream-version", short='V').with_spellings(["-V"]),
-    @cli.flag("version"),
+    @args.flag("help", short='h'),
+    @args.flag("upstream-version", short='V').with_spellings(["-V"]),
+    @args.flag("version"),
   ]
 }
 

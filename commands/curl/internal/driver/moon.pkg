@@ -1,6 +1,6 @@
 import {
   "cli/curl/internal/download",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/netops",
   "cli/core/time_zone",
   "cli/core/fsops",

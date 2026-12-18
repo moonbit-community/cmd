@@ -57,8 +57,10 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
 }
 
 ///|
-fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise @cli.CliError {
-  @cli.parse(normalized_args(args), option_specs())
+fn parse_args(
+  args : ArrayView[String],
+) -> @args.ParsedArgs raise @args.CliError {
+  @args.parse(normalized_args(args), option_specs())
 }
 
 ///|
@@ -90,7 +92,7 @@ fn parse_group_separator(
 }
 
 ///|
-fn output_mode(parsed : @cli.ParsedArgs) -> OutputMode raise CliError {
+fn output_mode(parsed : @args.ParsedArgs) -> OutputMode raise CliError {
   let mut repeated_separator = NoSeparator
   for value in parsed.occurrences.get("all-repeated").unwrap_or([]) {
     repeated_separator = match value {
@@ -357,7 +359,7 @@ pub async fn run_main() -> Unit {
   }
   let args = @env.args()[1:]
   let parsed = parse_args(args) catch {
-    @cli.CliError(option~, message~, ..) => {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("uniq: \{message}: '\{option}'\n")
       @env.exit(1)
       return

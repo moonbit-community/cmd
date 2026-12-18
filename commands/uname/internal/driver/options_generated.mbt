@@ -6,18 +6,18 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("kernel-name", short='s'),
-    @cli.flag("nodename", short='n'),
-    @cli.flag("kernel-release", short='r'),
-    @cli.flag("kernel-version", short='v'),
-    @cli.flag("operating-system", short='o'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
-    @cli.flag("all", short='a'),
-    @cli.flag("machine", short='m'),
-    @cli.flag("processor", short='p'),
-    @cli.flag("hardware-platform", short='i'),
+    @args.flag("kernel-name", short='s'),
+    @args.flag("nodename", short='n'),
+    @args.flag("kernel-release", short='r'),
+    @args.flag("kernel-version", short='v'),
+    @args.flag("operating-system", short='o'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
+    @args.flag("all", short='a'),
+    @args.flag("machine", short='m'),
+    @args.flag("processor", short='p'),
+    @args.flag("hardware-platform", short='i'),
   ]
 }

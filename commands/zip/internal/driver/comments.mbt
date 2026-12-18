@@ -27,7 +27,7 @@ async fn comment_line() -> Bytes? {
 async fn read_comments(
   archive : String,
   written : ArrayView[@encoding.StoredEntry],
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   quiet~ : Bool,
 ) -> (Array[Bytes], Bytes) {
   async fn prompt(text : String) -> Unit {

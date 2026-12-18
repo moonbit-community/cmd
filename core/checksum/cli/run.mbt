@@ -21,7 +21,7 @@ async fn run_command(
   let command = fixed.map(a => a.label().to_lower() + "sum").unwrap_or("cksum")
   let (parsed, algorithm, length) = if fixed is Some(fixed) {
     let parsed = @args.parse(args, common_options()) catch {
-      @args.CliError(option~, message~, ..) => {
+      CliError(option~, message~, ..) => {
         @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
         return 1
       }
@@ -29,7 +29,7 @@ async fn run_command(
     (parsed, Digest::Fixed(fixed), 0L)
   } else {
     parse_cksum(args) catch {
-      @args.CliError(kind~, option~, message~) =>
+      CliError(kind~, option~, message~) =>
         return usage_error(
           command,
           message,

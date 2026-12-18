@@ -199,7 +199,7 @@ async fn MemberOptions::read_names(
 }
 
 ///|
-let list_options : Array[@cli.OptionSpec] = option_specs().filter(spec => {
+let list_options : Array[@args.OptionSpec] = option_specs().filter(spec => {
   member_option(spec.name) || spec.name == "help"
 })
 
@@ -227,7 +227,7 @@ async fn MemberOptions::list_name(
       let mut positional = false
       let invalid = try {
         ignore(
-          @cli.scan_gnu_options(
+          @args.scan_gnu_options(
             words,
             list_options,
             posix=false,
@@ -242,7 +242,7 @@ async fn MemberOptions::list_name(
         )
         false
       } catch {
-        @cli.CliError(..) => true
+        CliError(..) => true
       }
       self.consume(args, Some(path))
       if invalid {

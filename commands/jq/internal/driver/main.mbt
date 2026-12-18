@@ -76,8 +76,8 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     ArgError(message) => return Error(message)
     error => return Error("jq: \{error}")
   }
-  let parsed = @cli.parse(argv.flags, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) =>
+  let parsed = @args.parse(argv.flags, option_specs()) catch {
+    CliError(option~, message~, ..) =>
       return Error("jq: \{message}: '\{option}'\n\{metadata_help()}")
   }
   if parsed.contains("help") {

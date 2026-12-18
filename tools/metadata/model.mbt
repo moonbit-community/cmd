@@ -69,7 +69,6 @@ priv struct RgMetadata {
 priv struct Table {
   kind : String?
   function_name : String
-  import_alias : String
   options : Array[String]
 }
 

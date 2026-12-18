@@ -11,7 +11,7 @@ import {
   "cli/core/fsops",
   "cli/core/procfs",
   "cli/core/textwidth",
-  "cli/core/cli",
+  "cli/core/args",
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",

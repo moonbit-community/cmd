@@ -6,17 +6,17 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("compatibility", short='a').with_spellings(["-a"]),
-    @cli.flag("context", short='Z'),
-    @cli.flag("group", short='g'),
-    @cli.flag("groups", short='G'),
-    @cli.flag("name", short='n'),
-    @cli.flag("real", short='r'),
-    @cli.flag("user", short='u'),
-    @cli.flag("zero", short='z'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("compatibility", short='a').with_spellings(["-a"]),
+    @args.flag("context", short='Z'),
+    @args.flag("group", short='g'),
+    @args.flag("groups", short='G'),
+    @args.flag("name", short='n'),
+    @args.flag("real", short='r'),
+    @args.flag("user", short='u'),
+    @args.flag("zero", short='z'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
   ]
 }

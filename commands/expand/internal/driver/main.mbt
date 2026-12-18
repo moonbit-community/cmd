@@ -83,8 +83,8 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write("expand \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("expand: \{message}: '\{option}'\n")
       @env.exit(1)
       return

@@ -10,7 +10,7 @@ The `mountinfo` package reads Linux descriptor and mount metadata. It verifies a
 The `procfs` package reads Linux kernel fields and resolves accounts and supplementary groups from authoritative local NSS files.
 The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile. Wildcards can also be restricted to individual path components.
 The `netops` HTTP reader accepts per-command policies for response length and body-bearing status codes while retaining the original header fields. `netops.ResponseBodyReader` optionally decodes gzip or zlib-wrapped deflate and limits the incoming byte rate.
-The `cli` GNU argument matcher resolves unambiguous value abbreviations and groups synonymous spellings in diagnostics. The GNU scanner can limit a project alias to its exact spelling while retaining GNU long-option abbreviations. The `fsops` transfer parser applies shared copy and move options in command-line order. Copy, move and install use `fsops.backup_control` for GNU backup names, abbreviations and `VERSION_CONTROL`.
+The `args` GNU argument matcher resolves unambiguous value abbreviations and groups synonymous spellings in diagnostics. The GNU scanner can limit a project alias to its exact spelling while retaining GNU long-option abbreviations. The `fsops` transfer parser applies shared copy and move options in command-line order. Copy, move and install use `fsops.backup_control` for GNU backup names, abbreviations and `VERSION_CONTROL`.
 `fsops.transfer_operands` verifies explicit target directories and the final operand of a multi-source transfer. `fsops.transfer_destination_kind` follows a directory link when a two-operand command can enter the target. Copy and install use `fsops.distinct_entries` to distinguish separate hard links from two spellings of the same entry. Source slash stripping preserves filesystem roots. `fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.
 The `terminal` package handles the immediate ncurses `-V` option, reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets.
 On Windows, `process.run` suppresses console creation by default. Pass `no_console_window=false` when a child needs to inherit its parent's console.
@@ -22,18 +22,22 @@ Before replacing a file, `fsops.output_identity` follows links to identify an ex
 The checksum command adapter selects the default untagged record marker for
 the host and hashes the original input bytes.
 
-Declare a released cli/core dependency in your module and import the packages
-you need. For example, import cli/core/cli as cli:
+Import `cli/core/args` in `moon.pkg` to parse command arguments.
+The original `cli/core/cli` import remains valid. Both paths expose the same
+option, result and error types. A declared short option occupies one Unicode
+character, including when its spelling spans two UTF-16 code units.
 
 ```moonbit
-let options = [@cli.flag("verbose", short='v'), @cli.option("output", short='o')]
-let args = @cli.parse(["-v", "-o", "result.txt", "input.txt"], options[:])
-assert_eq(args.last_value("output"), Some("result.txt"))
-assert_eq(args.operands, ["input.txt"])
+let options = [@args.flag("verbose", short='v'), @args.option("output", short='o')]
+let parsed = @args.parse(["-v", "-o", "result.txt", "input.txt"], options[:])
+assert_eq(parsed.last_value("output"), Some("result.txt"))
+assert_eq(parsed.operands, ["input.txt"])
 ```
 
-Commands that distinguish `--option=` from `--option ''` can pass the relevant option names in `nonempty_attached` to `cli.parse`. Separate empty arguments stay available to the command.
+Commands that distinguish `--option=` from `--option ''` can pass the relevant option names in `nonempty_attached` to `@args.parse`. Separate empty arguments stay available to the command.
 The optional `on_operand` callback receives each operand and the count of preceding option occurrences. GNU tar uses that position to apply recursion settings to each requested member.
+A typed catch can match `CliError(kind~, option~, message~)` directly. When
+catching a general `Error`, qualify it as `@args.CliError::CliError`.
 
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.
@@ -78,7 +82,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 
 | Package | Purpose |
 | --- | --- |
-| cli | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |
+| args | Option parsing and structured argument errors. GNU option scanning resolves aliases, abbreviations, short clusters and attached or separate values in argument order. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and temporary-file I/O. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | filemode | Octal and symbolic permissions. `parse` selects modes independent of current file permissions. `creation` applies clauses to the supplied initial bits (zero by default) and records which bits they affect. |

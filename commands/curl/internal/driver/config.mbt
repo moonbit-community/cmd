@@ -102,8 +102,8 @@ fn config_arguments(text : String) -> Array[String] raise {
     if flag && args.length() == offset + 2 && args[offset + 1] == "" {
       ignore(args.pop())
     }
-    let parsed = @cli.parse(args[offset:], specs) catch {
-      @cli.CliError(kind~, ..) =>
+    let parsed = @args.parse(args[offset:], specs) catch {
+      CliError(kind~, ..) =>
         raise ConfigLineError(
           name,
           match kind {
@@ -170,7 +170,7 @@ async fn config_file_into(
   for line in text.split("\n") {
     let args = config_arguments(line.to_owned()) catch {
       ConfigLineError(option, reason) => {
-        let parsed = try @cli.parse(output, option_specs()) catch {
+        let parsed = try @args.parse(output, option_specs()) catch {
           _ => None
         } noraise {
           parsed => Some(parsed)
@@ -238,7 +238,7 @@ async fn config_file_into(
 
 ///|
 async fn config_report(output : Array[String], message : String) -> Unit {
-  let parsed = try @cli.parse(output, option_specs()) catch {
+  let parsed = try @args.parse(output, option_specs()) catch {
     _ => None
   } noraise {
     parsed => Some(parsed)
@@ -511,7 +511,7 @@ async fn expand_config_into(
           spec.name == "url-query"
         ) {
         async fn warn(message : String) -> Unit {
-          if !enabled(@cli.parse(output, specs), "silent") {
+          if !enabled(@args.parse(output, specs), "silent") {
             config_diagnostic(message, prefix=b"Warning: ")
           }
         }
@@ -584,8 +584,8 @@ async fn expand_config_into(
         output.append(current)
         continue
       }
-      ignore(@cli.parse(current, specs)) catch {
-        @cli.CliError(message~, option~, ..) =>
+      ignore(@args.parse(current, specs)) catch {
+        CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
       }
       if spec.name is ("output" | "output-dir" | "dump-header") &&
@@ -610,12 +610,12 @@ async fn expand_config_into(
         let (range, warning) = @download.ByteRange::parse(value)
         data.range = Some(range)
         if warning is Some(text) &&
-          !enabled(@cli.parse(output, specs), "silent") {
+          !enabled(@args.parse(output, specs), "silent") {
           config_diagnostic(text, prefix=b"Warning: ")
         }
       }
       if spec.name is ("http1.0" | "http1.1") {
-        let previous = @cli.parse(output, specs)
+        let previous = @args.parse(output, specs)
         if previous.last_occurrence(["http1.0", "http1.1"]) is Some(version) &&
           version != spec.name &&
           !enabled(previous, "silent") {
@@ -625,7 +625,7 @@ async fn expand_config_into(
         }
       }
       if spec.name is ("fail" | "fail-with-body") {
-        let previous = @cli.parse(output, specs)
+        let previous = @args.parse(output, specs)
         if !enabled(previous, "silent") {
           match (spec.name, http_failure(previous)) {
             ("fail", KeepBody) =>
@@ -641,7 +641,7 @@ async fn expand_config_into(
         }
       }
       if spec.name == "head" || spec.name == "no-head" {
-        let previous = @cli.parse(output, specs)
+        let previous = @args.parse(output, specs)
         let opposite = if spec.name == "head" { "no-head" } else { "head" }
         if previous.contains(opposite) {
           if !enabled(previous, "silent") {
@@ -692,7 +692,7 @@ async fn expand_config_into(
               name, "error encountered when reading a file",
             )
           }
-          let parsed = @cli.parse(output, option_specs())
+          let parsed = @args.parse(output, option_specs())
           file_headers.insert(parsed.values("header").length())
           output.append(["--header", line])
         }

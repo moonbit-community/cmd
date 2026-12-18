@@ -149,8 +149,10 @@ fn normalized_args(args : ArrayView[String]) -> Array[String] {
 }
 
 ///|
-fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise @cli.CliError {
-  @cli.parse(normalized_args(args), option_specs())
+fn parse_args(
+  args : ArrayView[String],
+) -> @args.ParsedArgs raise @args.CliError {
+  @args.parse(normalized_args(args), option_specs())
 }
 
 ///|
@@ -190,7 +192,7 @@ fn chunk_method(value : String) -> Method raise SplitError {
 }
 
 ///|
-fn options(parsed : @cli.ParsedArgs) -> Options raise SplitError {
+fn options(parsed : @args.ParsedArgs) -> Options raise SplitError {
   let mut chosen : Method? = None
   let mut alphabet = "abcdefghijklmnopqrstuvwxyz"
   let mut start : String? = None

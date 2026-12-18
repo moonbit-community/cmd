@@ -25,9 +25,9 @@ pub(all) enum OverwriteDecision {
 }
 
 ///|
-fn gnu_update_mode(value : String) -> UpdateMode raise @cli.CliError {
+fn gnu_update_mode(value : String) -> UpdateMode raise @args.CliError {
   match
-    @cli.gnu_choice("--update", value, [
+    @args.gnu_choice("--update", value, [
       ["all"],
       ["none"],
       ["none-fail"],
@@ -43,7 +43,7 @@ fn gnu_update_mode(value : String) -> UpdateMode raise @cli.CliError {
 ///|
 pub fn parse_update_mode(value : String) -> UpdateMode raise FsOpError {
   gnu_update_mode(value) catch {
-    @cli.CliError(message~, ..) => raise FsOpError(message)
+    CliError(message~, ..) => raise FsOpError(message)
   }
 }
 

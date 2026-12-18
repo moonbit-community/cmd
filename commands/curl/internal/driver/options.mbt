@@ -6,7 +6,7 @@ priv enum HttpFailure {
 }
 
 ///|
-fn http_failure(parsed : @cli.ParsedArgs) -> HttpFailure {
+fn http_failure(parsed : @args.ParsedArgs) -> HttpFailure {
   match
     parsed.last_occurrence([
       "fail", "no-fail", "fail-with-body", "no-fail-with-body",
@@ -148,7 +148,7 @@ fn parse_redirect_limit(value : String) -> Int32 raise UsageError {
 
 ///|
 fn parse_seconds(value : String, option : String) -> Int32 raise UsageError {
-  @cli.parse_idle_timeout(value) catch {
+  @args.parse_idle_timeout(value) catch {
     _ => raise UsageError("\{option}: expected a positive number of seconds")
   }
 }
@@ -303,7 +303,7 @@ fn default_options() -> Options {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   let specs = transfer_option_specs()
   specs.append(restricted_option_specs())
   specs.append(negative_option_specs())
@@ -311,7 +311,7 @@ fn option_specs() -> Array[@cli.OptionSpec] {
 }
 
 ///|
-fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
+fn enabled(parsed : @args.ParsedArgs, name : String) -> Bool {
   parsed.last_occurrence([name, "no-" + name]) == Some(name)
 }
 
@@ -322,8 +322,8 @@ fn parse_options(
   data~ : RequestData = RequestData::new(),
   options~ : Options = default_options(),
 ) -> Options raise UsageError {
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) =>
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
   for raw in parsed.values("max-filesize") {
