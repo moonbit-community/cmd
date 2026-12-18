@@ -12,6 +12,11 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-19
+
+- Development protects occupied destinations during backup recovery and checks source aliases in `install`.
+- Development fixes `ln` backup defaults and preserves hard-linked simple backups in `ln` and `mv`.
+
 ## 2026-12-18
 
 - Development accepts trailing slashes on a missing final component in `realpath -E` and `readlink -f`, and reduces permission and path resolution work.

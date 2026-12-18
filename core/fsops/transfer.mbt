@@ -17,7 +17,7 @@ pub async fn distinct_entries(source : String, destination : String) -> Bool {
   }
   // Case-folding and Unicode normalization can map different spellings to one
   // entry. Require both names in the parent before detaching a hard-link alias.
-  let names = @fs.readdir(src_parent, include_hidden=true)
+  let names = @fs.readdir(src_parent, include_hidden=true, sort=false)
   names.contains(src_name) && names.contains(dst_name)
 }
 

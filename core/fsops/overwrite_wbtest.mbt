@@ -59,16 +59,14 @@ async test "a real oversized alias probe uses a supported host error code" {
   let path = root + "/" + String::from_array(Array::make(140, 'd'))
   let number = String::from_array(Array::make(120, '9'))
   try @fs.kind(path + ".~" + number + "~", follow_symlink=false) catch {
-    @os_error.OSError(code, ..) as error => {
+    @os_error.OSError(code, ..) as error =>
       assert_true(
         code == name_too_long_code() || error.is_ENOENT(),
         msg="unexpected oversized probe error: \{code}",
       )
-      println("Oversized backup-name probe OS code: \{code}")
-    }
     error => raise error
   } noraise {
     _ => fail("the generated oversized candidate must not exist")
   }
-  assert_false(backup_alias_exists(path, number))
+  assert_false(backup_alias_exists(path, number[:]))
 }

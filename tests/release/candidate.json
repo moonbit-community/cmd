@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.79",
+  "core_version": "0.11.80",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -615,7 +615,7 @@
     {
       "name": "install",
       "package_name": "cli/install",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -701,7 +701,7 @@
     {
       "name": "ln",
       "package_name": "cli/ln",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -818,7 +818,7 @@
     {
       "name": "mv",
       "package_name": "cli/mv",
-      "version": "0.2.17",
+      "version": "0.2.18",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

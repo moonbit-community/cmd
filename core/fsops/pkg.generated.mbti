@@ -45,6 +45,8 @@ pub fn path_in(String, String) -> String
 
 pub async fn read_file_timestamp(String, TimestampKind, follow_symlink? : Bool) -> FileTimestamp
 
+pub fn recovery_error(String, String, Error, Error) -> FsOpError
+
 pub async fn remove_path(String, Bool) -> Unit
 
 pub async fn restore_backup(String, String) -> Unit

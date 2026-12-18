@@ -577,3 +577,34 @@ async test "mv restores Windows link backups after injected commit failure or re
     }
   }
 }
+
+///|
+async test "a reused source name after rename cannot roll back the committed move" {
+  let root = @fs.tmpdir(prefix="mv-reused-source-")
+  defer @fs.rmdir(root, recursive=true)
+  let source = root + "/source"
+  let target = root + "/target"
+  @fs.write_file(source, b"new")
+  @fs.write_file(target, b"old")
+  try
+    move_one(
+      source,
+      target,
+      { ..link_move_options(), backup: @fsops.SimpleBackup, },
+      rename=(from, to, replace) => {
+        @fs.rename(from, to, replace~)
+        @fs.write_file(from, b"other")
+      },
+      restore=(_, _) => fail("the rename already committed"),
+    )
+  catch {
+    @fsops.FsOpError(message) =>
+      assert_true(message.has_prefix("rename left the source entry"))
+    error => raise error
+  } noraise {
+    _ => fail("expected a source postcondition failure")
+  }
+  assert_eq(@fs.read_file(source).binary(), b"other")
+  assert_eq(@fs.read_file(target).binary(), b"new")
+  assert_eq(@fs.read_file(target + "~").binary(), b"old")
+}
