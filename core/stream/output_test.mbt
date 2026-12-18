@@ -98,9 +98,32 @@ async test "failed shared output never replays a partially written prefix" {
 
 ///|
 priv struct ReentrantOutput {
-  owner : Ref[@stream.BlockWriter?]
-  bytes : Array[Byte]
-  rejected : Ref[Bool]
+  controller : @binary.BinaryWriterController
+  output : OutputProbe
+  mut owner : @stream.BlockWriter?
+  mut rejected : Bool
+  mut flushes : Int32
+}
+
+///|
+fn ReentrantOutput::ReentrantOutput() -> ReentrantOutput {
+  {
+    controller: @binary.BinaryWriterController(),
+    output: OutputProbe::{ bytes: [], calls: 0, limit: 2, fail_after: 100, },
+    owner: None,
+    rejected: false,
+    flushes: 0,
+  }
+}
+
+///|
+async fn ReentrantOutput::try_reentry(self : ReentrantOutput) -> Unit {
+  self.rejected = try {
+    self.owner.unwrap().write_bytes(b"x")
+    false
+  } catch {
+    _ => true
+  }
 }
 
 ///|
@@ -110,31 +133,79 @@ impl @io.Writer for ReentrantOutput with fn write_once(
   offset~,
   len~,
 ) {
-  self.rejected.val = try {
-    self.owner.val.unwrap().write_bytes(b"overwrite")
-    false
-  } catch {
-    _ => true
-  }
-  for index in offset..<(offset + len) {
-    self.bytes.push(bytes[index])
-  }
-  len
+  self.try_reentry()
+  @io.Writer::write_once(self.output, bytes, offset~, len~)
 }
 
 ///|
 async test "an in-flight output block cannot be overwritten by reentrant writes" {
-  let sink = ReentrantOutput::{
-    owner: Ref(None),
-    bytes: [],
-    rejected: Ref(false),
-  }
+  let sink = ReentrantOutput()
   let output = @stream.BlockWriter::new(sink, size=8)
-  sink.owner.val = Some(output)
+  sink.owner = Some(output)
   output.write_bytes(b"stable")
   output.flush()
-  assert_true(sink.rejected.val)
-  assert_eq(Bytes::from_array(sink.bytes), b"stable")
+  assert_true(sink.rejected)
+  assert_eq(Bytes::from_array(sink.output.bytes), b"stable")
+}
+
+///|
+impl @binary.BinaryWriterImpl for ReentrantOutput with fn name(_) {
+  "test sink"
+}
+
+///|
+impl @binary.BinaryWriterImpl for ReentrantOutput with fn get_controller(self) {
+  self.controller
+}
+
+///|
+impl @binary.BinaryWriterImpl for ReentrantOutput with fn raw_write_impl(
+  self,
+  bytes,
+  offset~,
+  len~,
+) {
+  @io.Writer::write_once(self.output, bytes, offset~, len~)
+}
+
+///|
+impl @binary.BinaryWriterImpl for ReentrantOutput with fn flush_partial_data(
+  self,
+) {
+  self.flushes += 1
+  self.try_reentry()
+  fail("injected flush failure")
+}
+
+///|
+impl @binary.BinaryWriter for ReentrantOutput
+
+///|
+async test "forwarded binary flush excludes writes and cannot be replayed after failure" {
+  let sink = ReentrantOutput()
+  let output = @stream.BlockWriter::from_binary(sink, size=8)
+  sink.owner = Some(output)
+  let writer : &@binary.BinaryWriter = output
+  writer.write(b"abc")
+  let failed = try {
+    writer.flush_partial_data()
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(failed)
+  assert_true(sink.rejected)
+  assert_eq(Bytes::from_array(sink.output.bytes), b"abc")
+  writer.flush_partial_data()
+  assert_eq(sink.flushes, 1)
+  assert_true(
+    try {
+      output.write_bytes(b"retry")
+      false
+    } catch {
+      _ => true
+    },
+  )
 }
 
 ///|

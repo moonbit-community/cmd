@@ -54,6 +54,7 @@ pub struct Teddy {
 }
 pub fn Teddy::find(Self, FixedArray[Byte], Int32, Int32) -> (Int32, Int32)?
 pub fn Teddy::find_span(Self, FixedArray[Byte], Int32, Int32) -> Int64
+pub fn Teddy::from_bytes(ArrayView[Bytes]) -> Self?
 pub fn Teddy::new(Array[FixedArray[Byte]]) -> Self?
 
 // Type aliases

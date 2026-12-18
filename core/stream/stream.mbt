@@ -2,6 +2,13 @@
 pub let chunk_size : Int32 = 65536
 
 ///|
+fn take_bytes(buffer : @buffer.Buffer) -> Bytes {
+  let data = buffer.to_bytes()
+  buffer.reset()
+  data
+}
+
+///|
 /// Recover the underlying error for command diagnostics and exit status.
 pub fn transport_cause(error : Error) -> Error {
   match error {
@@ -65,10 +72,7 @@ pub fn LineScanner::new(
   delimiter~ : Byte = b'\n',
 ) -> LineScanner {
   {
-    records: RecordReader::with_source(
-      () => reader.read_some(max_len=chunk_size),
-      delimiter,
-    ),
+    records: RecordReader::with_source(() => read_chunk(reader), delimiter),
     batch: None,
   }
 }

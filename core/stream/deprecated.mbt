@@ -4,7 +4,10 @@ pub fn RecordReader::new(
   reader : &@io.Reader,
   delimiter~ : Byte = b'\n',
 ) -> RecordReader {
-  RecordReader::with_source(() => reader.read_some(max_len=1048576), delimiter)
+  RecordReader::with_source(
+    () => reader.read_some(max_len=RECORD_CHUNK_SIZE),
+    delimiter,
+  )
 }
 
 ///|
@@ -16,8 +19,6 @@ pub async fn flush_buffer(
   buffer : @buffer.Buffer,
 ) -> Unit {
   if !buffer.is_empty() {
-    let data = buffer.to_bytes()
-    buffer.reset()
-    writer.write(data)
+    writer.write(take_bytes(buffer))
   }
 }

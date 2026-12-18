@@ -10,6 +10,11 @@ GNU scanning share argument traversal. Commands still choose abbreviation,
 operand ordering and diagnostic policy. A short option declared by a library
 caller consumes one Unicode character. Shipped command spellings are unchanged.
 
+`bytesearch.Teddy` preserves literal bytes and priority if the caller later
+mutates its input. The `rg` prefilter uses `Teddy::from_bytes` directly.
+`stream.BlockWriter` rejects reentrant writes during binary flushes. A failed
+or cancelled write or flush stops further output, including deferred retries.
+
 The [option inventory](upstream-options.md) counts pinned spellings. Both
 metadata checks and regeneration reject a missing declaration. The runtime
 index checks which cases, aliases and platforms the workspace actually selects.

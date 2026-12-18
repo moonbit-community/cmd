@@ -8,6 +8,13 @@ priv enum Destination {
 }
 
 ///|
+priv enum WriteState {
+  Ready
+  Writing
+  Failed
+}
+
+///|
 /// Bounded output storage. Writes borrow private storage until completion.
 /// Failure consumes the queued prefix and prevents deferred cleanup from
 /// replaying bytes already accepted by the destination.
@@ -17,8 +24,7 @@ struct BlockWriter {
   buffer : FixedArray[Byte]
   mut length : Int32
   line_buffered : Bool
-  mut active : Bool
-  mut failed : Bool
+  mut state : WriteState
 }
 
 ///|
@@ -51,19 +57,17 @@ fn BlockWriter::with_destination(
     buffer: FixedArray::make(size.max(1), b'\x00'),
     length: 0,
     line_buffered,
-    active: false,
-    failed: false,
+    state: Ready,
   }
 }
 
 ///|
 #inline
 fn BlockWriter::check_ready(self : BlockWriter) -> Unit raise {
-  if self.failed {
-    fail("output buffer has failed")
-  }
-  if self.active {
-    fail("output buffer is already writing")
+  match self.state {
+    Ready => ()
+    Writing => fail("output buffer is already writing")
+    Failed => fail("output buffer has failed")
   }
 }
 
@@ -74,18 +78,15 @@ async fn BlockWriter::write_block(
   self : BlockWriter,
   bytes : BytesView,
 ) -> Unit {
-  self.active = true
-  defer {
-    self.active = false
-  }
+  self.state = Writing
   errdefer {
-    self.failed = true
-    self.length = 0
+    self.state = Failed
   }
   match self.writer {
     Legacy(writer) => writer.write(bytes)
     Binary(writer) => writer.write(bytes)
   }
+  self.state = Ready
 }
 
 ///|
@@ -98,46 +99,10 @@ async fn BlockWriter::drain(self : BlockWriter) -> Unit {
 }
 
 ///|
-/// The caller must not mutate the input span until this call returns.
 #inline
-async fn BlockWriter::write_slice_slow(
-  self : BlockWriter,
-  data : FixedArray[Byte],
-  start : Int32,
-  end : Int32,
-) -> Unit {
-  // The synchronous admission path validated this span and writer state.
-  let length = end - start
-  if length >= self.buffer.length() {
-    self.drain()
-    self.write_block(data.unsafe_reinterpret_as_bytes()[start:end])
-    return
-  }
-  if length > self.buffer.length() - self.length {
-    self.drain()
-  }
-  self.append_slice(data, start, length)
-  if self.line_buffered && @bytesearch.memchr(b'\n', data, start, end) >= 0 {
-    self.drain()
-  }
-}
-
-///|
-#inline
-async fn BlockWriter::write_bytes_slow(
-  self : BlockWriter,
-  bytes : BytesView,
-) -> Unit {
+async fn BlockWriter::write_slow(self : BlockWriter, bytes : BytesView) -> Unit {
   // The synchronous admission path validated writer state before this call.
   let length = bytes.length()
-  if length == 1 && self.length < self.buffer.length() {
-    self.buffer[self.length] = bytes[0]
-    self.length += 1
-    if self.line_buffered && bytes[0] == b'\n' {
-      self.drain()
-    }
-    return
-  }
   if length >= self.buffer.length() {
     self.drain()
     self.write_block(bytes)
@@ -154,7 +119,7 @@ async fn BlockWriter::write_bytes_slow(
 
 ///|
 pub async fn BlockWriter::flush(self : BlockWriter) -> Unit {
-  if self.failed {
+  if self.state is Failed {
     return
   }
   self.check_ready()
@@ -199,8 +164,13 @@ impl @binary.BinaryWriterImpl for BlockWriter with fn raw_write_impl(
 ///|
 impl @binary.BinaryWriterImpl for BlockWriter with fn flush_partial_data(self) {
   self.flush()
-  if self.writer is Binary(writer) {
+  if self.state is Ready && self.writer is Binary(writer) {
+    self.state = Writing
+    errdefer {
+      self.state = Failed
+    }
     writer.flush_partial_data()
+    self.state = Ready
   }
 }
 
@@ -220,18 +190,11 @@ pub fn BlockWriter::try_write_slice(
   guard start >= 0 && start <= end && end <= data.length() else {
     fail("invalid output span")
   }
-  self.check_ready()
-  let length = end - start
-  if self.line_buffered ||
-    length >= self.buffer.length() ||
-    length > self.buffer.length() - self.length {
-    return false
-  }
-  self.append_slice(data, start, length)
-  true
+  self.buffer_bytes(data.unsafe_reinterpret_as_bytes()[start:end])
 }
 
 ///|
+/// The caller must not mutate the input span until this call returns.
 pub async fn BlockWriter::write_slice(
   self : BlockWriter,
   data : FixedArray[Byte],
@@ -239,11 +202,12 @@ pub async fn BlockWriter::write_slice(
   end : Int32,
 ) -> Unit {
   if !self.try_write_slice(data, start, end) {
-    self.write_slice_slow(data, start, end)
+    self.write_slow(data.unsafe_reinterpret_as_bytes()[start:end])
   }
 }
 
 ///|
+#inline
 fn BlockWriter::buffer_bytes(
   self : BlockWriter,
   bytes : BytesView,
@@ -264,31 +228,18 @@ pub async fn BlockWriter::write_bytes(
   self : BlockWriter,
   bytes : BytesView,
 ) -> Unit {
-  if !self.buffer_bytes(bytes) {
-    self.write_bytes_slow(bytes)
+  if self.buffer_bytes(bytes) {
+    return
   }
-}
-
-///|
-fn BlockWriter::append_slice(
-  self : BlockWriter,
-  data : FixedArray[Byte],
-  start : Int32,
-  length : Int32,
-) -> Unit {
-  if length <= 16 {
-    for index in 0..<length {
-      self.buffer[self.length + index] = data[start + index]
+  if bytes.length() == 1 && self.length < self.buffer.length() {
+    self.buffer[self.length] = bytes[0]
+    self.length += 1
+    if self.line_buffered && bytes[0] == b'\n' {
+      self.drain()
     }
-  } else {
-    data.blit_to(
-      self.buffer,
-      len=length,
-      src_offset=start,
-      dst_offset=self.length,
-    )
+    return
   }
-  self.length += length
+  self.write_slow(bytes)
 }
 
 ///|
@@ -302,4 +253,15 @@ fn BlockWriter::append_bytes(self : BlockWriter, bytes : BytesView) -> Unit {
     self.buffer.blit_from_bytesview(self.length, bytes)
   }
   self.length += length
+}
+
+///|
+/// Consume pending bytes before writing so a partial write cannot be replayed.
+pub async fn flush_binary(
+  writer : &@binary.BinaryWriter,
+  buffer : @buffer.Buffer,
+) -> Unit {
+  if !buffer.is_empty() {
+    writer.write(take_bytes(buffer))
+  }
 }

@@ -40,6 +40,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+The multi-literal prefilter preserves pattern priority for matches starting at the same byte.
 Both line-buffered and block-buffered output use standard binary stdout.
 
 - `-z` searches `.gz` and `.tgz` files through a streaming gzip decoder, including concatenated members. Ordinary files and stdin retain their input bytes. Other upstream compression formats require additional decoders. PCRE2, one-filesystem traversal and byte-based DFA cache limits remain unavailable.

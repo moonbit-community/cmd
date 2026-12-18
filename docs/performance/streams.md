@@ -24,11 +24,11 @@ write completes, then updates its own numbering, uniqueness or selection state.
 Draining consumes pending bytes before writing, so cleanup cannot replay a
 partially accepted write. Commands still choose when output must become visible.
 
-Public span admission validates the range and active/failed state before any
-buffer mutation. Its async continuation enters the slow path without an
-intervening suspension, so that private path uses the established checks.
-Actual awaited writes still set active/failed state and retain cancellation
-cleanup; this does not treat changing I/O state as a static precondition.
+Slices and byte views share one synchronous admission check and copy into
+private storage. Large writes borrow the caller's bytes until completion.
+Both a pending write and a forwarded binary flush exclude reentrant writes.
+Success restores readiness. Error or cancellation leaves the writer failed,
+so a second flush never calls the destination again.
 
 Od and hexdump retain separate input loops and synchronously feed views of their
 read buffers into command-owned row state. The rendered string owns its output

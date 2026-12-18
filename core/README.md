@@ -41,8 +41,13 @@ catching a general `Error`, qualify it as `@args.CliError::CliError`.
 
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.
-Record views retain their bytes across subsequent reads. The checksum and
-gzip codecs accept standard binary readers and writers. SHA-1 streams through
+Record views retain their bytes across subsequent reads. A failed write or
+forwarded flush stops further writes. Cleanup can safely call `flush` again.
+
+`bytesearch.Teddy::new` snapshots mutable literals in priority order.
+Use `Teddy::from_bytes` for byte strings. Both accept 1 to 64 nonempty literals.
+
+The checksum and gzip codecs accept standard binary readers and writers. SHA-1 streams through
 `cc06b/mooncry`. The checksum and gzip packages share `justjavac/crc32`
 for IEEE CRC-32. The POSIX checksum also folds the byte count into its result.
 The `cksum` adapter reports these software backends on stderr with `--debug`.
