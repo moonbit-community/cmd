@@ -340,8 +340,11 @@ fn command_substitution_closes(source : String) -> Bool raise ParseIssue {
 }
 
 ///|
-fn parse_input(script : String) -> Array[Job] raise ParseIssue {
-  let parser : Parser = { tokens: lex_input(script), pos: 0, }
+fn parse_input(
+  script : String,
+  eof~ : Bool = true,
+) -> Array[Job] raise ParseIssue {
+  let parser : Parser = { tokens: lex_input(script, eof~), pos: 0, }
   let jobs = parser.parse_until([])
   if parser.pos != parser.tokens.length() {
     raise InvalidSyntax("unexpected closing token")

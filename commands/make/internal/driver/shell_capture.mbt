@@ -46,16 +46,7 @@ async fn execute_shell(
   script : String,
   error~ : &@io.Writer = @stdio.stderr,
 ) -> Int32 {
-  try {
-    match session.feed(script) {
-      Exit(status) | Completed(status) => status
-      NeedMoreInput =>
-        match session.finish() {
-          Exit(status) | Completed(status) => status
-          NeedMoreInput => raise MakeError("shell session did not finish")
-        }
-    }
-  } catch {
+  session.run(script) catch {
     @shell.ShellError(message) => {
       // A shell-language error is the shell's exit status, not a make variable
       // expansion error. Keep bytes already written by that shell invocation.

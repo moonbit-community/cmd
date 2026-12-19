@@ -40,7 +40,9 @@ Execute a command string, a script file or stdin. Supports variables, redirectio
 
 Combine flags in `-ec` or `-nuc`. Use `-o nounset` or `+o nounset` to enable or disable a named option. `-n` checks syntax without redirection or execution. `-C` requires a new file for ordinary output redirection. Job control, line editing and privileged startup are unavailable.
 
-- This is not a complete POSIX shell or Bash implementation. Descriptor, terminal, permission and file-identity operations have explicit limits.
+- With `-e`, a function or group used as a condition can run past a failed command. An ordinary untested command failure ends the script.
+- `case` and filename patterns accept bracket classes such as `[[:digit:]]`. Quoting a wildcard makes it literal.
+- `test a -ef b` and `[ a -ef b ]` compare file identities on Linux and macOS, following symbolic links. Windows rejects `-ef`.
 - External commands require launcher permission; shell evaluation itself uses the MoonBit implementation.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -458,7 +458,7 @@
         "version"
       ],
       "source_version": "workspace cli/sh@0.2.5 metadata contract",
-      "expected_stdout_text": "sh 0.2.15\n",
+      "expected_stdout_text": "sh 0.2.16\n",
       "expected_stderr_text": ""
     },
     {
@@ -2563,11 +2563,14 @@
       "environment": {},
       "expected_status": 2,
       "expected_stdout_text": "",
-      "expected_stderr_text": "sh: test: '-ef' requires a public file identity API\n",
+      "expected_stderr_text": "sh: test: '-ef' requires comparable Windows file identities\n",
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "expected_rejection": "test: '-ef' requires a public file identity API",
+      "host_platforms": [
+        "windows"
+      ],
+      "expected_rejection": "test: '-ef' requires comparable Windows file identities",
       "expected_files": [
         {
           "path": "marker",
@@ -5503,6 +5506,100 @@
       "comparison": "contract",
       "oracle": true,
       "source_version": "Fixed Dash 0.5.12, GNU Make 4.4.1 and GNU split 9.11 observations: actual raw POSIX paths, every unary predicate on invalid directory operands, both timestamp operands, whole-second time controls and unsuffixed-link controls. Local receipts are separate; sealed Linux differential and macOS 15 execution remain required."
+    },
+    {
+      "id": "sh-errexit-tested-compounds",
+      "command": "sh",
+      "args": [
+        "-ec",
+        "f() { false; echo function; }; if f; then echo then; fi; { false; echo group; } || echo wrong; if (false; echo sub); then echo done; fi"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "expected_stdout_text": "function\nthen\ngroup\nsub\ndone\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "sh-errexit-exempt-final-status",
+      "command": "sh",
+      "args": [
+        "-ec",
+        "for v in a b; do false && echo wrong; done; echo loop; if true; then false && echo wrong; fi; echo branch; case x in x) false && echo wrong;; esac; echo case; f() { false && echo wrong; }; f; echo wrong"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 1,
+      "expected_stdout_text": "loop\nbranch\ncase\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "sh-errexit-untested-function",
+      "command": "sh",
+      "args": [
+        "-ec",
+        "f() { echo before; false; echo wrong; }; f; echo wrong"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 1,
+      "expected_stdout_text": "before\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true
+    },
+    {
+      "id": "sh-test-same-file",
+      "command": "sh",
+      "args": [
+        "-c",
+        "test src -ef hard; printf '%s|' $?; [ sym -ef src ]; printf '%s|' $?; test src -ef copy; printf '%s|' $?; test missing -ef missing; printf '%s|' $?; test src/ -ef src; printf '%s' $?"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "src",
+          "kind": "file",
+          "content_text": "x"
+        },
+        {
+          "path": "copy",
+          "kind": "file",
+          "content_text": "x"
+        },
+        {
+          "path": "hard",
+          "kind": "hardlink",
+          "target": "src"
+        },
+        {
+          "path": "sym",
+          "kind": "symlink",
+          "target": "src",
+          "content_text": ""
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "expected_stdout_text": "0|0|1|1|1",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "linux",
+        "macos"
+      ]
     },
     {
       "id": "sh-errexit-and-list-exception",

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.85",
+  "core_version": "0.11.86",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -433,7 +433,7 @@
     {
       "name": "find",
       "package_name": "cli/find",
-      "version": "0.2.38",
+      "version": "0.2.39",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [
@@ -754,7 +754,7 @@
     {
       "name": "make",
       "package_name": "cli/make",
-      "version": "0.2.16",
+      "version": "0.2.17",
       "published": false,
       "compare_profile": "make",
       "supported_options": [
@@ -1110,7 +1110,7 @@
     {
       "name": "sh",
       "package_name": "cli/sh",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "published": false,
       "compare_profile": "posix",
       "supported_options": [
@@ -1213,7 +1213,7 @@
     {
       "name": "split",
       "package_name": "cli/split",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1659,7 +1659,7 @@
     {
       "name": "xargs",
       "package_name": "cli/xargs",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [
@@ -1730,7 +1730,7 @@
     {
       "name": "zip",
       "package_name": "cli/zip",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [

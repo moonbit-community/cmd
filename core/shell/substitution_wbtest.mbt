@@ -42,8 +42,8 @@ async test "substitution scanner ignores comment syntax only at word boundaries"
 
 ///|
 async test "backtick sessions retain incomplete input and recover invalid nested syntax" {
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors, interactive=true)
   assert_eq(session.feed("value=`printf"), NeedMoreInput)
   assert_eq(session.feed(" ready`; printf '%s' \"$value\"\n"), Completed(0))
@@ -70,8 +70,8 @@ async test "command substitution uses case and group grammar for closing parenth
     }
     assert_eq(result, (0, "<ok>"))
   }
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors, interactive=true)
   assert_eq(session.feed("value=$(case x in\n"), NeedMoreInput)
   assert_eq(session.feed("x)\n"), NeedMoreInput)

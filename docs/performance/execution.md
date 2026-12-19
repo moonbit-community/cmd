@@ -54,6 +54,8 @@ ends in a quoted `]`. See the [pattern tests](../../core/fswalk/glob_test.mbt).
 [FindBatch](../../commands/find/internal/driver/batch.mbt) runs completed `-exec ... +` batches
 during traversal instead of retaining all paths until EOF. Its UTF-8 argv-byte
 accounting is shared with xargs through [core/process](../../core/process/).
+A scalar scan counts one to four bytes per character and one NUL per argument,
+using constant extra space without allocating encoded strings.
 The shared mechanism counts bytes; it does not own either command's grammar,
 termination rules or exit aggregation.
 
@@ -109,10 +111,14 @@ and cancellation semantics in [ADR-0006](../adr/0006-process.md).
 [Session.feed](../../core/shell/session.mbt) retains incomplete input, then
 [lexer](../../core/shell/lexer.mbt) and [parser](../../core/shell/parser.mbt)
 construct executable jobs. Arithmetic/word expansion precedes ordered
-redirection opens; [executor](../../core/shell/executor.mbt) applies temporary
-assignments and runs builtins or actual child processes. Substitutions copy
-context and capture bytes; external stdout/stderr aliases use one process pipe
-through [streams](../../core/shell/streams.mbt). Textual captures decode only
+redirection opens. The [executor](../../core/shell/executor.mbt) saves only
+the bindings shadowed by temporary assignments. It materializes exported
+variables at [child launch](../../core/shell/external.mbt), so ordinary
+builtins avoid a scan of the environment. Substitutions copy context and
+capture bytes. Aliased output streams share one child pipe.
+[Path expansion](../../core/shell/expand.mbt) compiles each wildcard segment
+once across directories and sorts only the final matches. Literal segments
+and a lone `*` bypass the [glob compiler](../../core/fswalk/glob.mbt). Textual captures decode only
 after collection, so storage grows with captured output rather than pipe size.
 EOF reparses a pending continued line; complete jobs execute once while unfinished
 grammar rejects. Reserved words and required compound lists are checked before

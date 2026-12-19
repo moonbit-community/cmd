@@ -142,15 +142,7 @@ pub async fn run_main() -> Unit {
         }
     }
     match source {
-      Some(source) =>
-        match session.feed(source) {
-          @shell.Completed(status) | @shell.Exit(status) => status
-          @shell.NeedMoreInput =>
-            match session.finish() {
-              @shell.Completed(status) | @shell.Exit(status) => status
-              @shell.NeedMoreInput => 2
-            }
-        }
+      Some(source) => session.run(source)
       None => {
         ignore(stdin_script)
         drive_input(session, interactive)

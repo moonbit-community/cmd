@@ -19,7 +19,7 @@ async test "test size follows final links and rejects broken and cyclic targets"
     ] {
     @fs.symlink(root + "/" + name, target~, force_symlink=true)
   }
-  let errors : ShellTestOutput = { bytes: [], }
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
   for
     (name, status) in [
@@ -59,7 +59,7 @@ async test "test size preserves POSIX intermediate symlinks before parent compon
   @fs.write_file(root + "/real/marker", "payload")
   @fs.symlink(root + "/alias", target="real/nested")
   @fs.symlink(root + "/file-link", target="real/marker")
-  let errors : ShellTestOutput = { bytes: [], }
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
   assert_eq(
     run_builtin(["test", "-s", "alias/../marker"], session.context),
@@ -123,7 +123,7 @@ async test "test size uses metadata without opening an unreadable regular file" 
   @fs.chmod(path, 0)
   defer @async.protect_from_cancel(() => @fs.chmod(path, 0o600))
   assert_false(@fs.can_read(path), msg="unreadable-file precondition")
-  let errors : ShellTestOutput = { bytes: [], }
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
   assert_eq(run_builtin(["test", "-s", "opaque"], session.context), Some(0))
   assert_eq(errors.text(), "")
@@ -142,7 +142,7 @@ async test "test size preserves directory capability errors through expressions 
     size => Some(size)
   }
   for name in ["directory", "link", "directory/", "link/"] {
-    let errors : ShellTestOutput = { bytes: [], }
+    let errors = CaptureBuffer::new()
     let session = Session::new(cwd=root, env={}, error=errors)
     match available {
       Some(size) => {
@@ -166,8 +166,8 @@ async test "test size preserves directory capability errors through expressions 
           name +
           "'\n"
         assert_eq(errors.text(), message.repeat(4))
-        let output : ShellTestOutput = { bytes: [], }
-        let errors : ShellTestOutput = { bytes: [], }
+        let output = CaptureBuffer::new()
+        let errors = CaptureBuffer::new()
         let session = Session::new(cwd=root, env={}, output~, error=errors)
         assert_eq(
           session.feed(

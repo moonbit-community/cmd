@@ -47,16 +47,7 @@ async fn Outputs::open(self : Outputs) -> Piece {
         output=@stdio.stdout,
         error=@stdio.stderr,
       )
-      let status = try {
-        match session.feed(source) {
-          Completed(status) | Exit(status) => status
-          NeedMoreInput =>
-            match session.finish() {
-              Completed(status) | Exit(status) => status
-              NeedMoreInput => 2
-            }
-        }
-      } catch {
+      let status = session.run(source) catch {
         @shell.ShellError(message) => {
           @stdio.stderr.write("sh: \{message}\n")
           2

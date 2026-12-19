@@ -39368,7 +39368,9 @@
       "source": "tests/cases/sh.json",
       "case_id": "f31-sh-boundary-test-identity",
       "aliases": [],
-      "platforms": [],
+      "platforms": [
+        "windows"
+      ],
       "oracle_profile": ""
     },
     {
@@ -180859,6 +180861,53 @@
       "aliases": [],
       "platforms": [],
       "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sh-errexit-tested-compounds",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-errexit-tested-compounds",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sh-errexit-exempt-final-status",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-errexit-exempt-final-status",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sh-errexit-untested-function",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-errexit-untested-function",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sh-test-same-file",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-test-same-file",
+      "aliases": [],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
     },
     {
       "behavior_id": "case:sh-errexit-and-list-exception",

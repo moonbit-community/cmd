@@ -1,6 +1,6 @@
 name = "cli/sh"
 
-version = "0.2.15"
+version = "0.2.16"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "sh command for MoonX."
 
 import {
-  "cli/core@0.11.69",
+  "cli/core@0.11.86",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

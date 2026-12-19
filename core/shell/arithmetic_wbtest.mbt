@@ -1,27 +1,4 @@
 ///|
-priv struct ShellTestOutput {
-  bytes : Array[Byte]
-}
-
-///|
-impl @io.Writer for ShellTestOutput with fn write_once(
-  self,
-  data,
-  offset~,
-  len~,
-) {
-  for index in offset..<(offset + len) {
-    self.bytes.push(data[index])
-  }
-  len
-}
-
-///|
-fn ShellTestOutput::text(self : ShellTestOutput) -> String raise {
-  @utf8.decode(Bytes::from_array(self.bytes))
-}
-
-///|
 async test "arithmetic assignments are right associative and update shell state" {
   let (status, output) = capture(
     "a=2; printf '%s|%s|%s\\n' $((a=b=7)) \"$a\" \"$b\"; printf '%s|%s\\n' $((a+=b=3)) \"$a\"",
@@ -121,8 +98,8 @@ test "arithmetic syntax errors retain earlier active assignment effects" {
 
 ///|
 async test "arithmetic failure preserves earlier output and interactive recovery" {
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let failed = Session::new(env={}, output~, error=errors)
   assert_eq(
     failed.feed("printf before; printf '%s' $((1/0)); printf wrong"),
@@ -130,7 +107,7 @@ async test "arithmetic failure preserves earlier output and interactive recovery
   )
   assert_eq(output.text(), "before")
   assert_eq(errors.text(), "sh: arithmetic division by zero\n")
-  errors.bytes.clear()
+  errors.bytes.reset()
   let session = Session::new(env={}, interactive=true, output~, error=errors)
   assert_eq(session.feed("a=4; : $((a+=2))"), Completed(0))
   assert_eq(session.feed(": $((1/0))"), Completed(2))

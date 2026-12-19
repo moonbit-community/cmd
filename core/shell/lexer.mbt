@@ -32,21 +32,6 @@ fn flush_literal(
 }
 
 ///|
-fn push_word(
-  tokens : Array[Token],
-  parts : Array[WordPart],
-  literal : StringBuilder,
-  started : Bool,
-  preserve_empty : Bool,
-) -> Unit {
-  if started {
-    flush_literal(parts, literal)
-    tokens.push(WordToken({ parts: parts.copy(), preserve_empty, }))
-    parts.clear()
-  }
-}
-
-///|
 fn parse_backtick_input(
   chars : Array[Char],
   start : Int32,
@@ -236,8 +221,7 @@ fn parse_dollar_input(
       if end >= chars.length() {
         raise IncompleteSyntax("unterminated variable expansion")
       }
-      let raw_name = String::from_array(chars[start + 2:end])
-      let raw_chars = raw_name.iter().collect()
+      let raw_chars = chars[start + 2:end]
       let mut name_end = 0
       while name_end < raw_chars.length() && is_name_char(raw_chars[name_end]) {
         name_end += 1
@@ -265,23 +249,25 @@ fn parse_dollar_input(
           )
         }
       }
-      if raw_name.has_prefix("#") {
-        let name = raw_name[1:].to_owned()
-        if name == "" || !is_name_start(name.iter().next().unwrap()) {
-          raise InvalidSyntax("invalid variable name: '\\{raw_name}'")
-        }
-        return (Some(LengthVariable(name, quoted)), end + 1)
+      let length = raw_chars.get(0) == Some('#')
+      let name = String::from_array(
+        if length {
+          raw_chars[1:]
+        } else {
+          raw_chars
+        },
+      )
+      if !valid_name(name) {
+        raise InvalidSyntax(
+          "invalid variable name: '\{String::from_array(raw_chars)}'",
+        )
       }
-      let name = raw_name
-      if name == "" || !is_name_start(name.iter().next().unwrap()) {
-        raise InvalidSyntax("invalid variable name: '\{name}'")
+      let part : WordPart = if length {
+        LengthVariable(name, quoted)
+      } else {
+        Variable(name, quoted)
       }
-      for char in name {
-        if !is_name_char(char) {
-          raise InvalidSyntax("invalid variable name: '\{name}'")
-        }
-      }
-      (Some(Variable(name, quoted)), end + 1)
+      (Some(part), end + 1)
     }
     char if is_name_start(char) => {
       let mut end = start + 2
@@ -310,8 +296,16 @@ fn io_number(chars : Array[Char], start : Int32) -> (Int32, Int32)? {
 }
 
 ///|
+priv enum Quote {
+  Unquoted
+  Single
+  Double
+}
+
+///|
 fn lex_input(
   script : String,
+  eof~ : Bool = true,
   fragment~ : Bool = false,
 ) -> Array[Token] raise ParseIssue {
   let chars : Array[Char] = script.iter().collect()
@@ -319,26 +313,36 @@ fn lex_input(
   let heredocs : Array[PendingHereDoc] = []
   let parts : Array[WordPart] = []
   let literal = StringBuilder()
-  let mut started = false
   let mut preserve_empty = false
-  let mut quote : Char? = None
+  fn in_word() -> Bool {
+    preserve_empty || !literal.is_empty() || !parts.is_empty()
+  }
+  fn emit_word() -> Unit {
+    if in_word() {
+      flush_literal(parts, literal)
+      tokens.push(WordToken({ parts: parts.copy(), preserve_empty, }))
+      parts.clear()
+      preserve_empty = false
+    }
+  }
+  let mut quote : Quote = Unquoted
   let mut i = 0
   while i < chars.length() {
     let char = chars[i]
     match quote {
-      Some('\'') => {
+      Single => {
         if char == '\'' {
           flush_literal(parts, literal, quoted=true)
-          quote = None
+          quote = Unquoted
         } else {
           literal.write_char(char)
         }
         i += 1
       }
-      Some('"') =>
+      Double =>
         if char == '"' {
           flush_literal(parts, literal, quoted=true)
-          quote = None
+          quote = Unquoted
           i += 1
         } else if char == '\\' {
           if i + 1 >= chars.length() {
@@ -372,25 +376,19 @@ fn lex_input(
           literal.write_char(char)
           i += 1
         }
-      Some(_) => raise InvalidSyntax("invalid internal quote state")
-      None =>
+      Unquoted =>
         if fragment &&
           (
             is_shell_space(char) ||
             char is ('\n' | ';' | '&' | '|' | '<' | '>' | '(' | ')' | '{' | '}')
           ) {
           literal.write_char(char)
-          started = true
           i += 1
         } else if is_shell_space(char) {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           i += 1
         } else if char == '\n' || char == ';' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           if char == ';' && i + 1 < chars.length() && chars[i + 1] == ';' {
             tokens.push(CaseEnd)
             i += 2
@@ -403,14 +401,13 @@ fn lex_input(
               i = consume_heredocs(chars, i, heredocs, tokens)
             }
           }
-        } else if char == '#' && !started {
+        } else if char == '#' && !in_word() {
           while i < chars.length() && chars[i] != '\n' {
             i += 1
           }
         } else if char == '\'' || char == '"' {
           flush_literal(parts, literal)
-          quote = Some(char)
-          started = true
+          quote = if char == '"' { Double } else { Single }
           preserve_empty = true
           i += 1
         } else if char == '\\' {
@@ -418,11 +415,13 @@ fn lex_input(
             raise IncompleteSyntax("script ends with an unmatched backslash")
           }
           if chars[i + 1] == '\n' {
+            if !eof && i + 2 == chars.length() {
+              raise IncompleteSyntax("continued line")
+            }
             i += 2
           } else {
             flush_literal(parts, literal)
             parts.push(QuotedText(chars[i + 1].to_string()))
-            started = true
             i += 2
           }
         } else if char == '$' {
@@ -432,18 +431,14 @@ fn lex_input(
             Some(value) => parts.push(value)
             None => literal.write_char('$')
           }
-          started = true
           i = next
         } else if char == '`' {
           flush_literal(parts, literal)
           let (part, next) = parse_backtick_input(chars, i, false)
           parts.push(part)
-          started = true
           i = next
         } else if char == '&' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           if i + 1 < chars.length() && chars[i + 1] == '&' {
             tokens.push(AndIf)
             i += 2
@@ -451,9 +446,7 @@ fn lex_input(
             raise InvalidSyntax("background execution is not supported")
           }
         } else if char == '|' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           if i + 1 < chars.length() && chars[i + 1] == '|' {
             tokens.push(OrIf)
             i += 2
@@ -461,7 +454,7 @@ fn lex_input(
             tokens.push(Pipe)
             i += 1
           }
-        } else if !started &&
+        } else if !in_word() &&
           io_number(chars, i) is Some((descriptor, operator_at)) {
           if descriptor < 0 || descriptor > 2 {
             raise InvalidSyntax(
@@ -488,9 +481,7 @@ fn lex_input(
             )
           }
         } else if char == '>' || char == '<' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           if chars.get(i + 1) == Some('&') {
             tokens.push(RedirectCopy(if char == '<' { 0 } else { 1 }))
             i += 2
@@ -523,43 +514,34 @@ fn lex_input(
             i += 1
           }
         } else if char == '(' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           tokens.push(LParen)
           i += 1
         } else if char == ')' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           tokens.push(RParen)
           i += 1
         } else if char == '{' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           tokens.push(LBrace)
           i += 1
         } else if char == '}' {
-          push_word(tokens, parts, literal, started, preserve_empty)
-          started = false
-          preserve_empty = false
+          emit_word()
           tokens.push(RBrace)
           i += 1
         } else {
           literal.write_char(char)
-          started = true
           i += 1
         }
     }
   }
-  if quote is Some(_) {
+  if !(quote is Unquoted) {
     raise IncompleteSyntax("unterminated quote")
   }
   if !heredocs.is_empty() {
     raise IncompleteSyntax("unterminated here-document")
   }
-  push_word(tokens, parts, literal, started, preserve_empty)
+  emit_word()
   while tokens.last() == Some(Sequence) {
     ignore(tokens.pop())
   }
