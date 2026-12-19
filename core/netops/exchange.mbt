@@ -88,7 +88,6 @@ pub struct ResponseScope {
   priv headers : Map[@http.CaseInsensitiveString, String]
   priv head : ResponseHead
   priv transport : Transport
-  priv mut closed : Bool
   priv mut received_bytes : Int64
 }
 
@@ -104,10 +103,7 @@ pub fn ResponseScope::sent_bytes(self : ResponseScope) -> Int64 {
 
 ///|
 pub fn ResponseScope::close(self : ResponseScope) -> Unit {
-  if !self.closed {
-    self.closed = true
-    self.wire.close()
-  }
+  self.wire.close()
 }
 
 ///|
@@ -126,7 +122,7 @@ fn Transport::timeout(
           "operation timed out during \{phase}",
         )
       }
-      limit.min(remaining.min(2147483647L).to_int())
+      remaining.min(limit.to_int64()).to_int()
     }
   }
 }
@@ -160,7 +156,7 @@ async fn ResponseScope::read_body(
   receive_trailer? : async (Bytes) -> Unit,
   receive_framing? : async (Bytes) -> Unit,
 ) -> BodyRead {
-  guard !self.closed && max_len > 0 else {
+  guard !self.wire.closed && max_len > 0 else {
     raise transfer_error(
       ReceiveFailure,
       "response scope is closed or read bound is invalid",
@@ -173,21 +169,6 @@ async fn ResponseScope::read_body(
   let result = @async.with_timeout_opt(timeout, () => {
     self.wire.read_some(max_len~, receive_trailer?, receive_framing?)
   }) catch {
-    @io.ReaderError::UnexpectedEof =>
-      return Incomplete(
-        match self.wire.body {
-          Fixed(_) => FixedPayload
-          ChunkData(_) => ChunkPayload
-          ChunkSize => ChunkSizeLine
-          ChunkSeparator => ChunkSeparatorBytes
-          Trailers => TrailerFields
-          _ =>
-            raise transfer_error(
-              ReceiveFailure,
-              "unexpected response EOF state",
-            )
-        },
-      )
     TransferError(..) as error => raise error
     error =>
       raise transfer_error(
@@ -195,14 +176,13 @@ async fn ResponseScope::read_body(
         "response body read failed: \{error}",
       )
   }
-  match result {
-    Some(Some(bytes)) => {
-      self.received_bytes += bytes.length().to_int64()
-      Data(bytes)
-    }
-    Some(None) => End
-    None => raise timeout_error("response body", timeout)
+  guard result is Some(read) else {
+    raise timeout_error("response body", timeout)
   }
+  if read is Data(bytes) {
+    self.received_bytes += bytes.length().to_int64()
+  }
+  read
 }
 
 ///|
@@ -239,8 +219,7 @@ pub async fn[T] with_response(
       raise with_failure_context(error, failure_context(Connection))
     error => raise error
   }
-  let closed = Ref(false)
-  defer (if !closed.val { wire.close() })
+  defer wire.close()
   let (head, headers) = exchange_request(
     wire,
     request,
@@ -255,17 +234,6 @@ pub async fn[T] with_response(
     response_length?,
     status_has_body?,
   )
-  let scope = {
-    wire,
-    head,
-    headers,
-    transport,
-    closed: false,
-    received_bytes: 0L,
-  }
-  defer {
-    scope.close()
-    closed.val = true
-  }
+  let scope = { wire, head, headers, transport, received_bytes: 0L, }
   consume(scope)
 }

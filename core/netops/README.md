@@ -31,7 +31,14 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - HTTP/1.0 and HTTP/1.1 support fixed-length, chunked, close-delimited and
   bodyless responses. The scope returns encoded bytes. The optional `receive_framing` callback receives validated chunk size lines, separators and trailer lines in wire order. Pass a content coding
   to `ResponseBodyReader` for optional streaming decoding. Earlier body bytes can
-  be delivered before a later framing failure.
+  be delivered before a later framing failure. A framing callback error propagates
+  as a failure. Only a premature end of the input yields `Incomplete`.
+- Empty chunks leave the decoder unchanged, including after a complete gzip member.
+  A rate-limited reader checks its deadline before delivering each input block,
+  even if that block requires no delay.
+- Before appending a resumed 206 response, call `resumed_range` with the existing
+  byte count. It accepts the `bytes` unit in any letter case, checks decimal
+  positions and compares the span with the admitted length when available.
 - The exchange can select an IP family, a direct TCP endpoint, keepalive
   settings and a PEM trust file. The URL still supplies the TLS server name.
 - A header reader can supply its admitted body length through `response_length`.

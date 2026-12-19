@@ -13,6 +13,7 @@ async test "response decoding handles split gzip members and output larger than 
   reader.write(first[first.length() - 1:].to_owned() + last, bytes => {
     output.write_bytesview(bytes)
   })
+  reader.write(b"", _ => fail("empty input must not start a new gzip member"))
   reader.finish()
   assert_eq(output.to_bytes(), data + b"end")
 }
@@ -32,5 +33,20 @@ async test "deflate flushes pending output and incomplete streams fail on finish
     TransferError(kind~, ..) => assert_eq(kind, ReceiveFailure)
   } noraise {
     _ => fail("accepted truncated deflate stream")
+  }
+}
+
+///|
+async test "an expired rate limit deadline stops output even when no sleep is due" {
+  let reader = ResponseBodyReader::new(
+    None,
+    rate=1000000L,
+    deadline=@async.now() - 1L,
+  )
+  try reader.write(b"x", _ => fail("output after deadline")) catch {
+    TransferError(kind~, ..) => assert_eq(kind, TimeoutFailure)
+    error => raise error
+  } noraise {
+    _ => fail("expired deadline was ignored")
   }
 }

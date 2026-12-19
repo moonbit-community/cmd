@@ -133,21 +133,21 @@ fn idna_map_host(
   let mut count = 0
   for character in host {
     let replacement = match idna_mapping(character) {
-      Valid | Std3Valid => character.to_string()
-      Ignored => ""
+      Ignored => continue
       Disallowed => raise InvalidName
-      Mapped(value) | Std3Mapped(value) => value
-      Deviation(value) =>
-        if transitional {
-          value
-        } else {
-          character.to_string()
-        }
+      Valid | Std3Valid => None
+      Deviation(_) if !transitional => None
+      Mapped(value) | Std3Mapped(value) | Deviation(value) => Some(value)
     }
-    count += replacement.iter().count()
+    if replacement is Some(value) {
+      mapped.write_string(value)
+      count += value.iter().count()
+    } else {
+      mapped.write_char(character)
+      count += 1
+    }
     // libidn2 bounds mapped codepoints before NFC and encoded DNS lengths.
     guard count < 255 else { raise InvalidName }
-    mapped.write_string(replacement)
   }
   @normalization.nfc(mapped.to_string())
 }
@@ -158,19 +158,25 @@ fn idna_convert_pass(
   transitional : Bool,
 ) -> String raise HostNameError {
   let mapped = idna_map_host(host, transitional)
-  let labels = mapped.split(".").map(label => label.to_owned()).to_array()
   let encoded : Array[String] = []
-  let mut length = 0
-  for index, label in labels {
+  for part in mapped.split(".") {
+    let label = part.to_owned()
     let ace = label.has_prefix("xn--")
-    let unicode = if ace { idna_decode(label) } else { label }
-    idna_basic_label(unicode, transitional && !ace)
+    let unicode = if ace {
+      let decoded = idna_decode(label)
+      guard @normalization.nfc(decoded) == decoded else { raise InvalidName }
+      decoded
+    } else {
+      label
+    }
+    let characters = unicode.iter().to_array()
+    idna_basic_label(characters, transitional && !ace)
     let ascii = if !ace &&
-      label.iter().all(character => character.to_int() < 128) {
+      characters.iter().all(character => character.to_int() < 128) {
       label
     } else {
       if !transitional {
-        idna_nontransitional_label(unicode)
+        idna_nontransitional_label(characters)
       }
       let result = idna_encode(unicode)
       if ace {
@@ -181,13 +187,13 @@ fn idna_convert_pass(
       result
     }
     guard ascii.length() <= 63 else { raise InvalidName }
-    let last = index + 1 == labels.length()
-    let limit = if ascii.is_empty() && last { 254 } else { 253 }
-    guard length + ascii.length() <= limit else { raise InvalidName }
     encoded.push(ascii)
-    length += ascii.length() + (if last { 0 } else { 1 })
   }
-  encoded.join(".")
+  let name = encoded.join(".")
+  guard name.length() <= (if name.has_suffix(".") { 254 } else { 253 }) else {
+    raise InvalidName
+  }
+  name
 }
 
 ///|

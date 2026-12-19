@@ -53,27 +53,15 @@ fn split_fragment(value : String) -> String {
 }
 
 ///|
-fn split_query(value : String) -> (String, String?) {
-  match value.find("?") {
-    Some(index) =>
-      (value[:index].to_owned(), Some(value[index + 1:].to_owned()))
+fn split_query(value : StringView) -> (StringView, String?) {
+  match value.split_once("?") {
+    Some((path, query)) => (path, Some(query.to_owned()))
     None => (value, None)
   }
 }
 
 ///|
-fn first_authority_separator(value : String) -> Int32? {
-  let slash = value.find("/")
-  let query = value.find("?")
-  match (slash, query) {
-    (Some(left), Some(right)) => Some(left.min(right))
-    (Some(index), None) | (None, Some(index)) => Some(index)
-    (None, None) => None
-  }
-}
-
-///|
-fn parse_port(value : String) -> Int32 raise TransferError {
+fn parse_port(value : StringView) -> Int32 raise TransferError {
   if value == "" {
     raise invalid_url("empty URL port")
   }
@@ -96,21 +84,21 @@ fn parse_host_port(value : String) -> (String, Int32?) raise TransferError {
       raise invalid_url("unterminated IPv6 URL host")
     }
     let host = value[:close + 1].to_owned()
-    let suffix = value[close + 1:].to_owned()
+    let suffix = value[close + 1:]
     if suffix == "" {
       return (host, None)
     }
     if !suffix.has_prefix(":") {
       raise invalid_url("invalid text after IPv6 URL host")
     }
-    return (host, Some(parse_port(suffix[1:].to_owned())))
+    return (host, Some(parse_port(suffix[1:])))
   }
   match value.rev_split_once(":") {
     Some((host, port)) if !host.contains(":") => {
       if host.is_empty() {
         raise invalid_url("URL host is empty")
       }
-      (host.to_owned(), Some(parse_port(port.to_owned())))
+      (host.to_owned(), Some(parse_port(port)))
     }
     _ => (value, None)
   }
@@ -119,10 +107,10 @@ fn parse_host_port(value : String) -> (String, Int32?) raise TransferError {
 ///|
 pub fn parse_absolute_url(value : String) -> ParsedUrl raise TransferError {
   let value = split_fragment(value)
-  guard value.find(":") is Some(colon) else {
+  guard value.split_once(":") is Some((scheme, remainder)) else {
     raise invalid_url("URL is missing a scheme")
   }
-  let scheme = value[:colon].to_owned().to_lower()
+  let scheme = scheme.to_lower().to_owned()
   if !valid_scheme(scheme) {
     raise invalid_url("invalid URL scheme")
   }
@@ -134,27 +122,19 @@ pub fn parse_absolute_url(value : String) -> ParsedUrl raise TransferError {
       context=None,
     )
   }
-  let remainder = value[colon + 1:].to_owned()
-  if !remainder.has_prefix("//") {
+  guard remainder.strip_prefix("//") is Some(rest) else {
     raise invalid_url("HTTP URL is missing // before the host")
   }
-  let after_slashes = remainder[2:].to_owned()
-  let (authority, path_and_query) = match
-    first_authority_separator(after_slashes) {
-    Some(index) =>
-      (after_slashes[:index].to_owned(), after_slashes[index:].to_owned())
-    None => (after_slashes, "")
-  }
-  if authority == "" {
-    raise invalid_url("URL host is empty")
+  let (resource, query) = split_query(rest)
+  let (authority, path) = match resource.find("/") {
+    Some(slash) => (resource[:slash].to_owned(), resource[slash:].to_owned())
+    None => (resource.to_owned(), "/")
   }
   let (user_info, endpoint) = match authority.rev_split_once("@") {
     Some((user, endpoint)) => (Some(user.to_owned()), endpoint.to_owned())
     None => (None, authority)
   }
   let (host, port) = parse_host_port(endpoint)
-  let (path, query) = split_query(path_and_query)
-  let path = if path == "" { "/" } else { path }
   {
     scheme,
     authority,
@@ -176,7 +156,7 @@ pub fn ParsedUrl::origin(self : ParsedUrl) -> String {
 
 ///|
 pub fn ParsedUrl::origin_key(self : ParsedUrl) -> String {
-  let port = self.port.unwrap_or(if self.scheme == "https" { 443 } else { 80 })
+  let port = self.socket_port()
   self.scheme + "://" + self.host.to_lower() + ":" + port.to_string()
 }
 
@@ -267,7 +247,8 @@ pub fn resolve_location(
   if reference.has_prefix("//") {
     return parse_absolute_url(base.scheme + ":" + reference)
   }
-  let (reference_path, reference_query) = split_query(reference)
+  let (path, reference_query) = split_query(reference)
+  let reference_path = path.to_owned()
   let resolved : (String, String?) = if reference_path == "" {
     let query = match reference_query {
       Some(value) => Some(value)
@@ -299,27 +280,22 @@ pub fn hex_value(char : Char) -> Int32? {
 
 ///|
 pub fn percent_decode(value : String) -> String {
-  let bytes : Array[Byte] = []
   let encoded = @utf8.encode(value)
+  let bytes = Buffer()
   let mut index = 0
   while index < encoded.length() {
-    if encoded[index] == b'%' && index + 2 < encoded.length() {
-      let high_char = encoded[index + 1].to_char()
-      let low_char = encoded[index + 2].to_char()
-      guard hex_value(high_char) is Some(high) &&
-        hex_value(low_char) is Some(low) else {
-        bytes.push(encoded[index])
-        index += 1
-        continue
-      }
-      bytes.push(((high << 4) | low).to_byte())
+    if encoded[index] == b'%' &&
+      index + 2 < encoded.length() &&
+      hex_value(encoded[index + 1].to_char()) is Some(high) &&
+      hex_value(encoded[index + 2].to_char()) is Some(low) {
+      bytes.write_byte(((high << 4) | low).to_byte())
       index += 3
     } else {
-      bytes.push(encoded[index])
+      bytes.write_byte(encoded[index])
       index += 1
     }
   }
-  @utf8.decode(Bytes::from_array(bytes)) catch {
+  @utf8.decode(bytes.to_bytes()) catch {
     _ => value
   }
 }
@@ -362,8 +338,7 @@ pub fn matches_no_proxy(host : String, list : String) -> Bool {
       }
     } else {
       match raw.rev_find(":") {
-        Some(index) if !raw[:index].to_owned().contains(":") =>
-          raw[:index].to_owned()
+        Some(index) if !raw[:index].contains(":") => raw[:index].to_owned()
         _ => raw
       }
     }

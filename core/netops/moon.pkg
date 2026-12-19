@@ -11,6 +11,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/async/tls",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/int",
   "moonbitlang/core/string",
   "moonbit-community/normalization",
   "moonbit-community/punycode",

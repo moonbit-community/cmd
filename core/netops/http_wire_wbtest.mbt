@@ -52,6 +52,18 @@ async test "response header limit counts fields rather than the terminating blan
 }
 
 ///|
+async fn complete_body(scope : ResponseScope) -> Bytes {
+  let body = Buffer()
+  for ;; {
+    match scope.read() {
+      Data(bytes) => body.write_bytesview(bytes)
+      End => return body.to_bytes()
+      Incomplete(_) => fail("expected a complete response")
+    }
+  }
+}
+
+///|
 async test "wire chunked framing overrides Content-Length and accepts extensions and trailers" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
@@ -66,15 +78,7 @@ async test "wire chunked framing overrides Content-Length and accepts extensions
           assert_true(
             scope.head().fields.contains(http_header("Content-Length", "999")),
           )
-          let body = Buffer()
-          for ;; {
-            match scope.read() {
-              Data(bytes) => body.write_bytesview(bytes)
-              End => break
-              Incomplete(_) => fail("complete fixture reported partial framing")
-            }
-          }
-          assert_eq(body.to_bytes(), b"hello")
+          assert_eq(complete_body(scope), b"hello")
         },
       )
     })
@@ -107,31 +111,35 @@ async test "wire unknown length uploads stream independent chunks and a final te
       let parsed = parse_absolute_url(
         "http://127.0.0.1:\{server.local_addr().port.to_int()}/upload",
       )
-      let transport : Transport = {
-        proxy: None,
-        verify_tls: true,
-        connect_timeout_ms: 10000,
-        idle_timeout_ms: 10000,
-        deadline_ms: None,
-      }
+      let transport = exchange_test_transport()
       let wire = open_transport(parsed, transport)
       defer wire.close()
-      wire.start_exchange(
-        {
-          target: parsed,
-          host: parsed.endpoint,
-          request_method: Post,
-          headers: [],
-          body: StdinBody,
-          chunked: true,
-        },
-        transport,
-        Http11,
-      )
-      wire.write_exchange_payload(b"0123456789abcde", transport)
-      wire.write_exchange_payload(b"", transport)
-      wire.write_exchange_payload(b"0123456789abcdef", transport)
-      wire.write_exchange_body(EmptyBody, transport)
+      let request : Request = {
+        target: parsed,
+        host: parsed.endpoint,
+        request_method: Post,
+        headers: [],
+        body: StdinBody,
+        chunked: true,
+      }
+      // A rejected request must leave the connection untouched.
+      try
+        wire.start_exchange(
+          { ..request, headers: [http_header("Content-Length", "31")], },
+          transport,
+          Http10,
+        )
+      catch {
+        TransferError(kind~, ..) => assert_eq(kind, UploadFailure)
+        error => raise error
+      } noraise {
+        _ => fail("HTTP/1.0 accepted a chunked upload")
+      }
+      let upload = wire.start_exchange(request, transport, Http11)
+      upload.write(b"0123456789abcde")
+      upload.write(b"")
+      upload.write(b"0123456789abcdef")
+      upload.send(EmptyBody)
       assert_eq(wire.request_payload_bytes, 31L)
       let (response, _) = wire.response(Post)
       assert_eq(response.code, 200)
@@ -155,15 +163,7 @@ async test "an ignored length preserves the original response fields and reads u
           assert_eq(scope.head().framing, CloseDelimited)
           assert_eq(scope.content_length(), None)
           assert_eq(scope.header("content-length"), Some("2"))
-          let body = Buffer()
-          for ;; {
-            match scope.read() {
-              Data(bytes) => body.write_bytesview(bytes)
-              End => break
-              Incomplete(_) => fail("unexpected incomplete response")
-            }
-          }
-          assert_eq(body.to_bytes(), b"hello")
+          assert_eq(complete_body(scope), b"hello")
         },
       )
     })
@@ -179,4 +179,65 @@ test "status-specific body handling preserves HEAD and successful CONNECT framin
       response_has_body(code, request_method, status_has_body=_ => true),
     )
   }
+}
+
+///|
+async test "a framing callback failure cannot turn into a peer EOF" {
+  @async.with_timeout(5000, () => {
+    @async.with_task_group(group => {
+      let server = serve_raw_response(
+        group, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\nx\r\n0\r\n\r\n",
+      )
+      with_response(
+        exchange_test_request(server.local_addr().port.to_int()),
+        exchange_test_transport(),
+        scope => {
+          try
+            scope.read(receive_framing=_ => raise @io.ReaderError::UnexpectedEof)
+          catch {
+            TransferError(kind~, context~, ..) => {
+              assert_eq(kind, ReceiveFailure)
+              assert_eq(
+                context,
+                Some(failure_context(ResponseBody, framing=Chunked)),
+              )
+            }
+            error => raise error
+          } noraise {
+            _ => fail("framing callback error was swallowed")
+          }
+        },
+      )
+    })
+  })
+}
+
+///|
+async test "HTTP line limit counts fragmented bytes including CR before LF" {
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      for length in [65536, 65537] {
+        let value = "a".repeat(length - 4)
+        let server = serve_raw_response(
+          group,
+          "HTTP/1.1 204 No Content\r\nX: " + value + "\r\n\r\n",
+        )
+        try
+          with_response(
+            exchange_test_request(server.local_addr().port.to_int()),
+            exchange_test_transport(),
+            scope => assert_eq(scope.header("X"), Some(value)),
+          )
+        catch {
+          TransferError(kind~, ..) => {
+            assert_eq(length, 65537)
+            assert_eq(kind, ReceiveFailure)
+          }
+          error => raise error
+        } noraise {
+          _ => assert_eq(length, 65536)
+        }
+      }
+    })
+  })
 }

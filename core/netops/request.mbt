@@ -2,8 +2,8 @@
 /// Split an HTTP field without interpreting its value octets. A caller owns
 /// admission of non-framing metadata; the transport validates framing later.
 pub fn parse_header_line(line : Bytes) -> HttpHeader? {
-  guard line.to_array().search(b':') is Some(colon) else { return None }
-  let name = @utf8.decode_lossy(line[:colon].to_owned())
+  guard line.find(b":") is Some(colon) else { return None }
+  let name = @utf8.decode_lossy(line[:colon])
   let mut start = colon + 1
   let mut end = line.length()
   while start < end && (line[start] == b' ' || line[start] == b'\t') {
@@ -20,40 +20,40 @@ pub fn validate_headers(
   headers : ArrayView[HttpHeader],
 ) -> Unit raise TransferError {
   for header in headers {
-    let bytes = header.bytes()
-    if !wire_token(header.name) ||
-      (header.octets is None && header.value.contains("\r")) ||
-      bytes.to_array().contains(b'\n') ||
-      header.value != @utf8.decode_lossy(bytes) {
-      raise transfer_error(
-        ProtocolFailure,
-        "invalid HTTP header '\{header.name}'",
-      )
-    }
-    let name = header.name.to_lower()
-    if name == "host" || name == "transfer-encoding" {
-      raise transfer_error(
-        ProtocolFailure,
-        "HTTP header '\{header.name}' is managed by the transport",
-      )
-    }
+    ignore(header.validated_field())
   }
 }
 
 ///|
-priv struct HeaderFields {
-  fields : Array[HttpHeader]
+fn HttpHeader::validated_field(
+  self : HttpHeader,
+) -> (String, Bytes) raise TransferError {
+  let bytes = self.bytes()
+  if !wire_token(self.name) ||
+    (self.octets is None && self.value.contains("\r")) ||
+    bytes.find(b"\n") is Some(_) ||
+    self.value != @utf8.decode_lossy(bytes) {
+    raise transfer_error(ProtocolFailure, "invalid HTTP header '\{self.name}'")
+  }
+  let name = self.name.to_lower()
+  if name is ("host" | "transfer-encoding") {
+    raise transfer_error(
+      ProtocolFailure,
+      "HTTP header '\{self.name}' is managed by the transport",
+    )
+  }
+  (name, bytes)
 }
 
 ///|
-fn HeaderFields::get(self : HeaderFields, name : String) -> String? {
-  let name = name.to_lower()
-  for header in self.fields {
-    if header.name.to_lower() == name {
-      return Some(header.value)
-    }
+async fn open_request_file(path : String) -> @fs.File {
+  @fs.open(path, mode=ReadOnly) catch {
+    error =>
+      raise transfer_error(
+        InputFailure,
+        "cannot open request body '\{path}': \{error}",
+      )
   }
-  None
 }
 
 ///|
@@ -62,13 +62,7 @@ pub async fn RequestBody::length(body : RequestBody) -> Int64? {
     EmptyBody => None
     BytesBody(data) => Some(data.length().to_int64())
     FileBody(path) => {
-      let file = @fs.open(path, mode=ReadOnly) catch {
-        err =>
-          raise transfer_error(
-            InputFailure,
-            "cannot open request body '\{path}': \{err}",
-          )
-      }
+      let file = open_request_file(path)
       defer file.close()
       Some(file.size()) catch {
         err =>

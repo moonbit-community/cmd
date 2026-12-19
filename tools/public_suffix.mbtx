@@ -11,6 +11,13 @@ import {
 ----
 
 ///|
+priv enum RuleKind {
+  Exact
+  Wildcard
+  Exception
+}
+
+///|
 fn ascii_rule(rule : String) -> String raise {
   let labels : Array[String] = []
   for label in rule.split(".") {
@@ -76,11 +83,11 @@ async fn main {
       }
       records.insert(line)
       let (kind, rule) = if line.has_prefix("!") {
-        (2, line[1:].to_owned())
+        (RuleKind::Exception, line[1:].to_owned())
       } else if line.has_prefix("*.") {
-        (1, line[2:].to_owned())
+        (Wildcard, line[2:].to_owned())
       } else {
-        (0, line)
+        (Exact, line)
       }
       guard !rule.is_empty() &&
         !rule.contains("*") &&
@@ -89,19 +96,21 @@ async fn main {
         fail("unsupported public suffix syntax: " + line)
       }
       for spelling in [rule, ascii_rule(rule)] {
-        queries.push(spelling)
-        answers.push(if kind == 2 { "0" } else { "1" })
-        if kind == 1 {
-          queries.push("pinned-probe." + spelling)
-          answers.push("1")
+        if args[0] == "oracle" {
+          queries.push(spelling)
+          answers.push(if kind is Exception { "0" } else { "1" })
+          if kind is Wildcard {
+            queries.push("pinned-probe." + spelling)
+            answers.push("1")
+          }
         }
         match kind {
-          0 => exact.insert(spelling)
-          1 => {
+          Exact => exact.insert(spelling)
+          Wildcard => {
             wildcard.insert(spelling)
             exact.insert(spelling)
           }
-          _ => exception.insert(spelling)
+          Exception => exception.insert(spelling)
         }
       }
     }

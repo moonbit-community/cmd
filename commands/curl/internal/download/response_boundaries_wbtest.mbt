@@ -16,7 +16,7 @@ async test "resumed chunked and close delimited bodies must satisfy their Conten
           } else {
             payload
           }
-          let wire = "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 3-5/6\r\n" +
+          let wire = "HTTP/1.1 206 Partial Content\r\nContent-Range: Bytes 3-5/6\r\n" +
             (if chunked {
               "Transfer-Encoding: chunked\r\n"
             } else {

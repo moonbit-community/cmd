@@ -137,7 +137,9 @@ For users upgrading from November 28, the following versions changed observable 
 
 In the workspace, `expand` and `unexpand` share [tab-stop lookup](performance/streams.md#display-columns-and-quoting) and overflow diagnostics. Both select the first stop strictly beyond the current column, including after a backspace. A trailing `/N` aligns to multiples of N, while `+N` counts from the last explicit stop.
 
-HTTP response framing and range validation are shared by `curl` and `wget`. Each command still decides how to handle an incomplete transfer and when to commit file output.
+For a resumed 206 response, `curl` and `wget` match the `bytes` unit without regard to letter case. Positions and any explicit total must contain only decimal digits. Both commands check the start offset and advertised span before appending. Each command decides how to handle an incomplete transfer and when to commit file output.
+
+An empty decoder input leaves a completed gzip member intact. Rate-limited reads observe the deadline even when no delay is due. An error from a chunk framing or trailer callback propagates as a failure even when the callback reports an unexpected EOF.
 
 Wget resumes a named `-O` output with `-c`. `--start-pos` takes precedence and positive offsets suppress saved headers. `-O` disables timestamp checks. The combinations `-N -nc`, `-q -v` and `--method` with POST shortcuts exit 1. `-E` assumes HTML when the server omits the media type. Filename restrictions use `lowercase` and `uppercase`. The `windows` and `vms` filename modes use `@` before a query. With ASCII input, `--no-iri` preserves unreserved percent escapes in the HTTP request target.
 

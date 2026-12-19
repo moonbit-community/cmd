@@ -38,33 +38,22 @@ async test "Wget HEAD partial responses require an actual Range request" {
 }
 
 ///|
-async test "final header EOF retains completed fields" {
+async test "wget accepts EOF after a partial first field without delivering body bytes" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let server = serve_raw_response(group, "HTTP/1.1 200 OK\r\nContent-Len")
-      let result = try
-        transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
-          DiscardOutput,
-          options(),
-        )
-      catch {
-        @netops.TransferError(kind~, context~, ..) => {
-          assert_eq(kind, ReceiveFailure)
-          assert_eq(context, Some(failure_context(ResponseHeaders)))
-          None
-        }
-        error => raise error
-      } noraise {
-        result => Some(result.received)
-      }
-      assert_eq(result, Some(0L))
+      let result = transfer(
+        "http://127.0.0.1:\{server.addr.port()}/",
+        DiscardOutput,
+        options(),
+      )
+      assert_eq(result.received, 0L)
     })
   })
 }
 
 ///|
-async test "Wget  accepts only calibrated chunk EOF states" {
+async test "Wget accepts EOF in chunk data or trailers and rejects it in size lines and separators" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       for
@@ -112,7 +101,7 @@ async test "Wget  accepts only calibrated chunk EOF states" {
 }
 
 ///|
-async test "Wget 416  preserves outputs independently of range metadata or resume state" {
+async test "Wget 416 preserves outputs independently of range metadata or resume state" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wget-416-")
@@ -177,6 +166,10 @@ async test "Wget range mismatch is a receive failure and a complete shorter resp
         (response, success) in [
           (
             "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 9-10/11\r\nContent-Length: 2\r\n\r\nxy",
+            false,
+          ),
+          (
+            "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes +8-9/10\r\nContent-Length: 2\r\n\r\nxy",
             false,
           ),
           ("HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nabcdef", true),
