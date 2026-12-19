@@ -5,16 +5,8 @@ fn byte_is_alphanumeric(byte : Byte) -> Bool {
 
 ///|
 pub fn mode_from_flags(flags : Int32) -> CompareMode {
-  for
-    (mode, flag) in [
-      (Random, 16),
-      (Numeric, 1),
-      (GeneralNumeric, 2),
-      (HumanNumeric, 4),
-      (Month, 8),
-      (Version, 32),
-    ] {
-    if (flags & flag) != 0 {
+  for mode in [Random, Numeric, GeneralNumeric, HumanNumeric, Month, Version] {
+    if (flags & ordering_flag(mode)) != 0 {
       return mode
     }
   }
@@ -37,9 +29,6 @@ pub fn ordering_flag(mode : CompareMode) -> Int32 {
 ///|
 fn add_ordering(modifiers : Modifiers, mode : CompareMode) -> Unit {
   modifiers.ordering_modes = modifiers.ordering_modes | ordering_flag(mode)
-  if mode != Version || modifiers.mode == Lexical {
-    modifiers.mode = mode
-  }
 }
 
 ///|
@@ -86,67 +75,12 @@ pub fn validate_ordering(modifiers : Modifiers) -> Unit raise CliError {
 }
 
 ///|
-fn apply_modifier(
-  modifier : Char,
-  modifiers : Modifiers,
-  local_ordering : Ref[Bool],
-) -> Unit raise CliError {
-  match modifier {
-    'b' => modifiers.ignore_leading_blanks = true
-    'd' => {
-      modifiers.dictionary_order = true
-      local_ordering.val = true
-    }
-    'f' => {
-      modifiers.fold_case = true
-      local_ordering.val = true
-    }
-    'g' => {
-      add_ordering(modifiers, GeneralNumeric)
-      local_ordering.val = true
-    }
-    'h' => {
-      add_ordering(modifiers, HumanNumeric)
-      local_ordering.val = true
-    }
-    'i' => {
-      modifiers.ignore_nonprinting = true
-      local_ordering.val = true
-    }
-    'M' => {
-      add_ordering(modifiers, Month)
-      local_ordering.val = true
-    }
-    'n' => {
-      add_ordering(modifiers, Numeric)
-      local_ordering.val = true
-    }
-    'R' => {
-      add_ordering(modifiers, Random)
-      local_ordering.val = true
-    }
-    'r' => {
-      modifiers.reverse = true
-      local_ordering.val = true
-    }
-    'V' => {
-      add_ordering(modifiers, Version)
-      local_ordering.val = true
-    }
-    _ =>
-      raise CliError(
-        "sort: invalid field specification modifier: '\{modifier}'",
-      )
-  }
-}
-
-///|
 fn parse_position(
-  text : String,
+  text : StringView,
   spec : String,
-  inherited : Modifiers,
+  modifiers : Modifiers,
   end_position : Bool,
-) -> (Position, Modifiers, Bool) raise CliError {
+) -> (Position, Bool) raise CliError {
   let mut index = 0
   while index < text.length() && text[index] is ('0'..<='9') {
     index += 1
@@ -177,7 +111,47 @@ fn parse_position(
       raise CliError("sort: character offset is zero: '\{spec}'")
     }
   }
-  let modifiers : Modifiers = {
+  let mut skip_blanks = false
+  for modifier in text[index:] {
+    match modifier {
+      'b' => skip_blanks = true
+      'd' => modifiers.dictionary_order = true
+      'f' => modifiers.fold_case = true
+      'g' => add_ordering(modifiers, GeneralNumeric)
+      'h' => add_ordering(modifiers, HumanNumeric)
+      'i' => modifiers.ignore_nonprinting = true
+      'M' => add_ordering(modifiers, Month)
+      'n' => add_ordering(modifiers, Numeric)
+      'R' => add_ordering(modifiers, Random)
+      'r' => modifiers.reverse = true
+      'V' => add_ordering(modifiers, Version)
+      _ =>
+        raise CliError(
+          "sort: invalid field specification modifier: '\{modifier}'",
+        )
+    }
+  }
+  ({ field, character, skip_blanks, }, index != text.length())
+}
+
+///|
+pub fn parse_key(
+  spec : String,
+  inherited : Modifiers,
+) -> KeySpec raise CliError {
+  let (first, last) = match spec.split_once(",") {
+    Some((first, last)) => {
+      guard !last.is_empty() && !last.contains(",") else {
+        raise CliError("sort: invalid key specification: '\{spec}'")
+      }
+      (first, Some(last))
+    }
+    None => (spec[:], None)
+  }
+  if first.is_empty() {
+    raise CliError("sort: invalid key specification: '\{spec}'")
+  }
+  let flags : Modifiers = {
     ignore_leading_blanks: false,
     dictionary_order: false,
     fold_case: false,
@@ -186,107 +160,26 @@ fn parse_position(
     ordering_modes: 0,
     reverse: false,
   }
-  let local_ordering = Ref(false)
-  for modifier in text[index:] {
-    apply_modifier(modifier, modifiers, local_ordering)
+  let (start, start_local) = parse_position(first, spec, flags, false)
+  let (end, end_local) = match last {
+    Some(text) => {
+      let (position, has_flags) = parse_position(text, spec, flags, true)
+      (Some(position), has_flags)
+    }
+    None => (None, false)
   }
-  let skip_blanks = modifiers.ignore_leading_blanks
-  if !local_ordering.val {
-    modifiers.dictionary_order = inherited.dictionary_order
-    modifiers.fold_case = inherited.fold_case
-    modifiers.ignore_nonprinting = inherited.ignore_nonprinting
-    modifiers.mode = inherited.mode
-    modifiers.ordering_modes = inherited.ordering_modes
-    modifiers.reverse = inherited.reverse
+  // Any local modifier replaces the global flags. Only b is positional.
+  if start_local || end_local {
+    flags.mode = mode_from_flags(flags.ordering_modes)
+    return { start, end, modifiers: flags, }
   }
   if inherited.ignore_leading_blanks {
-    modifiers.ignore_leading_blanks = true
-  }
-  (
-    {
-      field,
-      character,
-      skip_blanks: skip_blanks || inherited.ignore_leading_blanks,
-    },
-    modifiers,
-    local_ordering.val,
-  )
-}
-
-///|
-pub fn parse_key(
-  spec : String,
-  inherited : Modifiers,
-) -> KeySpec raise CliError {
-  let pieces : Array[String] = spec
-    .split(",")
-    .map(piece => piece.to_owned())
-    .collect()
-  if pieces.length() > 2 || pieces.is_empty() || pieces[0] == "" {
-    raise CliError("sort: invalid key specification: '\{spec}'")
-  }
-  let (start, start_modifiers, start_local) = parse_position(
-    pieces[0],
-    spec,
-    inherited,
-    false,
-  )
-  let mut modifiers = start_modifiers
-  let end = if pieces.length() == 2 {
-    if pieces[1] == "" {
-      raise CliError("sort: invalid key specification: '\{spec}'")
+    let skip = fn(p : Position) { { ..p, skip_blanks: true, } }
+    return {
+      start: skip(start),
+      end: end.map(skip),
+      modifiers: { ..inherited, ignore_leading_blanks: false, },
     }
-    let (position, end_modifiers, end_local) = parse_position(
-      pieces[1],
-      spec,
-      inherited,
-      true,
-    )
-    if start_local || end_local {
-      modifiers = {
-        ignore_leading_blanks: start_modifiers.ignore_leading_blanks,
-        dictionary_order: (start_local && start_modifiers.dictionary_order) ||
-        (end_local && end_modifiers.dictionary_order),
-        fold_case: (start_local && start_modifiers.fold_case) ||
-        (end_local && end_modifiers.fold_case),
-        ignore_nonprinting: (start_local && start_modifiers.ignore_nonprinting) ||
-        (end_local && end_modifiers.ignore_nonprinting),
-        mode: if end_local && end_modifiers.mode != Lexical {
-          end_modifiers.mode
-        } else if start_local {
-          start_modifiers.mode
-        } else {
-          Lexical
-        },
-        ordering_modes: (if start_local {
-          start_modifiers.ordering_modes
-        } else {
-          0
-        }) |
-        (if end_local { end_modifiers.ordering_modes } else { 0 }),
-        reverse: (start_local && start_modifiers.reverse) ||
-        (end_local && end_modifiers.reverse),
-      }
-    } else {
-      modifiers = inherited
-    }
-    Some(position)
-  } else {
-    None
   }
-  if modifiers.ordering_modes != 0 {
-    modifiers.mode = mode_from_flags(modifiers.ordering_modes)
-  }
-  if end is Some(position) &&
-    (
-      position.field < start.field ||
-      (
-        position.field == start.field &&
-        position.character != 0 &&
-        position.character < start.character
-      )
-    ) {
-    raise CliError("sort: invalid key specification: '\{spec}'")
-  }
-  { start, end, modifiers, }
+  { start, end, modifiers: inherited, }
 }

@@ -1,12 +1,10 @@
 ///|
 priv struct Context {
   out : Array[Byte]
-  args : Array[String]
+  args : ArrayView[String]
   mut arg_index : Int32
   messages : Array[String]
   mut exit_error : Bool
-  mut stop : Bool
-  mut fatal : String?
 }
 
 ///|
@@ -303,28 +301,14 @@ fn emit_float(
 }
 
 ///|
-fn emit_b(ctx : Context, text : String) -> Unit {
-  let chars : Array[Char] = text.iter().collect()
-  let mut i = 0
-  while i < chars.length() {
+fn emit_b(ctx : Context, text : String) -> Unit raise FormatEnd {
+  let chars = text.iter().collect()
+  for i = 0; i < chars.length(); {
     if chars[i] == '\\' {
-      let (esc, used) = decode_escape(chars, i, in_b=true)
-      match esc {
-        Out(chunk) => ctx.out.append(chunk)
-        Stop => {
-          ctx.stop = true
-          return
-        }
-        Invalid(msg) => {
-          ctx.fatal = Some(msg)
-          return
-        }
-      }
-      i += used
-    } else {
-      push_char_utf8(ctx.out, chars[i])
-      i += 1
+      continue i + emit_escape(ctx.out, chars, i, in_b=true)
     }
+    push_char_utf8(ctx.out, chars[i])
+    continue i + 1
   }
 }
 
@@ -364,28 +348,41 @@ fn spec_valid(
 const MAX_WIDTH : Int32 = 100000000
 
 ///|
-/// One pass over the format string; conversions consume arguments from ctx.
-fn scan_format(ctx : Context, chars : Array[Char]) -> Unit {
+fn field_digits(
+  chars : Array[Char],
+  start : Int32,
+  name : String,
+) -> (Int32, Int32) raise FormatEnd {
+  for i = start, n = 0; i < chars.length() && chars[i] is ('0'..<='9'); {
+    let digit = chars[i].to_int() - 0x30
+    if n > (MAX_WIDTH - digit) / 10 {
+      let text = StringBuilder()
+      for k = start; k < chars.length() && chars[k] is ('0'..<='9'); k = k + 1 {
+        text.write_char(chars[k])
+      }
+      raise Invalid("printf: invalid \{name}: '\{text}'")
+    }
+    continue i + 1, n * 10 + digit
+  } nobreak {
+    (n, i)
+  }
+}
+
+///|
+fn Context::integer(self : Context, unsigned~ : Bool = false) -> Int64 {
+  match self.next_arg() {
+    Some(arg) => parse_integer(self, arg, unsigned~)
+    None => 0
+  }
+}
+
+///|
+fn scan_format(ctx : Context, chars : Array[Char]) -> Unit raise FormatEnd {
   let mut i = 0
   while i < chars.length() {
-    if ctx.stop || !(ctx.fatal is None) {
-      return
-    }
     let c = chars[i]
     if c == '\\' {
-      let (esc, used) = decode_escape(chars, i)
-      match esc {
-        Out(bytes) => ctx.out.append(bytes)
-        Stop => {
-          ctx.stop = true
-          return
-        }
-        Invalid(msg) => {
-          ctx.fatal = Some(msg)
-          return
-        }
-      }
-      i += used
+      i += emit_escape(ctx.out, chars, i)
       continue
     }
     if c != '%' {
@@ -413,15 +410,11 @@ fn scan_format(ctx : Context, chars : Array[Char]) -> Unit {
     }
     let mut width : Int32? = None
     if j < chars.length() && chars[j] == '*' {
-      let v = match ctx.next_arg() {
-        Some(arg) => parse_integer(ctx, arg, unsigned=false)
-        None => 0
-      }
+      let v = ctx.integer()
       // Padding is materialized in memory, so widths are capped well below
       // INT_MAX; GNU would print the gigabytes of spaces instead.
       if v > MAX_WIDTH.to_int64() || v < -MAX_WIDTH.to_int64() {
-        ctx.fatal = Some("printf: invalid field width: '\{v}'")
-        return
+        raise Invalid("printf: invalid field width: '\{v}'")
       }
       if v < 0 {
         minus = true
@@ -431,71 +424,32 @@ fn scan_format(ctx : Context, chars : Array[Char]) -> Unit {
       }
       j += 1
     } else {
-      let mut w = 0
-      let mut any = false
-      let digits_start = j
-      while j < chars.length() && chars[j] is ('0'..<='9') {
-        let d = chars[j].to_int() - 0x30
-        if w > (MAX_WIDTH - d) / 10 {
-          let sb = StringBuilder()
-          for k in digits_start..<chars.length() {
-            if !(chars[k] is ('0'..<='9')) {
-              break
-            }
-            sb.write_char(chars[k])
-          }
-          ctx.fatal = Some("printf: invalid field width: '\{sb}'")
-          return
-        }
-        w = w * 10 + d
-        any = true
-        j += 1
-      }
-      if any {
-        width = Some(w)
+      let (n, end) = field_digits(chars, j, "field width")
+      if end != j {
+        width = Some(n)
+        j = end
       }
     }
     let mut prec : Int32? = None
     if j < chars.length() && chars[j] == '.' {
       j += 1
       if j < chars.length() && chars[j] == '*' {
-        let v = match ctx.next_arg() {
-          Some(arg) => parse_integer(ctx, arg, unsigned=false)
-          None => 0
-        }
+        let v = ctx.integer()
         // Precision materializes zeros in memory, so it shares the width cap.
         if v > MAX_WIDTH.to_int64() {
-          ctx.fatal = Some("printf: invalid precision: '\{v}'")
-          return
+          raise Invalid("printf: invalid precision: '\{v}'")
         }
         // Any negative precision means the precision is omitted.
         prec = if v < 0 { None } else { Some(v.to_int()) }
         j += 1
       } else {
-        let mut p = 0
-        let digits_start = j
-        while j < chars.length() && chars[j] is ('0'..<='9') {
-          let d = chars[j].to_int() - 0x30
-          if p > (MAX_WIDTH - d) / 10 {
-            let sb = StringBuilder()
-            for k in digits_start..<chars.length() {
-              if !(chars[k] is ('0'..<='9')) {
-                break
-              }
-              sb.write_char(chars[k])
-            }
-            ctx.fatal = Some("printf: invalid precision: '\{sb}'")
-            return
-          }
-          p = p * 10 + d
-          j += 1
-        }
-        prec = Some(p)
+        let (n, end) = field_digits(chars, j, "precision")
+        prec = Some(n)
+        j = end
       }
     }
     if j >= chars.length() {
-      ctx.fatal = Some("printf: missing conversion specifier at end of format")
-      return
+      raise Invalid("printf: missing conversion specifier at end of format")
     }
     let conv = chars[j]
     i = j + 1
@@ -504,24 +458,17 @@ fn scan_format(ctx : Context, chars : Array[Char]) -> Unit {
       for k in spec_start..<i {
         sb.write_char(chars[k])
       }
-      ctx.fatal = Some("printf: \{sb}: invalid conversion specification")
-      return
+      raise Invalid("printf: \{sb}: invalid conversion specification")
     }
     match conv {
       '%' => ctx.out.push(b'%')
       'd' | 'i' => {
         // A missing argument formats as zero without a diagnostic.
-        let n = match ctx.next_arg() {
-          Some(arg) => parse_integer(ctx, arg, unsigned=false)
-          None => 0
-        }
+        let n = ctx.integer()
         emit_signed(ctx, n, width, prec, minus, plus, space, zero)
       }
       'u' | 'o' | 'x' | 'X' => {
-        let n = match ctx.next_arg() {
-          Some(arg) => parse_integer(ctx, arg, unsigned=true)
-          None => 0
-        }
+        let n = ctx.integer(unsigned=true)
         let radix = match conv {
           'u' => 10
           'o' => 8
@@ -539,30 +486,20 @@ fn scan_format(ctx : Context, chars : Array[Char]) -> Unit {
           zero,
         )
       }
-      's' => {
-        // GNU printf measures %s width and precision in bytes.
+      's' | 'c' => {
+        // Both conversions operate on bytes, even inside a UTF-8 sequence.
         let arg = ctx.next_arg().unwrap_or("")
-        let bytes : Array[Byte] = []
-        push_string_utf8(bytes, arg)
-        let limited = match prec {
-          Some(p) =>
-            if bytes.length() > p {
-              bytes[0:p].to_owned()
-            } else {
-              bytes
-            }
-          None => bytes
+        let bytes = if conv == 'c' && arg == "" {
+          b"\x00"
+        } else {
+          @utf8.encode(arg)
         }
-        emit_padded_bytes(ctx.out, limited, width, minus)
-      }
-      'c' => {
-        // GNU printf emits only the first byte of the argument; a missing
-        // or empty argument emits one NUL byte.
-        let arg = ctx.next_arg().unwrap_or("")
-        let bytes : Array[Byte] = []
-        push_string_utf8(bytes, arg)
-        let first = if bytes.length() > 0 { [bytes[0]] } else { [b'\x00'] }
-        emit_padded_bytes(ctx.out, first, width, minus)
+        let limit = if conv == 'c' {
+          1
+        } else {
+          prec.unwrap_or(bytes.length()).min(bytes.length())
+        }
+        emit_padded_bytes(ctx.out, bytes[:limit], width, minus)
       }
       'b' => {
         let arg = ctx.next_arg().unwrap_or("")
@@ -579,10 +516,7 @@ fn scan_format(ctx : Context, chars : Array[Char]) -> Unit {
         }
         emit_float(ctx, conv, x, width, prec, minus, plus, space, zero, alt)
       }
-      _ => {
-        ctx.fatal = Some("printf: %\{conv}: invalid conversion specification")
-        return
-      }
+      _ => raise Invalid("printf: %\{conv}: invalid conversion specification")
     }
   }
 }

@@ -30,6 +30,7 @@ Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and inc
 
 ## Notes
 
+- For a descending sequence, supply a negative increment. A zero increment is an error.
 - Without `-f`, the greater precision of the first value and the increment sets the number of decimal places. For example, `seq 1 0.50 2` prints `1.00`, `1.50` and `2.00`.
 - Floating-point sequences use the Linux amd64 extended-precision profile. The index, product and sum round separately. Extreme textual precision, exponents and scales are bounded.
 

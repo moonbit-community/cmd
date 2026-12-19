@@ -91,7 +91,7 @@
         "--skip-fields"
       ],
       "value": "required",
-      "description": "Skip fields, then bytes before comparing.",
+      "description": "Skip fields separated by spaces, tabs or embedded newlines.",
       "short": "f",
       "repeatable": true,
       "allow_attached": true,
@@ -108,7 +108,7 @@
         "--skip-chars"
       ],
       "value": "required",
-      "description": "Skip fields, then bytes before comparing.",
+      "description": "Skip bytes after any skipped fields.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,
@@ -125,7 +125,7 @@
         "--check-chars"
       ],
       "value": "required",
-      "description": "Limit compared bytes.",
+      "description": "Compare at most this many remaining bytes.",
       "short": "w",
       "repeatable": true,
       "allow_attached": true

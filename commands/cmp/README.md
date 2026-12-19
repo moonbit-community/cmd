@@ -33,6 +33,7 @@ Report the first difference by default. Exit 0 for equal input, 1 for difference
 
 ## Notes
 
-- -s suppresses diagnostics; -l lists differing bytes. Skip offsets and comparison limits are byte counts.
+- In list mode, positions start at 1 after any skipped prefix.
+- `-s` suppresses diagnostics and `-l` lists differing bytes. Skip offsets and comparison limits are byte counts.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -183,23 +183,19 @@ fn parse_float_operand(text : String) -> @numfmt.Value raise SeqError {
 
 ///|
 async fn print_formatted(
-  operands : Array[String],
+  start : String,
+  increment : String,
+  end : String,
   format : FloatFormat,
   separator : String,
 ) -> Unit {
-  let parsed = operands.map(parse_float_operand)
-  let one = @numfmt.parse_prefix("1", sequence_profile).0
-  let (first, step, last) = match parsed {
-    [last] => (one, one, last)
-    [first, last] => (first, one, last)
-    [first, step, last] => (first, step, last)
-    _ => abort("unreachable")
-  }
+  let first = parse_float_operand(start)
+  let step = parse_float_operand(increment)
+  let last = parse_float_operand(end)
   let direction = compare_binary(step, @numfmt.zero())
   if direction == 0 {
-    let text = if operands.length() == 3 { operands[1] } else { "1" }
     raise SeqError(
-      "invalid Zero increment value: '\{text}'\nTry 'seq --help' for more information.",
+      "invalid Zero increment value: '\{increment}'\nTry 'seq --help' for more information.",
     )
   }
   let before_end = fn(value) {
@@ -213,7 +209,7 @@ async fn print_formatted(
   if !before_end(first) {
     return
   }
-  let buffer = @io.BufferedWriter(@stdio.stdout, size=65536)
+  let buffer = @io.BufferedWriter(@stdio.stdout, size=BUFFER_SIZE)
   let output = @io.Utf8Writer(buffer)
   let mut current = first
   let mut index = BigInt::from_int(1)

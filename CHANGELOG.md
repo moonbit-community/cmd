@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-19
 
+- Development fixes `sort` field offsets, key modifiers, human-readable order and disorder diagnostics, and `uniq` field handling with `-z` and large skip or width values. It also simplifies numeric formatting, expression evaluation, sorted joins, comparisons and patch application.
+
 - Development shares binary dump rows and Base32/Base64 wrapping, batches Base32 decode output, and keeps regex address matching consistent across `csplit` pages. It also simplifies column layout, split output ownership, byte displays and checksum lists.
 
 - Development streams formatted `cat` output and tab conversion, preserves columns across input files, and fixes `yes` options, `cat -v` high bytes, blank-separated `cut` lists and empty targets with `tr -t`.

@@ -2,15 +2,19 @@
 // Strategy: comm-borrowed-merge
 
 ///|
+priv enum Cursor {
+  NeedRecord(BytesView?)
+  Ready(BytesView)
+  End
+}
+
+///|
 priv struct CommInput {
   records : @stream.RecordReader
   mut batch : @stream.RecordBatch?
-  mut current : BytesView?
-  mut previous : BytesView?
+  mut cursor : Cursor
   mut descending : Bool
   mut warned : Bool
-  mut needed : Bool
-  mut eof : Bool
 }
 
 ///|
@@ -18,38 +22,27 @@ fn CommInput::new(reader : &@io.BinaryReader, delimiter : Byte) -> CommInput {
   {
     records: @stream.RecordReader::from_binary(reader, delimiter~),
     batch: None,
-    current: None,
-    previous: None,
+    cursor: NeedRecord(None),
     descending: false,
     warned: false,
-    needed: true,
-    eof: false,
   }
 }
 
 ///|
-// Views retain immutable storage across refills; only split records are copied.
-fn CommInput::advance(self : CommInput) -> Bool {
-  if self.batch is Some(batch) && batch.next() is Some(record) {
-    self.descending = match self.previous {
-      Some(old) => old.lexical_compare(record.data) > 0
-      None => false
-    }
-    self.current = Some(record.data)
-    self.previous = self.current
-  } else if self.eof {
-    self.current = None
-    // EOF repeats the last order comparison after an unpaired record.
-  } else {
+// Views retain immutable storage across refills.
+fn CommInput::advance(self : CommInput, previous : BytesView?) -> Bool {
+  guard self.batch is Some(batch) && batch.next() is Some(record) else {
     return false
   }
-  self.needed = false
+  self.descending = previous is Some(old) &&
+    old.lexical_compare(record.data) > 0
+  self.cursor = Ready(record.data)
   true
 }
 
 ///|
 priv enum CommAction {
-  Read(CommInput)
+  Read(CommInput, String)
   Warn(CommInput, String)
   Flush
   Done
@@ -62,7 +55,7 @@ priv struct CommMerge {
   hide1 : Bool
   hide2 : Bool
   hide3 : Bool
-  order_mode : Int32
+  order_mode : @compare.OrderCheck
   record_delimiter : Byte
   prefix2 : Bytes
   prefix3 : Bytes
@@ -76,24 +69,26 @@ priv struct CommMerge {
 ///|
 fn CommMerge::pump(self : CommMerge) -> CommAction {
   for ;; {
-    if self.left.needed {
-      if !self.left.advance() {
-        return Read(self.left)
+    let (column, line) = match (self.left.cursor, self.right.cursor) {
+      (NeedRecord(previous), _) => {
+        if !self.left.advance(previous) {
+          return Read(self.left, "file 1")
+        }
+        if self.should_warn(self.left) {
+          return Warn(self.left, "file 1")
+        }
+        continue
       }
-      if self.should_warn(self.left) {
-        return Warn(self.left, "file 1")
+      (_, NeedRecord(previous)) => {
+        if !self.right.advance(previous) {
+          return Read(self.right, "file 2")
+        }
+        if self.should_warn(self.right) {
+          return Warn(self.right, "file 2")
+        }
+        continue
       }
-    }
-    if self.right.needed {
-      if !self.right.advance() {
-        return Read(self.right)
-      }
-      if self.should_warn(self.right) {
-        return Warn(self.right, "file 2")
-      }
-    }
-    let (column, line) = match (self.left.current, self.right.current) {
-      (Some(a), Some(b)) => {
+      (Ready(a), Ready(b)) => {
         let order = a.lexical_compare(b)
         if order < 0 {
           (1, a)
@@ -103,21 +98,21 @@ fn CommMerge::pump(self : CommMerge) -> CommAction {
           (3, a)
         }
       }
-      (Some(a), None) => (1, a)
-      (None, Some(b)) => (2, b)
-      (None, None) => return Done
+      (Ready(a), End) => (1, a)
+      (End, Ready(b)) => (2, b)
+      (End, End) => return Done
     }
     let visible = match column {
       1 => {
         self.unpairable = true
         self.count1 += 1
-        self.left.needed = true
+        self.left.cursor = NeedRecord(Some(line))
         !self.hide1
       }
       2 => {
         self.unpairable = true
         self.count2 += 1
-        self.right.needed = true
+        self.right.cursor = NeedRecord(Some(line))
         if !self.hide2 {
           self.output.write_bytesview(self.prefix2)
         }
@@ -125,8 +120,8 @@ fn CommMerge::pump(self : CommMerge) -> CommAction {
       }
       _ => {
         self.count3 += 1
-        self.left.needed = true
-        self.right.needed = true
+        self.left.cursor = NeedRecord(Some(line))
+        self.right.cursor = NeedRecord(Some(line))
         if !self.hide3 {
           self.output.write_bytesview(self.prefix3)
         }
@@ -136,7 +131,7 @@ fn CommMerge::pump(self : CommMerge) -> CommAction {
     if visible {
       self.output.write_bytesview(line)
       self.output.write_byte(self.record_delimiter)
-      if self.output.length() >= 65536 {
+      if self.output.length() >= @stream.chunk_size {
         return Flush
       }
     }
@@ -145,7 +140,5 @@ fn CommMerge::pump(self : CommMerge) -> CommAction {
 
 ///|
 fn CommMerge::should_warn(self : CommMerge, input : CommInput) -> Bool {
-  !input.warned &&
-  input.descending &&
-  (self.order_mode > 0 || (self.order_mode == 0 && self.unpairable))
+  !input.warned && input.descending && self.order_mode.active(self.unpairable)
 }

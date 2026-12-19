@@ -4,13 +4,6 @@ pub(all) suberror PatchError {
 }
 
 ///|
-#derive(Eq)
-priv struct Line {
-  value : String
-  terminated : Bool
-}
-
-///|
 priv struct Change {
   kind : Char
   line : Line
@@ -49,24 +42,7 @@ pub(all) struct FilePatch {
 }
 
 ///|
-fn lines(data : Bytes) -> Array[Line] {
-  let text = @bytere.text(data)
-  let result : Array[Line] = []
-  let mut start = 0
-  for i in 0..<text.length() {
-    if text[i] == '\n' {
-      result.push({ value: text[start:i].to_owned(), terminated: true, })
-      start = i + 1
-    }
-  }
-  if start < text.length() {
-    result.push({ value: text[start:].to_owned(), terminated: false, })
-  }
-  result
-}
-
-///|
-fn range(text : String, sign : Char) -> (Int32, Int32) raise PatchError {
+fn range(text : StringView, sign : Char) -> (Int32, Int32) raise PatchError {
   if text.is_empty() || text[0].to_int() != sign.to_int() {
     raise PatchError("malformed hunk range")
   }
@@ -114,15 +90,6 @@ fn header_name(header : String) -> String raise {
 }
 
 ///|
-fn Line::text(self : Line, strip_cr : Bool) -> String {
-  if strip_cr && self.terminated && self.value.has_suffix("\r") {
-    self.value[:self.value.length() - 1].to_owned()
-  } else {
-    self.value
-  }
-}
-
-///|
 fn mark_unterminated(changes : Array[Change]) -> Unit raise PatchError {
   guard changes.last() is Some(last) else {
     raise PatchError("misplaced no-newline marker")
@@ -144,14 +111,14 @@ fn parse_unified(
 ) -> (Array[Hunk], Int32) raise PatchError {
   let hunks : Array[Hunk] = []
   let mut i = start
-  while i < input.length() && input[i].value.has_prefix("@@ ") {
+  while i < input.length() && input[i].value.has_prefix(b"@@ ") {
     let header = input[i].text(true)
     let fields = header.split(" ").to_array()
     if fields.length() < 4 || fields[0] != "@@" || fields[3] != "@@" {
       raise PatchError("malformed hunk header")
     }
-    let (old_start, old_count) = range(fields[1].to_owned(), '-')
-    let (new_start, new_count) = range(fields[2].to_owned(), '+')
+    let (old_start, old_count) = range(fields[1], '-')
+    let (new_start, new_count) = range(fields[2], '+')
     let mut section_start = 3
     while section_start + 1 < header.length() &&
           !(header[section_start] == '@' && header[section_start + 1] == '@') {
@@ -168,8 +135,8 @@ fn parse_unified(
     i += 1
     while i < input.length() {
       let line = input[i]
-      let value = line.text(strip_cr)
-      if value == "\\ No newline at end of file" {
+      let value = line.content(strip_cr)
+      if value == b"\\ No newline at end of file" {
         mark_unterminated(changes)
         i += 1
         continue
@@ -193,10 +160,7 @@ fn parse_unified(
       if removed > old_count || added > new_count {
         raise PatchError("hunk length does not match header")
       }
-      changes.push({
-        kind,
-        line: { value: value[1:].to_owned(), terminated: true, },
-      })
+      changes.push({ kind, line: { value: value[1:], terminated: true, }, })
       i += 1
     }
     if removed != old_count || added != new_count {
@@ -255,13 +219,13 @@ fn context_rows(
   let mut i = start
   while i < input.length() {
     let line = input[i]
-    let value = line.text(strip_cr)
-    if value == "\\ No newline at end of file" {
+    let value = line.content(strip_cr)
+    if value == b"\\ No newline at end of file" {
       mark_unterminated(result)
       i += 1
       continue
     }
-    if value.length() < 2 || value[1] != ' ' {
+    if value.length() < 2 || value[1] != b' ' {
       break
     }
     let kind = value[0].to_int().unsafe_to_char()
@@ -279,7 +243,7 @@ fn context_rows(
       } else {
         '+'
       },
-      line: { value: value[2:].to_owned(), terminated: true, },
+      line: { value: value[2:], terminated: true, },
     })
     i += 1
   }
@@ -330,8 +294,8 @@ fn parse_context(
 ) -> (Array[Hunk], Int32) raise PatchError {
   let hunks : Array[Hunk] = []
   let mut i = start
-  while i < input.length() && input[i].text(true).has_prefix("***************") {
-    let section = if input[i].text(true).length() > 15 {
+  while i < input.length() && input[i].value.has_prefix(b"***************") {
+    let section = if input[i].content(true).length() > 15 {
       input[i].text(strip_cr)[15:].to_owned()
     } else {
       ""
@@ -368,8 +332,16 @@ fn parse_context(
     let (newer, after_new) = context_rows(input, i + 1, false, strip_cr)
     i = after_new
     let changes = merge_context(old, newer)
-    let removed = changes.filter(v => v.kind != '+').length()
-    let added = changes.filter(v => v.kind != '-').length()
+    let mut removed = 0
+    let mut added = 0
+    for change in changes {
+      if change.kind != '+' {
+        removed += 1
+      }
+      if change.kind != '-' {
+        added += 1
+      }
+    }
     if removed != old_count || added != new_count {
       raise PatchError("context hunk length does not match header")
     }
@@ -410,7 +382,8 @@ pub fn parse_patch(
       let unified = text.has_prefix("--- ")
       let prefix = if unified { "+++ " } else { "--- " }
       i += 1
-      if i == input.length() || !input[i].value.has_prefix(prefix) {
+      if i == input.length() ||
+        !input[i].value.has_prefix(@bytere.bytes(prefix)) {
         raise PatchError("missing \{prefix}file header")
       }
       let newer = input[i].text(true)
@@ -463,9 +436,9 @@ pub fn parse_patch(
       input[i]
     }
     let legacy_context = kind == Normal ||
-      (kind == Context && !marker.value.has_suffix("*"))
+      (kind == Context && !marker.value.has_suffix(b"*"))
     let stripped_cr = !binary &&
-      marker.value.has_suffix("\r") &&
+      marker.value.has_suffix(b"\r") &&
       marker.terminated
     let (hunks, next) = match kind {
       Unified => parse_unified(input, i, stripped_cr)
@@ -476,7 +449,7 @@ pub fn parse_patch(
       raise PatchError("file patch has no hunks")
     }
     let preamble = if !explicit_target && old_name.is_empty() {
-      input[preamble_start:i].map(line => @bytere.bytes(line.value))
+      input[preamble_start:i].map(line => line.value.to_owned())
     } else {
       []
     }

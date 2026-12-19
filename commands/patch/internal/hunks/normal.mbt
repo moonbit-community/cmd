@@ -22,7 +22,7 @@ fn normal_rows(
   kind : Char,
   changes : Array[Change],
 ) -> Int32 raise PatchError {
-  let prefix = if kind == '-' { "< " } else { "> " }
+  let prefix = if kind == '-' { b"< " } else { b"> " }
   let mut i = start
   for _ in 0..<count {
     guard i < input.length() &&
@@ -30,14 +30,11 @@ fn normal_rows(
       input[i].value.has_prefix(prefix) else {
       raise PatchError("incomplete normal hunk")
     }
-    let text = input[i].text(strip_cr)
-    changes.push({
-      kind,
-      line: { value: text[2:].to_owned(), terminated: true, },
-    })
+    let text = input[i].content(strip_cr)
+    changes.push({ kind, line: { value: text[2:], terminated: true, }, })
     i += 1
     if i < input.length() &&
-      input[i].text(true) == "\\ No newline at end of file" {
+      input[i].content(true) == b"\\ No newline at end of file" {
       mark_unterminated(changes)
       i += 1
     }

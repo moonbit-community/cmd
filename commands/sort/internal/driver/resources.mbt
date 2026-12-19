@@ -1,4 +1,16 @@
 ///|
+const DEFAULT_BUDGET : Int64 = 67108864
+
+///|
+const MAX_FAN_IN = 16
+
+///|
+const RUN_BUFFER_SIZE = 65536
+
+///|
+const RESERVED_BUFFERS = 6
+
+///|
 fn resource_number(
   value : String,
   label : String,
@@ -29,7 +41,7 @@ fn resource_number(
 
 ///|
 fn buffer_size(value : String) -> Int64 raise CliError {
-  let suffix_power = (suffix : String) => {
+  let suffix_power = (suffix : StringView) => {
     match suffix {
       "K" | "k" => Some(1)
       "M" | "m" => Some(2)
@@ -63,7 +75,7 @@ fn buffer_size(value : String) -> Int64 raise CliError {
     "" => 1
     "b" => 0
     _ =>
-      match suffix_power(suffix.to_owned()) {
+      match suffix_power(suffix) {
         Some(power) => power
         None =>
           raise @order.CliError(
@@ -85,11 +97,11 @@ fn resource_controls(
   parsed : @args.ParsedArgs,
 ) -> (Int64, Int32) raise CliError {
   let sizes = parsed.values("buffer-size")
-  let mut budget = if sizes.is_empty() { 67108864L } else { 0L }
+  let mut budget = if sizes.is_empty() { DEFAULT_BUDGET } else { 0L }
   for value in sizes {
     budget = budget.max(buffer_size(value))
   }
-  let mut fan_in = 16
+  let mut fan_in = MAX_FAN_IN
   for value in parsed.values("batch-size") {
     let (number, end) = resource_number(value, "--batch-size")
     if end != value.length() {
@@ -100,7 +112,7 @@ fn resource_controls(
         "sort: invalid --batch-size argument '\{value}'\nsort: minimum --batch-size argument is '2'",
       )
     }
-    fan_in = number.min(16L).to_int()
+    fan_in = number.min(MAX_FAN_IN.to_int64()).to_int()
   }
   (budget, fan_in)
 }
@@ -109,10 +121,12 @@ fn resource_controls(
 // Keep at least half of a feasible budget for runs before choosing merge
 // fan-in. Tiny budgets retain the documented minimum working-set fallback.
 fn merge_budget(budget : Int64, requested_fan_in : Int32) -> (Int64, Int32) {
-  let fan_in = (budget / 131072L - 6L)
+  let fan_in = (budget / (2 * RUN_BUFFER_SIZE).to_int64() -
+    RESERVED_BUFFERS.to_int64())
     .max(2L)
-    .min(requested_fan_in.min(16).to_int64())
+    .min(requested_fan_in.min(MAX_FAN_IN).to_int64())
     .to_int()
-  let reserve = (fan_in + 6).to_int64() * 65536L
+  let reserve = (fan_in + RESERVED_BUFFERS).to_int64() *
+    RUN_BUFFER_SIZE.to_int64()
   ((budget - reserve).max(1L), fan_in)
 }

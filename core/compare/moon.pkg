@@ -1,0 +1,8 @@
+import {
+  "cli/core/args",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/stdio",
+}
+
+supported_targets = "wasm"

@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/compare"
+
+import {
+  "cli/core/cli",
+  "moonbitlang/core/async/io",
+}
+
+// Values
+pub async fn[T] with_inputs(String, String, async (&@io.BinaryReader, &@io.BinaryReader) -> T) -> T
+
+// Errors
+
+// Types and methods
+pub(all) enum OrderCheck {
+  Always
+  AfterUnpaired
+  Never
+}
+pub fn OrderCheck::active(Self, Bool) -> Bool
+pub fn OrderCheck::from_args(@cli.ParsedArgs) -> Self
+
+// Type aliases
+
+// Traits

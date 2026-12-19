@@ -1,4 +1,36 @@
 ///|
+fn separator(char : UInt16) -> Bool {
+  char.to_int() == 47 || (@async.platform is Windows && char.to_int() == 92)
+}
+
+///|
+fn path_parts(path : String) -> (String, String) {
+  let mut last = -1
+  for i in 0..<path.length() {
+    if separator(path[i]) {
+      last = i
+    }
+  }
+  if last < 0 {
+    (".", path)
+  } else {
+    (
+      if last == 0 {
+        path[0:1].to_owned()
+      } else {
+        path[:last].to_owned()
+      },
+      path[last + 1:].to_owned(),
+    )
+  }
+}
+
+///|
+fn join_path(parent : String, name : String) -> String {
+  parent + (if parent.has_suffix("/") { "" } else { "/" }) + name
+}
+
+///|
 priv struct InputPath {
   name : String
   path : String
@@ -242,27 +274,19 @@ async fn OperandBatch::compare(
     right_info = file_status(right.path, settings.follow_links)
   }
   let pending : Array[Comparison] = [
-    {
-      left,
-      right,
-      parent: None,
-      left_present: true,
-      right_present: true,
-      left_ancestors: [],
-      right_ancestors: [],
-    },
+    { left, right, origin: Operands, left_ancestors: [], right_ancestors: [], },
   ]
   let mut status = 0
   while pending.pop() is Some(task) {
     let result = try {
-      let (l, r) = if task.parent is Some(_) {
+      let (l, r) = if !(task.origin is Operands) {
         (
-          if task.left_present {
+          if !(task.origin is RightOnly(_)) {
             file_status(task.left.path, settings.follow_links)
           } else {
             Absent("No such file or directory")
           },
-          if task.right_present {
+          if !(task.origin is LeftOnly(_)) {
             file_status(task.right.path, settings.follow_links)
           } else {
             Absent("No such file or directory")

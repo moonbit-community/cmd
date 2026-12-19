@@ -63,6 +63,7 @@ pub(all) struct ParsedArgs {
 pub fn ParsedArgs::contains(Self, String) -> Bool
 pub fn ParsedArgs::last_occurrence(Self, Array[String]) -> String?
 pub fn ParsedArgs::last_value(Self, String) -> String?
+pub fn ParsedArgs::ordered_options(Self) -> Iter[(String, String?)]
 pub fn ParsedArgs::values(Self, String) -> Array[String]
 
 // Type aliases

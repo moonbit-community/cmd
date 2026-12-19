@@ -129,7 +129,7 @@ async fn DiffSettings::write_patch(
   task : Comparison,
   body : Bytes,
 ) -> Unit {
-  if self.output is Direct && task.parent is None {
+  if self.output is Direct && task.origin is Operands {
     @stdio.stdout.write(body)
     return
   }

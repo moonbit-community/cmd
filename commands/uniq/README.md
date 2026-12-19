@@ -23,8 +23,8 @@ Compare adjacent records, optionally skipping fields or bytes. Use sort first wh
 | `-d`, `--repeated` | Print only repeated records. |
 | `-u`, `--unique` | Print only groups that occur once. |
 | `-i`, `--ignore-case` | Ignore ASCII case when comparing adjacent records. |
-| `-f VALUE`, `--skip-fields VALUE` | Skip fields, then bytes before comparing. Default: `0`. |
-| `-s VALUE`, `--skip-chars VALUE` | Skip fields, then bytes before comparing. Default: `0`. |
+| `-f VALUE`, `--skip-fields VALUE` | Skip fields separated by spaces, tabs or embedded newlines. Default: `0`. |
+| `-s VALUE`, `--skip-chars VALUE` | Skip bytes after any skipped fields. Default: `0`. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
@@ -34,6 +34,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- `-f` skips fields before `-s` skips bytes. `-w` limits the comparison to the remaining bytes, even for very large counts.
 - Field handling and case folding use C-locale byte semantics.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

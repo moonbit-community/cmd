@@ -2,7 +2,7 @@
 package "cli/printf/internal/format"
 
 // Values
-pub fn render(String, Array[String]) -> Result
+pub fn render(String, ArrayView[String]) -> Result
 
 // Errors
 
@@ -10,7 +10,6 @@ pub fn render(String, Array[String]) -> Result
 pub(all) struct Result {
   out : Bytes
   messages : Array[String]
-  fatal : String?
   exit_error : Bool
 }
 

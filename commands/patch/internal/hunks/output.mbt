@@ -5,7 +5,7 @@ priv struct Output {
 }
 
 ///|
-fn Output::write_line(self : Output, line : RawLine) -> Unit {
+fn Output::write_line(self : Output, line : Line) -> Unit {
   if !self.after_newline {
     self.buffer.write_byte(b'\n')
   }
@@ -33,7 +33,7 @@ fn Hunk::change_group(self : Hunk, start : Int32) -> ArrayView[Change] {
 ///|
 fn Output::write_hunk(
   self : Output,
-  input : Array[RawLine],
+  input : Array[Line],
   from : Int32,
   position : Int32,
   hunk : Hunk,
@@ -60,7 +60,7 @@ fn Output::write_hunk(
           if removed == 0 {
             self.directive("#ifndef " + symbol)
           }
-          self.write_line(change.line.raw())
+          self.write_line(change.line)
         }
         removed += 1
       }
@@ -70,7 +70,7 @@ fn Output::write_hunk(
     }
     for change in group {
       if reversed_kind(change.kind, reverse) == '+' {
-        self.write_line(change.line.raw())
+        self.write_line(change.line)
       }
     }
     if ifdef is Some(_) {
@@ -81,9 +81,4 @@ fn Output::write_hunk(
     i += group.length()
   }
   cursor
-}
-
-///|
-fn Line::raw(self : Line) -> RawLine {
-  { value: @bytere.bytes(self.value)[:], terminated: self.terminated, }
 }

@@ -25,6 +25,7 @@ Reuse the format while arguments remain. Backslash escapes, numeric formatting a
 
 ## Notes
 
+- `\c` stops all further output, including later uses of the format. A string precision limits the number of bytes written.
 - Numeric formatting uses the fixed Linux amd64 extended-precision profile. Locale-specific formatting is unsupported.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

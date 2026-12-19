@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.88",
+  "core_version": "0.11.89",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -117,7 +117,7 @@
     {
       "name": "cmp",
       "package_name": "cli/cmp",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -147,7 +147,7 @@
     {
       "name": "comm",
       "package_name": "cli/comm",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -291,7 +291,7 @@
     {
       "name": "diff",
       "package_name": "cli/diff",
-      "version": "0.2.25",
+      "version": "0.2.26",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -409,7 +409,7 @@
     {
       "name": "expr",
       "package_name": "cli/expr",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -630,7 +630,7 @@
     {
       "name": "join",
       "package_name": "cli/join",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -891,7 +891,7 @@
     {
       "name": "patch",
       "package_name": "cli/patch",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -928,7 +928,7 @@
     {
       "name": "printf",
       "package_name": "cli/printf",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1081,7 +1081,7 @@
     {
       "name": "seq",
       "package_name": "cli/seq",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1175,7 +1175,7 @@
     {
       "name": "sort",
       "package_name": "cli/sort",
-      "version": "0.2.17",
+      "version": "0.2.18",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1347,7 +1347,7 @@
     {
       "name": "test",
       "package_name": "cli/test",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1535,7 +1535,7 @@
     {
       "name": "uniq",
       "package_name": "cli/uniq",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

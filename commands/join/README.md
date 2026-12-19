@@ -36,6 +36,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- Repeated keys produce every matching pair in input order. `--header` pairs the first rows separately from the sorted data.
 - Inputs must be sorted by the selected join fields. C and C.UTF-8 compare bytes. With -i, GNU uppercase-byte order puts Z before [ and keeps non-ASCII bytes distinct.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

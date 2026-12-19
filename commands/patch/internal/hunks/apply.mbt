@@ -71,10 +71,14 @@ fn hunk_context(hunk : Hunk) -> (Int32, Int32) {
 }
 
 ///|
-fn hunk_old_lines(hunk : Hunk, reverse : Bool) -> Array[RawLine] {
-  hunk.changes
-  .filter(change => reversed_kind(change.kind, reverse) != '+')
-  .map(change => change.line.raw())
+fn hunk_old_lines(hunk : Hunk, reverse : Bool) -> Array[Line] {
+  let old = []
+  for change in hunk.changes {
+    if reversed_kind(change.kind, reverse) != '+' {
+      old.push(change.line)
+    }
+  }
+  old
 }
 
 ///|
@@ -117,14 +121,14 @@ fn similar(a : BytesView, b : BytesView) -> Bool {
 
 ///|
 priv struct Input {
-  lines : Array[RawLine]
+  lines : Array[Line]
   ignore_whitespace : Bool
 }
 
 ///|
 fn Input::matching_at(
   self : Input,
-  old : Array[RawLine],
+  old : Array[Line],
   position : Int32,
   prefix : Int32,
   suffix : Int32,
@@ -149,7 +153,7 @@ fn Input::matching_at(
 ///|
 fn locate_hunk(
   input : Input,
-  old : Array[RawLine],
+  old : Array[Line],
   start : Int32,
   offset : Int32,
   frozen : Int32,
@@ -227,7 +231,7 @@ fn locate_hunk(
 fn different_endings(
   input : Input,
   position : Int32,
-  old : Array[RawLine],
+  old : Array[Line],
 ) -> Bool {
   guard !input.lines.is_empty() && position > 0 && old is [first, ..] else {
     return false
@@ -248,7 +252,7 @@ pub fn apply_hunks(
   ignore_whitespace~ : Bool = false,
   ifdef? : String,
 ) -> AppliedPatch {
-  let input = { lines: raw_lines(data), ignore_whitespace, }
+  let input = { lines: lines(data), ignore_whitespace, }
   let output : Output = {
     buffer: @buffer.Buffer(capacity=data.length()),
     after_newline: true,
