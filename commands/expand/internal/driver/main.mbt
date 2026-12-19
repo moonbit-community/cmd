@@ -16,6 +16,40 @@ priv struct Expansion {
 }
 
 ///|
+/// Advance over the literal span before the next tab that needs expansion.
+fn Expansion::next_tab(
+  self : Expansion,
+  data : BytesView,
+  start : Int32,
+) -> Int32 raise TabError {
+  for i = start; self.convert && i < data.length(); {
+    if data[i] == b'\t' {
+      return i
+    }
+    let (ch, len) = self.profile.next(data, i)
+    if self.initial_only && !@textwidth.is_blank(ch) {
+      self.convert = false
+      break
+    }
+    if ch is Some('\b') {
+      self.column = (self.column - 1).max(0)
+    } else {
+      let width = if self.profile == CBytes && ch != Some('\u0000') {
+        1L
+      } else {
+        @textwidth.cells(ch, fallback=1).to_int64()
+      }
+      if self.column > @int64.MAX_VALUE - width {
+        raise @textwidth.TabError("input line is too long")
+      }
+      self.column += width
+    }
+    continue i + len
+  }
+  data.length()
+}
+
+///|
 async fn Expansion::copy(
   self : Expansion,
   reader : &@io.BinaryReader,
@@ -27,42 +61,20 @@ async fn Expansion::copy(
     while batch.next() is Some(line) {
       let data = line.data
       for i = 0; i < data.length(); {
-        if !self.convert {
-          out.write_bytesview(data[i:])
+        let tab = self.next_tab(data, i)
+        out.write_bytesview(data[i:tab])
+        if tab == data.length() {
           break
         }
-        let (ch, len) = self.profile.next(data, i)
-        match ch {
-          Some('\t') => {
-            let stop = self.stops.next(self.column).unwrap_or(self.column + 1)
-            while self.column < stop {
-              if out.length() >= @stream.chunk_size {
-                @stream.flush_binary(writer, out)
-              }
-              out.write_byte(b' ')
-              self.column += 1
-            }
+        let stop = self.stops.next(self.column).unwrap_or(self.column + 1)
+        while self.column < stop {
+          if out.length() >= @stream.chunk_size {
+            @stream.flush_binary(writer, out)
           }
-          Some('\b') => {
-            self.column = (self.column - 1).max(0)
-            self.convert = !self.initial_only
-            out.write_byte(b'\b')
-          }
-          _ => {
-            let width = if self.profile == CBytes && ch != Some('\u0000') {
-              1L
-            } else {
-              @textwidth.cells(ch, fallback=1).to_int64()
-            }
-            if self.column > @int64.MAX_VALUE - width {
-              raise @textwidth.TabError("input line is too long")
-            }
-            self.column += width
-            self.convert = !self.initial_only || @textwidth.is_blank(ch)
-            out.write_bytesview(data[i:i + len])
-          }
+          out.write_byte(b' ')
+          self.column += 1
         }
-        continue i + len
+        continue tab + 1
       }
       if line.terminated {
         out.write_byte(b'\n')
