@@ -23,7 +23,7 @@ Read stdin and write stdout. Sets support ranges, byte escapes and byte characte
 | `-s`, `--squeeze-repeats` | Collapse repeated selected bytes. |
 | `-c`, `--complement` | Complement SET1. |
 | `-C` | Complement the first set. |
-| `-t`, `--truncate-set1` | Truncate SET1 to SET2's length. |
+| `-t`, `--truncate-set1` | Truncate SET1 to SET2's length, including zero. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->

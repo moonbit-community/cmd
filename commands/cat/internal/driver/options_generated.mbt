@@ -6,18 +6,18 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @argparse.FlagArg("number", short='n'),
-    @argparse.FlagArg("number-nonblank", short='b'),
-    @argparse.FlagArg("squeeze-blank", short='s'),
-    @argparse.FlagArg("show-tabs", short='T'),
-    @argparse.FlagArg("show-ends", short='E'),
-    @argparse.FlagArg("show-nonprinting", short='v'),
-    @argparse.FlagArg("show-all", short='A'),
-    @argparse.FlagArg("show-ends-nonprinting", short='e'),
-    @argparse.FlagArg("show-tabs-nonprinting", short='t'),
-    @argparse.FlagArg("unbuffered", short='u'),
-    @argparse.FlagArg("help", short='h'),
+    @args.flag("number", short='n'),
+    @args.flag("number-nonblank", short='b'),
+    @args.flag("squeeze-blank", short='s'),
+    @args.flag("show-tabs", short='T'),
+    @args.flag("show-ends", short='E'),
+    @args.flag("show-nonprinting", short='v'),
+    @args.flag("show-all", short='A'),
+    @args.flag("show-ends-nonprinting", short='e'),
+    @args.flag("show-tabs-nonprinting", short='t'),
+    @args.flag("unbuffered", short='u'),
+    @args.flag("help", short='h'),
   ]
 }

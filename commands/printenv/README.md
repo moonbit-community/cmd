@@ -26,6 +26,7 @@ Print all entries without operands, or each requested value in order. Missing va
 
 ## Notes
 
+- Missing names set the exit status to 1. Later names and repeated names still produce output in operand order.
 - The launcher controls which environment variables are visible.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

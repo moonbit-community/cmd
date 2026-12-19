@@ -40,6 +40,7 @@ Use `--help` for the complete option list.
 
 On Linux and macOS, `wc` uses the file size to set the width of multiple count columns when stdin is a regular file. For pipes, the minimum width is seven.
 
+- In the C locale, `-w` counts byte `0xA0` as part of a word. For the same behavior with GNU `wc`, set `POSIXLY_CORRECT=1`.
 - `-m` counts Unicode characters when the first nonempty `LC_ALL`, `LC_CTYPE` or `LANG` selects UTF-8. For example, `中文` followed by a newline counts as 3 in `zh_CN.UTF-8` and 7 in `C`.
 - Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
 

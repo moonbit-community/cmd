@@ -32,6 +32,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- `-s` keeps source lines separate. Without it, compatible lines can form a single paragraph.
 - Spacing, prefixes and indentation use C-locale byte rules; this is not Unicode-aware typesetting.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

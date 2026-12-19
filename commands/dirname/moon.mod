@@ -1,6 +1,6 @@
 name = "cli/dirname"
 
-version = "0.2.7"
+version = "0.2.8"
 
 readme = "README.md"
 
@@ -13,3 +13,7 @@ keywords = [ "command-line", "moonx", "wasm" ]
 preferred_target = "wasm"
 
 description = "dirname command for MoonX."
+
+import {
+  "cli/core@0.11.87",
+}

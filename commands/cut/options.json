@@ -60,7 +60,7 @@
         "--bytes"
       ],
       "value": "required",
-      "description": "Select bytes.",
+      "description": "Select byte positions or ranges separated by commas, spaces or tabs.",
       "short": "b",
       "repeatable": true,
       "allow_attached": true

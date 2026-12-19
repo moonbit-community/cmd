@@ -85,8 +85,7 @@ async test "workspace dependency manifests keep one async baseline and the selec
   let commands = command_names(root + "commands")
   assert_eq(commands, contracts)
   let independent = [
-    "dirname", "echo", "false", "jqlog", "printenv", "serve", "sleep", "touch", "true",
-    "typst", "unlink", "yes",
+    "echo", "false", "jqlog", "serve", "sleep", "touch", "true", "typst", "unlink",
   ]
   let modules = ["core", "tests", "tools"]
   for command in commands {

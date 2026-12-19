@@ -268,7 +268,7 @@
         "version"
       ],
       "source_version": "workspace cli/cat@0.2.5 metadata contract",
-      "expected_stdout_text": "cat 0.2.9\n",
+      "expected_stdout_text": "cat 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -400,8 +400,8 @@
       "args": [
         "-v"
       ],
-      "stdin_hex": "610a098000",
-      "expected_stdout_text": "a\n\tM-^@^@",
+      "stdin_hex": "610a09800089",
+      "expected_stdout_text": "a\n\tM-^@^@M-^I",
       "files": [],
       "environment": {},
       "normalizations": [],

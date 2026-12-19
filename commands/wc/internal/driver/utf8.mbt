@@ -41,7 +41,7 @@ async fn count_utf8(
       in_word = !space
     }
   }
-  let buffer = FixedArray::make(1048576, b'\x00')
+  let buffer = FixedArray::make(READ_SIZE, b'\x00')
   let data = buffer.unsafe_reinterpret_as_bytes()
   while reader.read_into(buffer.mut_view()) is n && n > 0 {
     if selection.bytes {

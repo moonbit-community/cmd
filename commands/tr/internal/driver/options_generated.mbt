@@ -6,13 +6,13 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @argparse.FlagArg("delete", short='d'),
-    @argparse.FlagArg("squeeze-repeats", short='s'),
-    @argparse.FlagArg("complement", short='c'),
-    @argparse.FlagArg("complement-short", short='C', long=""),
-    @argparse.FlagArg("truncate-set1", short='t'),
-    @argparse.FlagArg("help"),
+    @args.flag("delete", short='d'),
+    @args.flag("squeeze-repeats", short='s'),
+    @args.flag("complement", short='c'),
+    @args.flag("complement-short", short='C').with_spellings(["-C"]),
+    @args.flag("truncate-set1", short='t'),
+    @args.flag("help"),
   ]
 }

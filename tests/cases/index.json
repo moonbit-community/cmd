@@ -2,6 +2,61 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:yes-invalid-option-stops",
+      "command": "yes",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/yes.json",
+      "case_id": "yes-invalid-option-stops",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:cut-mixed-list-separators",
+      "command": "cut",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/cut.json",
+      "case_id": "cut-mixed-list-separators",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:tr-empty-truncated-target",
+      "command": "tr",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/tr.json",
+      "case_id": "tr-empty-truncated-target",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:expand-continued-column",
+      "command": "expand",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/expand.json",
+      "case_id": "expand-continued-column",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:unexpand-continued-blanks",
+      "command": "unexpand",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/unexpand.json",
+      "case_id": "unexpand-continued-blanks",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:upstream-curl-explicit-source-offset",
       "command": "curl",
       "status": "supported",

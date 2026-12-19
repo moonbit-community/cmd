@@ -4,3 +4,8 @@
 fn metadata_help() -> String {
   "Usage: yes [STRING]...\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
+
+///|
+fn option_specs() -> Array[@args.OptionSpec] {
+  [@args.flag("help"), @args.flag("version")]
+}

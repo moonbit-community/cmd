@@ -2,6 +2,26 @@
   "schema": 2,
   "cases": [
     {
+      "id": "tr-empty-truncated-target",
+      "command": "tr",
+      "args": [
+        "-t",
+        "a-z",
+        ""
+      ],
+      "stdin_text": "az\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "az\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "tr-locale-c-byte-case-classes",
       "command": "tr",
       "args": [
@@ -493,7 +513,7 @@
         "version"
       ],
       "source_version": "workspace cli/tr@0.2.5 metadata contract",
-      "expected_stdout_text": "tr 0.2.8\n",
+      "expected_stdout_text": "tr 0.2.9\n",
       "expected_stderr_text": ""
     },
     {

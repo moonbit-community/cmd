@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-19
 
+- Development streams formatted `cat` output and tab conversion, preserves columns across input files, and fixes `yes` options, `cat -v` high bytes, blank-separated `cut` lists and empty targets with `tr -t`.
+
 - Development fixes `curl` and `wget` byte-range validation, preserves gzip completion across empty input and distinguishes chunk callback failures from early EOF.
 
 - Development fixes shell `-e` in nested conditions, escaped line endings and POSIX `test -ef`. Shell callers share script completion. Find and xargs count UTF-8 argument sizes without encoding a copy.

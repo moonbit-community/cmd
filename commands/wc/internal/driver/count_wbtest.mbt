@@ -112,7 +112,6 @@ async test "wc retains partial counters after a read error" {
     posix=false,
   )
   assert_true(error is Some(_))
-  let counts = counts.unwrap()
   assert_eq(
     (
       counts.lines,

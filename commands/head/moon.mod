@@ -1,6 +1,6 @@
 name = "cli/head"
 
-version = "0.2.11"
+version = "0.2.12"
 
 readme = "README.md"
 

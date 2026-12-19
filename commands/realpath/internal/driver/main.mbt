@@ -68,10 +68,7 @@ pub async fn run_main() -> Unit {
     _ => Physical
   }
   let base_arg = parsed.last_value("relative-base")
-  let to_arg = match parsed.last_value("relative-to") {
-    Some(_) as value => value
-    None => base_arg
-  }
+  let to_arg = parsed.last_value("relative-to")
   let mut relative_to : String? = None
   let mut relative_base : String? = None
   for (argument, is_base) in [(to_arg, false), (base_arg, true)] {
@@ -104,7 +101,9 @@ pub async fn run_main() -> Unit {
       }
     }
   }
-  if relative_base is Some(base) &&
+  if to_arg is None {
+    relative_to = relative_base
+  } else if relative_base is Some(base) &&
     relative_to is Some(to) &&
     !@pathresolve.inside(to, base) {
     relative_to = None
@@ -132,13 +131,10 @@ pub async fn run_main() -> Unit {
         continue
       }
     }
-    let relative = relative_base
-      .map(base => @pathresolve.inside(value, base))
-      .unwrap_or(true)
-    let output = if relative && relative_to is Some(to) {
-      @pathresolve.relative_path(value, to)
-    } else {
-      value
+    let output = match (relative_to, relative_base) {
+      (None, _) => value
+      (_, Some(base)) if !@pathresolve.inside(value, base) => value
+      (Some(to), _) => @pathresolve.relative_path(value, to)
     }
     @stdio.stdout.write(output + separator)
   }

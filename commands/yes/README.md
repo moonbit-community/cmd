@@ -25,6 +25,7 @@ Print y followed by a newline by default, or join supplied arguments with spaces
 
 ## Notes
 
+- Use `--` before option-like text, as in `moonx cli/yes -- -n`. Unknown options fail before any lines are written.
 - Exact host broken-pipe signal behavior is not claimed.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -71,8 +71,10 @@ async fn paste_parallel(
 ) -> Unit {
   let output = @stream.BlockWriter::from_binary(writer)
   defer output.flush()
+  let terminator = Bytes::from_array([record_delimiter])
+  let row : Array[Bytes?] = []
   for ;; {
-    let row : Array[Bytes?] = []
+    row.clear()
     let mut any = false
     for scanner in scanners {
       match scanner.next() {
@@ -94,19 +96,18 @@ async fn paste_parallel(
         output.write(data)
       }
     }
-    output.write(Bytes::from_array([record_delimiter]))
+    output.write(terminator)
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("paste \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = @args.parse(args, option_specs()) catch {
+  let parsed = @args.parse(argv, option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("paste: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -134,12 +135,7 @@ pub async fn run_main() -> Unit {
       }
     None => [b"\t"]
   }
-  let files = parsed.operands
-  let sources = if files.is_empty() { ["-"] } else { files }
-  let open_files : Array[@fs.File] = []
-  defer (for file in open_files {
-    file.close()
-  })
+  let sources = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
   let stdin_scanner = @stream.LineScanner::from_binary(
     @stdio.stdin,
     delimiter=record_delimiter,
@@ -151,7 +147,7 @@ pub async fn run_main() -> Unit {
           paste_serial(stdin_scanner, delims, record_delimiter)
         } else {
           let file = @fs.open(path, mode=ReadOnly)
-          open_files.push(file)
+          defer file.close()
           paste_serial(
             @stream.LineScanner::from_binary(file, delimiter=record_delimiter),
             delims,
@@ -160,6 +156,10 @@ pub async fn run_main() -> Unit {
         }
       }
     } else {
+      let open_files : Array[@fs.File] = []
+      defer (for file in open_files {
+        file.close()
+      })
       let scanners : Array[@stream.LineScanner] = []
       for path in sources {
         if path == "-" {

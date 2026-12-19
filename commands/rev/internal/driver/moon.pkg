@@ -1,5 +1,5 @@
 import {
-  "moonbitlang/core/argparse",
+  "cli/core/args",
   "cli/core/platform",
   "cli/core/stream",
   "cli/core/textwidth",

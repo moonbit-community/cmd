@@ -28,6 +28,7 @@ Join arguments with spaces and append a newline by default. -n omits the newline
 
 ## Notes
 
+- `-e` decodes each argument separately. `\c` ends output immediately, including the final newline.
 - POSIXLY_CORRECT enables escapes; only an initial -n permits option parsing in that mode.
 - -- is printed literally. --help and --version are metadata only when used alone; use printf for unambiguous option-like text.
 

@@ -1,16 +1,4 @@
 ///|
-let command : @argparse.Command = @argparse.Command(
-  "rev",
-  flags=command_flags(),
-  positionals=[
-    @argparse.PositionArg("operands", num_args=@argparse.ValueRange()),
-  ],
-  disable_help_flag=true,
-  disable_version_flag=true,
-  disable_help_subcommand=true,
-)
-
-///|
 priv suberror InvalidCRecord {
   InvalidCRecord
 }
@@ -97,47 +85,23 @@ fn contains_non_ascii(data : BytesView) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = command.parse(argv=@env.args()[1:], env=Map([])) catch {
-    error => {
-      let text = error.to_string()
-      let line = match text.rev_find("' found") {
-        Some(end) => text[:end + 7]
-        None => text.split("\n").next().unwrap_or(text[:])
-      }
-      let (message, option) = match line {
-        [.. "error: unexpected argument '--", .. rest] => {
-          let spelling = rest.strip_suffix("' found").unwrap_or(rest)
-          let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
-            ["help", "version", "zero"].contains(name) {
-            "flag does not accept a value"
-          } else {
-            "unknown option"
-          }
-          (message, name)
-        }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        _ => (text, "")
-      }
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("rev: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
-  let operands = parsed.values.get("operands").unwrap_or([])
-  if parsed.flags.contains("help") {
+  let operands = parsed.operands
+  if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if parsed.flags.contains("version") {
+  if parsed.contains("version") {
     @stdio.stdout.text.write("rev \{MODULE_VERSION}\n")
     return
   }
-  let delimiter = if parsed.flags.contains("zero") { b'\x00' } else { b'\n' }
+  let delimiter = if parsed.contains("zero") { b'\x00' } else { b'\n' }
   let profile = @textwidth.current()
   if operands.is_empty() {
     let lines = Ref(0L)

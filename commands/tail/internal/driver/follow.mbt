@@ -224,7 +224,7 @@ async fn follow_files(
           break
         }
         headers.select(index, path)
-        @stdio.stdout.write(Bytes::from_array(buffer[:n]))
+        @stdio.stdout.write(buffer.unsafe_reinterpret_as_bytes()[:n])
         file.offset += n.to_int64()
       }
     }

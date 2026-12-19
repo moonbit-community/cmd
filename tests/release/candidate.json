@@ -48,7 +48,7 @@
     {
       "name": "basename",
       "package_name": "cli/basename",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -60,7 +60,7 @@
     {
       "name": "cat",
       "package_name": "cli/cat",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -235,7 +235,7 @@
     {
       "name": "cut",
       "package_name": "cli/cut",
-      "version": "0.2.12",
+      "version": "0.2.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -320,7 +320,7 @@
     {
       "name": "dirname",
       "package_name": "cli/dirname",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -369,7 +369,7 @@
     {
       "name": "echo",
       "package_name": "cli/echo",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -397,7 +397,7 @@
     {
       "name": "expand",
       "package_name": "cli/expand",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -449,7 +449,7 @@
     {
       "name": "fmt",
       "package_name": "cli/fmt",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -464,7 +464,7 @@
     {
       "name": "fold",
       "package_name": "cli/fold",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -556,7 +556,7 @@
     {
       "name": "head",
       "package_name": "cli/head",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -832,7 +832,7 @@
     {
       "name": "nl",
       "package_name": "cli/nl",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -879,7 +879,7 @@
     {
       "name": "paste",
       "package_name": "cli/paste",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -916,7 +916,7 @@
     {
       "name": "printenv",
       "package_name": "cli/printenv",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -985,7 +985,7 @@
     {
       "name": "realpath",
       "package_name": "cli/realpath",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1005,7 +1005,7 @@
     {
       "name": "rev",
       "package_name": "cli/rev",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1273,7 +1273,7 @@
     {
       "name": "tac",
       "package_name": "cli/tac",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1288,7 +1288,7 @@
     {
       "name": "tail",
       "package_name": "cli/tail",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1334,7 +1334,7 @@
     {
       "name": "tee",
       "package_name": "cli/tee",
-      "version": "0.2.10",
+      "version": "0.2.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1386,7 +1386,7 @@
     {
       "name": "tr",
       "package_name": "cli/tr",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1523,7 +1523,7 @@
     {
       "name": "unexpand",
       "package_name": "cli/unexpand",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1706,7 +1706,7 @@
     {
       "name": "yes",
       "package_name": "cli/yes",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

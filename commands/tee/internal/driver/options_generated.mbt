@@ -9,7 +9,7 @@ fn metadata_help() -> String {
 fn option_specs() -> Array[@args.OptionSpec] {
   [
     @args.flag("append", short='a'),
-    @args.option("output-error"),
+    @args.optional("output-error"),
     @args.flag("output-error", short='p'),
     @args.flag("help"),
     @args.flag("version"),

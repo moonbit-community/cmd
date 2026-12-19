@@ -171,19 +171,13 @@ fn obsolete_count_arg(arg : String) -> Array[String]? {
 }
 
 ///|
-fn legacy_count_args(args : ArrayView[String]) -> Array[String] {
-  let normalized : Array[String] = []
-  if !args.is_empty() && obsolete_count_arg(args[0]) is Some(legacy) {
-    normalized.append(legacy)
-    for arg in args[1:] {
-      normalized.push(arg)
-    }
-    return normalized
+fn legacy_count_args(args : ArrayView[String]) -> ArrayView[String] {
+  if args is [first, .. rest] && obsolete_count_arg(first) is Some(legacy) {
+    legacy.append(rest)
+    legacy[:]
+  } else {
+    args
   }
-  for arg in args {
-    normalized.push(arg)
-  }
-  normalized
 }
 
 ///|
@@ -292,12 +286,12 @@ async fn head_reader(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("head \{MODULE_VERSION}\n")
     return
   }
-  let args = legacy_count_args(@env.args()[1:])
+  let args = legacy_count_args(argv)
   let parsed = @args.parse(args, option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("head: \{message}: '\{option}'\n")

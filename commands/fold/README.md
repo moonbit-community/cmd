@@ -29,6 +29,7 @@ Wrap at 80 columns by default. -s prefers whitespace breaks; -b counts raw bytes
 
 ## Notes
 
+- When `-b` and `-c` are combined, the last count mode takes effect.
 - In UTF-8 locales, fold measures scalar display widths and preserves UTF-8 character boundaries in all counting modes.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -28,6 +28,7 @@ A second operand removes a literal suffix. Use -a for multiple names; -s also en
 
 ## Notes
 
+- Trailing slashes are ignored. A suffix equal to the whole final component leaves that component intact.
 - Paths are handled lexically; files do not need to exist.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

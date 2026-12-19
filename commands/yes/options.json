@@ -31,5 +31,13 @@
       ]
     }
   ],
-  "tables": []
+  "tables": [
+    {
+      "function_name": "option_specs",
+      "options": [
+        "help",
+        "version"
+      ]
+    }
+  ]
 }

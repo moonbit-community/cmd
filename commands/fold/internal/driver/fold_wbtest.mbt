@@ -5,10 +5,8 @@ fn folded(
   bytes~ : Bool = false,
   spaces~ : Bool = false,
 ) -> Bytes {
-  let state = FoldState::new(width, bytes, false, spaces)
-  let out = state.feed(data).to_array()
-  out.append(state.pending)
-  Bytes::from_array(out)
+  let mode = if bytes { Bytes } else { Columns }
+  FoldState::new(width, mode, spaces).feed(data, eof=true)
 }
 
 ///|
@@ -34,10 +32,9 @@ test "fold tab backspace carriage return and raw bytes" {
 
 ///|
 test "fold is independent of incoming chunk boundaries" {
-  let state = FoldState::new(5, false, false, true)
+  let state = FoldState::new(5, Columns, true)
   let out = state.feed(b"aa b").to_array()
   out.append(state.feed(b"b ccc").to_array())
-  out.append(state.feed(b"ccc").to_array())
-  out.append(state.pending)
+  out.append(state.feed(b"ccc", eof=true).to_array())
   assert_eq(Bytes::from_array(out), b"aa \nbb \nccccc\nc")
 }
