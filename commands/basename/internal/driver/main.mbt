@@ -1,50 +1,23 @@
 ///|
-fn chars_string(chars : Array[Char], start : Int32, end : Int32) -> String {
-  let out = StringBuilder()
-  for i in start..<end {
-    out.write_char(chars[i])
-  }
-  out.to_string()
-}
-
-///|
-fn base_name(path : String) -> String {
-  if path is "" {
-    return ""
-  }
-  let chars : Array[Char] = path.iter().collect()
-  let mut end = chars.length()
-  while end > 1 && chars[end - 1] == '/' {
-    end -= 1
-  }
-  if end == 1 && chars[0] == '/' {
+fn base_name(path : String) -> StringView {
+  let trimmed = path.trim_end(chars="/")
+  if trimmed.is_empty() && !path.is_empty() {
     return "/"
   }
-  let mut start = end
-  while start > 0 && chars[start - 1] != '/' {
-    start -= 1
-  }
-  chars_string(chars, start, end)
-}
-
-///|
-fn strip_suffix(name : String, suffix : String) -> String {
-  if suffix != "" && name != suffix && name.has_suffix(suffix) {
-    name[0:name.length() - suffix.length()].to_owned()
-  } else {
-    name
+  match trimmed.rev_find("/") {
+    Some(i) => trimmed[i + 1:]
+    None => trimmed
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("basename \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = @args.parse(args, option_specs()) catch {
+  let parsed = @args.parse(argv, option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("basename: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -53,7 +26,6 @@ pub async fn run_main() -> Unit {
   }
   let multiple = parsed.contains("multiple") || parsed.contains("suffix")
   let zero = parsed.contains("zero")
-  let mut suffix = parsed.last_value("suffix")
   let operands = parsed.operands
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
@@ -64,17 +36,20 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  if !multiple && operands.length() == 2 {
-    suffix = Some(operands[1])
+  let suffix = if multiple {
+    parsed.last_value("suffix")
+  } else {
+    operands.get(1)
   }
   let count = if multiple { operands.length() } else { 1 }
   let separator = if zero { "\u0000" } else { "\n" }
   for index in 0..<count {
     let name = base_name(operands[index])
     let output = match suffix {
-      Some(value) => strip_suffix(name, value)
-      None => name
+      Some(value) if name != value[:] =>
+        name.strip_suffix(value).unwrap_or(name)
+      _ => name
     }
-    @stdio.stdout.text.write(output + separator)
+    @stdio.stdout.text.write("\{output}\{separator}")
   }
 }

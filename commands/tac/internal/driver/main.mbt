@@ -1,11 +1,11 @@
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.write("tac \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+  let parsed = @args.parse(argv, option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.write("tac: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -50,34 +50,27 @@ pub async fn run_main() -> Unit {
   }
   let separator = if value.is_empty() { b"\x00" } else { @utf8.encode(value) }
   let paths = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
+  let before = parsed.contains("before")
   let mut status = 0
   for path in paths {
     let mut opened = path == "-"
     try {
       if path == "-" {
-        reverse_spooled(
-          @stdio.stdin,
-          separator,
-          parsed.contains("before"),
-          regex~,
-        )
+        reverse_spooled(@stdio.stdin, separator, before, regex~)
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         opened = true
         defer file.close()
-        if file.kind() == @fs.FileKind::Directory {
+        let kind = file.kind()
+        if kind is Directory {
           @stdio.stderr.write("tac: " + path + ": read error: Is a directory\n")
           status = 1
           continue
         }
-        if file.kind() == @fs.FileKind::Regular && regex is None {
-          if has_extent(file, file.size()) {
-            reverse_file(file, separator, parsed.contains("before"))
-          } else {
-            reverse_spooled(file, separator, parsed.contains("before"))
-          }
+        if kind is Regular && regex is None && has_extent(file, file.size()) {
+          reverse_file(file, separator, before)
         } else {
-          reverse_spooled(file, separator, parsed.contains("before"), regex~)
+          reverse_spooled(file, separator, before, regex~)
         }
       }
     } catch {

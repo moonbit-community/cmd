@@ -1,278 +1,184 @@
 ///|
-let command : @argparse.Command = @argparse.Command(
-  "cat",
-  flags=command_flags(),
-  positionals=[
-    @argparse.PositionArg("operands", num_args=@argparse.ValueRange()),
-  ],
-  disable_help_flag=true,
-  disable_version_flag=true,
-  disable_help_subcommand=true,
-)
-
-///|
-fn append_char(output : Array[Byte], char : Char) -> Unit {
-  output.push(char.to_int().to_byte())
+priv enum Numbering {
+  Off
+  All
+  Nonblank
 }
 
 ///|
-fn append_text(output : Array[Byte], text : String) -> Unit {
-  for byte in @utf8.encode(text) {
-    output.push(byte)
-  }
+priv enum LineState {
+  Start
+  AfterBlank
+  Content
+  PendingCR
 }
 
 ///|
-fn append_number(output : Array[Byte], number : Int64) -> Unit {
-  let text = number.to_string()
-  let padding = 6 - text.length()
-  for _ in 0..<padding.max(0) {
-    append_char(output, ' ')
-  }
-  append_text(output, text)
-  append_char(output, '\t')
-}
-
-///|
-fn append_visible_byte(
-  output : Array[Byte],
-  byte : Byte,
-  show_tabs : Bool,
-) -> Unit {
-  let value = byte.to_int()
-  if value == 0x09 && !show_tabs {
-    output.push(byte)
-  } else if value == 0x09 {
-    append_text(output, "^I")
-  } else if value < 0x20 {
-    append_char(output, '^')
-    append_char(output, (value + 0x40).unsafe_to_char())
-  } else if value == 0x7f {
-    append_text(output, "^?")
-  } else if value >= 0x80 {
-    append_text(output, "M-")
-    append_visible_byte(output, (value - 0x80).to_byte(), show_tabs)
-  } else {
-    output.push(byte)
-  }
-}
-
-///|
-fn render_line(
-  line : Array[Byte],
-  output : Array[Byte],
-  number : Int64,
-  number_lines : Bool,
-  number_nonblank : Bool,
-  show_ends : Bool,
-  show_nonprinting : Bool,
-  show_tabs : Bool,
-  terminated : Bool,
-) -> Unit {
-  let nonblank = line.length() > 0
-  if number_lines && (!number_nonblank || nonblank) {
-    append_number(output, number)
-  }
-  for index, byte in line {
-    if byte == b'\r' && terminated && show_ends && index + 1 == line.length() {
-      append_text(output, "^M")
-    } else if show_nonprinting {
-      append_visible_byte(output, byte, show_tabs)
-    } else if show_tabs && byte == b'\t' {
-      append_text(output, "^I")
-    } else {
-      output.push(byte)
-    }
-  }
-  if show_ends && terminated {
-    append_char(output, '$')
-  }
-  if terminated {
-    append_char(output, '\n')
-  }
-}
-
-///|
-priv struct CatRenderer {
-  number : Bool
-  number_nonblank : Bool
+priv struct Renderer {
+  numbering : Numbering
   squeeze : Bool
-  show_ends : Bool
-  show_nonprinting : Bool
-  show_tabs : Bool
-  line : Array[Byte]
-  mut line_number : Int64
-  mut previous_blank : Bool
+  ends : Bool
+  nonprinting : Bool
+  tabs : Bool
+  mut state : LineState
+  mut number : Int64
 }
 
 ///|
-fn CatRenderer::new(options : @argparse.Matches) -> CatRenderer {
-  {
-    number: options.flags.contains("number"),
-    number_nonblank: options.flags.contains("number-nonblank"),
-    squeeze: options.flags.contains("squeeze-blank"),
-    show_ends: options.flags.contains("show-ends") ||
-    options.flags.contains("show-all") ||
-    options.flags.contains("show-ends-nonprinting"),
-    show_nonprinting: options.flags.contains("show-nonprinting") ||
-    options.flags.contains("show-all") ||
-    options.flags.contains("show-ends-nonprinting") ||
-    options.flags.contains("show-tabs-nonprinting"),
-    show_tabs: options.flags.contains("show-tabs") ||
-    options.flags.contains("show-all") ||
-    options.flags.contains("show-tabs-nonprinting"),
-    line: [],
-    line_number: 1,
-    previous_blank: false,
+fn Renderer::new(options : @args.ParsedArgs) -> Renderer? {
+  let numbering = if options.contains("number-nonblank") {
+    Nonblank
+  } else if options.contains("number") {
+    All
+  } else {
+    Off
+  }
+  let squeeze = options.contains("squeeze-blank")
+  let all = options.contains("show-all")
+  let show_e = options.contains("show-ends-nonprinting")
+  let show_t = options.contains("show-tabs-nonprinting")
+  let ends = all || show_e || options.contains("show-ends")
+  let tabs = all || show_t || options.contains("show-tabs")
+  let nonprinting = all ||
+    show_e ||
+    show_t ||
+    options.contains("show-nonprinting")
+  if numbering is Off && !squeeze && !ends && !tabs && !nonprinting {
+    return None
+  }
+  Some({
+    numbering,
+    squeeze,
+    ends,
+    tabs,
+    nonprinting,
+    state: Start,
+    number: 1L,
+  })
+}
+
+///|
+fn visible(out : @buffer.Buffer, byte : Byte) -> Unit {
+  let code = byte.to_int()
+  if code >= 128 {
+    out.write_bytesview(b"M-")
+  }
+  let low = code & 127
+  if low < 32 {
+    out.write_byte(b'^')
+    out.write_byte((low + 64).to_byte())
+  } else if low == 127 {
+    out.write_bytesview(b"^?")
+  } else {
+    out.write_byte(low.to_byte())
   }
 }
 
 ///|
-fn CatRenderer::flush(self : CatRenderer, terminated : Bool) -> Bytes {
-  let blank = self.line.is_empty()
-  if terminated && self.squeeze && blank && self.previous_blank {
-    return b""
-  }
-  let output : Array[Byte] = []
-  render_line(
-    self.line,
-    output,
-    self.line_number,
-    self.number || self.number_nonblank,
-    self.number_nonblank,
-    self.show_ends,
-    self.show_nonprinting,
-    self.show_tabs,
-    terminated,
-  )
-  if (self.number || self.number_nonblank) && (!self.number_nonblank || !blank) {
-    self.line_number += 1
-  }
-  self.line.clear()
-  if terminated {
-    self.previous_blank = blank
-  }
-  Bytes::from_array(output)
-}
-
-///|
-async fn CatRenderer::copy(
-  self : CatRenderer,
-  reader : &@io.BinaryReader,
-) -> Unit {
-  let chunks = @stream.ChunkReader::new(reader)
-  while chunks.read() is Some(chunk) {
-    let output : Array[Byte] = []
-    for byte in chunk {
-      if byte == b'\n' {
-        for rendered in self.flush(true) {
-          output.push(rendered)
+/// Only -E needs one byte of lookahead, even across file boundaries.
+fn Renderer::render(self : Renderer, input : BytesView) -> Bytes {
+  let out = @buffer.Buffer(capacity=input.length())
+  for byte in input {
+    match self.state {
+      PendingCR =>
+        if byte == b'\n' {
+          out.write_bytesview(b"^M")
+        } else {
+          out.write_byte(b'\r')
         }
+      Start | AfterBlank => {
+        let blank = byte == b'\n'
+        if blank && self.squeeze && self.state is AfterBlank {
+          continue
+        }
+        if self.numbering is All || (self.numbering is Nonblank && !blank) {
+          let digits = self.number.to_string()
+          for _ in 0..<(6 - digits.length()) {
+            out.write_byte(b' ')
+          }
+          out.write_string_utf8(digits)
+          out.write_byte(b'\t')
+          self.number += 1
+        }
+      }
+      Content => ()
+    }
+    if byte == b'\n' {
+      if self.ends {
+        out.write_byte(b'$')
+      }
+      out.write_byte(byte)
+      self.state = if self.state is (Start | AfterBlank) {
+        AfterBlank
       } else {
-        self.line.push(byte)
+        Start
+      }
+    } else if byte == b'\r' && self.ends && !self.nonprinting {
+      self.state = PendingCR
+    } else {
+      self.state = Content
+      if byte == b'\t' {
+        if self.tabs {
+          out.write_bytesview(b"^I")
+        } else {
+          out.write_byte(byte)
+        }
+      } else if self.nonprinting {
+        visible(out, byte)
+      } else {
+        out.write_byte(byte)
       }
     }
-    if !output.is_empty() {
-      @stdio.stdout.write(Bytes::from_array(output))
-    }
   }
+  out.to_bytes()
 }
 
 ///|
-async fn copy_plain(
+async fn copy(
   reader : &@io.BinaryReader,
   buffer : FixedArray[Byte],
+  renderer : Renderer?,
 ) -> Unit {
   let bytes = buffer.unsafe_reinterpret_as_bytes()
   while reader.read_into(buffer.mut_view()) is count && count > 0 {
-    @stdio.stdout.write(bytes[:count])
+    match renderer {
+      None => @stdio.stdout.write(bytes[:count])
+      Some(format) => @stdio.stdout.write(format.render(bytes[:count]))
+    }
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let args = @env.args()[1:]
+  if args is ["--version"] {
     @stdio.stdout.text.write("cat \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = command.parse(argv=args, env=Map([])) catch {
-    error => {
-      let text = error.to_string()
-      let line = match text.rev_find("' found") {
-        Some(end) => text[:end + 7]
-        None => text.split("\n").next().unwrap_or(text[:])
-      }
-      let (message, option) = match line {
-        [.. "error: unexpected argument '--", .. rest] => {
-          let spelling = rest.strip_suffix("' found").unwrap_or(rest)
-          let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
-            [
-              "number", "number-nonblank", "squeeze-blank", "show-tabs", "show-ends",
-              "show-nonprinting", "show-all", "show-ends-nonprinting", "show-tabs-nonprinting",
-              "unbuffered", "help",
-            ].contains(name) {
-            "flag does not accept a value"
-          } else {
-            "unknown option"
-          }
-          (message, name)
-        }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        _ => (text, "")
-      }
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("cat: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
-  if parsed.flags.contains("help") {
+  if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  let operands = parsed.values.get("operands").unwrap_or([])
+  let operands = parsed.operands
   let sources = if operands.is_empty() { ["-"][:] } else { operands }
-  let formatted = parsed.flags.contains("number") ||
-    parsed.flags.contains("number-nonblank") ||
-    parsed.flags.contains("squeeze-blank") ||
-    parsed.flags.contains("show-tabs") ||
-    parsed.flags.contains("show-ends") ||
-    parsed.flags.contains("show-nonprinting") ||
-    parsed.flags.contains("show-all") ||
-    parsed.flags.contains("show-ends-nonprinting") ||
-    parsed.flags.contains("show-tabs-nonprinting")
+  let renderer = Renderer::new(parsed)
+  let buffer = FixedArray::make(@stream.chunk_size, b'\x00')
   let mut failed = false
-  let renderer = CatRenderer::new(parsed)
-  let copy_buffer = FixedArray::make(
-    if formatted {
-      0
-    } else {
-      @stream.chunk_size
-    },
-    b'\x00',
-  )
   for path in sources {
     try {
       if path == "-" {
-        if formatted {
-          renderer.copy(@stdio.stdin)
-        } else {
-          copy_plain(@stdio.stdin, copy_buffer)
-        }
+        copy(@stdio.stdin, buffer, renderer)
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         defer file.close()
-        if formatted {
-          renderer.copy(file)
-        } else {
-          copy_plain(file, copy_buffer)
-        }
+        copy(file, buffer, renderer)
       }
     } catch {
       err => {
@@ -281,8 +187,8 @@ pub async fn run_main() -> Unit {
       }
     }
   }
-  if formatted && !renderer.line.is_empty() {
-    @stdio.stdout.write(renderer.flush(false))
+  if renderer is Some({ state: PendingCR, .. }) {
+    @stdio.stdout.write(b"\r")
   }
   if failed {
     @env.exit(1)

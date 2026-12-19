@@ -1,9 +1,13 @@
 import {
   "cli/core/textwidth",
+  "cli/core/stream",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/buffer",
   "cli/core/args",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/int64",
 }
 
 supported_targets = "wasm"
@@ -14,3 +18,7 @@ rule(
 )
 
 dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"

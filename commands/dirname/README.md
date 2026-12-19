@@ -26,6 +26,7 @@ Print one result per operand. A name without a directory component produces a do
 
 ## Notes
 
+- Trailing slashes are removed before choosing the parent. A path made entirely of slashes yields `/`.
 - Paths are handled lexically, without resolving symbolic links or checking existence.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

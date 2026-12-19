@@ -33,6 +33,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- Formatting carries line numbers and blank-line state across files. With `-v`, byte `0x89` displays as `M-^I` while a literal tab passes through unless `-T` is active.
 With `-E`, a CR immediately before LF prints as `^M$`. A bare CR retains its byte value unless a nonprinting display option is active.
 
 - -b takes precedence over -n. Visible-character formatting works on bytes; -u is accepted as a no-op.

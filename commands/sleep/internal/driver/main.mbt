@@ -1,12 +1,7 @@
 ///|
-priv suberror CliError {
-  CliError(String)
-}
-
-///|
 /// Parse one operand into seconds: a nonnegative (possibly fractional)
 /// number with an optional s/m/h/d suffix.
-fn parse_duration(text : String) -> Double raise CliError {
+fn parse_duration(text : String) -> Double? {
   let (number, multiplier) = match text {
     [.. rest, 's'] => (rest, 1.0)
     [.. rest, 'm'] => (rest, 60.0)
@@ -17,41 +12,29 @@ fn parse_duration(text : String) -> Double raise CliError {
   // Reject a leading minus up front (so "-1e-9999" cannot underflow to an
   // accepted -0.0) and MoonBit digit separators like "1_0", which the
   // conventional sleep grammar does not allow.
-  if number is ['-', ..] {
-    raise CliError("sleep: invalid time interval: '\{text}'")
+  if number is ['-', ..] || number.contains("_") {
+    return None
   }
-  for c in number {
-    if c == '_' {
-      raise CliError("sleep: invalid time interval: '\{text}'")
-    }
+  let value = @string.parse_double(number) catch { _ => return None }
+  if value >= 0.0 {
+    Some(value * multiplier)
+  } else {
+    None
   }
-  let value = @string.parse_double(number) catch {
-    _ => raise CliError("sleep: invalid time interval: '\{text}'")
-  }
-  if value < 0.0 || value != value {
-    raise CliError("sleep: invalid time interval: '\{text}'")
-  }
-  value * multiplier
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("sleep \{MODULE_VERSION}\n")
-    return
-  }
   let raw_args = @env.args()[1:]
-  let args = if raw_args.length() > 0 && raw_args[0] == "--" {
-    raw_args[1:]
-  } else {
-    raw_args
+  let args = match raw_args {
+    ["--", .. rest] => rest
+    _ => raw_args
   }
   if args.length() > 0 && (args[0] == "-h" || args[0] == "--help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if args.length() == 1 && args[0] == "--version" {
+  if args is ["--version"] {
     @stdio.stdout.text.write("sleep \{MODULE_VERSION}\n")
     return
   }
@@ -62,13 +45,12 @@ pub async fn run_main() -> Unit {
   }
   let mut seconds = 0.0
   for arg in args {
-    seconds += parse_duration(arg) catch {
-      CliError(msg) => {
-        @stdio.stderr.text.write("\{msg}\n")
-        @env.exit(1)
-        return
-      }
+    guard parse_duration(arg) is Some(duration) else {
+      @stdio.stderr.text.write("sleep: invalid time interval: '\{arg}'\n")
+      @env.exit(1)
+      return
     }
+    seconds += duration
   }
   // @async.sleep takes milliseconds in an Int; round up so sleep never
   // waits less than requested, and clamp absurd durations.

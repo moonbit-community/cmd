@@ -27,6 +27,7 @@ Read files or stdin and expand tabs to the next tab stop. The default interval i
 
 ## Notes
 
+- An unterminated line continues into the next file at the same display column.
 - With `-t '4,10,/8'` the first stop after column 10 is 16. With `-t '4,10,+8'` it is 18.
 - UTF-8 locales use Unicode display cells to locate tab stops. The C locale uses byte-oriented column positions.
 

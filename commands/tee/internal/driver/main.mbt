@@ -93,46 +93,6 @@ fn ignores_pipe(mode : ErrorMode) -> Bool {
 }
 
 ///|
-fn mode_from_name(value : String) -> ErrorMode? {
-  let options = [
-    ("warn", Warn),
-    ("warn-nopipe", WarnNoPipe),
-    ("exit", Exit),
-    ("exit-nopipe", ExitNoPipe),
-  ]
-  for (name, mode) in options {
-    if value == name {
-      return Some(mode)
-    }
-  }
-  let matching = options.filter(pair => pair.0.has_prefix(value))
-  if matching.length() == 1 {
-    Some(matching[0].1)
-  } else {
-    None
-  }
-}
-
-///|
-fn optional_output_error(args : ArrayView[String]) -> Array[String] {
-  let result : Array[String] = []
-  let mut literal = false
-  for arg in args {
-    result.push(
-      if !literal && arg == "--output-error" {
-        "--output-error=warn-nopipe"
-      } else {
-        arg
-      },
-    )
-    if arg == "--" {
-      literal = true
-    }
-  }
-  result
-}
-
-///|
 async fn transfer(
   input : &@io.Reader,
   outputs : Array[Sink],
@@ -185,10 +145,7 @@ async fn transfer(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @args.parse(
-    optional_output_error(@env.args()[1:]),
-    option_specs(),
-  ) catch {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.write("tee: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -208,26 +165,24 @@ pub async fn run_main() -> Unit {
   }
   let mut mode = Traditional
   for occurrence in parsed.occurrences.get("output-error").unwrap_or([]) {
-    if occurrence is Some(value) {
-      mode = match mode_from_name(value) {
-        Some(mode) => mode
-        None => {
-          let ambiguous = ["warn", "warn-nopipe", "exit", "exit-nopipe"]
-            .filter(name => name.has_prefix(value))
-            .length() >
-            1
-          @stdio.stderr.write(
-            "tee: \{if ambiguous { "ambiguous" } else { "invalid" }} argument '\{value}' for '--output-error'\n",
-          )
-          @stdio.stderr.write(
-            "Valid arguments are:\n  - 'warn'\n  - 'warn-nopipe'\n  - 'exit'\n  - 'exit-nopipe'\nTry 'tee --help' for more information.\n",
-          )
-          @env.exit(1)
-          return
-        }
+    let choice = @args.gnu_choice(
+      "--output-error",
+      occurrence.unwrap_or("warn-nopipe"),
+      [["warn"], ["warn-nopipe"], ["exit"], ["exit-nopipe"]],
+    ) catch {
+      CliError(message~, ..) => {
+        @stdio.stderr.write(
+          "tee: \{message}\nTry 'tee --help' for more information.\n",
+        )
+        @env.exit(1)
+        return
       }
-    } else {
-      mode = WarnNoPipe
+    }
+    mode = match choice {
+      "warn" => Warn
+      "warn-nopipe" => WarnNoPipe
+      "exit" => Exit
+      _ => ExitNoPipe
     }
   }
   let files : Array[@fs.File] = []

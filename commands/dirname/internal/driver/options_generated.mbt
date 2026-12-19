@@ -6,6 +6,6 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
-  [@argparse.FlagArg("zero", short='z'), @argparse.FlagArg("help")]
+fn option_specs() -> Array[@args.OptionSpec] {
+  [@args.flag("zero", short='z'), @args.flag("help")]
 }

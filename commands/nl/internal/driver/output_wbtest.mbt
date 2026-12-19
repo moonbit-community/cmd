@@ -36,27 +36,24 @@ impl @io.BinaryWriterImpl for NumberOutput with fn raw_write_impl(
 }
 
 ///|
-async fn number_for_test(
-  reader : &@io.BinaryReader,
-  writer : &@io.BinaryWriter,
-) -> Unit {
-  process_reader(
-    reader,
+fn numbering(
+  width~ : Int32 = 1,
+  separator~ : String = ":",
+  starting_number~ : Int32 = 1,
+  delimiter~ : String = "\\:",
+) -> Numbering {
+  Numbering::new(
     All,
     All,
     All,
-    1,
-    ":",
-    Ref(1),
-    1,
-    1,
-    "rn",
-    1,
-    false,
-    "\\:",
-    Ref(1),
-    Ref(0),
-    writer~,
+    delimiter,
+    width~,
+    separator~,
+    starting_number~,
+    increment=1,
+    number_format="rn",
+    join_blank_lines=1,
+    no_renumber=false,
   )
 }
 
@@ -70,7 +67,7 @@ async test "numbering preserves sections binary bytes and an unterminated final 
     controller: @io.BinaryWriterController(),
     bytes: [],
   }
-  number_for_test(reader, output)
+  numbering().process(reader, writer=output)
   assert_eq(Bytes::from_array(output.bytes), b"1:a\n2:\n\n1:\xff\x00tail\n")
 }
 
@@ -86,7 +83,7 @@ async test "numbering retains completed output before an input failure" {
     bytes: [],
   }
   let failed = try {
-    number_for_test(reader, output)
+    numbering().process(reader, writer=output)
     false
   } catch {
     _ => true
@@ -149,7 +146,7 @@ async test "numbering never replays bytes after a partial write failure" {
   }
   assert_true(
     try {
-      number_for_test(reader, output)
+      numbering().process(reader, writer=output)
       false
     } catch {
       _ => true
@@ -170,30 +167,25 @@ async test "numbering batches preserve blank grouping section resets and signed 
     controller: @io.BinaryWriterController(),
     bytes: [],
   }
-  let number = Ref(-2)
-  process_reader(
-    reader,
+  let state = Numbering::new(
     All,
     All,
     Never,
-    3,
-    "|",
-    number,
-    -2,
-    1,
-    "rz",
-    2,
-    false,
     "\\:",
-    Ref(1),
-    Ref(0),
-    writer=output,
+    width=3,
+    separator="|",
+    starting_number=-2,
+    increment=1,
+    number_format="rz",
+    join_blank_lines=2,
+    no_renumber=false,
   )
+  state.process(reader, writer=output)
   assert_eq(
     Bytes::from_array(output.bytes),
     b"-02|a\n    \n-01|\n\n-02|h\n\n    f\n\n-02|b\n",
   )
-  assert_eq(number.val, -1)
+  assert_eq(state.number, -1)
 }
 
 ///|
@@ -205,27 +197,10 @@ async test "numbering does not advance a declined oversized record after write f
     bytes: [],
     calls: 0,
   }
-  let number = Ref(10)
+  let state = numbering(starting_number=10, delimiter="")
   assert_true(
     try {
-      process_reader(
-        reader,
-        All,
-        All,
-        All,
-        1,
-        ":",
-        number,
-        10,
-        1,
-        "rn",
-        1,
-        false,
-        "",
-        Ref(1),
-        Ref(0),
-        writer=output,
-      )
+      state.process(reader, writer=output)
       false
     } catch {
       _ => true
@@ -233,7 +208,7 @@ async test "numbering does not advance a declined oversized record after write f
   )
   assert_eq(Bytes::from_array(output.bytes), b"10")
   assert_eq(output.calls, 2)
-  assert_eq(number.val, 10)
+  assert_eq(state.number, 10)
 }
 
 ///|
@@ -244,22 +219,8 @@ async test "numbering empty input does not allocate a requested number field" {
     controller: @io.BinaryWriterController(),
     bytes: [],
   }
-  process_reader(
+  numbering(width=2147483647, separator="", delimiter="").process(
     reader,
-    All,
-    All,
-    All,
-    2147483647,
-    "",
-    Ref(1),
-    1,
-    1,
-    "rn",
-    1,
-    false,
-    "",
-    Ref(1),
-    Ref(0),
     writer=output,
   )
   assert_eq(Bytes::from_array(output.bytes), b"")

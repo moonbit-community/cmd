@@ -2,6 +2,34 @@
   "schema": 2,
   "cases": [
     {
+      "id": "expand-continued-column",
+      "command": "expand",
+      "args": [
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "left",
+          "content_text": "123"
+        },
+        {
+          "path": "right",
+          "content_text": "\tX"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "123     X",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "expand-width-c-tab-stops",
       "command": "expand",
       "args": [
@@ -152,7 +180,7 @@
         "version"
       ],
       "source_version": "workspace cli/expand@0.1.5 metadata contract",
-      "expected_stdout_text": "expand 0.1.12\n",
+      "expected_stdout_text": "expand 0.1.13\n",
       "expected_stderr_text": ""
     },
     {

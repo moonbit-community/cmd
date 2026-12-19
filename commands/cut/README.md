@@ -22,7 +22,7 @@ Read files or stdin and write selected portions of each record. Lists accept ind
 | `-s`, `--only-delimited` | Skip undelimited records in field mode. |
 | `-d VALUE`, `--delimiter VALUE` | Set the field delimiter; empty means NUL. |
 | `-f VALUE`, `--fields VALUE` | Select fields. |
-| `-b VALUE`, `--bytes VALUE` | Select bytes. |
+| `-b VALUE`, `--bytes VALUE` | Select byte positions or ranges separated by commas, spaces or tabs. |
 | `-c VALUE`, `--characters VALUE` | Select character positions in the current encoding. |
 | `--complement` | Invert the selected positions. |
 | `--output-delimiter VALUE`, `-O VALUE` | Join selected fields/ranges; empty means NUL. |

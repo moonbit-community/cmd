@@ -20,10 +20,10 @@ Write each input byte to stdout and every file operand. Files are truncated unle
 | Option | Description |
 | --- | --- |
 | `-a`, `--append` | Append instead of truncating files. |
-| `--output-error VALUE` | Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe. |
+| `--output-error[=VALUE]` | Choose warn, warn-nopipe, exit or exit-nopipe. With no mode, use warn-nopipe. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
-| `-p` | Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe. |
+| `-p` | Ignore broken pipes and continue writing to other outputs. |
 | `-i`, `--ignore-interrupts` | Keep copying on interrupt. |
 <!-- END GENERATED OPTIONS -->
 

@@ -34,6 +34,7 @@ Print ten lines by default. Use -n for lines or -c for bytes; negative counts om
 
 Repeated `-` operands continue from the previous position. After a positive line or byte count, the next reader of a redirected regular file starts at the first unread byte.
 
+- Only the first argument can use the old `-NUM` syntax. For example, `-n -2` omits the final two records.
 - Counts and supported size suffixes must fit the command's Int64 range.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

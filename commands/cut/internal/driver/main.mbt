@@ -7,8 +7,11 @@ priv suberror CliError {
 const OPEN_END : Int32 = 0x7FFFFFFF
 
 ///|
-fn parse_positive(text : String, spec : String) -> Int32 raise CliError {
-  let n = @string.parse_int(text) catch {
+fn parse_positive(text : StringView, spec : String) -> Int32 raise CliError {
+  if !text.iter().all(c => c.is_ascii_digit()) {
+    raise CliError("cut: invalid list: '\{spec}'")
+  }
+  let n = @string.parse_int(text, radix=10) catch {
     _ => raise CliError("cut: invalid list: '\{spec}'")
   }
   if n < 1 {
@@ -20,34 +23,30 @@ fn parse_positive(text : String, spec : String) -> Int32 raise CliError {
 ///|
 fn parse_list(spec : String) -> Array[(Int32, Int32)] raise CliError {
   let ranges : Array[(Int32, Int32)] = []
-  for part in spec.split(",") {
-    let item = part.to_owned()
-    if item is "" {
+  let mut start = 0
+  for end in 0..<=spec.length() {
+    if end < spec.length() && !(spec[end] is (',' | ' ' | '\t')) {
+      continue
+    }
+    let item = spec[start:end]
+    if item.is_empty() || item == "-" {
       raise CliError("cut: invalid list: '\{spec}'")
     }
-    let pieces : Array[String] = item
-      .split("-")
-      .map(v => v.to_owned())
-      .collect()
-    match pieces {
-      [n] => {
-        let v = parse_positive(n, spec)
-        ranges.push((v, v))
+    match item.split_once("-") {
+      None => {
+        let n = parse_positive(item, spec)
+        ranges.push((n, n))
       }
-      ["", ""] => raise CliError("cut: invalid list: '\{spec}'")
-      [a, b] => {
-        let lo = if a is "" { 1 } else { parse_positive(a, spec) }
-        let hi = if b is "" { OPEN_END } else { parse_positive(b, spec) }
+      Some((a, b)) => {
+        let lo = if a.is_empty() { 1 } else { parse_positive(a, spec) }
+        let hi = if b.is_empty() { OPEN_END } else { parse_positive(b, spec) }
         if lo > hi {
           raise CliError("cut: invalid decreasing range: '\{spec}'")
         }
         ranges.push((lo, hi))
       }
-      _ => raise CliError("cut: invalid list: '\{spec}'")
     }
-  }
-  if ranges.is_empty() {
-    raise CliError("cut: invalid list: '\{spec}'")
+    start = end + 1
   }
   normalize_ranges(ranges)
 }
@@ -460,13 +459,12 @@ async fn process_reader(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("cut \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = @args.parse(args, option_specs()) catch {
+  let parsed = @args.parse(argv, option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("cut: \{message}: '\{option}'\n")
       @env.exit(1)

@@ -30,7 +30,7 @@
         "--number"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -n, --number             Number all output lines."
@@ -45,7 +45,7 @@
         "--number-nonblank"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -b, --number-nonblank    Number nonempty output lines (overrides -n)."
@@ -60,7 +60,7 @@
         "--squeeze-blank"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -s, --squeeze-blank      Suppress repeated empty output lines."
@@ -75,7 +75,7 @@
         "--show-tabs"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -T, --show-tabs          Display TAB as ^I."
@@ -90,7 +90,7 @@
         "--show-ends"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -E, --show-ends          Display '$' at each LF; show CRLF as '^M$'."
@@ -105,7 +105,7 @@
         "--show-nonprinting"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -v, --show-nonprinting   Display nonprinting bytes visibly."
@@ -120,7 +120,7 @@
         "--show-all"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -A, --show-all           Equivalent to -vET."
@@ -135,7 +135,7 @@
         "--show-ends-nonprinting"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -e                       Equivalent to -vE."
@@ -150,7 +150,7 @@
         "--show-tabs-nonprinting"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -t                       Equivalent to -vT."
@@ -165,7 +165,7 @@
         "--unbuffered"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -u, --unbuffered         Accepted no-op (-u is GNU; long spelling is a project alias).",
@@ -181,7 +181,7 @@
         "--help"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -h, --help      display this help and exit"
@@ -203,8 +203,7 @@
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
+      "function_name": "option_specs",
       "options": [
         "number",
         "number-nonblank",

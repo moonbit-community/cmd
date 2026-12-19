@@ -28,6 +28,7 @@ Convert leading blanks by default; -a also converts later blanks. The default ta
 
 ## Notes
 
+- A run of blanks can span file boundaries. Conversion continues at the previous column until the next newline.
 - With `-t '4,10,/8'` the first stop after column 10 is 16. With `-t '4,10,+8'` it is 18.
 - UTF-8 locales use Unicode display cells to locate tab stops. The C locale uses byte-oriented column positions.
 

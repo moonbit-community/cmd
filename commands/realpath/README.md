@@ -37,6 +37,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- When only `--relative-base` is specified, its resolved directory also serves as the starting point for relative names.
 - The default `-E` accepts a missing final name even with trailing slashes. A slash after a regular file is an error. Use `-e` to require the final name to exist.
 - With `-sE`, a missing path such as `new/child` can be normalized lexically. A following `..` or a final `.` requires an existing directory.
 - Physical resolution requires readable link targets. Lexical mode does not establish physical containment.

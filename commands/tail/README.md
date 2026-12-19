@@ -42,6 +42,7 @@ Print ten lines by default. Use `-n +2` to start at line two or `-c 4KiB` to pri
 
 ## Notes
 
+- When a followed file shrinks, reading resumes at the beginning.
 - `-f` and `--follow=descriptor` keep reading the original file across renames. With `--retry`, they retry the initial open. Following standard input ends at EOF.
 - On Linux and macOS, `--follow=name` checks the file identity after five unchanged polls by default. Use `-F` for `--follow=name --retry` to wait for a missing name and read replacements from the beginning. Windows lacks comparable identities for this operation.
 - `--debug` reports polling when the follow loop starts. A file can appear and disappear between checks.

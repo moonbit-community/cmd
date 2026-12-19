@@ -27,8 +27,8 @@
       "aliases": [
         "--output-error"
       ],
-      "value": "required",
-      "description": "Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe.",
+      "value": "optional",
+      "description": "Choose warn, warn-nopipe, exit or exit-nopipe. With no mode, use warn-nopipe.",
       "repeatable": true,
       "allow_attached": true
     },
@@ -65,7 +65,7 @@
         "-p"
       ],
       "value": "none",
-      "description": "Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe.",
+      "description": "Ignore broken pipes and continue writing to other outputs.",
       "short": "p",
       "repeatable": true,
       "allow_attached": false,

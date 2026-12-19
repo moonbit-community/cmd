@@ -26,4 +26,8 @@ Join parallel records with tabs by default. -s processes each file serially; sup
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
+## Notes
+
+Serial mode closes each file before opening the next. Parallel mode reads a row from the open inputs, sharing one cursor for repeated `-` operands.
+
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

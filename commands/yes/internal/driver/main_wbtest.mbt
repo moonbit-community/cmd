@@ -1,9 +1,5 @@
 ///|
-test "yes defaults to y" {
-  assert_eq(output_line([]), "y\n")
-}
-
-///|
-test "yes joins all strings with spaces" {
-  assert_eq(output_line(["ready", "ack"]), "ready ack\n")
+test "yes keeps a complete line even when it exceeds the output block" {
+  let word = "汉".repeat(3000)
+  assert_eq(output_block([word]), @utf8.encode(word + "\n"))
 }

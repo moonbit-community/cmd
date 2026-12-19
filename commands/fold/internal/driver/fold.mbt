@@ -12,7 +12,7 @@ priv struct FoldState {
   spaces : Bool
   profile : @textwidth.Profile
   decoder : @textwidth.Decoder
-  mut pending : Array[Byte]
+  pending : Array[Byte]
   mut column : Int32
   mut last_width : Int32
   mut blank_end : Int32
@@ -21,18 +21,10 @@ priv struct FoldState {
 ///|
 fn FoldState::new(
   width : Int32,
-  bytes : Bool,
-  characters : Bool,
+  mode : CountMode,
   spaces : Bool,
   profile~ : @textwidth.Profile = CBytes,
 ) -> FoldState {
-  let mode = if bytes {
-    Bytes
-  } else if characters {
-    Characters
-  } else {
-    Columns
-  }
   {
     width,
     mode,
@@ -113,7 +105,9 @@ fn FoldState::feed(
         }
         out.append(self.pending[:split])
         out.push(b'\n')
-        self.pending = self.pending[split:].to_owned()
+        let remaining = self.pending.length() - split
+        self.pending[split:].blit_to(self.pending)
+        self.pending.truncate(remaining)
         self.blank_end = 0
         self.column = 0
         if !self.pending.is_empty() {
@@ -128,6 +122,10 @@ fn FoldState::feed(
     },
     eof~,
   )
+  if eof {
+    out.append(self.pending)
+    self.pending.clear()
+  }
   Bytes::from_array(out)
 }
 
@@ -138,5 +136,4 @@ async fn fold_stream(reader : &@io.BinaryReader, state : FoldState) -> Unit {
     @stdio.stdout.write(state.feed(chunk))
   }
   @stdio.stdout.write(state.feed(b"", eof=true))
-  @stdio.stdout.write(Bytes::from_array(state.pending))
 }

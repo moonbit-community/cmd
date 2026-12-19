@@ -27,6 +27,6 @@ Read files or stdin, reverse each record and write it with its original record s
 
 ## Notes
 
-UTF-8 locales reverse Unicode scalar values within each record. The C locale accepts ASCII. `-0` selects NUL as the record separator. Memory use grows with the longest record.
+UTF-8 locales reverse Unicode scalar values within each record. The C locale accepts ASCII. `-0` selects NUL as the record separator. An explicit `-` names a file. Omit all file operands to read standard input. Memory use grows with the longest record.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

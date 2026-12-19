@@ -30,6 +30,7 @@ Use newline separators by default. Fixed-string mode reads backwards from files 
 
 ## Notes
 
+- Fixed separators use reverse reads on seekable files. Stream input is spooled before reversal.
 - Regex separators use the supported C-locale Emacs-style grammar and retain the entire input, subject to Int32 size limits.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
