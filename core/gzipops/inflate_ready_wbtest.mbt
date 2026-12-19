@@ -22,7 +22,7 @@ async test "gzip synchronous decoding preserves exact full literal buffers and t
     defer reader.close()
     let bits = Bits::new(reader)
     let output : Collected = Collected::new()
-    let (checksum, size) = inflate(bits, output, false)
+    let (checksum, size) = Inflater::new(output, false).inflate_member(bits)
     let expected = Bytes::make(count, b'A')
     assert_eq(Bytes::from_array(output.bytes), expected)
     assert_eq(checksum, expected_crc)
@@ -50,10 +50,46 @@ async test "gzip synchronous match tail preserves overlap across a full output b
   defer reader.close()
   let bits = Bits::new(reader)
   let output : Collected = Collected::new()
-  let (checksum, size) = inflate(bits, output, false)
+  let (checksum, size) = Inflater::new(output, false).inflate_member(bits)
   let expected = Bytes::make(65535 + 258, b'A')
   assert_eq(Bytes::from_array(output.bytes), expected)
   assert_eq(checksum, 0xa647c320U)
   assert_eq(size, 65793L)
   assert_eq(bits.next_byte(), Some(b't'))
+}
+
+///|
+async test "gzip decodes a maximum-width match with exactly six input bytes" {
+  // The all-ones code in each tree is 15 bits. The extra fields encode
+  // length 257 and distance 32768, consuming all 48 bits of the input.
+  fn long_tree(
+    first : Int32,
+    last : Int32,
+    main_bits : Int32,
+  ) -> Huffman raise {
+    let lengths = Array::make(last + 1, 0)
+    for i in 0..<15 {
+      lengths[first + i] = i + 1
+    }
+    lengths[last] = 15
+    huffman(lengths[:], main_bits~)
+  }
+  let input = cursor(b"\xff\x7f\xff\xff\xff\xff")
+  defer input.close()
+  let bits = Bits::new(input)
+  assert_true(bits.refill())
+  let output = Inflater::new(Collected::new(), false)
+  let history = FixedArray::make(32768, b'a')
+  output.append(history, 0, history.length())
+  let step = compressed_ready(
+    bits,
+    long_tree(256, 284, 9),
+    long_tree(0, 29, 6),
+    output,
+  )
+  assert_true(step is NeedInput)
+  assert_eq(bits.available, 0)
+  assert_eq(bits.position, 6)
+  assert_eq(output.count, 32768 + 257)
+  assert_eq(output.pending[output.count - 1], b'a')
 }

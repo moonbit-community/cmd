@@ -10,15 +10,22 @@ priv enum ReadyStep {
 }
 
 ///|
-// A length/distance token consumes at most 48 bits. The synchronous caller
-// reserves six input bytes and reads only those needed by each actual code.
-fn Bits::take_ready(self : Bits, count : Int32) -> Int32 {
-  while self.available < count {
-    self.pending = self.pending |
-      (self.buffer[self.position].to_uint() << self.available)
-    self.position += 1
-    self.available += 8
+// A token needs at most 15 + 5 + 15 + 13 bits. With six bytes reserved,
+// filling in pairs never crosses the buffer end, even for the last field.
+// At most 14 bits remain before a fill, so the pair fits in the 32-bit cursor.
+fn Bits::ensure_ready(self : Bits, count : Int32) -> Unit {
+  if self.available < count {
+    let pair = self.buffer[self.position].to_uint() |
+      (self.buffer[self.position + 1].to_uint() << 8)
+    self.pending = self.pending | (pair << self.available)
+    self.position += 2
+    self.available += 16
   }
+}
+
+///|
+fn Bits::take_ready(self : Bits, count : Int32) -> Int32 {
+  self.ensure_ready(count)
   let value = self.peek(count)
   self.drop_bits(count)
   value
@@ -26,16 +33,8 @@ fn Bits::take_ready(self : Bits, count : Int32) -> Int32 {
 
 ///|
 fn Huffman::read_ready(self : Huffman, bits : Bits) -> Int32 raise {
-  guard self.width > 0 else { raise GzipError("invalid Huffman code") }
-  for ;; {
-    if self.buffered(bits) is Some(symbol) {
-      return symbol
-    }
-    bits.pending = bits.pending |
-      (bits.buffer[bits.position].to_uint() << bits.available)
-    bits.position += 1
-    bits.available += 8
-  }
+  bits.ensure_ready(15)
+  self.buffered(bits).unwrap()
 }
 
 ///|
@@ -43,7 +42,7 @@ fn compressed_ready(
   bits : Bits,
   literal : Huffman,
   distance : Huffman,
-  output : InflateOutput,
+  output : Inflater,
 ) -> ReadyStep raise {
   for ;; {
     if output.count == output.pending.length() {
@@ -65,18 +64,13 @@ fn compressed_ready(
       guard distance_symbol < 30 else {
         raise GzipError("invalid distance symbol")
       }
-      let count = distance_base[distance_symbol] +
+      let offset = distance_base[distance_symbol] +
         bits.take_ready(distance_extra[distance_symbol])
-      guard count <= output.history else {
-        raise GzipError("distance exceeds output history")
-      }
-      let space = output.pending.length() - output.count
-      let copied = length.min(space)
-      output.copy_match(count, copied)
-      if copied < length {
+      let tail = output.copy_match(offset, length)
+      if tail > 0 {
         // Commit the already decoded token once. The caller flushes before
         // copying its tail from the same overlapping history after wraparound.
-        return MatchTail(count, length - copied)
+        return MatchTail(offset, tail)
       }
     }
   }

@@ -61,7 +61,9 @@ BLAKE2b uses the requested size during hashing. Shorter fixed digests return
 the corresponding prefix. Invalid widths raise `Failure` before input is consumed.
 The gzip encoder accepts an original filename, a 32-bit modification time and the gzip operating-system byte for each member. Its optional callback receives the final byte counts. `gzipops.decode_report` validates concatenated members, counts compressed and uncompressed bytes, and reports the last CRC-32 and trailing data. Callers can inspect headers and bound the raw filename they request. The terminal package can read a regular stdin timestamp on Linux and macOS.
 
-The gzip command driver processes short clusters and unambiguous long options in argument order. Its license action emits the reference gzip notice before opening an input.
+The gzip decoder reuses its output buffer and fixed Huffman tables within one stream. Each member starts with an empty history and its own checksum and size. The encoder reports sizes only after the writer accepts the complete trailer.
+
+The gzip command driver processes short clusters and unambiguous long options in argument order. Listing takes precedence over testing and decompression. The license action emits the reference gzip notice before opening an input.
 
 The driver reads compression levels, rsyncable encoding and synchronous output from `GZIP` before scanning the command line. Its environment parser skips invalid options and keeps the original boundaries of option arguments.
 

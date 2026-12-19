@@ -47,6 +47,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Each gzip member has its own compression history and checksum. With both `-l` and `-t`, the command validates the stream and prints the listing in either option order.
+
 `GZIP='--rsyncable -9'` sets compression defaults. An explicit level such as `gzip -1` takes precedence. The variable also accepts `--synchronous`.
 
 `gzip -cn --rsyncable FILE` creates a gzip stream whose compressed blocks can be reused by rsync after localized edits. Any gzip reader can decompress it.

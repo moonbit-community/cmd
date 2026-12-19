@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-19
 
+- Development reuses DEFLATE buffers and fixed Huffman tables across gzip members. Gzip, gunzip and zcat resolve their output mode in one option scan.
 - Development fixes checksum manifest widths, Base64 comparisons and filename diagnostics. Invalid UTF-8 records are malformed. The checksum reader rejects unsupported digest lengths before reading.
 - Development refreshes Linux mount records together and fixes local account lookup for comments, malformed records and zero-padded IDs.
 - Development fixes backslash escapes in filename brackets and reuses path encodings across exclusion rules.

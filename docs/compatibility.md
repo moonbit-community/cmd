@@ -478,8 +478,8 @@ filenames are interpreted across the input manifests. With an explicit
 algorithm, `cksum` retains the width of a fixed digest tag for subsequent
 untagged records. Base64 checks compare the canonical padded text.
 
-Gzip checks the optional
-header CRC and each member's IEEE CRC-32 and uncompressed size, including in
+Gzip, gunzip and zcat start each member with an empty DEFLATE history. They
+check the optional header CRC and each member's IEEE CRC-32 and uncompressed size, including in
 `-t` mode. A trailer error can follow bytes already written to stdout. In output mode gzip stops after a corrupt trailer. In test mode it reports bad trailers in later operands. Gzip
 format diagnostics give the command, operand and cause, such as
 `gzip: bad.gz: invalid compressed data--crc error`.

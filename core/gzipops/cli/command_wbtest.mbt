@@ -1,11 +1,14 @@
 ///|
-test "gzip compression levels default to six and follow the final option" {
-  assert_eq(gzip_level(@args.parse([], compression_options())), 6)
+test "gzip command line levels override defaults until the option terminator" {
+  assert_eq(parse_options("gzip", [], None, posix=false).level, 6)
   for level in 1..<=9 {
-    assert_eq(
-      gzip_level(@args.parse(["-" + level.to_string()], compression_options())),
-      level,
+    let parsed = parse_options(
+      "gzip",
+      ["-" + level.to_string()],
+      None,
+      posix=false,
     )
+    assert_eq(parsed.level, level)
   }
   for
     (args, expected) in [
@@ -19,32 +22,48 @@ test "gzip compression levels default to six and follow the final option" {
       (["--fast", "-9"], 9),
       (["--best", "-2", "-6"], 6),
     ] {
-    assert_eq(gzip_level(@args.parse(args, compression_options())), expected)
+    assert_eq(
+      parse_options("gzip", args, Some("-3"), posix=false).level,
+      expected,
+    )
   }
+  let parsed = parse_options(
+    "gzip",
+    ["--", "-9", "--best", "--2", "-"],
+    Some("-d -S -2 --fast"),
+    posix=false,
+  )
+  assert_true(parsed.action is Compress)
+  assert_eq(parsed.level, 1)
+  assert_eq(parsed.operands, ["-9", "--best", "--2", "-"])
+  let parsed = parse_options(
+    "gzip",
+    ["-d19", "--fast", "-t", "input.gz"],
+    None,
+    posix=false,
+  )
+  assert_true(parsed.action is Test)
+  assert_eq(parsed.level, 1)
+  assert_eq(parsed.operands, ["input.gz"])
 }
 
 ///|
-test "gzip level parsing preserves option terminators and decompression flags" {
-  let parsed = @args.parse(
-    ["--fast", "--", "-9", "--best", "--2", "-"],
-    compression_options(),
-  )
-  assert_eq(gzip_level(parsed), 1)
-  assert_eq(parsed.operands, ["-9", "--best", "--2", "-"])
-  let parsed = @args.parse(
-    ["-d19", "--fast", "-t", "input.gz"],
-    compression_options(),
-  )
-  assert_true(parsed.contains("decompress"))
-  assert_true(parsed.contains("test"))
-  assert_eq(gzip_level(parsed), 1)
-  assert_eq(parsed.operands, ["input.gz"])
+test "gzip aliases select the destination and listing takes precedence over testing" {
+  for command in ["gzip", "gunzip", "zcat"] {
+    let parsed = parse_options(command, [], None, posix=false)
+    assert_eq(parsed.action is Compress, command == "gzip")
+    assert_eq(parsed.stdout, command == "zcat")
+    for flags in ["-ltd", "-dtl", "-tld"] {
+      let parsed = parse_options(command, [flags], None, posix=false)
+      assert_true(parsed.action is List)
+    }
+  }
 }
 
 ///|
 test "gzip level parsing rejects zero and unsupported long numeric forms" {
   for arg in ["-0", "-90", "--0", "--1", "--2", "--2=fast", "--9"] {
-    try @args.parse([arg], compression_options()) catch {
+    try parse_options("gzip", [arg], None, posix=false) catch {
       CliError(kind=UnknownOption, ..) => ()
       _ => fail("expected unknown level option")
     } noraise {

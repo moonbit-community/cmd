@@ -11,13 +11,12 @@ async fn decode_input(
   label : String,
   ending : String?,
   listing : Listing?,
-  verbosity : Verbosity,
-  test_only~ : Bool,
-  kept~ : Bool,
-  restore_name~ : Bool,
+  options : Options,
   windows~ : Bool,
-  force~ : Int32,
 ) -> Int32 {
+  let { verbosity, force, kept, .. } = options
+  let restore_name = options.metadata is Preserve
+  let test_only = options.action.test_only()
   let verbose = verbosity is Verbose
   let mut name = b"stdout"
   let mut prefix_length = 0
