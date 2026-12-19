@@ -1668,7 +1668,7 @@
         "version"
       ],
       "source_version": "workspace cli/ls@0.2.14 metadata contract",
-      "expected_stdout_text": "ls 0.2.16\n",
+      "expected_stdout_text": "ls 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -15424,7 +15424,7 @@
         "time-style"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "ls 0.2.16\n",
+      "expected_stdout_text": "ls 0.2.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -19013,7 +19013,7 @@
         "--hyperlink"
       ],
       "source_version": "workspace cli/ls@0.2.14 metadata contract",
-      "expected_stdout_text": "ls 0.2.16\n",
+      "expected_stdout_text": "ls 0.2.17\n",
       "expected_stderr_text": "",
       "oracle": false
     },

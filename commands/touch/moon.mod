@@ -1,6 +1,6 @@
 name = "cli/touch"
 
-version = "0.2.9"
+version = "0.2.10"
 
 readme = "README.md"
 
@@ -15,5 +15,6 @@ preferred_target = "wasm"
 description = "touch command for MoonX."
 
 import {
+  "cli/core@0.11.90",
   "moonbitlang/async@0.22.11",
 }

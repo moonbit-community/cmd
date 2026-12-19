@@ -80,9 +80,16 @@ fn parse(text : String) -> Array[Mount] raise {
 }
 
 ///|
+fn Mount::covers(self : Mount, path : String) -> Bool {
+  self.target == "/" ||
+  self.target == path ||
+  (path.has_prefix(self.target) && path.get(self.target.length()) == Some('/'))
+}
+
+///|
 fn locate(mounts : ArrayView[Mount], path : String) -> Mount raise {
-  let roots = mounts.filter(m => m.target == "/")
-  guard roots is [root] else {
+  let roots = mounts.iter().filter(m => m.target == "/")
+  guard roots.next() is Some(root) && roots.next() is None else {
     raise Failure("ambiguous or missing root mount")
   }
   let mut current = root
@@ -93,7 +100,7 @@ fn locate(mounts : ArrayView[Mount], path : String) -> Mount raise {
     for mount in mounts {
       if mount.parent != current.id ||
         mount.id == current.id ||
-        !(path == mount.target || path.has_prefix(mount.target + "/")) {
+        !mount.covers(path) {
         continue
       }
       match next {
@@ -141,11 +148,7 @@ fn display_mount(mounts : ArrayView[Mount], path : String) -> Mount raise {
   // differs, it selects the last visible mount with the operand's device.
   let mut best : Mount? = None
   for mount in mounts {
-    guard mount.target == "/" ||
-      path == mount.target ||
-      path.has_prefix(mount.target + "/") else {
-      continue
-    }
+    guard mount.covers(path) else { continue }
     if best is Some(previous) &&
       (
         (!previous.dummy() && mount.dummy()) ||
@@ -191,14 +194,12 @@ pub async fn table(
       File => "File"
     }
   })
-  let widths = fields.map(field => {
-    match field {
-      Source => 14
-      Type => 4
-      Target => 10
-      File => 4
+  let widths = header.map(label => label.length())
+  for i, field in fields {
+    if field is Source {
+      widths[i] = 14
     }
-  })
+  }
   let rows = [header]
   fn add(mount : Mount, path : String) -> Unit raise {
     if (!included.is_empty() && !included.contains(mount.kind)) ||
@@ -232,10 +233,12 @@ pub async fn table(
   if paths.is_empty() {
     let seen : Set[String] = Set([])
     for mount in mounts {
-      if !all && (mount.dummy() || seen.contains(mount.device)) {
-        continue
+      if !all {
+        if mount.dummy() || seen.contains(mount.device) {
+          continue
+        }
+        seen.insert(mount.device)
       }
-      seen.insert(mount.device)
       add(mount, "-")
     }
   } else {

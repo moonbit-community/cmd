@@ -6,11 +6,10 @@ priv suberror SortError {
 ///|
 fn sort_mode(parsed : @args.ParsedArgs) -> @ordering.Sort raise SortError {
   let mut mode : @ordering.Sort = Name
-  let values = parsed.values("sort").iter()
-  for item in parsed.order {
+  for (item, value) in parsed.ordered_options() {
     mode = match item {
       "sort" => {
-        let value = values.next().unwrap()
+        let value = value.unwrap()
         match value.to_lower() {
           "name" => Name
           "size" => Size

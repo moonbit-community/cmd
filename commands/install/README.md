@@ -45,6 +45,8 @@ moonx cli/install -d -m 700 private
 
 ## Notes
 
+If writing a replacement fails after a backup was saved, `install` tries to restore the backup. A failed restore reports the backup path.
+
 `-m` accepts octal and symbolic modes. Installation starts with zero permissions. For example, `u=rw,g=u,o=` sets 0660. The `X` permission adds execute bits for directories or when an earlier clause enabled execution. For an existing directory, use a complete assignment such as `=750`. Partial changes that require reading the old permissions are rejected. Unmentioned set-ID bits cannot be preserved.
 
 `-C` installs missing or different files. It compares regular files in bounded blocks before backup or removal. When the bytes match, checking permissions and ownership requires unavailable metadata. The command reports an error, leaves that destination and its backups alone and continues with later operands. A requested special mode disables comparison with a warning.

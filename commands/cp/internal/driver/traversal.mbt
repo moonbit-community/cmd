@@ -59,7 +59,7 @@ async fn copy_directory(
   phase : Phase,
   ancestors : Array[String],
   parent_device : UInt64?,
-) -> Bool {
+) -> Unit {
   let real = @fs.realpath(source)
   if ancestors.contains(real) {
     raise @fsops.FsOpError("symbolic-link directory cycle at '\{source}'")
@@ -102,14 +102,13 @@ async fn copy_directory(
   } else {
     None
   }
-  let mut changed = kind is None
-  if changed && phase is Copy {
+  if kind is None && phase is Copy {
     @fs.mkdir(target, permission=0o777)
     options.report.transfer(source, target)
   }
   // cp -x creates the directory at a mount boundary, then skips its children.
   if parent_device is Some(_) && device != parent_device {
-    return changed
+    return
   }
   ancestors.push(real)
   defer ignore(ancestors.pop())
@@ -124,16 +123,12 @@ async fn copy_directory(
     let src = @fsops.path_in(source, entry)
     let dst = @fsops.path_in(target, entry)
     let current = source_kind(src, options.traversal, false)
-    let copied = if current == Directory {
+    if current == Directory {
       copy_directory(src, dst, options, phase, ancestors, device)
     } else {
       copy_leaf(src, dst, current, options, phase)
     }
-    if copied {
-      changed = true
-    }
   }
-  changed
 }
 
 ///|
@@ -142,7 +137,7 @@ async fn copy_one(
   target : String,
   options : CpOptions,
   parents~ : Array[(String, String)] = [],
-) -> Bool {
+) -> Unit {
   let kind = source_kind(source, options.traversal, true)
   if kind == Directory && !options.recursive {
     raise CopyDiagnostic(
@@ -150,13 +145,12 @@ async fn copy_one(
     )
   }
   if kind == Directory {
-    ignore(copy_directory(source, target, options, Check, [], None))
+    copy_directory(source, target, options, Check, [], None)
   } else if !parents.is_empty() {
     options.require_creation_mode()
-    ignore(copy_leaf(source, target, kind, options, Check))
+    copy_leaf(source, target, kind, options, Check)
   }
-  for pair in parents {
-    let (src, dst) = pair
+  for (src, dst) in parents {
     @fs.mkdir(dst, permission=0o777)
     if !(options.report is Quiet) {
       @stdio.stdout.write("\{src} -> \{dst}\n")

@@ -28,7 +28,8 @@ Attempt each operand; -p also removes empty parents until a failure or a protect
 
 ## Notes
 
-- Nonempty trees are not removed. POSIX directory symlinks fail; Windows may remove a junction while leaving its target intact.
-- -I is a project alias for --ignore-fail-on-non-empty.
+- `-p` stops at the first parent it cannot remove. With `--ignore-fail-on-non-empty`, a nonempty directory ends that chain without an error.
+- Nonempty trees are not removed. POSIX directory symlinks fail. Windows may remove a junction while leaving its target intact.
+- `-I` is a project alias for `--ignore-fail-on-non-empty`.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

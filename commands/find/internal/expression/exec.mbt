@@ -65,6 +65,8 @@ fn Parser::parse_exec(
           "In \{usage} the \{@quoting.locale_word("{}")} must appear by itself, but you specified \{@quoting.locale_word(last)}",
         )
       }
+      // A batch always appends its paths after the fixed arguments.
+      ignore(command.pop())
       return self.action(Exec(command, Batch(self.actions.length()), in_dir~))
     }
     if word.contains("{}") {

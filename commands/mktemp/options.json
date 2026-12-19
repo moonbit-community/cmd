@@ -41,14 +41,25 @@
       ]
     },
     {
+      "name": "tmpdir-short-p",
+      "parser_name": "tmpdir",
+      "parser_spellings": true,
+      "aliases": [
+        "-p"
+      ],
+      "short": "p",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "description": "use DIR for temporary files"
+    },
+    {
       "name": "tmpdir",
       "aliases": [
-        "-p",
         "--tmpdir"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "use DIR, then TMPDIR, then /tmp",
-      "short": "p",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -96,7 +107,6 @@
     },
     {
       "name": "tmpdir-short-t",
-      "parser_name": "tmpdir",
       "aliases": [
         "-t"
       ],
@@ -107,7 +117,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -t                    prefer TMPDIR; reject template directories"
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "dry-run",
@@ -131,6 +142,7 @@
       "options": [
         "directory",
         "quiet",
+        "tmpdir-short-p",
         "tmpdir",
         "tmpdir-short-t",
         "suffix",
@@ -139,5 +151,16 @@
         "dry-run"
       ]
     }
+  ],
+  "readme_options": [
+    "directory",
+    "quiet",
+    "tmpdir-short-p",
+    "tmpdir",
+    "tmpdir-short-t",
+    "suffix",
+    "dry-run",
+    "help",
+    "version"
   ]
 }

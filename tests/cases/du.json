@@ -276,7 +276,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.10\n",
+      "expected_stdout_text": "du 0.1.11\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -6418,7 +6418,7 @@
       ],
       "source_version": "workspace cli/du@0.1.7 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "du 0.1.10\n",
+      "expected_stdout_text": "du 0.1.11\n",
       "expected_stderr_text": ""
     },
     {

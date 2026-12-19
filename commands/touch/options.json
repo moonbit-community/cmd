@@ -29,7 +29,7 @@
         "--no-create"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -41,7 +41,7 @@
         "--access-time"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -53,7 +53,7 @@
         "--modification-time"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
@@ -63,7 +63,7 @@
         "--help"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
@@ -71,8 +71,6 @@
     },
     {
       "short": "d",
-      "parser_action": "Append",
-      "allow_hyphen_values": true,
       "name": "date",
       "description": "Recognized but rejected before mutation: Use the supplied date and time.",
       "aliases": [
@@ -85,8 +83,6 @@
     },
     {
       "short": "r",
-      "parser_action": "Append",
-      "allow_hyphen_values": true,
       "name": "reference",
       "description": "Recognized but rejected before mutation: Use timestamps from the reference file.",
       "aliases": [
@@ -99,8 +95,6 @@
     },
     {
       "short": "t",
-      "parser_action": "Append",
-      "allow_hyphen_values": true,
       "name": "stamp",
       "description": "Recognized but rejected before mutation: Set timestamps using the numeric time form.",
       "aliases": [
@@ -112,8 +106,6 @@
       "allow_attached": true
     },
     {
-      "parser_action": "Append",
-      "allow_hyphen_values": true,
       "name": "time",
       "description": "Recognized but rejected before mutation: Select the timestamp to change.",
       "aliases": [
@@ -149,7 +141,7 @@
       "help_lines": [
         "  -f                  Accept this historical switch."
       ],
-      "parser_long": ""
+      "parser_spellings": true
     },
     {
       "name": "no-dereference",
@@ -169,25 +161,19 @@
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
+      "function_name": "option_specs",
       "options": [
         "no-create",
         "access-time",
         "modification-time",
         "help",
-        "force",
-        "no-dereference"
-      ]
-    },
-    {
-      "kind": "options",
-      "function_name": "command_options",
-      "options": [
         "date",
         "reference",
         "stamp",
-        "time"
+        "time",
+        "version",
+        "force",
+        "no-dereference"
       ]
     }
   ]

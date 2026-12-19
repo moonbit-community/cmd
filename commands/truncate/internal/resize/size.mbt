@@ -136,12 +136,14 @@ pub fn target(request : Size, old : Int64) -> Int64 raise {
     AtMost(n) => old.min(n)
     AtLeast(n) => old.max(n)
     RoundDown(n) => old - old % n
-    RoundUp(n) =>
-      if old % n == 0L {
+    RoundUp(n) => {
+      let remainder = old % n
+      if remainder == 0L {
         old
       } else {
-        target(Add(n - old % n), old)
+        target(Add(n - remainder), old)
       }
+    }
   }
 }
 
@@ -190,10 +192,7 @@ pub async fn apply(
   }
   guard file.kind() is Regular else { raise Failure("expected a regular file") }
   let old = file.size()
-  let length = match request {
-    Exact(n) => n
-    _ => target(request, old)
-  }
+  let length = target(request, old)
   guard length >= old else {
     raise Failure("shrinking this open file requires handle truncation")
   }

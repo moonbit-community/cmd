@@ -1,9 +1,13 @@
 ///|
+priv enum Overwrite {
+  Refuse
+  Ask
+  Force
+}
+
+///|
 priv struct LnOptions {
-  force : Bool
-  interactive : Bool
-  no_target_directory : Bool
-  no_dereference_target : Bool
+  overwrite : Overwrite
   relative : Bool
   verbose : Bool
   backup : @fsops.BackupControl
@@ -110,10 +114,10 @@ async fn create_link(
     raise @fsops.FsOpError("refusing to replace directory: '\{link_path}'")
   }
   if existing is Some(_) {
-    if options.interactive && !confirm_overwrite(link_path) {
+    if options.overwrite is Ask && !confirm_overwrite(link_path) {
       return false
     }
-    if options.backup is NoBackup && !options.force && !options.interactive {
+    if options.backup is NoBackup && options.overwrite is Refuse {
       raise @fsops.FsOpError("destination exists: '\{link_path}'")
     }
   }
@@ -149,7 +153,7 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("ln \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @args.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
+  let parsed = @args.parse(normalized_args(metadata_args), option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.write("ln: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -189,12 +193,13 @@ pub async fn run_main() -> Unit {
   } else {
     @fsops.NoBackup
   }
+  let no_target_directory = parsed.contains("no-target-directory")
   let options : LnOptions = {
-    force: parsed.last_occurrence(["force", "interactive"]) == Some("force"),
-    interactive: parsed.last_occurrence(["force", "interactive"]) ==
-    Some("interactive"),
-    no_target_directory: parsed.contains("no-target-directory"),
-    no_dereference_target: parsed.contains("no-dereference"),
+    overwrite: match parsed.last_occurrence(["force", "interactive"]) {
+      Some("force") => Force
+      Some("interactive") => Ask
+      _ => Refuse
+    },
     relative: parsed.contains("relative"),
     verbose: parsed.contains("verbose"),
     backup,
@@ -211,40 +216,34 @@ pub async fn run_main() -> Unit {
         @env.exit(1)
         return
       }
-      if options.no_target_directory {
+      if no_target_directory {
         @stdio.stderr.write("ln: -t cannot be combined with -T\n")
         @env.exit(1)
         return
       }
-      (operands, Some(directory))
+      (operands[:], directory)
     }
     None => {
-      if operands.length() < 2 {
+      guard operands is [_, .., destination] else {
         @stdio.stderr.write("ln: missing operand\n")
         @env.exit(1)
         return
       }
-      (
-        operands[0:operands.length() - 1].to_owned(),
-        Some(operands[operands.length() - 1]),
-      )
+      (operands[:operands.length() - 1], destination)
     }
   }
-  guard destination is Some(destination) else { return }
-  let destination_lstat = @fsops.kind_if_exists(destination) catch {
+  let kind = @fsops.transfer_destination_kind(
+    destination,
+    follow_directory_link=!no_target_directory &&
+      !parsed.contains("no-dereference"),
+  ) catch {
     err => {
       @stdio.stderr.write("ln: cannot inspect '\{destination}': \{err}\n")
       @env.exit(1)
       return
     }
   }
-  let destination_is_directory = if options.no_target_directory {
-    false
-  } else if options.no_dereference_target && destination_lstat == Some(SymLink) {
-    false
-  } else {
-    (@fs.kind(destination) catch { _ => Unknown }) == Directory
-  }
+  let destination_is_directory = !no_target_directory && kind is Some(Directory)
   if target_directory is Some(_) && !destination_is_directory {
     @stdio.stderr.write(
       "ln: target directory is not a directory: '\{destination}'\n",

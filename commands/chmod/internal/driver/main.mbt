@@ -1,4 +1,11 @@
 ///|
+priv enum Reporting {
+  Normal
+  Changes
+  Verbose
+}
+
+///|
 async fn usage_error(message : String) -> Int32 {
   @stdio.stderr.text.write(
     "chmod: " + message + "\nTry 'chmod --help' for more information.\n",
@@ -11,7 +18,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
   let mut reference : String? = None
   let mut preserve_root = false
-  let mut reporting = ""
+  let mut reporting : Reporting = Normal
   let mut traversal : @permissions.Traversal = Operands
   let mut dereference : @permissions.Dereference = Default
   let operands = @args.scan_gnu_options(
@@ -22,7 +29,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       flags.insert(name)
       match name {
         "reference" => reference = value
-        "changes" | "verbose" => reporting = name
+        "changes" => reporting = Changes
+        "verbose" => reporting = Verbose
         "preserve-root" => preserve_root = true
         "no-preserve-root" => preserve_root = false
         "operand-links" => traversal = Operands
@@ -88,7 +96,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       return 1
     }
   }
-  if reporting == "changes" {
+  if reporting is Changes {
     @stdio.stderr.text.write(
       "chmod: --changes requires reading the original permission bits\n",
     )
@@ -123,7 +131,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     dereference,
     recursive,
     guarded_root,
-    verbose: reporting == "verbose",
+    verbose: reporting is Verbose,
     silent: flags.contains("silent"),
   }
   let mut status = 0

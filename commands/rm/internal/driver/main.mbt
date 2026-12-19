@@ -1,11 +1,43 @@
 ///|
+priv enum Interaction {
+  Default
+  Force
+  Once
+  Always
+}
+
+///|
+fn interaction(parsed : @args.ParsedArgs) -> Interaction raise @args.CliError {
+  let mut mode = Default
+  for (option, value) in parsed.ordered_options() {
+    match option {
+      "force" => mode = Force
+      "prompt-each" => mode = Always
+      "prompt-once" => mode = Once
+      "interactive" =>
+        match
+          @args.gnu_choice("--interactive", value.unwrap_or("always"), [
+            ["never", "no", "none"],
+            ["once"],
+            ["always", "yes"],
+          ]) {
+          "once" => mode = Once
+          "always" => mode = Always
+          _ => if !(mode is Force) { mode = Default }
+        }
+      _ => ()
+    }
+  }
+  mode
+}
+
+///|
 priv struct RmOptions {
   recursive : Bool
-  force : Bool
+  interaction : Interaction
   empty_directories : Bool
   one_file_system : Bool
   verbose : Bool
-  interactive : Bool
 }
 
 ///|
@@ -27,95 +59,12 @@ fn child_label(parent : String, name : String) -> String {
 }
 
 ///|
-fn interaction_args(args : ArrayView[String]) -> Array[String] {
-  let result : Array[String] = []
-  let mut literal = false
-  for arg in args {
-    if literal {
-      result.push(arg)
-      continue
-    }
-    if arg == "--" {
-      literal = true
-      result.push(arg)
-    } else if arg == "--interactive" {
-      result.push("--interactive=always")
-    } else if arg.has_prefix("-") && !arg.has_prefix("--") && arg != "-" {
-      for option in arg[1:] {
-        result.push(
-          match option {
-            'i' => "--interactive=always"
-            'I' => "--interactive=once"
-            _ => "-" + option.to_string()
-          },
-        )
-      }
-    } else {
-      result.push(arg)
-    }
-  }
-  result
-}
-
-///|
-fn interactive_choice(value : String) -> String? {
-  let values = [
-    ("never", "never"),
-    ("no", "never"),
-    ("none", "never"),
-    ("once", "once"),
-    ("always", "always"),
-    ("yes", "always"),
-  ]
-  let matches = values.filter(pair => pair.0.has_prefix(value))
-  guard matches.get(0) is Some(first) else { return None }
-  if matches.all(pair => pair.1 == first.1) {
-    Some(first.1)
-  } else {
-    None
-  }
-}
-
-///|
 async fn confirm(message : String) -> Bool {
   @stdio.stderr.write("rm: \{message}? ")
-  let mut first = true
-  let mut accepted = false
-  while @stdio.stdin.read_some(max_len=1) is Some(bytes) {
-    let byte = bytes[0]
-    if first {
-      accepted = byte is (b'y' | b'Y')
-      first = false
-    }
-    if byte == b'\n' {
-      break
-    }
+  match @stdio.stdin.read_until("\n") {
+    Some(answer) => answer.has_prefix("y") || answer.has_prefix("Y")
+    None => false
   }
-  accepted
-}
-
-///|
-fn quote_path(path : String) -> String {
-  if path.contains("'") &&
-    !path.contains("\"") &&
-    !path.contains("\\") &&
-    !path.contains("$") &&
-    !path.iter().any(c => c.to_int() < 32 || c.to_int() == 96) {
-    return "\"" + path + "\""
-  }
-  let output = StringBuilder()
-  output.write_char('\'')
-  for char in path {
-    match char {
-      '\'' => output.write_string("'\\''")
-      '\n' => output.write_string("'$'\\n''")
-      '\r' => output.write_string("'$'\\r''")
-      '\t' => output.write_string("'$'\\t''")
-      _ => output.write_char(char)
-    }
-  }
-  output.write_char('\'')
-  output.to_string()
 }
 
 ///|
@@ -154,7 +103,9 @@ async fn report_error(
   } else {
     remove_error(error)
   }
-  @stdio.stderr.write("rm: cannot remove \{quote_path(label)}: \{message}\n")
+  @stdio.stderr.write(
+    "rm: cannot remove \{@quoting.shell_name(label, force=true)}: \{message}\n",
+  )
 }
 
 ///|
@@ -189,7 +140,7 @@ async fn item_prompt(
       "descend into " +
       (if write_protected { "write-protected " } else { "" }) +
       "directory " +
-      quote_path(label),
+      @quoting.shell_name(label, force=true),
     )
   } else {
     confirm(
@@ -197,7 +148,7 @@ async fn item_prompt(
       (if write_protected { "write-protected " } else { "" }) +
       file_type(path, kind) +
       " " +
-      quote_path(label),
+      @quoting.shell_name(label, force=true),
     )
   }
 }
@@ -206,16 +157,8 @@ async fn item_prompt(
 async fn remove_operand(operand : String, options : RmOptions) -> Bool {
   // A trailing separator makes the host resolve a directory link even for a
   // no-follow kind query. Inspect the final entry before traversal or prompts.
-  let mut end = operand.length()
-  while end > 0 &&
-        (
-          operand[end - 1] == '/' ||
-          (@async.platform is Windows && operand[end - 1] == '\\')
-        ) {
-    end -= 1
-  }
-  if end > 0 && end < operand.length() {
-    let entry = operand[:end].to_owned()
+  let entry = @fsops.strip_source_slashes(operand)
+  if entry != operand {
     let kind = @fsops.kind_if_exists(entry) catch {
       error => {
         report_error(entry, operand, error, false)
@@ -232,60 +175,51 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
   let pending : Array[Removal] = [Visit(operand, operand)]
   let mut failed = false
   while pending.pop() is Some(work) {
-    let (path, label) = match work {
-      Visit(path, label) | FinishDirectory(path, label) => (path, label)
-    }
-    if work is FinishDirectory(_, _) {
-      if options.one_file_system && failed {
-        continue
-      }
-      if options.interactive && !item_prompt(path, label, Directory, false) {
-        continue
-      }
-      @fs.rmdir(path) catch {
-        error => {
-          report_error(path, label, error, true)
-          failed = true
+    let (path, label, kind) = match work {
+      FinishDirectory(path, label) => {
+        if options.one_file_system && failed {
           continue
         }
+        (path, label, @fs.Directory)
       }
-      if options.verbose {
-        @stdio.stdout.write("removed directory \{quote_path(label)}\n")
+      Visit(path, label) => {
+        let kind = @fsops.kind_if_exists(path) catch {
+          error => {
+            report_error(path, label, error, false)
+            failed = true
+            continue
+          }
+        }
+        guard kind is Some(kind) else {
+          if !(options.interaction is Force) {
+            @stdio.stderr.write(
+              "rm: cannot remove \{@quoting.shell_name(label, force=true)}: No such file or directory\n",
+            )
+            failed = true
+          }
+          continue
+        }
+        (path, label, kind)
       }
-      continue
     }
-    let kind = @fsops.kind_if_exists(path) catch {
-      error => {
-        report_error(path, label, error, false)
+    if work is Visit(_, _) && kind is Directory {
+      if options.recursive && options.one_file_system && path != operand {
+        @stdio.stderr.write(
+          "rm: --one-file-system requires filesystem device IDs for nested directory " +
+          @quoting.shell_name(label, force=true) +
+          "\n",
+        )
         failed = true
         continue
       }
-    }
-    match kind {
-      None =>
-        if !options.force {
-          @stdio.stderr.write(
-            "rm: cannot remove \{quote_path(label)}: No such file or directory\n",
-          )
-          failed = true
-        }
-      Some(Directory) => {
-        if options.recursive && options.one_file_system && path != operand {
-          @stdio.stderr.write(
-            "rm: --one-file-system requires filesystem device IDs for nested directory " +
-            quote_path(label) +
-            "\n",
-          )
-          failed = true
-          continue
-        }
-        if !options.recursive && !options.empty_directories {
-          @stdio.stderr.write(
-            "rm: cannot remove \{quote_path(label)}: Is a directory\n",
-          )
-          failed = true
-          continue
-        }
+      if !options.recursive && !options.empty_directories {
+        @stdio.stderr.write(
+          "rm: cannot remove \{@quoting.shell_name(label, force=true)}: Is a directory\n",
+        )
+        failed = true
+        continue
+      }
+      if options.recursive || options.interaction is Always {
         let entries = @fs.readdir(
           path,
           include_hidden=true,
@@ -298,8 +232,16 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
             continue
           }
         }
-        if options.recursive && !entries.is_empty() {
-          if options.interactive && !item_prompt(path, label, Directory, true) {
+        if !entries.is_empty() {
+          guard options.recursive else {
+            @stdio.stderr.write(
+              "rm: cannot remove \{@quoting.shell_name(label, force=true)}: Is a directory\n",
+            )
+            failed = true
+            continue
+          }
+          if options.interaction is Always &&
+            !item_prompt(path, label, Directory, true) {
             continue
           }
           pending.push(FinishDirectory(path, label))
@@ -311,44 +253,37 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
               ),
             )
           }
-        } else {
-          if options.interactive && !entries.is_empty() {
-            @stdio.stderr.write(
-              "rm: cannot remove \{quote_path(label)}: Is a directory\n",
-            )
-            failed = true
-            continue
-          }
-          if options.interactive && !item_prompt(path, label, Directory, false) {
-            continue
-          }
-          @fs.rmdir(path) catch {
-            error => {
-              report_error(path, label, error, true)
-              failed = true
-              continue
-            }
-          }
-          if options.verbose {
-            @stdio.stdout.write("removed directory \{quote_path(label)}\n")
-          }
-        }
-      }
-      Some(kind) => {
-        if options.interactive && !item_prompt(path, label, kind, false) {
           continue
         }
-        @fs.remove(path) catch {
-          error => {
-            report_error(path, label, error, false)
-            failed = true
-            continue
-          }
-        }
-        if options.verbose {
-          @stdio.stdout.write("removed \{quote_path(label)}\n")
-        }
       }
+    }
+    if options.interaction is Always && !item_prompt(path, label, kind, false) {
+      continue
+    }
+    try {
+      if kind is Directory {
+        @fs.rmdir(path)
+      } else {
+        @fs.remove(path)
+      }
+    } catch {
+      @os_error.OSError(_) as err if options.interaction is Force &&
+        err.is_ENOENT() => continue
+      error => {
+        report_error(path, label, error, kind is Directory)
+        failed = true
+        continue
+      }
+    }
+    if options.verbose {
+      let prefix = if kind is Directory {
+        "removed directory "
+      } else {
+        "removed "
+      }
+      @stdio.stdout.write(
+        prefix + @quoting.shell_name(label, force=true) + "\n",
+      )
     }
   }
   !failed
@@ -356,7 +291,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @args.parse(interaction_args(@env.args()[1:]), option_specs()) catch {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.write("rm: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -371,67 +306,29 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("rm \{MODULE_VERSION}\n")
     return
   }
-  let mut preserve_root = true
-  let mut force = false
-  let mut always = false
-  let mut once = false
-  let values = parsed.values("interactive")
-  let mut value_index = 0
-  for option in parsed.order {
-    match option {
-      "preserve-root" => preserve_root = true
-      "no-preserve-root" => preserve_root = false
-      "force" => {
-        force = true
-        always = false
-        once = false
-      }
-      "interactive" => {
-        let value = values[value_index]
-        value_index += 1
-        match interactive_choice(value) {
-          Some("never") => {
-            always = false
-            once = false
-          }
-          Some("once") => {
-            always = false
-            once = true
-            force = false
-          }
-          Some(_) => {
-            always = true
-            once = false
-            force = false
-          }
-          None => {
-            let reason = if value.is_empty() { "ambiguous" } else { "invalid" }
-            @stdio.stderr.write(
-              "rm: \{reason} argument '\{value}' for '--interactive'\n",
-            )
-            @stdio.stderr.write(
-              "Valid arguments are:\n  - 'never', 'no', 'none'\n  - 'once'\n  - 'always', 'yes'\n",
-            )
-            @stdio.stderr.write("Try 'rm --help' for more information.\n")
-            @env.exit(1)
-            return
-          }
-        }
-      }
-      _ => ()
+  let preserve_root = parsed.last_occurrence([
+      "preserve-root", "no-preserve-root",
+    ]) !=
+    Some("no-preserve-root")
+  let mode = interaction(parsed) catch {
+    CliError(message~, ..) => {
+      @stdio.stderr.write(
+        "rm: \{message}\nTry 'rm --help' for more information.\n",
+      )
+      @env.exit(1)
+      return
     }
   }
   let options : RmOptions = {
     recursive: parsed.contains("recursive"),
-    force,
+    interaction: mode,
     empty_directories: parsed.contains("dir"),
     one_file_system: parsed.contains("one-file-system"),
     verbose: parsed.contains("verbose"),
-    interactive: always,
   }
   let paths = parsed.operands
   if paths.is_empty() {
-    if force {
+    if mode is Force {
       return
     }
     @stdio.stderr.write(
@@ -440,7 +337,7 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  if once && (options.recursive || paths.length() > 3) {
+  if mode is Once && (options.recursive || paths.length() > 3) {
     let noun = if paths.length() == 1 { "argument" } else { "arguments" }
     let recursive = if options.recursive { " recursively" } else { "" }
     if !confirm("remove \{paths.length()} \{noun}\{recursive}") {

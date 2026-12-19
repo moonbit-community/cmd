@@ -93,11 +93,8 @@ test "tree trims operand separators without turning Windows drive roots into rel
       "C:\\", "C:/", "\\\\?\\C:\\", "\\\\.\\C:\\", "\\\\?\\Volume{123}\\", "\\\\host\\share\\",
       "\\\\?\\UNC\\host\\share\\",
     ] {
-    assert_eq(windows_root_length(root.iter().collect()), root.length())
-    assert_eq(
-      windows_root_length((root + "child\\").iter().collect()),
-      root.length(),
-    )
+    assert_eq(windows_root_length(root), root.length())
+    assert_eq(windows_root_length(root + "child\\"), root.length())
     if @async.platform is Windows {
       assert_eq(trim_trailing_slashes(root), root)
     }

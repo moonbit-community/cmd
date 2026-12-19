@@ -2,6 +2,41 @@
   "schema": 2,
   "cases": [
     {
+      "id": "mkdir-parents-dot-leaves",
+      "command": "mkdir",
+      "args": [
+        "-p",
+        "a/.",
+        "b/c/.."
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "",
+      "expected_files": [
+        {
+          "path": "a",
+          "kind": "directory"
+        },
+        {
+          "path": "b",
+          "kind": "directory"
+        },
+        {
+          "path": "b/c",
+          "kind": "directory"
+        }
+      ],
+      "coverage": [
+        "parents"
+      ]
+    },
+    {
       "id": "phase4-mkdir-parents",
       "command": "mkdir",
       "args": [
@@ -135,7 +170,7 @@
         "version"
       ],
       "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
-      "expected_stdout_text": "mkdir 0.2.13\n",
+      "expected_stdout_text": "mkdir 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -2282,7 +2317,7 @@
       ],
       "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "mkdir 0.2.13\n",
+      "expected_stdout_text": "mkdir 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -2305,7 +2340,7 @@
       ],
       "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "mkdir 0.2.13\n",
+      "expected_stdout_text": "mkdir 0.2.14\n",
       "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
     }
   ]

@@ -1,11 +1,15 @@
 ///|
+priv enum Overwrite {
+  Replace
+  Ask
+  Keep
+}
+
+///|
 priv struct MvOptions {
   no_copy : Bool
   exchange : Bool
-  no_clobber : Bool
-  interactive : Bool
-  no_target_directory : Bool
-  verbose : Bool
+  overwrite : Overwrite
   update : @fsops.UpdateMode
   backup : @fsops.BackupControl
   suffix : String
@@ -118,7 +122,7 @@ async fn move_one(
     }
   }
   if target_kind is Some(kind) {
-    if options.no_clobber || options.update == @fsops.UpdateNone {
+    if options.overwrite is Keep || options.update == @fsops.UpdateNone {
       return Skipped
     }
     if options.update == @fsops.UpdateNoneFail {
@@ -178,7 +182,7 @@ async fn move_one(
   if target_kind is Some(_) &&
     (
       (options.update == @fsops.UpdateOlder && source_kind != Directory) ||
-      options.interactive
+      options.overwrite is Ask
     ) {
     let source_time = @fsops.read_file_timestamp(
       source,
@@ -201,7 +205,7 @@ async fn move_one(
       is SkipDestination {
       return Skipped
     }
-    if options.interactive {
+    if options.overwrite is Ask {
       if !confirm_overwrite(target) {
         return Declined
       }
@@ -285,13 +289,19 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.write("mv \{MODULE_VERSION}\n")
     return
   }
-  let no_clobber = parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
-    Some("no-clobber")
+  let overwrite : Overwrite = match
+    parsed.last_occurrence(["force", "interactive", "no-clobber"]) {
+    Some("no-clobber") => Keep
+    Some("interactive") => Ask
+    _ => Replace
+  }
+  let no_target_directory = parsed.contains("no-target-directory")
+  let verbose = parsed.contains("verbose") || parsed.contains("debug")
   let (sources, destination) = @fsops.transfer_operands(
     "mv",
     parsed.operands,
     parsed.values("target-directory"),
-    no_target_directory=parsed.contains("no-target-directory"),
+    no_target_directory~,
   ) catch {
     @fsops.FsOpError(message) => {
       @stdio.stderr.write("mv: \{message}\n")
@@ -305,7 +315,7 @@ pub async fn run_main() -> Unit {
   } else {
     @fsops.transfer_destination_kind(
       destination,
-      follow_directory_link=!parsed.contains("no-target-directory"),
+      follow_directory_link=!no_target_directory,
     ) catch {
       @os_error.OSError(_) as error if error.is_ENOTDIR() => None
       error => {
@@ -321,7 +331,12 @@ pub async fn run_main() -> Unit {
       }
     }
   }
-  let backup = @fsops.transfer_backup("mv", parsed, update, no_clobber~) catch {
+  let backup = @fsops.transfer_backup(
+    "mv",
+    parsed,
+    update,
+    no_clobber=overwrite is Keep,
+  ) catch {
     @fsops.FsOpError(message) => {
       @stdio.stderr.write("mv: " + message + "\n")
       @env.exit(1)
@@ -336,17 +351,13 @@ pub async fn run_main() -> Unit {
   let options : MvOptions = {
     no_copy: parsed.contains("no-copy"),
     exchange: parsed.contains("exchange"),
-    no_clobber,
-    interactive: parsed.last_occurrence(["force", "interactive", "no-clobber"]) ==
-    Some("interactive"),
-    no_target_directory: parsed.contains("no-target-directory"),
-    verbose: parsed.contains("verbose") || parsed.contains("debug"),
+    overwrite,
     update,
     backup,
     suffix,
   }
   let mut failed = false
-  let into_directory = !options.no_target_directory &&
+  let into_directory = !no_target_directory &&
     destination_kind == Some(Directory)
   let strip = parsed.contains("strip-trailing-slashes")
   let moved_targets = if sources.length() > 1 && backup != @fsops.NumberedBackup {
@@ -366,7 +377,7 @@ pub async fn run_main() -> Unit {
       destination
     }
     // GNU's two-operand rename checks the original trailing slash when the destination is absent.
-    let require_directory = !options.no_target_directory &&
+    let require_directory = !no_target_directory &&
       destination_kind is None &&
       source != operand
     let moved = move_one(
@@ -397,7 +408,7 @@ pub async fn run_main() -> Unit {
       }
     }
     match moved {
-      Moved(backup) if options.verbose => {
+      Moved(backup) if verbose => {
         let detail = match backup {
           Some(path) =>
             " (backup: " + @quoting.shell_name(path, force=true) + ")"

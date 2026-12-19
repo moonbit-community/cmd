@@ -79,6 +79,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+`-prune` evaluates as true and stops descent into the current directory. Negating its result changes the expression value while the traversal still skips that directory.
+
 Ownership predicates, `-perm`, `-links`, `-ls` and `-fls` check the expression syntax before reporting unavailable file metadata. Use `-printf` with supported fields for custom listings.
 
 Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `search` shows visits including skipped directories, `stat` shows reference and deferred lookups, `time` prints the initial day boundary and `exec` shows child arguments and exit status. Diagnostics go to standard error. `-D help` lists the flags on standard output. `-D all` enables every trace.
@@ -131,7 +133,7 @@ Relative expressions include `now`, `yesterday 12:00`, `last month` and combinat
 
 `-fprint`, `-fprint0` and `-fprintf` open their output files while parsing the expression, even if no entry matches. A filename of `-` names a literal file. Use `/dev/stdout` or `/dev/stderr` to select a standard stream.
 
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-exec … {} +` budgets each argument by its UTF-8 byte length plus a terminating NUL. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates and `-ls`/`-fls` require additional filesystem metadata. Missing arguments and malformed numbers are diagnosed before the capability error.
+- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-exec … {} +` requires one standalone `{}` immediately before `+` and budgets each argument by its UTF-8 byte length plus a terminating NUL. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates and `-ls`/`-fls` require additional filesystem metadata. Missing arguments and malformed numbers are diagnosed before the capability error.
 - `-daystart` changes later access, modification and status-change age tests. Day zero covers timestamps after local midnight through the following 24-hour endpoint, inclusive. Minute counts use that endpoint. On days when clocks change, the offset at startup determines the boundary. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

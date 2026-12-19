@@ -42,7 +42,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -u, --utc, --universal  Use UTC."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "date",
@@ -64,7 +65,7 @@
       "aliases": [
         "--iso"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "ISO output: date, hours, minutes, seconds or ns.",
       "repeatable": true,
       "allow_attached": true,
@@ -124,7 +125,10 @@
       "value": "optional",
       "description": "Set ISO 8601 precision. The default is date.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": true,
+      "parser_name": "iso",
+      "parser_spellings": true,
+      "short": "I"
     },
     {
       "name": "reference",
@@ -209,6 +213,7 @@
         "utc",
         "date",
         "iso",
+        "iso-8601",
         "rfc-email",
         "help",
         "version",

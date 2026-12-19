@@ -29,7 +29,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-- Existing files fail even with -c: timestamp updates are unsupported.
-- -a, -m, -d, -r, -t and --time are recognized but rejected before mutation. Earlier successful creates remain after later failures.
+- Use `--` before a filename that starts with `-`. The historical `-f` flag is accepted and has no effect.
+- `-c` skips missing files. Existing files fail because the host API cannot update their timestamps.
+- `-a`, `-m`, `-d`, `-r`, `-t` and `--time` are recognized but rejected before mutation. Earlier successful creates remain after later failures.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -19,7 +19,7 @@ fn kind_name(kind : @fs.FileKind) -> String {
 
 ///|
 priv enum JsonJob {
-  Node(TreeNode, Int32, Bool)
+  Node(TreeNode, Int32)
   Text(String)
   End(Int32)
 }
@@ -37,13 +37,14 @@ async fn render_json(
   let pending : Array[JsonJob] = []
   for index = roots.length() - 1; index >= 0; index = index - 1 {
     pending.push(Text(if index + 1 < roots.length() { "," + nl } else { nl }))
-    pending.push(Node(roots[index], 0, true))
+    pending.push(Node(roots[index], 0))
   }
   while pending.pop() is Some(job) {
     match job {
       Text(text) => output.write(text)
       End(depth) => output.write(pad.repeat(depth + 1) + "]}")
-      Node(node, depth, root) => {
+      Node(node, depth) => {
+        let root = depth == 0
         let indent = pad.repeat(depth + 1)
         let out = StringBuilder()
         out.write_string(
@@ -91,7 +92,7 @@ async fn render_json(
                 },
               ),
             )
-            pending.push(Node(node.children[index], depth + 1, false))
+            pending.push(Node(node.children[index], depth + 1))
           }
         } else if node_note(node, options, root) is Some(note) {
           out.write_string(

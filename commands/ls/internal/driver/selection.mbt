@@ -27,10 +27,10 @@ fn NamePattern::matches(self : NamePattern, name : String) -> Bool {
 }
 
 ///|
-fn extension(name : String) -> String {
-  match name.rev_find(".") {
-    Some(offset) => name[offset:].to_owned()
-    None => ""
+fn extension(name : Bytes) -> BytesView {
+  match name.rev_find(b".") {
+    Some(offset) => name[offset:]
+    None => b""[:]
   }
 }
 

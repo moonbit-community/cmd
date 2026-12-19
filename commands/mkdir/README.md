@@ -30,6 +30,8 @@ Attempt all operands, preserving existing directory modes with -p. Explicit mode
 
 ## Notes
 
+`mkdir -p a/.` creates `a` and `mkdir -p b/c/..` creates both `b` and `b/c`. Existing directories keep their modes even when `-m` is given.
+
 `-Z` and bare `--context` create directories with their normal labels. The pinned GNU build has no SELinux or SMACK support. An explicit `--context=CTX`, including an empty value, emits a warning and continues with directory creation.
 
 - Symbolic modes that depend on the current umask are rejected. Restrictive parent permissions may leave already-created parents and return status 2.

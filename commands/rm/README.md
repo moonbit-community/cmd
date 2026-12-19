@@ -25,7 +25,7 @@ Process operands without following symbolic links. Recursive removal protects fi
 | `-f`, `--force` | Ignore missing files and disable prompts. |
 | `-d`, `--dir` | Remove empty directories. |
 | `-v`, `--verbose` | Show removals. |
-| `--interactive VALUE` | Select always, once or never; a bare flag selects always. |
+| `--interactive[=VALUE]` | Select always, once or never; a bare flag selects always. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `--one-file-system` | Restrict recursive removal to the operand filesystem. Nested directories require device IDs. |
@@ -34,6 +34,8 @@ Process operands without following symbolic links. Recursive removal protects fi
 Use `--help` for the complete option list.
 
 ## Notes
+
+`-I` asks once for recursive removal or more than three operands. `-i` prompts before entering a nonempty directory and again before removing it.
 
 Recursive removal resolves intermediate symbolic links and `..` in operand order. A final symbolic link is removed as an entry.
 

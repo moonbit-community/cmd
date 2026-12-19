@@ -180,6 +180,40 @@ async fn save_destination(
 }
 
 ///|
+async fn restore_destination(
+  path : String,
+  dest : String,
+  created~ : Bool,
+  verbose~ : Bool,
+) -> Unit {
+  let to = @quoting.shell_name(dest, force=true)
+  @fs.rename(path, dest, replace=created) catch {
+    // A backup rename between two hard links was already a no-op.
+    @os_error.OsError(AlreadyExists, ..) if @xfs.identity(
+        path,
+        follow_symlink=false,
+      )
+      is Some(id) &&
+      @xfs.identity(dest, follow_symlink=false) == Some(id) => ()
+    error =>
+      raise Failure(
+        "cannot un-backup " +
+        to +
+        ": " +
+        error_text(error) +
+        " (backup " +
+        @quoting.shell_name(path, force=true) +
+        ")",
+      )
+  }
+  if verbose {
+    @stdio.stdout.text.write(
+      @quoting.shell_name(path, force=true) + " -> " + to + " (unbackup)\n",
+    )
+  }
+}
+
+///|
 pub async fn file(
   source : String,
   dest : String,
@@ -284,33 +318,7 @@ pub async fn file(
     let mut created = false
     errdefer @async.protect_from_cancel(() => {
       if saved is Some(path) {
-        @fs.rename(path, dest, replace=created) catch {
-          // A backup rename between two hard links was already a no-op.
-          @os_error.OsError(AlreadyExists, ..) if @xfs.identity(
-              path,
-              follow_symlink=false,
-            )
-            is Some(id) &&
-            @xfs.identity(dest, follow_symlink=false) == Some(id) => ()
-          error =>
-            raise Failure(
-              "cannot un-backup " +
-              to +
-              ": " +
-              error_text(error) +
-              " (backup " +
-              @quoting.shell_name(path, force=true) +
-              ")",
-            )
-        }
-        if verbose {
-          @stdio.stdout.text.write(
-            @quoting.shell_name(path, force=true) +
-            " -> " +
-            to +
-            " (unbackup)\n",
-          )
-        }
+        restore_destination(path, dest, created~, verbose~)
       }
     })
     if verbose {

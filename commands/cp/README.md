@@ -57,6 +57,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+With `-RH`, `-u` compares a nested symbolic link’s own modification time with the destination’s. An older dangling link can therefore be skipped without opening its target.
+
 `-d` requests physical traversal and link preservation. Use `--no-preserve=all` to cancel preservation. The portable API cannot create hard links for `-l` or preserve link groups.
 
 `--strip-trailing-slashes` removes source separators when copying into a directory. For a single file destination, a trailing slash on the source still requires a directory. When a destination path contains a symbolic link followed by `..`, copies use the directory reached by following that link.

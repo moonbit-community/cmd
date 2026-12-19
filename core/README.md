@@ -14,6 +14,8 @@ The `procfs` package reads kernel fields and process IDs from Linux procfs. Curr
 The `fswalk` package supports case-sensitive and case-insensitive filename exclusions in the same pattern set. Literal names and wildcard patterns use the selected locale profile. Wildcards can also be restricted to individual path components. Inside brackets, `\-` and `\]` match a literal hyphen and closing bracket.
 The `netops` HTTP reader accepts per-command policies for response length and body-bearing status codes while retaining the original header fields. `ResponseScope::resumed_range` checks decimal byte positions before appending a partial response. `netops.ResponseBodyReader` optionally decodes gzip or zlib-wrapped deflate and limits the incoming byte rate.
 The `args` GNU argument matcher resolves unambiguous value abbreviations and groups synonymous spellings in diagnostics. The GNU scanner can limit a project alias to its exact spelling while retaining GNU long-option abbreviations. The `fsops` transfer parser applies shared copy and move options in command-line order. Copy, move, link and install use `fsops.backup_control` for GNU backup names, abbreviations and `VERSION_CONTROL`.
+`epoch.parse` parses signed decimal seconds with a dot or comma and rounds down to nanosecond precision. `date` and `find` share this conversion.
+
 `fsops.transfer_operands` verifies explicit target directories and the final operand of a multi-source transfer. `fsops.transfer_destination_kind` follows a directory link when a two-operand command can enter the target. Copy and install use `fsops.distinct_entries` to distinguish separate hard links from two spellings of the same entry. Source slash stripping preserves filesystem roots. `fsops.path_in` preserves parent components for filesystem lookup. `fsops.open_output` requests POSIX mode `0666` by default.
 The `terminal` package handles the immediate ncurses `-V` option, reads compiled ncurses directory entries and classifies POSIX standard descriptors redirected to files, pipes or sockets. A terminal type consumes its entire value even when it starts with a dash. Use `is_string_capability` to decide whether a query takes parameters. The `dl` template accepts a line count and `dl1` deletes one line.
 On Windows, `process.run` suppresses console creation by default. Pass `no_console_window=false` when a child needs to inherit its parent's console.
@@ -118,7 +120,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | checksum, checksum/cli | Digest algorithms and shared checksum command handling. |
 | gzipops, gzipops/cli | Gzip streams and shared codec command handling. |
 | [netops](netops/README.md) | HTTP transport over standard async TCP and TLS, response framing and range validation, URL, IDNA and public-suffix mechanisms. |
-| time_zone | TZif and POSIX conversion, rejection of missing or ambiguous local times, Gregorian and ISO week fields across year zero, and fractional seconds with `%N`, `%3N` or another numeric width. |
+| epoch, time_zone | Decimal Unix timestamps, TZif and POSIX conversion, rejection of missing or ambiguous local times, Gregorian and ISO week fields across year zero, and fractional seconds with `%N`, `%3N` or another numeric width. |
 | process, shell | Standard async child processes, redirection and the supported shell language. |
 
 The generated `pkg.generated.mbti` in each package lists its current public
