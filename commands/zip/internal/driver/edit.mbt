@@ -76,10 +76,9 @@ async fn select_archive(
   quiet~ : Bool,
 ) -> Bytes {
   fn patterns(names : ArrayView[String]) -> @zip_glob.Patterns {
-    @zip_glob.Patterns::new(
+    @inputs.patterns(
       names,
-      insensitive=false,
-      literal=parsed.contains("no-wild"),
+      no_wild=parsed.contains("no-wild"),
       stop_dirs=parsed.contains("wild-stop-dirs"),
     )
   }

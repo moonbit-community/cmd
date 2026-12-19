@@ -67,7 +67,7 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 ## Notes
 
-`-o` replaces regular files. `-u` extracts new or newer files and `-f` updates existing files only. `-B` preserves replaced data under a new `~` name. Comparisons use the archive timestamp but extraction leaves the host creation time. `-U` escapes non-ASCII names. Only UTF-8 input and unencrypted archives are supported.
+`-o` replaces regular files. `-u` extracts new or newer files and `-f` updates existing files only. `-B` streams replaced data to a new `~` name, even when the old file exceeds the archive size limit. An occupied backup name stops replacement. The input archive and its detectable hard links are protected. Comparisons use the archive timestamp but extraction leaves the host creation time. `-U` escapes non-ASCII names. Only UTF-8 input and unencrypted archives are supported.
 
 Quote member patterns in the shell. Wildcards `*` and `?` can cross `/`.
 Ranges and backslash escapes are supported. Use `-x` after the archive to
@@ -86,6 +86,6 @@ the selected data and exits 11 if any requested pattern is missing.
 Text conversion maps CRLF and CR to LF and removes control-Z. `-a` follows
 the archive's text flag, `-aa` includes binary data and `-b` resets conversion.
 
-Extraction validates the selected contents and paths before creating files. By default existing files are refused. `-n` skips them even when overwriting is enabled. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
+Extraction validates the selected contents and paths before creating files. By default existing files are refused. `-n` skips them even when overwriting is enabled. The caller must control the destination tree while unpacking. On a write error or cancellation, extraction removes the incomplete new file and keeps earlier completed files. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md).

@@ -3,7 +3,7 @@ pub async fn zip_directory(
   size : Int64,
   read : async (@zip.ReadRange) -> BytesView,
 ) -> @zip.Directory {
-  guard size <= MAX_BYTES.to_int64() else {
+  guard size >= 0L && size <= MAX_BYTES.to_int64() else {
     raise ArchiveError("archive size limit exceeded")
   }
   let reader = @zip.DirectoryReader(

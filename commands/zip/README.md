@@ -56,8 +56,8 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `--copy-entries`, `-U` | Copy selected entries to a new output archive. |
 | `-O VALUE`, `--output-file VALUE` | Write a new archive at the specified path. |
 | `-R`, `--recurse-patterns` | Recurse from the current directory and select patterns. |
-| `--no-wild` | Use literal pattern matching. |
-| `--wild-stop-dirs` | Stop single wildcards at a directory separator. |
+| `--no-wild` | Treat stars and brackets literally. ? still matches one byte. |
+| `--wild-stop-dirs` | Stop * and ? at /. Use ** to cross directories. |
 | `-L`, `--license` | Print license information. |
 | `--show-command` | Display the command without writing an archive. |
 | `--show-options` | Display the available options. |
@@ -68,7 +68,7 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 
 `-u`, `-f` and `-g` merge selected files into a local archive. `-d` deletes matching entries. `-U` copies selected entries to a new `-O` archive, and `-DF` writes changed files. Updates compare DOS timestamps. Editing requires classic single-volume ZIP records. Encryption, archive repair, split volumes and source deletion are unavailable.
 
-Use `-R` to match names below the current directory. `-nw` treats patterns literally and `-ws` limits wildcards to a single component. `-lf FILE` writes an entry log and `-la` appends to it.
+Use `-R` to match names below the current directory. `-nw` makes stars and brackets literal but preserves `?`. With `-ws`, `*` and `?` stay within a component. For example, `-i 'src/**.mbt'` also selects files in subdirectories. `-lf FILE` writes an entry log and `-la` appends to it.
 
 New archive names acquire a `.zip` extension when the last component has no
 extension. Use `-` for stdout. Input names must be portable relative paths.

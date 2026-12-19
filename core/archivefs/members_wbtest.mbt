@@ -54,3 +54,61 @@ test "extraction detects conflicts across overlapping destination directories" {
     _ => fail("overlapping file destinations were accepted")
   }
 }
+
+///|
+async test "invalid directory bounds fail before any ZIP read" {
+  for size in [-1L, MAX_BYTES.to_int64() + 1L] {
+    try zip_directory(size, _ => fail("invalid range read")) catch {
+      ArchiveError(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("invalid archive length")
+    }
+  }
+}
+
+///|
+async test "cancellation rolls back a partial write but a completed file survives a reporting failure" {
+  let root = @fs.tmpdir(prefix="archivefs-create-")
+  defer @fs.remove(root, recursive=true)
+  let path = root + "/file"
+  @async.with_task_group(group => {
+    group.spawn_bg(() => {
+      ignore(
+        create_new(path, file => {
+          file.write(b"partial")
+          group.return_immediately()
+        }),
+      )
+    })
+  })
+  assert_false(@fs.exists(path))
+  let entry : Member = { name: "file", content: Regular(b"complete"), }
+  try
+    extract([entry], root, on_create=(_, _) => raise ArchiveError("report"))
+  catch {
+    ArchiveError("report") => ()
+    error => raise error
+  } noraise {
+    _ => fail("lost reporting error")
+  }
+  assert_eq(@fs.read_binary(path), b"complete")
+}
+
+///|
+async test "an occupied backup keeps both files intact and releases staging" {
+  let root = @fs.tmpdir(prefix="archivefs-backup-")
+  defer @fs.remove(root, recursive=true)
+  let path = root + "/file"
+  @fs.write_binary(path, b"original")
+  @fs.write_binary(path + "~", b"backup")
+  try replace_regular(path, b"new", backup="~") catch {
+    @os_error.OsError(AlreadyExists, ..) => ()
+    error => raise error
+  } noraise {
+    _ => fail("replaced occupied backup")
+  }
+  assert_eq(@fs.read_binary(path), b"original")
+  assert_eq(@fs.read_binary(path + "~"), b"backup")
+  assert_eq(@fs.readdir(root, include_hidden=true).length(), 2)
+}

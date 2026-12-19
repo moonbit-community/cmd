@@ -150,6 +150,24 @@ words. This keeps one path for split and whole blocks with linear work and
 constant state. The [incremental vectors](../../core/checksum/algorithms_wbtest.mbt)
 cover empty input, full blocks and reader boundaries.
 
+## Archive selection and extraction
+
+[ZIP patterns](../../core/zip_glob/patterns.mbt) index exact names and scan
+wildcards in operand order up to the first exact hit. An unrestricted final
+star compares a literal suffix once. A component star before a separator
+scans to the next slash and preserves the earlier recursive match position.
+A pattern can retry a suffix at successive input offsets. Matching uses
+constant stack space. [Selection tests](../../core/zip_glob/patterns_test.mbt)
+cover precedence and component boundaries.
+
+[Extraction](../../core/archivefs/extraction.mbt) checks all selected paths
+in a shared directory tree before writing. Comparing an existing file checks
+its size and consumes matching slices until EOF. [Backup copies](../../core/archivefs/replacement.mbt)
+also stream in bounded chunks, so neither operation needs another buffer
+as large as the file. Replacement needs temporary disk space for the new
+contents and any requested backup. [Failure tests](../../core/archivefs/members_wbtest.mbt)
+cover cancellation and occupied backup names.
+
 ## DEFLATE encoding
 
 The [gzip codec](../../core/gzipops/codec.mbt) feeds 64 KiB input slices to

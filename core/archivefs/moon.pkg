@@ -7,6 +7,7 @@ import {
   "moonbitlang/core/buffer",
   "cli/core/platform",
   "cli/core/tempio",
+  "moonbitlang/x/fs" @xfs,
   "moonbitlang/x/path",
 }
 

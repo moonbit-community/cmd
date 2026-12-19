@@ -350,6 +350,8 @@ then applies `--strip-components` and `--one-top-level[=DIR]`. Omit DIR
 only for a recognized archive suffix. Disk extraction rejects unsafe or
 conflicting destinations and unsupported member types before writing.
 
+Tar and unzip protect the input archive during replacement, including hard links when file identity is available. They stream backups to an unoccupied name, independently of the archive size limit. A failed or cancelled new write removes the incomplete file. Files already completed and directories already created remain in place. The caller must control the destination tree.
+
 During creation, `--exclude-ignore` and `--exclude-ignore-recursive` read
 patterns from each visited directory. Rules apply within the current input
 tree. Explicitly named `.cvsignore` rules apply only to immediate children.
@@ -389,7 +391,7 @@ metadata. BZip2 creation is unavailable.
 the conversion decision from the first buffer. Comments use 256-byte input
 chunks. A leading empty archive comment line is preserved. The pinned
 Ubuntu build aborts on that input. Combining filename input via `-@` with
-comment prompts exits 9. `-lf FILE` creates an entry log and `-la` appends. `-R` recurses from the working directory. `-nw` and `-ws` select literal or component-limited patterns.
+comment prompts exits 9. `-lf FILE` creates an entry log and `-la` appends. `-R` recurses from the working directory. `-nw` treats stars and brackets literally while `?` still matches one byte. With `-ws`, `*` and `?` stop at `/`, `**` can cross directories, and a character class can explicitly match `/`.
 
 `-d` and `-U` select existing entries. `-u`, `-f`, `-g` and `-DF` compare or merge input files using DOS timestamps. Edits keep unchanged records and stage the complete archive before replacement. Split volumes, encryption, repair and source deletion are unavailable. Unzip update comparisons use stored Unix or DOS times. Ownership, special bits and timestamp restoration are unavailable. `-Zv` uses the long listing, and `-I` and `-O` accept UTF-8 only.
 
