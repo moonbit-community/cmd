@@ -12,6 +12,10 @@ priv struct Snapshot {
 
 ///|
 // Strategy: csplit-page-processing
+const PAGE_BYTES : Int32 = 65536
+
+///|
+const OFFSETS_PER_PAGE : Int64 = 8192L
 
 ///|
 priv struct IndexPage {
@@ -76,14 +80,14 @@ async fn snapshot(
   index : @fs.File,
 ) -> Snapshot {
   let offsets : IndexPage = {
-    bytes: FixedArray::make(65536, b'\x00'),
+    bytes: FixedArray::make(PAGE_BYTES, b'\x00'),
     used: 0,
     entries: 0L,
   }
   offsets.push(0)
   let mut size = 0L
   let mut last = 0L
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  while reader.read_some(max_len=PAGE_BYTES) is Some(bytes) {
     guard size <= 9223372036854775807L - bytes.length().to_int64() else {
       fail("input exceeds signed 64-bit file offsets")
     }
@@ -120,18 +124,14 @@ async fn snapshot(
 
 ///|
 async fn Snapshot::offset(self : Snapshot, line : Int64) -> Int64 {
-  let first = line / 8192 * 8192
+  let first = line / OFFSETS_PER_PAGE * OFFSETS_PER_PAGE
   if first != self.page_start {
-    let count = (self.records + 1 - first).min(8192).to_int()
+    let count = (self.records + 1 - first).min(OFFSETS_PER_PAGE).to_int()
     self.page = self.index.read_exactly_at(count * 8, position=first * 8)
     self.page_start = first
   }
   let start = (line - first).to_int() * 8
-  let mut result = 0L
-  for byte in 0..<8 {
-    result = result | (self.page[start + byte].to_int64() << (byte * 8))
-  }
-  result
+  self.page.unsafe_read_uint64_le(start).reinterpret_as_int64()
 }
 
 ///|
@@ -143,11 +143,7 @@ fn Snapshot::cached_offset(self : Snapshot, line : Int64) -> Int64? {
     return None
   }
   let start = relative.to_int() * 8
-  let mut result = 0L
-  for byte in 0..<8 {
-    result = result | (self.page[start + byte].to_int64() << (byte * 8))
-  }
-  Some(result)
+  Some(self.page.unsafe_read_uint64_le(start).reinterpret_as_int64())
 }
 
 ///|
@@ -156,7 +152,7 @@ fn Snapshot::cached_offset(self : Snapshot, line : Int64) -> Int64? {
 fn Snapshot::matches_cached(
   self : Snapshot,
   line : Int64,
-  matcher : @bytere.RecordMatcher,
+  matcher : (BytesView) -> Bool,
 ) -> Bool? {
   guard self.cached_offset(line) is Some(start) &&
     self.cached_offset(line + 1) is Some(end) else {
@@ -168,11 +164,8 @@ fn Snapshot::matches_cached(
     return None
   }
   let begin = (start - self.data_start).to_int()
-  let mut stop = (end - self.data_start).to_int()
-  if stop > begin && self.data_page[stop - 1] == b'\n' {
-    stop -= 1
-  }
-  Some(matcher.matches(self.data_page[begin:stop]))
+  let stop = (end - self.data_start).to_int()
+  Some(matches_record(matcher, self.data_page[begin:stop]))
 }
 
 ///|
@@ -181,7 +174,7 @@ fn Snapshot::matches_cached(
 fn Snapshot::search_cached(
   self : Snapshot,
   first : Int64,
-  matcher : @bytere.RecordMatcher,
+  matcher : (BytesView) -> Bool,
 ) -> (Int64, Bool) {
   let mut line = first
   while line < self.records {
@@ -195,41 +188,71 @@ fn Snapshot::search_cached(
 }
 
 ///|
+async fn Snapshot::find_line(
+  self : Snapshot,
+  first : Int64,
+  matcher : (BytesView) -> Bool,
+) -> Int64? {
+  for line = first; line < self.records; {
+    let (next, found) = self.search_cached(line, matcher)
+    if next == self.records {
+      return None
+    }
+    if found || self.matches(next, matcher) {
+      return Some(next)
+    }
+    continue next + 1
+  }
+  None
+}
+
+///|
+fn matches_record(matcher : (BytesView) -> Bool, data : BytesView) -> Bool {
+  matcher(data.strip_suffix(b"\n").unwrap_or(data))
+}
+
+///|
 async fn Snapshot::matches(
   self : Snapshot,
   line : Int64,
-  pattern : @bytere.Pattern,
+  matcher : (BytesView) -> Bool,
 ) -> Bool {
   let start = self.offset(line)
-  let length = self.offset(line + 1) - start
+  let end = self.offset(line + 1)
+  let length = end - start
   guard length <= 2147483647L else {
     fail("regular-expression line exceeds the supported record length")
   }
-  let text = StringBuilder()
-  let end = start + length
-  let mut position = start
-  while position < end {
-    let first = position / 65536 * 65536
-    if first != self.data_start {
-      self.data_page = self.data.read_exactly_at(
-        (self.size - first).min(65536).to_int(),
-        position=first,
-      )
-      self.data_start = first
-    }
-    let begin = (position - first).to_int()
-    let take = (end - position)
-      .min((self.data_page.length() - begin).to_int64())
-      .to_int()
-    for byte in begin..<(begin + take) {
-      if position + (byte - begin).to_int64() + 1 < end ||
-        self.data_page[byte] != b'\n' {
-        text.write_char(self.data_page[byte].to_int().unsafe_to_char())
-      }
-    }
-    position += take.to_int64()
+  let first = self.page_slice(start, end)
+  if first.length().to_int64() == length {
+    return matches_record(matcher, first)
   }
-  pattern.is_match(text.to_string())
+  let joined = @buffer.Buffer(capacity=length.to_int())
+  joined.write_bytesview(first)
+  while joined.length() < length.to_int() {
+    joined.write_bytesview(
+      self.page_slice(start + joined.length().to_int64(), end),
+    )
+  }
+  matches_record(matcher, joined.to_bytes()[:])
+}
+
+///|
+async fn Snapshot::page_slice(
+  self : Snapshot,
+  start : Int64,
+  end : Int64,
+) -> BytesView {
+  let page_size = PAGE_BYTES.to_int64()
+  let first = start / page_size * page_size
+  if first != self.data_start {
+    self.data_page = self.data.read_exactly_at(
+      (self.size - first).min(page_size).to_int(),
+      position=first,
+    )
+    self.data_start = first
+  }
+  self.data_page[(start - first).to_int():(end - first).min(page_size).to_int()]
 }
 
 ///|
@@ -241,7 +264,7 @@ async fn Snapshot::copy(
 ) -> Unit {
   let mut position = first
   while position < end {
-    let length = (end - position).min(65536).to_int()
+    let length = (end - position).min(PAGE_BYTES.to_int64()).to_int()
     let bytes = self.data.read_exactly_at(length, position~)
     writer.write(bytes)
     position += length.to_int64()

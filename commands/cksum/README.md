@@ -37,6 +37,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+When `-c` reads several lists, a tagged width can carry over to untagged records in the next list.
+
 Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
 
 `--debug` reports the POSIX CRC lookup table once per invocation or the IEEE CRC-32 implementation for each opened input. Other algorithms run silently. Long options accept unique abbreviations. With `POSIXLY_CORRECT` set, option parsing ends at the first file.

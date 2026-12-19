@@ -28,12 +28,10 @@ priv suberror OutputNameError {
 fn Output::path(self : Output, number : Int32) -> String raise OutputNameError {
   let suffix = match self.suffix {
     Some(format) => format.render(number)
-    None =>
-      String::make(
-        @cmp.maximum(0, self.width - number.to_string().length()),
-        '0',
-      ) +
-      number.to_string()
+    None => {
+      let digits = number.to_string()
+      String::make((self.width - digits.length()).max(0), '0') + digits
+    }
   }
   let path = self.prefix + suffix
   if @platform.is_windows() && (path.has_suffix(" ") || path.has_suffix(".")) {
@@ -55,10 +53,11 @@ async fn Output::write(
     return
   }
   let path = self.path(self.paths.length())
-  if @fs.exists(path) {
-    fail("existing output is unsupported: \{path}")
+  let file = @fs.create(path, allow_existing=false) catch {
+    @os_error.OSError(_) as e if e.is_EEXIST() =>
+      fail("existing output is unsupported: \{path}")
+    err => raise err
   }
-  let file = @fs.create(path, allow_existing=false)
   self.paths.push(path)
   defer file.close()
   input.copy(start, stop, file)
@@ -78,10 +77,6 @@ async fn partition(
   let mut first = 0L
   let mut searched = -1L
   for control in controls {
-    let matcher = match control.pattern {
-      Expression(pattern, _, _) => Some(pattern.record_matcher())
-      Line(_) => None
-    }
     let mut repetition = 0L
     while control.repeats is None ||
           (control.repeats is Some(n) && repetition <= n.to_int64()) {
@@ -92,24 +87,12 @@ async fn partition(
             output.write(data, first, count)
             fail("line number out of range")
           }
-          let target = @cmp.maximum(first, target)
-          searched = @cmp.maximum(searched, target - 1)
+          let target = first.max(target)
+          searched = searched.max(target - 1)
           (target, false)
         }
-        Expression(regex, offset, ignored) => {
-          let mut found = None
-          let begin = @cmp.maximum(first, searched + 1)
-          let mut line = begin
-          while line < count {
-            let (next, matched) = data.search_cached(line, matcher.unwrap())
-            line = next
-            if matched || (line < count && data.matches(line, regex)) {
-              found = Some(line)
-              break
-            }
-            line += 1
-          }
-          match found {
+        Expression(matcher, offset, ignored) =>
+          match data.find_line(first.max(searched + 1), matcher) {
             None => {
               if !ignored {
                 output.write(data, first, count)
@@ -127,11 +110,10 @@ async fn partition(
                 }
                 fail("line number out of range")
               }
-              searched = @cmp.maximum(line, target)
+              searched = line.max(target)
               (target, ignored)
             }
           }
-        }
       }
       if !ignored {
         output.write(data, first, cut)
@@ -187,11 +169,6 @@ async fn process_spool(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("csplit \{MODULE_VERSION}\n")
-    return
-  }
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(message~, option~, ..) => {
       @stdio.stderr.write("csplit: \{message}: '\{option}'\n")
@@ -254,14 +231,8 @@ pub async fn run_main() -> Unit {
     }
     defer (if source is Some(file) { file.close() })
     let reader : &@io.Reader = match source {
-      Some(file) => {
-        let reader : &@io.Reader = file
-        reader
-      }
-      None => {
-        let reader : &@io.Reader = @stdio.stdin
-        reader
-      }
+      Some(file) => (file : &@io.Reader)
+      None => (@stdio.stdin : &@io.Reader)
     }
     process(reader, controls, output, parsed.contains("suppress-matched"))
   } catch {

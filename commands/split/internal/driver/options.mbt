@@ -107,55 +107,6 @@ fn byte_count(
 }
 
 ///|
-fn normalized_args(args : ArrayView[String]) -> Array[String] {
-  let result : Array[String] = []
-  let mut options = true
-  let mut value_next = false
-  for arg in args {
-    if value_next {
-      result.push(arg)
-      value_next = false
-      continue
-    }
-    if options && arg == "--" {
-      options = false
-    }
-    result.push(
-      if options && arg == "--numeric-suffixes" {
-        "-d"
-      } else if options && arg == "--hex-suffixes" {
-        "-x"
-      } else {
-        arg
-      },
-    )
-    if options {
-      if [
-          "--bytes", "--lines", "--line-bytes", "--number", "--suffix-length", "--additional-suffix",
-          "--filter", "--separator",
-        ].contains(arg) {
-        value_next = true
-      } else if arg.has_prefix("-") && !arg.has_prefix("--") {
-        for index in 1..<arg.length() {
-          if arg[index] is ('b' | 'l' | 'C' | 'n' | 'a' | 't') {
-            value_next = index + 1 == arg.length()
-            break
-          }
-        }
-      }
-    }
-  }
-  result
-}
-
-///|
-fn parse_args(
-  args : ArrayView[String],
-) -> @args.ParsedArgs raise @args.CliError {
-  @args.parse(normalized_args(args), option_specs())
-}
-
-///|
 fn chunk_method(value : String) -> Method raise SplitError {
   let mut start = 0
   while start < value.length() &&
@@ -203,12 +154,8 @@ fn options(parsed : @args.ParsedArgs) -> Options raise SplitError {
   for name in parsed.order {
     let index = positions.get(name).unwrap_or(0)
     positions[name] = index + 1
-    let value = parsed.occurrences
-      .get(name)
-      .unwrap_or([])
-      .get(index)
-      .unwrap_or(None)
-    if ["bytes", "lines", "line-bytes", "number"].contains(name) {
+    let value = parsed.occurrences[name][index]
+    if name is ("bytes" | "lines" | "line-bytes" | "number") {
       if chosen is Some(_) {
         usage_error("cannot split in more than one way")
       }

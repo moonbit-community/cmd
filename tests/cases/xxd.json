@@ -185,7 +185,7 @@
         "version"
       ],
       "source_version": "workspace cli/xxd@0.2.5 metadata contract",
-      "expected_stdout_text": "xxd 0.2.12\n",
+      "expected_stdout_text": "xxd 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -2288,7 +2288,7 @@
       "normalizations": [],
       "expected_status": 0,
       "expected_stdout_text": "",
-      "expected_stderr_text": "xxd 0.2.12\n",
+      "expected_stderr_text": "xxd 0.2.13\n",
       "comparison": "contract",
       "coverage": [
         "vim-version"

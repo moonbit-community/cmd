@@ -31,6 +31,7 @@ Read one file or stdin and write stdout. Encoding wraps at 76 characters by defa
 
 ## Notes
 
+- An unpadded last group is accepted when its unused bits are zero. Incomplete explicit padding fails.
 - Decoding streams input and may emit a valid prefix before reporting invalid data. Ignoring garbage does not make invalid padding valid.
 - -D is a project alias for --decode.
 

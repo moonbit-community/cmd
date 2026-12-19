@@ -17,7 +17,7 @@ fn option_specs() -> Array[@args.OptionSpec] {
     @args.flag("one-byte-hex", short='X'),
     @args.option("format", short='e'),
     @args.option("format-file", short='f'),
-    @args.option("color"),
+    @args.optional("color", short='L'),
     @args.option("length", short='n'),
     @args.option("skip", short='s'),
     @args.flag("no-squeezing", short='v'),

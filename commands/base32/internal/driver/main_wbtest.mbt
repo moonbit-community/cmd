@@ -28,13 +28,12 @@ test "base32 decode vectors and wrapping" {
   decode_block(b"OI======".to_array(), six)
   assert_eq(Bytes::from_array(six), b"foobar")
   assert_eq(encode_bytes(b"foobar", 8), b"MZXW6YTB\nOI======\n")
-  assert_eq(encode_bytes(b"foobar", 0), b"MZXW6YTBOI======")
 }
 
 ///|
 test "base32 rejects lowercase and preserves decoded prefix" {
   let lowercase = try decode_block(b"my======".to_array(), []) catch {
-    CliError(_) => b"rejected"
+    @basenc.DecodeError(_) => b"rejected"
   } noraise {
     _ => b"accepted"
   }
@@ -45,13 +44,13 @@ test "base32 rejects lowercase and preserves decoded prefix" {
       decode_block(b"MZ======".to_array(), tail)
       false
     } catch {
-      CliError(_) => true
+      @basenc.DecodeError(_) => true
     },
   )
   assert_eq(Bytes::from_array(tail), b"f")
   let prefix : Array[Byte] = []
   let result = try decode_block(b"MY=XXXXX".to_array(), prefix) catch {
-    CliError(_) => b"rejected"
+    @basenc.DecodeError(_) => b"rejected"
   } noraise {
     _ => b"accepted"
   }
@@ -95,9 +94,7 @@ async test "base32 whole input acceptance retains fragments and read failures" {
     writer.write(encoded[65536:])
   })
   defer reader.close()
-  let decoded = @io.MemoryReader(writer => {
-    convert(reader, true, false, 0, writer~)
-  })
+  let decoded = @io.MemoryReader(writer => decode_stream(reader, false, writer))
   defer decoded.close()
   assert_eq(decoded.read_all(), input)
   let failed = @io.MemoryReader(writer => {
@@ -107,7 +104,7 @@ async test "base32 whole input acceptance retains fragments and read failures" {
   defer failed.close()
   assert_true(
     try {
-      convert(failed, true, false, 0)
+      decode_stream(failed, false, @stdio.stdout)
       false
     } catch {
       error =>

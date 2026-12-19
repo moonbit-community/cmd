@@ -59,7 +59,7 @@ fn character(byte : Byte) -> String {
 }
 
 ///|
-pub fn render_row(data : Bytes, offset : Int64, mode : String) -> String {
+pub fn render_row(data : BytesView, offset : Int64, mode : String) -> String {
   let out = StringBuilder()
   out.write_string(number(offset, 16, if mode == "canonical" { 8 } else { 7 }))
   if mode == "canonical" {

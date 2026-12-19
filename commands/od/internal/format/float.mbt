@@ -38,7 +38,7 @@ fn FloatKind::decode_profile(self : FloatKind) -> @numfmt.Profile {
 
 ///|
 fn float_at(
-  data : Bytes,
+  data : BytesView,
   start : Int32,
   size : Int32,
   big : Bool,

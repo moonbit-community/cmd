@@ -41,6 +41,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Offsets count input bytes. Minimum lengths count characters, including when a wide character spans two reads.
+
 Wide encodings extract printable ASCII characters stored in 16- or 32-bit units. A standalone `-NUMBER` sets the minimum number of characters in a run. `-U hex` prints the encoded bytes of each multibyte sequence. `-U escape` follows Binutils 2.44 escape formatting, and `-U locale` writes its leading byte. Each sequence counts as one character. `-U highlight` uses plain escapes when MoonX cannot identify a terminal.
 
 `-d` scans initialized, loadable sections of ELF and Intel PE/COFF objects, Intel HEX, Motorola S-records and Tektronix extended hex. Each section starts a new string. ELF and PE/COFF offsets are file offsets. Intel HEX and S-record offsets start at the first encoded record of each section. Tektronix offsets start at zero for each section. Unrecognized inputs and files without a readable data section are scanned as raw bytes. Stdin always uses raw scanning. Use `-a` to scan entire files or a standalone `-` to switch the following files to raw scanning.

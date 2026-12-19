@@ -3,10 +3,11 @@ import {
   "cli/core/args",
   "cli/core/platform",
   "moonbitlang/async/fs",
+  "moonbitlang/async/os_error",
   "moonbitlang/async/io",
   "moonbitlang/async/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/core/cmp",
+  "moonbitlang/core/buffer",
   "moonbitlang/core/string",
 }
 

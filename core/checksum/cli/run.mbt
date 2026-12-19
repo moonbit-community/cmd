@@ -49,7 +49,7 @@ async fn run_command(
   let zero = parsed.contains("zero")
   let raw = parsed.contains("raw")
   let base64 = parsed.contains("base64")
-  let selection = parsed.last_value("algorithm")
+  let explicit_algorithm = parsed.contains("algorithm")
   let length_text = parsed.last_value("length")
   if length != 0L && !(algorithm is (Sha2 | Sha3 | Blake2b)) {
     return usage_error(
@@ -100,7 +100,7 @@ async fn run_command(
       )
     }
   }
-  if check && selection is Some(_) && algorithm.legacy() {
+  if check && explicit_algorithm && algorithm.legacy() {
     return usage_error(
       command,
       "--check is not supported with --algorithm={bsd,sysv,crc,crc32b}",
@@ -168,7 +168,7 @@ async fn run_command(
   if check {
     let kind : ManifestKind = if !modern {
       FixedSum
-    } else if selection is None {
+    } else if !explicit_algorithm {
       TaggedOnly
     } else {
       Explicit
@@ -187,7 +187,6 @@ async fn run_command(
     }
     return check_manifests(sources, options)
   }
-  let mut status = 0
   let spec : DigestSpec = {
     algorithm,
     bits: if length == 0L {
@@ -208,6 +207,7 @@ async fn run_command(
       },
     )
   }
+  let mut status = 0
   let mut debug = parsed.contains("debug")
   async fn report_backend() {
     if debug && algorithm is Crc {

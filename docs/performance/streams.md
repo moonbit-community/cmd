@@ -97,6 +97,20 @@ it scanned from the wrong end. Its replacement and the accepted small local
 cost are recorded in [ADR-0003](../adr/0003-streams.md#known-limits-and-tradeoffs).
 Use the `real-tail-*` rows and private window/lifetime regressions together.
 
+## Binary dump rows
+
+[Rows](../../core/dump/rows.mbt) applies the skip and byte limit once per
+chunk for `od` and `hexdump`. Full rows borrow immutable input. Only a row
+crossing a read boundary needs assembly. The reader retains one previous row
+to identify duplicates and emits a single marker per run. A partial final
+row always goes to the formatter. Work is linear in input and formatted output.
+[od boundaries](../../commands/od/internal/driver/format_wbtest.mbt) ·
+[hexdump duplicates](../../commands/hexdump/internal/driver/format_wbtest.mbt)
+
+[xxd](../../commands/xxd/internal/driver/format.mbt) folds only full zero rows.
+It tracks the run length up to four and reconstructs deferred rows from their
+offsets. The last zero row is visible at EOF.
+
 ## Indexed temporary storage
 
 | Owner | Algorithm and storage | Important limit |
@@ -121,11 +135,10 @@ width per row for each visible tree column. An iterative depth-first walk
 reads cell data from the snapshot in display order. Duplicate IDs can require
 multiple candidate matches per row. [Tree index](../../commands/column/internal/layout/tree.mbt) · [Deep-tree regression](../../commands/column/internal/layout/tree_wbtest.mbt)
 
-Csplit caches both index and data pages, so complete cached records can be
-tested without another read or string conversion. Negative offsets still need
-the snapshot; GNU's retained-input architecture is not a replacement for that
-contract. A cached fragment-copy trial passed its gate but showed too little
-benefit to adopt. Revisit it only with a demonstrated copying bottleneck.
+Csplit searches cached records using byte views and assembles a contiguous
+record only when it spans data pages. Both paths use the same regex address
+test. Backreferences require acceptance without selecting output captures.
+Negative offsets still need the snapshot.
 
 Temporary ownership and cleanup live in [core/tempio](../../core/tempio/).
 Spool setup, output creation, completed pieces and failure cleanup have distinct

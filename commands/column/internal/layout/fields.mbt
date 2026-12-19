@@ -76,10 +76,12 @@ fn Separator::next_field(
     }
     continue i + len
   }
-  if start <= data.length() && (self.preserve_empty || start < data.length()) {
-    { start, end: data.length(), next: data.length() + 1, present: true, }
-  } else {
-    { start, end: data.length(), next: data.length() + 1, present: false, }
+  {
+    start,
+    end: data.length(),
+    next: data.length() + 1,
+    present: start <= data.length() &&
+    (self.preserve_empty || start < data.length()),
   }
 }
 
@@ -96,20 +98,4 @@ pub fn Separator::table_fields(
     fields.push({ data: field, width: table_width(field, self.profile), })
   }
   fields
-}
-
-///|
-fn plan_int(plan : Bytes, offset : Int32) -> Int32 {
-  plan[offset].to_int() |
-  (plan[offset + 1].to_int() << 8) |
-  (plan[offset + 2].to_int() << 16) |
-  (plan[offset + 3].to_int() << 24)
-}
-
-///|
-pub fn fields_from_plan(data : BytesView, plan : Bytes) -> Array[Field] {
-  Array::makei(plan.length() / 12, i => {
-    data: data[plan_int(plan, i * 12):plan_int(plan, i * 12 + 4)],
-    width: plan_int(plan, i * 12 + 8),
-  })
 }

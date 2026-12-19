@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/basenc"
+
+import {
+  "cli/core/cli",
+  "moonbitlang/core/async/io",
+}
+
+// Values
+pub async fn run(String, ArrayView[String], ArrayView[@cli.OptionSpec], version~ : String, help~ : String, default_wrap~ : String, async (&@io.BinaryReader, Mode) -> Unit) -> Int32
+
+// Errors
+pub(all) suberror DecodeError {
+  DecodeError(String)
+}
+
+// Types and methods
+pub(all) enum Mode {
+  Encode(Int32)
+  Decode(ignore_garbage~ : Bool)
+}
+
+type Wrap
+pub fn Wrap::apply(Self, Bytes, ending? : Bool) -> Bytes
+pub fn Wrap::new(Int32) -> Self
+
+// Type aliases
+
+// Traits

@@ -10,24 +10,24 @@ test "xxd include names preserve explicit symbols and byte escaping" {
 test "xxd styles grouping case and EBCDIC preserve source bytes" {
   let bits = options(parse_args(["-b"]))
   assert_eq(
-    dump_line(b"A"[:].to_array(), bits, 0L),
+    dump_line(b"A", bits, 0L),
     b"00000000: 01000001                                               A\n",
   )
   let little = options(parse_args(["-e", "-c6"]))
   assert_eq(
-    dump_line(b"012345"[:].to_array(), little, 0L),
+    dump_line(b"012345", little, 0L),
     b"00000000: 33323130     3534   012345\n",
   )
   let grouped = options(parse_args(["-g3", "-c6", "-u", "-E"]))
   assert_eq(
-    dump_line(b"AZ\x81\x82\x83\xff"[:].to_array(), grouped, 0L),
+    dump_line(b"AZ\x81\x82\x83\xff", grouped, 0L),
     b"00000000: 415A81 8283FF  .!abc.\n",
   )
 }
 
 ///|
 test "xxd preserves every byte and character in a 256-column forced-color row" {
-  let data = Array::makei(256, i => i.to_byte())
+  let data = Bytes::makei(256, i => i.to_byte())
   let colored = options(parse_args(["-Ralways", "-c256"]))
   let mut text = @utf8.decode(dump_line(data, colored, 0L), ignore_bom=false)
   for
@@ -74,12 +74,9 @@ test "xxd seek syntax uses wide offsets and display wrapping" {
   assert_true(backwards.relative && backwards.negative)
   assert_eq(backwards.amount, 4L)
   let opts = options(parse_args(["-o-2", "-c1"]))
+  assert_eq(dump_line(b"A", opts, 0L), b"fffffffffffffffe: 41  A\n")
   assert_eq(
-    dump_line(b"A"[:].to_array(), opts, 0L),
-    b"fffffffffffffffe: 41  A\n",
-  )
-  assert_eq(
-    dump_line(b"A"[:].to_array(), options(parse_args(["-c1"])), 4294967296L),
+    dump_line(b"A", options(parse_args(["-c1"])), 4294967296L),
     b"100000000: 41  A\n",
   )
 }

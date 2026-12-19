@@ -33,6 +33,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- A regular expression matches the bytes of one record, excluding its final newline. A record can span multiple input blocks.
 - Existing output files are refused; input may be spooled. Windows output names ending in a dot or space are rejected.
 - On errors, created fragments are removed unless -k requests keeping them.
 

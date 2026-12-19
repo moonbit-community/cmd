@@ -36,6 +36,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- Use `--numeric-suffixes=FROM` or `--hex-suffixes=FROM` to choose the first suffix. A bare `-d` or `-x` leaves the following operand available as a file name.
 - `-t` keeps the separator in each record. `-u` writes round-robin fragments immediately, including a partial final record. `--verbose` reports new files and filter invocations on stdout.
 - Existing output files are refused. Size-dependent stdin modes may spool input to temporary storage.
 - `--filter` runs a shell script for each piece with `FILE` set to its name. A nonzero exit fails the split, except when the filter ends on SIGPIPE. An explicit `exit 141` still fails. External commands require launcher permission.

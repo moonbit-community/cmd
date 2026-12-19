@@ -128,7 +128,7 @@
       "aliases": [
         "--numeric-suffixes"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "numeric suffixes",
       "repeatable": true,
       "allow_attached": true
@@ -138,7 +138,7 @@
       "aliases": [
         "--hex-suffixes"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "hexadecimal suffixes",
       "repeatable": true,
       "allow_attached": true

@@ -1,6 +1,6 @@
 name = "cli/od"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "od command for MoonX."
 
 import {
-  "cli/core@0.11.77",
+  "cli/core@0.11.88",
 }

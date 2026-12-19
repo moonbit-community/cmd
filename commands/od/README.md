@@ -23,7 +23,7 @@ Read files or stdin as a byte stream. Select address radix, output type, offsets
 | `-j VALUE`, `--skip-bytes VALUE` | skip N input bytes Default: `0`. |
 | `-N VALUE`, `--read-bytes VALUE` | print at most N bytes |
 | `-t VALUE`, `--format VALUE` | a, c, integers 1/2/4/8; floats 2/4/8/16; optional z |
-| `-w VALUE`, `--width VALUE` | Set bytes per line; a bare option selects 32. Default: `16`. |
+| `-w[VALUE]`, `--width[=VALUE]` | Set bytes per line; a bare option selects 32. Default: `16`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
@@ -32,6 +32,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- Offsets and limits apply to the combined inputs. A bare `-w` selects 32 bytes per row. `-S` takes a length, while bare `--strings` uses three.
 - Numeric interpretation follows a fixed Linux profile. Octal and hexadecimal fields use leading zeros. Decimal fields use spaces. Locale-dependent character formatting is unsupported.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

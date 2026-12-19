@@ -42,6 +42,7 @@ priv struct Base32Output {
   bytes : Array[Byte]
   mut calls : Int32
   fail_after : Int32
+  max_write : Int32
   acknowledged : @async.Queue[Unit]?
 }
 
@@ -72,7 +73,7 @@ impl @io.BinaryWriterImpl for Base32Output with fn raw_write_impl(
 ) {
   self.calls += 1
   guard self.calls <= self.fail_after else { fail("base32 output failed") }
-  let count = len.min(3)
+  let count = len.min(self.max_write)
   for i in offset..<(offset + count) {
     self.bytes.push(bytes[i])
   }
@@ -96,6 +97,7 @@ async test "base32 emits a complete quantum while input remains open" {
       bytes: [],
       calls: 0,
       fail_after: 100,
+      max_write: 3,
       acknowledged: Some(acknowledged),
     }
     encode_stream(reader, 0, output)
@@ -115,6 +117,7 @@ async test "base32 read and write failures preserve only completed output" {
     bytes: [],
     calls: 0,
     fail_after: 100,
+    max_write: 3,
     acknowledged: None,
   }
   assert_true(
@@ -134,6 +137,7 @@ async test "base32 read and write failures preserve only completed output" {
     bytes: [],
     calls: 0,
     fail_after: 1,
+    max_write: 3,
     acknowledged: None,
   }
   assert_true(

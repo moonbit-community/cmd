@@ -1,10 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/xxd/internal/codec"
 
-// Values
-pub fn dump_line(ArrayView[Byte], Spec, Int64, decimal? : Bool, color? : Bool) -> Bytes
+import {
+  "moonbitlang/core/buffer",
+}
 
-pub fn write_hex_byte(StringBuilder, Byte, upper? : Bool) -> Unit
+// Values
+pub fn dump_line(BytesView, Spec, Int64, decimal? : Bool, color? : Bool) -> Bytes
+
+pub fn write_hex_byte(@buffer.Buffer, Byte, upper? : Bool) -> Unit
 
 // Errors
 pub suberror DecodeError {
@@ -12,9 +16,7 @@ pub suberror DecodeError {
 }
 
 // Types and methods
-pub struct Decoder {
-  // private fields
-}
+type Decoder
 pub fn Decoder::feed(Self, Byte) -> (Int64, Byte?)? raise DecodeError
 pub fn Decoder::new(Style, Int32, Int64) -> Self
 

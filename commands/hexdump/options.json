@@ -169,7 +169,8 @@
         "--color",
         "-L"
       ],
-      "value": "required",
+      "value": "optional",
+      "short": "L",
       "description": "enable _L colors: always, auto, or never",
       "repeatable": true,
       "allow_attached": true

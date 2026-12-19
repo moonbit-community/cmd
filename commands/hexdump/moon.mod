@@ -1,6 +1,6 @@
 name = "cli/hexdump"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "hexdump command for MoonX."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.88",
 }

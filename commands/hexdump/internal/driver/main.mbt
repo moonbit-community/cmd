@@ -1,12 +1,6 @@
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("hexdump \{MODULE_VERSION}\n")
-    return
-  }
-  let args = normalized_args(@env.args()[1:])
-  let parsed = @args.parse(args[:], option_specs()) catch {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("hexdump: \{message}: '\{option}'\n")
       @env.exit(1)
@@ -50,29 +44,26 @@ pub async fn run_main() -> Unit {
   if remaining == Some(0L) || program.block_size == 0 {
     return
   }
-  let state : DumpState = {
-    program,
-    verbose: parsed.contains("no-squeezing"),
-    pending: [],
-    skip,
-    remaining,
-    offset: 0L,
-    previous: None,
-    squeezed: false,
-  }
+  let rows = @dump.Rows::new(
+    program.block_size,
+    skip~,
+    remaining~,
+    verbose=parsed.contains("no-squeezing"),
+  )
+  let render = (out, data, offset) => render_row(program, out, data, offset)
   let sources = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
   let mut failed = false
   for path in sources {
-    if state.skip == 0L && state.remaining == Some(0L) {
+    if rows.skip == 0L && rows.remaining == Some(0L) {
       break
     }
     try {
       if path == "-" {
-        state.read(@stdio.stdin)
+        rows.read(@stdio.stdin, @stdio.stdout, render)
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         defer file.close()
-        state.read(file)
+        rows.read(file, @stdio.stdout, render)
       }
     } catch {
       err => {
@@ -81,11 +72,9 @@ pub async fn run_main() -> Unit {
       }
     }
   }
-  if !state.pending.is_empty() {
-    @stdio.stdout.write(state.row())
-  }
-  if state.offset > 0L && program.final_unit is Some(unit) {
-    @stdio.stdout.write(@format.render_final(unit, state.offset))
+  @stdio.stdout.write(rows.finish(render))
+  if rows.offset > 0L && program.final_unit is Some(unit) {
+    @stdio.stdout.write(@format.render_final(unit, rows.offset))
   }
   if failed {
     @env.exit(1)

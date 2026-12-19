@@ -74,12 +74,11 @@ and evaluated host requests; jq's CLI supplies those effects separately.
 
 ## Base32 and base64 encoding
 
-Base32 follows `main -> convert -> encode_stream -> Base32Encoder::encode/finish`
-in [main.mbt](../../commands/base32/internal/driver/main.mbt) and
-[encode.mbt](../../commands/base32/internal/driver/encode.mbt). Encoding reads at most 64 KiB,
-encodes complete groups with the byte kernel, then applies wrapping while
-carrying the current output column. Base64 uses the analogous byte-group loop
-in [encode.mbt](../../commands/base64/internal/driver/encode.mbt).
+[Base32](../../commands/base32/internal/driver/encode.mbt) and
+[Base64](../../commands/base64/internal/driver/encode.mbt) encode complete
+groups from reads of up to 64 KiB. The shared [wrapper](../../core/basenc/wrap.mbt)
+carries the output column across reads. It returns an encoded block directly
+when wrapping is disabled or the block fits before the next line break.
 
 | Encoder | Complete group | State between reads |
 | --- | --- | --- |
@@ -89,12 +88,8 @@ in [encode.mbt](../../commands/base64/internal/driver/encode.mbt).
 Work is linear in input plus output size; chunk allocations depend on the read
 bound and wrap width, not total input. Complete groups can be emitted before
 EOF. Only successful EOF adds final padding and the wrapped trailing newline.
-Read failure may leave completed output; write failure is not replayed. The
-final newline rules for zero wrapping remain command-specific.
-
-Base32 decoding still reads the complete input before decoding. An encoding memory improvement says
-nothing about that path. Tests preserve RFC vectors, all byte values, arbitrary
-wrap columns, cross-read carry, open input and later read/write failures.
+Read errors leave completed output in place. Failed writes are never retried.
+Width zero suppresses all line breaks, including the final one.
 
 The `c4ea779` local macOS comparison qualifies all five base32 rows. Complete
 source encoding takes about 7% less time unwrapped and 10% less time wrapped
@@ -104,8 +99,9 @@ have separate rows; these numbers are not command-wide guarantees.
 
 ## Base32 and base64 decoding
 
-Base32 follows `convert -> read_input -> decode_to_writer -> decode_block`;
-Base64 follows `main -> decode_stream -> stream.read_chunk -> decode_quad`.
+[Base32](../../commands/base32/internal/driver/main.mbt) reads all input
+before decoding to preserve the priority of read errors.
+[Base64](../../commands/base64/internal/driver/main.mbt) decodes as it reads.
 Both byte decoders commit a byte after validating its contributing symbols,
 before examining later symbols or canonical tail bits. Thus an invalid tail can
 leave useful earlier bytes; validating an entire quantum before appending any
@@ -118,8 +114,8 @@ Base64 retains determined bytes from that incomplete quantum. Canonical tail
 masks and GNU 9.11 source contracts are recorded in
 [ADR-0008](../adr/0008-data.md#search-and-codecs).
 
-Base32 retains whole encoded input, then writes each decoded quantum; Base64
-retains a quantum across reads and at most one read's decoded output. Decode
+Each decoder batches output from at most 64 KiB of encoded input and
+carries one unfinished group between batches. Decode
 errors flush only the determined prefix. Normal writes and error-path writes
 are outside any catch that could replay them. The package tests inject partial
 writer failure and check its cause and exact write count; Base64 also crosses

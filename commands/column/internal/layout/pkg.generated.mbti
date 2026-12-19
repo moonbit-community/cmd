@@ -49,6 +49,7 @@ pub struct JsonTable {
 pub fn JsonTable::record(Self, Array[Field], depth? : Int32, children? : Bool) -> String
 
 pub struct Row {
+  header : Bool
   mut lines : Int32
   // private fields
 }

@@ -41,7 +41,7 @@ async fn process(
               )
               defer spool.close()
               let mut size = 0L
-              while reader.read_some(max_len=65536) is Some(bytes) {
+              while reader.read_some(max_len=CHUNK_BYTES) is Some(bytes) {
                 spool.write(bytes)
                 size = byte_position(size, bytes.length())
               }
@@ -58,12 +58,7 @@ async fn process(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("split \{MODULE_VERSION}\n")
-    return
-  }
-  let parsed = parse_args(@env.args()[1:]) catch {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(message~, option~, ..) => {
       @stdio.stderr.write("split: \{message}: '\{option}'\n")
       @env.exit(1)

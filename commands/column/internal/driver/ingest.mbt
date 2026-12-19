@@ -26,8 +26,8 @@ fn Snapshot::stage_record(
   line : String,
 ) -> Bool raise {
   let bytes = @utf8.encode(line)
-  if self.records == 576460752303423487L ||
-    self.size > 9223372036854775807L - bytes.length().to_int64() {
+  if self.records == @int64.MAX_VALUE / INDEX_ENTRY_BYTES ||
+    self.size > @int64.MAX_VALUE - bytes.length().to_int64() {
     raise LayoutError("temporary snapshot exceeds 64-bit offsets")
   }
   pending.index.write_int64_le(self.size)

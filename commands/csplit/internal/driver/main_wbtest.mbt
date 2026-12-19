@@ -1,4 +1,12 @@
 ///|
+fn address(expression : String) -> ((BytesView) -> Bool) raise {
+  guard parse_pattern("/" + expression + "/") is Expression(matches, _, _) else {
+    fail("expected an address expression")
+  }
+  matches
+}
+
+///|
 async fn with_snapshot(
   bytes : Bytes,
   accept : async (Snapshot) -> Unit,
@@ -39,7 +47,16 @@ async test "csplit indexes byte lines without a phantom terminal line" {
     assert_eq(input.offset(0), 0L)
   })
   with_snapshot(b"a\x00\xff\n", async fn(input) {
-    assert_true(input.matches(0, @bytere.compile("^a..$")))
+    assert_true(input.matches(0, address("^a..$")))
+  })
+}
+
+///|
+async test "csplit regex addresses accept nullable backreferences after a cache hit" {
+  with_snapshot(b"start\naa\n", async fn(input) {
+    let matcher = address("\\(a*\\)\\{0,2\\}\\1")
+    assert_eq(input.find_line(0, matcher), Some(0L))
+    assert_eq(input.find_line(1, matcher), Some(1L))
   })
 }
 
@@ -52,12 +69,12 @@ async test "csplit pages indexes and regex records across block boundaries" {
     assert_eq(input.offset(8192), 8192L)
     assert_eq(input.offset(131073), 131073L)
     assert_eq(input.offset(1), 1L)
-    assert_true(input.matches(65535, @bytere.compile("^$")))
+    assert_true(input.matches(65535, address("^$")))
   })
   let long = Bytes::make(131073, b'x')
   with_snapshot(long, async fn(input) {
     assert_eq(input.records, 1L)
-    assert_true(input.matches(0, @bytere.compile("^x*$")))
+    assert_true(input.matches(0, address("^x*$")))
   })
 }
 
@@ -70,7 +87,7 @@ async test "csplit flushes full index pages before an unterminated final boundar
       assert_eq(input.offset(0), 0L)
       assert_eq(input.offset(lines.to_int64()), lines.to_int64())
       assert_eq(input.offset(lines.to_int64() + 1), bytes.length().to_int64())
-      assert_true(input.matches(lines.to_int64(), @bytere.compile("^tail$")))
+      assert_true(input.matches(lines.to_int64(), address("^tail$")))
     })
   }
 }
@@ -149,27 +166,27 @@ async test "csplit index pages retain 64 bit offsets and never replay a failed f
 async test "csplit cached matching retains byte semantics and declines crossing records" {
   let bytes = b"a\n\n\xff\x00\n" + Bytes::make(65536, b'x') + b"\ntail"
   with_snapshot(bytes, async fn(input) {
-    let empty = @bytere.compile("^$")
-    let binary = @bytere.compile("^..$")
-    let long = @bytere.compile("^x*$")
-    let tail = @bytere.compile("^tail$")
-    assert_eq(input.matches_cached(0, empty.record_matcher()), None)
-    assert_true(input.matches(0, @bytere.compile("^a$")))
-    assert_eq(input.matches_cached(1, empty.record_matcher()), Some(true))
-    assert_eq(input.matches_cached(2, binary.record_matcher()), Some(true))
-    assert_eq(input.matches_cached(2, empty.record_matcher()), Some(false))
-    assert_eq(input.matches_cached(3, long.record_matcher()), None)
+    let empty = address("^$")
+    let binary = address("^..$")
+    let long = address("^x*$")
+    let tail = address("^tail$")
+    assert_eq(input.matches_cached(0, empty), None)
+    assert_true(input.matches(0, address("^a$")))
+    assert_eq(input.matches_cached(1, empty), Some(true))
+    assert_eq(input.matches_cached(2, binary), Some(true))
+    assert_eq(input.matches_cached(2, empty), Some(false))
+    assert_eq(input.matches_cached(3, long), None)
     assert_true(input.matches(3, long))
-    assert_eq(input.matches_cached(4, tail.record_matcher()), Some(true))
-    assert_eq(input.matches_cached(0, empty.record_matcher()), None)
+    assert_eq(input.matches_cached(4, tail), Some(true))
+    assert_eq(input.matches_cached(0, empty), None)
   })
   with_snapshot(Bytes::make(8194, b'\n'), async fn(input) {
-    let empty = @bytere.compile("^$")
+    let empty = address("^$")
     assert_true(input.matches(8190, empty))
-    assert_eq(input.matches_cached(8190, empty.record_matcher()), Some(true))
-    assert_eq(input.matches_cached(8191, empty.record_matcher()), None)
+    assert_eq(input.matches_cached(8190, empty), Some(true))
+    assert_eq(input.matches_cached(8191, empty), None)
     assert_true(input.matches(8191, empty))
-    assert_eq(input.matches_cached(8192, empty.record_matcher()), Some(true))
+    assert_eq(input.matches_cached(8192, empty), Some(true))
   })
 }
 
@@ -177,20 +194,13 @@ async test "csplit cached matching retains byte semantics and declines crossing 
 async test "csplit cached scans stop at the first match or uncached record" {
   let bytes = b"head\n" + Bytes::make(65527, b'x') + b"\nhit\ntail"
   with_snapshot(bytes, async fn(input) {
-    let hit = @bytere.compile("^hit$")
-    let matcher = hit.record_matcher()
+    let matcher = address("^hit$")
     assert_eq(input.search_cached(0, matcher), (0L, false))
-    assert_true(input.matches(0, @bytere.compile("^head$")))
-    assert_eq(
-      input.search_cached(0, @bytere.compile("^head$").record_matcher()),
-      (0L, true),
-    )
+    assert_true(input.matches(0, address("^head$")))
+    assert_eq(input.search_cached(0, address("^head$")), (0L, true))
     assert_eq(input.search_cached(0, matcher), (2L, false))
-    assert_true(input.matches(2, hit))
-    assert_eq(
-      input.search_cached(3, @bytere.compile("^tail$").record_matcher()),
-      (3L, true),
-    )
+    assert_true(input.matches(2, matcher))
+    assert_eq(input.search_cached(3, address("^tail$")), (3L, true))
     assert_eq(input.search_cached(3, matcher), (4L, false))
     assert_eq(input.search_cached(4, matcher), (4L, false))
   })
@@ -206,10 +216,10 @@ async test "csplit byte matcher retains BRE assertions alternatives and backrefe
         "^$", "^head$", "hit", "\\(ab\\)\\1", "\\<word\\>", ".*", "a\\|hit", "last$",
       ] {
       let pattern = @bytere.compile(expression)
-      let matcher = pattern.record_matcher()
+      let matcher = address(expression)
       for index, record in records {
         let expected = pattern.is_match(@bytere.text(record))
-        assert_eq(input.matches(index.to_int64(), pattern), expected)
+        assert_eq(input.matches(index.to_int64(), matcher), expected)
         assert_eq(
           input.matches_cached(index.to_int64(), matcher),
           Some(expected),
@@ -333,17 +343,17 @@ test "csplit parses BRE and repeats before any output files are created" {
   guard plus is Expression(pattern, 0, false) else {
     fail("expected expression")
   }
-  assert_true(pattern.find_span("aaab") is Some(_))
+  assert_true(pattern(b"aaab") && !pattern(b"a+b"))
   let literal = parse_pattern("/a+b/")
   guard literal is Expression(pattern, 0, false) else {
     fail("expected expression")
   }
-  assert_true(pattern.find_span("a+b") is Some(_))
+  assert_true(pattern(b"a+b") && !pattern(b"aaab"))
   let repeated = parse_pattern("/\\(a\\)\\1/")
   guard repeated is Expression(pattern, 0, false) else {
     fail("expected expression")
   }
-  assert_eq(pattern.find_span("zaab"), Some((1, 3)))
+  assert_true(pattern(b"zaab") && !pattern(b"zab"))
 }
 
 ///|
