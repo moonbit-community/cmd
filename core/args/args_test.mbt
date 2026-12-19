@@ -50,13 +50,19 @@ test "parse option forms and operands" {
     @args.option("output", short='o'),
   ]
   let parsed = @args.parse(
-    ["-av", "-ofile", "--output=last", "--", "-a", "-"],
+    ["-a", "-ofile", "-v", "--output=last", "--", "-a", "-"],
     specs,
   )
   assert_true(parsed.contains("all"))
   assert_true(parsed.contains("verbose"))
   assert_eq(parsed.last_value("output"), Some("last"))
   assert_eq(parsed.values("output"), ["file", "last"])
+  assert_eq(parsed.ordered_options().collect(), [
+    ("all", None),
+    ("output", Some("file")),
+    ("verbose", None),
+    ("output", Some("last")),
+  ])
   assert_eq(parsed.operands, ["-a", "-"])
   assert_eq(parsed.last_occurrence(["all", "verbose"]), Some("verbose"))
 }

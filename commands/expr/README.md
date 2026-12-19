@@ -25,6 +25,7 @@ Pass operators and operands as separate arguments. Output the result; status dis
 
 ## Notes
 
+- `|` and `&` still require valid syntax in a skipped operand. An empty string or an integer spelling of zero, including `-00`, is false.
 - Uses the documented C-byte expression grammar, not a general-purpose language. Quote operators that the invoking shell would interpret.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -5,7 +5,7 @@ priv suberror TestError {
 
 ///|
 priv struct Parser {
-  args : Array[String]
+  args : ArrayView[String]
   mut pos : Int32
 }
 
@@ -33,19 +33,20 @@ fn is_unary(op : String) -> Bool {
 
 ///|
 fn is_binary(op : String) -> Bool {
-  op == "=" ||
-  op == "==" ||
-  op == "!=" ||
-  op == "<" ||
-  op == ">" ||
-  op == "-eq" ||
-  op == "-ne" ||
-  op == "-lt" ||
-  op == "-le" ||
-  op == "-gt" ||
-  op == "-ge" ||
-  op == "-nt" ||
-  op == "-ot" ||
+  op
+  is ("="
+  | "=="
+  | "!="
+  | "<"
+  | ">"
+  | "-eq"
+  | "-ne"
+  | "-lt"
+  | "-le"
+  | "-gt"
+  | "-ge"
+  | "-nt"
+  | "-ot") ||
   metadata_option_matches("ef", op)
 }
 
@@ -187,12 +188,12 @@ async fn Parser::parse_primary(self : Parser) -> Bool {
 
 ///|
 async fn Parser::parse_not(self : Parser) -> Bool {
-  if self.peek() == Some("!") {
-    ignore(self.take())
-    !self.parse_not()
-  } else {
-    self.parse_primary()
+  let start = self.pos
+  while self.peek() == Some("!") {
+    self.pos += 1
   }
+  let negate = (self.pos - start) % 2 != 0
+  self.parse_primary() != negate
 }
 
 ///|
@@ -219,13 +220,12 @@ async fn Parser::parse_or(self : Parser) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let args = @env.args()[1:]
+  if args is ["--version"] {
     @stdio.stdout.write("test \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:].to_owned()
-  if args == ["--help"] {
+  if args is ["--help"] {
     @stdio.stdout.write(metadata_help())
     return
   }

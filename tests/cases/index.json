@@ -2,6 +2,94 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:sort-stable-key-start-past-record",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-stable-key-start-past-record",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sort-explicit-end-past-separator",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-explicit-end-past-separator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sort-field-blank-flag-displaces-numeric",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-field-blank-flag-displaces-numeric",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sort-human-exact-units",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-human-exact-units",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sort-check-named-binary-disorder",
+      "command": "sort",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sort.json",
+      "case_id": "sort-check-named-binary-disorder",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:uniq-zero-fields-embedded-newlines",
+      "command": "uniq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/uniq.json",
+      "case_id": "uniq-zero-fields-embedded-newlines",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:uniq-max-skip-after-field",
+      "command": "uniq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/uniq.json",
+      "case_id": "uniq-max-skip-after-field",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:uniq-max-width-after-skip",
+      "command": "uniq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/uniq.json",
+      "case_id": "uniq-max-width-after-skip",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:yes-invalid-option-stops",
       "command": "yes",
       "status": "supported",

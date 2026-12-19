@@ -37,45 +37,27 @@ fn field_ranges(line : Bytes, separator : Byte?) -> Array[(Int32, Int32)] {
 }
 
 ///|
-fn key_start(
+fn key_offset(
   line : Bytes,
   position : Position,
   ranges : Array[(Int32, Int32)],
+  end~ : Bool,
 ) -> Int32 {
-  if position.field > ranges.length() {
+  guard ranges.get(position.field - 1) is Some((first, limit)) else {
     return line.length()
   }
-  let (field_start, field_end) = ranges[position.field - 1]
-  let mut start = field_start
+  if end && position.character == 0 {
+    return limit
+  }
+  let mut start = first
   if position.skip_blanks {
-    while start < field_end && byte_is_blank(line[start]) {
+    while start < line.length() && byte_is_blank(line[start]) {
       start += 1
     }
   }
-  Int32::min(field_end, start + Int32::max(0, position.character - 1))
-}
-
-///|
-fn key_end(
-  line : Bytes,
-  position : Position,
-  ranges : Array[(Int32, Int32)],
-) -> Int32 {
-  if position.field > ranges.length() {
-    return line.length()
-  }
-  let (field_start, field_end) = ranges[position.field - 1]
-  let mut start = field_start
-  if position.skip_blanks {
-    while start < field_end && byte_is_blank(line[start]) {
-      start += 1
-    }
-  }
-  if position.character == 0 {
-    field_end
-  } else {
-    Int32::min(field_end, start + position.character)
-  }
+  // Explicit offsets count from the field into the rest of the record.
+  let offset = if end { position.character } else { position.character - 1 }
+  start + offset.min(line.length() - start)
 }
 
 ///|
@@ -84,16 +66,12 @@ fn extract_key(
   spec : KeySpec,
   ranges : Array[(Int32, Int32)],
 ) -> BytesView {
-  let start = key_start(line, spec.start, ranges)
+  let start = key_offset(line, spec.start, ranges, end=false)
   let end = match spec.end {
-    Some(position) => key_end(line, position, ranges)
+    Some(position) => key_offset(line, position, ranges, end=true)
     None => line.length()
   }
-  if end <= start {
-    b""
-  } else {
-    line[start:end]
-  }
+  line[start:end.max(start)]
 }
 
 ///|
@@ -188,7 +166,7 @@ pub fn annotate(
     let ranges = field_ranges(line, separator)
     for spec in specs {
       underline(
-        key_start(line, spec.start, ranges),
+        key_offset(line, spec.start, ranges, end=false),
         extract_key(line, spec, ranges),
         spec.modifiers,
       )

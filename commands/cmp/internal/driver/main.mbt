@@ -7,7 +7,7 @@ priv suberror CliError {
 }
 
 ///|
-fn parse_count(text : String, option : String) -> Int64 raise CliError {
+fn parse_count(text : StringView, option : String) -> Int64 raise CliError {
   let value = @string.parse_int64(text) catch {
     _ => raise CliError("cmp: invalid \{option}: '\{text}'")
   }
@@ -19,14 +19,15 @@ fn parse_count(text : String, option : String) -> Int64 raise CliError {
 
 ///|
 fn parse_skips(text : String) -> (Int64, Int64) raise CliError {
-  let parts : Array[String] = text.split(":").map(v => v.to_owned()).collect()
-  match parts {
-    [one] => {
-      let value = parse_count(one, "skip")
+  match text.split_once(":") {
+    None => {
+      let value = parse_count(text, "skip")
       (value, value)
     }
-    [left, right] => (parse_count(left, "skip"), parse_count(right, "skip"))
-    _ => raise CliError("cmp: invalid skip: '\{text}'")
+    Some((_, right)) if right.contains(":") =>
+      raise CliError("cmp: invalid skip: '\{text}'")
+    Some((left, right)) =>
+      (parse_count(left, "skip"), parse_count(right, "skip"))
   }
 }
 
@@ -135,118 +136,103 @@ async fn offset_width(
 }
 
 ///|
+priv enum Report {
+  Quiet
+  First(print_bytes~ : Bool)
+  List(width~ : Int32, print_bytes~ : Bool)
+}
+
+///|
 async fn compare_readers(
   left : &@io.BinaryReader,
   right : &@io.BinaryReader,
   left_name : String,
   right_name : String,
-  silent : Bool,
-  verbose : Bool,
+  report : Report,
   limit : Int64?,
   skip_left : Int64,
   skip_right : Int64,
-  print_bytes : Bool,
-  width : Int32,
 ) -> Bool {
   drop_bytes(left, skip_left)
   drop_bytes(right, skip_right)
   let left_chunks = @stream.ChunkReader::new(left)
   let right_chunks = @stream.ChunkReader::new(right)
-  let mut left_chunk : Bytes? = None
-  let mut right_chunk : Bytes? = None
-  let mut left_pos = 0
-  let mut right_pos = 0
-  let mut compared : Int64 = 0
-  let mut line : Int64 = 1
+  let mut a : BytesView = b""
+  let mut b : BytesView = b""
+  let maximum = limit.unwrap_or(9223372036854775807L)
+  let mut compared = 0L
+  let mut line = 1L
   let mut different = false
   let mut line_start = true
-  while limit is None || compared < limit.unwrap() {
-    if left_chunk is None || left_pos >= left_chunk.unwrap().length() {
-      left_chunk = left_chunks.read()
-      left_pos = 0
+  while compared < maximum {
+    if a.is_empty() {
+      a = left_chunks.read().unwrap_or(b"")[:]
     }
-    if right_chunk is None || right_pos >= right_chunk.unwrap().length() {
-      right_chunk = right_chunks.read()
-      right_pos = 0
+    if b.is_empty() {
+      b = right_chunks.read().unwrap_or(b"")[:]
     }
-    match (left_chunk, right_chunk) {
-      (None, None) => break
-      (None, Some(_)) | (Some(_), None) => {
-        different = true
-        if !silent {
-          let shorter = if left_chunk is None { left_name } else { right_name }
-          let ending = if compared == 0 {
-            " which is empty"
-          } else if verbose {
-            " after byte \{compared}"
-          } else if line_start {
-            " after byte \{compared}, line \{line - 1}"
-          } else {
-            " after byte \{compared}, in line \{line}"
-          }
-          let name = @quoting.locale_quote(@utf8.encode(shorter)[:])
-          @stdio.stderr.text.write("cmp: EOF on \{name}\{ending}\n")
-        }
-        break
-      }
-      (Some(a), Some(b)) => {
-        let left_available = a.length() - left_pos
-        let right_available = b.length() - right_pos
-        let mut take = if left_available < right_available {
-          left_available
+    if a.is_empty() && b.is_empty() {
+      break
+    }
+    if a.is_empty() || b.is_empty() {
+      if !(report is Quiet) {
+        let shorter = if a.is_empty() { left_name } else { right_name }
+        let ending = if compared == 0 {
+          " which is empty"
+        } else if report is List(..) {
+          " after byte \{compared}"
+        } else if line_start {
+          " after byte \{compared}, line \{line - 1}"
         } else {
-          right_available
+          " after byte \{compared}, in line \{line}"
         }
-        match limit {
-          Some(maximum) if maximum - compared < take.to_int64() =>
-            take = (maximum - compared).to_int()
-          _ => ()
-        }
-        // Status-only comparison needs neither line accounting nor per-byte
-        // output suspension points. A mismatch settles the result immediately.
-        if silent {
-          if a[left_pos:left_pos + take] != b[right_pos:right_pos + take] {
+        let name = @quoting.locale_quote(@utf8.encode(shorter)[:])
+        @stdio.stderr.text.write("cmp: EOF on \{name}\{ending}\n")
+      }
+      return true
+    }
+    let take = (maximum - compared)
+      .min(a.length().min(b.length()).to_int64())
+      .to_int()
+    match report {
+      Quiet => if a[:take] != b[:take] { return true }
+      First(print_bytes~) => {
+        for i in 0..<take {
+          if a[i] != b[i] {
+            let position = compared + i.to_int64() + 1
+            @stdio.stdout.text.write(
+              first_difference(
+                left_name,
+                right_name,
+                position,
+                line,
+                a[i],
+                b[i],
+                print_bytes,
+              ),
+            )
             return true
           }
-          left_pos += take
-          right_pos += take
-          compared += take.to_int64()
-          continue
-        }
-        for offset in 0..<take {
-          let left_byte = a[left_pos + offset]
-          let right_byte = b[right_pos + offset]
-          if left_byte != right_byte {
-            different = true
-            let position = compared + offset.to_int64() + 1
-            if !silent && !verbose {
-              @stdio.stdout.text.write(
-                first_difference(
-                  left_name, right_name, position, line, left_byte, right_byte, print_bytes,
-                ),
-              )
-              return true
-            }
-            if verbose && !silent {
-              @stdio.stdout.text.write(
-                verbose_difference(
-                  position, left_byte, right_byte, width, print_bytes,
-                ),
-              )
-            }
-          }
-          if left_byte == b'\n' {
+          if a[i] == b'\n' {
             line += 1
-            line_start = true
-          } else {
-            line_start = false
           }
         }
-        left_pos += take
-        right_pos += take
-        compared += take.to_int64()
+        line_start = a[take - 1] == b'\n'
       }
+      List(width~, print_bytes~) =>
+        for i in 0..<take {
+          if a[i] != b[i] {
+            different = true
+            let position = compared + i.to_int64() + 1
+            @stdio.stdout.text.write(
+              verbose_difference(position, a[i], b[i], width, print_bytes),
+            )
+          }
+        }
     }
+    a = a[take:]
+    b = b[take:]
+    compared += take.to_int64()
   }
   different
 }
@@ -286,29 +272,21 @@ pub async fn run_main() -> Unit {
     @env.exit(2)
     return
   }
-  let limit = match parsed.last_value("bytes") {
-    Some(value) =>
-      Some(
-        parse_count(value, "byte limit") catch {
-          CliError(message) => {
-            @stdio.stderr.text.write(message + "\n")
-            @env.exit(2)
-            return
-          }
-        },
-      )
-    None => None
-  }
-  let (skip_left, skip_right) = match parsed.last_value("ignore-initial") {
-    Some(value) =>
-      parse_skips(value) catch {
-        CliError(message) => {
-          @stdio.stderr.text.write(message + "\n")
-          @env.exit(2)
-          return
-        }
-      }
-    None => (0L, 0L)
+  let (limit, skips) = try {
+    let limit = parsed
+      .last_value("bytes")
+      .map(value => parse_count(value, "byte limit"))
+    let skips = parsed
+      .last_value("ignore-initial")
+      .map(parse_skips)
+      .unwrap_or((0L, 0L))
+    (limit, skips)
+  } catch {
+    CliError(message) => {
+      @stdio.stderr.text.write(message + "\n")
+      @env.exit(2)
+      return
+    }
   }
   if files.length() < 1 || files.length() > 2 {
     @stdio.stderr.text.write("cmp: expected two distinct input sources\n")
@@ -316,66 +294,31 @@ pub async fn run_main() -> Unit {
     return
   }
   let sources = if files.length() == 1 { [files[0], "-"] } else { files }
-  let width = offset_width(sources, (skip_left, skip_right), limit)
-  let print_bytes = parsed.contains("print-bytes")
   if sources[0] == "-" && sources[1] == "-" {
     @stdio.stderr.text.write("cmp: expected two distinct input sources\n")
     @env.exit(2)
     return
   }
-  let different = try {
-    if sources[0] == "-" {
-      let right = @fs.open(sources[1], mode=ReadOnly)
-      defer right.close()
-      compare_readers(
-        @stdio.stdin,
-        right,
-        sources[0],
-        sources[1],
-        silent,
-        verbose,
-        limit,
-        skip_left,
-        skip_right,
-        print_bytes,
-        width,
-      )
-    } else if sources[1] == "-" {
-      let left = @fs.open(sources[0], mode=ReadOnly)
-      defer left.close()
-      compare_readers(
-        left,
-        @stdio.stdin,
-        sources[0],
-        sources[1],
-        silent,
-        verbose,
-        limit,
-        skip_left,
-        skip_right,
-        print_bytes,
-        width,
-      )
-    } else {
-      let left = @fs.open(sources[0], mode=ReadOnly)
-      defer left.close()
-      let right = @fs.open(sources[1], mode=ReadOnly)
-      defer right.close()
-      compare_readers(
-        left,
-        right,
-        sources[0],
-        sources[1],
-        silent,
-        verbose,
-        limit,
-        skip_left,
-        skip_right,
-        print_bytes,
-        width,
-      )
-    }
-  } catch {
+  let print_bytes = parsed.contains("print-bytes")
+  let report : Report = if silent {
+    Quiet
+  } else if verbose {
+    List(width=offset_width(sources, skips, limit), print_bytes~)
+  } else {
+    First(print_bytes~)
+  }
+  let different = @compare.with_inputs(sources[0], sources[1], (left, right) => {
+    compare_readers(
+      left,
+      right,
+      sources[0],
+      sources[1],
+      report,
+      limit,
+      skips.0,
+      skips.1,
+    )
+  }) catch {
     err => {
       @stdio.stderr.text.write("cmp: \{@stream.transport_cause(err)}\n")
       @env.exit(2)

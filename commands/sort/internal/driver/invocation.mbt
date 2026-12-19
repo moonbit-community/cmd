@@ -189,26 +189,40 @@ async fn execute_sort(parsed : @args.ParsedArgs) -> Int32 {
     )
   }
   preflight_sources(sources)
+  let delimiter = if parsed.contains("zero-terminated") {
+    b'\x00'
+  } else {
+    b'\n'
+  }
+  let unique = parsed.contains("unique")
+  let stable = parsed.contains("stable")
+  if check {
+    return check_source(
+      sources[0],
+      delimiter,
+      specs,
+      global,
+      separator,
+      seed,
+      unique~,
+      stable~,
+      diagnose=parsed.contains("check"),
+    )
+  }
   if output_path is Some(path) {
     prepare_output(path, parsed.contains("merge"))
   }
   sort_sources(
     sources,
     @stdio.stdout,
-    if parsed.contains("zero-terminated") {
-      b'\x00'
-    } else {
-      b'\n'
-    },
+    delimiter,
     specs,
     global,
     separator,
-    unique=parsed.contains("unique"),
-    stable=parsed.contains("stable"),
+    unique~,
+    stable~,
     merge=parsed.contains("merge"),
-    check~,
     debug~,
-    diagnose=parsed.contains("check"),
     seed~,
     output_path~,
     budget~,

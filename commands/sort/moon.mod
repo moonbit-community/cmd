@@ -1,6 +1,6 @@
 name = "cli/sort"
 
-version = "0.2.17"
+version = "0.2.18"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "sort command for MoonX."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.89",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

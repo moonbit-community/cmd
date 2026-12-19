@@ -33,6 +33,7 @@ Print three columns: records unique to the first file, unique to the second, and
 
 ## Notes
 
+- Use `--check-order` to diagnose unsorted input even when the two files have matching lines throughout.
 - C and C.UTF-8 use the same unsigned byte ordering, including for malformed UTF-8. Supply both files in that order.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

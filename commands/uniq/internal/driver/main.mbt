@@ -158,8 +158,8 @@ fn parse_count(
 }
 
 ///|
-fn is_blank(byte : Byte) -> Bool {
-  byte is (b' ' | b'\t')
+fn is_field_separator(byte : Byte) -> Bool {
+  byte is (b' ' | b'\t' | b'\n')
 }
 
 ///|
@@ -172,16 +172,19 @@ fn comparison_key(
 ) -> BytesView {
   let mut start = 0
   for _ in 0..<skip_fields {
-    while start < line.length() && is_blank(line[start]) {
+    if start == line.length() {
+      break
+    }
+    while start < line.length() && is_field_separator(line[start]) {
       start += 1
     }
-    while start < line.length() && !is_blank(line[start]) {
+    while start < line.length() && !is_field_separator(line[start]) {
       start += 1
     }
   }
-  start = Int32::min(line.length(), start + skip_chars)
+  start += skip_chars.min(line.length() - start)
   let end = match check_chars {
-    Some(width) => Int32::min(line.length(), start + width)
+    Some(width) => start + width.min(line.length() - start)
     None => line.length()
   }
   if !ignore_case {
@@ -190,18 +193,12 @@ fn comparison_key(
     }
     return line[start:end]
   }
-  let folded : Array[Byte] = []
-  for byte in line[start:end] {
-    let value = byte.to_int()
-    folded.push(
-      if value >= 0x41 && value <= 0x5A {
-        (value + 0x20).to_byte()
-      } else {
-        byte
-      },
-    )
+  let suffix = line[start:end]
+  let folded = FixedArray::make(suffix.length(), b'\x00')
+  for i, byte in suffix {
+    folded[i] = if byte is (b'A'..<=b'Z') { byte + 32 } else { byte }
   }
-  Bytes::from_array(folded)[:]
+  folded.unsafe_reinterpret_as_bytes()[:]
 }
 
 ///|
@@ -214,16 +211,7 @@ fn write_group(
   only_unique : Bool,
   delimiter : Byte,
 ) -> Unit {
-  let selected = if only_repeated && only_unique {
-    false
-  } else if only_repeated {
-    count > 1
-  } else if only_unique {
-    count == 1
-  } else {
-    true
-  }
-  if selected {
+  if (!only_repeated || count > 1) && (!only_unique || count == 1) {
     if show_count {
       writer.write_string_utf8(pad_left(count.to_string(), 7) + " ")
     }
@@ -261,68 +249,54 @@ async fn process_reader(
   let destination = writer
   let writer = @buffer.Buffer(capacity=@stream.chunk_size)
   defer @stream.flush_binary(destination, writer)
-  let mut previous : BytesView? = None
-  let mut previous_key : BytesView? = None
+  let mut group : (BytesView, BytesView)? = None
   let mut count = 0
   let mut repeated_group_printed = false
+  let finish = fn() {
+    guard group is Some((line, _)) else { return }
+    match mode {
+      Summarize =>
+        write_group(
+          writer, line, count, show_count, only_repeated, only_unique, delimiter,
+        )
+      AllRepeated(_) if count > 1 && !only_unique =>
+        write_record(writer, line, delimiter)
+      _ => ()
+    }
+  }
   let consume_record = fn(record : BytesView, _terminated : Bool) -> Bool {
     let key = comparison_key(
       record, skip_fields, skip_chars, check_chars, ignore_case,
     )
-    match mode {
-      EveryGroup(separator) => {
-        let first_group = previous_key is None
-        let new_group = previous_key is None || previous_key != Some(key)
-        if new_group &&
-          (
-            separator is (Prepend | Both) ||
-            (!first_group && separator is (Separate | Append))
-          ) {
-          write_record(writer, b"", delimiter)
+    if group is Some((pending, previous)) && key == previous {
+      match mode {
+        Summarize => count += 1
+        EveryGroup(_) => write_record(writer, record, delimiter)
+        AllRepeated(separator) => {
+          if count == 1 {
+            if separator is Prepend ||
+              (separator is Separate && repeated_group_printed) {
+              writer.write_byte(delimiter)
+            }
+            repeated_group_printed = true
+            count = 2
+          }
+          // With -D -u only the last member of each run is suppressed.
+          write_record(writer, pending, delimiter)
+          group = Some((record, key))
+        }
+      }
+    } else {
+      finish()
+      if mode is EveryGroup(separator) {
+        if separator is (Prepend | Both) ||
+          (separator is (Separate | Append) && group is Some(_)) {
+          writer.write_byte(delimiter)
         }
         write_record(writer, record, delimiter)
-        previous_key = Some(key)
       }
-      AllRepeated(separator) =>
-        match (previous, previous_key) {
-          (Some(pending), Some(old_key)) if old_key == key => {
-            if count == 1 {
-              if separator is Prepend ||
-                (separator is Separate && repeated_group_printed) {
-                write_record(writer, b"", delimiter)
-              }
-              repeated_group_printed = true
-              count = 2
-            }
-            write_record(writer, pending, delimiter)
-            previous = Some(record)
-          }
-          _ => {
-            if count > 1 && !only_unique && previous is Some(pending) {
-              write_record(writer, pending, delimiter)
-            }
-            previous = Some(record)
-            previous_key = Some(key)
-            count = 1
-          }
-        }
-      Summarize =>
-        match (previous, previous_key) {
-          (Some(_), Some(old_key)) if old_key == key => count += 1
-          (Some(old), _) => {
-            write_group(
-              writer, old, count, show_count, only_repeated, only_unique, delimiter,
-            )
-            previous = Some(record)
-            previous_key = Some(key)
-            count = 1
-          }
-          _ => {
-            previous = Some(record)
-            previous_key = Some(key)
-            count = 1
-          }
-        }
+      group = Some((record, key))
+      count = 1
     }
     writer.length() < @stream.chunk_size
   }
@@ -331,33 +305,19 @@ async fn process_reader(
       @stream.flush_binary(destination, writer)
     }
   }
-  match mode {
-    Summarize =>
-      if previous is Some(value) {
-        write_group(
-          writer, value, count, show_count, only_repeated, only_unique, delimiter,
-        )
-      }
-    EveryGroup(Append | Both) =>
-      if previous_key is Some(_) {
-        write_record(writer, b"", delimiter)
-      }
-    AllRepeated(_) =>
-      if count > 1 && !only_unique && previous is Some(pending) {
-        write_record(writer, pending, delimiter)
-      }
-    _ => ()
+  finish()
+  if group is Some(_) && mode is EveryGroup(Append | Both) {
+    writer.write_byte(delimiter)
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let args = @env.args()[1:]
+  if args is ["--version"] {
     @stdio.stdout.text.write("uniq \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
   let parsed = parse_args(args) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.text.write("uniq: \{message}: '\{option}'\n")
@@ -435,35 +395,28 @@ pub async fn run_main() -> Unit {
   }
   let path = if parsed.operands.is_empty() { "-" } else { parsed.operands[0] }
   try {
-    if path == "-" {
-      process_reader(
-        @stdio.stdin,
-        parsed.contains("count"),
-        parsed.contains("repeated"),
-        parsed.contains("unique"),
-        parsed.contains("ignore-case"),
-        skip_fields,
-        skip_chars,
-        check_chars,
-        delimiter,
-        mode,
-      )
+    let file = if path == "-" {
+      None
     } else {
-      let file = @fs.open(path, mode=ReadOnly)
-      defer file.close()
-      process_reader(
-        file,
-        parsed.contains("count"),
-        parsed.contains("repeated"),
-        parsed.contains("unique"),
-        parsed.contains("ignore-case"),
-        skip_fields,
-        skip_chars,
-        check_chars,
-        delimiter,
-        mode,
-      )
+      Some(@fs.open(path, mode=ReadOnly))
     }
+    defer (if file is Some(file) { file.close() })
+    let reader : &@io.BinaryReader = match file {
+      Some(file) => (file : &@io.BinaryReader)
+      None => (@stdio.stdin : &@io.BinaryReader)
+    }
+    process_reader(
+      reader,
+      parsed.contains("count"),
+      parsed.contains("repeated"),
+      parsed.contains("unique"),
+      parsed.contains("ignore-case"),
+      skip_fields,
+      skip_chars,
+      check_chars,
+      delimiter,
+      mode,
+    )
   } catch {
     err => {
       @stdio.stderr.text.write("uniq: \{@stream.transport_cause(err)}\n")

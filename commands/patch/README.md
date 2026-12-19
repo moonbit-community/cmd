@@ -61,6 +61,7 @@ Use `-l` to match runs of spaces and tabs. Internal gaps must still be present. 
 
 If the first hunk matches in the opposite direction, `-N` skips the patch, `-t` switches direction and `-f` keeps the requested direction. Without these options, patch uses the default answers to the reversal prompts.
 
+- Matched and inserted lines retain their original bytes, including a missing final newline when marked in the diff.
 - Paths are relative to the directory selected by `-d`, including any intermediate symbolic links and `..`.
 - Use `--dry-run` to check a patch or `-o -` to print the result. In-place changes can create a file, delete a file through a `/dev/null` patch or remove a file left empty by a successful `-E` patch. Rewriting existing content and named `-o` outputs require source mode metadata unavailable in MoonX.
 - On a mismatch during in-place patching, patch saves the original bytes in `FILE.orig` or the next numbered backup if numbered backups exist. Use `--no-backup-if-mismatch` to disable this. Backups request mode `0600` because the original permissions are unavailable.

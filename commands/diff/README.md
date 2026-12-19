@@ -107,6 +107,7 @@ Use `-x 'log[\-_.]*'` to skip names that start with `log-`, `log_` or `log.`.
 
 `-E` compares a tab with the spaces up to its next stop. `-t` expands tabs in displayed lines. `--tabsize=N` sets the interval for both operations, with a default of eight columns. `-T` places a tab after the change marker, and `--suppress-blank-empty` omits that spacing on an empty line.
 
+- Common leading and trailing lines can still appear as context around a change. The output format controls how that context is displayed.
 - Inputs are retained in memory. Whitespace and case handling use the supported byte-oriented profile.
 - Directory comparisons requiring unavailable device metadata are rejected; complete GNU directory semantics are not claimed.
 

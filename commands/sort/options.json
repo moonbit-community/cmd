@@ -92,7 +92,7 @@
         "--human-numeric-sort"
       ],
       "value": "none",
-      "description": "Numeric / general numeric / human numeric / month / version order.",
+      "description": "Compare unit ranks, then exact decimal values.",
       "short": "h",
       "repeatable": true,
       "allow_attached": false
@@ -302,7 +302,7 @@
         "--check"
       ],
       "value": "none",
-      "description": "Check order with diagnostics / status only.",
+      "description": "Check order and report the first out-of-order record.",
       "short": "c",
       "repeatable": true,
       "allow_attached": false
@@ -326,7 +326,7 @@
         "--key"
       ],
       "value": "required",
-      "description": "Select the comparison field or range.",
+      "description": "Select a key range. Local ordering modifiers override global ones.",
       "short": "k",
       "repeatable": true,
       "allow_attached": true

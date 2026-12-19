@@ -1,65 +1,10 @@
 ///|
-const REWRITE_ERROR : String = "rewriting an existing file requires public source mode metadata; use --dry-run or --output=-"
-
-///|
-fn stripped(name : String, count : Int32?) -> String raise @hunks.PatchError {
-  if count == Some(0) && name.has_prefix("/") {
-    raise @hunks.PatchError("absolute paths in patch headers are not supported")
+fn nonnegative(text : String, name : String) -> Int32 raise @hunks.PatchError {
+  let n = @string.parse_int(text) catch { _ => -1 }
+  if n < 0 {
+    raise @hunks.PatchError("invalid " + name)
   }
-  guard @hunks.strip_components(name, count) is Some(selected) else {
-    raise @hunks.PatchError("file name has too few components for --strip")
-  }
-  if selected
-    .split("/")
-    .any(part => part == "." || part == ".." || part.contains("\\")) {
-    raise @hunks.PatchError("unsafe file name in patch header")
-  }
-  selected
-}
-
-///|
-fn switch_message(reverse : Bool) -> String {
-  if reverse {
-    "Ignoring -R.\n"
-  } else {
-    "Assuming -R.\n"
-  }
-}
-
-///|
-fn skip_message(reverse : Bool, forward : Bool, quiet : Bool) -> String {
-  if forward {
-    return "Skipping patch.\n"
-  }
-  // Match the default answers when there is no interactive terminal.
-  (if reverse { "Ignore -R?" } else { "Assume -R?" }) +
-  " [n] \nApply anyway? [n] \n" +
-  (if quiet { "" } else { "Skipping patch.\n" })
-}
-
-///|
-async fn install_side_file(
-  path : String,
-  data : Bytes,
-  permission~ : Int32,
-  replace~ : Bool,
-) -> @fs.File {
-  let temporary = @tempio.Directory::new(
-    prefix=".patch-",
-    parent=Some(@fsops.dirname(path)),
-  )
-  defer temporary.close()
-  let staged = temporary.path() + "/output"
-  let file = @fs.open(
-    staged,
-    mode=WriteOnly,
-    create_mode=CreateNew,
-    permission~,
-  )
-  errdefer file.close()
-  file.write(data)
-  @fs.rename(staged, path, replace~)
-  file
+  n
 }
 
 ///|
@@ -90,14 +35,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   if parsed.operands.length() > 2 {
     raise @hunks.PatchError("too many operands")
   }
-  let fuzz = @string.parse_int(
+  let fuzz = nonnegative(
     parsed.last_value("fuzz").unwrap_or(DEFAULT_FUZZ),
-  ) catch {
-    _ => raise @hunks.PatchError("invalid fuzz factor")
-  }
-  if fuzz < 0 {
-    raise @hunks.PatchError("invalid fuzz factor")
-  }
+    "fuzz factor",
+  )
   let stdout = parsed.last_value("output") == Some("-")
   if parsed.contains("output") && !stdout {
     raise @hunks.PatchError(
@@ -118,18 +59,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
     None => None
     _ => raise @hunks.PatchError("Try 'patch --help' for more information.")
   }
-  let strip = match parsed.last_value("strip") {
-    Some(value) => {
-      let n = @string.parse_int(value) catch {
-        _ => raise @hunks.PatchError("invalid strip count")
-      }
-      if n < 0 {
-        raise @hunks.PatchError("invalid strip count")
-      }
-      Some(n)
-    }
-    None => None
-  }
+  let strip = parsed
+    .last_value("strip")
+    .map(value => nonnegative(value, "strip count"))
   if parsed.operands.length() == 2 && parsed.contains("input") {
     raise @hunks.PatchError("patch file specified twice")
   }
@@ -148,11 +80,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   } else {
     @fs.read_file(@fsops.path_in(directory, input)).binary()
   }
-  let explicit : String? = if parsed.operands.is_empty() {
-    None
-  } else {
-    Some(parsed.operands[0])
-  }
+  let explicit = parsed.operands.get(0)
   let patches = @hunks.parse_patch(
     data,
     format?,
@@ -166,8 +94,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let reverse = parsed.contains("reverse")
   let dry_run = parsed.contains("dry-run")
-  let verbosity = parsed.last_occurrence(["quiet", "verbose"])
-  let quiet = verbosity == Some("quiet")
+  let verbosity : Verbosity = match
+    parsed.last_occurrence(["quiet", "verbose"]) {
+    Some("quiet") => Quiet
+    Some(_) => Verbose
+    None => Normal
+  }
+  let quiet = verbosity == Quiet
   let forward = parsed.contains("forward")
   let force = parsed.contains("force")
   let batch = parsed.contains("batch")
@@ -210,62 +143,28 @@ async fn run(args : ArrayView[String]) -> Int32 {
   if !custom && suffix == "" {
     raise @hunks.PatchError("empty backup suffix")
   }
-  let targets : Array[(String, String, @hunks.Operation)?] = []
-  // Validate names and the supported writeback profile before any patch writes.
-  for patch in patches {
-    let old_name = if reverse { patch.new_name } else { patch.old_name }
-    let new_name = if reverse { patch.old_name } else { patch.new_name }
-    let operation : @hunks.Operation = match (old_name, new_name) {
-      ("/dev/null", "/dev/null") =>
-        raise @hunks.PatchError("both patch file names are /dev/null")
-      ("/dev/null", _) => Create
-      (_, "/dev/null") => Delete
-      _ => Modify
-    }
-    if explicit is None && old_name.is_empty() {
-      if format != Some(Normal) {
-        raise @hunks.PatchError(
-          "**** Only garbage was found in the patch input.",
-        )
-      }
-      targets.push(None)
-      continue
-    }
-    if write_back && operation == Modify && !remove_empty {
-      raise @hunks.PatchError(REWRITE_ERROR)
-    }
-    let label = match explicit {
-      Some(path) => path
-      None =>
-        stripped(if operation == Create { new_name } else { old_name }, strip)
-    }
-    let path = if directory == "." {
-      label
-    } else {
-      @fsops.path_in(directory, label)
-    }
-    targets.push(Some((label, path, operation)))
-    if !stdout {
-      let kind = @fsops.kind_if_exists(path)
-      if kind is Some(Regular) && read_only != "ignore" && !@fs.can_write(path) {
-        let message = "File \{label} is read-only"
-        if read_only == "fail" {
-          raise @hunks.PatchError(message)
-        }
-        @stdio.stderr.write("patch: warning: \{message}\n")
-      }
-      if kind is Some(kind) && kind != @fs.FileKind::Regular {
-        raise @hunks.PatchError("output is not a regular file: '\{path}'")
-      }
-    }
-  }
+  let plan = plan_targets(
+    patches,
+    explicit,
+    format,
+    directory,
+    strip,
+    reverse~,
+    write_back~,
+    remove_empty~,
+    stdout~,
+    read_only~,
+  )
+  let explicit_reject = parsed.last_value("reject-file")
+  let ignore_whitespace = parsed.contains("ignore-whitespace")
+  let ifdef = parsed.last_value("ifdef")
   let mut failed = false
   let diagnostic = if stdout { @stdio.stderr } else { @stdio.stdout }
   let reject_outputs : Map[String, @fs.File] = Map([])
   defer (for file in reject_outputs.values() {
     file.close()
   })
-  for index, patch in patches {
+  for (patch, target) in plan {
     let count = patch.hunks.length()
     let total = "\{count} hunk" + (if count == 1 { "" } else { "s" })
     if patch.stripped_cr && !quiet {
@@ -273,31 +172,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
         "(Stripping trailing CRs from patch; use --binary to disable.)\n",
       )
     }
-    guard targets[index] is Some((label, path, requested)) else {
-      if !quiet {
-        diagnostic.write(
-          "can't find file to patch at input line \{patch.preamble.length() + 1}\n",
-        )
-        if !patch.preamble.is_empty() {
-          diagnostic.write(
-            "The text leading up to this was:\n--------------------------\n",
-          )
-          for line in patch.preamble {
-            diagnostic.write("|")
-            diagnostic.write(line)
-            diagnostic.write("\n")
-          }
-          diagnostic.write("--------------------------\n")
-        }
-      }
-      if batch || force {
-        diagnostic.write("No file to patch.  Skipping patch.\n")
-      } else {
-        diagnostic.write("File to patch: \nSkip this patch? [y] \n")
-        if !quiet {
-          diagnostic.write("Skipping patch.\n")
-        }
-      }
+    guard target is Some({ label, path, operation: requested, }) else {
+      report_missing_target(
+        diagnostic,
+        patch.preamble,
+        quiet~,
+        automatic=batch || force,
+      )
       diagnostic.write("\{count} out of \{total} ignored\n")
       failed = true
       continue
@@ -351,8 +232,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       fuzz,
       operation~,
       policy~,
-      ignore_whitespace=parsed.contains("ignore-whitespace"),
-      ifdef?=parsed.last_value("ifdef"),
+      ignore_whitespace~,
+      ifdef?,
     )
     let skipped = result.direction == Skipped
     let delete = result.data.is_empty() &&
@@ -388,74 +269,26 @@ async fn run(args : ArrayView[String]) -> Int32 {
         },
       )
     }
-    let actual_reverse = if result.direction == Opposite {
-      !initial_reverse
-    } else {
-      initial_reverse
-    }
-    let mut rejected = 0
-    let mut mismatch = result.direction == Opposite
-    for number, outcome in result.results {
-      match outcome {
-        Rejected(position~, different_endings~, ..) => {
-          rejected += 1
-          if !quiet && !skipped {
-            let reason = if different_endings {
-              " (different line endings)"
-            } else {
-              ""
-            }
-            diagnostic.write(
-              "Hunk #\{number + 1} FAILED at \{position}\{reason}.\n",
-            )
-          }
-        }
-        Applied(position~, offset~, fuzz~) =>
-          if offset != 0 || fuzz != 0 || verbosity == Some("verbose") {
-            mismatch = mismatch || offset != 0 || fuzz != 0
-            if quiet {
-              continue
-            }
-            diagnostic.write("Hunk #\{number + 1} succeeded at \{position}")
-            if fuzz != 0 {
-              diagnostic.write(" with fuzz \{fuzz}")
-            }
-            if offset != 0 {
-              diagnostic.write(
-                " (offset \{offset} line" +
-                (if offset == 1 { "" } else { "s" }) +
-                ")",
-              )
-            }
-            diagnostic.write(".\n")
-          }
-      }
-    }
-    let explicit_reject = parsed.last_value("reject-file")
-    let reject_name = explicit_reject.unwrap_or(
-      parsed.last_value("output").unwrap_or(label) + ".rej",
-    )
-    let reject_path = @fsops.path_in(directory, reject_name)
+    let (rejected, mismatch) = report_hunks(diagnostic, result, verbosity)
+    let mut reject : RejectFile? = None
     if rejected > 0 {
       failed = true
-      if !dry_run &&
-        reject_name != "-" &&
-        !reject_outputs.contains(reject_path) &&
-        @fsops.kind_if_exists(reject_path) is Some(existing) {
-        if explicit_reject is Some(_) {
-          raise @hunks.PatchError(
-            "existing --reject-file requires no-follow truncation; choose a new --reject-file",
-          )
-        }
-        if existing != Regular && existing != SymLink {
-          raise @hunks.PatchError(
-            "unsupported reject file type: '\{reject_name}'",
-          )
-        }
+      let reject_name = explicit_reject.unwrap_or(
+        (if stdout { "-" } else { label }) + ".rej",
+      )
+      if !dry_run && reject_name != "-" {
+        reject = Some(
+          prepare_reject(
+            reject_outputs,
+            @fsops.path_in(directory, reject_name),
+            reject_name,
+            explicit=explicit_reject is Some(_),
+          ),
+        )
       }
       let status = if skipped { "ignored" } else { "FAILED" }
       diagnostic.write("\{rejected} out of \{total} \{status}")
-      if !dry_run && reject_name != "-" {
+      if reject is Some(_) {
         diagnostic.write(" -- saving rejects to file \{reject_name}")
       }
       diagnostic.write("\n")
@@ -501,34 +334,15 @@ async fn run(args : ArrayView[String]) -> Int32 {
         )
       }
     }
-    if !dry_run && rejected > 0 && reject_name != "-" {
+    if reject is Some(file) {
       let data = @hunks.reject_bytes(
         patch,
         result.results,
-        actual_reverse,
+        initial_reverse != (result.direction == Opposite),
         format?=reject_format,
         strip?,
       )
-      match reject_outputs.get(reject_path) {
-        Some(file) => file.write(data)
-        None if explicit_reject is Some(_) => {
-          let file = @fs.open(
-            reject_path,
-            mode=WriteOnly,
-            create_mode=CreateNew,
-            permission=0o666,
-          )
-          reject_outputs[reject_path] = file
-          file.write(data)
-        }
-        None =>
-          reject_outputs[reject_path] = install_side_file(
-            reject_path,
-            data,
-            permission=0o666,
-            replace=true,
-          )
-      }
+      file.write(reject_outputs, data)
     }
   }
   if failed {

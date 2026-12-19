@@ -1,6 +1,6 @@
 name = "cli/seq"
 
-version = "0.2.11"
+version = "0.2.12"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "seq command for MoonX."
 
 import {
-  "cli/core@0.11.77",
+  "cli/core@0.11.89",
 }

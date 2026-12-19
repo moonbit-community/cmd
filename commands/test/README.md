@@ -40,6 +40,7 @@ Use `--help` for the complete option list.
 
 For `-O`, `-G`, `-g`, `-k` and `-u`, missing paths yield false. Existing files require unavailable owner IDs or permission bits and produce status 2.
 
+- Each leading `!` negates the result of the following condition.
 - On Linux and macOS, `test FILE1 -ef FILE2` follows symbolic links and compares file identities. Missing files and dangling links yield status 1. Windows rejects this comparison because the volume type cannot be verified.
 - Supports strings, Int64 integers and available file/access/size/time predicates. The -t predicate returns false for redirected POSIX standard descriptors. Terminal devices, ownership and unavailable mode queries are unsupported.
 - Unary -a is a project alias for file existence.

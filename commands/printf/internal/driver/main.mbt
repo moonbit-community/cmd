@@ -1,11 +1,10 @@
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv.length() == 1 && argv[0] == "--version" {
     @stdio.stdout.text.write("printf \{MODULE_VERSION}\n")
     return
   }
-  let argv = @env.args()[1:]
   if argv.length() > 0 && argv[0] == "--help" {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -23,18 +22,10 @@ pub async fn run_main() -> Unit {
     return
   }
   let format = operands[0]
-  let ctx = @format.render(format, operands[1:].to_owned())
+  let ctx = @format.render(format, operands[1:])
   @stdio.stdout.write(ctx.out)
   for msg in ctx.messages {
     @stdio.stderr.text.write(msg + "\n")
-  }
-  match ctx.fatal {
-    Some(msg) => {
-      @stdio.stderr.text.write(msg + "\n")
-      @env.exit(1)
-      return
-    }
-    None => ()
   }
   if ctx.exit_error {
     @env.exit(1)

@@ -2,6 +2,119 @@
   "schema": 2,
   "cases": [
     {
+      "id": "sort-stable-key-start-past-record",
+      "command": "sort",
+      "args": [
+        "-s",
+        "-t:",
+        "-k2.2147483647"
+      ],
+      "stdin_text": "a:z:0\na:a:z\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "key",
+        "stable"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "a:z:0\na:a:z\n"
+    },
+    {
+      "id": "sort-explicit-end-past-separator",
+      "command": "sort",
+      "args": [
+        "-s",
+        "-t:",
+        "-k1,1.4"
+      ],
+      "stdin_text": "a:z:0\na:a:z\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "key",
+        "stable"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "a:a:z\na:z:0\n"
+    },
+    {
+      "id": "sort-field-blank-flag-displaces-numeric",
+      "command": "sort",
+      "args": [
+        "-s",
+        "-n",
+        "-k2b,2"
+      ],
+      "stdin_text": "a 10\nb 2\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "key",
+        "numeric-sort"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "a 10\nb 2\n"
+    },
+    {
+      "id": "sort-human-exact-units",
+      "command": "sort",
+      "args": [
+        "-s",
+        "-h"
+      ],
+      "stdin_text": "0M\n0K\n9007199254740993M\n9007199254740992M\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "human-numeric-sort",
+        "stable"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "0M\n0K\n9007199254740992M\n9007199254740993M\n"
+    },
+    {
+      "id": "sort-check-named-binary-disorder",
+      "command": "sort",
+      "args": [
+        "-zc",
+        "records"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "records",
+          "content_hex": "620061ff00"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "coverage": [
+        "check",
+        "zero-terminated"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_hex": "736f72743a207265636f7264733a323a206469736f726465723a2061ff00",
+      "expected_stdout_text": ""
+    },
+    {
       "id": "sort-stable-equivalent-version-keys",
       "command": "sort",
       "args": [
@@ -722,7 +835,7 @@
         "version"
       ],
       "source_version": "workspace cli/sort@0.2.7 metadata contract",
-      "expected_stdout_text": "sort 0.2.17\n",
+      "expected_stdout_text": "sort 0.2.18\n",
       "expected_stderr_text": ""
     },
     {

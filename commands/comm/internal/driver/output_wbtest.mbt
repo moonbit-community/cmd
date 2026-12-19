@@ -57,7 +57,7 @@ async test "comm columns suppression and totals retain record separators" {
       false,
       false,
       false,
-      -1,
+      Never,
       delimiter,
       ":",
       true,
@@ -94,7 +94,7 @@ async test "comm retains the merged prefix when a later read fails" {
       false,
       false,
       false,
-      -1,
+      Never,
       b'\n',
       "\t",
       false,
@@ -152,7 +152,18 @@ async test "comm borrowed merge preserves fragmented duplicates and suppression"
         controller: @io.BinaryWriterController(),
         bytes: [],
       }
-      merge_readers(left, right, h1, h2, h3, 1, b'\n', ":", true, writer=output)
+      merge_readers(
+        left,
+        right,
+        h1,
+        h2,
+        h3,
+        Always,
+        b'\n',
+        ":",
+        true,
+        writer=output,
+      )
       assert_eq(Bytes::from_array(output.bytes), @utf8.encode(expected))
     }
   }
@@ -216,7 +227,7 @@ async test "comm oversized record output failure does not replay queued bytes" {
       false,
       false,
       false,
-      -1,
+      Never,
       b'\n',
       "\t",
       false,
