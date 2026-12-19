@@ -2,6 +2,28 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:grep-conflicting-matchers",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-conflicting-matchers",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:awk-stdin-path-record-separator",
+      "command": "awk",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/awk.json",
+      "case_id": "awk-stdin-path-record-separator",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:sort-stable-key-start-past-record",
       "command": "sort",
       "status": "supported",

@@ -193,54 +193,21 @@ fn SummarySink::multi_line(
 }
 
 ///|
-async fn SummarySink::write_path_line(
-  self : SummarySink,
-  searcher : @searcher.Searcher,
-) -> Unit {
-  if self.path is Some(_) {
-    self.write_path()
-    if self.summary.config.path_terminator is Some(term) {
-      self.write([term])
-    } else {
-      self.write_line_term(searcher)
-    }
+async fn SummarySink::write_path(self : SummarySink, separator : Bytes) -> Unit {
+  guard self.path is Some(path) else { return }
+  let config = self.summary.config
+  let linked = if !config.hyperlink.format.is_empty() &&
+    path.as_hyperlink(config.hyperlink.env) is Some(hyperpath) {
+    self.interpolator.begin(Values::new(hyperpath), self.summary.wtr)
+  } else {
+    false
   }
-}
-
-///|
-async fn SummarySink::write_path_field(self : SummarySink) -> Unit {
-  if self.path is Some(_) {
-    self.write_path()
-    if self.summary.config.path_terminator is Some(term) {
-      self.write([term])
-    } else {
-      self.write(self.summary.config.separator_field)
-    }
+  self.write_spec(config.colors.path(), path.bytes)
+  self.interpolator.finish(linked, self.summary.wtr)
+  match config.path_terminator {
+    Some(term) => self.write([term])
+    None => self.write(separator)
   }
-}
-
-///|
-async fn SummarySink::write_path(self : SummarySink) -> Unit {
-  if self.path is Some(path) {
-    let status = self.start_hyperlink()
-    self.write_spec(self.summary.config.colors.path(), path.bytes)
-    self.end_hyperlink(status)
-  }
-}
-
-///|
-async fn SummarySink::start_hyperlink(self : SummarySink) -> Bool {
-  guard self.path is Some(p) &&
-    p.as_hyperlink(self.summary.config.hyperlink.env) is Some(hyperpath) else {
-    return false
-  }
-  let values = Values::new(hyperpath)
-  self.interpolator.begin(values, self.summary.wtr)
-}
-
-///|
-async fn SummarySink::end_hyperlink(self : SummarySink, status : Bool) -> Unit {
-  self.interpolator.finish(status, self.summary.wtr)
 }
 
 ///|
@@ -399,23 +366,26 @@ pub impl @searcher.Sink for SummarySink with fn finish(self, searcher, finish) {
   match self.summary.config.kind {
     Count =>
       if show_count {
-        self.write_path_field()
+        self.write_path(self.summary.config.separator_field)
         self.write(utf8_bytes(self.match_count.to_string()))
         self.write_line_term(searcher)
       }
     CountMatches =>
       if show_count {
-        self.write_path_field()
+        self.write_path(self.summary.config.separator_field)
         guard self.stats is Some(stats) else {
           abort("CountMatches should enable stats tracking")
         }
         self.write(utf8_bytes(stats.matches().to_string()))
         self.write_line_term(searcher)
       }
-    PathWithMatch => if self.match_count > 0 { self.write_path_line(searcher) }
+    PathWithMatch =>
+      if self.match_count > 0 {
+        self.write_path(searcher.line_terminator().as_bytes())
+      }
     PathWithoutMatch =>
       if self.match_count == 0 {
-        self.write_path_line(searcher)
+        self.write_path(searcher.line_terminator().as_bytes())
       }
     QuietWithMatch | QuietWithoutMatch => ()
   }

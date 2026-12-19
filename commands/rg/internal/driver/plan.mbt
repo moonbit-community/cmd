@@ -8,17 +8,12 @@ priv struct BinaryDetectionPair {
 
 ///|
 fn BinaryDetectionPair::from_low(low : LowArgs) -> BinaryDetectionPair {
-  let none = low.binary is AsText || low.null_data
-  let convert = low.binary is SearchAndSuppress
-  let explicit : @searcher.BinaryDetection = if none {
-    BinaryNone
-  } else {
-    BinaryConvert(b'\x00')
+  if low.null_data || low.binary is AsText {
+    return { explicit: BinaryNone, implicit: BinaryNone, }
   }
-  let implicit : @searcher.BinaryDetection = if none {
-    BinaryNone
-  } else if convert {
-    BinaryConvert(b'\x00')
+  let explicit = @searcher.BinaryConvert(b'\x00')
+  let implicit = if low.binary is SearchAndSuppress {
+    explicit
   } else {
     BinaryQuit(b'\x00')
   }

@@ -16,7 +16,7 @@ fn sed_test_runtime(writer : &@io.BinaryWriter) -> Runtime {
 fn sed_test_input(reader : &@io.BinaryReader, runtime : Runtime) -> Input {
   {
     ..sed_address_input(0),
-    reader: Some(@stream.ChunkReader::new(reader)),
+    source: Some({ reader: @stream.ChunkReader::new(reader), file: None, }),
     output: runtime.output,
   }
 }
@@ -297,17 +297,21 @@ async test "sed raw spaces preserve bytes without decoding and retain independen
     budget: 1000,
   }
   let runtime = sed_test_runtime(output)
+  let command = @program.compile("2p")[0]
   assert_true(
-    @program.compile("2p")[0].selected(sed_address_input(2), space, runtime),
+    command.selected(
+      command.first.unwrap(),
+      sed_address_input(2),
+      space,
+      runtime,
+    ),
   )
   runtime.emit_space(space)
   runtime.output.flush()
-  assert_true(space.decoded is None)
   assert_eq(Bytes::from_array(output.bytes), data)
   assert_eq(@bytere.bytes(space.text()), data)
-  assert_true(space.decoded is Some(_))
   let appended = space.append(Space::from_text("tail", true))
-  assert_eq(@bytere.bytes(appended.text()), data + b"\ntail")
+  assert_eq(appended.bytes(), (data + b"\ntail")[:])
   assert_eq(@bytere.bytes(space.text()), data)
   assert_false(space.terminated)
 }

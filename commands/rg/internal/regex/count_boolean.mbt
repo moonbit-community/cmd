@@ -26,7 +26,7 @@ pub fn Regex::boolean_stream_counter(
   required~ : Regex? = None,
 ) -> ((FixedArray[Byte], Int32, Int32, Bool) -> Int64)? {
   let pre = match required {
-    Some(re) if re.pre_is_exact => re.pre
+    Some(re) if re.prefix is Exact(filter) => Some(filter)
     _ => None
   }
   self.boolean_plan().map(plan => plan.stream_counter(term, pre?))
@@ -45,7 +45,7 @@ pub fn Regex::count_boolean_lines(
   required~ : Regex? = None,
 ) -> Int64? {
   let pre = match required {
-    Some(re) if re.pre_is_exact => re.pre
+    Some(re) if re.prefix is Exact(filter) => Some(filter)
     _ => None
   }
   self

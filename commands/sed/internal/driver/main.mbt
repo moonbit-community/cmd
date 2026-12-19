@@ -78,40 +78,36 @@ async fn run(args : ArrayView[String]) -> Int32 {
     scripts.push({ origin, text, })
     sections.push({ end: start + text.length(), mode, extended, sandbox, })
   }
-  let expressions = parsed.values("expression")
-  let script_files = parsed.values("file")
-  let mut e = 0
-  let mut f = 0
+  let mut expression = 0
   let mut end_of_options = Run
-  for option in parsed.order {
-    if option is ("help" | "version") {
-      end_of_options = if option == "help" { Help } else { Version }
-      break
-    }
+  for (option, value) in parsed.ordered_options() {
     match option {
+      "help" | "version" => {
+        end_of_options = if option == "help" { Help } else { Version }
+        break
+      }
       "sandbox" => sandbox = true
       "posix" => mode = Posix
       "regexp-extended" | "extended" => extended = true
-      _ => ()
-    }
-    if option == "expression" {
-      append_script(Expression(e + 1), @bytere.argument(expressions[e]))
-      e += 1
-    }
-    if option == "file" {
-      let path = script_files[f]
-      let bytes = if path == "-" {
-        @stdio.stdin.read_all()
-      } else {
-        @fs.read_binary(path) catch {
-          err => {
-            end_of_options = UnreadableScript(path, file_error_message(err))
-            break
+      "expression" => {
+        expression += 1
+        append_script(Expression(expression), @bytere.argument(value.unwrap()))
+      }
+      "file" => {
+        let path = value.unwrap()
+        let bytes = if path == "-" {
+          @stdio.stdin.read_all()
+        } else {
+          @fs.read_binary(path) catch {
+            err => {
+              end_of_options = UnreadableScript(path, file_error_message(err))
+              break
+            }
           }
         }
+        append_script(File(path), @bytere.text(bytes))
       }
-      append_script(File(path), @bytere.text(bytes))
-      f += 1
+      _ => ()
     }
   }
   let files = parsed.operands
@@ -189,8 +185,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       paths,
       index: 0,
       path: "",
-      file: None,
-      reader: None,
+      source: None,
       buffer: b"",
       delimiter,
       read_size: if parsed.contains("unbuffered") {

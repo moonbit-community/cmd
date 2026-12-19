@@ -1,6 +1,6 @@
 name = "cli/rg"
 
-version = "0.1.8"
+version = "0.1.9"
 
 readme = "README.md"
 
@@ -13,6 +13,6 @@ preferred_target = "wasm"
 description = "Recursive text search for MoonX."
 
 import {
-  "cli/core@0.11.75",
+  "cli/core@0.11.89",
   "moonbitlang/async@0.22.11",
 }

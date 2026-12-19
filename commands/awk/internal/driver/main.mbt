@@ -7,9 +7,7 @@ async fn feed(
   let records = @stream.RecordReader::from_binary(reader)
   while records.next_batch() is Some(batch) {
     while batch.next() is Some(record) {
-      let value = host.encoding.decode(record.data) catch {
-        _ => raise Failure("invalid UTF-8 input")
-      }
+      let value = host.encoding.decode(record.data)
       session.feed(value)
       host.flush()
       if session.is_stopped() || session.should_skip_file() {
@@ -40,7 +38,7 @@ async fn feed_files(
     let name = host.input_path(path)
     had_file = true
     session.begin_file(path)
-    if path == "-" {
+    if @streams.is_stdin(path) {
       feed(@stdio.stdin, session, host)
     } else {
       let file = @fs.open(name, mode=ReadOnly) catch {
@@ -105,36 +103,8 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
       }
     }
   }
-  let (separator, main_getline, redirect_stdin) = input_features(
-    options.program,
-  )
-  let pull = options.csv ||
-    separator ||
-    main_getline ||
-    redirect_stdin ||
-    options.assignments.any(pair => pair.0 == "RS" || pair.0 == "INPUTMODE") ||
-    (
-      !options.exec &&
-      options.operands.any(arg => {
-        arg.has_prefix("RS=") || arg.has_prefix("INPUTMODE=")
-      })
-    )
-  // The evaluator's pull reader interprets assignments in ARGV internally.
-  if pull &&
-    options.exec &&
-    options.operands.any(arg => assignment(arg) is Some(_)) &&
-    (session.needs_input() || main_getline) {
-    raise Failure(
-      "--exec cannot read assignment-shaped file names with CSV, custom RS or main getline",
-    )
-  }
-  let stdin_operand = options.operands.all(arg => {
-      arg.is_empty() || (!options.exec && assignment(arg) is Some(_))
-    }) ||
-    options.operands.contains("-") ||
-    options.program.contains("ARGV")
-  let early_stdin = (stdin_operand && main_getline) || redirect_stdin
-  if early_stdin {
+  let plan = options.input_plan(session.needs_input())
+  if plan is StageBeforeBegin {
     host.stage_stdin(@stdio.stdin.read_all())
   }
   if options.trace {
@@ -143,15 +113,15 @@ async fn execute(options : Invocation, host : @streams.Host) -> Int32 {
   session.begin()
   host.flush()
   if session.needs_input() && !session.is_stopped() {
-    if pull {
-      if stdin_operand && !early_stdin {
+    if plan is Feed {
+      feed_files(session, host, options.exec)
+    } else {
+      if plan is PullStdin {
         host.stage_stdin(@stdio.stdin.read_all())
       }
       while session.advance() {
         host.flush()
       }
-    } else {
-      feed_files(session, host, options.exec)
     }
   }
   session.finish()

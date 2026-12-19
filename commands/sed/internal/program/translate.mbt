@@ -50,10 +50,7 @@ fn Translation::new(
 
 ///|
 pub fn Translation::apply(self : Translation, space : Space) -> Space {
-  let bytes = match space.data {
-    Some(data) => data
-    None => @bytere.bytes(space.text()[:])[:]
-  }
+  let bytes = space.bytes()
   let out = @buffer.Buffer(capacity=bytes.length())
   let mut index = 0
   let mut start = 0

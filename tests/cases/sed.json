@@ -414,7 +414,7 @@
         "version"
       ],
       "source_version": "workspace cli/sed@0.2.12 metadata contract",
-      "expected_stdout_text": "sed 0.2.13\n",
+      "expected_stdout_text": "sed 0.2.14\n",
       "expected_stderr_text": ""
     },
     {

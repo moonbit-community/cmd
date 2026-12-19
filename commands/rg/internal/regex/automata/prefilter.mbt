@@ -281,7 +281,7 @@ pub fn span_end(sp : Int64) -> Int32 {
 
 ///|
 /// Returns the start of the next candidate in `hay[start:end]`, or `-1`.
-fn Prefilter::find_start(
+pub fn Prefilter::find_start(
   self : Prefilter,
   hay : FixedArray[Byte],
   start : Int32,

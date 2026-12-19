@@ -153,7 +153,7 @@ fn GlobMatcher::is_match_candidate(
   self : GlobMatcher,
   path : Candidate,
 ) -> Bool {
-  regex_is_match(self.re, path.path_arr)
+  path.matches_regex(self.re)
 }
 
 ///|

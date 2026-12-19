@@ -50,9 +50,9 @@ pub fn PreparedPattern::rejects(self : PreparedPattern, space : Space) -> Bool {
   if self.required.length() < 2 {
     return false
   }
-  match space.data {
-    Some(bytes) => bytes.find(self.required) is None
-    None => false
+  match space.content {
+    Original(bytes) | Cached(bytes, _) => bytes.find(self.required) is None
+    Edited(_) => false
   }
 }
 

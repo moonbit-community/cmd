@@ -42,8 +42,6 @@ async test "streamed records retain views and partial records before input error
 ///|
 test "fixed matcher accepts byte-decoded records" {
   let matcher = Matcher::Fixed([b"needle"], false, false)
-  let decoded = bytes_as_string(b"needle")
-  assert_eq(decoded, "needle")
   assert_true(matcher.matches_record(b"needle", false))
   let word = Matcher::Fixed([b"ab"], false, true)
   assert_true(word.matches_record(b"!AB?", true))
@@ -95,19 +93,14 @@ impl @io.BinaryWriterImpl for CapturedOutput with fn raw_write_impl(
 ///|
 fn streaming_options() -> GrepOptions {
   {
-    fixed: true,
-    extended: false,
+    syntax: FixedStrings,
     only_matching: false,
     ignore_case: false,
     invert: false,
     line_number: false,
     byte_offset: false,
-    count: false,
-    files_with_matches: false,
-    files_without_match: false,
-    quiet: false,
-    force_filename: false,
-    no_filename: false,
+    output: Lines,
+    filename: Auto,
     whole_line: false,
     word: false,
     line_buffered: false,
@@ -193,31 +186,33 @@ async test "streamed grep preserves binary decisions and error prefixes" {
 }
 
 ///|
-async test "streamed quiet grep completes while its producer remains open" {
-  let input = @io.MemoryReader(writer => {
-    writer.write(b"needle\n")
-    @async.sleep(10000)
-  })
-  defer input.close()
-  let output = CapturedOutput::new()
-  let errors = CapturedOutput::new()
-  let options = { ..streaming_options(), quiet: true, }
-  let matcher = Matcher::Fixed([b"needle"], false, false)
-  assert_true(
-    @async.with_timeout(1000, () => {
-      process_reader(
-        input,
-        "-",
-        matcher,
-        options,
-        false,
-        stdout=output,
-        stderr=errors,
-      )
-    }),
-  )
-  assert_eq(output.bytes.length(), 0)
-  assert_eq(errors.bytes.length(), 0)
+async test "quiet and nonmatching file modes finish on the first match while the producer remains open" {
+  for output_mode in [Quiet, NonmatchingFiles] {
+    let input = @io.MemoryReader(writer => {
+      writer.write(b"needle\n")
+      @async.sleep(10000)
+    })
+    defer input.close()
+    let output = CapturedOutput::new()
+    let errors = CapturedOutput::new()
+    let options = { ..streaming_options(), output: output_mode, }
+    let matcher = Matcher::Fixed([b"needle"], false, false)
+    assert_true(
+      @async.with_timeout(1000, () => {
+        process_reader(
+          input,
+          "-",
+          matcher,
+          options,
+          false,
+          stdout=output,
+          stderr=errors,
+        )
+      }),
+    )
+    assert_eq(output.bytes.length(), 0)
+    assert_eq(errors.bytes.length(), 0)
+  }
 }
 
 ///|

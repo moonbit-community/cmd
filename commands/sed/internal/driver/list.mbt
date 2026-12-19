@@ -28,10 +28,7 @@ fn list_width(parsed : @args.ParsedArgs) -> Int32 {
 
 ///|
 async fn Runtime::list(self : Runtime, space : Space, width : Int32) -> Unit {
-  let bytes = match space.data {
-    Some(bytes) => bytes
-    None => @bytere.bytes(space.text())[:]
-  }
+  let bytes = space.bytes()
   let out = Buffer(capacity=bytes.length().min(8192))
   if self.missing_newline {
     out.write_byte(self.delimiter)

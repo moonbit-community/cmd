@@ -23,7 +23,10 @@ pub fn Encoding::path(self : Encoding, value : String) -> String raise {
 ///|
 pub fn Encoding::decode(self : Encoding, bytes : BytesView) -> String raise {
   match self {
-    Utf8 => @utf8.decode(bytes, ignore_bom=false)
+    Utf8 =>
+      @utf8.decode(bytes, ignore_bom=false) catch {
+        _ => raise Failure("invalid UTF-8 input")
+      }
     Bytewise => @bytere.text(bytes)
   }
 }
@@ -62,20 +65,27 @@ fn Reader::close(self : Reader) -> Unit {
 }
 
 ///|
-fn Reader::next(self : Reader, encoding : Encoding) -> String? raise {
-  let bytes = match self.source {
+const BLOCK_SIZE : Int32 = 16384
+
+///|
+fn Reader::read(self : Reader) -> BytesView raise {
+  match self.source {
     File(file) => {
-      let block : FixedArray[Byte] = FixedArray::make(16384, b'\x00')
+      let block = FixedArray::make(BLOCK_SIZE, b'\x00')
       let count = file.read_into(block.mut_view())
-      Bytes::from_array(block[:count])
+      block.unsafe_reinterpret_as_bytes()[:count]
     }
     Memory(data) => {
-      let end = (self.offset + 16384).min(data.length())
-      let chunk = data[self.offset:end].to_owned()
-      self.offset = end
-      chunk
+      let start = self.offset
+      self.offset += BLOCK_SIZE.min(data.length() - start)
+      data[start:self.offset]
     }
   }
+}
+
+///|
+fn Reader::next(self : Reader, encoding : Encoding) -> String? raise {
+  let bytes = self.read()
   if bytes.is_empty() {
     guard self.carry.is_empty() else { raise Failure("invalid UTF-8 input") }
     return None
@@ -86,10 +96,10 @@ fn Reader::next(self : Reader, encoding : Encoding) -> String? raise {
   let data = if self.carry.is_empty() {
     bytes
   } else {
-    let buffer = @buffer.Buffer()
+    let buffer = @buffer.Buffer(capacity=self.carry.length() + bytes.length())
     buffer.write_bytesview(self.carry)
     buffer.write_bytesview(bytes)
-    buffer.to_bytes()
+    buffer.to_bytes()[:]
   }
   let mut start = data.length() - 1
   while start > 0 && (data[start].to_int() & 0xc0) == 0x80 {
@@ -110,11 +120,18 @@ fn Reader::next(self : Reader, encoding : Encoding) -> String? raise {
   if end == 0 {
     return self.next(encoding)
   }
-  Some(
-    @utf8.decode(data[:end], ignore_bom=false) catch {
-      _ => raise Failure("invalid UTF-8 input")
-    },
-  )
+  Some(encoding.decode(data[:end]))
+}
+
+///|
+pub fn is_stdin(path : String) -> Bool {
+  path is ("-" | "/dev/stdin")
+}
+
+///|
+priv enum OutputEvent {
+  Stdout(String)
+  Stderr(String)
 }
 
 ///|
@@ -131,7 +148,7 @@ pub struct Host {
   priv mut current : Reader?
   priv readers : Map[String, Reader]
   priv writers : Map[String, @fs.File]
-  priv mut events : Array[(Bool, String)]
+  priv events : Array[OutputEvent]
   priv mut fatal : String?
 }
 
@@ -169,7 +186,7 @@ pub fn Host::input_path(self : Host, name : String) -> String raise {
 ///|
 fn Host::open(self : Host, name : String) -> Reader raise {
   let path = if name == "-" { name } else { self.input_path(name) }
-  if path == "-" || path == "/dev/stdin" {
+  if is_stdin(path) {
     guard self.stdin is Some(reader) else {
       raise Failure("standard input is unavailable during this operation")
     }
@@ -210,7 +227,7 @@ pub fn Host::input(self : Host, request : @awk.InputRequest) -> @awk.InputReply 
 
 ///|
 pub fn Host::output(self : Host, text : String) -> String? {
-  self.events.push((false, text))
+  self.events.push(Stdout(text))
   None
 }
 
@@ -219,11 +236,12 @@ pub async fn Host::flush(self : Host) -> Unit {
   if self.events.is_empty() {
     return
   }
-  let events = self.events
-  self.events = []
-  for event in events {
-    let (error, text) = event
-    let stream = if error { @stdio.stderr } else { @stdio.stdout }
+  defer self.events.clear()
+  for event in self.events {
+    let (stream, text) = match event {
+      Stdout(text) => (@stdio.stdout, text)
+      Stderr(text) => (@stdio.stderr, text)
+    }
     stream.write(self.encoding.encode(text))
   }
 }
@@ -292,7 +310,7 @@ pub fn Host::io(self : Host, request : @awk.IORequest) -> @awk.IOReply {
       IOReady
     }
     WriteWriter("/dev/stderr", text) => {
-      self.events.push((true, text))
+      self.events.push(Stderr(text))
       IOReady
     }
     WriteWriter(name, text) => {

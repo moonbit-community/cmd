@@ -122,65 +122,19 @@ fn slice_has_bom(buf : FixedArray[Byte], start : Int32, end : Int32) -> Bool {
 }
 
 ///|
-/// The encoding of a BOM at the start of the first (up to) 3 bytes of a
-/// stream, like encoding_rs_io's `PossibleBom::encoding`: a BOM is only
-/// recognized when 3 bytes could be peeked.
-fn peeked_bom(peek : FixedArray[Byte], len : Int32) -> EncKind? {
-  if len < 3 {
-    return None
-  }
-  match sniff_bom(peek, 0, len) {
-    Some((kind, _)) => Some(kind)
-    None => None
-  }
+priv enum DecodeMode {
+  Initial(EncKind?, sniff~ : Bool)
+  Passthrough
+  Transcode(LegacyDecoder, FixedArray[Byte], Buffer)
+  Finished
 }
 
 ///|
-/// The number of leading peeked bytes stripped as a BOM, like
-/// encoding_rs_io's `PossibleBom::as_slice(false)`.
-fn peeked_bom_len(peek : FixedArray[Byte], len : Int32) -> Int32 {
-  if len <= 1 {
-    0
-  } else if (peek[0] == b'\xFF' && peek[1] == b'\xFE') ||
-    (peek[0] == b'\xFE' && peek[1] == b'\xFF') {
-    2
-  } else if len == 3 &&
-    peek[0] == b'\xEF' &&
-    peek[1] == b'\xBB' &&
-    peek[2] == b'\xBF' {
-    3
-  } else {
-    0
-  }
-}
-
-///|
-/// A reader that sniffs a BOM and transcodes its input to UTF-8. It mirrors
-/// encoding_rs_io's `DecodeReaderBytes` as configured by ripgrep (UTF-8
-/// passthrough, BOM stripping and override), including how input is read
-/// and decoded in chunks, which affects edge cases at the end of the input.
 priv struct DecodeReader {
   inner : &Reader
-  encoding : EncKind?
-  bom_sniffing : Bool
-  mut started : Bool
-  // The decoder, or `None` to pass the input through unchanged.
-  mut decoder : LegacyDecoder?
-  // The first (up to) 3 bytes, peeked to sniff a BOM; `peek[peek_pos:
-  // peek_len]` are returned by the first read on their own (like
-  // encoding_rs_io's `BomPeeker`).
-  peek : FixedArray[Byte]
-  mut peek_pos : Int32
-  mut peek_len : Int32
-  mut peek_done : Bool
-  // Raw input chunk to decode.
-  raw : FixedArray[Byte]
-  // Whether the input has been fully read and decoded.
-  mut exhausted : Bool
-  // Decoded output waiting to be returned.
-  out : Buffer
-  mut out_pos : Int32
-  mut out_bytes : Bytes
+  mut mode : DecodeMode
+  mut prefix : BytesView
+  mut pending : BytesView
 }
 
 ///|
@@ -191,70 +145,64 @@ fn DecodeReader::new(
 ) -> DecodeReader {
   {
     inner,
-    encoding,
-    bom_sniffing,
-    started: false,
-    decoder: None,
-    peek: FixedArray::make(3, b'\x00'),
-    peek_pos: 0,
-    peek_len: 0,
-    peek_done: false,
-    raw: FixedArray::make(8192, b'\x00'),
-    exhausted: false,
-    out: Buffer(),
-    out_pos: 0,
-    out_bytes: b"",
+    mode: Initial(encoding, sniff=bom_sniffing),
+    prefix: b""[:],
+    pending: b""[:],
   }
 }
 
 ///|
-async fn DecodeReader::start(self : DecodeReader) -> Unit {
-  self.started = true
-  // Peek exactly 3 bytes (or until EOF).
-  while self.peek_len < 3 {
-    let n = self.inner.read(self.peek, self.peek_len, 3 - self.peek_len)
+async fn DecodeReader::start(
+  self : DecodeReader,
+  requested : EncKind?,
+  sniff : Bool,
+) -> Unit {
+  let peek = FixedArray::make(3, b'\x00')
+  let mut len = 0
+  while len < peek.length() {
+    let n = self.inner.read(peek, len, peek.length() - len)
     if n == 0 {
       break
     }
-    self.peek_len += n
+    len += n
   }
-  if self.bom_sniffing {
-    // The BOM is stripped even when it is too short to be recognized.
-    self.peek_pos = peeked_bom_len(self.peek, self.peek_len)
-  }
-  self.decoder = self.encoding.map(k => LegacyDecoder::new(k, bom_removal=true))
-  if self.bom_sniffing && peeked_bom(self.peek, self.peek_len) is Some(kind) {
-    // A UTF-8 BOM keeps the configured decoder (UTF-8 is passed through),
-    // while a UTF-16 BOM overrides it.
-    if kind != Utf8 {
-      self.decoder = Some(LegacyDecoder::new(kind, bom_removal=true))
+  let mut encoding = requested
+  let mut offset = 0
+  if sniff && sniff_bom(peek, 0, len) is Some((kind, size)) {
+    // encoding_rs_io strips a two-byte BOM even at EOF, but only a full
+    // three-byte peek lets UTF-16 override the requested decoder.
+    offset = size
+    if len == 3 && kind != Utf8 {
+      encoding = Some(kind)
     }
+  }
+  self.prefix = peek.unsafe_reinterpret_as_bytes()[offset:len]
+  self.mode = match encoding {
+    None => Passthrough
+    Some(kind) =>
+      Transcode(
+        LegacyDecoder::new(kind, bom_removal=true),
+        FixedArray::make(8192, b'\x00'),
+        Buffer(),
+      )
   }
 }
 
 ///|
-/// Reads from the input, returning the remaining peeked bytes first (on
-/// their own).
+// The peeked prefix forms its own chunk, including for legacy decoders.
 async fn DecodeReader::read_input(
   self : DecodeReader,
   buf : FixedArray[Byte],
   start : Int32,
   len : Int32,
 ) -> Int32 {
-  if !self.peek_done {
-    if self.peek_pos < self.peek_len {
-      let n = if self.peek_len - self.peek_pos < len {
-        self.peek_len - self.peek_pos
-      } else {
-        len
-      }
-      self.peek.blit_to(buf, len=n, src_offset=self.peek_pos, dst_offset=start)
-      self.peek_pos += n
-      return n
-    }
-    self.peek_done = true
+  if self.prefix.is_empty() {
+    return self.inner.read(buf, start, len)
   }
-  self.inner.read(buf, start, len)
+  let n = self.prefix.length().min(len)
+  buf.blit_from_bytesview(start, self.prefix[:n])
+  self.prefix = self.prefix[n:]
+  n
 }
 
 ///|
@@ -277,66 +225,40 @@ fn push_char(out : Buffer, c : Int32) -> Unit {
 }
 
 ///|
-/// Copies pending decoded output into `buf[start:start+len]`.
-fn DecodeReader::serve(
-  self : DecodeReader,
-  buf : FixedArray[Byte],
-  start : Int32,
-  len : Int32,
-) -> Int32 {
-  let avail = self.out_bytes.length() - self.out_pos
-  let n = if avail < len { avail } else { len }
-  buf.blit_from_bytes(start, self.out_bytes, self.out_pos, n)
-  self.out_pos += n
-  n
-}
-
-///|
-/// Takes the output decoded so far for serving.
-fn DecodeReader::take_out(self : DecodeReader) -> Unit {
-  self.out_bytes = self.out.to_bytes()
-  self.out_pos = 0
-  self.out.reset()
-}
-
-///|
 impl Reader for DecodeReader with fn read(self, buf, start, len) {
-  if !self.started {
-    self.start()
-  }
-  guard self.decoder is Some(dec) else {
-    return self.read_input(buf, start, len)
-  }
-  if self.out_pos < self.out_bytes.length() {
-    return self.serve(buf, start, len)
-  }
-  if self.exhausted || len == 0 {
+  if len == 0 {
     return 0
   }
-  // Like encoding_rs_io's `transcode`: read a chunk and decode it (not as
-  // the last chunk); return as soon as some output was produced. At the end
-  // of the input the decoder is called once more with empty input before
-  // being flushed (which matters to some decoders, see `decode_empty`).
-  let mut n = self.read_input(self.raw, 0, self.raw.length())
-  if n == 0 {
-    self.exhausted = true
+  while self.pending.is_empty() {
+    match self.mode {
+      Passthrough => return self.read_input(buf, start, len)
+      Finished => return 0
+      Initial(requested, sniff~) => self.start(requested, sniff)
+      Transcode(decoder, raw, out) => {
+        let mut n = self.read_input(raw, 0, raw.length())
+        // Some legacy encodings distinguish an empty first chunk of a
+        // read from EOF during an incomplete multibyte sequence.
+        if n == 0 {
+          decoder.decode_empty()
+        }
+        while n > 0 {
+          decoder.feed(raw, 0, n, out)
+          if out.length() > 0 {
+            break
+          }
+          n = self.read_input(raw, 0, raw.length())
+        }
+        if n == 0 {
+          decoder.finish(out)
+          self.mode = Finished
+        }
+        self.pending = out.to_bytes()[:]
+        out.reset()
+      }
+    }
   }
-  for ;; {
-    if n == 0 {
-      dec.decode_empty()
-    } else {
-      dec.feed(self.raw, 0, n, self.out)
-    }
-    if self.out.length() > 0 {
-      self.take_out()
-      return self.serve(buf, start, len)
-    }
-    n = self.read_input(self.raw, 0, self.raw.length())
-    if n == 0 {
-      self.exhausted = true
-      dec.finish(self.out)
-      self.take_out()
-      return self.serve(buf, start, len)
-    }
-  }
+  let n = self.pending.length().min(len)
+  buf.blit_from_bytesview(start, self.pending[:n])
+  self.pending = self.pending[n:]
+  n
 }

@@ -51,6 +51,7 @@ For a file named `x=7`, use `./x=7` with `-E` and CSV, custom record
 separators or main-input `getline`. The interpreter handles assignments
 internally in these modes, so the bare name is rejected.
 
+- Both `-` and `/dev/stdin` read standard input, including with a custom `RS`.
 - Ordinary LF input streams one record at a time. CSV, custom record separators
   and main or dynamic `getline` use a reader that buffers standard input.
 - UTF-8 is the default. `-b` processes program text, arguments and data as

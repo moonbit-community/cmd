@@ -2,7 +2,7 @@
 // Strategy: grep-execution
 // Output policy is selected once. Binary detection remains a dynamic input gate.
 priv enum GrepExecution {
-  Summary(Bool)
+  Summary
   Records
   BatchedRecords
   MatchSpans
@@ -13,12 +13,7 @@ fn GrepOptions::execution(
   self : GrepOptions,
   prefix_filename : Bool,
 ) -> GrepExecution {
-  if self.count ||
-    self.files_with_matches ||
-    self.files_without_match ||
-    self.quiet {
-    return Summary(!self.quiet && !self.files_with_matches)
-  }
+  guard self.output is Lines else { return Summary }
   if self.only_matching && !self.invert && !self.context_enabled {
     return MatchSpans
   }

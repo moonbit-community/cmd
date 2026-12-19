@@ -7,13 +7,10 @@ pub fn Regex::search_boolean_long(
   start : Int32,
   end : Int32,
 ) -> Int32? {
-  if self.pre_is_exact {
-    return None
-  }
-  let at = match self.pre {
-    Some(filter) =>
-      filter.find(hay, start, end).map(pair => pair.0).unwrap_or(-1)
-    None => start
+  let at = match self.prefix {
+    Exact(_) => return None
+    Candidates(Some(filter)) => filter.find_start(hay, start, end)
+    Candidates(None) => start
   }
   if at < 0 {
     return Some(-1)

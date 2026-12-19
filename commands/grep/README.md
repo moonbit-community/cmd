@@ -55,6 +55,8 @@ With regular-file stdin on Linux and macOS, `-m` leaves the next reader at the e
 
 Use `--include='log[\-_.]*'` with `-r` to search files such as `log-1` and `log.txt`. The backslash quotes the hyphen in the filename pattern.
 
+Choose one matcher with `-G`, `-E`, `-F` or `-P`. Repeating the same choice is allowed. Mixing choices exits with status 2.
+
 `-m NUM` limits selected lines separately for each input. Use `-Z` to terminate filename prefixes with NUL and `--label=NAME` to name standard input. `--group-separator=TEXT` and `--no-group-separator` control the break between context groups.
 
 Directory enumeration uses the filesystem's hidden-entry policy. Search options control which returned files are searched.

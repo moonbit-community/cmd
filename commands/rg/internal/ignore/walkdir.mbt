@@ -61,19 +61,6 @@ async fn RawEntry::metadata(self : RawEntry) -> @sys.Metadata {
 }
 
 ///|
-/// Builds an entry from a directory listing entry.
-async fn RawEntry::from_entry(
-  depth : Int32,
-  dir : String,
-  entry : @sys.DirEntry,
-  from_walkdir : Bool,
-) -> RawEntry {
-  let path = path_join(dir, entry.name)
-  let ty = entry.file_type(path)
-  { path, ty, follow_link: false, depth, from_walkdir, }
-}
-
-///|
 /// Builds an entry from a path. When `follow` is true, `metadata` is used
 /// (following symlinks), otherwise `symlink_metadata`.
 async fn RawEntry::from_path(
@@ -185,21 +172,9 @@ priv struct WalkDirOptions {
 }
 
 ///|
-/// A list of directory entries that are yet to be yielded.
-priv struct DirList {
-  entries : Array[Result[RawEntry, WdError]]
-  mut pos : Int32
-}
-
-///|
-fn DirList::next(self : DirList) -> Result[RawEntry, WdError]? {
-  if self.pos < self.entries.length() {
-    let e = self.entries[self.pos]
-    self.pos += 1
-    Some(e)
-  } else {
-    None
-  }
+priv struct Directory {
+  entries : Iter[Result[RawEntry, WdError]]
+  ancestor : Ancestor?
 }
 
 ///|
@@ -213,14 +188,12 @@ priv struct Ancestor {
 priv struct WalkDirIter {
   opts : WalkDirOptions
   mut start : String?
-  stack_list : Array[DirList]
-  stack_path : Array[Ancestor]
-  mut depth : Int32
+  stack : Array[Directory]
 }
 
 ///|
 fn WalkDirIter::new(root : String, opts : WalkDirOptions) -> WalkDirIter {
-  { opts, start: Some(root), stack_list: [], stack_path: [], depth: 0, }
+  { opts, start: Some(root), stack: [], }
 }
 
 ///|
@@ -236,25 +209,13 @@ async fn WalkDirIter::next(self : WalkDirIter) -> Result[RawEntry, WdError]? {
     ) catch {
       e => return Some(Err(WdError::from_path(0, start, e)))
     }
-    if self.handle_entry(dent) is Some(result) {
-      return Some(result)
-    }
+    return Some(self.handle_entry(dent))
   }
-  while !self.stack_list.is_empty() {
-    self.depth = self.stack_list.length()
-    if self.depth > self.opts.max_depth {
-      // If we've exceeded the max depth, pop the current dir
-      // so that we don't descend.
-      self.pop()
-      continue
-    }
-    match self.stack_list[self.stack_list.length() - 1].next() {
-      None => self.pop()
+  while self.stack.last() is Some(dir) {
+    match dir.entries.next() {
+      None => ignore(self.stack.pop())
       Some(Err(err)) => return Some(Err(err))
-      Some(Ok(dent)) =>
-        if self.handle_entry(dent) is Some(result) {
-          return Some(result)
-        }
+      Some(Ok(dent)) => return Some(self.handle_entry(dent))
     }
   }
   None
@@ -266,50 +227,38 @@ async fn WalkDirIter::next(self : WalkDirIter) -> Result[RawEntry, WdError]? {
 /// This causes the iterator to stop traversing the contents of the least
 /// recently yielded directory.
 fn WalkDirIter::skip_current_dir(self : WalkDirIter) -> Unit {
-  if !self.stack_list.is_empty() {
-    self.pop()
-  }
+  ignore(self.stack.pop())
 }
 
 ///|
 async fn WalkDirIter::handle_entry(
   self : WalkDirIter,
   dent : RawEntry,
-) -> Result[RawEntry, WdError]? {
+) -> Result[RawEntry, WdError] {
   let mut dent = dent
   if self.opts.follow_links && dent.ty is Symlink {
     match self.follow(dent) {
       Ok(d) => dent = d
-      Err(e) => return Some(Err(e))
+      Err(e) => return Err(e)
     }
   }
   let is_normal_dir = !(dent.ty is Symlink) && dent.is_dir()
   if is_normal_dir {
     if self.push(dent) is Err(e) {
-      return Some(Err(e))
+      return Err(e)
     }
   } else if dent.depth == 0 && dent.ty is Symlink {
-    // As a special case, if we are processing a root entry, then we
-    // always follow it even if it's a symlink and follow_links is false.
-    // We are careful to not let this change the semantics of the
-    // DirEntry however. Namely, the DirEntry should still respect the
-    // follow_links setting. When it's disabled, it should report itself
-    // as a symlink. When it's enabled, it should always report itself as
-    // the target.
+    // A root symlink is traversed without changing its reported type.
     let md = @sys.metadata(dent.path) catch {
-      e => return Some(Err(WdError::from_path(dent.depth, dent.path, e)))
+      e => return Err(WdError::from_path(dent.depth, dent.path, e))
     }
     if md.file_type is Dir {
       if self.push(dent) is Err(e) {
-        return Some(Err(e))
+        return Err(e)
       }
     }
   }
-  if self.skippable() {
-    None
-  } else {
-    Some(Ok(dent))
-  }
+  Ok(dent)
 }
 
 ///|
@@ -317,28 +266,36 @@ async fn WalkDirIter::push(
   self : WalkDirIter,
   dent : RawEntry,
 ) -> Result[Unit, WdError] {
-  let depth = self.depth
-  let entries : Array[Result[RawEntry, WdError]] = match
-    (Ok(@sys.read_dir(dent.path)) catch { e => Err(e) }) {
-    Err(err) => [Err(WdError::from_path(depth, dent.path, err))]
-    Ok(list) => {
-      let mapped = []
-      for ent in list {
-        let path = path_join(dent.path, ent.name)
-        let entry = match
-          (Ok(RawEntry::from_entry(depth + 1, dent.path, ent, true)) catch {
-            e => Err(e)
-          }) {
-          Ok(e) => Ok(e)
-          Err(err) => Err(WdError::from_path(depth + 1, path, err))
-        }
-        mapped.push(entry)
-      }
-      mapped
+  let depth = dent.depth
+  // A yielded directory can still be skipped by the caller at the depth limit.
+  // Keep its frame without opening or statting its children.
+  if depth >= self.opts.max_depth {
+    self.stack.push({ entries: [].iter(), ancestor: None, })
+    return Ok(())
+  }
+  let entries : Array[Result[RawEntry, WdError]] = []
+  let children = @sys.read_dir(dent.path) catch {
+    err => {
+      entries.push(Err(WdError::from_path(depth, dent.path, err)))
+      []
     }
   }
+  for child in children {
+    let path = path_join(dent.path, child.name)
+    let ty = child.file_type(path) catch {
+      err => {
+        entries.push(Err(WdError::from_path(depth + 1, path, err)))
+        continue
+      }
+    }
+    entries.push(
+      Ok({ path, ty, follow_link: false, depth: depth + 1, from_walkdir: true, }),
+    )
+  }
   if self.opts.sorter is Some(cmp) {
-    stable_sort_by(entries, (a, b) => {
+    entries
+    .mut_view()
+    .stable_sort_by((a, b) => {
       match (a, b) {
         (Ok(a), Ok(b)) => cmp(a, b)
         (Err(_), Err(_)) => 0
@@ -347,22 +304,16 @@ async fn WalkDirIter::push(
       }
     })
   }
-  if self.opts.follow_links {
+  let ancestor = if self.opts.follow_links {
     let canonical = canonical_for_loop(dent.path) catch {
-      err => return Err(WdError::from_io(self.depth, err))
+      err => return Err(WdError::from_io(depth, err))
     }
-    self.stack_path.push({ path: dent.path, canonical, })
+    Some({ path: dent.path, canonical, })
+  } else {
+    None
   }
-  self.stack_list.push({ entries, pos: 0, })
+  self.stack.push({ entries: entries.iter(), ancestor, })
   Ok(())
-}
-
-///|
-fn WalkDirIter::pop(self : WalkDirIter) -> Unit {
-  self.stack_list.pop() |> ignore
-  if self.opts.follow_links {
-    self.stack_path.pop() |> ignore
-  }
 }
 
 ///|
@@ -396,67 +347,16 @@ async fn WalkDirIter::check_loop(
   child : String,
 ) -> Result[Unit, WdError] {
   let canonical = canonical_for_loop(child) catch {
-    err => return Err(WdError::from_io(self.depth, err))
+    err => return Err(WdError::from_io(self.stack.length(), err))
   }
-  for i = self.stack_path.length() - 1; i >= 0; i = i - 1 {
-    let ancestor = self.stack_path[i]
+  for i in self.stack.length()>..0 {
+    guard self.stack[i].ancestor is Some(ancestor) else { continue }
     if (ancestor.canonical, canonical) is (Some(a), Some(b)) && a == b {
       return Err({
-        depth: self.depth,
+        depth: self.stack.length(),
         inner: Loop(ancestor=ancestor.path, child~),
       })
     }
   }
   Ok(())
-}
-
-///|
-fn WalkDirIter::skippable(self : WalkDirIter) -> Bool {
-  self.depth > self.opts.max_depth
-}
-
-///|
-/// A stable merge sort (like Rust's `slice::sort_by`).
-fn[T] stable_sort_by(xs : Array[T], cmp : (T, T) -> Int32) -> Unit {
-  let n = xs.length()
-  if n < 2 {
-    return
-  }
-  let buf = xs.copy()
-  fn merge_sort(lo : Int32, hi : Int32) -> Unit {
-    if hi - lo < 2 {
-      return
-    }
-    let mid = lo + (hi - lo) / 2
-    merge_sort(lo, mid)
-    merge_sort(mid, hi)
-    let mut i = lo
-    let mut j = mid
-    let mut k = lo
-    while i < mid && j < hi {
-      if cmp(xs[j], xs[i]) < 0 {
-        buf[k] = xs[j]
-        j += 1
-      } else {
-        buf[k] = xs[i]
-        i += 1
-      }
-      k += 1
-    }
-    while i < mid {
-      buf[k] = xs[i]
-      i += 1
-      k += 1
-    }
-    while j < hi {
-      buf[k] = xs[j]
-      j += 1
-      k += 1
-    }
-    for t in lo..<hi {
-      xs[t] = buf[t]
-    }
-  }
-
-  merge_sort(0, n)
 }

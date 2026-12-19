@@ -118,12 +118,12 @@ pub(all) struct Section {
   sandbox : Bool
 }
 
-pub(all) struct Space {
-  mut decoded : String?
-  data : BytesView?
+pub struct Space {
   terminated : Bool
+  // private fields
 }
 pub fn Space::append(Self, Self, separator? : String) -> Self
+pub fn Space::bytes(Self) -> BytesView
 pub fn Space::from_bytes(BytesView, Bool) -> Self
 pub fn Space::from_text(String, Bool) -> Self
 pub fn Space::text(Self) -> String

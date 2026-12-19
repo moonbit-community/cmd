@@ -483,7 +483,7 @@ fn required_ext_is_match(
     None => false
     Some(regexes) => {
       for entry in regexes {
-        if regex_is_match(entry.1, candidate.path_arr) {
+        if candidate.matches_regex(entry.1) {
           return true
         }
       }
@@ -504,7 +504,7 @@ fn required_ext_matches_all(
     None => false
     Some(regexes) => {
       for entry in regexes {
-        if !regex_is_match(entry.1, candidate.path_arr) {
+        if !candidate.matches_regex(entry.1) {
           return false
         }
       }
@@ -525,7 +525,7 @@ fn required_ext_matches_into(
   if m.get(candidate.ext) is Some(regexes) {
     for entry in regexes {
       let (global_index, re) = entry
-      if regex_is_match(re, candidate.path_arr) {
+      if candidate.matches_regex(re) {
         matches.push(global_index)
       }
     }
@@ -565,8 +565,8 @@ priv struct RegexSetStrategy {
 ///|
 fn RegexChunk::is_match(self : RegexChunk, candidate : Candidate) -> Bool {
   match self.any {
-    Some(re) => regex_is_match(re, candidate.path_arr)
-    None => regex_is_match(self.regexes[0], candidate.path_arr)
+    Some(re) => candidate.matches_regex(re)
+    None => candidate.matches_regex(self.regexes[0])
   }
 }
 
@@ -576,7 +576,7 @@ fn RegexSetStrategy::is_match(
   candidate : Candidate,
 ) -> Bool {
   match self.any {
-    Some(re) => regex_is_match(re, candidate.path_arr)
+    Some(re) => candidate.matches_regex(re)
     None => self.chunks.iter().any(chunk => chunk.is_match(candidate))
   }
 }
@@ -588,7 +588,7 @@ fn RegexSetStrategy::matches_all(
 ) -> Bool {
   for chunk in self.chunks {
     for re in chunk.regexes {
-      if !regex_is_match(re, candidate.path_arr) {
+      if !candidate.matches_regex(re) {
         return false
       }
     }
@@ -602,15 +602,15 @@ fn RegexSetStrategy::matches_into(
   candidate : Candidate,
   matches : Array[Int32],
 ) -> Unit {
-  if self.any is Some(re) && !regex_is_match(re, candidate.path_arr) {
+  if self.any is Some(re) && !candidate.matches_regex(re) {
     return
   }
   for chunk in self.chunks {
-    if chunk.any is Some(re) && !regex_is_match(re, candidate.path_arr) {
+    if chunk.any is Some(re) && !candidate.matches_regex(re) {
       continue
     }
     for i, re in chunk.regexes {
-      if regex_is_match(re, candidate.path_arr) {
+      if candidate.matches_regex(re) {
         matches.push(chunk.map[i])
       }
     }
