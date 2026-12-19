@@ -35,8 +35,8 @@ priv enum Layout {
 }
 
 ///|
-// GNU keeps tag selection and the interpretation of leading filename
-// markers across all manifests in one invocation.
+// A tag can change the width of later untagged records, even in another
+// manifest. Filename markers also keep their first interpretation.
 priv struct ManifestFormat {
   kind : ManifestKind
   mut spec : DigestSpec
@@ -120,25 +120,7 @@ fn ManifestFormat::parse(
   let trimmed = line.trim_start(chars=" \t")
   let escaped = trimmed.has_prefix("\\")
   let record = if escaped { trimmed[1:] } else { trimmed }
-  // Explicit SHA2 follows the first fixed SHA2 tag, even on a bad line.
-  if self.kind is TaggedOnly || self.spec.algorithm is Sha2 {
-    let end = record
-      .find_by(c => c is (' ' | '\t' | '(' | '-'))
-      .unwrap_or(record.length())
-    let tag = record[:end]
-    let found = named_digests
-      .iter()
-      .find_first(pair => pair.1.label()[:] == tag)
-    if self.kind is TaggedOnly {
-      guard found is Some((_, algorithm)) && !algorithm.legacy() else {
-        return None
-      }
-      self.spec = { algorithm, bits: algorithm.default_bits(), }
-    } else if found is Some((_, algorithm)) &&
-      algorithm is (Sha224 | Sha384 | Fixed(Sha256 | Sha512)) {
-      self.spec = { algorithm, bits: algorithm.default_bits(), }
-    }
-  }
+  guard self.select_algorithm(record) else { return None }
   let algorithm = self.spec.algorithm
   if record.strip_prefix(algorithm.label()[:]) is Some(rest) {
     let (bits, suffix) = if !(self.kind is FixedSum) &&
@@ -159,6 +141,30 @@ fn ManifestFormat::parse(
   }
   guard !(self.kind is TaggedOnly) else { return None }
   self.parse_untagged(record, escaped)
+}
+
+///|
+// Explicit SHA2 follows the first fixed SHA2 tag, even on a bad line.
+fn ManifestFormat::select_algorithm(
+  self : ManifestFormat,
+  record : StringView,
+) -> Bool {
+  if !(self.kind is TaggedOnly || self.spec.algorithm is Sha2) {
+    return true
+  }
+  let end = record
+    .find_by(c => c is (' ' | '\t' | '(' | '-'))
+    .unwrap_or(record.length())
+  let tag = record[:end]
+  let found = named_digests.iter().find_first(pair => pair.1.label()[:] == tag)
+  guard found is Some((_, algorithm)) && !algorithm.legacy() else {
+    return !(self.kind is TaggedOnly)
+  }
+  if self.kind is TaggedOnly ||
+    algorithm is (Sha224 | Sha384 | Fixed(Sha256 | Sha512)) {
+    self.spec = { algorithm, bits: algorithm.default_bits(), }
+  }
+  true
 }
 
 ///|

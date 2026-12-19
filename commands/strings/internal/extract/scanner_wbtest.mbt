@@ -118,11 +118,11 @@ async test "a large minimum buffers only the characters present" {
 }
 
 ///|
-test "strings formats requested radix" {
-  assert_eq(radix_string(10, 2), "1010")
-  assert_eq(radix_string(10, 8), "12")
-  assert_eq(radix_string(10, 16), "a")
-  assert_eq(radix_string(4294967296, 16), "100000000")
+test "strings pads offsets without truncating large addresses" {
+  assert_eq(record_prefix("-", 10, true, Some(8)), "{standard input}:      12 ")
+  assert_eq(record_prefix("", 10, false, Some(10)), "     10 ")
+  assert_eq(record_prefix("a", 10, true, Some(16)), "a:       a ")
+  assert_eq(record_prefix("", 4294967296, false, Some(16)), "100000000 ")
 }
 
 ///|

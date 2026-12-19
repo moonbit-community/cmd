@@ -49,14 +49,17 @@ async fn check_reader(
   let mut line_number = 0
   while scanner.next() is Some(raw) {
     line_number += 1
-    let bytes = raw.data
+    let bytes = raw.data[:]
     if bytes.is_empty() || bytes[0] == b'#' || bytes == b"\r" {
       continue
     }
     // A lossy decode could verify an unrelated file containing U+FFFD.
     let parsed = try {
-      let text = @utf8.decode(bytes[:], ignore_bom=false)
-      options.format.parse(text.strip_suffix("\r").unwrap_or(text[:]))
+      let text = @utf8.decode(
+        bytes.strip_suffix(b"\r").unwrap_or(bytes),
+        ignore_bom=false,
+      )
+      options.format.parse(text[:])
     } catch {
       _ => None
     }
@@ -105,11 +108,21 @@ async fn check_reader(
       }
     }
   }
+  summary.report(options, manifest)
+}
+
+///|
+async fn CheckSummary::report(
+  summary : CheckSummary,
+  options : CheckOptions,
+  manifest : String,
+) -> Bool {
+  let command = options.command
   if summary.verification is NoRecords {
     @stdio.stderr.text.write(
       "\{command}: \{manifest}: no properly formatted checksum lines found\n",
     )
-  } else if !status {
+  } else if !(options.report is Status) {
     if summary.malformed > 0 {
       let noun = if summary.malformed == 1 { "line is" } else { "lines are" }
       @stdio.stderr.text.write(

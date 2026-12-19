@@ -30,7 +30,7 @@ With no file, or with - as the filename, read stdin. Encoding wraps at 76 charac
 
 ## Notes
 
-- Decoding rejects lowercase characters unless -i discards them. Invalid input may produce partial output before an error.
-- Encoding streams input; decoding reads the whole input into memory.
+- Decoding rejects lowercase characters unless -i discards them.
+- Encoding streams input. Decoding reads the whole input into memory. A read error prevents decoding. After a successful read, a malformed group can leave the bytes already determined by its valid symbols.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

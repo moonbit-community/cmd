@@ -4,7 +4,9 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
   let mut numeric = None
   let mut options = true
   let mut value = false
-  let long_options = option_specs().map(spec => "--" + spec.name)
+  let long_options = option_specs().map(spec => {
+    ("--" + spec.name, spec.takes_value)
+  })
   for arg in args {
     if !options || value {
       result.push(arg)
@@ -14,54 +16,53 @@ fn normalize(args : ArrayView[String]) -> (Array[String], String?) {
       options = false
     } else if arg.has_prefix("--") {
       let equals = arg.find("=").unwrap_or(arg.length())
-      let name = arg[:equals]
-      let expanded = if long_options.contains(name.to_owned()) {
-        name.to_owned()
-      } else {
-        match
-          long_options.filter(option => {
-            option != "--octal" && option.has_prefix(name)
-          }) {
-          [only] => only
-          _ => name.to_owned()
-        }
+      let name = arg[:equals].to_owned()
+      let (expanded, takes_value) = match
+        long_options.iter().find_first(item => item.0 == name) {
+        Some(exact) => exact
+        None =>
+          match
+            long_options.filter(item => {
+              item.0 != "--octal" && item.0.has_prefix(name)
+            }) {
+            [only] => only
+            _ => (name, false)
+          }
       }
-      result.push(expanded + arg[equals:].to_owned())
+      result.push(
+        if expanded == name {
+          arg
+        } else {
+          expanded + arg[equals:].to_owned()
+        },
+      )
       if equals == arg.length() && expanded is ("--help" | "--version") {
         break
       }
-      value = equals == arg.length() &&
-        expanded
-        is ("--bytes"
-        | "--encoding"
-        | "--radix"
-        | "--target"
-        | "--output-separator"
-        | "--unicode")
+      value = equals == arg.length() && takes_value
     } else if arg.length() > 1 && arg.has_prefix("-") {
       let rest = arg[1:]
       if rest.iter().all(c => c is ('0'..<='9')) {
         numeric = Some(rest.to_owned())
         continue
       }
-      let cluster = StringBuilder()
-      cluster.write_char('-')
       for i, c in rest {
         match c {
           'h' | 'H' | 'v' | 'V' => {
-            cluster.write_char(if c is ('h' | 'H') { 'h' } else { 'v' })
-            result.push(cluster.to_string())
+            result.push(
+              arg[:i + 1].to_owned() +
+              (if c is ('h' | 'H') { "h" } else { "v" }),
+            )
             return (result, numeric)
           }
           'e' | 'n' | 's' | 't' | 'T' | 'U' => {
-            cluster.write_view(rest[i:])
             value = i + 1 == rest.length()
             break
           }
-          _ => cluster.write_char(c)
+          _ => ()
         }
       }
-      result.push(cluster.to_string())
+      result.push(arg)
     } else {
       result.push(arg)
     }

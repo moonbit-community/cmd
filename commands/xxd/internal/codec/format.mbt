@@ -1,20 +1,20 @@
 ///|
-fn hex_digit(value : Int32, upper~ : Bool = false) -> Char {
+fn hex_digit(value : Int32, upper~ : Bool = false) -> Byte {
   (if value < 10 {
     0x30 + value
   } else {
     (if upper { 0x41 } else { 0x61 }) + value - 10
-  }).unsafe_to_char()
+  }).to_byte()
 }
 
 ///|
 pub fn write_hex_byte(
-  output : StringBuilder,
+  output : @buffer.Buffer,
   byte : Byte,
   upper~ : Bool = false,
 ) -> Unit {
-  output.write_char(hex_digit(byte.to_int() >> 4, upper~))
-  output.write_char(hex_digit(byte.to_int() & 15, upper~))
+  output.write_byte(hex_digit(byte.to_int() >> 4, upper~))
+  output.write_byte(hex_digit(byte.to_int() & 15, upper~))
 }
 
 ///|
@@ -118,7 +118,7 @@ fn blank_fields(line : FixedArray[Byte], start : Int32, count : Int32) -> Unit {
 
 ///|
 pub fn dump_line(
-  data : ArrayView[Byte],
+  data : BytesView,
   opts : Spec,
   offset : Int64,
   decimal~ : Bool = false,
@@ -128,31 +128,30 @@ pub fn dump_line(
   let address = (offset.reinterpret_as_uint64() + opts.display_offset).to_string(
     radix=if decimal { 10 } else { 16 },
   )
-  let prefix = StringBuilder()
-  for _ in address.length()..<8 {
-    prefix.write_char('0')
-  }
-  prefix.write_string(address)
-  prefix.write_char(':')
-  let prefix = @utf8.encode(prefix.to_string())
+  let prefix_length = address.length().max(8) + 1
   let digits = if opts.style is Bits { 8 } else if color { 13 } else { 2 }
   let group_width = digits * opts.group + 1
   let groups = (opts.cols + opts.group - 1) / opts.group
-  let field_start = prefix.length() + 1
+  let field_start = prefix_length + 1
   let width = if opts.style is Little && !color {
     group_width * groups
   } else {
     (group_width * opts.cols - 1) / opts.group +
     (if opts.style is Little { 1 } else { 0 })
   }
-  let display = prefix.length() + 3 + width
+  let display = prefix_length + 3 + width
   let stride = if color { 12 } else { 1 }
   let end = display + data.length() * stride
   let capacity = (field_start + group_width * groups).max(end + 1)
   let line : FixedArray[Byte] = FixedArray::make(capacity, b' ')
-  for index, byte in prefix {
-    line[index] = byte
+  let padding = prefix_length - 1 - address.length()
+  for i in 0..<padding {
+    line[i] = b'0'
   }
+  for i in 0..<address.length() {
+    line[padding + i] = address[i].to_int().to_byte()
+  }
+  line[prefix_length - 1] = b':'
   for position, byte in data {
     let index = if opts.style is Little {
       position ^ (opts.group - 1)
@@ -173,11 +172,7 @@ pub fn dump_line(
     } else {
       let at = if color { decorate(line, at, ansi, 2) } else { at }
       line[at] = hex_digit(byte.to_int() >> 4, upper=opts.upper)
-        .to_int()
-        .to_byte()
       line[at + 1] = hex_digit(byte.to_int() & 15, upper=opts.upper)
-        .to_int()
-        .to_byte()
     }
     let at = display + position * stride
     let at = if color { decorate(line, at, ansi, 1) } else { at }
@@ -205,5 +200,9 @@ pub fn dump_line(
     }
   }
   line[end] = b'\n'
-  Bytes::from_array(line[:end + 1])
+  if end + 1 == capacity {
+    line.unsafe_reinterpret_as_bytes()
+  } else {
+    Bytes::from_array(line[:end + 1])
+  }
 }

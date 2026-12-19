@@ -1,4 +1,11 @@
 ///|
+const FIELD_PLAN_INITIAL_BYTES : Int32 = 1024
+
+///|
+// Three little-endian Int32 values: start, end, display width.
+const FIELD_PLAN_ENTRY_BYTES : Int32 = 12
+
+///|
 pub fn Separator::observe_fields(
   self : Separator,
   data : BytesView,
@@ -15,43 +22,36 @@ pub fn Separator::observe_fields(
   for span = self.next_field(data, 0, column)
       span.present
       span = self.next_field(data, span.next, column) {
-    plan = observe_field(
-      widths,
-      data,
-      span.start,
-      span.end,
-      column,
-      plan,
-      capacity,
-      self.profile,
-    )
+    let width = table_width(data[span.start:span.end], self.profile)
+    if column == widths.length() {
+      widths.push(width)
+    } else {
+      widths[column] = widths[column].max(width)
+    }
+    if plan is Some(buffer) {
+      if capacity - buffer.length() >= FIELD_PLAN_ENTRY_BYTES {
+        buffer.write_int_le(span.start)
+        buffer.write_int_le(span.end)
+        buffer.write_int_le(width)
+      } else {
+        plan = None
+      }
+    }
     column += 1
   }
   plan.map(buffer => buffer.to_bytes())
 }
 
 ///|
-#inline
-fn observe_field(
-  widths : Array[Int32],
-  data : BytesView,
-  start : Int32,
-  end : Int32,
-  column : Int32,
-  plan : @buffer.Buffer?,
-  budget : Int32,
-  profile : @textwidth.Profile,
-) -> @buffer.Buffer? {
-  let width = table_width(data[start:end], profile)
-  while widths.length() <= column {
-    widths.push(0)
-  }
-  widths[column] = widths[column].max(width)
-  guard plan is Some(plan) && budget - plan.length() >= FIELD_PLAN_ENTRY_BYTES else {
-    return None
-  }
-  plan.write_int_le(start)
-  plan.write_int_le(end)
-  plan.write_int_le(width)
-  Some(plan)
+pub fn fields_from_plan(data : BytesView, plan : Bytes) -> Array[Field] {
+  // Every entry contains exactly three little-endian Int32 values.
+  Array::makei(plan.length() / FIELD_PLAN_ENTRY_BYTES, i => {
+    let offset = i * FIELD_PLAN_ENTRY_BYTES
+    let start = plan.unsafe_read_uint32_le(offset).reinterpret_as_int()
+    let end = plan.unsafe_read_uint32_le(offset + 4).reinterpret_as_int()
+    {
+      data: data[start:end],
+      width: plan.unsafe_read_uint32_le(offset + 8).reinterpret_as_int(),
+    }
+  })
 }

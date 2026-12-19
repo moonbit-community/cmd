@@ -36,6 +36,6 @@ Use `--help` for the complete option list.
 
 Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
 
-Use UTF-8 filenames in checksum records. Invalid UTF-8 counts as a malformed line. Use `--strict` to fail on any such line. With `--ignore-missing`, at least one file must still pass verification.
+The first untagged line determines how subsequent filename markers are read across lists. Use UTF-8 filenames in checksum records. Invalid UTF-8 counts as a malformed line. Use `--strict` to fail on any such line. With `--ignore-missing`, at least one file must still pass verification.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

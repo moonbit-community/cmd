@@ -171,7 +171,12 @@ fn character(byte : Byte, named : Bool) -> String {
 }
 
 ///|
-fn value_at(data : Bytes, start : Int32, size : Int32, big : Bool) -> UInt64 {
+fn value_at(
+  data : BytesView,
+  start : Int32,
+  size : Int32,
+  big : Bool,
+) -> UInt64 {
   let mut result = 0UL
   for i in 0..<size {
     let byte = if start + i < data.length() {
@@ -188,7 +193,7 @@ fn value_at(data : Bytes, start : Int32, size : Int32, big : Bool) -> UInt64 {
 ///|
 fn Format::field(
   self : Format,
-  data : Bytes,
+  data : BytesView,
   start : Int32,
   big : Bool,
 ) -> String {
@@ -238,7 +243,7 @@ fn address(offset : Int64, base : Int32) -> String {
 
 ///|
 pub fn render_row(
-  data : Bytes,
+  data : BytesView,
   offset : Int64,
   width : Int32,
   formats : Array[Format],

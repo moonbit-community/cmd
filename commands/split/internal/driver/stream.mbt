@@ -1,10 +1,13 @@
 ///|
+const CHUNK_BYTES : Int32 = 65536
+
+///|
 async fn record_segments(
   reader : &@io.Reader,
   separator : Byte,
   consume : async (BytesView, Bool) -> Unit,
 ) -> Unit {
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  while reader.read_some(max_len=CHUNK_BYTES) is Some(bytes) {
     let mut start = 0
     for index in 0..<bytes.length() {
       if bytes[index] == separator {
@@ -32,20 +35,12 @@ async fn copy_count(
   count : Int64,
   consume : async (BytesView) -> Unit,
 ) -> Unit {
-  if count == 0 {
-    return
-  }
-  let buffer = FixedArray::make(65536, b'\x00')
   let mut remaining = count
   while remaining > 0 {
-    let limit = remaining.min(buffer.length().to_int64()).to_int()
-    let read = reader.read(buffer, max_len=limit)
-    if read == 0 {
-      break
-    }
-    let bytes = Bytes::from_array(buffer[:read])
+    let limit = remaining.min(CHUNK_BYTES.to_int64()).to_int()
+    guard reader.read_some(max_len=limit) is Some(bytes) else { break }
     consume(bytes[:])
-    remaining -= read.to_int64()
+    remaining -= bytes.length().to_int64()
   }
 }
 
@@ -57,15 +52,11 @@ async fn split_bytes(
 ) -> Unit {
   let piece : Ref[Piece?] = Ref(None)
   let mut remaining = size
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  while reader.read_some(max_len=CHUNK_BYTES) is Some(bytes) {
     let mut start = 0
     while start < bytes.length() {
       let available = (bytes.length() - start).to_int64()
-      let take = if remaining < available {
-        remaining.to_int()
-      } else {
-        available.to_int()
-      }
+      let take = remaining.min(available).to_int()
       write_piece(outputs, piece, bytes[start:start + take])
       start += take
       remaining -= take.to_int64()
@@ -283,11 +274,7 @@ async fn emit_record(
 ) -> Unit {
   let mut position = 0L
   while position < length {
-    let amount = if length - position < 65536L {
-      (length - position).to_int()
-    } else {
-      65536
-    }
+    let amount = (length - position).min(CHUNK_BYTES.to_int64()).to_int()
     let bytes = spool.read_exactly_at(amount, position~)
     write_piece(outputs, piece, bytes[:])
     position += amount.to_int64()
@@ -324,7 +311,7 @@ async fn split_line_bytes(
       pending = 0
     }
   }
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  while reader.read_some(max_len=CHUNK_BYTES) is Some(bytes) {
     let mut start = 0
     while start < bytes.length() {
       let left = bytes.length() - start

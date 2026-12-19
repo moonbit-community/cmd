@@ -54,6 +54,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- Grid padding uses display cells. Escape sequences and multibyte text can occupy more bytes than columns.
 - UTF-8 locales display Unicode text and accept Unicode separators. Malformed bytes use hexadecimal escapes.
 - `-H`, `-R`, `-O`, `-T`, `-W` and `-E` accept column names and one-based positions. For column flags, `0` selects all columns, `-` selects unnamed columns and `-1` selects the last visible column. Ranges such as `2-4` select consecutive positions.
 - Use `-C` once per input column to set properties such as `name=`, `right`, `trunc`, `wrap`, `hidden`, `width=` and `strictwidth`. Widths below one are fractions of the output width. `-N` names all columns in one argument.

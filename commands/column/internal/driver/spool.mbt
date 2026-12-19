@@ -106,14 +106,14 @@ async fn with_snapshot(
   action({
     data: {
       file: data,
-      page_size: 65536,
+      page_size: SPOOL_BATCH_BYTES,
       pages: [],
       capacity: 16,
       next_page: 0,
     },
     index: {
       file: index,
-      page_size: 4096,
+      page_size: (INDEX_PAGE_RECORDS * INDEX_ENTRY_BYTES).to_int(),
       pages: [],
       capacity: 16,
       next_page: 0,
@@ -135,12 +135,19 @@ async fn with_snapshot(
 }
 
 ///|
-fn index_number(bytes : Bytes, offset : Int32) -> Int64 {
-  let mut value : Int64 = 0
-  for i in 0..<8 {
-    value = value | (bytes[offset + i].to_int64() << (i * 8))
-  }
-  value
+const INDEX_ENTRY_BYTES : Int64 = 16L
+
+///|
+const INDEX_PAGE_RECORDS : Int64 = 256L
+
+///|
+/// Both readers use an exact page read and a slot for an existing record.
+fn index_entry(page : Bytes, record : Int64) -> (Int64, Int64) {
+  let offset = (record % INDEX_PAGE_RECORDS * INDEX_ENTRY_BYTES).to_int()
+  (
+    page.unsafe_read_uint64_le(offset).reinterpret_as_int64(),
+    page.unsafe_read_uint64_le(offset + 8).reinterpret_as_int64(),
+  )
 }
 
 ///|
@@ -170,26 +177,33 @@ async fn Snapshot::finish(self : Snapshot) -> Unit {
 async fn Snapshot::record_bytes(self : Snapshot, record : Int64) -> BytesView {
   // Grid rendering grows this bounded cache for its interleaved cursors,
   // without retaining an offset entry for every input record.
-  let page = record / 256
-  let bytes = self.index.get(page, self.records * 16)
-  let slot = (record % 256).to_int() * 16
-  let position = index_number(bytes, slot)
-  let length = index_number(bytes, slot + 8).to_int()
+  let bytes = self.index.get(
+    record / INDEX_PAGE_RECORDS,
+    self.records * INDEX_ENTRY_BYTES,
+  )
+  let (position, size) = index_entry(bytes, record)
+  let length = size.to_int()
   if length == 0 {
     return b""[:]
   }
-  let first = self.data.get(position / 65536, self.size)
-  let start = (position % 65536).to_int()
+  let first = self.data.get(
+    position / self.data.page_size.to_int64(),
+    self.size,
+  )
+  let start = (position % self.data.page_size.to_int64()).to_int()
   if length <= first.length() - start {
     return first[start:start + length]
   }
   let line = Buffer(capacity=length)
-  for copied = 0; copied < length; {
+  line.write_bytesview(first[start:])
+  for copied = first.length() - start; copied < length; {
     let offset = position + copied.to_int64()
-    let bytes = self.data.get(offset / 65536, self.size)
-    let start = (offset % 65536).to_int()
-    let count = (length - copied).min(bytes.length() - start)
-    line.write_bytesview(bytes[start:start + count])
+    let bytes = self.data.get(
+      offset / self.data.page_size.to_int64(),
+      self.size,
+    )
+    let count = (length - copied).min(bytes.length())
+    line.write_bytesview(bytes[:count])
     continue copied + count
   }
   line.to_bytes()[:]
@@ -197,22 +211,20 @@ async fn Snapshot::record_bytes(self : Snapshot, record : Int64) -> BytesView {
 
 ///|
 fn Snapshot::cached_record_bytes(self : Snapshot, record : Int64) -> BytesView? {
-  guard self.index.peek(record / 256) is Some(entry) else { return None }
-  let slot = (record % 256).to_int() * 16
-  let position = index_number(entry, slot)
-  let length = index_number(entry, slot + 8).to_int()
+  guard self.index.peek(record / INDEX_PAGE_RECORDS) is Some(entry) else {
+    return None
+  }
+  let (position, size) = index_entry(entry, record)
+  let length = size.to_int()
   if length == 0 {
     return Some(b""[:])
   }
-  guard self.data.peek(position / 65536) is Some(bytes) else { return None }
-  let start = (position % 65536).to_int()
+  guard self.data.peek(position / self.data.page_size.to_int64()) is Some(bytes) else {
+    return None
+  }
+  let start = (position % self.data.page_size.to_int64()).to_int()
   guard length <= bytes.length() - start else { return None }
   Some(bytes[start:start + length])
-}
-
-///|
-async fn Snapshot::line(self : Snapshot, record : Int64) -> String {
-  @utf8.decode(self.record_bytes(record))
 }
 
 ///|
@@ -252,9 +264,14 @@ async fn Snapshot::render_grid(
         }
         end_column += stride
       }
-      let line = self.line(index)
-      output.write(@utf8.encode(line))
-      position += @layout.display_width(line, profile=self.profile).to_int64()
+      let data = self.record_bytes(index)
+      output.write(data)
+      if column + 1 < columns {
+        position += @layout.display_width(
+          @utf8.decode(data),
+          profile=self.profile,
+        ).to_int64()
+      }
     }
     output.write(b"\n")
   }

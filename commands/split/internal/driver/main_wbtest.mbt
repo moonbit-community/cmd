@@ -5,7 +5,7 @@ async fn split_fixture(
 ) -> (Int32, Array[(String, Bytes)]) {
   let directory = @fs.tmpdir(prefix="split-test-")
   defer @fs.rmdir(directory, recursive=true)
-  let parsed = parse_args([..args, "-", directory + "/p"])
+  let parsed = @args.parse([..args, "-", directory + "/p"], option_specs())
   let reader = @io.MemoryReader(writer => writer.write(input))
   defer reader.close()
   let status = try {
@@ -24,7 +24,7 @@ async fn split_fixture(
 
 ///|
 fn invalid_options(args : Array[String]) -> String raise @args.CliError {
-  let parsed = parse_args(args)
+  let parsed = @args.parse(args, option_specs())
   try {
     ignore(options(parsed))
     "accepted"
@@ -64,7 +64,9 @@ test "split expands default suffixes and exhausts explicit widths" {
   assert_true(advance_suffix(numbers, 10, true))
   assert_eq(suffix_name(numbers, "0123456789"), "9000")
   assert_true(!advance_suffix([25, 25], 26, false))
-  let names = Names::new(options(parse_args(["--hex-suffixes=a"])))
+  let names = Names::new(
+    options(@args.parse(["--hex-suffixes=a"], option_specs())),
+  )
   assert_eq(names.next(), "x0a")
   assert_eq(names.next(), "x0b")
 }

@@ -1,6 +1,6 @@
 name = "cli/base64"
 
-version = "0.2.10"
+version = "0.2.11"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "base64 command for MoonX."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.88",
 }

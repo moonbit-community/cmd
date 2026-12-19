@@ -16,7 +16,6 @@ priv struct TableRenderer {
   walk : @layout.TreeWalk?
   header_interval : Int64
   mut page_lines : Int64
-  mut heading : Bool
   mut record : Int64
   mut row : @layout.Row?
 }
@@ -32,9 +31,8 @@ fn TableRenderer::fill(
         if !row.fill(output, limit=TABLE_BATCH_SIZE) {
           return Full
         }
-        if self.heading {
+        if row.header {
           self.page_lines = 0L
-          self.heading = false
         } else {
           self.page_lines += row.lines.to_int64()
         }
@@ -45,7 +43,6 @@ fn TableRenderer::fill(
           return Finished
         }
         if self.header_interval > 0 && self.page_lines >= self.header_interval {
-          self.heading = true
           self.row = self.table.heading(self.separator)
           continue
         }
@@ -59,15 +56,9 @@ fn TableRenderer::fill(
           return MissingPage(record)
         }
         self.row = Some(
-          self.snapshot.table_row(
-            self.table,
-            data,
+          self.table.row(
+            self.snapshot.table_fields(record, data),
             self.separator,
-            if data.length() >= FIELD_PLAN_MIN_ROW_BYTES {
-              self.snapshot.field_plans.get(record)
-            } else {
-              None
-            },
             walk=self.walk,
           ),
         )
@@ -159,7 +150,6 @@ async fn Snapshot::render_table(
     walk,
     header_interval: interval,
     page_lines: 0L,
-    heading: header is Some(_),
     record: 0L,
     row: header,
   }
@@ -168,23 +158,11 @@ async fn Snapshot::render_table(
     match renderer.fill(batch) {
       MissingPage(record) =>
         renderer.row = Some(
-          self.table_row(
-            table,
-            self.record_bytes(record),
-            renderer.separator,
-            self.field_plans.get(record),
-            walk~,
-          ),
+          table.row(self.record_fields(record), separator, walk~),
         )
-      Full => {
-        let bytes = batch.to_bytes()
-        batch.reset()
-        output.write(bytes)
-      }
+      Full => @stream.flush_binary(output, batch)
       Finished => {
-        if !batch.is_empty() {
-          output.write(batch.to_bytes())
-        }
+        @stream.flush_binary(output, batch)
         break true
       }
     }

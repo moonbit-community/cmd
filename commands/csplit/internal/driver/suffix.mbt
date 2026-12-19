@@ -84,7 +84,7 @@ fn suffix_format(value : String) -> SuffixFormat raise {
       let display = if conversion >= ' ' && conversion <= '~' {
         conversion.to_int().unsafe_to_char().to_string()
       } else {
-        "\\" + "0".repeat(@cmp.maximum(0, 3 - octal.length())) + octal
+        "\\" + "0".repeat((3 - octal.length()).max(0)) + octal
       }
       raise SuffixError("invalid conversion specifier in suffix: " + display)
     }
@@ -132,7 +132,7 @@ fn SuffixFormat::render(self : SuffixFormat, number : Int32) -> String {
     digits = digits.to_upper()
   }
   let precision = self.precision.unwrap_or(1)
-  digits = "0".repeat(@cmp.maximum(0, precision - digits.length())) + digits
+  digits = "0".repeat((precision - digits.length()).max(0)) + digits
   let mut marker = ""
   if self.alternate {
     if radix == 8 && !digits.has_prefix("0") {
@@ -141,7 +141,7 @@ fn SuffixFormat::render(self : SuffixFormat, number : Int32) -> String {
       marker = if self.conversion == 'X' { "0X" } else { "0x" }
     }
   }
-  let padding = @cmp.maximum(0, self.width - marker.length() - digits.length())
+  let padding = (self.width - marker.length() - digits.length()).max(0)
   let value = if self.left {
     marker + digits + " ".repeat(padding)
   } else if self.zero && self.precision is None {

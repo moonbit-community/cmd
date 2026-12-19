@@ -29,7 +29,7 @@ pub struct Row {
   priv mut bytes : BytesView
   priv mut offset : Int32
   priv mut padding : Int32
-  priv header : Bool
+  header : Bool
   mut lines : Int32
 }
 

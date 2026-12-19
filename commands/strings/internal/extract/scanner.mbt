@@ -31,6 +31,34 @@ fn printable(byte : Byte, eight_bit : Bool, whitespace : Bool) -> Bool {
 }
 
 ///|
+fn record_prefix(
+  path : String,
+  offset : Int64,
+  prefix : Bool,
+  radix : Int32?,
+) -> String {
+  let mut line = ""
+  if prefix {
+    line += (if path == "-" { "{standard input}" } else { path }) + ": "
+  }
+  match radix {
+    Some(base) => {
+      let address = offset.to_string(radix=base)
+      line += " ".repeat((7 - address.length()).max(0)) + address + " "
+    }
+    None => ()
+  }
+  line
+}
+
+///|
+priv enum Run {
+  Idle
+  Candidate(start~ : Int64, count~ : Int64)
+  Emitting
+}
+
+///|
 priv struct Runs {
   writer : &@io.BinaryWriter
   pending : @buffer.Buffer
@@ -39,9 +67,7 @@ priv struct Runs {
   prefix : Bool
   radix : Int32?
   minimum : Int64
-  mut pending_chars : Int64
-  mut start : Int64
-  mut emitting : Bool
+  mut state : Run
 }
 
 ///|
@@ -51,39 +77,37 @@ async fn Runs::append(
   characters : Int32,
   offset : Int64,
 ) -> Unit {
-  if !self.emitting {
-    if self.pending_chars == 0 {
-      self.start = offset
-    }
-    self.pending_chars += characters.to_int64()
-    if self.pending_chars < self.minimum {
-      self.pending.write_bytesview(bytes)
-      return
-    }
-    if self.prefix || self.radix is Some(_) {
-      self.writer.write(
-        @utf8.encode(
-          record_prefix(self.path, self.start, self.prefix, self.radix),
-        ),
-      )
-    }
-    if !self.pending.is_empty() {
-      self.writer.write(self.pending.to_bytes())
-      self.pending.reset()
-    }
-    self.emitting = true
+  let (start, count) = match self.state {
+    Emitting => return self.writer.write(bytes)
+    Candidate(start~, count=previous) =>
+      (start, previous + characters.to_int64())
+    Idle => (offset, characters.to_int64())
   }
+  if count < self.minimum {
+    self.pending.write_bytesview(bytes)
+    self.state = Candidate(start~, count~)
+    return
+  }
+  if self.prefix || self.radix is Some(_) {
+    self.writer.write(
+      @utf8.encode(record_prefix(self.path, start, self.prefix, self.radix)),
+    )
+  }
+  if self.state is Candidate(..) {
+    @stream.flush_binary(self.writer, self.pending)
+  }
+  self.state = Emitting
   self.writer.write(bytes)
 }
 
 ///|
 async fn Runs::finish(self : Runs) -> Unit {
-  if self.emitting {
-    self.writer.write(self.separator)
-    self.emitting = false
+  match self.state {
+    Idle => return
+    Candidate(..) => self.pending.reset()
+    Emitting => self.writer.write(self.separator)
   }
-  self.pending_chars = 0
-  self.pending.reset()
+  self.state = Idle
 }
 
 ///|
@@ -129,9 +153,7 @@ pub async fn write_runs(
     prefix,
     radix,
     minimum,
-    pending_chars: 0,
-    start: 0,
-    emitting: false,
+    state: Idle,
   }
   let read_chunk : async () -> Bytes? = match section {
     Some((_, length)) => {
@@ -179,8 +201,14 @@ pub async fn write_runs(
           }
           runs.append(chunk[start:i], i - start, offset + start.to_int64())
         } else {
-          runs.finish()
+          if !(runs.state is Idle) {
+            runs.finish()
+          }
           i += 1
+          while i < chunk.length() &&
+                !printable(chunk[i], eight_bit, whitespace) {
+            i += 1
+          }
         }
       }
     } else {
@@ -188,7 +216,9 @@ pub async fn write_runs(
       while i <= data.length() - width {
         match wide_character(data, i, width, low, whitespace) {
           None => {
-            runs.finish()
+            if !(runs.state is Idle) {
+              runs.finish()
+            }
             // GNU resumes one byte past the first byte of a rejected code unit.
             i += 1
           }

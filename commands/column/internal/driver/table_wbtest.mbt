@@ -1,18 +1,4 @@
 ///|
-fn Snapshot::test_row(
-  snapshot : Snapshot,
-  line : String,
-  separator : Bytes,
-) -> @layout.Row raise Failure {
-  let table = @layout.Table::new(
-    snapshot.widths,
-    @layout.TableOptions::new(),
-    profile=snapshot.profile,
-  )
-  snapshot.table_row(table, @utf8.encode(line)[:], separator, None)
-}
-
-///|
 fn table_reference(
   lines : Array[String],
   separator : String?,
@@ -76,11 +62,20 @@ async test "column table cursors bound expanded rows and resume inside UTF-8 out
       snapshot.append(line, separator=Some(":"))
     }
     snapshot.finish()
+    let layout = @layout.Table::new(
+      snapshot.widths,
+      @layout.TableOptions::new(),
+      profile=snapshot.profile,
+    )
+    let delimiter = @utf8.encode(separator)
     for limit in [1, 7, 65536] {
       let actual = @buffer.Buffer()
       let chunk = @buffer.Buffer(capacity=limit)
-      for line in lines {
-        let row = snapshot.test_row(line, @utf8.encode(separator))
+      for index in 0..<lines.length() {
+        let row = layout.row(
+          snapshot.record_fields(index.to_int64()),
+          delimiter,
+        )
         for ;; {
           let complete = row.fill(chunk, limit~)
           assert_true(chunk.length() <= limit)

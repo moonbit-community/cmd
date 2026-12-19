@@ -4,8 +4,10 @@ import {
 
 import {
   "cli/core/args",
+  "cli/core/dump",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/buffer",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/string",

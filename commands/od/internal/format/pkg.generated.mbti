@@ -6,7 +6,7 @@ pub fn labeled_address(Int64, Int32, Int64?) -> String
 
 pub fn parse_formats(String) -> Array[Format] raise FormatError
 
-pub fn render_row(Bytes, Int64, Int32, Array[Format], Int32, Bool, label? : Int64?) -> String
+pub fn render_row(BytesView, Int64, Int32, Array[Format], Int32, Bool, label? : Int64?) -> String
 
 // Errors
 pub suberror FormatError {
