@@ -78,14 +78,14 @@ async test "workspace dependency manifests keep one async baseline and the selec
     "cli/core@0.11.73", "cli/core@0.11.74", "cli/core@0.11.75", "cli/core@0.11.77",
     "cli/core@0.11.78", "cli/core@0.11.79", "cli/core@0.11.80", "cli/core@0.11.81",
     "cli/core@0.11.82", "cli/core@0.11.83", "cli/core@0.11.84", "cli/core@0.11.85",
-    "cli/core@0.11.86", "cli/core@0.11.87", "cli/core@0.11.88",
+    "cli/core@0.11.86", "cli/core@0.11.87", "cli/core@0.11.88", "cli/core@0.11.89",
   ]
   let contracts = commands().map(contract => contract.name)
   contracts.sort()
   let commands = command_names(root + "commands")
   assert_eq(commands, contracts)
   let independent = [
-    "echo", "false", "jqlog", "serve", "sleep", "touch", "true", "typst", "unlink",
+    "echo", "false", "jqlog", "serve", "sleep", "true", "typst",
   ]
   let modules = ["core", "tests", "tools"]
   for command in commands {
