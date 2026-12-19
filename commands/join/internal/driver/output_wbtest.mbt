@@ -67,7 +67,7 @@ async test "join buffered output flushes before the next external read" {
     "",
     [],
     b'\n',
-    0,
+    AfterUnpaired,
     false,
     false,
     false,
@@ -101,7 +101,7 @@ async test "join output retains duplicate products and never replays a failed wr
     "",
     [],
     b'\n',
-    0,
+    AfterUnpaired,
     false,
     false,
     false,
@@ -120,17 +120,20 @@ async test "join output retains duplicate products and never replays a failed wr
     fail_after: 1,
   }
   let output = @stream.BlockWriter::from_binary(failed)
-  write_joined(
-    output,
-    Some({ fields: [b"a", b"left"], }),
-    Some({ fields: [b"a", b"right"], }),
-    1,
-    1,
-    b' ',
-    "",
-    [],
-    None,
-    b'\n',
+  let rows : JoinOutput = {
+    writer: output,
+    buffer: @buffer.Buffer(),
+    field1: 1,
+    field2: 1,
+    separator: b' ',
+    empty: b"",
+    format: [],
+    widths: None,
+    delimiter: b'\n',
+  }
+  rows.write(
+    Some({ fields: [b"a", b"left"], key: b"a", }),
+    Some({ fields: [b"a", b"right"], key: b"a", }),
   )
   assert_true(
     try {

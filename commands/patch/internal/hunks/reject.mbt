@@ -1,7 +1,7 @@
 ///|
 fn reject_line(output : StringBuilder, prefix : String, line : Line) -> Unit {
   output.write_string(prefix)
-  output.write_string(line.value)
+  output.write_string(@bytere.text(line.value))
   if line.terminated {
     output.write_char('\n')
   }

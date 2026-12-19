@@ -2,6 +2,7 @@
 
 Shared MoonBit libraries for command parsing, byte streams, filesystem access,
 HTTP transport and command-language execution.
+The `compare` package opens two inputs for the duration of a comparison and provides the order-check policy shared by `comm` and `join`. `ParsedArgs::ordered_options` pairs options with their values in command-line order.
 The `archivefs` package can enumerate portable input paths in sorted or filesystem order without reading their contents. Each operand can set recursion and exclude entries before traversal. The package can extract regular files by basename and report which outputs it created. It validates the original member paths before writing.
 
 Archive collection can preserve relative source spellings and report missing operands individually. In that mode, repeated references to one regular-file path produce a hard-link member pointing to its first archived name. Pass `hard_dereference=true` to read and store each occurrence independently.

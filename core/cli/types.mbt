@@ -123,6 +123,22 @@ pub fn ParsedArgs::values(self : ParsedArgs, name : String) -> Array[String] {
 }
 
 ///|
+/// Iterate canonical names and their values in command-line order, including
+/// bare occurrences of options that accept an optional value.
+pub fn ParsedArgs::ordered_options(
+  self : ParsedArgs,
+) -> Iter[(String, String?)] {
+  let indices : Map[String, Int32] = Map([])
+  self.order
+  .iter()
+  .map(name => {
+    let i = indices.get(name).unwrap_or(0)
+    indices[name] = i + 1
+    (name, self.occurrences[name][i])
+  })
+}
+
+///|
 pub fn ParsedArgs::last_occurrence(
   self : ParsedArgs,
   names : Array[String],

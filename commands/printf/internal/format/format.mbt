@@ -1,7 +1,5 @@
 ///|
-/// Result of decoding one backslash escape sequence.
-priv enum EscapeOutput {
-  Out(Array[Byte])
+priv suberror FormatEnd {
   Stop
   Invalid(String)
 }
@@ -35,17 +33,16 @@ fn push_string_utf8(out : Array[Byte], s : String) -> Unit {
 }
 
 ///|
-/// Decode the escape sequence whose backslash sits at `start`. Returns the
-/// output and the number of characters consumed (including the backslash).
-/// Octal accepts `\NNN` and `\0NNN`, hex `\xHH`, Unicode `\uHHHH`/`\UHHHHHHHH`,
-/// and `\c` stops all output. Unknown escapes pass through literally.
-fn decode_escape(
+/// Write the escape at `start` and return the number of characters consumed.
+fn emit_escape(
+  out : Array[Byte],
   chars : Array[Char],
   start : Int32,
   in_b~ : Bool = false,
-) -> (EscapeOutput, Int32) {
+) -> Int32 raise FormatEnd {
   if start + 1 >= chars.length() {
-    return (Out([b'\\']), 1)
+    out.push(b'\\')
+    return 1
   }
   let e = chars[start + 1]
   let simple : Int32 = match e {
@@ -63,10 +60,11 @@ fn decode_escape(
     _ => -1
   }
   if simple >= 0 {
-    return (Out([simple.to_byte()]), 2)
+    out.push(simple.to_byte())
+    return 2
   }
   if e == 'c' {
-    return (Stop, 2)
+    raise Stop
   }
   if e is ('0'..<='7') {
     // FORMAT strings take up to three octal digits total (`\101`, and `\010`
@@ -84,7 +82,8 @@ fn decode_escape(
       i += 1
       count += 1
     }
-    return (Out([(value % 256).to_byte()]), i - start)
+    out.push((value % 256).to_byte())
+    return i - start
   }
   if e == 'x' {
     let mut i = start + 2
@@ -96,9 +95,10 @@ fn decode_escape(
       count += 1
     }
     if count == 0 {
-      return (Invalid("printf: missing hexadecimal number in escape"), 2)
+      raise Invalid("printf: missing hexadecimal number in escape")
     }
-    return (Out([value.to_byte()]), 2 + count)
+    out.push(value.to_byte())
+    return 2 + count
   }
   if e == 'u' || e == 'U' {
     let need = if e == 'u' { 4 } else { 8 }
@@ -106,50 +106,27 @@ fn decode_escape(
     for k in 0..<need {
       let idx = start + 2 + k
       if idx >= chars.length() || hex_val(chars[idx]) < 0 {
-        return (Invalid("printf: missing hexadecimal number in escape"), 2)
+        raise Invalid("printf: missing hexadecimal number in escape")
       }
       value = value * 16 + hex_val(chars[idx])
     }
     if value >= 0xD800 && value <= 0xDFFF {
-      // Surrogates are rejected like GNU printf...
-      return (
-        Invalid("printf: invalid universal character name \\\{e}"),
-        2 + need,
-      )
+      raise Invalid("printf: invalid universal character name \\\{e}")
     }
     match value.to_char() {
-      Some(c) => {
-        let out : Array[Byte] = []
-        push_char_utf8(out, c)
-        (Out(out), 2 + need)
-      }
-      None => {
-        // ...while complete but out-of-range names pass through literally.
-        let out : Array[Byte] = []
-        out.push(b'\\')
-        push_char_utf8(out, e)
-        for k in 0..<need {
-          push_char_utf8(out, chars[start + 2 + k])
+      Some(c) => push_char_utf8(out, c)
+      None =>
+        // Complete out-of-range names pass through literally.
+        for k in start..<(start + 2 + need) {
+          push_char_utf8(out, chars[k])
         }
-        (Out(out), 2 + need)
-      }
     }
+    2 + need
   } else {
-    // Unknown escape: print backslash and the character literally.
-    let out : Array[Byte] = []
     out.push(b'\\')
     push_char_utf8(out, e)
-    (Out(out), 2)
+    2
   }
-}
-
-///|
-fn repeat_char(c : Char, n : Int32) -> String {
-  let sb = StringBuilder()
-  for _ in 0..<n {
-    sb.write_char(c)
-  }
-  sb.to_string()
 }
 
 ///|
@@ -164,7 +141,7 @@ fn apply_precision(body : String, prec : Int32?) -> String {
       if body.length() >= p {
         body
       } else {
-        repeat_char('0', p - body.length()) + body
+        "0".repeat(p - body.length()) + body
       }
     }
     None => body
@@ -187,11 +164,11 @@ fn pad_field(
       if content.length() >= w {
         content
       } else if minus {
-        content + repeat_char(' ', w - content.length())
+        content + " ".repeat(w - content.length())
       } else if zero {
-        prefix + repeat_char('0', w - content.length()) + body
+        prefix + "0".repeat(w - content.length()) + body
       } else {
-        repeat_char(' ', w - content.length()) + content
+        " ".repeat(w - content.length()) + content
       }
     None => content
   }
@@ -201,7 +178,7 @@ fn pad_field(
 /// Append raw bytes into `out`, space-padded to `width` bytes.
 fn emit_padded_bytes(
   out : Array[Byte],
-  bytes : Array[Byte],
+  bytes : BytesView,
   width : Int32?,
   minus : Bool,
 ) -> Unit {
@@ -214,7 +191,9 @@ fn emit_padded_bytes(
       out.push(b' ')
     }
   }
-  out.append(bytes)
+  for byte in bytes {
+    out.push(byte)
+  }
   if pad > 0 && minus {
     for _ in 0..<pad {
       out.push(b' ')

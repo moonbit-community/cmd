@@ -29,7 +29,7 @@ Use C-locale byte ordering by default. Numeric, general numeric, human, month, v
 | `-o VALUE`, `--output VALUE` | Write named output; - is a literal filename. |
 | `-S VALUE`, `--buffer-size VALUE` | Sorting budget; default 64 MiB; bare numbers use KiB. |
 | `-u`, `--unique` | Keep one record per equal comparison key. |
-| `-k VALUE`, `--key VALUE` | Select the comparison field or range. |
+| `-k VALUE`, `--key VALUE` | Select a key range. Local ordering modifiers override global ones. |
 | `-t VALUE`, `--field-separator VALUE` | Use this byte as the field separator. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
@@ -50,6 +50,8 @@ Version sorting compares numeric runs by value, places a tilde before the end of
 
 Version sorting uses the comparator in the `cli/core` dependency declared by this module.
 
+- `-k` character positions can extend past a field boundary. A key with its own ordering modifiers ignores global ordering options. `-h` compares unit ranks and exact decimal values.
+- `-c` reports the input name, record number and original bytes of the first disorder. `-C` checks silently.
 - Sorting uses a default 64 MiB accounted buffer and temporary runs; this is not an RSS limit. Nonzero percentage budgets are unsupported.
 - Merge-only output over existing files can be refused when source/output identity cannot be established. Use a new output path.
 

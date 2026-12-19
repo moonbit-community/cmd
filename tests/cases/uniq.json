@@ -2,6 +2,69 @@
   "schema": 2,
   "cases": [
     {
+      "id": "uniq-zero-fields-embedded-newlines",
+      "command": "uniq",
+      "args": [
+        "-z",
+        "-f1"
+      ],
+      "stdin_hex": "610a7800620a7900630a7900",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "zero-terminated",
+        "skip-fields"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_hex": "610a7800620a7900"
+    },
+    {
+      "id": "uniq-max-skip-after-field",
+      "command": "uniq",
+      "args": [
+        "-f1",
+        "-s2147483647"
+      ],
+      "stdin_text": "x a\nx b\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "skip-fields",
+        "skip-chars"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "x a\n"
+    },
+    {
+      "id": "uniq-max-width-after-skip",
+      "command": "uniq",
+      "args": [
+        "-s1",
+        "-w2147483647"
+      ],
+      "stdin_text": "x a\nx b\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "coverage": [
+        "skip-chars",
+        "check-chars"
+      ],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "x a\nx b\n"
+    },
+    {
       "id": "phase3-uniq-adjacent",
       "command": "uniq",
       "args": [],
@@ -207,7 +270,7 @@
         "version"
       ],
       "source_version": "workspace cli/uniq@0.2.6 metadata contract",
-      "expected_stdout_text": "uniq 0.2.11\n",
+      "expected_stdout_text": "uniq 0.2.12\n",
       "expected_stderr_text": ""
     },
     {

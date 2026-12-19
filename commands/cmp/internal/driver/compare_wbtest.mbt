@@ -19,19 +19,7 @@ async fn quiet_comparison(
     }
   })
   defer right.close()
-  compare_readers(
-    left,
-    right,
-    "left",
-    "right",
-    true,
-    false,
-    limit,
-    skips.0,
-    skips.1,
-    false,
-    1,
-  )
+  compare_readers(left, right, "left", "right", Quiet, limit, skips.0, skips.1)
 }
 
 ///|
@@ -108,18 +96,6 @@ async test "cmp quiet mismatch returns before a later read failure" {
   })
   defer right.close()
   assert_true(
-    compare_readers(
-      left,
-      right,
-      "left",
-      "right",
-      true,
-      false,
-      None,
-      0L,
-      0L,
-      false,
-      1,
-    ),
+    compare_readers(left, right, "left", "right", Quiet, None, 0L, 0L),
   )
 }
