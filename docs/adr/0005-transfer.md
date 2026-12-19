@@ -439,6 +439,12 @@ Curl -O -J exclusively creates eligible 2xx/3xx server-selected names and keeps
 the first name across retries. Existing names fail unchanged. Selected 404/500
 responses use ordinary URL-derived output. With `-f`, included headers can open the destination before the status rejects the body. When waiting for a server-selected name, curl keeps included headers until the name or the first body bytes arrive.
 
+For a positive resume offset, both commands validate the 206 byte range before
+appending. [RFC 9110 §14](https://www.rfc-editor.org/rfc/rfc9110.html#section-14)
+defines case-insensitive range units and decimal positions. The transport
+checks the span against the admitted length. The command checks the body
+actually received, including chunked and close-delimited responses.
+
 Wget resumes from the actual selected file. A 206 must match Content-Range
 before writing and finish with the declared span. A 200 skips retained prefix
 bytes; a shorter complete known-length response preserves them. A 416 does not
@@ -469,7 +475,7 @@ remains separate from local parser and wire tests.
 
 Implementation: [wire](../../core/netops/http_wire.mbt),
 [exchange scope](../../core/netops/exchange.mbt),
-[serialization](../../core/netops/exchange_request.mbt),
+[serialization](../../core/netops/http_wire_request.mbt),
 [curl transfer](../../commands/curl/internal/download/transfer.mbt),
 [wget transfer](../../commands/wget/internal/download/transfer.mbt),
 [curl output](../../commands/curl/internal/download/transfer_sink.mbt),

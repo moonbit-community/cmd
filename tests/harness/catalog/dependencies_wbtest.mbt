@@ -78,6 +78,7 @@ async test "workspace dependency manifests keep one async baseline and the selec
     "cli/core@0.11.73", "cli/core@0.11.74", "cli/core@0.11.75", "cli/core@0.11.77",
     "cli/core@0.11.78", "cli/core@0.11.79", "cli/core@0.11.80", "cli/core@0.11.81",
     "cli/core@0.11.82", "cli/core@0.11.83", "cli/core@0.11.84", "cli/core@0.11.85",
+    "cli/core@0.11.86",
   ]
   let contracts = commands().map(contract => contract.name)
   contracts.sort()

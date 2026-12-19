@@ -1,5 +1,5 @@
 ///|
-fn wire_skip_ows(value : String, start : Int32) -> Int32 {
+fn wire_skip_ows(value : StringView, start : Int32) -> Int32 {
   let mut index = start
   while index < value.length() && value.code_unit_at(index) is (' ' | '\t') {
     index += 1
@@ -9,7 +9,7 @@ fn wire_skip_ows(value : String, start : Int32) -> Int32 {
 
 ///|
 fn wire_extension_token(
-  value : String,
+  value : StringView,
   start : Int32,
 ) -> Int32 raise TransferError {
   let mut index = start
@@ -17,14 +17,14 @@ fn wire_extension_token(
         !(value.code_unit_at(index) is (' ' | '\t' | ';' | '=')) {
     index += 1
   }
-  guard wire_token(value[start:index].to_owned()) else {
+  guard wire_token(value[start:index]) else {
     raise transfer_error(ReceiveFailure, "invalid HTTP chunk extension token")
   }
   index
 }
 
 ///|
-fn wire_chunk_extensions(value : String) -> Unit raise TransferError {
+fn wire_chunk_extensions(value : StringView) -> Unit raise TransferError {
   let mut index = 0
   while index < value.length() {
     guard value.code_unit_at(index) == ';' else {

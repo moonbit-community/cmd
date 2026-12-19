@@ -40,9 +40,13 @@ pub fn cookie_longest_suffix(host : String) -> String {
   // Match libpsl 0.21.2's bounded rightmost-nine-label search. Checking the
   // host from left to right is essential for non-contiguous listed suffixes
   // such as forgot.his.name and name, where his.name itself is not listed.
-  let labels = host.split(".").map(label => label.to_owned()).to_array()
-  let start = (labels.length() - 9).max(0)
-  let mut domain = labels[start:].join(".")
+  let mut domain = for labels = 0, end = host.length() {
+    if labels == 9 {
+      break host[end + 1:].to_owned()
+    }
+    guard host[:end].rev_find(".") is Some(dot) else { break host }
+    continue labels + 1, dot
+  }
   while !cookie_public_suffix(domain) {
     match domain.find(".") {
       Some(dot) => domain = domain[dot + 1:].to_owned()
@@ -53,15 +57,18 @@ pub fn cookie_longest_suffix(host : String) -> String {
 }
 
 ///|
-fn cookie_ipv4_spelling(domain : String) -> Bool {
-  domain.split(".").count() == 4 &&
-  domain
-  .split(".")
-  .all(part => {
-    !part.is_empty() &&
-    (part.length() == 1 || !part.has_prefix("0")) &&
-    part.iter().all(c => c >= '0' && c <= '9')
-  })
+fn cookie_ipv4_spelling(domain : StringView) -> Bool {
+  let mut count = 0
+  for part in domain.split(".") {
+    if count == 4 ||
+      part.is_empty() ||
+      (part.length() > 1 && part.has_prefix("0")) ||
+      !part.iter().all(c => c >= '0' && c <= '9') {
+      return false
+    }
+    count += 1
+  }
+  count == 4
 }
 
 ///|
@@ -76,9 +83,7 @@ pub fn cookie_ip_literal(domain : String) -> Bool {
       return false
     }
     if domain.contains(".") &&
-      !cookie_ipv4_spelling(
-        domain[domain.rev_find(":").unwrap() + 1:].to_owned(),
-      ) {
+      !cookie_ipv4_spelling(domain[domain.rev_find(":").unwrap() + 1:]) {
       return false
     }
     "[" + domain + "]:0"

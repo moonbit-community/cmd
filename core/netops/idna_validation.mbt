@@ -1,10 +1,8 @@
 ///|
 fn idna_basic_label(
-  label : String,
+  characters : Array[Char],
   transitional : Bool,
 ) -> Unit raise HostNameError {
-  let characters = label.iter().to_array()
-  guard @normalization.nfc(label) == label else { raise InvalidName }
   if characters.is_empty() {
     return
   }
@@ -56,7 +54,6 @@ fn idna_bidi_allowed(characters : Array[Char]) -> Bool {
   if !classes.iter().any(value => value is (Right | ArabicRight | ArabicNumber)) {
     return true
   }
-  guard !classes.is_empty() else { return true }
   let rtl = match classes[0] {
     Left => false
     Right | ArabicRight => true
@@ -82,8 +79,9 @@ fn idna_bidi_allowed(characters : Array[Char]) -> Bool {
 }
 
 ///|
-fn idna_nontransitional_label(label : String) -> Unit raise HostNameError {
-  let characters = label.iter().to_array()
+fn idna_nontransitional_label(
+  characters : Array[Char],
+) -> Unit raise HostNameError {
   for index, character in characters {
     match idna_category(character) {
       Valid => ()

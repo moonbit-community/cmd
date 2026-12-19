@@ -55,16 +55,22 @@ pub async fn ResponseBodyReader::write(
   bytes : Bytes,
   output : async (Bytes) -> Unit,
 ) -> Unit {
+  if bytes.is_empty() {
+    return
+  }
   self.received += bytes.length().to_int64()
   if self.rate > 0L {
-    let remaining = self.received * 1000L / self.rate -
-      (@async.now() - self.start)
-    if remaining > 0L {
-      if self.deadline is Some(limit) && @async.now() + remaining >= limit {
-        @async.sleep((limit - @async.now()).max(0L).to_int())
-        raise transfer_error(TimeoutFailure, "Operation timed out")
+    let due = self.start + self.received * 1000L / self.rate
+    let until = if self.deadline is Some(limit) { due.min(limit) } else { due }
+    for ;; {
+      let remaining = until - @async.now()
+      if remaining <= 0L {
+        break
       }
-      @async.sleep(remaining.to_int())
+      @async.sleep(remaining.min(@int.MAX_VALUE.to_int64()).to_int())
+    }
+    if self.deadline is Some(limit) && @async.now() >= limit {
+      raise transfer_error(TimeoutFailure, "Operation timed out")
     }
   }
   if self.coding is Identity {

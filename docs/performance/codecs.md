@@ -280,6 +280,21 @@ converter controls and the [raw command scenario](../../tests/scenarios/network/
 establish different layers of correctness. [ADR-0005](../adr/0005-transfer.md#international-url-hosts)
 owns input, proxy and cookie boundaries.
 
+## HTTP framing and payloads
+
+The [wire reader](../../core/netops/http_wire.mbt) scans each pending block
+for LF and retains the unfinished line across reads. Line work is linear in
+the bytes examined. The reader bounds one line at 65,536 bytes before LF
+and the cumulative response headers at 1 MiB. Repeated fields keep their
+original order and join once per name. Set-Cookie fields stay separate.
+
+A whole payload block can pass directly to the consumer. A slice shares a
+block with framing or later data, so the reader copies that slice. The
+[exchange tests](../../core/netops/exchange_wbtest.mbt) exercise bounded
+reads and termination inside each stage of a chunk. The
+[wire tests](../../core/netops/http_wire_wbtest.mbt) check the line limit,
+callback failures and the distinction between chunk and payload bytes.
+
 ## Wget cookie selection and persistence
 
 Physical response callbacks in `core/netops` carry bytes through the command's

@@ -34,6 +34,16 @@ pub fn ResponseScope::incomplete_error(self : ResponseScope) -> TransferError {
 }
 
 ///|
+fn range_number(
+  value : StringView,
+  field : String,
+) -> Int64 raise TransferError {
+  wire_content_length(value) catch {
+    _ => raise transfer_error(ProtocolFailure, "invalid resumed range " + field)
+  }
+}
+
+///|
 /// Validate a 206 range before a command appends any bytes to its output.
 pub fn ResponseScope::resumed_range(
   self : ResponseScope,
@@ -43,25 +53,21 @@ pub fn ResponseScope::resumed_range(
     return (0L, None)
   }
   guard self.header("Content-Range") is Some(value) &&
-    value.has_prefix("bytes ") else {
+    value.split_once(" ") is Some((unit, range)) &&
+    unit.to_lower() == "bytes" else {
     raise transfer_error(
       ProtocolFailure,
       "resumed response has no byte Content-Range",
     )
   }
-  let range = value[6:]
   guard range.find("-") is Some(dash) &&
     range.find("/") is Some(slash) &&
     dash > 0 &&
     slash > dash + 1 else {
     raise transfer_error(ProtocolFailure, "invalid resumed Content-Range")
   }
-  let start = @string.parse_int64(range[:dash]) catch {
-    _ => raise transfer_error(ProtocolFailure, "invalid resumed range start")
-  }
-  let end = @string.parse_int64(range[dash + 1:slash]) catch {
-    _ => raise transfer_error(ProtocolFailure, "invalid resumed range end")
-  }
+  let start = range_number(range[:dash], "start")
+  let end = range_number(range[dash + 1:slash], "end")
   guard start == offset && end >= start else {
     raise transfer_error(
       ProtocolFailure,
@@ -70,9 +76,7 @@ pub fn ResponseScope::resumed_range(
   }
   let total = range[slash + 1:]
   if total != "*" {
-    let total = @string.parse_int64(total) catch {
-      _ => raise transfer_error(ProtocolFailure, "invalid resumed range length")
-    }
+    let total = range_number(total, "length")
     guard total > end else {
       raise transfer_error(
         ProtocolFailure,
@@ -80,13 +84,14 @@ pub fn ResponseScope::resumed_range(
       )
     }
   }
-  if self.content_length() is Some(length) && length != end - start + 1L {
+  let span = end - start + 1L
+  if self.content_length() is Some(length) && length != span {
     raise transfer_error(
       ProtocolFailure,
       "resumed range and Content-Length disagree",
     )
   }
-  (offset, Some(end - start + 1L))
+  (offset, Some(span))
 }
 
 ///|

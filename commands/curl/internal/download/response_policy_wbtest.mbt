@@ -14,49 +14,38 @@ test "curl redirected stdin requires rewind only after payload was sent" {
 }
 
 ///|
-async test "final header EOF retains completed fields" {
+async test "curl accepts EOF after a partial first field without delivering body bytes" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let server = serve_raw_response(group, "HTTP/1.1 200 OK\r\nContent-Len")
-      let result = try
-        transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
-          DiscardOutput,
-          options(),
-        )
-      catch {
-        @netops.TransferError(kind~, context~, ..) => {
-          assert_eq(kind, ReceiveFailure)
-          assert_eq(context, Some(failure_context(ResponseHeaders)))
-          None
-        }
-        error => raise error
-      } noraise {
-        result => Some(result.received)
-      }
-      assert_eq(result, Some(0L))
+      let result = transfer(
+        "http://127.0.0.1:\{server.addr.port()}/",
+        DiscardOutput,
+        options(),
+      )
+      assert_eq(result.received, 0L)
     })
   })
 }
 
 ///|
-async test "Wget  accepts only calibrated chunk EOF states" {
+async test "curl rejects incomplete chunk framing and counts only delivered bytes" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       for
-        (body, delivered, _wget_success) in [
-          ("", 0L, false),
-          ("5\r\n", 0L, true),
-          ("9\r\nhello", 5L, true),
-          ("5\r\nhello", 5L, false),
-          ("5\r\nhello\r\n", 5L, false),
-          ("5\r\nhello\r\n0\r\nX-Trailer: yes\r\n", 5L, true),
+        (body, delivered) in [
+          ("", 0L),
+          ("5\r\n", 0L),
+          ("9\r\nhello", 5L),
+          ("5\r\nhello", 5L),
+          ("5\r\nhello\r\n", 5L),
+          ("5\r\nhello\r\n0\r\nX-Trailer: yes\r\n", 5L),
         ] {
         let server = serve_raw_response(
           group,
           "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n" + body,
         )
-        let result = try
+        try
           transfer(
             "http://127.0.0.1:\{server.addr.port()}/",
             DiscardOutput,
@@ -75,13 +64,11 @@ async test "Wget  accepts only calibrated chunk EOF states" {
                 ),
               ),
             )
-            None
           }
           error => raise error
         } noraise {
-          result => Some(result.received)
+          _ => fail("curl accepted an incomplete chunked body")
         }
-        assert_eq(result, None)
       }
     })
   })
