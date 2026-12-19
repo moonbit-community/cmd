@@ -7,7 +7,7 @@ pub fn Regex::byte_prefix_start(
   start : Int32,
   end : Int32,
 ) -> Int32? {
-  match self.pre {
+  match self.prefix.filter() {
     Some(@automata.Prefilter::ByteSet(set)) =>
       if start < end && set.contains(hay[start]) {
         Some(start)

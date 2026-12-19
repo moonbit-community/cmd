@@ -33,13 +33,13 @@ async test "adaptive fixed counts preserve folding inversion and partial LF or N
         let errors = CapturedOutput::new()
         let options = {
           ..streaming_options(),
-          count: true,
+          output: Count,
           invert,
           ignore_case,
           zero_terminated: delimiter == b'\x00',
           binary_mode: Text,
         }
-        let sources = patterns.map(pattern => bytes_as_string(pattern))
+        let sources = patterns.map(pattern => @bytere.text(pattern))
         if ignore_case {
           for index in 0..<sources.length() {
             sources[index] = sources[index].to_upper()
@@ -77,7 +77,7 @@ async test "adaptive span output retains longest ties byte offsets and chunk bou
     binary_mode: Text,
   }
   let matcher = compile_matcher(
-    patterns.map(pattern => bytes_as_string(pattern)),
+    patterns.map(pattern => @bytere.text(pattern)),
     options,
   )
   let input = @io.MemoryReader(writer => {
@@ -128,7 +128,7 @@ async test "adaptive sets containing delimiters cannot count cross-record matche
     let errors = CapturedOutput::new()
     let options = {
       ..streaming_options(),
-      count: true,
+      output: Count,
       binary_mode: Text,
       zero_terminated: delimiter == b'\x00',
     }

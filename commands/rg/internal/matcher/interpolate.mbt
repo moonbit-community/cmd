@@ -21,9 +21,8 @@ fn find_cap_ref(rep : Bytes, i : Int32) -> (CapRef, Int32)? {
     return None
   }
   let mut j = i + 1
-  let mut brace = false
-  if rep[j] == b'{' {
-    brace = true
+  let brace = rep[j] == b'{'
+  if brace {
     j += 1
   }
   let mut cap_end = j
@@ -33,37 +32,23 @@ fn find_cap_ref(rep : Bytes, i : Int32) -> (CapRef, Int32)? {
   if cap_end == j {
     return None
   }
-  let name_buf = StringBuilder()
-  for k in j..<cap_end {
-    name_buf.write_char(rep[k].to_int().unsafe_to_char())
+  if brace && (cap_end == n || rep[cap_end] != b'}') {
+    return None
   }
-  let name = name_buf.to_string()
-  if brace {
-    if !(cap_end < n && rep[cap_end] == b'}') {
-      return None
-    }
-    cap_end += 1
-  }
-  let mut is_num = true
+  let end = if brace { cap_end + 1 } else { cap_end }
   let mut num = 0
-  for c in name {
-    if c >= '0' && c <= '9' {
-      let d = c.to_int() - '0'.to_int()
-      if num > (0x7FFFFFFF - d) / 10 {
-        is_num = false
-        break
+  for byte in rep[j:cap_end] {
+    let d = byte.to_int() - 48
+    if d < 0 || d > 9 || num > (0x7FFFFFFF - d) / 10 {
+      let name = StringBuilder(capacity=cap_end - j)
+      for c in rep[j:cap_end] {
+        name.write_char(c.to_int().unsafe_to_char())
       }
-      num = num * 10 + d
-    } else {
-      is_num = false
-      break
+      return Some((Named(name.to_string()), end))
     }
+    num = num * 10 + d
   }
-  if is_num {
-    Some((Number(num), cap_end))
-  } else {
-    Some((Named(name), cap_end))
-  }
+  Some((Number(num), end))
 }
 
 ///|
@@ -79,17 +64,9 @@ pub fn interpolate(
   let n = replacement.length()
   let mut i = 0
   while i < n {
-    // Find the next '$'.
-    let mut j = i
-    while j < n && replacement[j] != b'$' {
-      j += 1
-    }
-    if j == n {
-      break
-    }
-    for k in i..<j {
-      dst.write_byte(replacement[k])
-    }
+    guard replacement[i:].find(b"$") is Some(relative) else { break }
+    let j = i + relative
+    dst.write_bytesview(replacement[i:j])
     i = j
     if i + 1 < n && replacement[i + 1] == b'$' {
       dst.write_byte(b'$')
@@ -110,7 +87,5 @@ pub fn interpolate(
       }
     }
   }
-  for k in i..<n {
-    dst.write_byte(replacement[k])
-  }
+  dst.write_bytesview(replacement[i:])
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "grep",
-  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:color:0}}\n{{help:directories:0}}\n{{help:devices:0}}\n{{help:exclude-dir:0}}\n{{help:exclude-from:0}}\n{{help:line-buffered:0}}\n{{help:binary:0}}\n{{help:initial-tab:0}}\n{{help:numeric-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\n{{help:recursive-short-R:0}}\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
+  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:color:0}}\n{{help:directories:0}}\n{{help:devices:0}}\n{{help:exclude-dir:0}}\n{{help:exclude-from:0}}\n{{help:line-buffered:0}}\n{{help:binary:0}}\n{{help:initial-tab:0}}\n{{help:numeric-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\n{{help:recursive-short-R:0}}\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
   "catalog_options": [
     "after-context",
     "before-context",

@@ -143,10 +143,20 @@ pure MoonBit; upstream executables serve only as test oracles.
 The rg import pins rg.mbt 0.2.0 at
 `2727c25819b00ddd1a0e9b24f9cb683931d64edf`. Its algorithms, generated Unicode/
 encoding tables, author notices and package tests are retained in
-[commands/rg](../commands/rg/). Large corpus data and CLI-equivalent printer
-checks are integrated with the [shared test fixtures](../tests/fixtures/rg/README.md)
-and contract runner, without changing their expectations. This source pin differs from the ripgrep semantic
-oracle above. System access uses released public async APIs. Gzip search uses the
+[commands/rg](../commands/rg/). This source pin differs from the ripgrep semantic
+oracle above. The [regex corpus](../commands/rg/internal/regex/internal/testdata/fixtures/README.md)
+and [ignore fixtures](../commands/rg/internal/ignore/fixtures/) load from their
+owning packages. The ignore files retain the original bytes from commit
+`987cf02fc203b91b32e99dcd76da0802291bf454`, including the BOM.
+
+The [command cases](../tests/cases/rg.json) retain 44 printer checks with
+their original `rg_compat_*` aliases. Another 20 [driver tests](../commands/rg/internal/driver/printer_rg_compat_wbtest.mbt)
+inject paths, timing or byte streams. They preserve the expectations from
+the [imported printer samples](https://github.com/moonbit-community/cmd/tree/c048555482855b36eb7c5b62f688cd7bee201395/commands/rg/internal/printer/testdata/rg_compat).
+The printer reports per-file events with deterministic test timings. The
+`rg-json` process case also checks the final summary.
+
+System access uses released public async APIs. Gzip search uses the
 MoonBit streaming decoder. The removed experiment and migration ledgers remain recoverable
 from Git commit `65b4b7eea24c8215776c40721e1e00ad436268ce`.
 

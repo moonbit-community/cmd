@@ -77,5 +77,5 @@ async test "cancelled process reads still close pipes and reap the direct child"
   assert_true(result is None)
   ignore(process.finish())
   assert_true(process.complete.val)
-  assert_true(process.child.val is Some(child) && child.try_wait() is Some(_))
+  assert_true(process.child.try_wait() is Some(_))
 }

@@ -24,6 +24,12 @@ test "sed byte rejection preserves the full matcher for nullable alternatives ca
           assert_false(expected, msg=source)
         }
         assert_eq(prepared.matches(space), expected, msg=source)
+        if prepared.rejects(space) {
+          assert_true(space.content is Original(_))
+        }
+        assert_eq(space.text(), @bytere.text(bytes))
+        assert_true(space.content is Cached(_, _))
+        assert_eq(space.bytes(), bytes[:])
         let text_space = Space::from_text(@bytere.text(bytes[:]), false)
         assert_false(prepared.rejects(text_space))
         assert_eq(prepared.matches(text_space), expected, msg=source)

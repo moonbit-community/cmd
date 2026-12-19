@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-20
+
+- Development rejects conflicting `grep` matchers and lets `awk` read `/dev/stdin` with custom record separators. It also simplifies `sed` pattern storage and `rg` traversal, matching, decoding and output.
+
 ## 2026-12-19
 
 - Development fixes `sort` field offsets, key modifiers, human-readable order and disorder diagnostics, and `uniq` field handling with `-z` and large skip or width values. It also simplifies numeric formatting, expression evaluation, sorted joins, comparisons and patch application.

@@ -2,6 +2,24 @@
   "schema": 2,
   "cases": [
     {
+      "id": "awk-stdin-path-record-separator",
+      "command": "awk",
+      "args": [
+        "BEGIN {RS=\",\"} {print NR, $0}",
+        "/dev/stdin"
+      ],
+      "stdin_text": "a,b,c",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "1 a\n2 b\n3 c\n",
+      "expected_stderr_text": "",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1"
+    },
+    {
       "id": "awk-blank-regex-vs-default-cr",
       "command": "awk",
       "args": [
@@ -844,7 +862,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "awk 0.1.3\n",
+      "expected_stdout_text": "awk 0.1.4\n",
       "expected_stderr_text": ""
     },
     {
@@ -2453,7 +2471,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "awk 0.1.3\n",
+      "expected_stdout_text": "awk 0.1.4\n",
       "expected_stderr_text": ""
     },
     {

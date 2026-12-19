@@ -111,52 +111,40 @@ pub impl WriteColor for Ansi with fn set_hyperlink(self, link) {
 
 ///|
 pub impl WriteColor for Ansi with fn reset(self) {
-  ansi_reset(self.wtr)
+  ansi_write_code(self.wtr, reset_code)
 }
 
 ///|
-async fn ansi_write_str(wtr : &Write, s : String) -> Unit {
-  let n = s.length()
-  let buf = FixedArray::make(n, b'\x00')
-  for i in 0..<n {
-    buf[i] = s[i].to_byte()
-  }
-  wtr.write_slice(buf, 0, n)
-}
-
-///|
-async fn ansi_reset(wtr : &Write) -> Unit {
-  ansi_write_str(wtr, "\u{1B}[0m")
-}
+let reset_code : FixedArray[Byte] = [b'\x1b', b'[', b'0', b'm']
 
 ///|
 async fn ansi_set_hyperlink(wtr : &Write, link : HyperlinkSpec) -> Unit {
-  ansi_write_str(wtr, "\u{1B}]8;;")
+  wtr.write_bytes(b"\x1b]8;;")
   if link.uri is Some(uri) {
     wtr.write_bytes(uri)
   }
-  ansi_write_str(wtr, "\u{1B}\\")
+  wtr.write_bytes(b"\x1b\\")
 }
 
 ///|
 async fn ansi_set_color(wtr : &Write, spec : ColorSpec) -> Unit {
   if spec.reset {
-    ansi_reset(wtr)
+    ansi_write_code(wtr, reset_code)
   }
   if spec.bold {
-    ansi_write_str(wtr, "\u{1B}[1m")
+    wtr.write_bytes(b"\x1b[1m")
   }
   if spec.dimmed {
-    ansi_write_str(wtr, "\u{1B}[2m")
+    wtr.write_bytes(b"\x1b[2m")
   }
   if spec.italic {
-    ansi_write_str(wtr, "\u{1B}[3m")
+    wtr.write_bytes(b"\x1b[3m")
   }
   if spec.underline {
-    ansi_write_str(wtr, "\u{1B}[4m")
+    wtr.write_bytes(b"\x1b[4m")
   }
   if spec.strikethrough {
-    ansi_write_str(wtr, "\u{1B}[9m")
+    wtr.write_bytes(b"\x1b[9m")
   }
   if spec.fg_color is Some(c) {
     ansi_write_color(wtr, true, c, spec.intense)
@@ -167,77 +155,45 @@ async fn ansi_set_color(wtr : &Write, spec : ColorSpec) -> Unit {
 }
 
 ///|
-/// Formats a variable ANSI code like termcolor's `write_var_ansi_code!`:
-/// numbers are printed without leading zeros and joined by `;`, terminated
-/// by `m`.
-fn ansi_var_code(pre : String, codes : Array[Byte]) -> String {
-  let sb = StringBuilder()
-  sb.write_string(pre)
-  for i, code in codes {
-    if i > 0 {
-      sb.write_char(';')
-    }
-    sb.write_string(code.to_int().to_string())
-  }
-  sb.write_char('m')
-  sb.to_string()
-}
-
-///|
 async fn ansi_write_color(
   wtr : &Write,
   fg : Bool,
-  c : Color,
+  color : Color,
   intense : Bool,
 ) -> Unit {
-  let normal = (code : String) => {
-    if fg {
-      "\u{1B}[3\{code}m"
+  let prefix = if fg { "\u{1B}[38" } else { "\u{1B}[48" }
+  fn ascii(s : String) -> FixedArray[Byte] {
+    FixedArray::makei(s.length(), i => s[i].to_byte())
+  }
+  fn basic(index : Int32) -> FixedArray[Byte] {
+    if intense {
+      ascii("\{prefix};5;\{index + 8}m")
     } else {
-      "\u{1B}[4\{code}m"
+      let base = if fg { b'3' } else { b'4' }
+      [b'\x1b', b'[', base, (0x30 + index).to_byte(), b'm']
     }
   }
-  let bright = (code : String) => {
-    if fg {
-      "\u{1B}[38;5;\{code}m"
-    } else {
-      "\u{1B}[48;5;\{code}m"
-    }
+  let code = match color {
+    Ansi256(n) => ascii("\{prefix};5;\{n.to_int()}m")
+    Rgb(r, g, b) =>
+      ascii("\{prefix};2;\{r.to_int()};\{g.to_int()};\{b.to_int()}m")
+    Black => basic(0)
+    Red => basic(1)
+    Green => basic(2)
+    Yellow => basic(3)
+    Blue => basic(4)
+    Magenta => basic(5)
+    Cyan => basic(6)
+    White => basic(7)
   }
-  let custom256 = (n : Byte) => {
-    ansi_var_code(if fg { "\u{1B}[38;5;" } else { "\u{1B}[48;5;" }, [n])
+  ansi_write_code(wtr, code)
+}
+
+///|
+async fn ansi_write_code(wtr : &Write, code : FixedArray[Byte]) -> Unit {
+  if !wtr.try_write_slice(code, 0, code.length()) {
+    wtr.write_slice(code, 0, code.length())
   }
-  let custom_rgb = (r : Byte, g : Byte, b : Byte) => {
-    ansi_var_code(if fg { "\u{1B}[38;2;" } else { "\u{1B}[48;2;" }, [r, g, b])
-  }
-  let s = if intense {
-    match c {
-      Black => bright("8")
-      Blue => bright("12")
-      Green => bright("10")
-      Red => bright("9")
-      Cyan => bright("14")
-      Magenta => bright("13")
-      Yellow => bright("11")
-      White => bright("15")
-      Ansi256(n) => custom256(n)
-      Rgb(r, g, b) => custom_rgb(r, g, b)
-    }
-  } else {
-    match c {
-      Black => normal("0")
-      Blue => normal("4")
-      Green => normal("2")
-      Red => normal("1")
-      Cyan => normal("6")
-      Magenta => normal("5")
-      Yellow => normal("3")
-      White => normal("7")
-      Ansi256(n) => custom256(n)
-      Rgb(r, g, b) => custom_rgb(r, g, b)
-    }
-  }
-  ansi_write_str(wtr, s)
 }
 
 ///|
@@ -305,6 +261,6 @@ pub impl WriteColor for Buffer with fn set_hyperlink(self, link) {
 ///|
 pub impl WriteColor for Buffer with fn reset(self) {
   if self.ansi {
-    ansi_reset(self.bytes)
+    ansi_write_code(self.bytes, reset_code)
   }
 }

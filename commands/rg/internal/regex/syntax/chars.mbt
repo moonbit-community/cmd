@@ -33,7 +33,7 @@ fn cached_table(
   match cell.val {
     Some(t) => t
     None => {
-      let t = canonicalize_ranges(load(), unicode=true)
+      let t = canonicalize_ranges(load())
       cell.val = Some(t)
       t
     }

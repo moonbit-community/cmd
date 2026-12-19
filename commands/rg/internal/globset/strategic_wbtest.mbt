@@ -47,9 +47,8 @@ fn GlobStrategic::is_match_candidate(
       ends_with(suffix, byte_path)
     }
     RequiredExtension(ext) =>
-      candidate.ext == @utf8.encode(ext) &&
-      regex_is_match(self.re, candidate.path_arr)
-    Regex => regex_is_match(self.re, candidate.path_arr)
+      candidate.ext == @utf8.encode(ext) && candidate.matches_regex(self.re)
+    Regex => candidate.matches_regex(self.re)
   }
 }
 

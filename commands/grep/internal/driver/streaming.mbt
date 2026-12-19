@@ -386,7 +386,10 @@ async fn process_reader(
     }
   }
   let execution = options.execution(prefix_filename)
-  let emit_records = !(execution is Summary(_))
+  let emit_records = match execution {
+    Summary => false
+    MatchSpans | BatchedRecords | Records => true
+  }
   let unbounded = options.max_count is None
   for ;; {
     let reached = options.max_count is Some(limit) && selected_count >= limit
@@ -415,7 +418,7 @@ async fn process_reader(
         continue
       }
     }
-    if unbounded && execution is Summary(true) {
+    if unbounded && options.output is Count {
       selected_count += input.count_buffered(
         matcher,
         options.ignore_case,
@@ -452,10 +455,10 @@ async fn process_reader(
     let keep = !reached && (if options.invert { !matched } else { matched })
     if keep {
       selected_count += 1UL
-      if options.quiet {
+      if options.output is (Quiet | NonmatchingFiles) {
         return true
       }
-      if !options.count && options.files_with_matches {
+      if options.output is MatchingFiles {
         let entry = @buffer.Buffer()
         options.write_text(entry, Filename, path)
         entry.write_byte(if options.null_filename { 0 } else { b'\n' })
@@ -541,20 +544,21 @@ async fn process_reader(
   if input.binary && options.binary_mode == WithoutMatch {
     selected_count = 0UL
   }
-  if options.count || (options.files_without_match && selected_count == 0UL) {
+  if options.output is Count ||
+    (options.output is NonmatchingFiles && selected_count == 0UL) {
     let summary = @buffer.Buffer()
-    if options.files_without_match || prefix_filename {
+    if options.output is NonmatchingFiles || prefix_filename {
       options.write_text(summary, Filename, path)
       if options.null_filename {
         summary.write_byte(0)
-      } else if options.count {
+      } else if options.output is Count {
         options.write_field(summary, Separator, b":")
       }
     }
-    if options.count {
+    if options.output is Count {
       summary.write_string_utf8(selected_count.to_string())
     }
-    if options.count || !options.null_filename {
+    if options.output is Count || !options.null_filename {
       summary.write_byte(b'\n')
     }
     output.write(summary.to_bytes())

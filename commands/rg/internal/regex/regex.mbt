@@ -39,6 +39,40 @@ pub fn RegexConfig::default() -> RegexConfig {
 }
 
 ///|
+priv enum Prefix {
+  Exact(@automata.Prefilter)
+  Candidates(@automata.Prefilter?)
+}
+
+///|
+fn Prefix::filter(self : Prefix) -> @automata.Prefilter? {
+  match self {
+    Exact(filter) => Some(filter)
+    Candidates(filter) => filter
+  }
+}
+
+///|
+fn Prefix::from_hir(hir : @syntax.Hir) -> Prefix {
+  let seq = @syntax.Extractor::new().extract(hir)
+  seq.optimize_for_prefix_by_preference()
+  guard seq.literals() is Some(lits) && !lits.is_empty() else {
+    return Candidates(None)
+  }
+  let pre = @automata.Prefilter::new(lits.map(l => l.bytes))
+  // A prefix can replace the engine only when there are no remaining
+  // assertions or explicit captures to resolve.
+  if pre is Some(filter) &&
+    seq.is_exact() &&
+    hir.props.look_set.is_empty() &&
+    hir.props.explicit_captures_len == 0 {
+    Exact(filter)
+  } else {
+    Candidates(pre)
+  }
+}
+
+///|
 /// A compiled regular expression that searches byte haystacks with
 /// leftmost-first semantics (like Rust's regex crate).
 pub struct Regex {
@@ -47,9 +81,7 @@ pub struct Regex {
   priv fwd : @automata.LazyDfa
   priv mut rev : DeferredEngine[@automata.LazyDfa]
   priv dfa_state_limit : Int32
-  priv pre : @automata.Prefilter?
-  /// When true, the prefilter itself finds exact matches.
-  priv pre_is_exact : Bool
+  priv prefix : Prefix
   priv group_names : Array[String?]
   priv mut count_plan : BooleanPlanCache
 }
@@ -67,26 +99,8 @@ pub fn Regex::from_hir(
   hir : @syntax.Hir,
   config~ : RegexConfig = RegexConfig::default(),
 ) -> Regex raise RegexError {
-  // Build a prefilter from prefix literals.
-  let mut pre : @automata.Prefilter? = None
-  let mut pre_is_exact = false
-  let seq = @syntax.Extractor::new().extract(hir)
-  seq.optimize_for_prefix_by_preference()
-  if seq.literals() is Some(lits) && lits.length() > 0 {
-    pre = @automata.Prefilter::new(lits.map(l => l.bytes))
-    // Like regex-automata's `Pre::from_prefixes`: if the extracted prefixes
-    // are exact (e.g. 'foo', '[abc][123]' or 'foo|bar') and the regex has no
-    // captures or look-around, the prefilter is the regex.
-    if pre is Some(_) &&
-      seq.is_exact() &&
-      hir.props.look_set.is_empty() &&
-      hir.props.explicit_captures_len == 0 {
-      pre_is_exact = true
-    }
-  }
-  // Like regex-automata's meta regex, a regex that is just a literal search
-  // doesn't need a regex engine, so the NFA size limit doesn't apply to it.
-  let size_limit = if pre_is_exact { None } else { config.nfa_size_limit }
+  let prefix = Prefix::from_hir(hir)
+  let size_limit = if prefix is Exact(_) { None } else { config.nfa_size_limit }
   let nfa = @automata.compile_nfa(hir, config={
     ..@automata.NfaConfig::default(),
     size_limit,
@@ -107,8 +121,7 @@ pub fn Regex::from_hir(
     fwd: @automata.LazyDfa::new(nfa, state_limit=config.dfa_state_limit),
     rev: Pending(rev_nfa),
     dfa_state_limit: config.dfa_state_limit,
-    pre,
-    pre_is_exact,
+    prefix,
     group_names: nfa.group_names(),
     count_plan: Uninitialized,
   }
@@ -124,7 +137,7 @@ pub fn Regex::hir(self : Regex) -> @syntax.Hir {
 /// Returns true if this regex has a prefilter that is believed to make
 /// searching fast.
 pub fn Regex::is_accelerated(self : Regex) -> Bool {
-  match self.pre {
+  match self.prefix.filter() {
     Some(p) => p.is_fast()
     None => false
   }
@@ -140,8 +153,8 @@ pub fn Regex::count_exact_lines(
   end : Int32,
   term : Byte,
 ) -> Int64? {
-  if self.pre_is_exact {
-    Some(self.pre.unwrap().count_lines(hay, start, end, term))
+  if self.prefix is Exact(filter) {
+    Some(filter.count_lines(hay, start, end, term))
   } else {
     None
   }
@@ -178,8 +191,8 @@ pub fn Regex::search_half(
   end : Int32,
   earliest~ : Bool = false,
 ) -> Int32? {
-  if self.pre_is_exact {
-    let sp = self.pre.unwrap().find_span(hay, start, end)
+  if self.prefix is Exact(filter) {
+    let sp = filter.find_span(hay, start, end)
     return if sp == @automata.NO_SPAN {
       None
     } else {
@@ -194,7 +207,7 @@ pub fn Regex::search_half(
     end,
     false,
     earliest,
-    pre?=self.pre,
+    pre?=self.prefix.filter(),
   )
   if e == @automata.DFA_FAILED {
     let slots = FixedArray::make(2, -1)
@@ -209,7 +222,7 @@ pub fn Regex::search_half(
         false,
         earliest,
         slots,
-        pre?=self.pre,
+        pre?=self.prefix.filter(),
       ) {
       Some(slots[1])
     } else {
@@ -245,8 +258,8 @@ pub fn Regex::find_at(
   start : Int32,
   end : Int32,
 ) -> (Int32, Int32)? {
-  if self.pre_is_exact {
-    return self.pre.unwrap().find(hay, start, end)
+  if self.prefix is Exact(filter) {
+    return filter.find(hay, start, end)
   }
   let e = self.fwd.find_fwd(
     hay,
@@ -256,7 +269,7 @@ pub fn Regex::find_at(
     end,
     false,
     false,
-    pre?=self.pre,
+    pre?=self.prefix.filter(),
   )
   if e == @automata.DFA_FAILED {
     return self.find_pikevm(hay, hs, he, start, end)
@@ -265,11 +278,9 @@ pub fn Regex::find_at(
     return None
   }
   let s = self.reverse_engine().find_rev(hay, hs, he, start, e, true, false)
-  if s == @automata.DFA_FAILED {
-    return self.find_pikevm(hay, hs, he, start, end)
-  }
   if s < 0 {
-    // This should never happen: a forward match implies a reverse match.
+    // A forward match implies a reverse match. Fall back on a failed
+    // reverse search, including a DFA cache failure.
     return self.find_pikevm(hay, hs, he, start, end)
   }
   Some((s, e))
@@ -287,7 +298,17 @@ fn Regex::find_pikevm(
   let slots = FixedArray::make(2, -1)
   if self
     .pikevm_engine()
-    .search_slots(hay, hs, he, start, end, false, false, slots, pre?=self.pre) {
+    .search_slots(
+      hay,
+      hs,
+      he,
+      start,
+      end,
+      false,
+      false,
+      slots,
+      pre?=self.prefix.filter(),
+    ) {
     Some((slots[0], slots[1]))
   } else {
     None

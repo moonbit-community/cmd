@@ -95,6 +95,8 @@ Filesystem commands append child names to the supplied directory without collaps
 
 On Linux and macOS, `wc` sizes multiple count columns using the byte length of a regular file redirected to stdin.
 
+`grep` accepts repeated use of the same matcher flag. Combining distinct flags from `-G`, `-E`, `-F` and `-P` exits with status 2.
+
 For regular-file stdin, `grep -m` reads trailing context through positioned reads on Linux and macOS. The shared input remains at the end of the last selected record. Linux uses procfs to obtain the initial offset. On macOS start at byte zero. A detected mismatch returns status 2, but repeated identical records can hide a nonzero starting offset. Repeated `-` operands within the same invocation retain their position. Windows has no equivalent inherited descriptor view in the current Wasm host.
 
 Multi-source `mv` protects files already moved into the target directory, including from simple backup replacement. Numbered backups permit repeated names. Simple backups cannot replace the source itself. Local `curl` transfers reject a destination that resolves to the source file. `tar --index-file` rejects collisions with the archive, file lists and selected source files. Checks follow hard links and symbolic aliases for file writes. Redirected input identity is available on Linux with procfs and macOS. The checks assume stable directory entries during the operation.
@@ -246,7 +248,7 @@ identify the principal refusals and platform differences.
 | [rg](../commands/rg/README.md) | Unicode regex, ignore/glob/type filters, preprocessing, JSON and gzip search. | Explicit stdin on Windows. Single-threaded search. PCRE2, mmap and compression formats beyond gzip need separate implementations. |
 | [rm](../commands/rm/README.md) | File/tree removal, explicit prompts, root protection and `--one-file-system` on files, links and flat directories. | Recursive `--one-file-system` with a nested directory needs public filesystem device IDs. Terminal-sensitive prompts and partial effects retain the documented limits. |
 | [rmdir](../commands/rmdir/README.md) | Empty-directory removal and upward parent removal. | POSIX symlink and Windows junction behavior differ. |
-| [sed](../commands/sed/README.md) | BRE/ERE substitution, ASCII case conversion, transliteration, hold space, branches and multiline editing. Addresses include `0,/RE/`, `first~step`, `,+N`, `,~N` and case-insensitive `/RE/I`. `--posix` restricts subsequent scripts and regex syntax. It shares the `N` end-of-input rule with `POSIXLY_CORRECT`. `--debug` prints the program, execution trace and byte offsets of captures on stdout. `--sandbox` rejects file and execution commands and flags with GNU script locations. `l` supports configurable wrapping. `q N` and `Q N` set the exit status, `F` prints the filename and `z` clears pattern space. `-f -` reads a script from stdin. `-s` resets state per file, `-z` selects NUL records and `-u` limits input read-ahead. | Byte-oriented regexes. Script file and shell operations, multiline regex modifiers and in-place editing are unavailable. In-place editing requires ownership and mode preservation. Memory depends on the script. |
+| [sed](../commands/sed/README.md) | Scripts from `-e` and `-f` run in argument order. BRE/ERE substitution, ASCII case conversion, transliteration, hold space, branches and multiline editing. Addresses include `0,/RE/`, `first~step`, `,+N`, `,~N` and case-insensitive `/RE/I`. `--posix` restricts subsequent scripts and regex syntax. It shares the `N` end-of-input rule with `POSIXLY_CORRECT`. `--debug` prints the program, execution trace and byte offsets of captures on stdout. `--sandbox` rejects file and execution commands and flags with GNU script locations. `l` supports configurable wrapping. `q N` and `Q N` set the exit status, `F` prints the filename and `z` clears pattern space. `-f -` reads a script from stdin. `-s` resets state per file, `-z` selects NUL records and `-u` limits input read-ahead. | Byte-oriented regexes. Script file and shell operations, multiline regex modifiers and in-place editing are unavailable. In-place editing requires ownership and mode preservation. Memory depends on the script. |
 | [seq](../commands/seq/README.md) | Numeric ranges with a nonzero increment, custom separators, decimal precision from the first value and increment, equal width including leading zeroes and printf formatting. | Fixed numeric profile and bounded precision/exponents. |
 | [serve](../commands/serve/README.md) | Static GET/HEAD, index files, MIME types, persistent connections and public directory handlers. | Trusted stable roots; no TLS/ranges/listing or race-free confinement. |
 | [sh](../commands/sh/README.md) | Persistent sessions, expansions, pipelines, control flow and builtins. `-e` respects nested tests and AND/OR lists. `case` and pathnames support bracket classes. `test -ef` follows links on POSIX. | Windows rejects `-ef`. Partial shell grammar and descriptor/terminal/filesystem API boundaries. |
@@ -401,6 +403,7 @@ comment prompts exits 9. `-lf FILE` creates an entry log and `-la` appends. `-R`
 
 Compatibility and lint modes check selected GNU extensions and file hooks. `-o` writes validated source. `-p` reports evaluator steps. Interactive debugging, native library loading, arbitrary precision and GNU instruction profiles are unavailable.
 
+Both `-` and `/dev/stdin` select standard input with the streaming and pull readers.
 Ordinary LF records stream. CSV, custom record separators and main or dynamic
 `getline` can buffer standard input. With `-E` in these modes, write `./x=7`
 to address a file named `x=7`. Bare assignment-shaped names are rejected.
@@ -614,6 +617,7 @@ module-owned regression fixtures.
 
 The current rg implementation provides Unicode regex search, ignore/glob/type
 selection, encoding conversion, preprocessing and structured output.
+Default decoding recognizes UTF-16 byte order marks. `-E none` preserves the input bytes.
 Linux and macOS read a redirected regular file, pipe or socket by default and otherwise search the current directory. Windows requires a path or `-` for stdin. `-z` searches `.gz` and `.tgz` files, including concatenated gzip members. Other compressed formats, PCRE2,
 one-filesystem and byte-based DFA cache-limit requests reject. Compatibility
 flags for threads and mmap do not enable parallel search or memory mapping.

@@ -53,10 +53,3 @@ fn new_regex_any(pats : ArrayView[String]) -> @regex.Regex raise GlobError {
     e => raise GlobError(glob=None, kind=Regex(e.to_string()))
   }
 }
-
-///|
-/// Reports whether `re` matches anywhere in `hay`.
-fn regex_is_match(re : @regex.Regex, hay : FixedArray[Byte]) -> Bool {
-  let n = hay.length()
-  re.is_match_at(hay, 0, n, 0, n)
-}

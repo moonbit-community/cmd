@@ -2,6 +2,27 @@
   "schema": 2,
   "cases": [
     {
+      "id": "grep-conflicting-matchers",
+      "command": "grep",
+      "args": [
+        "-FE",
+        "x"
+      ],
+      "stdin_text": "x\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 2,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "grep: conflicting matchers specified\n",
+      "coverage": [
+        "fixed-strings",
+        "extended-regexp"
+      ],
+      "oracle": true
+    },
+    {
       "id": "grep-limit-context-shared-stdin",
       "command": "grep",
       "args": [],
@@ -1093,7 +1114,7 @@
         "help"
       ],
       "source_version": "workspace cli/grep@0.3.12 metadata contract",
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-99"
@@ -1117,7 +1138,7 @@
         "version"
       ],
       "source_version": "workspace cli/grep@0.3.12 metadata contract",
-      "expected_stdout_text": "grep 0.3.16\n",
+      "expected_stdout_text": "grep 0.3.17\n",
       "expected_stderr_text": ""
     },
     {
@@ -2006,7 +2027,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "grep 0.3.16\n",
+      "expected_stdout_text": "grep 0.3.17\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -4616,7 +4637,7 @@
         "LC_ALL": "C"
       },
       "expected_status": 0,
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
       "expected_stderr_text": "",
       "normalizations": [],
       "comparison": "contract",
@@ -4637,7 +4658,7 @@
         "LC_ALL": "C"
       },
       "expected_status": 0,
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
       "expected_stderr_text": "",
       "normalizations": [],
       "comparison": "contract",
@@ -4660,7 +4681,7 @@
         "LC_ALL": "C"
       },
       "expected_status": 0,
-      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
+      "expected_stdout_text": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n  -m --max-count  Stop after NUM selected lines per input.\n  --label  Use LABEL as the name for standard input.\n  -Z --null  Write NUL after each printed filename.\n  --group-separator  Use TEXT between context groups.\n  --no-group-separator  Omit context group separators.\n  --no-ignore-case  Use case-sensitive matching.\n  -q, --quiet, --silent  Suppress output.\n      --color[=WHEN], --colour[=WHEN]  color matches and output prefixes\n  -d, --directories=ACTION    handle directories with read, recurse, or skip\n  -D, --devices=ACTION        read or skip devices, FIFOs and sockets\n      --exclude-dir=GLOB      skip matching directories\n      --exclude-from=FILE     read exclusion patterns from FILE\n      --line-buffered         flush selected records immediately\n  -U, --binary                preserve input and output bytes\n  -T, --initial-tab           align prefixes and tab before content\n  -NUM                        use NUM lines of leading and trailing context\n      --help      display this help and exit\n  -V, --version  Print the command version.\n  -r, --recursive             recurse, following operand links\n  -R, --dereference-recursive follow all symbolic links during recursion\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
       "expected_stderr_text": "",
       "normalizations": [],
       "comparison": "contract",

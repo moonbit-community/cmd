@@ -1,30 +1,48 @@
 ///|
-pub(all) struct Space {
-  mut decoded : String?
-  data : BytesView?
+priv enum Content {
+  Original(BytesView)
+  Edited(String)
+  Cached(BytesView, String)
+}
+
+///|
+pub struct Space {
+  priv mut content : Content
   terminated : Bool
 }
 
 ///|
 pub fn Space::from_bytes(data : BytesView, terminated : Bool) -> Space {
-  { decoded: None, data: Some(data), terminated, }
+  { content: Original(data), terminated, }
 }
 
 ///|
 pub fn Space::from_text(text : String, terminated : Bool) -> Space {
-  { decoded: Some(text), data: None, terminated, }
+  { content: Edited(text), terminated, }
 }
 
 ///|
-// Only the decoded cache mutates. Hold and pattern spaces may share a value;
-// every content change creates a fresh space, retaining the immutable bytes.
+// Hold and pattern spaces can share immutable contents. A conversion only
+// populates the cache, while edits always create a new space.
 pub fn Space::text(self : Space) -> String {
-  match self.decoded {
-    Some(text) => text
-    None => {
-      let text = @bytere.text(self.data.unwrap())
-      self.decoded = Some(text)
+  match self.content {
+    Edited(text) | Cached(_, text) => text
+    Original(data) => {
+      let text = @bytere.text(data)
+      self.content = Cached(data, text)
       text
+    }
+  }
+}
+
+///|
+pub fn Space::bytes(self : Space) -> BytesView {
+  match self.content {
+    Original(data) | Cached(data, _) => data
+    Edited(text) => {
+      let bytes = FixedArray::makei(text.length(), i => text[i].to_byte()).unsafe_reinterpret_as_bytes()[:]
+      self.content = Cached(bytes, text)
+      bytes
     }
   }
 }

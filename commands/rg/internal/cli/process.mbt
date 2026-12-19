@@ -35,7 +35,6 @@ pub impl Show for CommandError with fn output(self, logger) {
 /// makes a well-behaved command exit.
 pub struct CommandReader {
   priv child : @sys.Process
-  priv mut eof : Bool
   priv mut closed : Bool
 }
 
@@ -49,7 +48,7 @@ pub async fn CommandReader::new(
   let child = @sys.Process::spawn(program, args, stdin_path?) catch {
     e => raise CommandIo(@sys.from_error(e))
   }
-  { child, eof: false, closed: false, }
+  { child, closed: false, }
 }
 
 ///|
@@ -67,8 +66,7 @@ pub async fn CommandReader::read(
     e => raise CommandIo(@sys.from_error(e))
   }
   if n == 0 {
-    self.eof = true
-    self.close()
+    self.finish(true)
   }
   n
 }
@@ -79,6 +77,14 @@ pub async fn CommandReader::read(
 /// ignored if the output wasn't read to the end (the command was most likely
 /// killed by the closed pipe).
 pub async fn CommandReader::close(self : CommandReader) -> Unit nocancel {
+  self.finish(false)
+}
+
+///|
+async fn CommandReader::finish(
+  self : CommandReader,
+  eof : Bool,
+) -> Unit nocancel {
   if self.closed {
     return
   }
@@ -89,7 +95,7 @@ pub async fn CommandReader::close(self : CommandReader) -> Unit nocancel {
   if status == 0 {
     return
   }
-  if !self.eof && stderr.length() == 0 {
+  if !eof && stderr.length() == 0 {
     return
   }
   raise CommandStderr(stderr)

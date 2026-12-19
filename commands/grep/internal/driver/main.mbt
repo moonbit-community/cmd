@@ -7,20 +7,39 @@ priv enum BinaryMode {
 }
 
 ///|
+priv enum Syntax {
+  Basic
+  Extended
+  FixedStrings
+  Perl
+}
+
+///|
+priv enum OutputMode {
+  Lines
+  Count
+  MatchingFiles
+  NonmatchingFiles
+  Quiet
+}
+
+///|
+priv enum Filename {
+  Auto
+  Always
+  Never
+}
+
+///|
 priv struct GrepOptions {
-  fixed : Bool
-  extended : Bool
+  syntax : Syntax
   only_matching : Bool
   ignore_case : Bool
   invert : Bool
   line_number : Bool
   byte_offset : Bool
-  count : Bool
-  files_with_matches : Bool
-  files_without_match : Bool
-  quiet : Bool
-  force_filename : Bool
-  no_filename : Bool
+  output : OutputMode
+  filename : Filename
   whole_line : Bool
   word : Bool
   line_buffered : Bool
@@ -72,15 +91,6 @@ fn split_lines(text : String) -> Array[String] {
 }
 
 ///|
-fn bytes_as_string(bytes : BytesView) -> String {
-  let output = StringBuilder(capacity=bytes.length())
-  for byte in bytes {
-    output.write_char(byte.to_int().unsafe_to_char())
-  }
-  output.to_string()
-}
-
-///|
 fn compile_matcher(
   patterns : Array[String],
   options : GrepOptions,
@@ -90,15 +100,15 @@ fn compile_matcher(
     return Unicode(
       @bytere.compile_utf8(
         patterns,
-        fixed=options.fixed,
-        extended=options.extended,
+        fixed=options.syntax is FixedStrings,
+        extended=options.syntax is (Extended | Perl),
         ignore_case=options.ignore_case,
       ),
       options.whole_line,
       options.word,
     )
   }
-  if options.fixed {
+  if options.syntax is FixedStrings {
     let literals = patterns.map(text => {
       let bytes = @utf8.encode(text)
       if options.ignore_case {
@@ -119,8 +129,8 @@ fn compile_matcher(
   for pattern in patterns {
     compiled.push(
       @bytere.compile(
-        bytes_as_string(@utf8.encode(pattern)),
-        extended=options.extended,
+        @bytere.argument(pattern),
+        extended=options.syntax is (Extended | Perl),
         grep_syntax=true,
         ignore_case=options.ignore_case,
       ).record_matcher(),
@@ -299,6 +309,24 @@ pub async fn run_main() -> Unit {
       return
     }
   }
+  let mut syntax : Syntax? = None
+  for
+    (name, kind) in [
+      ("basic-regexp", Basic),
+      ("extended-regexp", Extended),
+      ("fixed-strings", FixedStrings),
+      ("perl-regexp", Perl),
+    ] {
+    if parsed.contains(name) {
+      if syntax is Some(_) {
+        @stdio.stderr.text.write("grep: conflicting matchers specified\n")
+        @env.exit(2)
+        return
+      }
+      syntax = Some(kind)
+    }
+  }
+  let syntax = syntax.unwrap_or(Basic)
   let mut color = false
   let mut color_help = false
   for value in parsed.occurrences.get("color").unwrap_or([]) {
@@ -318,19 +346,12 @@ pub async fn run_main() -> Unit {
     let mut before : Int32? = None
     let mut after : Int32? = None
     let mut both = DEFAULT_BEFORE_CONTEXT
-    let positions : Map[String, Int32] = Map([])
-    for name in parsed.order {
-      if name == "context" ||
-        name == "before-context" ||
-        name == "after-context" {
-        let index = positions.get(name).unwrap_or(0)
-        let size = parse_context(parsed.occurrences[name][index].unwrap())
-        positions[name] = index + 1
-        match name {
-          "before-context" => before = Some(size)
-          "after-context" => after = Some(size)
-          _ => both = size
-        }
+    for (name, value) in parsed.ordered_options() {
+      match name {
+        "before-context" => before = Some(parse_context(value.unwrap()))
+        "after-context" => after = Some(parse_context(value.unwrap()))
+        "context" => both = parse_context(value.unwrap())
+        _ => ()
       }
     }
     let before = before.unwrap_or(both)
@@ -400,44 +421,32 @@ pub async fn run_main() -> Unit {
   } else {
     (None, None)
   }
-  let quiet = parsed.contains("quiet")
-  let listed = if quiet {
-    None
+  let output : OutputMode = if parsed.contains("quiet") {
+    Quiet
   } else {
-    parsed.last_occurrence(["files-with-matches", "files-without-match"])
-  }
-  let perl = parsed.contains("perl-regexp")
-  if perl &&
-    ["fixed-strings", "basic-regexp", "extended-regexp"].any(name => {
-      parsed.contains(name)
-    }) {
-    @stdio.stderr.text.write("grep: conflicting matchers specified\n")
-    @env.exit(2)
-    return
+    match
+      parsed.last_occurrence(["files-with-matches", "files-without-match"]) {
+      Some("files-with-matches") => MatchingFiles
+      Some(_) => NonmatchingFiles
+      None if parsed.contains("count") => Count
+      None => Lines
+    }
   }
   let options : GrepOptions = {
     colors,
-    fixed: parsed.last_occurrence([
-      "fixed-strings", "extended-regexp", "basic-regexp",
-    ]) ==
-    Some("fixed-strings"),
-    extended: perl ||
-    parsed.last_occurrence(["fixed-strings", "extended-regexp", "basic-regexp"]) ==
-    Some("extended-regexp"),
+    syntax,
+    output,
+    filename: match parsed.last_occurrence(["with-filename", "no-filename"]) {
+      Some("with-filename") => Always
+      Some(_) => Never
+      None => Auto
+    },
     only_matching: parsed.contains("only-matching"),
     ignore_case: parsed.last_occurrence(["ignore-case", "no-ignore-case"]) ==
     Some("ignore-case"),
     invert: parsed.contains("invert-match"),
     line_number: parsed.contains("line-number"),
     byte_offset: parsed.contains("byte-offset"),
-    count: !quiet && listed is None && parsed.contains("count"),
-    files_with_matches: listed == Some("files-with-matches"),
-    files_without_match: listed == Some("files-without-match"),
-    quiet,
-    force_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
-    Some("with-filename"),
-    no_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
-    Some("no-filename"),
     whole_line: parsed.contains("line-regexp"),
     word: parsed.contains("word-regexp"),
     line_buffered: parsed.contains("line-buffered"),
@@ -494,7 +503,7 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  if max_count == Some(0UL) && !options.files_without_match {
+  if max_count == Some(0UL) && !(output is NonmatchingFiles) {
     @env.exit(1)
     return
   }
@@ -512,7 +521,7 @@ pub async fn run_main() -> Unit {
     }
     patterns.append(split_lines(text))
   }
-  if perl {
+  if syntax is Perl {
     if patterns.length() > 1 {
       @stdio.stderr.text.write(
         "grep: the -P option only supports a single pattern\n",
@@ -538,7 +547,7 @@ pub async fn run_main() -> Unit {
     !options.word &&
     patterns.iter().all(s => s.is_empty())
   }
-  if impossible && !options.files_without_match {
+  if impossible && !(output is NonmatchingFiles) {
     @env.exit(1)
     return
   }
@@ -578,7 +587,7 @@ pub async fn run_main() -> Unit {
   }
   for operand in files {
     search.operand(operand, implicit~)
-    if search.matched && options.quiet {
+    if search.matched && output is Quiet {
       return
     }
   }

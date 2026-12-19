@@ -1,5 +1,5 @@
 ///|
-async test "sed byte rejection updates executed pattern history without decoding a miss" {
+async test "sed byte rejection updates the executed pattern history" {
   let output : SedOutput = {
     controller: @io.BinaryWriterController(),
     bytes: [],
@@ -8,12 +8,17 @@ async test "sed byte rejection updates executed pattern history without decoding
   }
   let runtime = sed_test_runtime(output)
   let space = Space::from_bytes(b"plain", true)
-  let commands = @program.compile("/absent/!p")
-  assert_true(commands[0].selected(sed_address_input(1), space, runtime))
-  assert_true(space.decoded is None)
+  let command = @program.compile("/absent/!p")[0]
+  assert_true(
+    command.selected(
+      command.first.unwrap(),
+      sed_address_input(1),
+      space,
+      runtime,
+    ),
+  )
   assert_true(PatternRef::Previous.resolve(runtime).pattern.is_match("absent"))
   assert_false(PatternRef::Previous.resolve(runtime).matches(space))
-  assert_true(space.decoded is None)
 }
 
 ///|
