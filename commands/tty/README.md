@@ -22,7 +22,7 @@ moonx cli/tty --quiet
 
 ## Notes
 
-`-s`, `--silent` and `--quiet` suppress normal output. Usage errors return status 2 and stdout write errors return status 3.
+`-s`, `--silent` and `--quiet` suppress normal output. Silent mode still reports usage errors. Usage errors return status 2 and stdout write errors return status 3.
 
 A regular file, directory, pipe, socket or block device produces not a tty and status 1. Character devices require a terminal ioctl, and Windows descriptor queries require a public console API; these cases return status 2.
 

@@ -1,14 +1,9 @@
 ///|
 fn split_assignment(value : String) -> (String, String)? {
-  let pieces : Array[String] = value.split("=").map(v => v.to_owned()).collect()
-  if pieces.length() < 2 {
+  guard value.split_once("=") is Some((key, value)) && !key.is_empty() else {
     return None
   }
-  let key = pieces[0]
-  if key == "" {
-    return None
-  }
-  Some((key, pieces[1:].join("=")))
+  Some((key.to_owned(), value.to_owned()))
 }
 
 ///|
@@ -26,11 +21,6 @@ fn empty_child_environment_unavailable() -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @core_env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("env \{MODULE_VERSION}\n")
-    return
-  }
   let mut args = @core_env.args()[1:].to_owned()
   let original_environment = @process.default_environment()
   let mut ignore_environment = false
@@ -41,26 +31,24 @@ pub async fn run_main() -> Unit {
   let mut directory : String? = None
   let unset : Array[String] = []
   let assignments : Array[(String, String)] = []
-  let command_args : Array[String] = []
-  let mut command : String? = None
   let mut options = true
   let mut i = 0
   while i < args.length() {
-    let arg = args[i]
-    if options &&
-      command is None &&
-      arg.length() > 2 &&
-      arg.has_prefix("-") &&
-      !arg.has_prefix("--") &&
-      arg[1] is ('i' | '0' | 'v') {
-      args = args[:i].to_owned() +
-        ["-" + arg[1:2].to_owned(), "-" + arg[2:].to_owned()] +
-        args[i + 1:].to_owned()
-      continue
+    let raw = args[i]
+    let mut j = 1
+    if options && raw.has_prefix("-") {
+      while j + 1 < raw.length() {
+        match raw[j] {
+          'i' => ignore_environment = true
+          '0' => null_output = true
+          'v' => debug = true
+          _ => break
+        }
+        j += 1
+      }
     }
-    if command is Some(_) {
-      command_args.push(arg)
-    } else if options && arg == "--" {
+    let arg = if j > 1 { "-" + raw[j:].to_owned() } else { raw }
+    if options && arg == "--" {
       options = false
     } else if options && metadata_option_matches("help", arg) {
       @stdio.stdout.text.write(metadata_help())
@@ -92,9 +80,8 @@ pub async fn run_main() -> Unit {
       )
       @core_env.exit(125)
       return
-    } else if options && metadata_option_matches("ignore-environment", arg) {
-      ignore_environment = true
-    } else if options && arg == "-" {
+    } else if options &&
+      (metadata_option_matches("ignore-environment", arg) || arg == "-") {
       ignore_environment = true
     } else if options && metadata_option_matches("null", arg) {
       null_output = true
@@ -157,11 +144,9 @@ pub async fn run_main() -> Unit {
       unset.push(arg[8:].to_owned())
     } else if options && arg.has_prefix("-u") && arg.length() > 2 {
       unset.push(arg[2:].to_owned())
-    } else if options && split_assignment(arg) is Some((key, value)) {
+    } else if split_assignment(arg) is Some((key, value)) {
       assignments.push((key, value))
       options = false
-    } else if !options && split_assignment(arg) is Some((key, value)) {
-      assignments.push((key, value))
     } else if arg.has_prefix("=") {
       @stdio.stderr.text.write(
         "env: invalid environment variable assignment: \{arg}\n",
@@ -173,10 +158,11 @@ pub async fn run_main() -> Unit {
       @core_env.exit(125)
       return
     } else {
-      command = Some(arg)
+      break
     }
     i += 1
   }
+  let command = args.get(i)
   if argv0 is Some(name) && command != Some(name) {
     @stdio.stderr.text.write(
       if command is None {
@@ -202,8 +188,7 @@ pub async fn run_main() -> Unit {
     }
     variables.remove(name)
   }
-  for index in 0..<assignments.length() {
-    let (key, value) = assignments[index]
+  for (key, value) in assignments {
     if debug {
       @stdio.stderr.text.write("setenv:   \{key}=\{value}\n")
     }
@@ -218,16 +203,13 @@ pub async fn run_main() -> Unit {
         @core_env.exit(125)
         return
       }
-      let lines : Array[String] = []
+      let end = if null_output { "\u0000" } else { "\n" }
       for key, value in variables {
-        lines.push("\{key}=\{value}")
-      }
-      for line in lines {
-        @stdio.stdout.text.write(line)
-        @stdio.stdout.text.write(if null_output { "\u0000" } else { "\n" })
+        @stdio.stdout.text.write("\{key}=\{value}\{end}")
       }
     }
     Some(program) => {
+      let command_args = args[i + 1:].to_owned()
       if null_output {
         @stdio.stderr.text.write(
           "env: cannot specify --null (-0) with command\nTry 'env --help' for more information.\n",
@@ -299,7 +281,9 @@ pub async fn run_main() -> Unit {
             program.contains("/") ||
             program.contains("\\")
           let existing_directory = if missing && explicit_path {
-            let kind = @fs.kind(program) catch { _ => Regular }
+            let kind = @fs.kind(@fsops.path_in(cwd, program)) catch {
+              _ => Regular
+            }
             kind == Directory
           } else {
             false

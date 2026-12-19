@@ -25,6 +25,8 @@ moonx cli/kill -l 15
 
 ## Notes
 
+Signal names are case-insensitive and may include the `SIG` prefix.
+
 Linux maps the 31 standard signal names and numbers, with `-L` for a table. macOS supports HUP, INT and TERM. Arbitrary PID signal delivery and queueing require a host API.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

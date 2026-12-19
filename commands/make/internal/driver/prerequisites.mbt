@@ -35,14 +35,7 @@ priv struct Prerequisites {
 ///|
 fn distinct_words(words : Array[String]) -> Array[String] {
   let seen = Set([])
-  words.filter(word => {
-    if seen.contains(word) {
-      false
-    } else {
-      seen.insert(word)
-      true
-    }
-  })
+  words.filter(word => seen.insert_and_check(word))
 }
 
 ///|

@@ -16,13 +16,15 @@ moonx cli/nproc --all
 | Option | Description |
 | --- | --- |
 | `--all` | Count configured CPUs, ignoring quotas and OpenMP. |
-| `--ignore VALUE` | Exclude N processors, retaining at least one. |
+| `--ignore VALUE` | Exclude a decimal count of processors, retaining at least one. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-The default follows the current process affinity, OpenMP thread settings and the CPU quota hierarchy on a standard cgroup v2 mount. Realtime scheduling policies ignore quotas. --all counts configured CPU directories from sysfs. Nonstandard cgroup v2 mounts are rejected.
+`--ignore` accepts a nonnegative decimal count with an optional leading `+`. The result is always at least one.
+
+The default follows the current process affinity, OpenMP thread settings and the CPU quota hierarchy on a standard cgroup v2 mount. Realtime scheduling policies ignore quotas. `--all` counts configured CPU directories from sysfs. Nonstandard cgroup v2 mounts are rejected.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

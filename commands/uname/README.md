@@ -31,6 +31,8 @@ moonx cli/uname -snrv
 
 ## Notes
 
+With no flags, `uname` prints only the kernel name.
+
 Linux reads kernel fields from procfs. `-m` and `-a` use the host executable's ELF architecture on x86-64, AArch64 and RV64. `-p` and `-i` print `unknown` and are omitted from `-a`. macOS supports the Darwin kernel and operating-system names. Windows queries are unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

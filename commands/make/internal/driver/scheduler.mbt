@@ -3,7 +3,6 @@ priv struct BuildNode {
   target : String
   rule : Rule?
   needed_by : String?
-  dependencies : Array[String]
 }
 
 ///|
@@ -19,10 +18,9 @@ async fn plan_target(
   if planned.contains(target) {
     return
   }
-  if visiting.contains(target) {
+  if !visiting.insert_and_check(target) {
     raise MakeError("dependency cycle detected at '\{target}'")
   }
-  visiting.insert(target)
   let rule = match database.rules.get(target) {
     Some(rule) => Some(rule)
     None => {
@@ -57,7 +55,7 @@ async fn plan_target(
   }
   visiting.remove(target)
   planned.insert(target)
-  order.push({ target, rule, dependencies, needed_by, })
+  order.push({ target, rule, needed_by, })
 }
 
 ///|
@@ -132,55 +130,46 @@ async fn execute_target(
     }
     @stdio.stdout.write("\{first.source}:\{first.line_number}: \{reason}\n")
   }
-  if settings.touch &&
-    !settings.dry_run &&
-    !settings.question &&
-    !rule.recipes.any(r => {
-      r.text.contains("$(MAKE)") ||
-      r.text.contains("${MAKE}") ||
-      r.text.trim_start().has_prefix("+")
-    }) {
-    if !rule.phony {
-      if target_exists {
-        raise MakeError(
-          "touching an existing target requires timestamp updates",
-        )
+  let touch = settings.touch && !settings.dry_run && !settings.question
+  if !touch || rule.recipes.any(r => r.is_recursive()) {
+    let prepared = prepare_recipes(rule, database, settings, newer_dependencies)
+    for recipe in prepared.commands {
+      if recipe.command.trim().is_empty() {
+        continue
+      }
+      if touch && !recipe.recursive {
+        continue
+      }
+      if settings.question && !recipe.recursive {
+        return WouldBuild
+      }
+      let status = run_recipe(recipe, prepared, database, settings)
+      if status == 0 {
+        continue
+      }
+      if settings.question && recipe.recursive && status == 1 {
+        return WouldBuild
+      }
+      let message = recipe.origin.failure(node.target, status)
+      if !recipe.ignore_error {
+        raise MakeError("*** " + message)
       }
       if !settings.silent {
-        @stdio.stdout.write("touch " + node.target + "\n")
+        @stdio.stderr.write(
+          "\{settings.output.program}: \{message} (ignored)\n",
+        )
       }
-      @fs.write_file(target_path, b"", create_mode=CreateNew, permission=0o666)
     }
-    return Built
   }
-  let prepared = prepare_recipes(rule, database, settings, newer_dependencies)
-  for recipe in prepared.commands {
-    if recipe.command.trim().is_empty() {
-      continue
-    }
-    if settings.touch &&
-      !settings.dry_run &&
-      !settings.question &&
-      !recipe.recursive {
-      continue
-    }
-    if settings.question && !recipe.recursive {
-      return WouldBuild
-    }
-    let status = run_recipe(recipe, prepared, database, settings)
-    if status == 0 {
-      continue
-    }
-    if settings.question && recipe.recursive && status == 1 {
-      return WouldBuild
-    }
-    let message = recipe.origin.failure(node.target, status)
-    if !recipe.ignore_error {
-      raise MakeError("*** " + message)
+  // A mixed recipe still needs the target update for its skipped lines.
+  if touch && !rule.phony && rule.recipes.any(r => !r.is_recursive()) {
+    if target_exists {
+      raise MakeError("touching an existing target requires timestamp updates")
     }
     if !settings.silent {
-      @stdio.stderr.write("\{settings.output.program}: \{message} (ignored)\n")
+      @stdio.stdout.write("touch " + node.target + "\n")
     }
+    @fs.write_file(target_path, b"", create_mode=CreateNew, permission=0o666)
   }
   Built
 }
@@ -194,8 +183,9 @@ async fn build_targets(
 ) -> Int32 {
   let order : Array[BuildNode] = []
   let planned : Set[String] = Set([])
+  let visiting : Set[String] = Set([])
   for target in targets {
-    plan_target(target, database, Set([]), planned, order, settings.old_files)
+    plan_target(target, database, visiting, planned, order, settings.old_files)
   }
   let slots = @semaphore.Semaphore(
     if settings.jobs == 0 {
@@ -205,14 +195,17 @@ async fn build_targets(
     },
   )
   let goals = Set::from_array(targets)
-  let status = Ref(0)
-  let aborting = Ref(false)
+  let mut status = 0
+  let mut aborting = false
   @async.with_task_group() <| group => {
     let tasks : Map[String, @async.Task[BuildResult]] = Map([])
     for node in order {
       // Dependencies precede their users in order, and each target is spawned
       // once even when several recipes share it.
-      let dependencies = node.dependencies.map(name => tasks[name])
+      let dependencies = match node.rule {
+        Some(rule) => rule.dependencies.map(name => tasks[name])
+        None => []
+      }
       tasks[node.target] = group.spawn(() => {
         let mut updated = false
         for dependency in dependencies {
@@ -224,19 +217,19 @@ async fn build_targets(
           }
         }
         let action : async () -> BuildResult = () => {
-          if aborting.val || (status.val != 0 && !settings.keep_going) {
+          if aborting || (status != 0 && !settings.keep_going) {
             return Failed
           }
           let result = execute(node, database, settings) catch {
             ExpansionFailure(_) | RecursiveDefinition(_, _, _) as error => {
-              aborting.val = true
+              aborting = true
               raise error
             }
             err => {
               // With -q -k, GNU retains the first nonzero result while
               // continuing to diagnose failures on unrelated goals.
-              if status.val == 0 {
-                status.val = 2
+              if status == 0 {
+                status = 2
               }
               let message = match err {
                 MakeError(message) => message
@@ -248,7 +241,7 @@ async fn build_targets(
             }
           }
           match result {
-            WouldBuild if status.val == 0 => status.val = 1
+            WouldBuild if status == 0 => status = 1
             Idle if updated => return Built
             Idle if goals.contains(node.target) &&
               !settings.silent &&
@@ -280,5 +273,5 @@ async fn build_targets(
       ignore(task.wait())
     }
   }
-  status.val
+  status
 }

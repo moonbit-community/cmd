@@ -28,6 +28,7 @@ Return the child's status on normal completion, 124 on a normal timeout, 137 on 
 
 ## Notes
 
+- A zero duration disables the deadline. Positive fractions of a millisecond round up.
 - This command is local-only and is not available as moonx cli/timeout. Run the example from the repository root.
 - The deadline applies to the direct child. `-f` uses the inherited process group. `-s` selects TERM, INT, HUP or KILL on POSIX. `-k` sets the grace interval before forced cancellation. `-p` preserves the child's result and `-v` reports the first signal. Durations round up to milliseconds and must fit 0 through 2147483647 ms.
 - Windows terminates the child at the deadline by default. With TERM and a positive `-k`, it first requests a console break and forces termination if the child is still running after the grace interval. Windows rejects HUP and INT.

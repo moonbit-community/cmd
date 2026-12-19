@@ -26,8 +26,8 @@ async fn run() -> Unit {
     )
     return
   }
-  let fields = @fs.read_text("/proc/uptime").split(" ")
-  let seconds = @string.parse_double(fields.next().unwrap())
+  let data = @fs.read_text("/proc/uptime")
+  let seconds = @string.parse_double(data.before(" ").unwrap_or(data[:]))
   @stdio.stdout.text.write(pretty(seconds) + "\n")
 }
 

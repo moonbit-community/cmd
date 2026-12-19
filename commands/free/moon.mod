@@ -1,6 +1,6 @@
 name = "cli/free"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print Linux system RAM and swap statistics."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.90",
 }

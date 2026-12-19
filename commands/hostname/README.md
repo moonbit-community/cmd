@@ -32,6 +32,8 @@ moonx cli/hostname -s
 
 ## Notes
 
+Host names match without regard to case. Aliases and domains come from the first match. Address queries return distinct addresses in file order.
+
 Linux reads `/proc/sys/kernel/hostname`. `-s` prints the short name. Alias, domain, address and canonical-name queries use matching `/etc/hosts` entries only. `-y` reads the kernel domain name. Network interface discovery, DNS queries and name changes are unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

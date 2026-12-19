@@ -1,21 +1,19 @@
 ///|
 fn make_function_name(reference : String) -> String? {
-  let chars = reference.iter().collect()
   let mut end = 0
-  while end < chars.length() &&
-        !(chars[end] is (' ' | '\t' | '\r' | '\n' | '\u000b' | '\u000c')) {
+  while end < reference.length() &&
+        !(reference[end] is (' ' | '\t' | '\r' | '\n' | '\u000b' | '\u000c')) {
     end += 1
   }
-  if end == chars.length() {
+  if end == reference.length() {
     None
   } else {
-    Some(String::from_array(chars[:end]))
+    Some(reference[:end].to_owned())
   }
 }
 
 ///|
-fn reject_unsupported_function(reference : String) -> Unit raise MakeError {
-  guard make_function_name(reference) is Some(name) else { return }
+fn reject_unsupported_function(name : String) -> Unit raise MakeError {
   // GNU make 4.4.1 function_table_init; detect lazy functions before touching
   // their arguments. Unknown names retain ordinary variable-name expansion.
   if [

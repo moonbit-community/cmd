@@ -24,6 +24,8 @@ moonx cli/uptime --since
 
 ## Notes
 
+When `-s` and `-p` are combined, `-s` selects the boot time.
+
 `-p` uses `/proc/uptime`, including suspend time. `-s` reads the `btime` record in `/proc/stat` and prints the boot time in the active timezone. Load averages and logged-in user counts in the default display remain outside the supported profile.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

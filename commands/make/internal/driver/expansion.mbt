@@ -34,6 +34,7 @@ fn Database::expansion(
   location~ : (String, Int32)? = None,
 ) -> Expansion {
   Expansion::new(
+    original=self.original,
     warn_undefined=self.warn_undefined,
     location~,
     level=self.invocation_level,

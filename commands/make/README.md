@@ -43,7 +43,7 @@ Evaluate rules and variables, check dependencies and run recipes through the bui
 | `-o VALUE`, `--old-file VALUE`, `--assume-old VALUE` | Skip remaking FILE and treat it as old. |
 | `--trace` | Report why a recipe runs. |
 | `-d[VALUE]`, `--debug[=VALUE]` | Enable build diagnostics. |
-| `-t`, `--touch` | Create missing targets without running ordinary recipes. |
+| `-t`, `--touch` | Run recursive lines and create missing targets for skipped ordinary recipes. |
 | `-p`, `--print-data-base` | Print known variables and rules. |
 | `--warn-undefined-variables` | Warn when expanding undefined variables. |
 | `-r`, `--no-builtin-rules` | Disable implicit built-in rules. |
@@ -59,7 +59,9 @@ Use `--help` for the complete option list.
 
 ## Notes
 
-Use `--trace` to show why a target runs and `-p` to print variables and rules. `-t` can create missing targets. Changing an existing target's timestamp is unavailable. Load limits and output synchronization require serial execution.
+Blank lines, comments and conditionals can separate a target from its recipes. `ifdef` expands the variable name and tests its stored value. Commas inside function references stay inside the `ifeq` or `ifneq` operand.
+
+Use `--trace` to show why a target runs and `-p` to print variables and rules. `-t` runs recursive and `+` lines. If any ordinary lines are skipped, it creates the missing target unless it is phony. Changing an existing target's timestamp is unavailable. Load limits and output synchronization require serial execution.
 
 - `-C` changes the working directory before makefile input. `--eval` reads definitions before the ordered `-f` inputs. `-f -` reads standard input. Relative includes search the working directory and then the explicit `-I` directories. `-I-` clears earlier search paths.
 - Command-line assignments take priority. `-e` gives inherited variables priority over ordinary file assignments. `$(origin NAME)` reports the source of a variable.

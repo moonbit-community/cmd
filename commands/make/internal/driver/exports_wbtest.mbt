@@ -1,6 +1,6 @@
 ///|
 async test "default exports retain explicit decisions across global toggles" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "BEFORE=before\nexport\nAFTER=after\nunexport HIDDEN\nHIDDEN=hidden\nexport KEPT=kept\n",
     database, ".", 0,
@@ -22,7 +22,7 @@ async test "default exports retain explicit decisions across global toggles" {
 
 ///|
 async test "named export and unexport create empty variables before conditional assignment" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "export EMPTY\nunexport HIDDEN\nEMPTY ?= wrong\nHIDDEN ?= wrong\nexport VISIBLE=old\nunexport VISIBLE:=new\n",
     database, ".", 0,
@@ -39,7 +39,7 @@ async test "named export and unexport create empty variables before conditional 
 
 ///|
 async test "export keywords preserve variable names rule names and computed empty lists" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "export = before\nexport export = after\nunexport unexport=local\nexport\tunexport\nLOCAL=hidden\nEMPTY=\nexport $(EMPTY)\nexport:\n\t@printf target\nall: export\n",
     database, ".", 0,
@@ -61,7 +61,7 @@ async test "export keywords preserve variable names rule names and computed empt
 
 ///|
 async test "default export names and builtins differ from explicit or inherited names" {
-  let database = secondary_database()
+  let database = test_database()
   for name in ["A", "_A0", "0A", "A.B", "A-B", "é", "BUILTIN", "INHERITED"] {
     database.variables[name] = { value: name, immediate: true, origin: File, }
   }
@@ -85,7 +85,7 @@ async test "default export names and builtins differ from explicit or inherited 
 
 ///|
 async test "export-all target applies after parsing while explicit unexport still wins" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     ".EXPORT_ALL_VARIABLES:\nVALUE=visible\nunexport HIDDEN=hidden\nOBSERVED := $(shell printf '%s' \"$$VALUE\")\nunexport\nall:\n\t@printf ok\n",
     database, ".", 0,
@@ -123,7 +123,7 @@ async test "default-exported shell recursion uses the original environment" {
 
 ///|
 async test "assignment export modifiers use the final flag while name lists remain literal" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "export export F=one\nexport unexport X=two\nunexport export Y=three\nexport export X\n",
     database, ".", 0,
@@ -143,7 +143,7 @@ async test "assignment export modifiers use the final flag while name lists rema
 ///|
 async test "unsupported assignment modifiers reject before creating environment entries" {
   for source in ["export override X=value", "unexport private X=value"] {
-    let database = secondary_database()
+    let database = test_database()
     try parse_makefile(source + "\n", database, ".", 0) catch {
       MakeError(message) => assert_true(message.contains("assignment modifier"))
       error => raise error
@@ -158,7 +158,7 @@ async test "unsupported assignment modifiers reject before creating environment 
 ///|
 async test "bare export directives recognize all six GNU whitespace characters" {
   for space in [" ", "\t", "\r", "\u000b", "\u000c"] {
-    let database = secondary_database()
+    let database = test_database()
     parse_makefile("VALUE=visible\nexport" + space + "\n", database, ".", 0)
     assert_eq(command_environment(database).get("VALUE"), Some("visible"))
     parse_makefile("unexport" + space + "\n", database, ".", 0)
@@ -169,7 +169,7 @@ async test "bare export directives recognize all six GNU whitespace characters" 
 ///|
 async test "complete assignments precede export modifiers with nonblank whitespace" {
   for space in ["\r", "\u000b", "\u000c"] {
-    let database = secondary_database()
+    let database = test_database()
     parse_makefile("export" + space + "VALUE=hello\n", database, ".", 0)
     assert_eq(database.variables["export" + space + "VALUE"].value, "hello")
     assert_false(database.variables.contains(space + "VALUE"))

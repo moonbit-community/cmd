@@ -27,6 +27,7 @@ Search PATH or inspect an explicit path. Windows also uses PATHEXT.
 
 ## Notes
 
+- Search stops at the first executable for each name unless `-a` requests every match. `-s` only checks for a match.
 - Shell aliases, functions and builtins are not searched.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

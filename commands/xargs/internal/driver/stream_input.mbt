@@ -6,6 +6,14 @@ priv enum InputMode {
 }
 
 ///|
+fn input_mode(delimiter : Int32?, grouping : Grouping) -> InputMode {
+  match delimiter {
+    Some(byte) => Delimited(if byte >= 128 { byte - 256 } else { byte })
+    None => if grouping is Substitute(_) { Replacement } else { Words }
+  }
+}
+
+///|
 priv struct ItemReader {
   reader : @stream.ChunkReader
   mode : InputMode

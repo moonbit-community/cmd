@@ -95,19 +95,6 @@ fn input_item(data : BytesView) -> InputItem raise ArgvBytesBoundary {
 }
 
 ///|
-async fn delimiter_or_exit(value : String) -> Int32? {
-  try delimiter_byte(value) catch {
-    XargsError(message) => {
-      @stdio.stderr.text.write("xargs: \{message}\n")
-      @env.exit(1)
-      None
-    }
-  } noraise {
-    value => Some(value)
-  }
-}
-
-///|
 async fn confirm_batch(
   channel : &@io.BinaryReader,
   program : String,

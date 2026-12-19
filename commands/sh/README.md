@@ -38,6 +38,8 @@ Execute a command string, a script file or stdin. Supports variables, redirectio
 
 ## Notes
 
+With `-c`, the first argument after the command becomes `$0`. A script file supplies its own `$0`. With `-s`, operands start at `$1`.
+
 Combine flags in `-ec` or `-nuc`. Use `-o nounset` or `+o nounset` to enable or disable a named option. `-n` checks syntax without redirection or execution. `-C` requires a new file for ordinary output redirection. Job control, line editing and privileged startup are unavailable.
 
 - With `-e`, a function or group used as a condition can run past a failed command. An ordinary untested command failure ends the script.

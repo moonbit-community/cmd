@@ -7,6 +7,32 @@ priv struct Query {
 }
 
 ///|
+async fn Query::resolve(
+  self : Query,
+  name : String,
+  args : ArrayView[String],
+) -> (Bytes, Int32) {
+  if name == "clear" {
+    return (@terminal.clear(self.entry, self.keep_scrollback), 0)
+  }
+  if !self.explicit_type && name is ("cols" | "lines") {
+    return (self.dimension(name), 0)
+  }
+  let raw = @terminal.capability(self.entry, name, [], self.explicit_type)
+  guard !args.is_empty() && @terminal.is_string_capability(self.entry, name) else {
+    return (raw, 0)
+  }
+  let (expanded, used, expected) = @parameters.expand(raw, name, args)
+  if self.verbose && used != expected {
+    let count = if used < expected { "missing" } else { "extra" }
+    @stdio.stderr.text.write(
+      "tput: " + count + " parameters for \"" + name + "\"\n",
+    )
+  }
+  (expanded, used)
+}
+
+///|
 async fn Query::execute(
   self : Query,
   words : ArrayView[String],
@@ -14,34 +40,10 @@ async fn Query::execute(
 ) -> Int32 {
   let mut failures = 0
   for i = 0; i < words.length(); {
-    let name = words[i]
-    let args = words[i + 1:]
-    let mut consumed = 0
-    let bytes = try {
-      if name == "clear" {
-        @terminal.clear(self.entry, self.keep_scrollback)
-      } else if !self.explicit_type && name is ("cols" | "lines") {
-        self.dimension(name)
-      } else {
-        let raw = @terminal.capability(self.entry, name, [], self.explicit_type)
-        if !args.is_empty() && @terminal.is_string_capability(self.entry, name) {
-          let (expanded, used, expected) = @parameters.expand(raw, name, args)
-          if self.verbose && used != expected {
-            let count = if used < expected { "missing" } else { "extra" }
-            @stdio.stderr.text.write(
-              "tput: " + count + " parameters for \"" + name + "\"\n",
-            )
-          }
-          consumed = used
-          expanded
-        } else {
-          raw
-        }
-      }
-    } catch {
+    let (bytes, consumed) = self.resolve(words[i], words[i + 1:]) catch {
       @terminal.TerminalError(1, "") if batch => {
         failures += 1
-        b""
+        continue i + 1
       }
       error => raise error
     }
@@ -93,6 +95,9 @@ fn batch_words(line : BytesView) -> Array[String] {
 }
 
 ///|
+const BATCH_LIMIT : Int32 = 8191
+
+///|
 async fn Query::batch(self : Query) -> Int32 {
   // The pinned ncurses reads 8191 bytes per fgets call. Each buffer is
   // tokenized independently, even when a logical line continues.
@@ -101,12 +106,12 @@ async fn Query::batch(self : Query) -> Int32 {
   while @stdio.stdin.read() is Some(chunk) {
     let mut start = 0
     while start < chunk.length() {
-      let available = (8191 - line.length()).min(chunk.length() - start)
+      let available = (BATCH_LIMIT - line.length()).min(chunk.length() - start)
       let part = chunk[start:start + available]
       let newline = part.find(b"\n")
       let take = newline.unwrap_or(available)
       line.write_bytesview(part[:take])
-      if newline is Some(_) || line.length() == 8191 {
+      if newline is Some(_) || line.length() == BATCH_LIMIT {
         failures += self.execute(batch_words(line.to_bytes()), batch=true)
         line.reset()
       }
@@ -139,17 +144,14 @@ async fn run() -> Unit {
     return
   }
   let selected = parsed.last_value("terminal")
-  if selected
-    .unwrap_or_else(() => @env.get_env_var("TERM").unwrap_or(""))
-    .is_empty() {
-    raise @terminal.TerminalError(2, "No value for $TERM and no -T specified")
-  }
-  let entry = @terminal.lookup(selected) catch {
+  let name = selected.unwrap_or_else(() => {
+    @env.get_env_var("TERM").unwrap_or("")
+  })
+  let entry = @terminal.lookup(Some(name)) catch {
+    @terminal.TerminalError(2, _) =>
+      raise @terminal.TerminalError(2, "No value for $TERM and no -T specified")
     @terminal.TerminalError(3, reason) as err => {
       if reason.has_prefix("unknown terminal '") {
-        let name = selected.unwrap_or_else(() => {
-          @env.get_env_var("TERM").unwrap_or("")
-        })
         raise @terminal.TerminalError(3, "unknown terminal \"" + name + "\"")
       }
       raise err

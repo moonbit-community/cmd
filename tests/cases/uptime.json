@@ -43,7 +43,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_status": 0,
-      "expected_stdout_text": "uptime 0.1.2\n",
+      "expected_stdout_text": "uptime 0.1.3\n",
       "expected_stderr_text": "",
       "oracle": false,
       "coverage": [

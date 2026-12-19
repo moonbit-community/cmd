@@ -158,6 +158,91 @@ fn Column::render(self : Column, value : String, last : Bool) -> String {
 }
 
 ///|
+fn selection(
+  parsed : @args.ParsedArgs,
+  available : Map[String, (String, Int32, Bool)],
+) -> Array[Column] raise Failure {
+  let formats = parts(parsed.values("format"))
+  if formats.is_empty() {
+    let long = parsed.contains("long")
+    let full = parsed.contains("full") || parsed.contains("extended")
+    if long {
+      formats.append(["s", "uid"])
+    } else if full {
+      formats.push("user=UID")
+    }
+    formats.push("pid")
+    if parsed.contains("threads") {
+      formats.push("lwp")
+    }
+    if full || long {
+      formats.push("ppid")
+    }
+    if parsed.contains("jobs") {
+      formats.append(["pgid", "sid"])
+    }
+    if long {
+      formats.append(["pri", "ni"])
+    }
+    if long || parsed.contains("extended") {
+      formats.append(["vsz", "rss"])
+    }
+    if parsed.contains("processor") || parsed.contains("extended") {
+      formats.push("psr")
+    }
+    formats.append(parts(parsed.values("extra")))
+    formats.append(["tty=TTY", "time", "comm=CMD"])
+  }
+  let selected : Array[Column] = []
+  for format in formats {
+    let (key, title) = match format.split_once("=") {
+      Some((k, t)) => (normalize(k.to_owned()), Some(t.to_owned()))
+      None => (normalize(format), None)
+    }
+    guard available.get(key) is Some((label, width, left)) else {
+      raise Failure("unsupported output field: " + key)
+    }
+    let heading = title.unwrap_or(label)
+    selected.push({ key, heading, width: width.max(heading.length()), left, })
+  }
+  selected
+}
+
+///|
+fn sorted(
+  rows : Array[Row],
+  keys : Array[(String, Bool)],
+  db : Accounts,
+) -> Array[Row] raise {
+  if keys.is_empty() || rows.length() < 2 {
+    return rows
+  }
+  let values = rows.map(row => {
+    keys.map(k => {
+      let text = row.field(k.0, db)
+      let number = Some(@string.parse_int64(text)) catch { _ => None }
+      (text, number)
+    })
+  })
+  let order = [ for i in 0..<rows.length() => i ]
+  order.sort_by((a, b) => {
+    for i, (_, reverse) in keys {
+      let (left, x) = values[a][i]
+      let (right, y) = values[b][i]
+      let cmp = match (x, y) {
+        (Some(n), Some(m)) => n.compare(m)
+        _ => left.lexical_compare(right)
+      }
+      if cmp != 0 {
+        return if reverse { -cmp } else { cmp }
+      }
+    }
+    a.compare(b)
+  })
+  order.map(i => rows[i])
+}
+
+///|
 pub async fn rows(
   parsed : @args.ParsedArgs,
   bsd_all~ : Bool,
@@ -165,10 +250,11 @@ pub async fn rows(
   running~ : Bool,
 ) -> (String, Bool) {
   let quick = parsed.contains("quick-pid")
-  let pids = parts(parsed.values(if quick { "quick-pid" } else { "pid" })).map(s => {
-    positive(s).to_string()
-  })
-  let filters : Map[String, Array[String]] = Map([])
+  let requested : Set[String] = Set([])
+  for s in parts(parsed.values(if quick { "quick-pid" } else { "pid" })) {
+    requested.insert(positive(s).to_string())
+  }
+  let filters : Map[String, Set[String]] = Map([])
   for
     (name, key) in [
       ("command", "comm"),
@@ -181,7 +267,7 @@ pub async fn rows(
       ("terminal", "tty"),
     ] {
     if parsed.contains(name) {
-      filters[key] = parts(parsed.values(name))
+      filters[key] = Set::from_array(parts(parsed.values(name)))
     }
   }
   let all = parsed.contains("all") || (bsd_all && bsd_no_tty)
@@ -202,58 +288,27 @@ pub async fn rows(
   if show_threads && parsed.contains("forest") {
     raise Failure("cannot combine thread and forest listings")
   }
-  let formats = parts(parsed.values("format"))
-  if formats.is_empty() {
-    let full = parsed.contains("full") || parsed.contains("extended")
-    if parsed.contains("long") {
-      formats.append(["s", "uid"])
-    } else if full {
-      formats.push("user=UID")
-    }
-    formats.push("pid")
-    if show_threads {
-      formats.push("lwp")
-    }
-    if full || parsed.contains("long") {
-      formats.push("ppid")
-    }
-    if parsed.contains("jobs") {
-      formats.append(["pgid", "sid"])
-    }
-    if parsed.contains("long") {
-      formats.append(["pri", "ni"])
-    }
-    if parsed.contains("long") || parsed.contains("extended") {
-      formats.append(["vsz", "rss"])
-    }
-    if parsed.contains("processor") || parsed.contains("extended") {
-      formats.push("psr")
-    }
-    formats.append(parts(parsed.values("extra")))
-    formats.append(["tty=TTY", "time", "comm=CMD"])
-  }
   let available = columns(
     @fs.read_text("/proc/sys/kernel/pid_max").trim().length().max(5),
   )
-  let selected : Array[Column] = []
-  for format in formats {
-    let (key, title) = match format.split_once("=") {
-      Some((k, t)) => (normalize(k.to_owned()), Some(t.to_owned()))
-      None => (normalize(format), None)
-    }
-    guard available.get(key) is Some((label, width, left)) else {
-      raise Failure("unsupported output field: " + key)
-    }
-    let heading = title.unwrap_or(label)
-    selected.push({ key, heading, width: width.max(heading.length()), left, })
-  }
+  let selected = selection(parsed, available)
   let sorts = parts(parsed.values("sort"))
+  if !quick && sorts.is_empty() {
+    sorts.push("pid")
+  }
+  let keys = sorts.map(s => {
+    let key = normalize(s.trim_start(chars="+-").to_owned())
+    guard available.contains(key) else {
+      raise Failure("unsupported sort field: " + key)
+    }
+    (key, s.has_prefix("-"))
+  })
   let db : Accounts = {
     cumulative: parsed.contains("cumulative"),
     users: if filters.contains("uid") ||
       filters.contains("ruid") ||
       selected.any(c => c.key == "user") ||
-      sorts.any(s => s.has_suffix("user")) {
+      keys.any(k => k.0 == "user") {
       accounts("/etc/passwd")
     } else {
       Map([])
@@ -261,13 +316,13 @@ pub async fn rows(
     groups: if filters.contains("gid") ||
       filters.contains("rgid") ||
       selected.any(c => c.key == "group") ||
-      sorts.any(s => s.has_suffix("group")) {
+      keys.any(k => k.0 == "group") {
       accounts("/etc/group")
     } else {
       Map([])
     },
   }
-  let default_selection = !scan && pids.is_empty()
+  let default_selection = !scan && requested.is_empty()
   let me = if default_selection || bsd_all || bsd_no_tty {
     read_row("self", "self")
   } else {
@@ -276,15 +331,12 @@ pub async fn rows(
   let candidates = if scan || default_selection {
     @fs.readdir("/proc").filter(s => s.iter().all(c => c is ('0'..<='9')))
   } else {
-    pids
+    requested.to_array()
   }
   let rows : Array[Row] = []
-  let seen : Set[String] = Set([])
+  let nonleaders = parsed.contains("nonleaders")
+  let attached_only = parsed.contains("attached")
   for pid in candidates {
-    if seen.contains(pid) {
-      continue
-    }
-    seen.insert(pid)
     let tids = if show_threads {
       @fs.readdir("/proc/" + pid + "/task") catch {
         @os_error.OsError(NotFound, ..) => continue
@@ -298,9 +350,9 @@ pub async fn rows(
       let leader = row.stat[3] == pid[:]
       let attached = row.stat[4] != "0"
       let mut matches = all ||
-        pids.contains(pid) ||
-        (parsed.contains("nonleaders") && !leader) ||
-        (parsed.contains("attached") && !leader && attached)
+        requested.contains(pid) ||
+        (nonleaders && !leader) ||
+        (attached_only && !leader && attached)
       if me is Some(current) {
         if default_selection {
           matches = row.uid == current.uid && row.stat[4] == current.stat[4]
@@ -325,36 +377,16 @@ pub async fn rows(
       }
     }
   }
-  if !quick {
-    if sorts.is_empty() {
-      sorts.push("pid")
-    }
-    let keys = sorts.map(s => {
-      let key = normalize(s.trim_start(chars="+-").to_owned())
-      guard available.contains(key) else {
-        raise Failure("unsupported sort field: " + key)
-      }
-      (key, s.has_prefix("-"))
-    })
-    let values = rows.map(row => keys.map(k => row.field(k.0, db)))
-    let order = [ for i in 0..<rows.length() => i ]
-    order.sort_by((a, b) => {
-      for i, (_, reverse) in keys {
-        let left = values[a][i]
-        let right = values[b][i]
-        let cmp = @string.parse_int64(left).compare(@string.parse_int64(right)) catch {
-          _ => left.lexical_compare(right)
-        }
-        if cmp != 0 {
-          return if reverse { -cmp } else { cmp }
-        }
-      }
-      a.compare(b)
-    })
-    let sorted = order.map(i => rows[i])
-    rows.clear()
-    rows.append(sorted)
-  }
+  report(parsed, selected, sorted(rows, keys, db), db)
+}
+
+///|
+fn report(
+  parsed : @args.ParsedArgs,
+  selected : Array[Column],
+  rows : Array[Row],
+  db : Accounts,
+) -> (String, Bool) raise {
   let width = parsed
     .last_value("width")
     .map(positive)
@@ -387,16 +419,14 @@ pub async fn rows(
       active.insert(row.pid)
     }
   }
+  let numeric = parsed.contains("numeric")
+  let repeat_headers = headers && parsed.contains("headers")
   let mut count = 0
   fn render(row : Row, depth : Int32) -> Unit raise {
-    if forest && !active.contains(row.pid) {
+    if forest && !active.remove_and_check(row.pid) {
       return
     }
-    active.remove(row.pid)
-    if headers &&
-      parsed.contains("headers") &&
-      count > 0 &&
-      count % (height - 1).max(1) == 0 {
+    if repeat_headers && count > 0 && count % (height - 1).max(1) == 0 {
       emit(heading)
     }
     emit(
@@ -404,10 +434,10 @@ pub async fn rows(
         if c.key == "comm" && depth > 0 {
           return "    ".repeat(depth - 1) + " \\_ " + row.command
         }
-        if parsed.contains("numeric") && c.key == "user" {
+        if numeric && c.key == "user" {
           return row.uid
         }
-        if parsed.contains("numeric") && c.key == "group" {
+        if numeric && c.key == "group" {
           return row.gid
         }
         row.field(c.key, db)
