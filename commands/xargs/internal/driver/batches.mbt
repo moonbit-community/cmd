@@ -4,11 +4,9 @@ priv struct BatchReader {
   program : String
   prefix : Array[String]
   prefix_bytes : Int64
-  max_args : Int32
-  max_lines : Int32
+  grouping : Grouping
   max_bytes : Int64
   strict_size : Bool
-  replace : String?
   eof : String?
   no_empty : Bool
   mut pending : (InputItem, Bool)?
@@ -32,15 +30,12 @@ async fn BatchReader::item(self : BatchReader) -> (InputItem, Bool)? {
 
 ///|
 async fn BatchReader::next(self : BatchReader) -> Array[String]? {
-  if self.replace is Some(marker) {
+  if self.grouping is Substitute(marker) {
     guard self.item() is Some((item, _)) else { return None }
     let arguments = replace_arguments(self.prefix, marker, item.value)
-    if @process.argument_bytes(self.program) +
-      @process.arguments_bytes(arguments) >
-      self.max_bytes {
+    if command_size(self.program, arguments) > self.max_bytes {
       raise XargsError("argument list too long")
     }
-    self.emitted = true
     return Some(arguments)
   }
   let values : Array[String] = []
@@ -53,7 +48,8 @@ async fn BatchReader::next(self : BatchReader) -> Array[String]? {
           "cannot fit single argument within argument list size limit",
         )
       }
-      if self.max_lines > 0 || (self.strict_size && self.max_args > 0) {
+      if self.grouping is Lines(_) ||
+        (self.strict_size && self.grouping is Arguments(_)) {
         raise XargsError("argument list too long")
       }
       self.pending = Some((item, end_line))
@@ -64,30 +60,22 @@ async fn BatchReader::next(self : BatchReader) -> Array[String]? {
     if end_line {
       lines += 1
     }
-    if (self.max_args > 0 && values.length() == self.max_args) ||
-      (self.max_lines > 0 && lines == self.max_lines) {
-      break
+    match self.grouping {
+      Arguments(n) if values.length() == n => break
+      Lines(n) if lines == n => break
+      _ => ()
     }
   }
-  if values.is_empty() {
-    return self.empty()
-  }
-  self.emitted = true
-  Some(self.prefix + values)
-}
-
-///|
-fn BatchReader::empty(self : BatchReader) -> Array[String]? {
-  if self.emitted || self.no_empty {
+  if values.is_empty() && (self.emitted || self.no_empty) {
     return None
   }
   self.emitted = true
-  Some(self.prefix)
+  Some(if values.is_empty() { self.prefix } else { self.prefix + values })
 }
 
 ///|
 fn stop_on_status(status : Int32) -> Bool {
-  status == 124 || status == 125 || status == 126 || status == 127
+  status is (124..<=127)
 }
 
 ///|
@@ -98,18 +86,18 @@ async fn run_stream(
   approve~ : async (Array[String]) -> Bool = _ => true,
 ) -> Int32 {
   let slots = @semaphore.Semaphore(max_procs)
-  let result = Ref(0)
-  let failure : Ref[Error?] = Ref(None)
-  let producer : Ref[@async.Task[Unit]?] = Ref(None)
+  let mut result = 0
+  let mut failure : Error? = None
+  let mut producer : @async.Task[Unit]? = None
   @async.with_task_group() <| group => {
-    producer.val = Some(
+    producer = Some(
       group.spawn(() => {
         try {
-          while !stop_on_status(result.val) {
+          while !stop_on_status(result) {
             slots.acquire()
             let mut dispatched = false
             defer (if !dispatched { slots.release() })
-            if stop_on_status(result.val) {
+            if stop_on_status(result) {
               break
             }
             guard batches.next() is Some(arguments) else { break }
@@ -119,21 +107,21 @@ async fn run_stream(
             group.spawn_bg(() => {
               defer slots.release()
               let status = execute(arguments)
-              result.val = combine_status(result.val, status)
-              if stop_on_status(result.val) && producer.val is Some(task) {
+              result = combine_status(result, status)
+              if stop_on_status(result) && producer is Some(task) {
                 task.cancel()
               }
             })
             dispatched = true
           }
         } catch {
-          error => if !stop_on_status(result.val) { failure.val = Some(error) }
+          error => if !stop_on_status(result) { failure = Some(error) }
         }
       }),
     )
   }
-  if failure.val is Some(error) {
+  if failure is Some(error) {
     raise error
   }
-  result.val
+  result
 }

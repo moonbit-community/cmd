@@ -1,30 +1,21 @@
 ///|
-fn delimited_items(
-  data : Bytes,
-  delimiter : Int32,
-) -> Array[InputItem] raise ArgvBytesBoundary {
-  let items : Array[InputItem] = []
-  let mut start = 0
-  // The selected GNU findutils providers use signed char for input_delimiter.
-  let signed_delimiter = if delimiter >= 128 {
-    delimiter - 256
-  } else {
-    delimiter
-  }
-  for index, byte in data {
-    if byte.to_int() == signed_delimiter {
-      items.push(input_item(data[start:index]))
-      start = index + 1
-    }
-  }
-  if start < data.length() {
-    items.push(input_item(data[start:]))
+async fn delimited_items(data : Bytes, delimiter : Int32) -> Array[InputItem] {
+  let input = @io.MemoryReader(writer => writer.write(data))
+  defer input.close()
+  let reader = ItemReader::new(
+    input,
+    input_mode(Some(delimiter), Unlimited),
+    DEFAULT_MAX_CHARS,
+  )
+  let items = []
+  while reader.next() is Some((bytes, _)) {
+    items.push(input_item(bytes))
   }
   items
 }
 
 ///|
-test "delimiter parsing follows byte escape and signed char provider rules" {
+async test "delimiter parsing follows byte escape and signed char provider rules" {
   for
     (text, value) in [
       (",", 44),
@@ -53,7 +44,7 @@ test "delimiter parsing follows byte escape and signed char provider rules" {
 }
 
 ///|
-test "byte items preserve raw length and reject untransportable argv prefixes" {
+async test "byte items preserve raw length and reject untransportable argv prefixes" {
   let item = input_item(b"a\x00\xfftail"[:])
   assert_eq(item.value, "a")
   assert_eq(item.size, 8L)
@@ -62,7 +53,7 @@ test "byte items preserve raw length and reject untransportable argv prefixes" {
   } noraise {
     _ => fail("invalid UTF-8 argv must not be replaced")
   }
-  assert_eq(command_size(["cmd"], ["\u00e9"]), 7)
+  assert_eq(command_size("cmd", ["\u00e9"]), 7)
 }
 
 ///|

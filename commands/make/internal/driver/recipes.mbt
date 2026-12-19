@@ -12,6 +12,13 @@ priv struct Recipe {
 }
 
 ///|
+fn Recipe::is_recursive(self : Recipe) -> Bool {
+  self.text.trim_start(chars=" \t@-").has_prefix("+") ||
+  self.text.contains("$(MAKE)") ||
+  self.text.contains("${MAKE}")
+}
+
+///|
 priv struct PreparedRecipe {
   origin : Recipe
   command : String
@@ -44,7 +51,7 @@ async fn prepare_recipes(
   )
   let commands : Array[PreparedRecipe] = []
   for recipe in rule.recipes {
-    let mut command = expand(
+    let expanded = expand(
       recipe.text,
       database.variables,
       automatic,
@@ -60,27 +67,19 @@ async fn prepare_recipes(
     }
     let mut silent = settings.silent
     let mut ignore_error = settings.ignore_errors
-    let mut recursive = recipe.text.contains("$(MAKE)") ||
-      recipe.text.contains("${MAKE}")
-    let mut scanning = true
-    while scanning && command != "" {
-      match command[0] {
-        '@' => {
-          silent = true
-          command = command[1:].to_owned()
-        }
-        '-' => {
-          ignore_error = true
-          command = command[1:].to_owned()
-        }
-        '+' => {
-          recursive = true
-          command = command[1:].to_owned()
-        }
-        ' ' | '\t' => command = command[1:].to_owned()
-        _ => scanning = false
+    let mut recursive = recipe.is_recursive()
+    let mut start = 0
+    while start < expanded.length() {
+      match expanded[start] {
+        '@' => silent = true
+        '-' => ignore_error = true
+        '+' => recursive = true
+        ' ' | '\t' => ()
+        _ => break
       }
+      start += 1
     }
+    let command = expanded[start:].to_owned()
     commands.push({ origin: recipe, command, silent, ignore_error, recursive, })
   }
   { commands, automatic, environment: None, }

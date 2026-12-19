@@ -45,6 +45,6 @@ moonx cli/free --line --si -s 0.25 -c 3
 
 Reports kernel-wide RAM and swap from `/proc/meminfo`. The `Comm:` row can show a negative remaining allowance when commitments exceed the limit. `--line` selects four fields and takes precedence over table options.
 
-`--count` uses a one-second interval by default. `--seconds` alone repeats until interrupted. Decimal points and commas are accepted. The public timer rounds waits up to a millisecond, and the underlying counters refresh at most once per wall-clock second. `-V` prints the procps-ng reference version and `--version` prints the package version.
+`--count` uses a one-second interval by default. `--seconds` alone repeats until interrupted. Decimal points and commas are accepted. Waits round up to the next millisecond. Samples within the same wall-clock second reuse the same memory report. `-V` prints the procps-ng reference version and `--version` prints the package version.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

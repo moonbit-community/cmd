@@ -103,7 +103,7 @@
     {
       "name": "clear",
       "package_name": "cli/clear",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -384,7 +384,7 @@
     {
       "name": "env",
       "package_name": "cli/env",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -476,7 +476,7 @@
     {
       "name": "free",
       "package_name": "cli/free",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -520,7 +520,7 @@
     {
       "name": "groups",
       "package_name": "cli/groups",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -584,7 +584,7 @@
     {
       "name": "hostname",
       "package_name": "cli/hostname",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -597,7 +597,7 @@
     {
       "name": "id",
       "package_name": "cli/id",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -688,7 +688,7 @@
     {
       "name": "kill",
       "package_name": "cli/kill",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -754,7 +754,7 @@
     {
       "name": "make",
       "package_name": "cli/make",
-      "version": "0.2.17",
+      "version": "0.2.18",
       "published": false,
       "compare_profile": "make",
       "supported_options": [
@@ -844,7 +844,7 @@
     {
       "name": "nproc",
       "package_name": "cli/nproc",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -940,7 +940,7 @@
     {
       "name": "ps",
       "package_name": "cli/ps",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1110,7 +1110,7 @@
     {
       "name": "sh",
       "package_name": "cli/sh",
-      "version": "0.2.16",
+      "version": "0.2.17",
       "published": false,
       "compare_profile": "posix",
       "supported_options": [
@@ -1373,7 +1373,7 @@
     {
       "name": "tput",
       "package_name": "cli/tput",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1464,7 +1464,7 @@
     {
       "name": "tty",
       "package_name": "cli/tty",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1507,7 +1507,7 @@
     {
       "name": "uname",
       "package_name": "cli/uname",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1588,7 +1588,7 @@
     {
       "name": "uptime",
       "package_name": "cli/uptime",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1633,7 +1633,7 @@
     {
       "name": "which",
       "package_name": "cli/which",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1647,7 +1647,7 @@
     {
       "name": "whoami",
       "package_name": "cli/whoami",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1659,7 +1659,7 @@
     {
       "name": "xargs",
       "package_name": "cli/xargs",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [

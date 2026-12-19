@@ -5,14 +5,18 @@ priv struct Signature {
 }
 
 ///|
-fn signature(fmt : Bytes, name : String) -> Signature {
+fn fixed_signature(name : String) -> Signature? {
   match name {
-    "pfkey" | "pfloc" | "pfx" | "pln" => return { arity: 2, text_mask: 2, }
-    "pfxl" => return { arity: 3, text_mask: 6, }
-    "Cs" => return { arity: 1, text_mask: 1, }
-    "Ms" => return { arity: 2, text_mask: 3, }
-    _ => ()
+    "pfkey" | "pfloc" | "pfx" | "pln" => Some({ arity: 2, text_mask: 2, })
+    "pfxl" => Some({ arity: 3, text_mask: 6, })
+    "Cs" => Some({ arity: 1, text_mask: 1, })
+    "Ms" => Some({ arity: 2, text_mask: 3, })
+    _ => None
   }
+}
+
+///|
+fn signature(fmt : Bytes) -> Signature {
   let mut arity = 0
   let mut implicit = 0
   let mut depth = -1
@@ -150,24 +154,21 @@ pub fn expand(
   name : String,
   args : ArrayView[String],
 ) -> (Bytes, Int32, Int32) raise {
-  let kind = signature(fmt, name)
+  let fixed = fixed_signature(name)
+  let kind = fixed.unwrap_or_else(() => signature(fmt))
   let mut provided = 0
   for arg in args {
     guard number(arg, auto_base=false) is Some(n) && n >= 0L else { break }
     provided += 1
   }
-  let fixed_strings = match name {
-    "Cs" | "Ms" | "pfkey" | "pfloc" | "pfx" | "pln" | "pfxl" => kind.text_mask
-    _ => 0
-  }
   // The pinned ncurses returns no expansion for extended string operands
   // outside its built-in string parameter signatures.
-  if kind.text_mask != 0 && fixed_strings == 0 {
+  if kind.text_mask != 0 && fixed is None {
     return (b"", provided, kind.arity)
   }
   while provided < args.length() &&
         provided < kind.arity &&
-        (fixed_strings & (1 << provided)) != 0 {
+        (kind.text_mask & (1 << provided)) != 0 {
     provided += 1
   }
   let values = Array::make(9, 0)

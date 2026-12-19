@@ -1,29 +1,37 @@
 ///|
 async fn run() -> Unit {
-  let parsed = @args.parse(@env.args()[1:], option_specs())
-  if parsed.contains("help") {
+  let (flags, operands) = @args.parse_gnu_flags(
+    @env.args()[1:],
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    stop=["help", "version"],
+  ) catch {
+    Failure(message) =>
+      raise Failure(message + "\nTry 'whoami --help' for more information.")
+  }
+  if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if parsed.contains("version") {
+  if flags.contains("version") {
     @stdio.stdout.text.write("whoami \{MODULE_VERSION}\n")
     return
   }
-  guard parsed.operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + parsed.operands[0])
+  if operands is [first, ..] {
+    raise Failure(
+      "extra operand " +
+      @quoting.locale_word(first) +
+      "\nTry 'whoami --help' for more information.",
+    )
   }
   let cred = @procfs.credentials()
   let names = @procfs.local_names(Passwd, [cred.effective_uid])
-  @stdio.stdout.text.write(names.join(" ") + "\n")
+  @stdio.stdout.text.write(names[0] + "\n")
 }
 
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @args.CliError::CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("whoami: \{message}: '\{option}'\n")
-      @env.exit(1)
-    }
     Failure::Failure(message) => {
       @stdio.stderr.text.write("whoami: \{message}\n")
       @env.exit(1)

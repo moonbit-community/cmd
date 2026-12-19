@@ -2,6 +2,67 @@
   "schema": 2,
   "cases": [
     {
+      "id": "nproc-ignore-positive-sign",
+      "command": "nproc",
+      "args": [
+        "--ignore= +2"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "OMP_NUM_THREADS": "6",
+        "OMP_THREAD_LIMIT": "6"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "4\n"
+    },
+    {
+      "id": "nproc-ignore-nondecimal",
+      "command": "nproc",
+      "args": [
+        "--ignore=0x2",
+        "--ignore=1"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "OMP_NUM_THREADS": "6",
+        "OMP_THREAD_LIMIT": "6"
+      },
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "nproc: invalid number: '0x2'\n",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "nproc-ignore-overflow",
+      "command": "nproc",
+      "args": [
+        "--ignore=18446744073709551616"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "OMP_NUM_THREADS": "6",
+        "OMP_THREAD_LIMIT": "6"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1\n"
+    },
+    {
       "id": "nproc-extra-operand",
       "command": "nproc",
       "args": [

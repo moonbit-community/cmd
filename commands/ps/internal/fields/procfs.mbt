@@ -37,6 +37,16 @@ async fn read_row(pid : String, tid : String) -> Row? {
     @os_error.OsError(NotFound, ..) => return None
     err => raise err
   }
+  Some(parse_row(pid, tid, stat, status))
+}
+
+///|
+fn parse_row(
+  pid : String,
+  tid : String,
+  stat : String,
+  status : String,
+) -> Row raise Failure {
   guard stat.split_once(" (") is Some((_, rest)) &&
     rest.rev_split_once(") ") is Some((name, tail)) else {
     raise Failure("invalid process stat record")
@@ -45,23 +55,39 @@ async fn read_row(pid : String, tid : String) -> Row? {
   guard fields.length() >= 39 else {
     raise Failure("incomplete process stat record")
   }
-  fn ids(label : String) -> (String, String) raise Failure {
-    for line in status.split("\n") {
-      if line.strip_prefix(label) is Some(values) &&
-        values.trim().split("\t").collect() is [real, effective, ..] {
-        return (real.to_owned(), effective.to_owned())
+  let mut users = None
+  let mut groups = None
+  let mut rss = "0"
+  for line in status.split("\n") {
+    guard line.split_once(":") is Some((label, value)) else { continue }
+    match label {
+      "Uid" | "Gid" => {
+        guard value.trim().split_once("\t") is Some((real, rest)) else {
+          continue
+        }
+        let effective = rest.before("\t").unwrap_or(rest)
+        let ids = (real.to_owned(), effective.to_owned())
+        if label == "Uid" {
+          users = Some(ids)
+        } else {
+          groups = Some(ids)
+        }
       }
+      "VmRSS" => {
+        let n = value.trim()
+        rss = n.before(" ").unwrap_or(n).to_owned()
+      }
+      _ => ()
     }
-    raise Failure("missing process " + label)
   }
-  let (ruid, uid) = ids("Uid:")
-  let (rgid, gid) = ids("Gid:")
+  guard users is Some((ruid, uid)) else {
+    raise Failure("missing process Uid:")
+  }
+  guard groups is Some((rgid, gid)) else {
+    raise Failure("missing process Gid:")
+  }
   let command = String::from_array(
     name.iter().map(c => if c >= ' ' && c <= '~' { c } else { '?' }).collect(),
   )
-  let rss = match status.split_once("\nVmRSS:") {
-    Some((_, n)) => n.trim_start().split(" ").next().unwrap().to_owned()
-    None => "0"
-  }
-  Some({ pid, tid, command, stat: fields, uid, ruid, gid, rgid, rss, })
+  { pid, tid, command, stat: fields, uid, ruid, gid, rgid, rss, }
 }

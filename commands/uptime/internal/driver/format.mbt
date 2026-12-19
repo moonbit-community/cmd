@@ -10,20 +10,21 @@ fn boot_seconds(stat : String) -> Int64 raise {
 
 ///|
 fn pretty(seconds : Double) -> String {
+  // procps-ng 4.0.4 only advances a unit when the remainder exceeds it.
   let mut remaining = seconds
   let parts = []
   for
     (unit, size) in [
-      ("decade", 315360000),
-      ("year", 31536000),
-      ("week", 604800),
-      ("day", 86400),
-      ("hour", 3600),
-      ("minute", 60),
+      ("decade", 315360000.0),
+      ("year", 31536000.0),
+      ("week", 604800.0),
+      ("day", 86400.0),
+      ("hour", 3600.0),
+      ("minute", 60.0),
     ] {
-    if remaining > size.to_double() {
-      let count = (remaining / size.to_double()).to_int()
-      remaining -= count.to_double() * size.to_double()
+    if remaining > size {
+      let count = (remaining / size).to_int()
+      remaining -= count.to_double() * size
       parts.push(
         count.to_string() + " " + unit + (if count == 1 { "" } else { "s" }),
       )

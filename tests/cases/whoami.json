@@ -2,18 +2,40 @@
   "schema": 2,
   "cases": [
     {
+      "id": "whoami-invalid-before-help",
+      "command": "whoami",
+      "args": [
+        "--missing",
+        "--help"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "whoami: unrecognized option '--missing'\nTry 'whoami --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
       "id": "whoami-extra-operand",
       "command": "whoami",
       "args": [
         "unexpected"
       ],
       "files": [],
-      "environment": {},
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "oracle": true,
       "expected_status": 1,
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "whoami: unexpected operand: unexpected\n"
+      "expected_stderr_text": "whoami: extra operand 'unexpected'\nTry 'whoami --help' for more information.\n"
     },
     {
       "id": "whoami-linux-reference",

@@ -56,6 +56,8 @@ moonx cli/ps -e -o pid,ppid,user,comm --sort=-pid
 
 ## Notes
 
+Processes that exit while being sampled are skipped. A missing `VmRSS` is reported as zero.
+
 Linux reads process and thread records from procfs. Repeat `-o`, separate fields with commas or use `FIELD=` for an empty heading. `-q` keeps the requested PID order. `--sort` accepts signed field names. Names use local account files and command names use printable ASCII. Full and BSD formats show a subset of procps fields. Security labels and custom date columns are unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

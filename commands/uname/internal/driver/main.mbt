@@ -32,10 +32,10 @@ async fn run() -> Unit {
   guard parsed.operands.is_empty() else {
     raise Failure::Failure("unexpected operand: " + parsed.operands[0])
   }
-  let fields : Array[String] = []
   if @async.platform is Windows {
     raise Failure::Failure("kernel name is unavailable on Windows")
   }
+  let fields : Array[String] = []
   let all = parsed.contains("all")
   for
     (opt, field) in [
@@ -46,9 +46,9 @@ async fn run() -> Unit {
     ] {
     if all ||
       parsed.contains(opt) ||
-      (parsed.order.is_empty() && opt == "kernel-name") {
+      (parsed.order.is_empty() && field is System) {
       fields.push(
-        if @async.platform is MacOS && opt == "kernel-name" {
+        if @async.platform is MacOS && field is System {
           "Darwin"
         } else {
           @procfs.kernel_field(field)

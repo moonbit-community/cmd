@@ -4,23 +4,6 @@ priv suberror MakeError {
 }
 
 ///|
-priv enum Origin {
-  Default
-  Environment
-  EnvironmentOverride
-  CommandLine
-  File
-  Definition(String, Int32)
-}
-
-///|
-priv struct Variable {
-  origin : Origin
-  value : String
-  immediate : Bool
-}
-
-///|
 priv struct Rule {
   target : String
   dependencies : Array[String]
@@ -32,6 +15,7 @@ priv struct Rule {
 
 ///|
 priv struct Database {
+  original : Map[String, String]
   warn_undefined : Bool
   cwd : String
   variables : Map[String, Variable]
@@ -65,299 +49,6 @@ priv struct Settings {
 }
 
 ///|
-async fn conditional_value(line : String, database : Database) -> Bool {
-  if line.has_prefix("ifdef ") {
-    let name = line[6:].trim().to_owned()
-    let value = lookup_variable(
-      name,
-      database.variables,
-      {},
-      0,
-      cwd=database.cwd,
-      exported=database.exported,
-      state=database.expansion(),
-    )
-    value != ""
-  } else if line.has_prefix("ifndef ") {
-    let name = line[7:].trim().to_owned()
-    let value = lookup_variable(
-      name,
-      database.variables,
-      {},
-      0,
-      cwd=database.cwd,
-      exported=database.exported,
-      state=database.expansion(),
-    )
-    value == ""
-  } else {
-    let negated = line.has_prefix("ifneq ")
-    let prefix = if negated { "ifneq " } else { "ifeq " }
-    if !line.has_prefix(prefix) {
-      false
-    } else {
-      let rest = line[prefix.length():].trim()
-      let rest = if rest.has_prefix("(") && rest.has_suffix(")") {
-        rest[1:rest.length() - 1].to_owned()
-      } else {
-        rest.to_owned()
-      }
-      let parts : Array[String] = rest
-        .split(",")
-        .map(x => x.trim().to_owned())
-        .collect()
-      let equal = if parts.length() == 2 {
-        let left = expand(
-          parts[0],
-          database.variables,
-          {},
-          0,
-          cwd=database.cwd,
-          exported=database.exported,
-          state=database.expansion(),
-        )
-        let right = expand(
-          parts[1],
-          database.variables,
-          {},
-          0,
-          cwd=database.cwd,
-          exported=database.exported,
-          state=database.expansion(),
-        )
-        left == right
-      } else {
-        false
-      }
-      if negated {
-        !equal
-      } else {
-        equal
-      }
-    }
-  }
-}
-
-///|
-async fn lookup_variable(
-  name : String,
-  variables : Map[String, Variable],
-  automatic : Map[String, String],
-  depth : Int32,
-  cwd~ : String = @env.current_dir().unwrap_or("."),
-  exported~ : ExportPolicy = ExportPolicy::new([]),
-  state~ : Expansion = Expansion::new(),
-) -> String {
-  if automatic.get(name) is Some(value) {
-    return value
-  }
-  match variables.get(name) {
-    Some({ value, immediate: true, .. }) => value
-    Some({ value, immediate: false, origin, }) => {
-      if state.active.contains(name) {
-        if state.environment_depth > 0 {
-          return state.original.get(name).unwrap_or("")
-        }
-        if origin is Definition(file, line) && file != "<builtin>" {
-          raise RecursiveDefinition(file, line, name)
-        }
-        if state.location is Some((file, line)) {
-          raise RecursiveDefinition(file, line, name)
-        }
-        if origin is Definition(_, _) {
-          raise RecursiveDefinition("<builtin>", 0, name)
-        }
-        raise MakeError("recursive variable '\{name}' references itself")
-      }
-      state.active.insert(name)
-      defer state.active.remove(name)
-      expand(value, variables, automatic, depth + 1, cwd~, exported~, state~)
-    }
-    None => {
-      if state.warn_undefined {
-        let prefix = match state.location {
-          Some((file, line)) => "\{file}:\{line}: "
-          None => "make: "
-        }
-        @stdio.stderr.write("\{prefix}warning: undefined variable '\{name}'\n")
-      }
-      ""
-    }
-  }
-}
-
-///|
-async fn expand(
-  value : String,
-  variables : Map[String, Variable],
-  automatic : Map[String, String],
-  depth : Int32,
-  cwd~ : String = @env.current_dir().unwrap_or("."),
-  exported~ : ExportPolicy = ExportPolicy::new([]),
-  state~ : Expansion = Expansion::new(),
-) -> String {
-  if depth > 64 {
-    raise MakeError("variable expansion exceeds the recursion limit")
-  }
-  let chars : Array[Char] = value.iter().collect()
-  let output = StringBuilder()
-  let mut index = 0
-  while index < chars.length() {
-    if chars[index] != '$' {
-      output.write_char(chars[index])
-      index += 1
-      continue
-    }
-    if index + 1 >= chars.length() {
-      output.write_char('$')
-      break
-    }
-    match chars[index + 1] {
-      '$' => {
-        output.write_char('$')
-        index += 2
-      }
-      '(' | '{' as open => {
-        let close = if open == '(' { ')' } else { '}' }
-        let mut end = index + 2
-        let mut nesting = 1
-        while end < chars.length() {
-          if chars[end] == open {
-            nesting += 1
-          }
-          if chars[end] == close {
-            nesting -= 1
-            if nesting == 0 {
-              break
-            }
-          }
-          end += 1
-        }
-        if end >= chars.length() {
-          raise MakeError("unterminated variable reference")
-        }
-        let name = String::from_array(chars[index + 2:end])
-        reject_unsupported_function(name)
-        if make_function_name(name) == Some("shell") {
-          let script = expand(
-            name[6:].to_owned(),
-            variables,
-            automatic,
-            depth + 1,
-            cwd~,
-            exported~,
-            state~,
-          )
-          output.write_string(
-            shell_result(
-              script,
-              variables,
-              automatic,
-              depth,
-              cwd,
-              exported,
-              state,
-              trim_newlines=true,
-            ),
-          )
-        } else if make_function_name(name) is Some(function) &&
-          function_arity(function) is Some((min_args, max_args)) {
-          let raw = @syntax.trim_make_space_start(
-            name[function.length():].to_owned(),
-          )
-          let arguments = function_arguments(raw, open, close, max_args)
-          if arguments.length() < min_args {
-            raise MakeError(
-              "insufficient number of arguments (" +
-              arguments.length().to_string() +
-              ") to function '" +
-              function +
-              "'",
-            )
-          }
-          async fn evaluate(
-            text : String,
-            scope : Map[String, String],
-          ) -> String {
-            expand(text, variables, scope, depth + 1, cwd~, exported~, state~)
-          }
-          output.write_string(
-            evaluate_function(
-              function, arguments, variables, automatic, cwd, evaluate,
-            ),
-          )
-        } else {
-          let variable = expand(
-            name,
-            variables,
-            automatic,
-            depth + 1,
-            cwd~,
-            exported~,
-            state~,
-          )
-          let substitution = match variable.split_once(":") {
-            Some((key, tail)) =>
-              tail
-              .split_once("=")
-              .map(pair => {
-                (key.to_owned(), pair.0.to_owned(), pair.1.to_owned())
-              })
-            None => None
-          }
-          let key = match substitution {
-            Some((key, _, _)) => key
-            None => variable
-          }
-          let value = lookup_variable(
-            key,
-            variables,
-            automatic,
-            depth,
-            cwd~,
-            exported~,
-            state~,
-          )
-          output.write_string(
-            match substitution {
-              None => value
-              Some((_, from, to)) => {
-                let pattern = PercentPattern::parse(from)
-                if pattern.suffix is None {
-                  replace_words(
-                    { prefix: "", suffix: Some(pattern.prefix), },
-                    "%" + to,
-                    value,
-                  )
-                } else {
-                  replace_words(pattern, to, value)
-                }
-              }
-            },
-          )
-        }
-        index = end + 1
-      }
-      char => {
-        output.write_string(
-          lookup_variable(
-            char.to_string(),
-            variables,
-            automatic,
-            depth,
-            cwd~,
-            exported~,
-            state~,
-          ),
-        )
-        index += 2
-      }
-    }
-  }
-  output.to_string()
-}
-
-///|
 fn instantiate_pattern(rule : Rule, target : String) -> Rule? {
   guard rule.target.contains("%") else { return None }
   guard @syntax.pattern_match(rule.target, target) is Some(stem) else {
@@ -374,414 +65,6 @@ fn instantiate_pattern(rule : Rule, target : String) -> Rule? {
     phony: rule.phony,
     stem: Some(stem),
   })
-}
-
-///|
-async fn assign_resolved_variable(
-  database : Database,
-  name : String,
-  operator : String,
-  value : String,
-  origin : Origin,
-) -> Unit {
-  if !@syntax.valid_variable_name(name) {
-    raise MakeError("invalid expanded variable name '\{name}'")
-  }
-  let variables = database.variables
-  if variables.get(name) is Some(previous) {
-    if operator == "?=" {
-      return
-    }
-    if !(origin is CommandLine) {
-      match previous.origin {
-        CommandLine | EnvironmentOverride => return
-        Environment if database.environment_overrides => {
-          // GNU promotes an inherited value only when an assignment competes with it.
-          variables[name] = { ..previous, origin: EnvironmentOverride, }
-          return
-        }
-        _ => ()
-      }
-    }
-  }
-  let state = database.expansion(
-    location=match origin {
-      Definition(file, line) => Some((file, line))
-      _ => None
-    },
-  )
-  validate_special_assignment(name, operator, value)
-  match operator {
-    "!=" => {
-      let script = expand(
-        value,
-        variables,
-        {},
-        0,
-        cwd=database.cwd,
-        exported=database.exported,
-        state~,
-      )
-      variables[name] = {
-        value: shell_result(
-          script,
-          variables,
-          {},
-          0,
-          database.cwd,
-          database.exported,
-          state,
-          trim_newlines=false,
-        ),
-        immediate: false,
-        origin,
-      }
-    }
-    ":=" | "::=" | ":::=" => {
-      let expanded = expand(
-        value,
-        variables,
-        {},
-        0,
-        cwd=database.cwd,
-        exported=database.exported,
-        state~,
-      )
-      variables[name] = {
-        value: if operator == ":::=" {
-          expanded.replace_all(old="$", new="$$")
-        } else {
-          expanded
-        },
-        immediate: operator != ":::=",
-        origin,
-      }
-    }
-    "+=" =>
-      match variables.get(name) {
-        Some(previous) => {
-          let separator = if previous.value == "" || value == "" {
-            ""
-          } else {
-            " "
-          }
-          variables[name] = {
-            value: previous.value +
-            separator +
-            (if previous.immediate {
-              expand(
-                value,
-                variables,
-                {},
-                0,
-                cwd=database.cwd,
-                exported=database.exported,
-                state~,
-              )
-            } else {
-              value
-            }),
-            immediate: previous.immediate,
-            origin,
-          }
-        }
-        None => variables[name] = { value, immediate: false, origin, }
-      }
-    _ => variables[name] = { value, immediate: false, origin, }
-  }
-  database.exported.defaults.remove(name)
-}
-
-///|
-async fn parse_makefile(
-  contents : String,
-  database : Database,
-  source : String,
-  depth : Int32,
-  include_dirs~ : Array[String] = [],
-) -> Unit {
-  if depth > 64 {
-    raise MakeError("include nesting exceeds the recursion limit")
-  }
-  let mut current_rules : Array[Rule] = []
-  let mut current_groups : Array[Prerequisites] = []
-  let active : Array[Bool] = [true]
-  for
-    (line_number, source_line) in (@syntax.logical_lines(contents) catch {
-      @syntax.ParseError(message) => raise MakeError(message)
-    }) {
-    let directive = @syntax.remove_comment(source_line).trim().to_owned()
-    if directive.has_prefix("ifeq ") ||
-      directive.has_prefix("ifneq ") ||
-      directive.has_prefix("ifdef ") ||
-      directive.has_prefix("ifndef ") {
-      active.push(
-        active.last().unwrap_or(false) && conditional_value(directive, database),
-      )
-      current_rules = []
-      continue
-    }
-    if directive == "else" {
-      if active.length() <= 1 {
-        raise MakeError("unexpected else")
-      }
-      let previous = active.pop().unwrap()
-      active.push(active.last().unwrap_or(false) && !previous)
-      current_rules = []
-      continue
-    }
-    if directive == "endif" {
-      if active.length() <= 1 {
-        raise MakeError("unexpected endif")
-      }
-      ignore(active.pop())
-      current_rules = []
-      continue
-    }
-    if !active.last().unwrap_or(false) {
-      continue
-    }
-    if source_line.has_prefix("\t") {
-      if current_rules.is_empty() {
-        raise MakeError("recipe without a target at line \{line_number}")
-      }
-      let recipe = source_line[1:].to_owned()
-      for index, rule in current_rules {
-        add_recipe(rule, current_groups[index], {
-          text: recipe,
-          source,
-          line_number,
-        })
-      }
-      continue
-    }
-    current_rules = []
-    current_groups = []
-    let line = @syntax.trim_make_space_start(
-      @syntax.remove_comment(source_line),
-    )
-    if line.trim().is_empty() {
-      continue
-    }
-    if make_function_name(line)
-      is Some("include" | "-include" | "sinclude" as directive) {
-      let expanded = expand(
-        line[directive.length():].to_owned(),
-        database.variables,
-        {},
-        0,
-        cwd=database.cwd,
-        exported=database.exported,
-        state=database.expansion(),
-      )
-      for raw in @syntax.split_words(expanded) {
-        let name = file_name(raw)
-        match read_makefile(database.cwd, name, include_dirs) {
-          Some((file, text)) => {
-            record_makefile(database, file)
-            parse_makefile(text, database, name, depth + 1, include_dirs~)
-          }
-          None if directive == "include" => {
-            let location = if source == "<builtin>" {
-              "make"
-            } else {
-              "\{source}:\{line_number}"
-            }
-            raise missing_makefile(name, location)
-          }
-          None => ()
-        }
-      }
-      continue
-    }
-    let assignment = if export_directive(line) is Some((exporting, contents)) {
-      if contents.is_empty() {
-        database.exported.all = exporting
-        continue
-      }
-      match export_assignment(contents, exporting) {
-        Some((name, operator, value, flag)) =>
-          Some((name, operator, value, Some(flag)))
-        None => {
-          let names = expand(
-            contents,
-            database.variables,
-            {},
-            0,
-            cwd=database.cwd,
-            exported=database.exported,
-            state=database.expansion(),
-          )
-          for name in @syntax.split_words(names) {
-            mark_export(database, name, exporting)
-          }
-          continue
-        }
-      }
-    } else {
-      @syntax.parse_assignment(line).map(a => (a.0, a.1, a.2, None))
-    }
-    if assignment is Some((name, operator, value, exporting)) {
-      let name = expand(
-        name,
-        database.variables,
-        {},
-        0,
-        cwd=database.cwd,
-        exported=database.exported,
-        state=database.expansion(),
-      )
-      assign_resolved_variable(
-        database,
-        name,
-        operator,
-        value,
-        Definition(source, line_number),
-      )
-      if exporting is Some(flag) {
-        mark_export(database, name, flag)
-      }
-      continue
-    }
-    let (rule_line, inline_recipe) = @syntax.split_inline_recipe(source_line)
-    let rule_line = @syntax.remove_comment(rule_line).trim_start().to_owned()
-    guard @syntax.split_rule_separator(rule_line, ':')
-      is Some((targets_text, deps_text)) else {
-      if source == "<builtin>" {
-        raise MakeError("*** missing separator.  Stop.")
-      }
-      raise MakeError("expected a rule or assignment at line \{line_number}")
-    }
-    if deps_text.has_prefix(":") {
-      raise MakeError(
-        "double-colon rules are outside the supported make profile",
-      )
-    }
-    if @syntax.parse_assignment(deps_text.trim_start().to_owned()) is Some(_) {
-      raise MakeError(
-        "target-specific variables are outside the supported make profile",
-      )
-    }
-    if targets_text.trim_end().has_suffix("&") {
-      raise MakeError("grouped targets are outside the supported make profile")
-    }
-    if @syntax.split_rule_separator(deps_text, '|') is Some(_) {
-      raise MakeError(
-        "order-only prerequisites are outside the supported make profile",
-      )
-    }
-    let static_pattern = @syntax.split_rule_separator(deps_text, ':')
-    let prerequisite_text = match static_pattern {
-      Some((pattern, prerequisites)) if pattern.trim().contains("%") =>
-        prerequisites
-      _ => deps_text
-    }
-    let targets = @syntax.split_words(
-      expand(
-        targets_text,
-        database.variables,
-        {},
-        0,
-        cwd=database.cwd,
-        exported=database.exported,
-        state=database.expansion(),
-      ),
-    ).map(file_name)
-    validate_rule_words(targets, [])
-    let dependency_text = expand(
-      prerequisite_text,
-      database.variables,
-      {},
-      0,
-      cwd=database.cwd,
-      exported=database.exported,
-      state=database.expansion(),
-    )
-    let dependencies = @syntax.split_words(dependency_text).map(file_name)
-    validate_rule_words(targets, dependencies)
-    if targets.is_empty() {
-      raise MakeError("rule has no target at line \{line_number}")
-    }
-    if targets == [".SECONDEXPANSION"] {
-      database.secondary_expansion = true
-      continue
-    }
-    if targets == [".PHONY"] {
-      for target in dependencies {
-        match database.rules.get(target) {
-          Some(rule) => rule.phony = true
-          None =>
-            database.rules[target] = {
-              target,
-              dependencies: [],
-              groups: [],
-              recipes: [],
-              phony: true,
-              stem: None,
-            }
-        }
-      }
-      continue
-    }
-    for target in targets {
-      if target == ".EXPORT_ALL_VARIABLES" {
-        database.exported.target_all = true
-      }
-      let (dependencies, stem) = match static_pattern {
-        Some((pattern, _)) if pattern.trim().contains("%") => {
-          let pattern = pattern.trim().to_owned()
-          match @syntax.pattern_match(pattern, target) {
-            Some(stem) =>
-              (dependencies.map(dep => replace_stem(dep, stem)), Some(stem))
-            None => (dependencies.copy(), None)
-          }
-        }
-        _ => (dependencies.copy(), None)
-      }
-      let group : Prerequisites = {
-        text: match stem {
-          Some(stem) => replace_stems(dependency_text, stem)
-          None => dependency_text
-        },
-        secondary: database.secondary_expansion && dependency_text.contains("$"),
-        has_recipe: false,
-        stem,
-      }
-      let rule = match database.rules.get(target) {
-        Some(existing) => {
-          existing.dependencies.append(dependencies)
-          existing.groups.push(group)
-          if stem is Some(value) {
-            existing.stem = Some(value)
-          }
-          existing
-        }
-        None => {
-          let created : Rule = {
-            target,
-            dependencies: dependencies.copy(),
-            groups: [group],
-            recipes: [],
-            phony: false,
-            stem,
-          }
-          database.rules[target] = created
-          created
-        }
-      }
-      if database.default_target is None && !target.has_prefix(".") {
-        database.default_target = Some(target)
-      }
-      current_rules.push(rule)
-      current_groups.push(group)
-      if inline_recipe is Some(recipe) {
-        add_recipe(rule, group, { text: recipe, source, line_number, })
-      }
-    }
-  }
-  if active.length() != 1 {
-    raise MakeError("missing endif")
-  }
 }
 
 ///|
@@ -827,15 +110,6 @@ async fn command_environment(
 }
 
 ///|
-fn positive_job_count(value : String) -> Bool {
-  if value.is_empty() || value.iter().any(char => char < '0' || char > '9') {
-    return false
-  }
-  let count = @string.parse_int(value) catch { _ => return false }
-  count > 0
-}
-
-///|
 async fn run(arguments : Array[String]) -> Int32 {
   let requested_files : Array[String] = []
   let mut cwd = @env.current_dir().unwrap_or(".")
@@ -877,16 +151,14 @@ async fn run(arguments : Array[String]) -> Int32 {
     exported=ExportPolicy::new(environment_variables.keys().collect()),
     state=Expansion::new(original=original_environment),
   )
-  let inherited_flags = makeflag_words(decoded_flags)
-  let inherited_arguments = command_arguments(
-    inherited_make_arguments(inherited_flags, include_assignments=false),
-  )
+  let inherited = parse_makeflags(decoded_flags)
+  let inherited_arguments = command_arguments(inherited.options)
   let arguments = inherited_arguments + command_arguments(arguments)
   let new_files : Set[String] = Set([])
   let old_files : Set[String] = Set([])
   let mut options = true
   let targets : Array[String] = []
-  let cli_assignments = inherited_make_assignments(inherited_flags)
+  let cli_assignments = inherited.assignments
   let mut index = 0
   while index < arguments.length() {
     let argument = arguments[index]
@@ -1018,24 +290,21 @@ async fn run(arguments : Array[String]) -> Int32 {
     } else if options && metadata_option_matches("j", argument) {
       explicit_jobs = index >= inherited_arguments.length()
       jobs = 0
-      if index + 1 < arguments.length() &&
-        positive_job_count(arguments[index + 1]) {
+      if arguments.get(index + 1) is Some(value) && job_count(value) is Some(n) {
         index += 1
-        jobs = @string.parse_int(arguments[index])
+        jobs = n
       }
-    } else if options && argument.has_prefix("--jobs=") {
+    } else if options &&
+      (
+        argument.has_prefix("--jobs=") ||
+        (argument.has_prefix("-j") && argument.length() > 2)
+      ) {
       explicit_jobs = index >= inherited_arguments.length()
-      let value = argument[7:].to_owned()
-      if !positive_job_count(value) {
+      guard job_count(argument[if argument.has_prefix("--") { 7 } else { 2 }:])
+        is Some(n) else {
         raise MakeError("the '-j' option requires a positive integer")
       }
-      jobs = @string.parse_int(value)
-    } else if options && argument.has_prefix("-j") && argument.length() > 2 {
-      explicit_jobs = index >= inherited_arguments.length()
-      if !positive_job_count(argument[2:].to_owned()) {
-        raise MakeError("the '-j' option requires a positive integer")
-      }
-      jobs = @string.parse_int(argument[2:])
+      jobs = n
     } else if options && metadata_option_matches("version", argument) {
       @stdio.stdout.write("make \{MODULE_VERSION}\n")
       return 0
@@ -1122,8 +391,9 @@ async fn run(arguments : Array[String]) -> Int32 {
       origin: Default,
     }
   }
-  let command_line_variables : Array[String] = []
+  let command_line_variables : Set[String] = Set([])
   let database : Database = {
+    original: original_environment,
     warn_undefined,
     cwd,
     variables,
@@ -1154,9 +424,7 @@ async fn run(arguments : Array[String]) -> Int32 {
       continue
     }
     assign_resolved_variable(database, name, operator, value, CommandLine)
-    if !command_line_variables.contains(name) {
-      command_line_variables.push(name)
-    }
+    command_line_variables.insert(name)
     if name != "SHELL" && default_export_name(name) {
       database.exported.add(name)
     }
@@ -1165,7 +433,7 @@ async fn run(arguments : Array[String]) -> Int32 {
   let authentication = if explicit_jobs {
     None
   } else {
-    inherited_jobserver(inherited_flags)
+    inherited.authentication
   }
   database.serial_children = authentication is None
   let short_flags = StringBuilder()
@@ -1222,7 +490,7 @@ async fn run(arguments : Array[String]) -> Int32 {
   }
   if !command_line_variables.is_empty() {
     propagated_flags.push("--")
-    for name in command_line_variables.rev_iter() {
+    for name in command_line_variables.to_array().rev_iter() {
       let variable = variables[name]
       let assignment = if variable.immediate {
         name + ":=" + variable.value
@@ -1252,7 +520,7 @@ async fn run(arguments : Array[String]) -> Int32 {
   } else {
     targets
   }
-  let final_flags = makeflag_words(
+  let final_flags = parse_makeflags(
     lookup_variable(
       "MAKEFLAGS",
       variables,
@@ -1266,7 +534,7 @@ async fn run(arguments : Array[String]) -> Int32 {
   let final_authentication = if explicit_jobs {
     None
   } else {
-    match inherited_jobserver(final_flags) {
+    match final_flags.authentication {
       Some(value) => Some(value)
       None => authentication
     }
@@ -1296,7 +564,7 @@ async fn run(arguments : Array[String]) -> Int32 {
       question,
       output,
     },
-    inherited_make_arguments(final_flags, include_assignments=false),
+    final_flags.options,
   )
   if settings.jobs != 1 && (synchronize || limit_load) {
     raise MakeError(

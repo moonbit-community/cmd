@@ -1,6 +1,6 @@
 name = "cli/which"
 
-version = "0.1.9"
+version = "0.1.10"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "which command for MoonX."
 
 import {
-  "cli/core@0.11.12",
+  "cli/core@0.11.90",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

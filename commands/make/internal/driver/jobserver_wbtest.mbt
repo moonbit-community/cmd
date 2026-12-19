@@ -118,27 +118,24 @@ async test "jobserver wakes on its implicit slot without waiting for a FIFO byte
 
 ///|
 test "MAKEFLAGS authentication takes the last entry and preserves escaped paths" {
-  let words = makeflag_words(
+  let flags = parse_makeflags(
     "ks -j3 --jobserver-auth=3,4 --jobserver-auth=fifo:/tmp/two\\ words -- VALUE=a\\ b",
   )
-  assert_eq(inherited_jobserver(words), Some("fifo:/tmp/two words"))
-  assert_eq(inherited_make_arguments(words), ["-k", "-s", "-j3", "VALUE=a b"])
+  assert_eq(flags.authentication, Some("fifo:/tmp/two words"))
+  assert_eq(flags.options, ["-k", "-s", "-j3"])
+  assert_eq(flags.assignments, [("VALUE", "=", "a b")])
   assert_eq(makeflag_words(escape_makeflag("x\\y z\tw")), ["x\\y z\tw"])
-  assert_eq(
-    inherited_jobserver(makeflag_words("-- --jobserver-auth=wrong")),
-    None,
-  )
+  assert_eq(parse_makeflags("-- --jobserver-auth=wrong").authentication, None)
 }
 
 ///|
 test "MAKEFLAGS option values remain distinct from assignments" {
-  let words = makeflag_words(
+  let flags = parse_makeflags(
     "--jobs 2 --jobserver-auth fifo:/tmp/token=value -- -X=two\\ words",
   )
-  assert_eq(inherited_jobserver(words), Some("fifo:/tmp/token=value"))
-  assert_eq(inherited_make_arguments(words, include_assignments=false), ["-j2"])
-  assert_eq(inherited_make_assignments(words), [("-X", "=", "two words")])
-  assert_eq(inherited_make_arguments(words), ["-j2", "-X=two words"])
+  assert_eq(flags.authentication, Some("fifo:/tmp/token=value"))
+  assert_eq(flags.options, ["-j2"])
+  assert_eq(flags.assignments, [("-X", "=", "two words")])
   assert_eq(
     serial_child_flags("--jobs 2 -- -X=two\\ words"),
     "-j1 -- -X=two\\ words",

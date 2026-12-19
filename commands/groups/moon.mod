@@ -1,6 +1,6 @@
 name = "cli/groups"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print Linux process or local account group memberships."
 
 import {
-  "cli/core@0.11.82",
+  "cli/core@0.11.90",
 }

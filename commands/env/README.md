@@ -36,10 +36,12 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Assignments split at the first `=`. After the command name, all arguments pass through unchanged.
+
 `-v` reports environment changes and child launch details on stderr. `-a` accepts the program's own name. A different argument zero and signal mask or disposition changes require launcher support.
 
-`-C` resolves directory components in filesystem order, including symbolic links followed by `..`.
+`-C` resolves directory components in filesystem order, including symbolic links followed by `..`. A missing program relative to that directory exits with status 127.
 
-- -S splits its argument using the supported quoting and expansion rules; it does not invoke a host shell. Child execution requires launcher permission.
+`-S` splits its argument using the supported quoting and expansion rules without invoking a host shell. Child execution requires launcher permission.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

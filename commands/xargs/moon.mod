@@ -1,6 +1,6 @@
 name = "cli/xargs"
 
-version = "0.2.11"
+version = "0.2.12"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "xargs command for MoonX."
 
 import {
-  "cli/core@0.11.86",
+  "cli/core@0.11.90",
 }

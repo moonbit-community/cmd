@@ -1,42 +1,41 @@
 ///|
-fn parse_duration(value : String) -> Int32 raise {
-  let mut multiplier = 1000
-  let mut number = value
-  if value.has_suffix("ms") {
-    multiplier = 1
-    number = value[:value.length() - 2].to_owned()
-  } else if value.has_suffix("s") {
-    number = value[:value.length() - 1].to_owned()
-  } else if value.has_suffix("m") {
-    multiplier = 60 * 1000
-    number = value[:value.length() - 1].to_owned()
-  } else if value.has_suffix("h") {
-    multiplier = 60 * 60 * 1000
-    number = value[:value.length() - 1].to_owned()
-  } else if value.has_suffix("d") {
-    multiplier = 24 * 60 * 60 * 1000
-    number = value[:value.length() - 1].to_owned()
+fn duration(value : String) -> Int32 raise Failure {
+  let (number, scale) = match value[:] {
+    [.. n, .. "ms"] => (n, 1.0)
+    [.. n, 's'] => (n, 1000.0)
+    [.. n, 'm'] => (n, 60000.0)
+    [.. n, 'h'] => (n, 3600000.0)
+    [.. n, 'd'] => (n, 86400000.0)
+    n => (n, 1000.0)
   }
-  let parsed = @string.parse_double(number)
-  if parsed < 0.0 ||
-    parsed != parsed ||
-    parsed > 2147483647.0 / multiplier.to_double() {
-    fail("duration out of range")
-  }
-  (parsed * multiplier.to_double()).ceil().to_int()
+  let invalid = Failure("invalid duration: " + value)
+  let parsed = @string.parse_double(number) catch { _ => raise invalid }
+  guard parsed >= 0.0 && parsed <= 2147483647.0 / scale else { raise invalid }
+  (parsed * scale).ceil().to_int()
 }
 
 ///|
-fn duration(value : String) -> Int32 raise Failure {
-  parse_duration(value) catch {
-    _ => raise Failure("invalid duration: " + value)
+priv enum StopSignal {
+  Term
+  Hangup
+  Interrupt
+  Kill
+}
+
+///|
+fn StopSignal::name(self : StopSignal) -> String {
+  match self {
+    Term => "TERM"
+    Hangup => "HUP"
+    Interrupt => "INT"
+    Kill => "KILL"
   }
 }
 
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
-  let mut sig = "TERM"
+  let mut sig = Term
   let mut grace = 0
   let operands = @args.scan_gnu_options(args, option_specs(), posix=true, (
     name,
@@ -52,10 +51,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
       "signal" => {
         let upper = value.unwrap().to_upper()
         sig = match upper.strip_prefix("SIG").unwrap_or(upper[:]) {
-          "TERM" | "15" => "TERM"
-          "HUP" | "1" => "HUP"
-          "INT" | "2" => "INT"
-          "KILL" | "9" => "KILL"
+          "TERM" | "15" => Term
+          "HUP" | "1" => Hangup
+          "INT" | "2" => Interrupt
+          "KILL" | "9" => Kill
           _ =>
             raise CliError(
               kind=InvalidValue,
@@ -81,10 +80,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let milliseconds = duration(limit)
   guard command is [program, .. argv] else { raise Failure("missing command") }
-  if @async.platform is Windows && sig is ("HUP" | "INT") {
-    raise Failure("unsupported signal on Windows: " + sig)
+  if @async.platform is Windows && sig is (Hangup | Interrupt) {
+    raise Failure("unsupported signal on Windows: " + sig.name())
   }
-  let handler = if sig == "KILL" {
+  let handler = if sig is Kill {
     @child.hard_cancel()
   } else if @async.platform is Windows {
     // A child without a shared console may never receive CTRL_BREAK_EVENT.
@@ -98,8 +97,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
     @child.graceful_cancel(
       timeout=if grace == 0 { 2147483647 } else { grace },
       signal=match sig {
-        "INT" => SIGINT
-        "HUP" => SIGHUP
+        Interrupt => SIGINT
+        Hangup => SIGHUP
         _ => SIGTERM
       },
     )
@@ -123,7 +122,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       None => {
         if flags.contains("verbose") {
           @stdio.stderr.text.write(
-            "timeout: sending signal \{sig} to command '\{program}'\n",
+            "timeout: sending signal \{sig.name()} to command '\{program}'\n",
           )
         }
         child.cancel()

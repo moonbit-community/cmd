@@ -1,6 +1,6 @@
 ///|
 async test "computed export names use one resolved name for both assignment and environment" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile("NAME=QA31_EXPORTED\nexport $(NAME)=ok\n", database, ".", 0)
   assert_eq(expand("$(QA31_EXPORTED)", database.variables, {}, 0), "ok")
   assert_eq(command_environment(database).get("QA31_EXPORTED"), Some("ok"))
@@ -30,7 +30,7 @@ async test "shell function recognition preserves whitespace and trailing escaped
 
 ///|
 async test "exported variables see recipe automatic variables" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "export TARGET=$@\nexport FIRST=$<\nall: leaf\n", database, ".", 0,
   )
@@ -95,18 +95,7 @@ async test "empty shell expansion preserves status and shell assignment retains 
   assert_eq(expand("$(shell exit 7)", variables, {}, 0), "")
   assert_eq(expand("$(shell )$(shell \t )", variables, {}, 0), "")
   assert_eq(expand("$(.SHELLSTATUS)", variables, {}, 0), "7")
-  let database : Database = {
-    cwd: ".",
-    variables,
-    environment_overrides: false,
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-    warn_undefined: false,
-  }
+  let database = test_database(variables~)
   parse_makefile(
     "VALUE != printf 'a\\nb\\n\\n'; exit 3\nSAVED := $(.SHELLSTATUS)\nREF != printf '$$(LATER)'\nLATER = late\n",
     database, ".", 0,

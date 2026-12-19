@@ -1,14 +1,35 @@
 ///|
-test "MAKEFLAGS applies the last keep-going and silent setting" {
-  let settings : Settings = {
+fn test_database(variables~ : Map[String, Variable] = {}) -> Database {
+  {
+    original: @process.default_environment(),
     cwd: ".",
-    jobs: 1,
+    variables,
+    environment_overrides: false,
+    exported: ExportPolicy::new([]),
+    rules: Map([]),
+    default_target: None,
+    secondary_expansion: false,
+    invocation_level: 0,
+    serial_children: false,
+    warn_undefined: false,
+  }
+}
+
+///|
+fn test_settings(
+  jobs~ : Int32 = 1,
+  silent~ : Bool = false,
+  keep_going~ : Bool = false,
+) -> Settings {
+  {
+    cwd: ".",
+    jobs,
     jobserver: None,
     expansion_lock: @async.Mutex(),
-    silent: false,
+    silent,
     dry_run: false,
     always_make: false,
-    keep_going: false,
+    keep_going,
     old_files: Set([]),
     new_files: Set([]),
     ignore_errors: false,
@@ -18,6 +39,11 @@ test "MAKEFLAGS applies the last keep-going and silent setting" {
     symlink_times: false,
     output: MakeOutput::new(".", 0, false),
   }
+}
+
+///|
+test "MAKEFLAGS applies the last keep-going and silent setting" {
+  let settings = test_settings()
   let stop = apply_makefile_flags(settings, [
     "-k", "--stop", "--quiet", "--no-silent",
   ])
@@ -36,18 +62,7 @@ async test "shell expansion keeps status newline rules and immediate assignment"
   assert_eq(expand("$(shell printf 'a\\nb\\n\\n')", variables, {}, 0), "a b")
   assert_eq(expand("$(shell false)", variables, {}, 0), "")
   assert_eq(expand("$(.SHELLSTATUS)", variables, {}, 0), "1")
-  let database : Database = {
-    cwd: ".",
-    variables,
-    environment_overrides: false,
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-    warn_undefined: false,
-  }
+  let database = test_database(variables~)
   parse_makefile(
     "X := $(shell printf first)\nX += $(shell printf second)\n", database, ".", 0,
   )
@@ -69,40 +84,12 @@ async test "shell expansion keeps status newline rules and immediate assignment"
 
 ///|
 async test "parallel scheduler deduplicates dependencies and propagates failures" {
-  let database : Database = {
-    cwd: ".",
-    variables: Map([]),
-    environment_overrides: false,
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-    warn_undefined: false,
-  }
+  let database = test_database()
   parse_makefile(
     ".PHONY: all shared left right\nall: left right\nleft: shared\nright: shared\nshared:\n",
     database, ".", 0,
   )
-  let settings : Settings = {
-    cwd: ".",
-    jobs: 2,
-    jobserver: None,
-    expansion_lock: @async.Mutex(),
-    silent: true,
-    dry_run: false,
-    always_make: false,
-    keep_going: false,
-    old_files: Set([]),
-    new_files: Set([]),
-    ignore_errors: false,
-    question: false,
-    trace: false,
-    touch: false,
-    symlink_times: false,
-    output: MakeOutput::new(".", 0, false),
-  }
+  let settings = test_settings(jobs=2, silent=true)
   let ready = @semaphore.Semaphore(2)
   let ack = @semaphore.Semaphore(2)
   ready.acquire()
@@ -159,26 +146,9 @@ async test "parallel scheduler deduplicates dependencies and propagates failures
 
 ///|
 async test "fatal expansion prevents queued targets even with keep going" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile("first:\nsecond:\nthird:\n", database, ".", 0)
-  let settings : Settings = {
-    cwd: ".",
-    jobs: 1,
-    jobserver: None,
-    expansion_lock: @async.Mutex(),
-    silent: true,
-    dry_run: false,
-    always_make: false,
-    keep_going: true,
-    old_files: Set([]),
-    new_files: Set([]),
-    ignore_errors: false,
-    question: false,
-    trace: false,
-    touch: false,
-    symlink_times: false,
-    output: MakeOutput::new(".", 0, false),
-  }
+  let settings = test_settings(silent=true, keep_going=true)
   let visited : Array[String] = []
   try
     build_targets(["first", "second", "third"], database, settings, execute=(
@@ -200,18 +170,7 @@ async test "fatal expansion prevents queued targets even with keep going" {
 
 ///|
 async test "make parser expands variables and merges rule dependencies" {
-  let database : Database = {
-    cwd: ".",
-    variables: Map([]),
-    environment_overrides: false,
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-    warn_undefined: false,
-  }
+  let database = test_database()
   parse_makefile(
     "NAME = output\n$(NAME): first\n$(NAME): second\n\tprintf $@:$<:$^\n", database,
     ".", 0,
@@ -229,18 +188,7 @@ async test "make parser expands variables and merges rule dependencies" {
 
 ///|
 async test "make parser marks phony targets declared before their rule" {
-  let database : Database = {
-    cwd: ".",
-    variables: Map([]),
-    environment_overrides: false,
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-    warn_undefined: false,
-  }
+  let database = test_database()
   parse_makefile(".PHONY: clean\nclean:\n\techo clean\n", database, ".", 0)
   guard database.rules.get("clean") is Some(rule) else {
     fail("missing phony rule")
@@ -254,18 +202,7 @@ async test "make parser marks phony targets declared before their rule" {
 
 ///|
 async test "make conditionals select one rule and pattern dependencies use stems" {
-  let database : Database = {
-    cwd: ".",
-    variables: Map([]),
-    environment_overrides: false,
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-    warn_undefined: false,
-  }
+  let database = test_database()
   parse_makefile(
     "MODE = yes\nifeq ($(MODE),yes)\nall: ready\n\techo yes\nelse\nall:\n\techo no\nendif\n%.o: %.c\n\techo $* $<\nfoo.o: %.o: %.c\n\techo $*\n",
     database, ".", 0,
@@ -283,7 +220,24 @@ async test "make conditionals select one rule and pattern dependencies use stems
   }
   assert_eq(static_pattern.dependencies, ["foo.c"])
   assert_eq(static_pattern.stem, Some("foo"))
-  assert_true(positive_job_count("2"))
-  assert_false(positive_job_count("0"))
-  assert_false(positive_job_count("all"))
+}
+
+///|
+test "job counts are positive decimal integers" {
+  assert_eq(job_count("02"), Some(2))
+  assert_eq(job_count("0"), None)
+  assert_eq(job_count("all"), None)
+  assert_eq(job_count("0x2"), None)
+}
+
+///|
+async test "a second else at the same nesting depth is rejected" {
+  try
+    parse_makefile("ifeq (1,1)\nelse\nelse\nendif\n", test_database(), ".", 0)
+  catch {
+    MakeError(message) => assert_true(message.contains("else"))
+    error => raise error
+  } noraise {
+    _ => fail("accepted a duplicate else")
+  }
 }

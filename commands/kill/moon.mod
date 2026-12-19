@@ -1,6 +1,6 @@
 name = "cli/kill"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "List signals and translate between signal names and numbers."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.90",
 }

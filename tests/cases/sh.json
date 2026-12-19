@@ -2,6 +2,29 @@
   "schema": 2,
   "cases": [
     {
+      "id": "sh-script-name-positional-and-pipeline",
+      "command": "sh",
+      "args": [
+        "script.sh",
+        "-x",
+        "two words"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "script.sh",
+          "content_text": "printf '%s|%s|%s\\n' \"$0\" \"$1\" \"$2\"\ntrue | false\n"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "script.sh|-x|two words\n"
+    },
+    {
       "id": "phase5-sh-command-positional",
       "command": "sh",
       "args": [
@@ -458,7 +481,7 @@
         "version"
       ],
       "source_version": "workspace cli/sh@0.2.5 metadata contract",
-      "expected_stdout_text": "sh 0.2.16\n",
+      "expected_stdout_text": "sh 0.2.17\n",
       "expected_stderr_text": ""
     },
     {

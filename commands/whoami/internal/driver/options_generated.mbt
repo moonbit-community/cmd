@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: whoami [OPTION]\nPrint the current effective user name on Linux.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: whoami [OPTION]\nPrint the current effective user name on Linux.\nUnambiguous long option abbreviations are accepted.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

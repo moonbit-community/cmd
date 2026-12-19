@@ -2,6 +2,118 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:make-touch-recursive-and-ordinary",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-touch-recursive-and-ordinary",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:env-chdir-missing-relative-command",
+      "command": "env",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/env.json",
+      "case_id": "env-chdir-missing-relative-command",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-recipes-across-directives",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-recipes-across-directives",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:make-conditional-variable-and-function",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-conditional-variable-and-function",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:sh-script-name-positional-and-pipeline",
+      "command": "sh",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sh.json",
+      "case_id": "sh-script-name-positional-and-pipeline",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:whoami-invalid-before-help",
+      "command": "whoami",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/whoami.json",
+      "case_id": "whoami-invalid-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:groups-invalid-before-help",
+      "command": "groups",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/groups.json",
+      "case_id": "groups-invalid-before-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:nproc-ignore-positive-sign",
+      "command": "nproc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/nproc.json",
+      "case_id": "nproc-ignore-positive-sign",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:nproc-ignore-nondecimal",
+      "command": "nproc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/nproc.json",
+      "case_id": "nproc-ignore-nondecimal",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:nproc-ignore-overflow",
+      "command": "nproc",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/nproc.json",
+      "case_id": "nproc-ignore-overflow",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:cp-update-command-line-links-only",
       "command": "cp",
       "status": "supported",
@@ -4412,7 +4524,7 @@
       "implementation": "json-case",
       "aliases": [],
       "platforms": [],
-      "oracle_profile": "",
+      "oracle_profile": "pinned-oracle-v1",
       "behavior_id": "case:whoami-extra-operand",
       "command": "whoami",
       "source": "tests/cases/whoami.json",
