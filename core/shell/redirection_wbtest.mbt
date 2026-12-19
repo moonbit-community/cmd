@@ -18,8 +18,8 @@ async test "ordered output redirections preserve every filesystem effect" {
 async test "an early redirection failure prevents later open and command effects" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-fail-")
   defer @fs.rmdir(root, recursive=true)
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, output~, error=errors)
   assert_eq(session.feed("printf wrong > missing/file > later"), Completed(2))
   assert_eq(output.text(), "")
@@ -37,8 +37,8 @@ async test "stdout stderr duplication retains the destination at each operation"
   assert_eq(capture(script, cwd=root), (0, "err"))
   assert_eq(@fs.read_file(root + "/first").binary(), b"outerr")
   assert_eq(@fs.read_file(root + "/second").binary(), b"out")
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, output~, error=errors)
   assert_eq(session.feed("printf redirected 1>&2; printf normal"), Completed(0))
   assert_eq(output.text(), "normal")
@@ -63,7 +63,7 @@ async test "ordered input redirections use the final input and restore the sessi
   )
   let reader = @io.MemoryReader(writer => writer.write("input\n"))
   defer reader.close()
-  let output : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
   let session = Session::new(input=reader, output~)
   assert_eq(
     session.feed("read value 0<&0; printf '%s' \"$value\""),
@@ -76,8 +76,8 @@ async test "ordered input redirections use the final input and restore the sessi
 async test "all redirect targets expand before opens and assignments wait for success" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-expand-")
   defer @fs.rmdir(root, recursive=true)
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, output~, error=errors)
   assert_eq(
     session.feed(
@@ -86,7 +86,7 @@ async test "all redirect targets expand before opens and assignments wait for su
     Completed(0),
   )
   assert_eq(output.text(), "|1|unset")
-  output.bytes.clear()
+  output.bytes.reset()
   assert_eq(
     session.feed(
       "a=1; printf wrong > missing/file >$((a=7)); printf '|%s' \"$a\"",
@@ -104,8 +104,8 @@ async test "all redirect targets expand before opens and assignments wait for su
 async test "special builtin redirect failure stops the script with status two" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-special-")
   defer @fs.rmdir(root, recursive=true)
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, output~, error=errors)
   assert_eq(session.feed(": > missing/file; printf wrong"), Exit(2))
   assert_eq(output.text(), "")

@@ -83,7 +83,11 @@ The optional `inspect_directory` callback can keep all children, select one chil
 
 `archivefs.ExtractionPlan` checks selected member names and conflicts before extraction. Callers can register members under different destination prefixes, then write the validated files and directories in archive order. The plan retains directory components and a file payload only for regular files. Comparisons and optional backups stream from disk. Replacement stages complete files beside the destination. Failed or cancelled new writes remove the incomplete file. Callers must control the destination tree.
 
-`Session::new` accepts shell option flags. Child contexts copy the active flags. `zip_glob` credits the first matching operand. With `stop_dirs=true`, `*` and `?` stop at `/`, while `**` can match across directories.
+`process.argument_bytes` counts UTF-8 bytes including the trailing NUL. `arguments_bytes` sums the same cost across an argument list.
+
+`shell.Session::run` evaluates the remaining source through EOF and returns the exit status. For incremental input, use `feed` and `finish`. Subshells copy the active option flags. Use `last_signal` to distinguish a signal from an explicit numeric exit.
+
+`zip_glob` credits the first matching operand. With `stop_dirs=true`, `*` and `?` stop at `/`, while `**` can match across directories.
 
 `fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Use `read_patterns` with an existing binary reader. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.
 

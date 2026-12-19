@@ -27,7 +27,7 @@ test "unmatched reserved words reject a complete command list before execution" 
 
 ///|
 async test "reserved word syntax failure preserves session state and permits recovery" {
-  let output : CaptureBuffer = { bytes: [], }
+  let output = CaptureBuffer::new()
   let session = Session::new(
     output~,
     env={ "KEPT": "before" },
@@ -42,7 +42,7 @@ async test "reserved word syntax failure preserves session state and permits rec
   assert_eq(output.bytes.length(), 0)
   assert_eq(session.context.env.get("KEPT"), Some("before"))
   assert_eq(session.feed("printf '%s|%s' \"$?\" \"$KEPT\""), Completed(0))
-  assert_eq(@utf8.decode(Bytes::from_array(output.bytes)), "2|before")
+  assert_eq(output.text(), "2|before")
 }
 
 ///|
@@ -76,11 +76,11 @@ async test "EOF executes complete continued commands but rejects incomplete gram
       ("printf kept\\\n", "kept"),
       ("printf 'quoted\\\nline'\\\n", "quoted\\\nline"),
     ] {
-    let output : CaptureBuffer = { bytes: [], }
+    let output = CaptureBuffer::new()
     let session = Session::new(output~)
     assert_eq(session.feed(source), NeedMoreInput)
     assert_eq(session.finish(), Exit(0))
-    assert_eq(@utf8.decode(Bytes::from_array(output.bytes)), expected)
+    assert_eq(output.text(), expected)
   }
   for
     (source, reason) in [
@@ -104,7 +104,7 @@ async test "EOF executes complete continued commands but rejects incomplete gram
 ///|
 async test "finished sessions retain status and never execute another feed" {
   for (source, status) in [("true\\\n", 0), ("false\\\n", 1), ("exit 7\\\n", 7)] {
-    let output : CaptureBuffer = { bytes: [], }
+    let output = CaptureBuffer::new()
     let session = Session::new(output~)
     assert_eq(session.feed(source), NeedMoreInput)
     assert_eq(session.finish(), Exit(status))

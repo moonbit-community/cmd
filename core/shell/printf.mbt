@@ -4,14 +4,16 @@ priv suberror PrintfError {
 }
 
 ///|
+const PRINTF_BUFFER_SIZE = 8192
+
+///|
 priv struct PrintfState {
   args : Array[String]
   context : Context
-  output : Array[Byte]
+  output : @buffer.Buffer
   mut argument : Int32
   mut status : Int32
   mut stopped : Bool
-  mut allocated : Bool
 }
 
 ///|
@@ -28,8 +30,8 @@ fn PrintfState::next(self : PrintfState) -> String {
 ///|
 async fn PrintfState::flush(self : PrintfState) -> Unit {
   if !self.output.is_empty() {
-    let bytes = Bytes::from_array(self.output)
-    self.output.clear()
+    let bytes = self.output.to_bytes()
+    self.output.reset()
     write_output(self.context, bytes)
   }
 }
@@ -42,15 +44,15 @@ async fn PrintfState::emit(self : PrintfState, bytes : Bytes) -> Unit {
   // The fixed Linux Dash profile uses an 8192-byte output buffer. A single
   // larger conversion goes directly to the writer, bounding retained output
   // across repeated formats without moving small diagnostics after stdout.
-  if self.allocated && 8192 - self.output.length() >= bytes.length() {
-    self.output.append(bytes.to_array())
+  if self.context.output_buffer_allocated &&
+    PRINTF_BUFFER_SIZE - self.output.length() >= bytes.length() {
+    self.output.write_bytesview(bytes)
     return
   }
-  self.allocated = true
   self.context.output_buffer_allocated = true
   self.flush()
-  if bytes.length() < 8192 {
-    self.output.append(bytes.to_array())
+  if bytes.length() < PRINTF_BUFFER_SIZE {
+    self.output.write_bytesview(bytes)
   } else {
     write_output(self.context, bytes)
   }
@@ -256,32 +258,30 @@ async fn printf_format(state : PrintfState, format : Array[Char]) -> Unit {
         'b' => {
           let (bytes, stop) = printf_escaped_argument(value)
           state.stopped = stop
-          bytes
+          Bytes::from_array(bytes)
         }
-        'c' => [@utf8.encode(value).get(0).unwrap_or(0)]
-        _ => @utf8.encode(value).to_array()
+        'c' => Bytes::make(1, @utf8.encode(value).get(0).unwrap_or(0))
+        _ => @utf8.encode(value)
       }
       let length = if conversion == 'c' {
         bytes.length()
       } else {
         precision.unwrap_or(bytes.length()).min(bytes.length())
       }
-      let padding = (width - length).max(0)
-      let formatted : Array[Byte] = []
-      if !left {
-        for _ in 0..<padding {
-          formatted.push(b' ')
-        }
+      if width <= length && length == bytes.length() {
+        state.emit(bytes)
+      } else {
+        let start = if left { 0 } else { (width - length).max(0) }
+        state.emit(
+          Bytes::makei(width.max(length), i => {
+            if i >= start && i < start + length {
+              bytes[i - start]
+            } else {
+              b' '
+            }
+          }),
+        )
       }
-      for index in 0..<length {
-        formatted.push(bytes[index])
-      }
-      if left {
-        for _ in 0..<padding {
-          formatted.push(b' ')
-        }
-      }
-      state.emit(Bytes::from_array(formatted))
     } else if conversion is ('d' | 'i' | 'u' | 'o' | 'x' | 'X') {
       let signed = conversion == 'd' || conversion == 'i'
       let (number, warning) = printf_integer(value, !signed)
@@ -292,17 +292,13 @@ async fn printf_format(state : PrintfState, format : Array[Char]) -> Unit {
       } else {
         number.reinterpret_as_uint64()
       }
-      let radix = if conversion == 'o' {
-        8UL
-      } else if conversion is ('x' | 'X') {
-        16UL
-      } else {
-        10UL
+      let digits = match conversion {
+        'o' => magnitude.to_string(radix=8)
+        'x' => magnitude.to_string(radix=16)
+        'X' => magnitude.to_string(radix=16).to_upper()
+        _ => magnitude.to_string()
       }
-      let mut body = printf_precision(
-        printf_radix(magnitude, radix, conversion == 'X'),
-        precision,
-      )
+      let mut body = printf_precision(digits, precision)
       let mut prefix = if negative {
         "-"
       } else if signed && plus {
@@ -380,11 +376,10 @@ async fn printf_builtin(args : Array[String], context : Context) -> Int32 {
   let state : PrintfState = {
     args: args[1:].to_owned(),
     context,
-    output: [],
+    output: @buffer.Buffer(),
     argument: 0,
     status: 0,
     stopped: false,
-    allocated: context.output_buffer_allocated,
   }
   let format = format.iter().collect()
   for ;; {

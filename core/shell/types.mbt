@@ -114,59 +114,44 @@ priv struct Context {
   mut cwd : String
   mut last_status : Int32
   mut last_signal : Int32?
-  mut exited : Bool
-  mut exit_status : Int32
-  capture : CaptureBuffer?
+  mut flow : Flow
+  mut tested : Bool
   mut input : &@io.Reader?
-  mut output : &@io.Writer?
-  mut error : &@io.Writer?
-  mut output_channel : Int32
-  mut error_channel : Int32
+  mut outputs : Outputs
   mut output_buffer_allocated : Bool
   functions : Map[String, Array[Job]]
   options : Set[OptionFlag]
-  mut return_status : Int32?
-  mut loop_control : LoopControl?
   mut loop_depth : Int32
   mut call_depth : Int32
   mut substitution_status : Int32?
-  mut expansion_failed : Bool
 }
 
 ///|
-priv enum LoopControl {
+priv enum Flow {
+  Running
+  ExitShell
+  ExpansionFailure
+  ReturnFromCall
   BreakLoop(Int32)
   ContinueLoop(Int32)
 }
 
 ///|
-fn Context::take_loop_break(self : Context) -> Bool {
-  match self.loop_control {
-    Some(BreakLoop(levels)) => {
-      self.loop_control = if levels > 1 {
-        Some(BreakLoop(levels - 1))
-      } else {
-        None
-      }
+/// Consume one loop level. A local continue advances this loop, while
+/// any remaining transfer must propagate to the enclosing scope.
+fn Context::leave_loop(self : Context) -> Bool {
+  match self.flow {
+    Running => false
+    BreakLoop(n) => {
+      self.flow = if n > 1 { BreakLoop(n - 1) } else { Running }
       true
     }
-    Some(ContinueLoop(levels)) => {
-      self.loop_control = if levels > 1 {
-        Some(ContinueLoop(levels - 1))
-      } else {
-        None
-      }
-      levels > 1
+    ContinueLoop(n) => {
+      self.flow = if n > 1 { ContinueLoop(n - 1) } else { Running }
+      n > 1
     }
-    None => false
+    ExitShell | ExpansionFailure | ReturnFromCall => true
   }
-}
-
-///|
-priv struct Prepared {
-  argv : Array[String]
-  env : Map[String, String]
-  assignments : Map[String, String]
 }
 
 ///|

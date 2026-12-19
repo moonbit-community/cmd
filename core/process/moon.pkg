@@ -2,7 +2,6 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/async/process" @async_process,
   "moonbitlang/core/env",
-  "moonbitlang/core/encoding/utf8",
 }
 
 supported_targets = "wasm"

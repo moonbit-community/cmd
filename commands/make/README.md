@@ -67,6 +67,7 @@ Use `--trace` to show why a target runs and `-p` to print variables and rules. `
 - Use `--no-print-directory` to suppress directory messages during `-C` and recursive builds. `-i` ignores recipe failures. `-k` continues independent work after a failed target.
 
 - Recipes, prerequisites and variable assignments accept GNU text and filename functions such as `$(sort $(SOURCES))`, `$(patsubst %.c,%.o,$(SOURCES))` and `$(wordlist 1,3,$(SOURCES))`. `if`, `and`, `or` and `foreach` expand only the arguments required by the operation.
+- Recipes and `$(shell ...)` use the built-in shell. A syntax error at the end of a script gives shell status 2. `$(shell ...)` records the status in `.SHELLSTATUS`.
 - External commands require launcher permission. Without a FIFO jobserver, recursive builds run serially in each parent slot.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

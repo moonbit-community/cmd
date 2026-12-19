@@ -37,6 +37,7 @@ pub fn Session::last_signal(Self) -> Int32?
 pub async fn Session::load_startup(Self) -> Unit
 pub fn Session::new(name? : String, args? : Array[String], env? : Map[String, String], cwd? : String, input? : &@io.Reader, output? : &@io.Writer, error? : &@io.Writer, interactive? : Bool, options? : Array[OptionFlag]) -> Self
 pub fn Session::prompt(Self, continuation? : Bool) -> String
+pub async fn Session::run(Self, String) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SessionResult {

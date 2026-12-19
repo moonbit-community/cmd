@@ -1,29 +1,11 @@
 ///|
 fn test_integer(value : String) -> Int64 raise ShellError {
-  let chars = value.iter().collect()
-  let mut start = 0
-  let mut end = chars.length()
-  while start < end &&
-        chars[start] is (' ' | '\t' | '\n' | '\r' | '\u000b' | '\u000c') {
-    start += 1
-  }
-  while end > start &&
-        chars[end - 1] is (' ' | '\t' | '\n' | '\r' | '\u000b' | '\u000c') {
-    end -= 1
-  }
-  let mut digit = start
-  if digit < end && chars[digit] is ('+' | '-') {
-    digit += 1
-  }
-  if digit == end {
+  let number = value.trim(chars=" \t\r\n\u000b\u000c")
+  // The standard integer parser accepts underscores, unlike shell test.
+  if number.contains("_") {
     raise ShellError("test: integer expected")
   }
-  for index = digit; index < end; index = index + 1 {
-    if chars[index] < '0' || chars[index] > '9' {
-      raise ShellError("test: integer expected")
-    }
-  }
-  @string.parse_int64(String::from_array(chars[start:end]), radix=10) catch {
+  @string.parse_int64(number, radix=10) catch {
     _ => raise ShellError("test: integer expected")
   }
 }
@@ -37,18 +19,16 @@ priv struct TestParser {
 
 ///|
 fn test_binary(operator : String) -> Bool {
-  [
-    "=", "==", "!=", "<", ">", "-eq", "-ne", "-lt", "-le", "-gt", "-ge", "-nt", "-ot",
-    "-ef",
-  ].contains(operator)
+  operator is ("=" | "==" | "!=" | "<" | ">") ||
+  operator is ("-eq" | "-ne" | "-lt" | "-le" | "-gt" | "-ge") ||
+  operator is ("-nt" | "-ot" | "-ef")
 }
 
 ///|
 fn test_unary(operator : String) -> Bool {
-  [
-    "-n", "-z", "-e", "-f", "-d", "-b", "-c", "-p", "-S", "-L", "-h", "-r", "-w",
-    "-x", "-s", "-u", "-g", "-k", "-O", "-G", "-t",
-  ].contains(operator)
+  operator is ("-n" | "-z" | "-t") ||
+  operator is ("-e" | "-f" | "-d" | "-b" | "-c" | "-p" | "-S" | "-L" | "-h") ||
+  operator is ("-r" | "-w" | "-x" | "-s" | "-u" | "-g" | "-k" | "-O" | "-G")
 }
 
 ///|

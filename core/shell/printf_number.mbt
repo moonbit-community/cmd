@@ -114,20 +114,3 @@ fn printf_float(value : String) -> (@numfmt.Value, String?) {
   }
   (number, warning)
 }
-
-///|
-fn printf_radix(value : UInt64, radix : UInt64, upper : Bool) -> String {
-  if value == 0UL {
-    return "0"
-  }
-  let alphabet = if upper { "0123456789ABCDEF" } else { "0123456789abcdef" }
-  let chars : Array[Char] = []
-  let mut value = value
-  while value > 0UL {
-    chars.push(alphabet[(value % radix).to_int()].to_int().unsafe_to_char())
-    value = value / radix
-  }
-  String::from_array(
-    Array::makei(chars.length(), i => chars[chars.length() - 1 - i]),
-  )
-}

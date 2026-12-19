@@ -64,8 +64,8 @@ async test "tab stripping and unquoted line continuation precede delimiter match
 
 ///|
 async test "heredoc session executes only after the complete delimiter arrives" {
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors, interactive=true)
   assert_eq(
     session.feed(heredoc_copy + "copy <<EOF; printf done\n"),
@@ -120,8 +120,8 @@ async test "heredoc expansion failure distinguishes ordinary and special builtin
       ("true", "beforeafter", Completed(0)),
       (":", "before", Exit(2)),
     ] {
-    let output : ShellTestOutput = { bytes: [], }
-    let errors : ShellTestOutput = { bytes: [], }
+    let output = CaptureBuffer::new()
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, output~, error=errors)
     assert_eq(
       session.feed(

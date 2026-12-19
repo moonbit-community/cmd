@@ -143,8 +143,15 @@ async fn test_term(args : Array[String], context : Context) -> Bool {
             _ => false
           }
         }
-        "-ef" =>
-          raise ShellError("test: '-ef' requires a public file identity API")
+        "-ef" => {
+          guard !(@async.platform is Windows) else {
+            raise ShellError(
+              "test: '-ef' requires comparable Windows file identities",
+            )
+          }
+          guard test_identity(left, context) is Some(id) else { return false }
+          test_identity(right, context) == Some(id)
+        }
         _ => raise ShellError("test: unsupported binary operator '\{operator}'")
       }
     _ => raise ShellError("test: invalid expression")
@@ -337,12 +344,7 @@ async fn run_builtin(argv : Array[String], context : Context) -> Int32? {
           )
       }
       let status = (status % 256 + 256) % 256
-      if name == "exit" {
-        context.exited = true
-        context.exit_status = status
-      } else {
-        context.return_status = Some(status)
-      }
+      context.flow = if name == "exit" { ExitShell } else { ReturnFromCall }
       Some(status)
     }
     "break" | "continue" => {
@@ -358,8 +360,7 @@ async fn run_builtin(argv : Array[String], context : Context) -> Int32? {
         None => 1
       }
       if levels <= 0 {
-        context.exited = true
-        context.exit_status = 2
+        context.flow = ExitShell
         return Some(
           builtin_error(context, "\{name}: positive loop count required"),
         )
@@ -367,12 +368,11 @@ async fn run_builtin(argv : Array[String], context : Context) -> Int32? {
       if context.loop_depth == 0 {
         return Some(0)
       }
-      if name == "break" {
-        context.loop_control = Some(BreakLoop(levels.min(context.loop_depth)))
+      let levels = levels.min(context.loop_depth)
+      context.flow = if name == "break" {
+        BreakLoop(levels)
       } else {
-        context.loop_control = Some(
-          ContinueLoop(levels.min(context.loop_depth)),
-        )
+        ContinueLoop(levels)
       }
       Some(0)
     }
@@ -401,20 +401,13 @@ async fn run_builtin(argv : Array[String], context : Context) -> Int32? {
         err => return Some(builtin_error(context, ".: \{err}"))
       }
       let jobs = parse(source)
-      let previous_args = context.positional
-      let previous_return = context.return_status
-      if args.length() > 1 {
-        context.positional = args[1:].to_owned()
-      }
-      context.return_status = None
-      context.call_depth += 1
-      defer {
-        context.positional = previous_args
-        context.return_status = previous_return
-        context.call_depth -= 1
-      }
-      let status = run_jobs(jobs, context)
-      Some(context.return_status.unwrap_or(status))
+      Some(
+        run_call(
+          jobs,
+          context,
+          args?=if args.length() > 1 { Some(args[1:].to_owned()) } else { None },
+        ),
+      )
     }
     "exec" =>
       Some(

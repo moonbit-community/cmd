@@ -14,6 +14,7 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-19
 
+- Development fixes shell `-e` in nested conditions, escaped line endings and POSIX `test -ef`. Shell callers share script completion. Find and xargs count UTF-8 argument sizes without encoding a copy.
 - Development fixes `zip -ws` and `-nw` selection. Tar and unzip stream backups, protect input archive aliases and clean up interrupted file writes.
 - Development reuses DEFLATE buffers and fixed Huffman tables across gzip members. Gzip, gunzip and zcat resolve their output mode in one option scan.
 - Development fixes checksum manifest widths, Base64 comparisons and filename diagnostics. Invalid UTF-8 records are malformed. The checksum reader rejects unsupported digest lengths before reading.

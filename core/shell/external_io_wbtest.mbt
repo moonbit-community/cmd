@@ -42,7 +42,7 @@ async test "real external child output failures propagate without replay or late
       ("typed-os-error", "moon --version", 1, true),
     ] {
     let failure : FailingTransferWriter = { calls: 0, bytes: [], os_error, }
-    let other : CaptureBuffer = { bytes: [], }
+    let other = CaptureBuffer::new()
     let failing_writer : &@io.Writer = failure
     let other_writer : &@io.Writer = other
     let output = if failure_channel == 1 {
@@ -78,7 +78,7 @@ async test "command substitution preserves a nonlanguage diagnostic write failur
     bytes: [],
     os_error: false,
   }
-  let output : CaptureBuffer = { bytes: [], }
+  let output = CaptureBuffer::new()
   let session = Session::new(cwd=root, output~, error=failure)
   try session.feed("VALUE=$(printf err >&2); printf wrong > marker") catch {
     TransferFailure => ()

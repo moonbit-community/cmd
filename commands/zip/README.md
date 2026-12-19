@@ -97,8 +97,8 @@ for compression candidates and writes a descriptor after each regular file.
 `.zip`, `.zoo`, `.arc`, `.lzh` and `.arj`. `-n` replaces them with a case-sensitive
 list separated by `:` or `;`. `-n :` and `-9` try all suffixes.
 
-`-T -TT COMMAND` runs the supplied verifier on a temporary archive before
-committing the output. `{}` designates the archive argument. Failed
-verification leaves the destination untouched.
+`-T -TT COMMAND` runs the verifier in the built-in shell on a temporary
+archive. `{}` designates the archive argument. An incomplete script or
+nonzero exit leaves the destination untouched.
 
 See the [compatibility guide](../../docs/compatibility.md).

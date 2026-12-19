@@ -38,6 +38,6 @@ Use `--help` for the complete option list.
 
 - `-t` keeps the separator in each record. `-u` writes round-robin fragments immediately, including a partial final record. `--verbose` reports new files and filter invocations on stdout.
 - Existing output files are refused. Size-dependent stdin modes may spool input to temporary storage.
-- --filter runs the supported pure MoonBit shell profile; external children still require launcher permission.
+- `--filter` runs a shell script for each piece with `FILE` set to its name. A nonzero exit fails the split, except when the filter ends on SIGPIPE. An explicit `exit 141` still fails. External commands require launcher permission.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

@@ -83,3 +83,23 @@ async fn test_mtime(value : String, context : Context) -> (Int64, Int32)? {
     err => raise err
   }
 }
+
+///|
+async fn test_identity(
+  value : String,
+  context : Context,
+) -> @identity.FileIdentity? {
+  guard value != "" else { return None }
+  try {
+    guard test_lookup_path(test_path(value, context)) is Some(path) else {
+      return None
+    }
+    guard @identity.identity(path) is Some(id) else {
+      raise ShellError("test: file identity unavailable for '\{value}'")
+    }
+    Some(id)
+  } catch {
+    @identity.IOError(_) | @os_error.OSError(_) => None
+    err => raise err
+  }
+}

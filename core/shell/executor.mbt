@@ -1,46 +1,16 @@
 ///|
-fn normalize_status(status : Int32, context : Context) -> Int32 {
-  context.last_signal = match @async.platform {
-    Windows => None
-    _ => if status < 0 { Some(-status) } else { None }
-  }
-  if status < 0 {
-    128 - status
-  } else {
-    status
-  }
-}
-
-///|
-fn clone_context(context : Context, capture? : CaptureBuffer) -> Context {
+fn clone_context(context : Context) -> Context {
   {
-    env: Map(context.env.to_array()),
-    exported: Set(context.exported.to_array()),
+    ..context,
+    env: context.env.copy(),
+    exported: context.exported.copy(),
     positional: context.positional.copy(),
-    name: context.name,
-    cwd: context.cwd,
-    last_status: context.last_status,
+    functions: context.functions.copy(),
+    options: context.options.copy(),
     last_signal: None,
-    exited: false,
-    exit_status: 0,
-    capture: match capture {
-      Some(value) => Some(value)
-      None => context.capture
-    },
-    input: context.input,
-    output: context.output,
-    error: context.error,
-    output_channel: context.output_channel,
-    error_channel: context.error_channel,
-    output_buffer_allocated: context.output_buffer_allocated,
-    functions: Map(context.functions.to_array()),
-    options: Set(context.options.to_array()),
-    return_status: None,
-    loop_control: None,
+    flow: Running,
     loop_depth: 0,
-    call_depth: context.call_depth,
     substitution_status: None,
-    expansion_failed: false,
   }
 }
 
@@ -67,198 +37,59 @@ async fn builtin_error(context : Context, message : String) -> Int32 {
 }
 
 ///|
-async fn copy_child_input(
-  reader : &@io.Reader,
-  writer : @async_process.WriteToProcess,
-) -> Unit {
-  let buffer : FixedArray[Byte] = FixedArray::make(8192, 0)
-  let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while reader.read(buffer) is count && count > 0 {
-    writer.write(bytes[:count]) catch {
-      // This is the owned pipe's write, not the source read. A child may close
-      // stdin before consuming it; its own exit status remains authoritative.
-      @binary.WriterError::TransportError(@process_error.OsError(_, ..), ..) =>
-        return
-      error => raise error
-    }
-  }
-}
-
-///|
-async fn copy_child_output(
-  reader : @async_process.ReadFromProcess,
-  writer : &@io.Writer,
-) -> Unit {
-  defer reader.close()
-  let buffer : FixedArray[Byte] = FixedArray::make(8192, 0)
-  let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while reader.read_into(buffer.mut_view()) is count && count > 0 {
-    writer.write(bytes[:count])
-  }
-}
-
-///|
-async fn launch_external(
-  prepared : Prepared,
-  context : Context,
-  stdin? : @async_process.SharedProcessInput,
-  stdout? : @async_process.SharedProcessOutput,
-  stderr? : @async_process.SharedProcessOutput,
-) -> Int32 {
-  @child_process.run(
-    @child_process.child(prepared.argv[0], prepared.argv[1:].to_owned(), context={
-      cwd: context.cwd,
-      env: prepared.env,
-    }),
-    stdin?=stdin.map(handle => @async_process.ProcessInput::Shared(handle)),
-    stdout?=stdout.map(handle => @async_process.ProcessOutput::Shared(handle)),
-    stderr?=stderr.map(handle => @async_process.ProcessOutput::Shared(handle)),
-  ) catch {
-    @process_error.OsError(kind, ..) as error => {
-      write_output(context, "sh: \{prepared.argv[0]}: \{error}\n", error=true)
-      if kind is (NotFound | NotDirectory) {
-        127
-      } else {
-        126
-      }
-    }
-    error => raise error
-  }
-}
-
-///|
-async fn run_external(prepared : Prepared, context : Context) -> Int32 {
-  @async.with_task_group() <| group => {
-    let stdin : @async_process.SharedProcessInput? = match context.input {
-      None => None
-      Some(reader) => {
-        let (input, writer) = @async_process.write_to_process()
-        group.spawn_bg(
-          () => {
-            defer writer.close()
-            copy_child_input(reader, writer)
-          },
-          no_wait=true,
-        )
-        Some(input)
-      }
-    }
-    defer (if stdin is Some(handle) { handle.close() })
-    if context.output_channel == context.error_channel {
-      let (reader, output) = @async_process.read_from_process()
-      defer output.close()
-      let writer = output_writer(context)
-      group.spawn_bg(() => copy_child_output(reader, writer))
-      return normalize_status(
-        launch_external(prepared, context, stdin?, stdout=output, stderr=output),
-        context,
-      )
-    }
-    let stdout : @async_process.SharedProcessOutput? = if context.output
-      is Some(_) ||
-      context.capture is Some(_) {
-      let (reader, output) = @async_process.read_from_process()
-      let writer = output_writer(context)
-      group.spawn_bg(() => copy_child_output(reader, writer))
-      Some(output)
-    } else {
-      None
-    }
-    defer (if stdout is Some(handle) { handle.close() })
-    let stderr : @async_process.SharedProcessOutput? = if context.error
-      is Some(writer) {
-      let (reader, output) = @async_process.read_from_process()
-      group.spawn_bg(() => copy_child_output(reader, writer))
-      Some(output)
-    } else {
-      None
-    }
-    defer (if stderr is Some(handle) { handle.close() })
-    normalize_status(
-      launch_external(prepared, context, stdin?, stdout?, stderr?),
-      context,
-    )
-  }
-}
-
-///|
-fn glob_match(pattern : String, value : String) -> Bool {
-  let p = pattern.iter().collect()
-  let v = value.iter().collect()
-  fn go(p : Array[Char], i : Int32, v : Array[Char], j : Int32) -> Bool {
-    if i == p.length() {
-      return j == v.length()
-    }
-    if p[i] == '*' {
-      return go(p, i + 1, v, j) || (j < v.length() && go(p, i, v, j + 1))
-    }
-    if p[i] == '\\' && i + 1 < p.length() {
-      return j < v.length() && p[i + 1] == v[j] && go(p, i + 2, v, j + 1)
-    }
-    if p[i] == '[' && j < v.length() {
-      let mut end = i + 1
-      let negate = p.get(end) == Some('!') || p.get(end) == Some('^')
-      if negate {
-        end += 1
-      }
-      let mut matched = false
-      let start = end
-      while end < p.length() && (p[end] != ']' || end == start) {
-        if end + 2 < p.length() && p[end + 1] == '-' && p[end + 2] != ']' {
-          if v[j] >= p[end] && v[j] <= p[end + 2] {
-            matched = true
-          }
-          end += 3
-        } else {
-          if p[end] == v[j] {
-            matched = true
-          }
-          end += 1
-        }
-      }
-      if end < p.length() {
-        return matched != negate && go(p, end + 1, v, j + 1)
-      }
-    }
-    j < v.length() && (p[i] == '?' || p[i] == v[j]) && go(p, i + 1, v, j + 1)
-  }
-  go(p, 0, v, 0)
-}
-
-///|
 async fn run_jobs(
   jobs : Array[Job],
   context : Context,
-  ignore_errexit~ : Bool = false,
+  condition~ : Bool = false,
 ) -> Int32 {
-  let mut status = context.last_status
+  let inherited = context.tested
+  defer {
+    context.tested = inherited
+  }
   for index, job in jobs {
-    if context.exited ||
-      context.return_status is Some(_) ||
-      context.loop_control is Some(_) {
-      break
+    guard context.flow is Running else { break }
+    match job.connector {
+      OnSuccess if context.last_status != 0 => continue
+      OnFailure if context.last_status == 0 => continue
+      _ => ()
     }
-    let should_run = match job.connector {
-      Always => true
-      OnSuccess => status == 0
-      OnFailure => status != 0
-    }
-    if should_run {
-      status = eval_statement(job.statement, context)
-      context.last_status = status
-      let tested = jobs.get(index + 1)
-        is Some({ connector: OnSuccess | OnFailure, .. })
-      if context.options.contains(Errexit) &&
-        !ignore_errexit &&
-        !tested &&
-        status != 0 {
-        context.exited = true
-        context.exit_status = status
-        break
-      }
+    // Conditions and non-final AND/OR operands also test nested commands.
+    // A compound list must not reapply -e to an exempt final status.
+    context.tested = inherited ||
+      condition ||
+      jobs.get(index + 1) is Some({ connector: OnSuccess | OnFailure, .. })
+    context.last_signal = None
+    context.last_status = eval_statement(job.statement, context)
+    if context.flow is Running &&
+      context.last_status != 0 &&
+      !context.tested &&
+      context.options.contains(Errexit) &&
+      job.statement is (Pipeline(_) | GroupStatement(_, true)) {
+      context.flow = ExitShell
     }
   }
-  status
+  context.last_status
+}
+
+///|
+async fn run_call(
+  body : Array[Job],
+  context : Context,
+  args? : Array[String],
+) -> Int32 {
+  let previous = context.positional
+  if args is Some(values) {
+    context.positional = values
+  }
+  context.call_depth += 1
+  defer {
+    context.positional = previous
+    context.call_depth -= 1
+    if context.flow is ReturnFromCall {
+      context.flow = Running
+    }
+  }
+  run_jobs(body, context)
 }
 
 ///|
@@ -266,10 +97,12 @@ async fn eval_statement(statement : Statement, context : Context) -> Int32 {
   match statement {
     Pipeline(pipeline) => run_pipeline(pipeline, context)
     IfStatement(condition, then_body, else_body) => {
-      let condition_status = run_jobs(condition, context, ignore_errexit=true)
+      let condition_status = run_jobs(condition, context, condition=true)
+      guard context.flow is Running else { return condition_status }
       if condition_status == 0 {
         run_jobs(then_body, context)
       } else if else_body.is_empty() {
+        context.last_signal = None
         0
       } else {
         run_jobs(else_body, context)
@@ -289,7 +122,7 @@ async fn eval_statement(statement : Statement, context : Context) -> Int32 {
             preserve_pattern=true,
           )
           for pattern in patterns {
-            if glob_match(pattern, value) {
+            if ShellPattern::compile(pattern).matches(value) {
               return run_jobs(arm.body, context)
             }
           }
@@ -310,10 +143,7 @@ async fn eval_statement(statement : Statement, context : Context) -> Int32 {
       for value in values {
         context.env[name] = value
         status = run_jobs(body, context)
-        if context.take_loop_break() {
-          break
-        }
-        if context.exited || context.return_status is Some(_) {
+        if context.leave_loop() {
           break
         }
       }
@@ -326,23 +156,19 @@ async fn eval_statement(statement : Statement, context : Context) -> Int32 {
         context.loop_depth -= 1
       }
       for ;; {
-        let condition_status = run_jobs(condition, context, ignore_errexit=true)
-        if context.loop_control is Some(_) {
-          if context.take_loop_break() {
-            break
+        let condition_status = run_jobs(condition, context, condition=true)
+        if !(context.flow is Running) {
+          if context.leave_loop() {
+            return condition_status
           }
           continue
         }
-        if context.exited ||
-          context.return_status is Some(_) ||
-          (condition_status == 0) == until {
+        if (condition_status == 0) == until {
+          context.last_signal = None
           break
         }
         status = run_jobs(body, context)
-        if context.take_loop_break() {
-          break
-        }
-        if context.exited || context.return_status is Some(_) {
+        if context.leave_loop() {
           break
         }
       }
@@ -366,123 +192,113 @@ async fn eval_statement(statement : Statement, context : Context) -> Int32 {
 
 ///|
 async fn run_substitution(script : String, parent : Context) -> (Int32, String) {
-  let buffer : CaptureBuffer = { bytes: [], }
-  let nested = clone_context(parent, capture=buffer)
-  nested.output = None
-  nested.output_channel = nested.output_channel.max(nested.error_channel) + 1
+  let buffer = CaptureBuffer::new()
+  let nested = clone_context(parent)
+  nested.outputs = Separate(Some(buffer), parent.outputs.stderr())
   let status = run_jobs(parse(script), nested) catch {
     ShellError(message) => raise ShellError("command substitution: \{message}")
     err => raise err
   }
-  (if nested.exited { nested.exit_status } else { status }, buffer.text())
+  (status, buffer.text())
 }
 
 ///|
 fn special_builtin(name : String) -> Bool {
-  [
-    ":", "export", "unset", "set", "shift", "return", "break", "continue", "exit",
-    ".",
-  ].contains(name)
+  name
+  is (":"
+  | "export"
+  | "unset"
+  | "set"
+  | "shift"
+  | "return"
+  | "break"
+  | "continue"
+  | "exit"
+  | ".")
 }
 
 ///|
-async fn execute_prepared(prepared : Prepared, context : Context) -> Int32 {
-  if context.options.contains(Xtrace) {
-    let words = [ for key, value in prepared.assignments => key + "=" + value ]
-    words.append(prepared.argv)
+async fn execute_command(
+  argv : Array[String],
+  prefixes : ArrayView[Word],
+  context : Context,
+) -> Int32 {
+  let temporary = !argv.is_empty() && !special_builtin(argv[0])
+  let previous : Map[String, (String?, Bool)] = Map([])
+  defer (for name, saved in previous {
+    let (value, exported) = saved
+    match value {
+      Some(value) => context.env[name] = value
+      None => context.env.remove(name)
+    }
+    if exported {
+      context.exported.insert(name)
+    } else {
+      context.exported.remove(name)
+    }
+  })
+  let trace = if context.options.contains(Xtrace) { Some([]) } else { None }
+  for prefix in prefixes {
+    let word = expand_word(prefix, context, split=false, pathname=false) catch {
+      ShellError(message) => {
+        context.flow = ExpansionFailure
+        return builtin_error(context, message)
+      }
+      error => raise error
+    }
+    let value = word.join("")
+    // prepare_words has already recognized the literal NAME= prefix.
+    let (key, assigned) = value.split_once("=").unwrap()
+    let name = key.to_owned()
+    // Expansion may itself assign variables. Save only the first binding
+    // shadowed by a temporary prefix, after evaluating its right-hand side.
+    if temporary && !previous.contains(name) {
+      previous[name] = (context.env.get(name), context.exported.contains(name))
+    }
+    context.env[name] = assigned.to_owned()
+    if temporary || context.options.contains(Allexport) {
+      context.exported.insert(name)
+    }
+    if trace is Some(words) {
+      words.push(value)
+    }
+  }
+  if trace is Some(words) {
+    words.append(argv)
     write_output(
       context,
       context.env.get("PS4").unwrap_or("+ ") + words.join(" ") + "\n",
       error=true,
     )
   }
-  if context.options.contains(Allexport) &&
-    (prepared.argv.is_empty() || special_builtin(prepared.argv[0])) {
-    for key in prepared.assignments.keys() {
-      context.exported.insert(key)
-    }
-  }
-  if prepared.argv.is_empty() {
-    context.env.merge_in_place(prepared.assignments)
+  guard !argv.is_empty() else {
     return context.substitution_status.unwrap_or(0)
   }
-  let previous : Map[String, String?] = Map([])
-  let previous_exported = Set(context.exported.to_array())
-  for name, value in prepared.assignments {
-    previous[name] = context.env.get(name)
-    context.env[name] = value
-  }
-  let special = special_builtin(prepared.argv[0])
-  if !special {
-    for name in prepared.assignments.keys() {
-      context.exported.insert(name)
+  try {
+    if run_builtin(argv, context) is Some(status) {
+      return status
     }
-  }
-  defer (if !special {
-    for name, value in previous {
-      match value {
-        Some(value) => context.env[name] = value
-        None => context.env.remove(name)
-      }
+    if context.functions.get(argv[0]) is Some(body) {
+      return run_call(body, context, args=argv[1:].to_owned())
     }
-    for name in prepared.assignments.keys() {
-      if !previous_exported.contains(name) {
-        context.exported.remove(name)
-      }
-    }
-  })
-  match run_builtin(prepared.argv, context) {
-    Some(status) => status
-    None =>
-      match context.functions.get(prepared.argv[0]) {
-        Some(body) => {
-          let previous_args = context.positional
-          let previous_return = context.return_status
-          context.return_status = None
-          context.positional = prepared.argv[1:].to_owned()
-          context.call_depth += 1
-          defer {
-            context.positional = previous_args
-            context.return_status = previous_return
-            context.call_depth -= 1
-          }
-          let status = run_jobs(body, context)
-          context.return_status.unwrap_or(status)
-        }
-        None => run_external(prepared, context)
-      }
+    run_external(argv, context)
+  } catch {
+    ShellError(message) => builtin_error(context, message)
+    err => raise err
   }
 }
 
 ///|
-async fn run_command(command : Command, context : Context) -> Int32 {
-  context.last_signal = None
-  let (argv, assignment_words) = prepare_words(command, context) catch {
-    ShellError(message) => {
-      context.exited = true
-      context.expansion_failed = true
-      context.exit_status = 2
-      return builtin_error(context, message)
-    }
-    error => raise error
-  }
-  let redirects = prepare_redirects(command.redirects, context) catch {
-    ShellError(message) => {
-      context.exited = true
-      context.expansion_failed = true
-      context.exit_status = 2
-      return builtin_error(context, message)
-    }
-    error => raise error
-  }
+async fn run_redirected(
+  argv : Array[String],
+  prefixes : ArrayView[Word],
+  redirects : Array[ExpandedRedirect],
+  context : Context,
+) -> Int32 {
   let previous_input = context.input
-  let previous_output = context.output
-  let previous_error = context.error
-  let previous_output_channel = context.output_channel
-  let previous_error_channel = context.error_channel
+  let previous_outputs = context.outputs
   let files : Array[@fs.File] = []
   let memories : Array[@io.MemoryReader] = []
-  let mut redirected = false
   defer {
     for file in files {
       file.close()
@@ -491,10 +307,7 @@ async fn run_command(command : Command, context : Context) -> Int32 {
       reader.close()
     }
     context.input = previous_input
-    context.output = previous_output
-    context.error = previous_error
-    context.output_channel = previous_output_channel
-    context.error_channel = previous_error_channel
+    context.outputs = previous_outputs
   }
   try {
     for redirect in redirects {
@@ -534,13 +347,10 @@ async fn run_command(command : Command, context : Context) -> Int32 {
             error => raise error
           }
           files.push(file)
-          let channel = context.output_channel.max(context.error_channel) + 1
-          if error {
-            context.error = Some(file)
-            context.error_channel = channel
+          context.outputs = if error {
+            Separate(context.outputs.stdout(), Some(file))
           } else {
-            context.output = Some(file)
-            context.output_channel = channel
+            Separate(Some(file), context.outputs.stderr())
           }
         }
         CopyTarget(destination, value) => {
@@ -559,53 +369,50 @@ async fn run_command(command : Command, context : Context) -> Int32 {
               "descriptor redirection supports stdout/stderr copies and stdin self-copies; other descriptors require a public child descriptor API",
             )
           }
-          let writer = if source == 1 {
-            output_writer(context)
-          } else {
-            error_writer(context)
-          }
-          let channel = if source == 1 {
-            context.output_channel
-          } else {
-            context.error_channel
-          }
-          if destination == 1 {
-            context.output = Some(writer)
-            context.output_channel = channel
-          } else {
-            context.error = Some(writer)
-            context.error_channel = channel
+          if source != destination {
+            context.outputs = Merged(
+              if source == 1 {
+                output_writer(context)
+              } else {
+                error_writer(context)
+              },
+            )
           }
         }
       }
     }
-    redirected = true
-    let prepared = prepare_assignments(argv, assignment_words, context) catch {
-      ShellError(message) => {
-        context.exited = true
-        context.expansion_failed = true
-        context.exit_status = 2
-        return builtin_error(context, message)
-      }
-      error => raise error
-    }
-    execute_prepared(prepared, context)
   } catch {
     ShellError(message) => {
-      if !redirected && special_builtin(argv.get(0).unwrap_or("")) {
-        context.exited = true
-        context.expansion_failed = true
-        context.exit_status = 2
+      if !argv.is_empty() && special_builtin(argv[0]) {
+        context.flow = ExpansionFailure
       }
-      builtin_error(context, message)
+      return builtin_error(context, message)
     }
-    @io.PipeClosed => {
-      context.last_signal = match @async.platform {
-        Windows => None
-        _ => Some(13)
-      }
-      141
+    err => raise err
+  }
+  execute_command(argv, prefixes, context)
+}
+
+///|
+async fn run_command(command : Command, context : Context) -> Int32 {
+  let (argv, prefixes, redirects) = try {
+    let (argv, prefixes) = prepare_words(command, context)
+    (argv, prefixes, prepare_redirects(command.redirects, context))
+  } catch {
+    ShellError(message) => {
+      context.flow = ExpansionFailure
+      return builtin_error(context, message)
     }
+    error => raise error
+  }
+  try {
+    if redirects.is_empty() {
+      execute_command(argv, prefixes, context)
+    } else {
+      run_redirected(argv, prefixes, redirects, context)
+    }
+  } catch {
+    @io.PipeClosed => normalize_status(-13, context)
     err => raise err
   }
 }
@@ -616,41 +423,34 @@ async fn run_pipeline(pipeline : Pipeline, context : Context) -> Int32 {
     return run_command(pipeline.commands[0], context)
   }
   @async.with_task_group() <| group => {
-    let pipes : Array[(@io.PipeRead, @io.PipeWrite)] = []
-    for _ in 1..<pipeline.commands.length() {
-      pipes.push(@io.pipe())
-    }
-    let tasks : Array[@async.Task[(Int32, Int32?)]] = []
-    for index, command in pipeline.commands {
+    let mut previous : @io.PipeRead? = None
+    let last = pipeline.commands.length() - 1
+    for index in 0..<last {
       let child = clone_context(context)
-      if index > 0 {
-        child.input = Some(pipes[index - 1].0)
+      let input = previous
+      if input is Some(reader) {
+        child.input = Some(reader)
       }
-      if index + 1 < pipeline.commands.length() {
-        child.output = Some(pipes[index].1)
-        child.output_channel = child.output_channel.max(child.error_channel) + 1
-      }
-      tasks.push(
-        group.spawn(() => {
-          defer {
-            if index > 0 {
-              pipes[index - 1].0.close()
-            }
-            if index + 1 < pipeline.commands.length() {
-              pipes[index].1.close()
-            }
+      let (reader, writer) = @io.pipe()
+      previous = Some(reader)
+      child.outputs = Separate(Some(writer), child.outputs.stderr())
+      let command = pipeline.commands[index]
+      group.spawn_bg(() => {
+        defer {
+          writer.close()
+          if input is Some(reader) {
+            reader.close()
           }
-          let status = run_command(command, child)
-          (status, child.last_signal)
-        }),
-      )
+        }
+        ignore(run_command(command, child))
+      })
     }
-    let mut status = 0
-    for task in tasks {
-      let (result, signal) = task.wait()
-      status = result
-      context.last_signal = signal
-    }
+    let child = clone_context(context)
+    let input = previous.unwrap()
+    defer input.close()
+    child.input = Some(input)
+    let status = run_command(pipeline.commands[last], child)
+    context.last_signal = child.last_signal
     status
   }
 }

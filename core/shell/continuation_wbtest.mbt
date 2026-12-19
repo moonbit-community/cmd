@@ -2,8 +2,8 @@
 async test "loop counts accept only C whitespace decimal positive Int32 values" {
   for name in ["break", "continue"] {
     for value in ["0x1", "1_0", "2147483648"] {
-      let output : ShellTestOutput = { bytes: [], }
-      let errors : ShellTestOutput = { bytes: [], }
+      let output = CaptureBuffer::new()
+      let errors = CaptureBuffer::new()
       let session = Session::new(env={}, output~, error=errors)
       assert_eq(
         session.feed(
@@ -53,6 +53,7 @@ async test "syntax errors preserve diagnostics and clear pending input" {
   for
     (source, expected) in [
       (")", "unexpected closing token"),
+      ("echo ${#v-z}", "invalid variable name: '#v-z'"),
       ("true &", "background execution is not supported"),
       ("for 1 in x; do true; done", "for variable must be a name"),
     ] {
@@ -77,6 +78,17 @@ async test "syntax errors preserve diagnostics and clear pending input" {
   } noraise {
     _ => fail("unfinished input must fail at EOF")
   }
+  assert_eq(session.feed("true"), Exit(2))
+}
+
+///|
+async test "only an unquoted unescaped backslash continues the physical line" {
+  let session = Session::new(env={})
+  assert_eq(session.feed("false # comment \\\n"), Completed(1))
+  assert_eq(session.feed("test \\\\ = '\\'\n"), Completed(0))
+  assert_eq(session.feed("fa\\\n"), NeedMoreInput)
+  assert_eq(session.run("lse\\\n"), 1)
+  assert_eq(session.feed("true"), Exit(1))
 }
 
 ///|
@@ -89,6 +101,7 @@ async test "nested loops consume only their own break and continue" {
     "f() { for x in 1 2; do printf '%s' $x; return 7; done; printf wrong; }; f; printf ':%s' $?",
   )
   assert_eq((status, output), (0, "1:7"))
+  assert_eq(capture("f() { while return 7; do true; done; }; f"), (7, ""))
   let (status, output) = capture(
     "f() { for x in 1 2; do exit 9; done; }; f; printf wrong",
   )
@@ -128,8 +141,8 @@ async test "loop counts propagate through exactly the requested nesting levels" 
 ///|
 async test "invalid loop counts preserve earlier output and stop the script" {
   for source in ["break 0", "continue -1", "break invalid"] {
-    let output : ShellTestOutput = { bytes: [], }
-    let errors : ShellTestOutput = { bytes: [], }
+    let output = CaptureBuffer::new()
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, output~, error=errors)
     assert_eq(
       session.feed("printf before; " + source + "; printf wrong"),

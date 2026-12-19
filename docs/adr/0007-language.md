@@ -2,14 +2,17 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-08
+Updated: 2026-12-19
 
 ## Decision
 
-Implement the shell and make in pure MoonBit. Opaque Session exposes async
-feed/finish with NeedMoreInput, Completed and Exit results; run is an adapter
-and capture returns output/status. Keep incomplete syntax distinct from invalid
-syntax and loop control separate from exit status or signal origin.
+Implement the shell and make in pure MoonBit. Use `Session::run` for a
+complete script and `feed` / `finish` for incremental input. Only an unquoted,
+unescaped backslash before a newline continues an otherwise complete command.
+The executor records a single control transfer separately from the last status
+and signal. Conditions and non-final AND/OR operands pass their tested context
+into functions, groups and subshells. Apply `-e` to untested pipeline or
+subshell failures once, without rechecking the result of a compound list.
 Reserved words are contextual at command and pipeline-stage starts. Required
 compound lists and logical right operands reject before execution; ordinary
 arguments, quoted words, top-level emptiness and empty case arms remain valid.
@@ -164,8 +167,10 @@ exec replacement, or use character-device kind as isatty. Terminal editing,
 completion, resizing, recoverable SIGINT and job control need distinct APIs.
 Descriptor numbers above 2, closure and access-direction changes require public
 descriptor import/duplication/closure APIs. Standard output aliases do not establish
-arbitrary inheritance. Test identity, owner/group/mode-bit and terminal predicates
-need their public metadata/terminal APIs. Make descriptor-pipe authentication and
+arbitrary inheritance. POSIX `test -ef` compares followed identities from
+`x/fs.identity`. Missing operands compare false. Windows needs comparable
+file identities. Owner/group/mode-bit and terminal predicates still need
+their public metadata/terminal APIs. Make descriptor-pipe authentication and
 Windows semaphores require public import/semaphore APIs; new FIFO servers need a
 public FIFO creation API. These operations reject and reopen only with the
 relevant public API and actual platform regressions.

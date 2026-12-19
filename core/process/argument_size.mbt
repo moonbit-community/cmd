@@ -2,7 +2,16 @@
 /// UTF-8 bytes occupied by an argument, including its terminating NUL.
 /// This is argv payload accounting, not a platform ARG_MAX or environment limit.
 pub fn argument_bytes(argument : String) -> Int64 {
-  @utf8.encode(argument[:]).length().to_int64() + 1L
+  let mut size = 1L
+  for ch in argument {
+    size += match ch {
+      '\u0000'..<'\u0080' => 1L
+      '\u0080'..<'\u0800' => 2L
+      '\u0800'..<'\u{10000}' => 3L
+      _ => 4L
+    }
+  }
+  size
 }
 
 ///|

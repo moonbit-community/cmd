@@ -26,26 +26,24 @@ async test "substitution removes only trailing linefeeds and inherits functions"
 
 ///|
 async test "variables export independently and assignment values do not split" {
-  let session = Session::new(env={ "BASE": "kept" }, cwd="/")
-  ignore(
-    session.feed("VALUE='one two'; LOCAL=$VALUE; export BASE; export NEW=value"),
+  let (status, output) = capture(
+    "f() { printf '%s|%s\\n' \"$TEMP\" \"$#\"; export -p; }; VALUE='one two'; LOCAL=$VALUE; export NEW=value; TEMP=$VALUE f $LOCAL; printf '%s' \"${TEMP-gone}\"",
+    env={ "BASE": "kept" },
+    cwd="/",
   )
-  let jobs = parse("TEMP=$VALUE command $LOCAL")
-  let prepared = match jobs[0].statement {
-    Pipeline(pipeline) => {
-      let (argv, assignments) = prepare_words(
-        pipeline.commands[0],
-        session.context,
-      )
-      prepare_assignments(argv, assignments, session.context)
-    }
-    _ => fail("expected pipeline")
-  }
-  assert_eq(prepared.argv, ["command", "one", "two"])
-  assert_eq(prepared.env.get("LOCAL"), None)
-  assert_eq(prepared.env.get("BASE"), Some("kept"))
-  assert_eq(prepared.env.get("TEMP"), Some("one two"))
-  assert_eq(prepared.env.get("NEW"), Some("value"))
+  assert_eq(status, 0)
+  assert_true(output.has_prefix("one two|2\n"))
+  assert_true(output.contains("BASE='kept'"))
+  assert_true(output.contains("NEW='value'"))
+  assert_true(output.contains("TEMP='one two'"))
+  assert_false(output.contains("LOCAL="))
+  assert_true(output.has_suffix("gone"))
+}
+
+///|
+async test "temporary assignments restore the first binding even after unset" {
+  let script = "a=first; f() { printf '%s|%s|' \"$a\" \"$b\"; unset a; }; a=second a=third b=$a f; printf '%s|%s' \"$a\" \"${b-gone}\""
+  assert_eq(capture(script, env={}), (0, "third|third|first|gone"))
 }
 
 ///|
@@ -83,19 +81,18 @@ async test "pathname expansion respects quotes cwd and hidden entries" {
 }
 
 ///|
-async test "session holds incomplete source recovers syntax errors and preserves exit" {
-  let session = Session::new(interactive=true)
-  assert_eq(session.feed("if true; then\n"), NeedMoreInput)
-  assert_eq(session.feed("VALUE=kept\nfi\n"), Completed(0))
-  assert_eq(session.context.env.get("VALUE"), Some("kept"))
+async test "interactive session keeps variables across commands and stops at exit" {
+  let session = Session::new(env={}, interactive=true)
+  assert_eq(session.feed("VALUE=kept\n"), Completed(0))
   try session.feed(")\n") catch {
     ShellError(_) => ()
     err => raise err
   } noraise {
     _ => fail("expected invalid closing token")
   }
-  assert_eq(session.feed("true\n"), Completed(0))
+  assert_eq(session.feed("test \"$VALUE\" = kept\n"), Completed(0))
   assert_eq(session.feed("exit 2\n"), Exit(2))
+  assert_eq(session.feed("true\n"), Exit(2))
 }
 
 ///|
@@ -142,6 +139,8 @@ async test "read consumes one line pipeline builtins preserve parent variables" 
   )
   assert_eq(status, 0)
   assert_eq(output, "parentend")
+  let relay = "pass() { read v; printf '%s\\n' \"$v\"; }; check() { read v; test \"$v\" = middle; }"
+  assert_eq(capture(relay + "; printf 'middle\\n' | pass | check"), (0, ""))
 }
 
 ///|
@@ -171,9 +170,7 @@ async test "arithmetic errors never produce a successful empty expansion" {
 }
 
 ///|
-test "wildcards escape and bracket ranges" {
-  assert_true(glob_match("a[0-9]?", "a1x"))
-  assert_true(!glob_match("a[!0-9]", "a1"))
-  assert_true(glob_match("\\*", "*"))
-  assert_true(!glob_match("\\*", "anything"))
+async test "case patterns distinguish escaped characters, ranges and character classes" {
+  let script = "for x in '*' a1x ab a1 3 other; do case \"$x\" in \\*) printf star;; a[0-9]?) printf range;; a[!0-9]) printf neg;; [[:digit:]]) printf digit;; *) printf tail;; esac; done"
+  assert_eq(capture(script), (0, "starrangenegtaildigittail"))
 }

@@ -20,15 +20,7 @@ async fn verify_command(
     command + " " + argument
   }
   let session = @shell.Session::new(name="zip")
-  let status = match session.feed(script) {
-    Completed(n) | Exit(n) => n
-    NeedMoreInput =>
-      match session.finish() {
-        Completed(n) | Exit(n) => n
-        NeedMoreInput => 2
-      }
-  }
-  if status != 0 {
+  if session.run(script) != 0 {
     raise TestFailure(archive)
   }
 }
