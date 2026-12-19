@@ -41,6 +41,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Each gzip member has its own compression history and checksum. With both `-l` and `-t`, the command validates the stream and prints the listing in either option order.
+
 `GZIP=--synchronous` enables synchronous output. Decompression and listing modes are selected on the command line.
 
 `zcat` accepts `--rsyncable` and writes the ordinary decompressed contents of rsyncable gzip streams.

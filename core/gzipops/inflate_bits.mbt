@@ -1,4 +1,7 @@
 ///|
+const BUFFER_SIZE : Int32 = 65536
+
+///|
 // One cursor spans the envelope and DEFLATE stream. Alignment discards only
 // partial-byte padding; complete prefetched bytes can belong to the trailer.
 priv struct Bits {
@@ -16,7 +19,7 @@ priv struct Bits {
 fn Bits::new(reader : &@io.BinaryReader) -> Bits {
   {
     reader,
-    buffer: FixedArray::make(65536, b'\x00'),
+    buffer: FixedArray::make(BUFFER_SIZE, b'\x00'),
     position: 0,
     end: 0,
     base: 0L,

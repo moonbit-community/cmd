@@ -43,6 +43,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Each gzip member has its own compression history and checksum. With both `-l` and `-t`, the command validates the stream and prints the listing in either option order.
+
 `GZIP=--synchronous` enables synchronous output. Compression-level settings in `GZIP` can be shared with gzip.
 
 `gunzip` decompresses rsyncable streams normally. It accepts `--rsyncable` when passed the same options as gzip.

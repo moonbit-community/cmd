@@ -181,13 +181,28 @@ in borrowed input slices and verifies the trailer of each member.
 output history and the running member checksum. Its
 [ready-span loop](../../core/gzipops/inflate_ready.mbt) decodes synchronously
 only while six input bytes are buffered, the upper bound for one complete
-length/distance token. It consumes only the bytes needed by the actual codes.
+length/distance token. It refills the bit cursor two bytes at a time. The
+two codes need at most 15 bits each and their extra fields need at most
+5 and 13 bits. Three refills therefore cover even the longest token. The
+cursor retains unused whole bytes for the next block or member trailer.
 
 `NeedInput`, `NeedOutput`, `MatchTail` and `EndBlock` return control to the I/O
 owner. A decoded match crossing the output boundary saves its remaining length
 and distance, flushes, then continues through the same overlapping history.
 Exactly full output must flush before the next symbol. Short input uses the
-ordinary decoder; complete short Huffman codes need not refill to table width.
+same primary and secondary tables. Each short code fills every entry with
+that prefix. A lookup can use zero for missing high bits when the selected
+code fits the available bits. Otherwise it requests another byte. EOF at
+that point means truncation. This avoids building a separate code map.
+
+The decoder allocates one output buffer per stream and builds the fixed
+trees on the first fixed block. Dynamic tables are local to their block.
+The member's flushed size and pending count bound its history. Before the
+first flush only pending bytes are valid. After a full flush the entire
+32 KiB window is available. Resetting the member size after the final flush
+prevents a match from reaching into the previous member without clearing
+the buffer. Decoding takes linear time in input and output bytes with
+bounded working memory, including for streams with many short members.
 
 The standard raw decoder returns consumed and produced counts only for successful steps. The command keeps its decoder so a late format error can emit bytes already decoded during that step.
 

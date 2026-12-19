@@ -7,15 +7,13 @@ priv enum DecodeEntry {
 
 ///|
 priv struct Huffman {
-  codes : Map[Int32, Int32]
-  width : Int32
   main_bits : Int32
   main : FixedArray[DecodeEntry]
 }
 
 ///|
 fn huffman(
-  lengths : Array[Int32],
+  lengths : ArrayView[Int32],
   strict~ : Bool = false,
   main_bits~ : Int32 = 9,
 ) -> Huffman raise {
@@ -44,8 +42,8 @@ fn huffman(
   if space > 0 && (strict || (width != 0 && width != 1)) {
     raise GzipError("incomplete Huffman tree")
   }
-  let codes : Map[Int32, Int32] = Map([])
-  let main_bits = main_bits.min(width.max(1))
+  // An empty distance alphabet has one invalid entry requiring zero bits.
+  let main_bits = main_bits.min(width)
   let main = FixedArray::make(1 << main_bits, DecodeEntry::Invalid)
   let sub_widths = FixedArray::make(1 << main_bits, 0)
   let reversed_codes = Array::make(lengths.length(), 0)
@@ -60,7 +58,6 @@ fn huffman(
       value = value >> 1
     }
     next[length] += 1
-    codes[(length << 16) | reversed] = symbol
     reversed_codes[symbol] = reversed
     if length > main_bits {
       let prefix = reversed & ((1 << main_bits) - 1)
@@ -77,9 +74,10 @@ fn huffman(
       continue
     }
     let reversed = reversed_codes[symbol]
+    let entry = Symbol(symbol, length)
     if length <= main_bits {
       for index = reversed; index < main.length(); index = index + (1 << length) {
-        main[index] = Symbol(symbol, length)
+        main[index] = entry
       }
     } else {
       let prefix = reversed & ((1 << main_bits) - 1)
@@ -87,11 +85,11 @@ fn huffman(
       for index = reversed >> main_bits
           index < table.length()
           index = index + (1 << (length - main_bits)) {
-        table[index] = Symbol(symbol, length)
+        table[index] = entry
       }
     }
   }
-  { codes, width, main_bits, main, }
+  { main_bits, main, }
 }
 
 ///|
@@ -121,25 +119,12 @@ fn Huffman::buffered(self : Huffman, bits : Bits) -> Int32? raise {
 
 ///|
 async fn Huffman::read(self : Huffman, bits : Bits) -> Int32 {
-  guard self.width > 0 else { raise GzipError("invalid Huffman code") }
   for ;; {
     if self.buffered(bits) is Some(symbol) {
       return symbol
     }
-    if !bits.fill_byte() {
-      break
-    }
+    guard bits.fill_byte() else { raise GzipError("unexpected end of file") }
   }
-  // EOF can leave fewer bits than a lookup width. Retain the canonical slow
-  // path so those bits receive the same symbol/truncation validation.
-  let mut code = 0
-  for length in 1..<=self.width {
-    code = code | (bits.take(1) << (length - 1))
-    if self.codes.get((length << 16) | code) is Some(symbol) {
-      return symbol
-    }
-  }
-  raise GzipError("invalid Huffman code")
 }
 
 ///|
@@ -155,7 +140,7 @@ fn fixed_trees() -> (Huffman, Huffman) raise {
       8
     }
   })
-  (huffman(lengths), huffman(Array::make(32, 5), main_bits=6))
+  (huffman(lengths[:]), huffman(Array::make(32, 5)[:], main_bits=6))
 }
 
 ///|
@@ -171,9 +156,9 @@ async fn dynamic_trees(bits : Bits) -> (Huffman, Huffman) {
   for index in 0..<code_count {
     code_lengths[order[index]] = bits.take(3)
   }
-  let tree = huffman(code_lengths, strict=true, main_bits=7)
+  let tree = huffman(code_lengths[:], strict=true, main_bits=7)
   let total = literal_count + distance_count
-  let lengths : Array[Int32] = []
+  let lengths : Array[Int32] = Array(capacity=total)
   while lengths.length() < total {
     let symbol = tree.read(bits)
     let (value, count) = match symbol {
@@ -197,14 +182,14 @@ async fn dynamic_trees(bits : Bits) -> (Huffman, Huffman) {
   }
   guard lengths[256] > 0 else { raise GzipError("missing end-of-block code") }
   (
-    huffman(lengths[:literal_count].to_owned()),
-    huffman(lengths[literal_count:].to_owned(), main_bits=6),
+    huffman(lengths[:literal_count]),
+    huffman(lengths[literal_count:], main_bits=6),
   )
 }
 
 ///|
-priv struct InflateOutput {
-  mut history : Int32
+priv struct Inflater {
+  mut fixed_cache : (Huffman, Huffman)?
   mut crc : UInt32
   mut size : Int64
   pending : FixedArray[Byte]
@@ -214,18 +199,28 @@ priv struct InflateOutput {
 }
 
 ///|
-fn InflateOutput::push(self : InflateOutput, byte : Byte) -> Unit {
-  // Flushed bytes remain in the buffer as history until their slots are reused.
-  self.pending[self.count] = byte
-  self.count += 1
-  if self.history < 32768 {
-    self.history += 1
+fn Inflater::new(writer : &@io.BinaryWriter, test_only : Bool) -> Inflater {
+  {
+    fixed_cache: None,
+    crc: 0U,
+    size: 0L,
+    pending: FixedArray::make(BUFFER_SIZE, b'\x00'),
+    count: 0,
+    writer,
+    test_only,
   }
 }
 
 ///|
-fn InflateOutput::append(
-  self : InflateOutput,
+fn Inflater::push(self : Inflater, byte : Byte) -> Unit {
+  // Flushed bytes remain in the buffer as history until their slots are reused.
+  self.pending[self.count] = byte
+  self.count += 1
+}
+
+///|
+fn Inflater::append(
+  self : Inflater,
   bytes : FixedArray[Byte],
   offset : Int32,
   length : Int32,
@@ -237,27 +232,31 @@ fn InflateOutput::append(
     len=length,
   )
   self.count += length
-  self.history = (self.history + length).min(32768)
 }
 
 ///|
-fn InflateOutput::copy_match(
-  self : InflateOutput,
+fn Inflater::copy_match(
+  self : Inflater,
   distance : Int32,
   length : Int32,
-) -> Unit {
+) -> Int32 raise GzipError {
+  // A full flush already establishes all 32 KiB of addressable history.
+  guard distance <= self.count || self.size > 0L else {
+    raise GzipError("distance exceeds output history")
+  }
+  let copied = length.min(self.pending.length() - self.count)
   // Overlapping matches read bytes produced earlier in this same forward copy.
   let start = self.count
-  for index in start..<(start + length) {
-    let byte = self.pending[(index - distance) & 65535]
+  for index in start..<(start + copied) {
+    let byte = self.pending[(index - distance) & (BUFFER_SIZE - 1)]
     self.pending[index] = byte
   }
-  self.count += length
-  self.history = (self.history + length).min(32768)
+  self.count += copied
+  length - copied
 }
 
 ///|
-async fn InflateOutput::flush(self : InflateOutput) -> Unit {
+async fn Inflater::flush(self : Inflater) -> Unit {
   if self.count > 0 {
     let bytes = self.pending.unsafe_reinterpret_as_bytes()[:self.count]
     self.crc = @crc32.update(self.crc, bytes)
@@ -270,20 +269,9 @@ async fn InflateOutput::flush(self : InflateOutput) -> Unit {
 }
 
 ///|
-async fn stored_payload(
-  bits : Bits,
-  length : Int32,
-  output : InflateOutput,
-) -> Unit {
+async fn stored_payload(bits : Bits, length : Int32, output : Inflater) -> Unit {
   let mut remaining = length
-  while remaining > 0 && bits.available >= 8 {
-    output.push(bits.peek(8).to_byte())
-    bits.drop_bits(8)
-    remaining -= 1
-    if output.count == output.pending.length() {
-      output.flush()
-    }
-  }
+  // LEN and NLEN consume the last buffered bits after byte alignment.
   while remaining > 0 {
     guard bits.refill() else { raise GzipError("unexpected end of file") }
     let count = remaining
@@ -327,7 +315,7 @@ async fn compressed_block(
   bits : Bits,
   literal : Huffman,
   distance : Huffman,
-  output : InflateOutput,
+  output : Inflater,
 ) -> Unit {
   for ;; {
     match compressed_ready(bits, literal, distance, output) {
@@ -336,9 +324,9 @@ async fn compressed_block(
         output.flush()
         continue
       }
-      MatchTail(count, length) => {
+      MatchTail(offset, length) => {
         output.flush()
-        output.copy_match(count, length)
+        ignore(output.copy_match(offset, length))
         continue
       }
       NeedInput => ()
@@ -346,9 +334,6 @@ async fn compressed_block(
     let symbol = literal.read(bits)
     if symbol < 256 {
       output.push(symbol.to_byte())
-      if output.count == output.pending.length() {
-        output.flush()
-      }
     } else if symbol == 256 {
       return
     } else {
@@ -359,19 +344,12 @@ async fn compressed_block(
       guard distance_symbol < 30 else {
         raise GzipError("invalid distance symbol")
       }
-      let count = distance_base[distance_symbol] +
+      let offset = distance_base[distance_symbol] +
         bits.take(distance_extra[distance_symbol])
-      guard count <= output.history else {
-        raise GzipError("distance exceeds output history")
-      }
-      let mut remaining = length
-      while remaining > 0 {
-        let chunk = remaining.min(output.pending.length() - output.count)
-        output.copy_match(count, chunk)
-        remaining -= chunk
-        if output.count == output.pending.length() {
-          output.flush()
-        }
+      let tail = output.copy_match(offset, length)
+      if tail > 0 {
+        output.flush()
+        ignore(output.copy_match(offset, tail))
       }
     }
   }
@@ -380,25 +358,15 @@ async fn compressed_block(
 ///|
 // Deferred output remains cancellable if the downstream writer stalls.
 #warnings("-cancellable_defer")
-async fn inflate(
+async fn Inflater::inflate_member(
+  self : Inflater,
   bits : Bits,
-  writer : &@io.BinaryWriter,
-  test_only : Bool,
 ) -> (UInt32, Int64) {
-  let output : InflateOutput = {
-    history: 0,
-    crc: 0U,
-    size: 0L,
-    pending: FixedArray::make(65536, b'\x00'),
-    count: 0,
-    writer,
-    test_only,
-  }
-  errdefer output.flush()
-  let mut fixed_cache : (Huffman, Huffman)? = None
-  let mut is_last = false
-  while !is_last {
-    is_last = bits.take(1) != 0
+  self.crc = 0U
+  self.size = 0L
+  errdefer self.flush()
+  for ;; {
+    let is_last = bits.take(1) != 0
     match bits.take(2) {
       0 => {
         bits.align()
@@ -406,27 +374,30 @@ async fn inflate(
         guard (length ^ bits.take(16)) == 0xffff else {
           raise GzipError("invalid stored-block length")
         }
-        stored_payload(bits, length, output)
+        stored_payload(bits, length, self)
       }
       1 => {
-        let (literal, distance) = match fixed_cache {
+        let (literal, distance) = match self.fixed_cache {
           Some(trees) => trees
           None => {
             let trees = fixed_trees()
-            fixed_cache = Some(trees)
+            self.fixed_cache = Some(trees)
             trees
           }
         }
-        compressed_block(bits, literal, distance, output)
+        compressed_block(bits, literal, distance, self)
       }
       2 => {
         let (literal, distance) = dynamic_trees(bits)
-        compressed_block(bits, literal, distance, output)
+        compressed_block(bits, literal, distance, self)
       }
       _ => raise GzipError("reserved deflate block type")
     }
+    if is_last {
+      break
+    }
   }
   bits.align()
-  output.flush()
-  (output.crc, output.size)
+  self.flush()
+  (self.crc, self.size)
 }

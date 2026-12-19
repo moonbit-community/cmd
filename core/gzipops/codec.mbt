@@ -176,6 +176,16 @@ async fn Bits::header_chunk(self : Bits) -> BytesView {
 }
 
 ///|
+async fn Bits::padding_tail(self : Bits) -> Tail {
+  while self.next_byte() is Some(byte) {
+    if byte != b'\x00' {
+      return Garbage
+    }
+  }
+  Zeros
+}
+
+///|
 /// Decode concatenated gzip members with bounded input, history and output
 /// buffers. Returns true for trailing garbage. A late format/read error keeps
 /// the decoded prefix already written; `test_only` validates without output.
@@ -206,67 +216,41 @@ pub async fn decode_report(
   on_issue? : async (HeaderIssue) -> Unit,
 ) -> DecodeReport {
   let bits = Bits::new(input)
-  let mut members = 0
+  let inflater = Inflater::new(output, test_only)
+  let mut first_member = true
   let mut uncompressed = 0L
   let mut overhead = 0L
   let mut crc = 0U
-  let mut tail = Tail::End
-  while bits.next_byte() is Some(first) {
-    if members > 0 && first == b'\x00' && !(handling is ForceStream) {
-      tail = Zeros
-      while bits.next_byte() is Some(byte) {
-        if byte != b'\x00' {
-          tail = Garbage
-          break
-        }
-      }
-      break
+  let tail : Tail = while bits.next_byte() is Some(first) {
+    if !first_member && first == b'\x00' && !(handling is ForceStream) {
+      break bits.padding_tail()
     }
     let next = bits.next_byte()
-    if handling is ForceStream &&
-      !(first == b'\x1f' && next is Some(b'\x8b' | b'\x9e')) {
-      let copied = bits.copy_unrecognized(
-        first,
-        next,
-        output,
-        test_only,
-        first_member=members == 0,
-      )
-      return {
-        sizes: {
-          compressed: bits.base + bits.end.to_int64(),
-          uncompressed: uncompressed + copied,
-          overhead: 0L,
-        },
-        crc,
-        tail: End,
+    guard first == b'\x1f' && next is Some(b'\x8b' | b'\x9e' as second) else {
+      if handling is ForceStream {
+        uncompressed += bits.copy_unrecognized(
+          first,
+          next,
+          output,
+          test_only,
+          first_member~,
+        )
+        overhead = 0L
+        break End
       }
-    }
-    guard next is Some(second) else {
-      if handling is ForceList && members > 0 {
-        tail = Garbage
-        break
+      if next is None && !(handling is ForceList) && first != b'\x00' {
+        raise GzipError("unexpected end of file")
       }
-      raise GzipError(
-        if first == b'\x00' || handling is ForceList {
-          "not in gzip format"
-        } else {
-          "unexpected end of file"
-        },
-      )
-    }
-    guard first == b'\x1f' && second is (b'\x8b' | b'\x9e') else {
-      if members > 0 {
-        tail = Garbage
-        break
+      if first_member {
+        raise GzipError("not in gzip format")
       }
-      raise GzipError("not in gzip format")
+      break Garbage
     }
     let header = gzip_header(
       bits,
       first,
       second,
-      if members == 0 {
+      if first_member {
         name_limit
       } else {
         None
@@ -277,8 +261,8 @@ pub async fn decode_report(
     if on_header is Some(visit) {
       visit(header)
     }
-    overhead = if members == 0 { header.length + 8L } else { 0L }
-    let (checksum, size) = inflate(bits, output, test_only)
+    overhead = if first_member { header.length + 8L } else { 0L }
+    let (checksum, size) = inflater.inflate_member(bits)
     let expected_crc = bits.uint32_le()
     let expected_size = bits.uint32_le()
     guard expected_crc == checksum else {
@@ -296,9 +280,11 @@ pub async fn decode_report(
     }
     uncompressed += size
     crc = checksum
-    members += 1
+    first_member = false
+  } nobreak {
+    End
   }
-  guard members > 0 || handling is ForceStream else {
+  guard !first_member || handling is ForceStream else {
     raise GzipError(
       if handling is ForceList {
         "not in gzip format"
@@ -366,8 +352,8 @@ pub async fn encode(
     output.write(b"\x00")
   }
   let encoder = @flate.IncrementalEncoder(level~)
-  let input_buf = FixedArray::make(65536, b'\x00')
-  let output_buf = FixedArray::make(65536, b'\x00')
+  let input_buf = FixedArray::make(BUFFER_SIZE, b'\x00')
+  let output_buf = FixedArray::make(BUFFER_SIZE, b'\x00')
   let mut crc = 0U
   let mut size = 0L
   let overhead = 18L +
