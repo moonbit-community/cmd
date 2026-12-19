@@ -64381,6 +64381,28 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "case:zip-stop-dirs-recursive-include-single-component-exclude",
+      "command": "zip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zip.json",
+      "case_id": "zip-stop-dirs-recursive-include-single-component-exclude",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:zip-no-wild-keeps-question-mark",
+      "command": "zip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/zip.json",
+      "case_id": "zip-no-wild-keeps-question-mark",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:zip-stdin-preserves-trailing-space",
       "command": "zip",
       "status": "supported",
@@ -180957,6 +180979,19 @@
       "implementation": "json-case",
       "source": "tests/cases/uname.json",
       "case_id": "uname-unavailable-processor-columns",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:unzip-overwrite-refuses-archive-hardlink",
+      "command": "unzip",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/unzip.json",
+      "case_id": "unzip-overwrite-refuses-archive-hardlink",
       "aliases": [],
       "platforms": [
         "posix"

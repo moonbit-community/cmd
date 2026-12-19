@@ -146,7 +146,7 @@ async fn zip(args : ArrayView[String]) -> Unit {
     },
     recursive=parsed.contains("recursive") || recurse,
     recurse_patterns=if recurse { paths } else { [] },
-    literal=parsed.contains("no-wild"),
+    no_wild=parsed.contains("no-wild"),
     stop_dirs=parsed.contains("wild-stop-dirs"),
     dos_names=parsed.contains("dos-names"),
     junk_paths~,

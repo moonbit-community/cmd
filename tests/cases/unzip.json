@@ -264,7 +264,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "unzip 0.1.7\n",
+      "expected_stdout_text": "unzip 0.1.8\n",
       "expected_stderr_text": ""
     },
     {
@@ -3022,6 +3022,50 @@
       "oracle": true,
       "expected_stdout_text": "one^Itwo^Jq^[test\u007f\n",
       "expected_stderr_text": ""
+    },
+    {
+      "id": "unzip-overwrite-refuses-archive-hardlink",
+      "command": "unzip",
+      "args": [
+        "-qo",
+        "in.zip"
+      ],
+      "files": [
+        {
+          "path": "in.zip",
+          "content_hex": "504b03040a00000000005d097c5dd2a917d804000000040000000600000073616d706c65610062ff504b01021e030a00000000005d097c5dd2a917d80400000004000000060000000000000000000000a4810000000073616d706c65504b0506000000000100010034000000280000000000"
+        },
+        {
+          "path": "sample",
+          "kind": "hardlink",
+          "target": "in.zip"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "observe": [
+        "identity"
+      ],
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_stdout_text": "",
+      "expected_stderr_text": "unzip: destination is the input archive: ./sample\n",
+      "expected_files": [
+        {
+          "path": "in.zip",
+          "kind": "file",
+          "unchanged": true
+        },
+        {
+          "path": "sample",
+          "kind": "file",
+          "same_identity_as": "in.zip",
+          "unchanged": true
+        }
+      ]
     },
     {
       "id": "unzip-backup-keeps-old-payload",

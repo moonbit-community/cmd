@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.84",
+  "core_version": "0.11.85",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -1301,7 +1301,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.27",
+      "version": "0.1.28",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1569,7 +1569,7 @@
     {
       "name": "unzip",
       "package_name": "cli/unzip",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [
@@ -1730,7 +1730,7 @@
     {
       "name": "zip",
       "package_name": "cli/zip",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [

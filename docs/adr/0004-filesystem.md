@@ -498,8 +498,7 @@ Extraction validates selected names and types before filesystem writes. Names
 must be portable relative paths. Existing parents must be directories when
 queried without following links. New files use exclusive creation. The caller must
 control the destination tree during extraction because pathname checks and
-opens are separate operations. Files completed before a subsequent I/O error
-remain present. Handle-relative no-follow opens would allow extraction in a
+opens are separate operations. A writer closes and removes its incomplete new file on error or cancellation. Once writing succeeds, the file remains even if subsequent reporting fails. A replacement checks the input archive by file identity with a canonical path fallback. It streams any requested backup into staging and installs it without overwriting another backup. Only then does it replace the destination. The two renames are separate, so a completed backup can remain if replacement fails. Handle-relative no-follow opens would allow extraction in a
 concurrently modified tree.
 
 Tar keeps a member’s relative spelling separately from the checked source path. An already archived regular-file path can supply a ustar hard-link header when another operand names it again. Distinct hard-linked pathnames can still be stored separately. With `--hard-dereference`, tar reads the payload at each occurrence of a regular file. POSIX archive creation can read backslashes and control characters in UTF-8 source names. Windows treats names unavailable as literal components as missing. Unquoting can produce arbitrary bytes for member selection. Opening non-UTF-8 source paths would require a public byte-path filesystem API.
@@ -514,4 +513,4 @@ portable metadata from the filesystem API.
 
 Tar reads list contents as bytes and preserves them for member matching and diagnostics. Opening a named list or collecting a listed source still requires a UTF-8 filesystem path. Repeated list files are identified by the filesystem's opaque identity where available, with canonical paths as a fallback.
 
-During creation, tar checks cache signatures in regular files. A custom marker can also be a directory. A marker copied into the archive follows the same relative member-name checks as other children. Opening a non-UTF-8 marker named by a member list requires a byte-path filesystem API.
+During creation, tar checks cache signatures in regular files. A custom marker can also be a directory. A marker copied into the archive follows the same relative member-name checks as other children. Nested marker paths require directory parents without symlink traversal. Opening a non-UTF-8 marker named by a member list requires a byte-path filesystem API.

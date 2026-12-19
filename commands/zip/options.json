@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "zip",
-  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:paths:0}}\n{{help:from-date:0}}\n{{help:before-date:0}}\n{{help:to-crlf:0}}\n{{help:from-crlf:0}}\n{{help:entry-comments:0}}\n{{help:archive-comment:0}}\n{{help:force-descriptors:0}}\n{{help:verbose:0}}\n{{help:display-bytes:0}}\n{{help:display-counts:0}}\n{{help:display-usize:0}}\n{{help:display-volume:0}}\n{{help:more-help:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns, -nw, --no-wild, -ws, --wild-stop-dirs  Control matching.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
+  "help": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n{{help:recursive:0}}\n{{help:quiet:0}}\n{{help:0:0}}\n{{help:1:0}}\n{{help:2:0}}\n{{help:3:0}}\n{{help:4:0}}\n{{help:5:0}}\n{{help:6:0}}\n{{help:7:0}}\n{{help:8:0}}\n{{help:9:0}}\n{{help:junk-paths:0}}\n{{help:no-dir-entries:0}}\n{{help:names-stdin:0}}\n{{help:show-files:0}}\n{{help:must-match:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:compression-method:0}}\n{{help:suffixes:0}}\n{{help:no-extra:0}}\n{{help:paths:0}}\n{{help:from-date:0}}\n{{help:before-date:0}}\n{{help:to-crlf:0}}\n{{help:from-crlf:0}}\n{{help:entry-comments:0}}\n{{help:archive-comment:0}}\n{{help:force-descriptors:0}}\n{{help:verbose:0}}\n{{help:display-bytes:0}}\n{{help:display-counts:0}}\n{{help:display-usize:0}}\n{{help:display-volume:0}}\n{{help:more-help:0}}\n{{help:test:0}}\n{{help:unzip-command:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
   "catalog_options": [
     "recursive",
     "quiet",
@@ -736,7 +736,7 @@
         "--no-wild"
       ],
       "value": "none",
-      "description": "Use literal pattern matching.",
+      "description": "Treat stars and brackets literally. ? still matches one byte.",
       "repeatable": true,
       "allow_attached": false
     },
@@ -746,7 +746,7 @@
         "--wild-stop-dirs"
       ],
       "value": "none",
-      "description": "Stop single wildcards at a directory separator.",
+      "description": "Stop * and ? at /. Use ** to cross directories.",
       "repeatable": true,
       "allow_attached": false
     },

@@ -47,6 +47,27 @@ pub(all) struct DateRange {
 }
 
 ///|
+pub fn patterns(
+  names : ArrayView[String],
+  no_wild~ : Bool,
+  stop_dirs~ : Bool,
+) -> @zip_glob.Patterns {
+  // Info-ZIP -nw still interprets '?'. Quote the other metacharacters.
+  let literal = no_wild && !names.any(name => name.contains("?"))
+  let patterns : ArrayView[String] = if no_wild && !literal {
+    names.map(name => {
+      name
+      .replace_all(old="\\", new="\\\\")
+      .replace_all(old="*", new="\\*")
+      .replace_all(old="[", new="\\[")
+    })
+  } else {
+    names
+  }
+  @zip_glob.Patterns::new(patterns, insensitive=false, literal~, stop_dirs~)
+}
+
+///|
 pub async fn select(
   paths : ArrayView[String],
   recursive~ : Bool,
@@ -54,7 +75,7 @@ pub async fn select(
   directories~ : Bool,
   required~ : Bool,
   dates? : DateRange,
-  literal~ : Bool = false,
+  no_wild~ : Bool = false,
   stop_dirs~ : Bool = false,
   recurse_patterns~ : ArrayView[String] = [],
   dos_names~ : Bool = false,
@@ -64,21 +85,20 @@ pub async fn select(
 ) -> Array[Entry] {
   let entries = []
   let sources : Map[String, String] = Map([])
-  fn patterns(names : ArrayView[String]) -> @zip_glob.Patterns {
-    if junk_paths {
-      @zip_glob.Patterns::new(
-        names.map(@fsops.basename),
-        insensitive=false,
-        literal~,
-        stop_dirs~,
-      )
-    } else {
-      @zip_glob.Patterns::new(names, insensitive=false, literal~, stop_dirs~)
-    }
+  fn filters(names : ArrayView[String]) -> @zip_glob.Patterns {
+    patterns(
+      if junk_paths {
+        names.map(@fsops.basename)
+      } else {
+        names
+      },
+      no_wild~,
+      stop_dirs~,
+    )
   }
-  let wanted = patterns(includes)
-  let omitted = patterns(excludes)
-  let recursive_names = patterns(recurse_patterns)
+  let wanted = filters(includes)
+  let omitted = filters(excludes)
+  let recursive_names = filters(recurse_patterns)
   @archivefs.walk(
     paths,
     recursive~,
@@ -95,13 +115,15 @@ pub async fn select(
         return
       }
       let full = if directory { source + "/" } else { source }
-      if !recurse_patterns.is_empty() &&
-        !recursive_names.matches(@utf8.encode(full)) &&
-        !recursive_names.matches(@utf8.encode(@fsops.basename(source))) {
-        return
-      }
-      if !includes.is_empty() || !excludes.is_empty() {
+      if !recurse_patterns.is_empty() ||
+        !includes.is_empty() ||
+        !excludes.is_empty() {
         let bytes = @utf8.encode(full)
+        if !recurse_patterns.is_empty() &&
+          !recursive_names.matches(bytes) &&
+          !recursive_names.matches(@utf8.encode(@fsops.basename(source))) {
+          return
+        }
         if (!includes.is_empty() && !wanted.matches(bytes)) ||
           omitted.matches(bytes) {
           return
