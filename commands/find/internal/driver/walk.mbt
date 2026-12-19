@@ -10,6 +10,7 @@ priv struct DirectoryVisit {
   path : String
   read : async (String) -> Array[String]
   mut state : DirectoryState
+  mut pruned : Bool
 }
 
 ///|
@@ -55,6 +56,7 @@ async fn Entry::is_empty(self : Entry) -> Bool {
         path: self.path,
         read: path => @fswalk.read_directory(path),
         state: Unread,
+        pruned: false,
       }
   }
   match directory.names(fresh=true) {
@@ -159,7 +161,7 @@ async fn Entry::read(
     mtime: Unloaded,
     ctime: Unloaded,
     directory: if kind == Some(Directory) {
-      Some({ path, read: read_directory, state: Unread, })
+      Some({ path, read: read_directory, state: Unread, pruned: false, })
     } else {
       None
     },
@@ -194,8 +196,9 @@ async fn walk_find(
   if debug.expression is Some(trace) && trace.tree {
     @stdio.stderr.write(trace.output.to_string())
   }
-  let needs = expression.metadata_needs()
-  let skipped = no_metadata_needs()
+  let needs = MetadataNeeds::new()
+  needs.collect(expression)
+  let skipped = MetadataNeeds::new()
   let remember_kinds = parser.actions.any(action => {
     action is Exec(_, _, ..) || (action is Delete && parser.links is Logical)
   })
@@ -307,9 +310,9 @@ async fn walk_find(
     if debug.search || debug.stat {
       debug.visit(entry, post, evaluate)
     }
-    let (_, prune) = if evaluate {
-      expression.evaluate(entry, evaluation) catch {
-        SkipEntry => (false, false)
+    if evaluate {
+      ignore(expression.evaluate(entry, evaluation)) catch {
+        SkipEntry => ()
         QuitWalk => {
           quit = true
           if entry.failed {
@@ -319,8 +322,6 @@ async fn walk_find(
         }
         error => raise error
       }
-    } else {
-      (false, false)
     }
     if entry.failed || entry.directory is Some({ state: Failed, .. }) {
       failed = true
@@ -329,7 +330,7 @@ async fn walk_find(
       if parser.depth_first || debug.search {
         stack.push((path, depth, Post(entry)))
       }
-      if descend && !prune {
+      if descend && !directory.pruned {
         if parser.same_device {
           guard entry.mount() is Some(mount) else {
             failed = true

@@ -34,6 +34,7 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+- The last of `-v` and `-c` selects reporting. `-c` requires the original permission bits, which the portable API cannot read.
 - `-f`, `--silent` and `--quiet` suppress file access and permission errors. A failed operand still gives exit status 1. Later operands are processed. Argument errors and a missing reference file still produce diagnostics.
 - With `-R --preserve-root`, chmod compares directory identities and refuses the filesystem root, including a symlink operand that resolves to it. The last of `--preserve-root` and `--no-preserve-root` takes effect. Protection is off by default.
 - `--dereference` changes symlink targets. For example, `-RH --dereference` changes a nested directory link's target and leaves its children alone. GNU rejects `-RP --dereference`. On Linux, `-h` leaves symlinks and their targets unchanged. On macOS, an explicit `-h` on a symlink reports the unavailable symlink permission setter. Recursive traversal still visits children selected by `-H` or `-L`.

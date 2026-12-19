@@ -10,8 +10,9 @@ fn option_specs() -> Array[@args.OptionSpec] {
   [
     @args.flag("directory", short='d'),
     @args.flag("quiet", short='q'),
-    @args.option("tmpdir", short='p'),
-    @args.flag("tmpdir", short='t'),
+    @args.option("tmpdir", short='p').with_spellings(["-p"]),
+    @args.optional("tmpdir"),
+    @args.flag("tmpdir-short-t", short='t').with_spellings(["-t"]),
     @args.option("suffix"),
     @args.flag("help"),
     @args.flag("version"),

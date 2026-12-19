@@ -1,8 +1,9 @@
 import {
   "moonbitlang/x/path",
   "cli/core/platform",
-  "moonbitlang/core/argparse",
+  "cli/core/args",
   "cli/core/fsops",
+  "cli/core/pathresolve",
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",

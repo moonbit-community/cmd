@@ -2,6 +2,58 @@
   "schema": 2,
   "cases": [
     {
+      "id": "cp-update-command-line-links-only",
+      "command": "cp",
+      "args": [
+        "--no-preserve=mode",
+        "-RHu",
+        "src",
+        "out"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "src/link",
+          "kind": "symlink",
+          "target": "missing"
+        },
+        {
+          "path": "out/src/link",
+          "content_text": "newer"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "delay_ms": 20,
+      "expected_files": [
+        {
+          "path": "src/link",
+          "kind": "symlink",
+          "target": "missing",
+          "unchanged": true
+        },
+        {
+          "path": "out/src/link",
+          "kind": "file",
+          "content_text": "newer",
+          "unchanged": true
+        }
+      ],
+      "coverage": [
+        "recursive",
+        "dereference-command-line",
+        "update"
+      ]
+    },
+    {
       "id": "cp-directory-after-symlink-parent",
       "command": "cp",
       "args": [
@@ -427,7 +479,7 @@
         "version"
       ],
       "source_version": "workspace cli/cp@0.2.14 metadata contract",
-      "expected_stdout_text": "cp 0.2.17\n",
+      "expected_stdout_text": "cp 0.2.18\n",
       "expected_stderr_text": ""
     },
     {
@@ -3058,7 +3110,7 @@
       ],
       "source_version": "workspace cli/cp@0.2.14 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "cp 0.2.17\n",
+      "expected_stdout_text": "cp 0.2.18\n",
       "expected_stderr_text": ""
     },
     {

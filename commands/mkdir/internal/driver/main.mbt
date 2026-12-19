@@ -34,7 +34,7 @@ pub async fn run_main() -> Unit {
       []
     }
   }
-  for i = 0; i < warnings; i = i + 1 {
+  for _ in 0..<warnings {
     @stdio.stderr.write(
       "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n",
     )
@@ -59,33 +59,23 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  let mut symbolic = false
-  let creation_retains_sticky = match @async.platform {
-    MacOS => false
-    Linux | Windows => true
-  }
-  let permission = match mode {
+  let (permission, symbolic) = match mode {
+    None => (0o777, false)
     Some(value) =>
-      octal_mode(value) catch {
-        _ => {
-          symbolic = true
-          symbolic_mode(value, creation_retains_sticky~) catch {
-            InvalidMode => {
-              @stdio.stderr.write("mkdir: invalid mode '\{value}'\n")
-              @env.exit(1)
-              return
-            }
-            NeedsUmask => {
-              @stdio.stderr.write(
-                "mkdir: unsupported capability: symbolic mode requires process umask\n",
-              )
-              @env.exit(2)
-              return
-            }
-          }
+      creation_mode(value) catch {
+        InvalidMode => {
+          @stdio.stderr.write("mkdir: invalid mode '\{value}'\n")
+          @env.exit(1)
+          return
+        }
+        NeedsUmask => {
+          @stdio.stderr.write(
+            "mkdir: unsupported capability: symbolic mode requires process umask\n",
+          )
+          @env.exit(2)
+          return
         }
       }
-    None => 0o777
   }
   if mode is Some(_) && !@platform.permission_mutation_supported() {
     for directory in directories {
@@ -101,46 +91,42 @@ pub async fn run_main() -> Unit {
       @env.exit(2)
       return
     }
+    return
   }
-  let mut failed = false
-  let mut unavailable = false
+  let mut status = 0
   for directory in directories {
-    let created = try {
-      if parents && directory_exists(directory) {
-        false
-      } else {
-        if parents {
-          create_parents(@fsops.dirname(directory), verbose)
+    try {
+      if parents {
+        if directory_exists(directory) {
+          continue
         }
-        @fs.mkdir(directory, permission~)
-        if mode is Some(_) {
-          @fs.chmod(directory, permission)
-        }
-        true
+        create_parents(@fsops.dirname(directory), verbose)
+      }
+      if !make_directory(directory, permission, parents~) {
+        continue
+      }
+      if mode is Some(_) {
+        @fs.chmod(directory, permission)
+      }
+      if verbose {
+        @stdio.stdout.write("mkdir: created directory '\{directory}'\n")
       }
     } catch {
       ParentPermissionUnavailable(path) => {
         @stdio.stderr.write(
           "mkdir: unsupported capability: parent permission adjustment for '\{path}'; created parents are retained\n",
         )
-        unavailable = true
-        false
+        status = 2
       }
       err => {
         @stdio.stderr.write(
           "mkdir: cannot create directory '\{directory}': \{mkdir_error(err)}\n",
         )
-        failed = true
-        false
+        status = status.max(1)
       }
     }
-    if created && verbose {
-      @stdio.stdout.write("mkdir: created directory '\{directory}'\n")
-    }
   }
-  if unavailable {
-    @env.exit(2)
-  } else if failed {
-    @env.exit(1)
+  if status != 0 {
+    @env.exit(status)
   }
 }

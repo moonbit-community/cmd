@@ -38,6 +38,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+`-f` and `-i` take effect in argument order. With `-n`, an existing link to a directory is itself the destination.
+
 `-L`, `-P`, `-d` and `-F` apply to hard links and leave `-s` symbolic link creation unchanged.
 
 A directory operand may contain a symbolic link followed by `..`. `-sr` computes the stored target from the physical parent of the new link. If an existing target link cannot be resolved, `-sr` reports the `readlink` limitation before replacing the destination.

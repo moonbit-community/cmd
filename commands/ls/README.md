@@ -46,6 +46,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+In the C locale, names and extension ties sort by UTF-8 byte order. During `-RL` traversal, a link to an active ancestor reports a cycle. Separate paths to a completed directory can both be listed.
+
 GNU `LS_COLORS` accepts caret and backslash escapes in indicator values and filename suffixes. `^?` produces a DEL byte followed by a literal question mark. `\?` produces a single DEL byte.
 
 `-I PATTERN` filters directory entries, including during recursion. `--hide=PATTERN` is overridden by `-a` or `-A`. An explicit operand is always listed. `-B` removes backup names ending in `~`.

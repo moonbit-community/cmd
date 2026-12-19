@@ -2,6 +2,31 @@
   "schema": 2,
   "cases": [
     {
+      "id": "date-epoch-nanosecond-floor",
+      "command": "date",
+      "args": [
+        "-uIns",
+        "-f",
+        "-"
+      ],
+      "stdin_text": "@-0.0000000001\n@1,0000000019\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "1969-12-31T23:59:59,999999999+00:00\n1970-01-01T00:00:01,000000001+00:00\n",
+      "coverage": [
+        "file",
+        "iso-8601"
+      ]
+    },
+    {
       "id": "upstream-date-fraction-width",
       "command": "date",
       "args": [
@@ -145,7 +170,7 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "date 0.1.13\n",
+      "expected_stdout_text": "date 0.1.14\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],

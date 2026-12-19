@@ -284,7 +284,7 @@ pub async fn run_main() -> Unit {
       } else {
         []
       }
-      ignore(copy_one(source, target, options, parents=missing))
+      copy_one(source, target, options, parents=missing)
     } catch {
       CopyDiagnostic(message) => {
         @stdio.stderr.write("cp: \{message}\n")

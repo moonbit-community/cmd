@@ -1,6 +1,6 @@
 name = "cli/ls"
 
-version = "0.2.16"
+version = "0.2.17"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "ls command for MoonX."
 
 import {
-  "cli/core@0.11.81",
+  "cli/core@0.11.90",
   "moonbitlang/async@0.22.11",
 }

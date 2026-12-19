@@ -2,6 +2,41 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:cp-update-command-line-links-only",
+      "command": "cp",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/cp.json",
+      "case_id": "cp-update-command-line-links-only",
+      "aliases": [],
+      "platforms": [
+        "posix"
+      ],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:date-epoch-nanosecond-floor",
+      "command": "date",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/date.json",
+      "case_id": "date-epoch-nanosecond-floor",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:mkdir-parents-dot-leaves",
+      "command": "mkdir",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/mkdir.json",
+      "case_id": "mkdir-parents-dot-leaves",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
       "behavior_id": "case:grep-conflicting-matchers",
       "command": "grep",
       "status": "supported",

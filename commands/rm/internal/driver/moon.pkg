@@ -1,6 +1,7 @@
 import {
   "moonbitlang/x/path",
   "cli/core/platform",
+  "cli/core/quoting",
   "cli/core/args",
   "cli/core/fsops",
   "moonbitlang/async",

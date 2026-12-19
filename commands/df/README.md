@@ -38,6 +38,8 @@ moonx cli/df --output=file,source .
 
 ## Notes
 
+Mount targets match whole path components. For example, a mount at `/data` does not cover `/database`.
+
 The `file` column preserves the supplied operand. When a pseudo-filesystem has several visible mounts with the same device, the mount label follows GNU selection order. The source column uses GNU's 14-character minimum when another column follows.
 
 Linux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns. Without a path, list visible mounts. Filter by type with `-t` or `-x`, select local filesystems with `-l` or include dummy mounts with `-a`. `--total` adds a label row. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.

@@ -33,10 +33,7 @@ fn link_move_options() -> MvOptions {
   {
     no_copy: false,
     exchange: false,
-    no_clobber: false,
-    interactive: false,
-    no_target_directory: true,
-    verbose: false,
+    overwrite: Replace,
     update: @fsops.UpdateAll,
     backup: @fsops.NoBackup,
     suffix: "~",
@@ -296,7 +293,7 @@ async test "mv no-clobber and update-none leave a source link and its referent u
   let options = link_move_options()
   for
     selected in [
-      { ..options, no_clobber: true, },
+      { ..options, overwrite: Keep, },
       { ..options, update: @fsops.UpdateNone, },
     ] {
     assert_true(move_one(source, destination, selected) is Skipped)

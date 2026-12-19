@@ -59,15 +59,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
     None => None
   }
   let size = requested.unwrap_or(Add(0L))
+  let no_create = parsed.contains("no-create")
   let mut status = 0
   for path in parsed.operands {
-    @resize.apply(
-      size,
-      path,
-      no_create=parsed.contains("no-create"),
-      io_blocks=blocks,
-      reference?=base,
-    ) catch {
+    @resize.apply(size, path, no_create~, io_blocks=blocks, reference?=base) catch {
       error => {
         report(path, error)
         status = 1

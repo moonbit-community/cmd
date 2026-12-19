@@ -68,6 +68,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+With `--matchdirs` and `--prune`, a directory that matches `-P` stays visible even if filtering leaves it empty.
+
 `-l` follows directory links until the resolved path repeats an ancestor. It cannot display the stored link text. `-p`, `-u`, `-g` and recursive HTML regeneration with `-R -L` require capabilities outside this build.
 
 - Name and version sorting use byte order. Size sorting starts with the largest entry, and time sorting starts with the oldest whole second. `-r` reverses the order within each group. `-U` preserves the host directory order.

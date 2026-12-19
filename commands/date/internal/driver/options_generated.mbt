@@ -8,9 +8,10 @@ fn metadata_help() -> String {
 ///|
 fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @args.flag("utc", short='u'),
+    @args.flag("utc", short='u').with_spellings(["-u", "--utc", "--universal"]),
     @args.option("date", short='d'),
-    @args.option("iso"),
+    @args.optional("iso"),
+    @args.optional("iso", short='I').with_spellings(["-I", "--iso-8601"]),
     @args.flag("rfc-email", short='R'),
     @args.flag("help"),
     @args.flag("version"),

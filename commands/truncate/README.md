@@ -27,6 +27,8 @@ moonx cli/truncate -o -s 0 data.bin
 
 ## Notes
 
+For a file of 10 bytes, `-s '%8'` rounds up to 16 bytes. A length already divisible by eight stays unchanged.
+
 Size operands accept GNU decimal, binary and single-letter suffixes, signed adjustments, upper and lower bounds, and rounding. A relative size with `-r` starts at the reference file’s length.
 
 `-o` and `--io-blocks` select the target file’s preferred I/O block size. Zero units work for exact sizes, bounds and signed adjustments. `-c` skips missing targets. Nonzero block counts on other targets require a public file metadata API and are rejected before modifying the target.

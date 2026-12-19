@@ -53,6 +53,8 @@ To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`
 
 ## Notes
 
+By default, repeated names for the same file share one count. With `-l`, each name counts separately. Following links with `-L` still stops at an ancestor cycle.
+
 When an exclusion-file path passes through a regular file, `du` reports `Not a directory`. A missing parent produces `No such file or directory`.
 
 Each starting path has depth zero. `-d 2` prints through the second level and includes deeper entries in their ancestors' totals. Use `-b` for logical bytes or `--inodes` for entry counts. Directory entries contribute zero logical bytes. The MoonX filesystem does not expose allocated block counts, which GNU `du` uses by default.

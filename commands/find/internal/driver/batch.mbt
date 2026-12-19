@@ -1,10 +1,9 @@
 ///|
 priv struct FindBatch {
-  command : Array[String]
+  prefix : Array[String]
   trace : Bool
-  values : Array[String]
+  mut argv : Array[String]
   base : Int64
-  copies : Int64
   limit : Int64
   mut bytes : Int64
   mut directory : (String, @xfs.FileIdentity)?
@@ -12,25 +11,18 @@ priv struct FindBatch {
 
 ///|
 fn FindBatch::new(
-  command : Array[String],
+  prefix : Array[String],
   limit~ : Int64 = 65536L,
   trace~ : Bool = false,
 ) -> FindBatch {
-  let mut base = 0L
-  let mut copies = 0L
-  for argument in command {
-    if argument == "{}" {
-      copies += 1L
-    } else {
-      base += @process.argument_bytes(argument)
-    }
-  }
+  let base = prefix.fold(init=0L, (size, arg) => {
+    size + @process.argument_bytes(arg)
+  })
   {
-    command,
+    prefix,
     trace,
-    values: [],
+    argv: prefix.copy(),
     base,
-    copies,
     limit,
     bytes: base,
     directory: None,
@@ -42,17 +34,10 @@ async fn FindBatch::flush(
   self : FindBatch,
   execute? : async (Array[String]) -> Bool,
 ) -> Bool {
-  guard !self.values.is_empty() else { return true }
-  let argv : Array[String] = []
-  for argument in self.command {
-    if argument == "{}" {
-      argv.append(self.values)
-    } else {
-      argv.push(argument)
-    }
-  }
+  guard self.argv.length() > self.prefix.length() else { return true }
   // Consume the batch before execution: a failed invocation is never replayed.
-  self.values.clear()
+  let argv = self.argv
+  self.argv = self.prefix.copy()
   self.bytes = self.base
   let directory = self.directory
   self.directory = None
@@ -99,7 +84,7 @@ async fn FindBatch::push(
   cwd? : String,
   execute? : async (Array[String]) -> Bool,
 ) -> Bool {
-  let cost = @process.argument_bytes(path) * self.copies
+  let cost = @process.argument_bytes(path)
   if self.base + cost > self.limit {
     @stdio.stderr.write(
       "find: argument exceeds \{self.limit} byte execution limit: '\{path}'\n",
@@ -111,10 +96,10 @@ async fn FindBatch::push(
   } else {
     true
   }
-  if self.values.is_empty() && cwd is Some(dir) {
+  if self.directory is None && cwd is Some(dir) {
     self.directory = Some((dir, path_identity(dir, true)))
   }
-  self.values.push(path)
+  self.argv.push(path)
   self.bytes += cost
   succeeded
 }

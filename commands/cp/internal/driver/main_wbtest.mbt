@@ -51,10 +51,13 @@ async test "cp shares tree preflight and rejects later conflicts before any copy
 }
 
 ///|
-async test "cp empty directory reports a change only when the target is created" {
+async test "cp creates an empty directory and reuses an existing directory" {
   let root = @fs.tmpdir(prefix="mooncmd-cp-empty")
   defer @fs.rmdir(root, recursive=true)
   @fs.mkdir(root + "/source")
-  assert_true(copy_one(root + "/source", root + "/target", copy_options()))
-  assert_false(copy_one(root + "/source", root + "/target", copy_options()))
+  copy_one(root + "/source", root + "/target", copy_options())
+  assert_true(@fs.kind(root + "/target") is Directory)
+  @fs.write_file(root + "/target/keep", b"keep")
+  copy_one(root + "/source", root + "/target", copy_options())
+  assert_eq(@fs.read_file(root + "/target/keep").binary(), b"keep")
 }

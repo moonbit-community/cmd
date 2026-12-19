@@ -48,6 +48,7 @@ fn parse_template(
 ///|
 fn random_letters(length : Int32) -> String raise MktempError {
   let alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+  let limit = 256 - 256 % alphabet.length()
   let output = StringBuilder()
   let mut count = 0
   while count < length {
@@ -55,8 +56,10 @@ fn random_letters(length : Int32) -> String raise MktempError {
       raise MktempError("secure random source is unavailable")
     }
     for byte in bytes {
-      if byte.to_int() < 248 {
-        output.write_char(alphabet[byte.to_int() % 62].unsafe_to_char())
+      if byte.to_int() < limit {
+        output.write_char(
+          alphabet[byte.to_int() % alphabet.length()].unsafe_to_char(),
+        )
         count += 1
       }
     }
@@ -67,32 +70,6 @@ fn random_letters(length : Int32) -> String raise MktempError {
 ///|
 fn Template::fill(self : Template) -> String raise MktempError {
   self.prefix + random_letters(self.width) + self.suffix
-}
-
-///|
-fn mktemp_args(args : ArrayView[String]) -> Array[String] {
-  let result : Array[String] = []
-  let mut literal = false
-  let mut value = false
-  for arg in args {
-    if literal || value {
-      result.push(arg)
-      value = false
-      continue
-    }
-    if arg == "--" {
-      literal = true
-    }
-    result.push(if arg == "--tmpdir" { "--tmpdir=" } else { arg })
-    value = arg == "--suffix" ||
-      arg == "-p" ||
-      (
-        arg.has_prefix("-") &&
-        !arg.has_prefix("--") &&
-        arg.find("p") == Some(arg.length() - 1)
-      )
-  }
-  result
 }
 
 ///|
@@ -113,7 +90,8 @@ async fn create_unique(
   directory : Bool,
   dry_run~ : Bool = false,
 ) -> String {
-  for _ in 0..<238328 {
+  // The shortest accepted template has three base-62 digits.
+  for _ in 0..<(62 * 62 * 62) {
     let candidate = template.fill()
     if dry_run {
       let _ = @fs.kind(candidate, follow_symlink=false) catch {
@@ -145,7 +123,7 @@ async fn create_unique(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @args.parse(mktemp_args(@env.args()[1:]), option_specs()) catch {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(kind=MissingOptionValue, option~, ..) => {
       let description = if option == "tmpdir" {
         "option requires an argument -- 'p'"
@@ -187,13 +165,11 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let destination = parsed.contains("tmpdir") || parsed.operands.is_empty()
-  // -t shares the canonical destination option but has no value occurrence.
-  let legacy = parsed.occurrences
-    .get("tmpdir")
-    .unwrap_or([])
-    .any(value => value is None)
-  let with_suffix = spec.prefix + "X".repeat(spec.width) + spec.suffix
+  let legacy = parsed.contains("tmpdir-short-t")
+  let destination = legacy ||
+    parsed.contains("tmpdir") ||
+    parsed.operands.is_empty()
+  let with_suffix = template + parsed.last_value("suffix").unwrap_or("")
   if legacy &&
     (
       with_suffix.contains("/") ||
@@ -212,43 +188,34 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  let environment = @env.get_env_var("TMPDIR").filter(value => !value.is_empty())
-  let directory_arg = parsed
-    .last_value("tmpdir")
-    .filter(value => !value.is_empty())
-  let directory = if legacy {
-    if environment is Some(_) {
-      environment
-    } else {
-      directory_arg
-    }
-  } else if directory_arg is Some(_) {
-    directory_arg
-  } else {
-    environment
-  }
-  let directory = directory.unwrap_or("/tmp")
   let spec = if destination {
-    {
-      ..spec,
-      prefix: directory +
-      (if directory.has_suffix("/") || directory.has_suffix("\\") {
-        ""
-      } else {
-        "/"
-      }) +
-      spec.prefix,
+    let environment = @env.get_env_var("TMPDIR").filter(s => !s.is_empty())
+    let supplied = match parsed.occurrences.get("tmpdir") {
+      Some([.., Some(dir)]) if !dir.is_empty() => Some(dir)
+      _ => None
     }
+    let directory = match (legacy, environment, supplied) {
+      (true, Some(dir), _) | (_, _, Some(dir)) | (_, Some(dir), _) => dir
+      _ => "/tmp"
+    }
+    let has_separator = directory.has_suffix("/") ||
+      (@platform.is_windows() && directory.has_suffix("\\"))
+    let prefix = directory +
+      (if has_separator { "" } else { "/" }) +
+      spec.prefix
+    { ..spec, prefix, }
   } else {
     spec
   }
-  let display_template = spec.prefix + "X".repeat(spec.width) + spec.suffix
   let make_directory = parsed.contains("directory")
   let quiet = parsed.contains("quiet")
   let dry_run = parsed.contains("dry-run")
   let result = create_unique(spec, make_directory, dry_run~) catch {
     error => {
       if !quiet {
+        let display_template = spec.prefix +
+          "X".repeat(spec.width) +
+          spec.suffix
         let kind = if make_directory { "directory" } else { "file" }
         @stdio.stderr.write(
           "mktemp: failed to create \{kind} via template '\{display_template}': \{creation_error(error)}\n",

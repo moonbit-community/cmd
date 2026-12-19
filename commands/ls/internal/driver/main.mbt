@@ -47,6 +47,8 @@ priv struct Options {
 ///|
 priv struct Entry {
   name : String
+  // The C locale orders UTF-8 bytes, not UTF-16 code units.
+  sort_name : Bytes
   path : String
   kind : @fs.FileKind?
   timestamp : @fsops.FileTimestamp?
@@ -65,25 +67,9 @@ fn join_path(parent : String, name : String) -> String {
 }
 
 ///|
-fn c_locale_compare(left : String, right : String) -> Int32 {
-  let left = @utf8.encode(left)
-  let right = @utf8.encode(right)
-  let shared = left.length().min(right.length())
-  for index = 0; index < shared; index = index + 1 {
-    if left[index] < right[index] {
-      return -1
-    }
-    if left[index] > right[index] {
-      return 1
-    }
-  }
-  if left.length() < right.length() {
-    -1
-  } else if left.length() > right.length() {
-    1
-  } else {
-    0
-  }
+priv enum DirectoryJob {
+  Enter(String)
+  Leave(String)
 }
 
 ///|
@@ -196,6 +182,11 @@ async fn read_entry(
   }
   {
     name,
+    sort_name: if options.sort == DirectoryOrder {
+      b""
+    } else {
+      @utf8.encode(name)
+    },
     path,
     kind: Some(kind),
     timestamp,
@@ -212,11 +203,10 @@ fn compare_entries(left : Entry, right : Entry, options : Options) -> Int32 {
     return if left.directory_for_sort { -1 } else { 1 }
   }
   let primary = match options.sort {
-    SortByName => c_locale_compare(left.name, right.name)
+    SortByName => 0
     SortByExtension =>
-      c_locale_compare(extension(left.name), extension(right.name))
-    SortByVersion =>
-      @filevercmp.compare(@utf8.encode(left.name), @utf8.encode(right.name))
+      extension(left.sort_name).lexical_compare(extension(right.sort_name))
+    SortByVersion => @filevercmp.compare(left.sort_name, right.sort_name)
     SortByWidth => left.display_width.compare(right.display_width)
     DirectoryOrder => return 0
     SortByTime =>
@@ -226,17 +216,10 @@ fn compare_entries(left : Entry, right : Entry, options : Options) -> Int32 {
         (None, Some(_)) => 1
         (None, None) => 0
       }
-    SortBySize =>
-      if left.size.unwrap_or(-1L) > right.size.unwrap_or(-1L) {
-        -1
-      } else if left.size.unwrap_or(-1L) < right.size.unwrap_or(-1L) {
-        1
-      } else {
-        0
-      }
+    SortBySize => right.size.unwrap_or(-1L).compare(left.size.unwrap_or(-1L))
   }
   let compared = if primary == 0 {
-    c_locale_compare(left.name, right.name)
+    left.sort_name.lexical_compare(right.sort_name)
   } else {
     primary
   }
@@ -288,6 +271,7 @@ async fn sorted_entries(
         }
         {
           name,
+          sort_name: @utf8.encode(name),
           path: full_path,
           kind: fallback_kind,
           timestamp: None,
@@ -375,7 +359,8 @@ async fn print_directory(
   status : Ref[Int32],
   palette : Palette?,
   used : Ref[Bool],
-) -> Array[String] {
+  pending : Array[DirectoryJob],
+) -> Unit {
   if show_header {
     if printed_section.val {
       @stdio.stdout.write("\n")
@@ -395,16 +380,16 @@ async fn print_directory(
   printed_section.val = true
   let entries = sorted_entries(path, options, status)
   print_entries(entries, options, palette, used)
-  let child_dirs : Array[String] = []
-  for entry in entries {
-    if options.recursive &&
-      entry.kind == Some(Directory) &&
-      entry.name != "." &&
-      entry.name != ".." {
-      child_dirs.push(entry.path)
+  if options.recursive {
+    for i = entries.length() - 1; i >= 0; i = i - 1 {
+      let entry = entries[i]
+      if entry.kind == Some(Directory) &&
+        entry.name != "." &&
+        entry.name != ".." {
+        pending.push(Enter(entry.path))
+      }
     }
   }
-  child_dirs
 }
 
 ///|
@@ -423,7 +408,10 @@ fn parse_time(value : String) -> @fsops.TimestampKind raise @args.CliError {
 }
 
 ///|
-fn ls_options(parsed : @args.ParsedArgs) -> Options raise @args.CliError {
+fn ls_options(
+  parsed : @args.ParsedArgs,
+  warnings~ : Array[String] = [],
+) -> Options raise @args.CliError {
   guard selected_layout(parsed) is Some(layout) else {
     raise CliError(
       kind=InvalidValue,
@@ -467,20 +455,26 @@ fn ls_options(parsed : @args.ParsedArgs) -> Options raise @args.CliError {
       )
   }
   let color = parsed.last_value("color") == Some("always")
-  let (width, _) = dimension(
+  let (width, width_warning) = dimension(
     parsed,
     "width",
     "COLUMNS",
     80UL,
     layout != Lines || color,
   )
-  let (tabsize, _) = dimension(
+  let (tabsize, tab_warning) = dimension(
     parsed,
     "tabsize",
     "TABSIZE",
     8UL,
     layout != Lines,
   )
+  if width_warning is Some(warning) {
+    warnings.push(warning)
+  }
+  if tab_warning is Some(warning) {
+    warnings.push(warning)
+  }
   let selected_time = match
     parsed.last_occurrence(["access-time", "change-time", "time"]) {
     Some("access-time") => @fsops.TimestampKind::AccessTime
@@ -581,7 +575,8 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let mut options = ls_options(parsed) catch {
+  let warnings = []
+  let mut options = ls_options(parsed, warnings~) catch {
     CliError(option~, message~, ..) => {
       @stdio.stderr.write("ls: \{message}: '\{option}'\n")
       @env.exit(2)
@@ -596,17 +591,8 @@ pub async fn run_main() -> Unit {
       hyperlink_host: Some(uri_component(host, path=false)),
     }
   }
-  for
-    (option, env, default, needed) in [
-      ("width", "COLUMNS", 80UL, options.layout != Lines || options.color),
-      ("tabsize", "TABSIZE", 8UL, options.layout != Lines),
-    ] {
-    let (_, warning) = dimension(parsed, option, env, default, needed) catch {
-      _ => (default, None)
-    }
-    if warning is Some(warning) {
-      @stdio.stderr.write(warning)
-    }
+  for warning in warnings {
+    @stdio.stderr.write(warning)
   }
   if parsed.last_occurrence(["escape", "literal", "quote", "quoting-style"])
     is None &&
@@ -671,53 +657,46 @@ pub async fn run_main() -> Unit {
   let printed_section = Ref(!files.is_empty())
   let show_top_header = paths.length() > 1 || options.recursive
   for directory in directories {
-    let pending : Array[(String, Array[String])] = [(directory.path, [])]
-    let mut first = true
-    while pending.pop() is Some((path, ancestors)) {
-      let real = @fs.realpath(path) catch {
-        err => {
-          @stdio.stderr.write("ls: cannot resolve '\{path}': \{err}\n")
+    let pending : Array[DirectoryJob] = [Enter(directory.path)]
+    let ancestors : Set[String] = Set([])
+    while pending.pop() is Some(job) {
+      let path = match job {
+        Leave(real) => {
+          ancestors.remove(real)
+          continue
+        }
+        Enter(path) => path
+      }
+      if options.recursive {
+        let real = @fs.realpath(path) catch {
+          err => {
+            @stdio.stderr.write("ls: cannot resolve '\{path}': \{err}\n")
+            status.val = 2
+            continue
+          }
+        }
+        if ancestors.contains(real) {
+          @stdio.stderr.write(
+            "ls: recursive symbolic-link cycle at '\{path}'\n",
+          )
           status.val = 2
           continue
         }
+        ancestors.insert(real)
+        pending.push(Leave(real))
       }
-      if ancestors.contains(real) {
-        @stdio.stderr.write("ls: recursive symbolic-link cycle at '\{path}'\n")
-        status.val = 2
-        continue
-      }
-      let next_ancestors = ancestors.copy()
-      next_ancestors.push(real)
-      let children = print_directory(
-        path,
-        options,
-        show_top_header || !first,
-        printed_section,
-        status,
-        palette,
-        used_color,
+      print_directory(
+        path, options, show_top_header, printed_section, status, palette, used_color,
+        pending,
       ) catch {
         @fsops.FsOpError(message) => {
           @stdio.stderr.write("ls: \{message}\n")
           status.val = 2
-          first = false
-          continue
         }
         err => {
           @stdio.stderr.write("ls: cannot open '\{path}': \{err}\n")
           status.val = 2
-          first = false
-          continue
         }
-      }
-      let mut index = children.length()
-      while index > 0 {
-        index -= 1
-        pending.push((children[index], next_ancestors.copy()))
-      }
-      first = false
-      if !options.recursive {
-        pending.clear()
       }
     }
   }

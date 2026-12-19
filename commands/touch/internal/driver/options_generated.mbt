@@ -6,38 +6,18 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @argparse.FlagArg("no-create", short='c'),
-    @argparse.FlagArg("access-time", short='a'),
-    @argparse.FlagArg("modification-time", short='m'),
-    @argparse.FlagArg("help"),
-    @argparse.FlagArg("force", short='f', long=""),
-    @argparse.FlagArg("no-dereference", short='h'),
-  ]
-}
-
-///|
-fn command_options() -> Array[@argparse.OptionArg] {
-  [
-    @argparse.OptionArg(
-      "date",
-      short='d',
-      action=Append,
-      allow_hyphen_values=true,
-    ),
-    @argparse.OptionArg(
-      "reference",
-      short='r',
-      action=Append,
-      allow_hyphen_values=true,
-    ),
-    @argparse.OptionArg(
-      "stamp",
-      short='t',
-      action=Append,
-      allow_hyphen_values=true,
-    ),
-    @argparse.OptionArg("time", action=Append, allow_hyphen_values=true),
+    @args.flag("no-create", short='c'),
+    @args.flag("access-time", short='a'),
+    @args.flag("modification-time", short='m'),
+    @args.flag("help"),
+    @args.option("date", short='d'),
+    @args.option("reference", short='r'),
+    @args.option("stamp", short='t'),
+    @args.option("time"),
+    @args.flag("version"),
+    @args.flag("force", short='f').with_spellings(["-f"]),
+    @args.flag("no-dereference", short='h'),
   ]
 }

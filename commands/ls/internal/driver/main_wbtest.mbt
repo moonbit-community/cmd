@@ -67,6 +67,7 @@ async test "command-line dereferencing differs from traversal and reports broken
 test "time sorting uses nanoseconds with bytewise ties and reverse order" {
   let newer : Entry = {
     name: "z",
+    sort_name: b"z",
     path: "z",
     kind: Some(Regular),
     timestamp: Some({ seconds: 10L, nanoseconds: 2, }),
@@ -76,6 +77,7 @@ test "time sorting uses nanoseconds with bytewise ties and reverse order" {
   }
   let older : Entry = {
     name: "a",
+    sort_name: b"a",
     path: "a",
     kind: Some(Regular),
     timestamp: Some({ seconds: 10L, nanoseconds: 1, }),
@@ -116,5 +118,24 @@ async test "C profile all and almost all select dot names" {
   }
   for args in [["-a"], ["-Aa"]] {
     assert_eq(names(args), [".", "..", ".directory", ".hidden", "visible"])
+  }
+}
+
+///|
+async test "name and extension sorting use UTF-8 order across the BMP boundary" {
+  let root = @fs.tmpdir(prefix="ls-byte-order-")
+  defer @fs.rmdir(root, recursive=true)
+  let earlier = "\uE000.\uE000"
+  let later = "\u{10000}.\u{10000}"
+  for name in [later, earlier] {
+    @fs.write_file(join_path(root, name), b"")
+  }
+  for flags in [[], ["-X"]] {
+    let entries = sorted_entries(
+      root,
+      ls_options(parse_arguments(flags)),
+      Ref(0),
+    )
+    assert_eq(entries.map(entry => entry.name), [earlier, later])
   }
 }

@@ -1,16 +1,4 @@
 ///|
-let command : @argparse.Command = @argparse.Command(
-  "rmdir",
-  flags=command_flags(),
-  positionals=[
-    @argparse.PositionArg("operands", num_args=@argparse.ValueRange()),
-  ],
-  disable_help_flag=true,
-  disable_version_flag=true,
-  disable_help_subcommand=true,
-)
-
-///|
 fn directory_not_empty(error : @os_error.OSError) -> Bool {
   let @os_error.OSError(code, ..) = error
   // Public OSError carries the host error number: ENOTEMPTY on POSIX,
@@ -71,54 +59,25 @@ async fn remove_directory(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("rmdir \{MODULE_VERSION}\n")
-    return
-  }
-  let args = @env.args()[1:]
-  let parsed = command.parse(argv=args, env=Map([])) catch {
-    error => {
-      let text = error.to_string()
-      let line = match text.rev_find("' found") {
-        Some(end) => text[:end + 7]
-        None => text.split("\n").next().unwrap_or(text[:])
-      }
-      let (message, option) = match line {
-        [.. "error: unexpected argument '--", .. rest] => {
-          let spelling = rest.strip_suffix("' found").unwrap_or(rest)
-          let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
-            ["parents", "ignore-fail-on-non-empty", "verbose", "help"].contains(
-              name,
-            ) {
-            "flag does not accept a value"
-          } else {
-            "unknown option"
-          }
-          (message, name)
-        }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        _ => (text, "")
-      }
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(option~, message~, ..) => {
       @stdio.stderr.write("rmdir: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
-  let operands = parsed.values.get("operands").unwrap_or([])
-  if parsed.flags.contains("help") {
+  if parsed.contains("help") {
     @stdio.stdout.write(metadata_help())
     return
   }
-  let directories = operands
-  let parents = parsed.flags.contains("parents")
-  let ignore_non_empty = parsed.flags.contains("ignore-fail-on-non-empty")
-  let verbose = parsed.flags.contains("verbose")
+  if parsed.contains("version") {
+    @stdio.stdout.write("rmdir \{MODULE_VERSION}\n")
+    return
+  }
+  let directories = parsed.operands
+  let parents = parsed.contains("parents")
+  let ignore_non_empty = parsed.contains("ignore-fail-on-non-empty")
+  let verbose = parsed.contains("verbose")
   if directories.is_empty() {
     @stdio.stderr.write("rmdir: missing operand\n")
     @env.exit(1)
@@ -127,8 +86,7 @@ pub async fn run_main() -> Unit {
   let mut failed = false
   for directory in directories {
     let mut current = directory
-    let mut keep_going = true
-    while keep_going {
+    for ;; {
       let removed = remove_directory(current, ignore_non_empty, verbose) catch {
         err => {
           @stdio.stderr.write("rmdir: failed to remove '\{current}': \{err}\n")
@@ -140,9 +98,11 @@ pub async fn run_main() -> Unit {
         break
       }
       let parent = @fsops.dirname(current)
-      keep_going = parent != current &&
-        parent != "." &&
-        !protects_working_directory(parent)
+      if parent == current ||
+        parent == "." ||
+        protects_working_directory(parent) {
+        break
+      }
       current = parent
     }
   }

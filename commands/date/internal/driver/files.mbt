@@ -8,6 +8,24 @@ async fn debug_instant(instant : @time.ZonedDateTime, format : String) -> Unit {
 }
 
 ///|
+async fn print_instant(
+  instant : @time.ZonedDateTime,
+  zone : @time_zone.Zone,
+  format : String,
+  debug : Bool,
+) -> Unit {
+  if debug {
+    debug_instant(instant, format)
+  }
+  let text = @time_zone.format(
+    instant,
+    format,
+    abbreviation=zone.abbreviation(instant.to_unix_second()),
+  )
+  @stdio.stdout.text.write(text + "\n")
+}
+
+///|
 async fn render_file(
   path : String,
   zone : @time_zone.Zone,
@@ -30,15 +48,7 @@ async fn render_file(
           continue
         }
       }
-      if debug {
-        debug_instant(instant, format)
-      }
-      let text = @time_zone.format(
-        instant,
-        format,
-        abbreviation=zone.abbreviation(instant.to_unix_second()),
-      )
-      @stdio.stdout.text.write(text + "\n")
+      print_instant(instant, zone, format, debug)
     }
     status
   }

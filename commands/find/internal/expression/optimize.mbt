@@ -90,6 +90,19 @@ fn Plan::bucket(self : Plan, level : Optimization) -> Int32? {
 }
 
 ///|
+fn Operator::swap_equal_cost(
+  self : Operator,
+  left : Plan,
+  right : Plan,
+) -> Bool {
+  match self {
+    All => right.rate > left.rate
+    Any => right.rate < left.rate
+    Sequence => false
+  }
+}
+
+///|
 // Within one cost class findutils holds back the least desirable test. Each
 // subsequent test precedes it, including ties. The operator's estimate covers
 // this promoted list, which can itself be an operand of a surrounding group.
@@ -111,8 +124,7 @@ fn Operator::append_bucket(
   let mut rate : Float = 1.0
   for i in 1..<bucket.length() {
     let mut next = bucket[i].plan
-    if (self is All && next.rate > last.rate) ||
-      (self is Any && next.rate < last.rate) {
+    if self.swap_equal_cost(last, next) {
       let previous = last
       last = next
       next = previous
@@ -218,13 +230,7 @@ fn Operator::plan_chain(
       let swap = !(left.cost is SideEffect || right.cost is SideEffect) &&
         (
           left.cost > right.cost ||
-          (
-            left.cost == right.cost &&
-            (
-              (self is All && right.rate > left.rate) ||
-              (self is Any && right.rate < left.rate)
-            )
-          )
+          (left.cost == right.cost && self.swap_equal_cost(left, right))
         )
       if trace is Some(log) && log.opt {
         self.show_swap(log.output, arms[:i + 1], swap)

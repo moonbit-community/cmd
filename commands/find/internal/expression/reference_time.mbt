@@ -2,53 +2,6 @@
 const DATE_SPACE = " \t\r\n\u000b\u000c"
 
 ///|
-// GNU truncates fractional seconds toward negative infinity at nanosecond precision.
-fn fraction_ns(digits : StringView, negative~ : Bool = false) -> Int32 {
-  let mut value = 0
-  for i in 0..<9 {
-    value = value * 10
-    if i < digits.length() {
-      value += digits[i].to_int() - 48
-    }
-  }
-  if negative && digits.length() > 9 && digits[9:].iter().any(c => c != '0') {
-    value + 1
-  } else {
-    value
-  }
-}
-
-///|
-fn epoch_reference(raw : StringView) -> @fsops.FileTimestamp raise {
-  let raw = raw.trim(chars=DATE_SPACE)
-  let negative = raw.has_prefix("-")
-  let number = if negative || raw.has_prefix("+") {
-    raw[1:].trim_start(chars=DATE_SPACE)
-  } else {
-    raw
-  }
-  let (whole, nanos) = lexmatch number with longest {
-    (re"^[0-9]+" as whole) + re"[.,]" + (re"[0-9]+$" as fraction) =>
-      (whole, fraction_ns(fraction, negative~))
-    re"^[0-9]+$" as whole => (whole, 0)
-    _ => fail("invalid epoch seconds")
-  }
-  let digits = whole.trim_start(chars="0")
-  let seconds = if digits.is_empty() {
-    0L
-  } else if negative {
-    @string.parse_int64("-" + digits.to_owned(), radix=10)
-  } else {
-    @string.parse_int64(digits, radix=10)
-  }
-  if !negative || nanos == 0 {
-    return { seconds, nanoseconds: nanos, }
-  }
-  guard seconds > -9223372036854775808L else { fail("epoch out of range") }
-  { seconds: seconds - 1L, nanoseconds: 1000000000 - nanos, }
-}
-
-///|
 fn named_offset(text : StringView) -> Int32? {
   guard text.length() <= 4 else { return None }
   let name = text.to_owned().to_upper()
@@ -230,32 +183,24 @@ async fn calendar_reference(
     _ => (""[:], suffix)
   }
   let zone = zone_seconds(zone_text, has_time=end > 0)
-  let (h, m, s, frac) = lexmatch tail[:end] with longest {
+  let (h, m, s) = lexmatch tail[:end] with longest {
     (re"^[0-9]{1,2}" as h) +
     re":" +
     (re"[0-9]{1,2}" as m) +
     re":" +
-    (re"[0-9]{1,2}" as s) +
-    re"[.,]" +
-    (re"[0-9]+$" as f) => (h, m, s, f)
-    (re"^[0-9]{1,2}" as h) +
-    re":" +
-    (re"[0-9]{1,2}" as m) +
-    re":" +
-    (re"[0-9]{1,2}$" as s) => (h, m, s, ""[:])
-    (re"^[0-9]{1,2}" as h) + re":" + (re"[0-9]{1,2}$" as m) =>
-      (h, m, "0"[:], ""[:])
+    (re"[0-9]{1,2}([.,][0-9]+)?$" as s) => (h, m, s)
+    (re"^[0-9]{1,2}" as h) + re":" + (re"[0-9]{1,2}$" as m) => (h, m, "0"[:])
     (re"^[0-9]{1,2}" as h) + (re"[0-9]{2}$" as m) => {
       guard !after_t && meridian.is_empty() else {
         fail("invalid compact clock")
       }
-      (h, m, "0"[:], ""[:])
+      (h, m, "0"[:])
     }
     re"^[0-9]{1,2}$" as h => {
       guard !after_t else { fail("missing minutes") }
-      (h, "0"[:], "0"[:], ""[:])
+      (h, "0"[:], "0"[:])
     }
-    re"^$" => ("0"[:], "0"[:], "0"[:], ""[:])
+    re"^$" => ("0"[:], "0"[:], "0"[:])
     _ => fail("invalid clock time")
   }
   let mut hour = @string.parse_int(h, radix=10)
@@ -264,11 +209,12 @@ async fn calendar_reference(
     hour = hour % 12 + (if meridian[0] is ('p' | 'P') { 12 } else { 0 })
   }
   guard hour < 24 else { fail("invalid hour") }
+  let (seconds, nanoseconds) = @epoch.parse(s)
   let plain = @time.PlainTime::of(
     hour,
     @string.parse_int(m, radix=10),
-    @string.parse_int(s, radix=10),
-    fraction_ns(frac),
+    seconds.to_int(),
+    nanoseconds,
   ).at_date(date)
   (plain, zone)
 }
@@ -397,7 +343,8 @@ async fn Parser::reference_time(
   let text = value.trim(chars=DATE_SPACE)
   try {
     if text.has_prefix("@") {
-      return epoch_reference(text[1:])
+      let (seconds, nanoseconds) = @epoch.parse(text[1:])
+      return { seconds, nanoseconds, }
     }
     if named_offset(text) is Some(offset) {
       let today = @time_zone.load(fallback_utc=true)

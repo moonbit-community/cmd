@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-20
 
+- Development fixes `mkdir -p` with trailing dot components, `cp -RHu` with nested links and `date` with fractional epoch seconds and clustered ISO options. It simplifies file operations, directory listings and `find` traversal and batching.
+
 - Development rejects conflicting `grep` matchers and lets `awk` read `/dev/stdin` with custom record separators. It also simplifies `sed` pattern storage and `rg` traversal, matching, decoding and output.
 
 ## 2026-12-19

@@ -20,6 +20,7 @@ async fn Report::transfer(
 async fn should_copy(
   source : String,
   target : String,
+  kind : @fs.FileKind,
   options : CpOptions,
   phase : Phase,
 ) -> Bool {
@@ -34,7 +35,7 @@ async fn should_copy(
       let from = @fsops.read_file_timestamp(
         source,
         ModificationTime,
-        follow_symlink=!(options.traversal is NeverFollowLinks),
+        follow_symlink=kind != SymLink,
       )
       let to = @fsops.read_file_timestamp(
         target,
@@ -218,7 +219,7 @@ async fn copy_leaf(
   kind : @fs.FileKind,
   options : CpOptions,
   phase : Phase,
-) -> Bool {
+) -> Unit {
   let follow_target = options.operation is Attributes &&
     !options.remove_destination
   let existing = @fsops.transfer_destination_kind(
@@ -238,8 +239,9 @@ async fn copy_leaf(
       "not writing through dangling symlink \{@quoting.shell_name(destination, force=true)}",
     )
   }
-  if existing is Some(_) && !should_copy(source, destination, options, phase) {
-    return false
+  if existing is Some(_) &&
+    !should_copy(source, destination, kind, options, phase) {
+    return
   }
   if options.operation is Contents(reflink=Always, ..) {
     raise @fsops.FsOpError(
@@ -299,7 +301,7 @@ async fn copy_leaf(
     }
   }
   if phase is Check {
-    return true
+    return
   }
   if options.remove_destination && existing is Some(_) {
     @xfs.remove_file(destination)
@@ -316,5 +318,4 @@ async fn copy_leaf(
       link_source(source, destination, replace=force && retained)
     _ => copy_data(source, destination, options, existing=retained)
   }
-  true
 }

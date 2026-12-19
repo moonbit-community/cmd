@@ -128,15 +128,13 @@ priv struct Entry {
 priv enum TreeJob {
   Leave(String)
   Visit(Entry, String, Int32, @pattern.Rules, Array[TreeNode])
-  Finish(TreeNode, String, Array[TreeNode])
+  Finish(TreeNode, prune~ : Bool, Array[TreeNode])
 }
 
 ///|
 fn join_path(parent : String, child : String) -> String {
   if parent == "/" {
     "/" + child
-  } else if parent == "." {
-    "./" + child
   } else if parent == "" {
     child
   } else {
@@ -145,28 +143,28 @@ fn join_path(parent : String, child : String) -> String {
 }
 
 ///|
-fn windows_root_length(chars : Array[Char]) -> Int32 {
-  let separator = (c : Char) => c == '/' || c == '\\'
-  if chars.length() >= 3 && chars[1] == ':' && separator(chars[2]) {
+fn windows_root_length(path : String) -> Int32 {
+  let separator = (c : UInt16) => c == '/' || c == '\\'
+  if path.length() >= 3 && path[1] == ':' && separator(path[2]) {
     return 3
   }
-  if chars.length() < 2 || !separator(chars[0]) || !separator(chars[1]) {
+  if path.length() < 2 || !separator(path[0]) || !separator(path[1]) {
     return 1
   }
-  let device = chars.length() >= 4 &&
-    (chars[2] == '?' || chars[2] == '.') &&
-    separator(chars[3])
+  let device = path.length() >= 4 &&
+    (path[2] == '?' || path[2] == '.') &&
+    separator(path[3])
   let extended_unc = device &&
-    chars.length() >= 8 &&
-    String::from_array(chars[4:7]).to_upper() == "UNC" &&
-    separator(chars[7])
+    path.length() >= 8 &&
+    path[4:7].to_owned().to_upper() == "UNC" &&
+    separator(path[7])
   let mut offset = if extended_unc { 8 } else if device { 4 } else { 2 }
   let components = if device && !extended_unc { 1 } else { 2 }
   for _ in 0..<components {
-    while offset < chars.length() && !separator(chars[offset]) {
+    while offset < path.length() && !separator(path[offset]) {
       offset += 1
     }
-    if offset < chars.length() {
+    if offset < path.length() {
       offset += 1
     }
   }
@@ -175,22 +173,13 @@ fn windows_root_length(chars : Array[Char]) -> Int32 {
 
 ///|
 fn trim_trailing_slashes(path : String) -> String {
-  if path == "" {
+  let windows = @async.platform is Windows
+  let end = path.trim_end(chars=if windows { "/\\" } else { "/" }).length()
+  if end == path.length() {
     return path
   }
-  let chars : Array[Char] = path.iter().collect()
-  let mut end = chars.length()
-  let windows = @async.platform is Windows
-  let root_length = if windows { windows_root_length(chars) } else { 1 }
-  while end > root_length &&
-        (chars[end - 1] == '/' || (windows && chars[end - 1] == '\\')) {
-    end -= 1
-  }
-  let out = StringBuilder()
-  for index in 0..<end {
-    out.write_char(chars[index])
-  }
-  out.to_string()
+  let root = if windows { windows_root_length(path) } else { 1 }
+  path[:end.max(root)].to_owned()
 }
 
 ///|
@@ -244,8 +233,6 @@ fn parse_file_limit(value : String) -> Int32 {
 fn parse_switches(
   parsed : @args.ParsedArgs,
 ) -> (Set[String], Array[(@pattern.RuleFile, String)]) {
-  let gitfiles = parsed.values("gitfile").iter()
-  let infofiles = parsed.values("infofile").iter()
   let rule_files = []
   let enabled : Set[String] = Set([])
   let mut toggle = false
@@ -256,19 +243,19 @@ fn parse_switches(
       enabled.remove(name)
     }
   }
-  for name in parsed.order {
+  for (name, value) in parsed.ordered_options() {
     match name {
       "opt-toggle" => toggle = !toggle
       "gitfile" => {
-        rule_files.push((@pattern.Ignore, gitfiles.next().unwrap()))
+        rule_files.push((@pattern.Ignore, value.unwrap()))
         enabled.insert("gitignore")
       }
       "infofile" => {
-        rule_files.push((@pattern.Info, infofiles.next().unwrap()))
+        rule_files.push((@pattern.Info, value.unwrap()))
         enabled.insert("info")
       }
       "timefmt" => enabled.insert("date")
-      _ if parsed.occurrences[name][0] is None => {
+      _ if value is None => {
         let on = !toggle || !enabled.contains(name)
         set(name, on)
         if name == "si" {
@@ -451,7 +438,6 @@ async fn collect_node(
   display_name : String,
   depth : Int32,
   options : TreeOptions,
-  relative~ : String = "",
   rules~ : @pattern.Rules = @pattern.Rules::new(),
 ) -> TreeNode raise TreeError {
   let roots : Array[TreeNode] = []
@@ -460,24 +446,14 @@ async fn collect_node(
   }
   let mut root_device = None
   let root : Entry = { name: display_name, path, kind, directory, info: None, }
-  let pending : Array[TreeJob] = [Visit(root, relative, depth, rules, roots)]
+  let pending : Array[TreeJob] = [Visit(root, "", depth, rules, roots)]
   let ancestors : Set[String] = Set([])
   while pending.pop() is Some(job) {
     match job {
       Leave(path) => ancestors.remove(path)
-      Finish(node, relative, parent) => {
-        let matched = options.match_dirs &&
-          @pattern.matches_any(
-            options.includes,
-            relative,
-            true,
-            options.ignore_case,
-          )
+      Finish(node, prune~, parent) => {
         sort_children(node.children, options)
-        if options.prune &&
-          !relative.is_empty() &&
-          node.children.is_empty() &&
-          !matched {
+        if prune && node.children.is_empty() {
           ignore(parent.pop())
         } else if options.disk_usage {
           let mut total = node.size.unwrap_or(0L)
@@ -515,6 +491,14 @@ async fn collect_node(
         } else {
           None
         }
+        let matching_dir = options.match_dirs &&
+          depth > 0 &&
+          @pattern.matches_any(
+            options.includes,
+            relative,
+            true,
+            options.ignore_case,
+          )
         let accepted : Array[Entry] = []
         let mut rules = inherited
         let can_descend = match options.level {
@@ -537,14 +521,6 @@ async fn collect_node(
             _ => raise TreeError("cannot read directory '\{path}'")
           }
           rules = options.directory_rules(inherited, path, root=depth == 0)
-          let matching_dir = options.match_dirs &&
-            !relative.is_empty() &&
-            @pattern.matches_any(
-              options.includes,
-              relative,
-              true,
-              options.ignore_case,
-            )
           for entry in entries {
             if !options.all && entry.has_prefix(".") {
               continue
@@ -619,18 +595,21 @@ async fn collect_node(
           },
         }
         parent.push(node)
+        let prune = options.prune && depth > 0 && !matching_dir
         if descend &&
           (
             options.disk_usage ||
-            (options.prune && !relative.is_empty()) ||
+            prune ||
             (!limited && accepted.length() > 1 && options.order != Unsorted)
           ) {
-          pending.push(Finish(node, relative, parent))
+          pending.push(Finish(node, prune~, parent))
         }
         if !limited {
           for index = accepted.length() - 1; index >= 0; index = index - 1 {
             let child = accepted[index]
-            let relative = if relative == "" {
+            let relative = if !options.match_dirs {
+              ""
+            } else if relative == "" {
               child.name
             } else {
               relative + "/" + child.name

@@ -1,6 +1,6 @@
 name = "cli/rm"
 
-version = "0.2.12"
+version = "0.2.13"
 
 readme = "README.md"
 
@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "rm command for MoonX."
 
 import {
-  "cli/core@0.11.73",
+  "cli/core@0.11.90",
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
 }

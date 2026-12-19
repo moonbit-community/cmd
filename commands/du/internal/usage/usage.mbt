@@ -97,8 +97,9 @@ pub async fn measure(
     OperandsOnly
   }
   let can_descend = !(boundary is OperandsOnly)
+  // Ordinarily a visited directory stays in seen for all operands. With -l
+  // only retain active directories to break cycles on followed links.
   let seen : Array[@xfs.FileIdentity] = []
-  let ancestors : Array[@xfs.FileIdentity] = []
   let empty : Total = { size: 0L, latest: None, }
   let mut grand_total = empty
   async fn visit(
@@ -137,13 +138,15 @@ pub async fn measure(
           operands.length() > 1 ||
           (can_descend && (kind is Directory || !is_operand))
         )
-      let track_ancestors = can_descend && follow && kind is Directory
+      let track_ancestors = count_links &&
+        can_descend &&
+        follow &&
+        kind is Directory
       let identity = if track_names || track_ancestors {
         guard @xfs.identity(path, follow_symlink=follow) is Some(id) else {
           raise Failure("file identity unavailable")
         }
-        if (!count_links && seen.contains(id)) ||
-          (kind is Directory && ancestors.contains(id)) {
+        if seen.contains(id) {
           return (empty, kind is Directory)
         }
         Some(id)
@@ -198,23 +201,20 @@ pub async fn measure(
     } else {
       None
     }
-    if !count_links && identity is Some(id) {
+    if identity is Some(id) {
       seen.push(id)
     }
     let mut size = own
     grand_total = grand_total.plus(own)
     if children is Some((prefix, names)) {
-      if follow && identity is Some(id) {
-        ancestors.push(id)
-      }
       for name in names {
         let (subtotal, directory) = visit(prefix + name, depth + 1L, device)
         if !(separate_dirs && directory) {
           size = size.plus(subtotal)
         }
       }
-      if follow && identity is Some(_) {
-        ignore(ancestors.pop())
+      if count_links && identity is Some(_) {
+        ignore(seen.pop())
       }
     }
     if is_operand ||

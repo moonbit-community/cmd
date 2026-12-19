@@ -59,7 +59,7 @@ async test "copy supports explicit no-preserve mode only for new files" {
   } noraise {
     _ => fail("default copy cannot preserve source mode")
   }
-  ignore(copy_one(source, destination, copy_options()))
+  copy_one(source, destination, copy_options())
   assert_eq(@fs.read_file(source).binary(), bytes)
   assert_eq(@fs.read_file(destination).binary(), bytes)
 }
@@ -101,7 +101,7 @@ async test "one file system creates the mount directory but copies a mounted fil
     traversal: FollowAllLinks,
     mounts: Some(@mountinfo.Table::new()),
   }
-  assert_true(copy_one(root + "/src", root + "/out", options))
+  copy_one(root + "/src", root + "/out", options)
   assert_eq(@fs.readdir(root + "/out/mount"), [])
   assert_eq(
     @fs.read_file(root + "/out/version").binary(),
@@ -125,9 +125,7 @@ async test "copy contents streams a followed device only when enabled for recurs
     _ => fail("special files require --copy-contents")
   }
   assert_false(@fs.exists(root + "/out"))
-  assert_true(
-    copy_one(root + "/src", root + "/out", { ..options, copy_contents: true, }),
-  )
+  copy_one(root + "/src", root + "/out", { ..options, copy_contents: true, })
   assert_eq(@fs.read_file(root + "/out/null").binary(), b"")
 }
 
@@ -145,6 +143,6 @@ async test "sparse copies preserve mixed blocks and the last byte of trailing ho
     ..copy_options(),
     operation: Contents(sparse=Always, reflink=Never),
   }
-  assert_true(copy_one(root + "/source", root + "/target", options))
+  copy_one(root + "/source", root + "/target", options)
   assert_eq(@fs.read_file(root + "/target").binary(), bytes)
 }

@@ -21,7 +21,8 @@ Create exclusively and print the path. Templates need at least three consecutive
 | --- | --- |
 | `-d`, `--directory` | create a directory |
 | `-q`, `--quiet` | suppress creation and output errors |
-| `-p VALUE`, `--tmpdir VALUE` | use DIR, then TMPDIR, then /tmp |
+| `-p VALUE` | use DIR for temporary files |
+| `--tmpdir[=VALUE]` | use DIR, then TMPDIR, then /tmp |
 | `--suffix VALUE` | append SUFFIX to a template ending in X |
 | `--help` | Show help. |
 | `--version` | Show the version. |
@@ -31,7 +32,8 @@ Create exclusively and print the path. Templates need at least three consecutive
 
 ## Notes
 
+- `-p DIR` consumes a directory argument. A bare `--tmpdir` leaves the next word as the template. Use `--tmpdir=DIR` to specify the directory.
 - `-u` or `--dry-run` prints an available name without creating the file or directory. Suffixes cannot contain path separators.
-- Without an explicit destination, TMPDIR or /tmp must name an existing directory.
+- With the default template, `TMPDIR` or its fallback `/tmp` must name an existing directory.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

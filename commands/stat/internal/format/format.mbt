@@ -141,6 +141,7 @@ pub async fn render(
   let output = @buffer.Buffer()
   let mut numbers : @mountinfo.Numbers? = None
   let mut size = None
+  let stamps : Array[(@fsops.TimestampKind, @fsops.FileTimestamp)] = []
   let mut zone : @time_zone.Zone? = None
   for item in fields {
     let (field, width, padding) = match item {
@@ -189,11 +190,18 @@ pub async fn render(
           _ => "unknown"
         }
       Timestamp(field, formatted) => {
-        let stamp = @fsops.read_file_timestamp(
-          path,
-          field,
-          follow_symlink=follow,
-        )
+        let stamp = match stamps.iter().find_first(pair => pair.0 == field) {
+          Some((_, value)) => value
+          None => {
+            let value = @fsops.read_file_timestamp(
+              path,
+              field,
+              follow_symlink=follow,
+            )
+            stamps.push((field, value))
+            value
+          }
+        }
         if formatted {
           if zone is None {
             zone = Some(@time_zone.load())
