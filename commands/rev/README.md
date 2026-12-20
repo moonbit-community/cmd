@@ -1,17 +1,19 @@
 # rev
 
-Reverse the characters in each input record.
+Reverse the characters within each input record.
 
 ## Usage
 
 ```sh
+# Reverse a line
 printf 'hello\n' | moonx cli/rev
 
-moonx cli/rev input.txt
+# Reverse each NUL-separated record
 printf 'abc\0def\0' | moonx cli/rev -0
 ```
 
-Read files or stdin, reverse each record and write it with its original record separator.
+Omit file operands to read standard input. An explicit `-` names a file. The
+default record separator is a newline.
 
 ## Common options
 
@@ -27,6 +29,7 @@ Read files or stdin, reverse each record and write it with its original record s
 
 ## Notes
 
-UTF-8 locales reverse Unicode scalar values within each record. The C locale accepts ASCII. `-0` selects NUL as the record separator. An explicit `-` names a file. Omit all file operands to read standard input. Memory use grows with the longest record.
+- UTF-8 locales reverse Unicode scalars. The `C` locale accepts ASCII. Memory
+  use grows with the longest record.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

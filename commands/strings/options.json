@@ -51,7 +51,7 @@
         "--print-file-name"
       ],
       "value": "none",
-      "description": "print the file name before each string",
+      "description": "Print the file name before each string.",
       "short": "f",
       "repeatable": true,
       "allow_attached": false,
@@ -66,7 +66,7 @@
         "--bytes"
       ],
       "value": "required",
-      "description": "print sequences of at least N characters",
+      "description": "Print sequences of at least N characters.",
       "short": "n",
       "repeatable": true,
       "allow_attached": true,
@@ -101,7 +101,7 @@
         "--radix"
       ],
       "value": "required",
-      "description": "display offsets in d, o, or x radix",
+      "description": "Print byte offsets in decimal (d), octal (o) or hexadecimal (x).",
       "short": "t",
       "repeatable": true,
       "allow_attached": true,
@@ -117,7 +117,7 @@
         "--encoding"
       ],
       "value": "required",
-      "description": "select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units",
+      "description": "Select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units.",
       "short": "e",
       "repeatable": true,
       "allow_attached": true,
@@ -132,7 +132,7 @@
         "--unicode"
       ],
       "value": "required",
-      "description": "select the display of UTF-8 sequences: default, locale, invalid, hex, escape or highlight",
+      "description": "Select default, locale, invalid, hex, escape or highlight for UTF-8 sequences.",
       "short": "U",
       "repeatable": true,
       "allow_attached": true,
@@ -147,7 +147,7 @@
         "--include-all-whitespace"
       ],
       "value": "none",
-      "description": "include newlines and other ASCII whitespace in printable runs",
+      "description": "Include newlines and other ASCII whitespace in printable runs.",
       "short": "w",
       "repeatable": true,
       "allow_attached": false,
@@ -214,7 +214,7 @@
         "--data"
       ],
       "value": "none",
-      "description": "scan initialized, loadable object sections",
+      "description": "Scan initialized, loadable object sections.",
       "short": "d",
       "repeatable": true,
       "allow_attached": false,
@@ -229,7 +229,7 @@
         "--target"
       ],
       "value": "required",
-      "description": "select the input object format for --data",
+      "description": "Select the input object format for --data.",
       "short": "T",
       "repeatable": true,
       "allow_attached": true,

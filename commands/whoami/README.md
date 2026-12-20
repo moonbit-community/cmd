@@ -1,12 +1,16 @@
 # whoami
 
-Print the current effective user name on Linux.
+Print the login name of the effective user on Linux.
 
 ## Usage
 
 ```sh
+# Show the effective user name
 moonx cli/whoami
 ```
+
+The command takes no operands. It reads process credentials from procfs and
+looks up the effective user ID in the local account database.
 
 ## Common options
 
@@ -21,8 +25,7 @@ moonx cli/whoami
 
 ## Notes
 
-`whoami` rejects extra operands and accepts unambiguous abbreviations of `--help` and `--version`.
+- Local files must take precedence in the name service configuration. External
+  directory lookups are unavailable.
 
-Reads process credentials from Linux procfs. Names must resolve from the first configured local files source in /etc/nsswitch.conf. External directory lookups and named operands are unsupported. The first valid local record for the effective UID supplies the login name. Commented entries are ignored.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

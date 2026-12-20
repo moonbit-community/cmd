@@ -128,7 +128,7 @@
         "--postscript"
       ],
       "value": "none",
-      "description": "plain hexadecimal display",
+      "description": "Print hexadecimal bytes without addresses or a character column.",
       "short": "p",
       "repeatable": true,
       "allow_attached": false,
@@ -161,7 +161,7 @@
         "--revert"
       ],
       "value": "none",
-      "description": "reverse a dump",
+      "description": "Reverse a dump.",
       "short": "r",
       "repeatable": true,
       "allow_attached": false,
@@ -178,7 +178,7 @@
         "-group"
       ],
       "value": "required",
-      "description": "bytes per group",
+      "description": "Set the number of bytes per group.",
       "short": "g",
       "repeatable": true,
       "allow_attached": true,
@@ -215,7 +215,7 @@
         "-cols"
       ],
       "value": "required",
-      "description": "bytes per line",
+      "description": "Set the number of bytes per line.",
       "short": "c",
       "repeatable": true,
       "allow_attached": true,
@@ -231,7 +231,7 @@
         "-len"
       ],
       "value": "required",
-      "description": "maximum input bytes",
+      "description": "Limit the number of input bytes.",
       "short": "l",
       "repeatable": true,
       "allow_attached": true,
@@ -249,7 +249,7 @@
         "--skip"
       ],
       "value": "required",
-      "description": "input seek or reverse address adjustment",
+      "description": "Skip input bytes or adjust output addresses in reverse mode.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,

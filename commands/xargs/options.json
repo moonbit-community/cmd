@@ -24,14 +24,16 @@
   ],
   "readme_options": [
     "0",
-    "max-args",
-    "P",
-    "replace",
     "delimiter",
+    "max-args",
+    "max-chars",
     "no-run-if-empty",
+    "replace",
+    "P",
+    "verbose",
+    "arg-file",
     "help",
-    "version",
-    "arg-file"
+    "version"
   ],
   "options": [
     {
@@ -91,7 +93,7 @@
         "--max-chars"
       ],
       "value": "required",
-      "description": "Limit argument bytes; default 64 KiB.",
+      "description": "Limit the bytes in a command line, including the program and fixed arguments.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,

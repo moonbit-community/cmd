@@ -5,8 +5,9 @@ Release selection and startup use separate inputs.
 - `policy.json` selects one ID per case for each releasable command. Generation
   resolves aliases and writes the canonical IDs and current module versions to
   `candidate.json`. Repeating one case under two names is an error.
-- `latest.json` records historical coordinates and selects independent
-  expectations from `latest-cases.json`. Both files stay frozen.
+- `latest.json` records the November 28, 2026 coordinates and selects independent
+  expectations from `latest-cases.json`. Both files stay frozen across later
+  releases, including the [December 14 updates](../../CHANGELOG.md#2026-12-14).
 - Startup reads each selected command's `moon.mod` once. The chosen ref fixes the
   exact package versions for all probes and child commands, including when using
   historical expectations. See `resolved-coordinates.json` for the actual targets.

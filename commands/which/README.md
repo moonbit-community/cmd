@@ -1,16 +1,19 @@
 # which
 
-Locate executable commands on PATH through MoonX.
+Locate executable files on the command search path.
 
 ## Usage
 
 ```sh
+# Locate the MoonBit build tool
 moonx cli/which moon
 
+# Show every matching executable
 moonx cli/which -a moon
 ```
 
-Search PATH or inspect an explicit path. Windows also uses PATHEXT.
+Print the first match for each name. Paths containing a directory component
+bypass `PATH`. Windows also uses `PATHEXT`.
 
 ## Common options
 
@@ -27,7 +30,6 @@ Search PATH or inspect an explicit path. Windows also uses PATHEXT.
 
 ## Notes
 
-- Search stops at the first executable for each name unless `-a` requests every match. `-s` only checks for a match.
-- Shell aliases, functions and builtins are not searched.
+- Shell aliases, functions and builtins are outside the filesystem search.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

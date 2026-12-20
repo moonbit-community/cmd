@@ -12,6 +12,13 @@
     "file-system",
     "terse"
   ],
+  "readme_options": [
+    "format",
+    "dereference",
+    "printf",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "format",

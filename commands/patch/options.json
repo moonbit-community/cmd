@@ -30,31 +30,15 @@
     "strip",
     "input",
     "output",
-    "reverse",
-    "normal",
-    "ignore-whitespace",
-    "ifdef",
-    "forward",
-    "dry-run",
-    "fuzz",
     "reject-file",
-    "help",
-    "version",
+    "reverse",
+    "dry-run",
+    "ignore-whitespace",
+    "forward",
+    "fuzz",
     "backup",
-    "backup-if-mismatch",
-    "version-control",
-    "suffix",
-    "prefix",
-    "basename-prefix",
-    "posix",
-    "verbose",
-    "read-only",
-    "quoting-style",
-    "get",
-    "ed",
-    "merge",
-    "set-utc",
-    "set-time"
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -64,7 +48,7 @@
         "--strip"
       ],
       "value": "required",
-      "description": "remove N leading file-name components",
+      "description": "Remove N leading file-name components.",
       "short": "p",
       "repeatable": true,
       "allow_attached": true,
@@ -79,7 +63,7 @@
         "--input"
       ],
       "value": "required",
-      "description": "read the patch from FILE instead of stdin",
+      "description": "Read the patch from FILE instead of stdin.",
       "short": "i",
       "repeatable": true,
       "allow_attached": true,
@@ -94,7 +78,7 @@
         "--output"
       ],
       "value": "required",
-      "description": "write patched files to stdout",
+      "description": "Use `-o -` to write patched content to standard output.",
       "short": "o",
       "repeatable": true,
       "allow_attached": true,
@@ -109,7 +93,7 @@
         "--reject-file"
       ],
       "value": "required",
-      "description": "write rejected hunks to a new FILE; - discards",
+      "description": "Save rejected hunks in a new file. Use `-` to discard them.",
       "short": "r",
       "repeatable": true,
       "allow_attached": true,
@@ -157,7 +141,7 @@
         "--reverse"
       ],
       "value": "none",
-      "description": "apply additions as removals and vice versa",
+      "description": "Apply additions as removals and vice versa.",
       "short": "R",
       "repeatable": true,
       "allow_attached": false,
@@ -171,7 +155,7 @@
         "--dry-run"
       ],
       "value": "none",
-      "description": "check without writing or deleting files",
+      "description": "Check without writing or deleting files.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -260,7 +244,7 @@
         "--ignore-whitespace"
       ],
       "value": "none",
-      "description": "match runs of spaces and tabs loosely",
+      "description": "Match runs of spaces and tabs loosely.",
       "short": "l",
       "repeatable": true,
       "allow_attached": false,
@@ -305,7 +289,7 @@
         "--forward"
       ],
       "value": "none",
-      "description": "skip patches that appear reversed",
+      "description": "Skip patches that appear reversed.",
       "short": "N",
       "repeatable": true,
       "allow_attached": false,

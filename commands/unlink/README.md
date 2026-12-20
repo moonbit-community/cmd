@@ -1,14 +1,19 @@
 # unlink
 
-Remove one file name through MoonX.
+Remove one file or symbolic link.
 
 ## Usage
 
 ```sh
+# Remove a file
 moonx cli/unlink unwanted.txt
+
+# Remove an entry with a leading dash
+moonx cli/unlink -- -notes
 ```
 
-Remove exactly one file or symbolic link. Removing a link does not remove its target.
+Supply exactly one path. Removing a symbolic link leaves its target in place.
+Success produces no output.
 
 ## Common options
 
@@ -23,7 +28,6 @@ Remove exactly one file or symbolic link. Removing a link does not remove its ta
 
 ## Notes
 
-- Removing a symbolic link leaves its target intact. Use `--` before a name that begins with `-`.
-- Directories, including empty ones, and extra operands are rejected.
+- Directories are refused. Use `rmdir` for an empty directory.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

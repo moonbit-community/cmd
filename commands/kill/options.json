@@ -5,6 +5,12 @@
   "catalog_options": [
     "list"
   ],
+  "readme_options": [
+    "list",
+    "table",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "list",

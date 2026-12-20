@@ -1,24 +1,26 @@
 # tar
 
-Create, list and extract uncompressed or gzip-compressed tar archives.
+Create, inspect, extract or edit tar archives.
 
 ## Usage
 
 ```sh
+# Create a new gzip archive
 moonx cli/tar -czf files.tar.gz documents
-moonx cli/tar -czf release.tar.gz --exclude-vcs-ignores --transform='s|^src|release|' src
-moonx cli/tar -tf release.tar.gz --one-top-level --show-transformed-names
-moonx cli/tar -xf release.tar.gz --one-top-level
-moonx cli/tar --posix --pax-option=delete=atime,delete=ctime -cf files.tar documents
-moonx cli/tar -cf backup.tar --label=backup-2026 documents
-moonx cli/tar --test-label --wildcards -f backup.tar 'backup-*'
-moonx cli/tar -caf source.tgz --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 src
-moonx cli/tar -c documents | moonx cli/tar -t
-moonx cli/tar -tf files.tar
-moonx cli/tar -xOf files.tar notes.txt
-moonx cli/tar -xf source.tar --strip-components=1 -C output
-moonx cli/tar -cf files.tar --null -T names.list
+
+# List its members
+moonx cli/tar -tf files.tar.gz
+
+# Print one member without extracting it to disk
+moonx cli/tar -xOf files.tar.gz documents/notes.txt
+
+# Unpack into an existing directory you control
+moonx cli/tar -xf files.tar.gz -C output
 ```
+
+Use `-f` to name the archive. Otherwise creation writes standard output and
+reading uses standard input. The default header format is GNU. Use `-z` for
+gzip, including when reading compressed standard input.
 
 ## Common options
 
@@ -30,8 +32,6 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `-c`, `--create` | Create an archive. |
 | `-t`, `--list` | List member names. |
 | `-x`, `--extract`, `--get` | Extract selected members. |
-| `--test-label` | Print the volume label or test it against the supplied names. |
-| `-V VALUE`, `--label VALUE` | Write a volume label or require a matching label when reading. |
 | `-f VALUE`, `--file VALUE` | Use ARCHIVE or - for a standard stream. The default is -. |
 | `-z`, `--gzip`, `--gunzip`, `--ungzip` | Use gzip compression. |
 | `-O`, `--to-stdout` | Extract file contents to stdout. |
@@ -39,229 +39,20 @@ moonx cli/tar -cf files.tar --null -T names.list
 | `--version` | Show the version. |
 | `-C VALUE`, `--directory VALUE` | Change directory for the member names that follow. |
 | `-v`, `--verbose` | List processed members; repeat for stored metadata. |
-| `--recursion` | Descend into selected directories. |
-| `--no-recursion` | Select directory entries without their descendants. |
-| `--hard-dereference` | Store each hard-linked file with its own contents. |
-| `--full-time` | Include seconds in verbose listing times. |
-| `--utc` | Select detailed listings with UTC timestamps. |
-| `--numeric-owner` | Use numeric IDs without user and group names. |
-| `-k`, `--keep-old-files` | Report an error if an extracted file already exists. |
-| `--skip-old-files` | Leave existing files in place during extraction. |
 | `--strip-components VALUE` | Remove NUMBER leading path components when extracting members. |
-| `--transform VALUE`, `--xform VALUE` | Apply a substitution expression to member names or link targets. |
 | `--one-top-level[=VALUE]` | Extract under DIR or a directory named after the archive. |
-| `--show-transformed-names`, `--show-stored-names` | List member names after applying path transformations. |
-| `--index-file VALUE` | Write listings and verbose output to FILE. |
-| `-i`, `--ignore-zeros` | Read past zero blocks to process concatenated archives. |
-| `-b VALUE`, `--blocking-factor VALUE` | Set the archive record size in 512-byte blocks. The default is 20 blocks. |
-| `--record-size VALUE` | Set the archive record size in bytes, a multiple of 512. |
-| `-K VALUE`, `--starting-file VALUE` | Begin matching at this member's first appearance. |
-| `-s`, `--same-order`, `--preserve-order` | Process requested names in their archive order. |
-| `--occurrence[=VALUE]` | Select the numbered occurrence of each requested member, starting at one. |
 | `--exclude VALUE` | Omit paths that match the given pattern. |
-| `--exclude-vcs` | Omit version-control files and directories. |
-| `--exclude-ignore VALUE` | Read exclusion patterns from FILE in each visited directory. |
-| `--exclude-ignore-recursive VALUE` | Read directory exclusion files while descending the tree. |
-| `--exclude-vcs-ignores` | Use Git, CVS, Mercurial and Bazaar ignore files when creating archives. |
-| `--exclude-backups` | Omit editor backup names. |
-| `--wildcards` | Match the following member and exclusion names as wildcard patterns. |
-| `--no-wildcards` | Match the following member and exclusion names literally. |
-| `--anchored` | Match the following patterns from the start of each path. |
-| `--no-anchored` | Match the following patterns at any path component. |
-| `--ignore-case` | Ignore letter case when matching subsequent names. |
-| `--no-ignore-case` | Respect letter case when matching subsequent names. |
-| `--wildcards-match-slash` | Allow wildcards to match path separators. |
-| `--no-wildcards-match-slash` | Keep each wildcard within one path component. |
-| `-R`, `--block-number` | Print archive block numbers with listings and end markers. |
-| `--show-omitted-dirs` | Report directories skipped by member selection or exclusions. |
-| `--add-file VALUE` | Insert FILE at this position, including names beginning with a dash. |
-| `--unquote` | Decode escape sequences in subsequent file names. |
-| `--no-unquote` | Preserve backslashes in subsequent file names. |
-| `--quoting-style VALUE` | Select the GNU file name quoting style. |
-| `--quote-chars VALUE` | Add bytes in STRING to the quoting set. |
-| `--no-quote-chars VALUE` | Remove bytes in STRING from the quoting set. |
-| `-X VALUE`, `--exclude-from VALUE` | Read one exclusion pattern per line from FILE or standard input. |
-| `--sort VALUE` | Select filesystem, name or inode ordering of directory entries during creation. |
 | `-T VALUE`, `--files-from VALUE` | Read member names and selection options from FILE or standard input. |
-| `--null` | Read subsequent file lists as NUL-separated verbatim names. |
-| `--no-null` | Resume newline-separated file lists and option processing. |
-| `--verbatim-files-from` | Treat subsequent list entries literally, including leading dashes. |
-| `--no-verbatim-files-from` | Resume interpreting options and escapes in subsequent file lists. |
-| `--exclude-caches` | Keep only the directory and its valid CACHEDIR.TAG marker. |
-| `--exclude-caches-under` | Keep a tagged cache directory and omit its contents. |
-| `--exclude-caches-all` | Omit directories containing a valid CACHEDIR.TAG marker. |
-| `--exclude-tag VALUE` | Keep only the directory and the named marker. |
-| `--exclude-tag-under VALUE` | Keep a directory containing FILE and omit its contents. |
-| `--exclude-tag-all VALUE` | Omit directories containing FILE. |
-| `-H VALUE`, `--format VALUE` | Select gnu (default), oldgnu, ustar, v7, posix or pax headers. |
-| `--posix` | Create a POSIX (PAX) archive. |
-| `--pax-option VALUE` | Set PAX delete patterns or per-file and global header names. |
-| `--old-archive`, `--portability` | Create a V7 archive. |
-| `-o` | Create a V7 archive or extract without restoring ownership. |
-| `--owner VALUE` | Set the stored user by ID or NAME:ID. |
-| `--group VALUE` | Set the stored group by ID or NAME:ID. |
-| `--mode VALUE` | Set octal or symbolic permissions in archive headers. |
-| `--mtime VALUE` | Set modification times using @SECONDS or an ISO date. |
-| `--clamp-mtime` | Keep source modification times earlier than --mtime. |
-| `-a`, `--auto-compress` | Choose gzip for .gz, .tgz and .taz output names. |
-| `--no-auto-compress` | Disable compression selection by suffix. |
-| `--ignore-failed-read` | Warn and continue when a named input cannot be found. |
-| `-B`, `--read-full-records` | Accumulate short reads to fill archive records, the default. |
-| `--force-local` | Treat archive names containing a colon as local paths. |
-| `-m`, `--touch` | Leave extracted files with their creation-time timestamps. |
-| `--no-same-owner` | Extract as the current user. |
-| `--no-same-permissions` | Use host creation permissions when extracting. |
-| `--no-acls` | Omit access control lists. |
-| `--no-xattrs` | Omit extended attributes. |
-| `--no-selinux` | Omit SELinux security contexts. |
-| `--usage` | Show a short usage summary. |
-| `--warning VALUE` | Enable or suppress a warning category. |
-| `-r`, `--append` | Append files to a local uncompressed archive. |
-| `-u`, `--update` | Append missing or newer files. |
-| `-A`, `--catenate`, `--concatenate` | Concatenate uncompressed archives. |
-| `--delete` | Remove selected archive members. |
-| `-d`, `--diff`, `--compare` | Compare selected regular file data and directory kinds with disk. |
-| `-W`, `--verify` | Read back and verify a newly written archive. |
-| `--totals[=VALUE]` | Report archive byte counts. |
-| `--show-defaults` | Print default archive settings. |
-| `--show-snapshot-field-ranges` | Print the reference snapshot field limits. |
-| `-h`, `--dereference` | Follow symlink operands during creation. |
-| `--overwrite` | Replace existing regular files during extraction. |
-| `-U`, `--unlink-first` | Replace existing regular file entries. |
-| `--backup[=VALUE]` | Preserve original files during replacement. |
-| `--suffix VALUE` | Set the backup suffix. |
-| `--newer-mtime VALUE` | Only store files modified after DATE. |
-| `-N VALUE`, `--newer VALUE`, `--after-date VALUE` | Filter by modification or change time. |
-| `--checkpoint[=VALUE]` | Report every Nth record. |
-| `--checkpoint-action VALUE` | Choose echo or dot checkpoint output. |
-| `-n`, `--seek` | Allow seekable input. |
-| `--no-seek` | Use sequential input. |
-| `--restrict` | Disable external commands. |
-| `--overwrite-dir`, `--no-overwrite-dir`, `--delay-directory-restore`, `--no-delay-directory-restore` | Directory metadata restoration is unavailable. |
-| `--check-device`, `--no-check-device` | Device checks apply to incremental dumps. |
-| `--ignore-command-error`, `--no-ignore-command-error` | Select command error handling. |
-| `-p`, `--same-permissions`, `--preserve-permissions` | Apply stored permission bits to new regular files. |
-| `--same-owner` | Restoring owner IDs is unavailable. |
-| `-J`, `-j`, `-Z`, `--xz`, `--bzip2`, `--compress`, `--uncompress`, `--lzip`, `--lzma`, `--lzop`, `--zstd` | Non-gzip compression is unavailable. |
-| `-I VALUE`, `--use-compress-program VALUE`, `--to-command VALUE`, `--rmt-command VALUE`, `--rsh-command VALUE` | External archive programs are unavailable. |
-| `-w`, `--interactive`, `--confirmation` | Per-member prompts are unavailable. |
-| `-P`, `--absolute-names` | Unsafe archive paths remain disabled. |
-| `-M`, `--multi-volume` | Multiple volumes are unavailable. |
-| `-F VALUE`, `-L VALUE`, `--info-script VALUE`, `--new-volume-script VALUE`, `--tape-length VALUE`, `--volno-file VALUE` | Multiple volumes are unavailable. |
-| `-G`, `--incremental` | Incremental snapshots are unavailable. |
-| `-g VALUE`, `--listed-incremental VALUE`, `--level VALUE` | Incremental snapshots are unavailable. |
-| `-S`, `--sparse` | Sparse archive members are unavailable. |
-| `--hole-detection VALUE`, `--sparse-version VALUE` | Sparse archive members are unavailable. |
-| `--acls`, `--xattrs`, `--selinux` | Extended metadata is unavailable. |
-| `--xattrs-exclude VALUE`, `--xattrs-include VALUE` | Extended attributes are unavailable. |
-| `--group-map VALUE`, `--owner-map VALUE` | Mapping file ownership is unavailable. |
-| `-l`, `--check-links` | Link counts are unavailable. |
-| `--one-file-system` | Stay on the source device using Linux mount metadata. |
-| `--keep-newer-files` | Keep newer files during extraction. |
-| `--atime-preserve[=VALUE]` | Access time restoration is unavailable. |
-| `--remove-files`, `--recursive-unlink`, `--keep-directory-symlink` | Source removal, recursive replacement and directory link traversal remain disabled. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-If writing a new archive or extracted file fails, cleanup removes the incomplete file and leaves directories in place.
+- Creation needs a new path. Edits such as `-r` and `-u` require a local
+  uncompressed archive. Named inputs are checked for gzip automatically.
+- Disk extraction accepts regular files and directories with portable paths.
+  Existing files are refused by default. Keep the destination tree stable
+  throughout extraction.
+- The buffered archive and total payload are each limited to 64 MiB, with at
+  most 65,535 members. A failed operation can leave earlier files in place.
 
-Use `-rf archive.tar file` to append, `-uf` for newer files, `-Af` to concatenate and `--delete -f archive.tar member` to remove entries. These operations replace a local uncompressed archive after validating the result. A failed input during append or update leaves both the original archive and the index file intact. `-d` compares regular file bytes and directory kinds. `-W` checks the bytes written. `-h` follows links to regular files. `--one-file-system` requires Linux mount metadata.
-
-`--overwrite` and `-U` replace regular files. `--keep-newer-files` compares modification times to the second. `--backup` creates a separate copy and fails if its name exists. `-p` applies the stored low nine permission bits to files. Ownership and extended metadata remain unavailable.
-
-Without `-f`, creation writes to stdout and listing or extraction reads stdin.
-`-O` sends listings to stderr unless an index file is selected. Use `-a` to
-select gzip by output suffix. `--no-auto-compress` cancels suffix selection
-and leaves explicit `-z` in effect.
-
-Creation defaults to GNU headers. Use `-H ustar` for the previous format or
-`--posix` for PAX headers. GNU and PAX store long names and link targets.
-PAX preserves fractional `--mtime` values. Use `--pax-option=delete=PATTERN`
-to drop matching fields or `--pax-option=exthdr.name=%d/Meta/%f` to name
-per-file extension headers. Use `globexthdr.name=Volume.%n` to store the
-volume label in a global header named `Volume.1`. Access and change times
-are omitted.
-
-`-V TEXT` writes a volume label during creation. When listing or extracting,
-`-V PATTERN` requires a matching label. With no names, `--test-label` prints
-the label if present. With names it returns 0 on any match and 1 otherwise.
-Use `--wildcards` to match patterns in those names.
-
-Use `--transform='s|^src/|docs/|'` to rename paths when packing or unpacking.
-Chain substitutions with `;` or repeat `--transform`. Add `g` for all matches,
-`i` to ignore case or `x` for extended regular expressions. A trailing `S`
-leaves symbolic link targets unchanged. For example, `s/.*/X/g` replaces the
-whole name once, and `s/$/.bak/` appends a suffix.
-
-Select members by their original names. Tar applies substitutions before
-`--strip-components`, then adds `--one-top-level=DIR` unless the name already
-starts with that directory. With no DIR, `release.tar.gz` gives `release`.
-Use `--show-transformed-names` to preview the result. Disk extraction checks
-the resulting paths for unsafe components and conflicts before writing.
-
-Creation uses modes `0644` for files and `0755` for directories,
-numeric IDs zero and the Unix epoch. Use `--mode=u=rwX,go=rX` to set modes
-relative to these defaults. `--owner=build:1000` and `--group=team:1001`
-set both names and IDs. `--numeric-owner` omits names.
-
-Use `--mtime=@1704067200` or `--mtime=2024-01-01T00:00:00Z` to set a
-timestamp. Add `--clamp-mtime` to retain earlier source times. With an
-override, `-cvv` displays source times and `-tv` displays stored times.
-
-`--ignore-failed-read` turns missing input paths into warnings. Use
-`--warning=no-failed-read` to silence them. With `--skip-old-files`,
-`-v` or `--warning=existing-file` reports skipped names.
-
-Keep `--index-file` separate from the archive, file lists and input members. Creation checks selected files, including recursively discovered hard links, before opening the listing for writing.
-
-For creation, `tar -cf output.tar -C first a -C ../second b` stores `a` and `b` from their respective directories. Each relative `-C` starts from the preceding source directory. Archive, index and exclusion-file paths use the invocation directory.
-
-To unpack selected members into different directories, use `tar -xf files.tar -C first a -C ../second b`. Tar reads the archive in its stored order and switches directory when a member matches its argument. With no member operands, `-C` sets the directory for the whole archive. Listing and extraction to standard output use the same directory checks.
-
-On Windows, `-C` accepts drive paths, UNC paths and relative paths beginning with `.\` or `..\`. Native separators in these forms are preserved during listing and extraction. Use `--no-unquote` to preserve backslashes in other relative directory arguments.
-
-During creation, tar visits each directory's children in filesystem order by default. `--sort=name` orders siblings by their UTF-8 bytes. Top-level operands retain their command-line order. `--sort=inode` can process flat operands and directories with at most one child. Sorting multiple children by inode requires numeric directory-entry inode values.
-
-On Linux, `--one-file-system` records a directory on another device but skips its children. Bind mounts on the same device remain in scope.
-
-`-X FILE` and `--exclude-from=FILE` read one exclusion pattern per line. Use `-X -` to read patterns from standard input. Blank lines are skipped and trailing whitespace is removed. The wildcard, case and slash settings at the position of `-X` apply to its patterns.
-
-When wildcards are enabled, `--exclude='tmp[\-_.]*'` skips names such as `tmp-1` and `tmp.txt`.
-
-Use `--exclude-ignore=.skip` before a directory to read patterns from
-`.skip` files while descending its tree. `--exclude-vcs-ignores` reads
-`.gitignore`, `.cvsignore`, `.hgignore` and `.bzrignore` using tar's pattern
-rules. Add `--exclude-vcs` to omit the version-control files themselves.
-
-Use `tar -cf backup.tar --exclude-caches tree` to keep tagged cache directories and their `CACHEDIR.TAG` markers. A valid marker starts with `Signature: 8a477f597d28d172789f06886806bc55`. Use `--exclude-caches-under` to keep only the directory, or `--exclude-caches-all` to omit it entirely. The `--exclude-tag` variants use a marker name of your choice.
-
-`-T FILE` inserts member names at its position on the command line. Use `-T -` to supply the list on standard input. Newline-separated lists can contain selection options such as `-C dir`, `--exclude=PATTERN` and nested `-T FILE`. Use `--verbatim-files-from` for literal names beginning with a dash or containing backslashes. Use `--null` for NUL-separated literal names, including names containing a newline.
-
-For an archive containing `next.list` followed by the members it names, `tar -xsf files.tar next.list -T next.list` extracts the list and then those members. File-list and exclusion-file paths are relative to the invocation directory.
-
-A regular file used as a parent component of a directory or exclusion-file path produces the diagnostic `Not a directory`, including on Windows.
-
-Tar detects gzip compression in a named input archive. Use `tar -tzf -` to list a gzip archive from standard input and `tar -tf -` for an uncompressed stream.
-
-`--quoting-style` selects how tar prints member names and link targets. The styles are `literal`, `shell`, `shell-always`, `shell-escape`, `shell-escape-always`, `c`, `c-maybe`, `escape`, `locale` and `clocale`. The default is `escape`. Use `--quote-chars` and `--no-quote-chars` to adjust the characters escaped or enclosed by the selected style.
-
-Use `tar -cf files.tar --add-file=-notes` to archive a file whose name begins with a dash. `--add-file` also selects members for listing and extraction. Names accept backslash escapes such as `\040` for a space. `--no-unquote` keeps subsequent backslashes literal and `--unquote` resumes decoding. Creation keeps readable inputs in the archive and exits with status 2 when a named file is missing.
-
-Use `tar -xOf archive.tar --occurrence=2 name` to read the second copy of a named member. A bare `--occurrence` selects the first. `-K MEMBER` starts matching at that member, and `-s` processes the requested names in archive order. A missing name or requested occurrence exits with status 2 after reporting the matches already found.
-
-Use `tar -cf source.tar --exclude-vcs --exclude='*.o' src` to omit version-control files and object files. Quote wildcard patterns so the shell passes them to tar. During creation, exclusions apply to the file arguments that follow them. Listing and extraction also accept `--exclude-backups` for editor backup names.
-
-Use `tar -tf source.tar --wildcards --no-anchored --ignore-case '*.md'` to list Markdown files at any depth. Member names are literal and anchored by default. Exclusions use wildcards and may start at any path component. `--no-wildcards-match-slash` keeps wildcards within a component.
-
-`tar -Rtf source.tar` shows each header’s 512-byte block number and the end marker. With `-i`, the listing includes padding blocks and the final end-of-file position. `--show-omitted-dirs` writes skipped directory names to standard error.
-
-`tar -cvf archive.tar file` prints each archived name. `tar -tvf archive.tar` shows stored modes, owners, sizes and timestamps. `--numeric-owner`, `--utc` and `--full-time` control verbose listings. `--no-recursion` limits selected directories to their own entries.
-
-`--index-file=FILE` writes a listing separately from member data.
-
-The default output record contains twenty 512-byte blocks. `-b` sets the block count and `--record-size` sets the byte count. The final record is padded with zeros. Use `-i` to read concatenated archives past their end markers.
-
-Archives use UTF-8 names and octal fields. V7 output requires names under 100 bytes. Nested `--exclude-tag` paths must use real directories as parents. By default a repeated regular-file path links to its first archived name. Use `--hard-dereference` to store each occurrence with its own payload, including distinct hard-linked names. Filesystem extraction supports regular files and directories with portable relative names. Ordinary creation needs a new archive. Extraction refuses existing files by default. Overwrite mode protects the input archive and its detectable hard links. Backups stream to a new name. Failed writes remove the incomplete new file and keep earlier completed files. Extraction validates the archive first and requires a caller-controlled destination tree. Sparse members and links cannot be extracted to disk. GNU and PAX long names follow the same destination checks as other names. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 members.
-
-See the [tar compatibility limits](../../docs/compatibility.md#tar-archive-limits).
+See the [compatibility guide](../../docs/compatibility.md#tar-archive-limits).

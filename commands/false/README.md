@@ -1,14 +1,16 @@
 # false
 
-Exit unsuccessfully through MoonX.
+Exit with status `1` without writing output.
 
 ## Usage
 
 ```sh
-moonx cli/false
+# Use the failure branch of a shell expression
+moonx cli/false || printf 'failed\n'
 ```
 
-Produce no output and exit 1. Ordinary arguments are ignored.
+Ordinary arguments are ignored. Standalone `--help` and `--version` print the
+requested information and exit with status `0`.
 
 ## Common options
 
@@ -21,8 +23,4 @@ Produce no output and exit 1. Ordinary arguments are ignored.
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-## Notes
-
-- Standalone --help and --version print metadata and exit 0.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

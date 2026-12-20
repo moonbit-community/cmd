@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-17
+Updated: 2026-12-21
 
 ## Decision
 
@@ -33,18 +33,15 @@ reader. Keep all other warnings enabled. The blocked-writer test in
 cancellation. Reconsider shielding output only with a bounded completion
 contract and equivalent cancellation regressions.
 
-The `tac` command shields its spool cleanup callback through public
-`async.protect_from_cancel`. The published core 0.9.0 interface declares directory
-close cancellable, unlike the current workspace annotation. Requiring a
-`nocancel` callback would therefore compile in the workspace but fail an
-isolated packaged check. The command's protection preserves real temporary-file
-cleanup after cancellation without forcing a core release; its cancellation
-test includes a cancellable suspension before removal. Publication dry runs
-must validate the extracted module against its published dependencies.
-Sort likewise protects owned spool removal against the published core 0.9.1
-interface. Its regression observes real disk runs before cancelling a blocked
-writer, then requires owned directories absent and unowned files preserved.
-Only cleanup is shielded; output backpressure remains cancellable.
+[tac](../../commands/tac/internal/driver/reverse.mbt) and
+[sort](../../commands/sort/internal/driver/external.mbt) protect spool removal
+with `@async.protect_from_cancel`. The current
+[temporary directory interface](../../core/tempio/pkg.generated.mbti) declares
+`Directory::close` as `nocancel`. Protection covers the whole cleanup callback,
+including any suspension before removal. Output remains cancellable under
+backpressure. The `tac` regression suspends before removal. The `sort` regression
+cancels a blocked writer after observing disk runs and checks that cleanup
+removes only owned files.
 
 ## Package ownership
 
@@ -306,9 +303,11 @@ The compatibility boundary for internal restructuring is `moonx cli/<command>`:
 accepted arguments, output/status, error ordering, filesystem effects and
 performance. Internal packages, public source declarations and test helpers may
 change without forwarding shims. Published coordinates and their frozen
-expectations remain independent; the [core migration table](../../core/README.md#090-api-changes)
-still records the historical 0.9.0 contract. A later core release must declare
-its intentional source API breaks.
+expectations remain independent. The
+[core 0.9.0 migration table](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/core/README.md#090-api-changes)
+records the historical contract. Use the [current library guide](../../core/README.md)
+and generated interfaces for this checkout. Declare intentional source API
+breaks when releasing core.
 
 Check both product and test-tool consumers before reducing visibility. Keep
 private-state tests with their implementation, and keep generated tables and

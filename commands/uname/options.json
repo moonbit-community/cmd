@@ -9,6 +9,17 @@
     "kernel-version",
     "operating-system"
   ],
+  "readme_options": [
+    "kernel-name",
+    "nodename",
+    "kernel-release",
+    "kernel-version",
+    "operating-system",
+    "all",
+    "machine",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "kernel-name",

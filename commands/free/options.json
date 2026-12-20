@@ -25,6 +25,20 @@
     "wide",
     "procps-version"
   ],
+  "readme_options": [
+    "bytes",
+    "mebi",
+    "gibi",
+    "human",
+    "si",
+    "line",
+    "total",
+    "seconds",
+    "count",
+    "wide",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "bytes",

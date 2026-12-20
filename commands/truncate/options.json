@@ -89,7 +89,7 @@
         "--io-blocks"
       ],
       "value": "none",
-      "description": "Use the target’s preferred I/O block size. Zero units and skipped files are supported.",
+      "description": "Count I/O blocks. Only zero units and skipped targets are supported.",
       "short": "o",
       "repeatable": true,
       "allow_attached": false,

@@ -1,12 +1,19 @@
 # tty
 
-Check whether standard input is definitely redirected on POSIX.
+Check whether standard input is redirected on POSIX.
 
 ## Usage
 
 ```sh
-moonx cli/tty --quiet
+# Check redirected input
+moonx cli/tty < input.txt
+
+# Check a pipe without printing a message
+printf 'data\n' | moonx cli/tty --quiet
 ```
+
+For a file or pipe, the command prints `not a tty` and exits with status `1`.
+Silent mode suppresses normal output and retains the status.
 
 ## Common options
 
@@ -22,8 +29,8 @@ moonx cli/tty --quiet
 
 ## Notes
 
-`-s`, `--silent` and `--quiet` suppress normal output. Silent mode still reports usage errors. Usage errors return status 2 and stdout write errors return status 3.
+- Character devices and Windows descriptors require unavailable terminal
+  queries and return `2`. Usage errors also return `2` and output failures
+  return `3`.
 
-A regular file, directory, pipe, socket or block device produces not a tty and status 1. Character devices require a terminal ioctl, and Windows descriptor queries require a public console API; these cases return status 2.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#terminal-and-signal-queries).

@@ -6,6 +6,19 @@
     "pid",
     "format"
   ],
+  "readme_options": [
+    "pid",
+    "format",
+    "all",
+    "user",
+    "ppid",
+    "quick-pid",
+    "sort",
+    "no-headers",
+    "threads",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "pid",
@@ -14,7 +27,7 @@
         "--pid"
       ],
       "value": "required",
-      "description": "Select a positive numeric process ID.",
+      "description": "Select the processes with the specified PIDs.",
       "short": "p",
       "repeatable": true,
       "allow_attached": true
@@ -26,7 +39,7 @@
         "--format"
       ],
       "value": "required",
-      "description": "Print selected no-heading process fields.",
+      "description": "Select output fields. Append `=` to a field to suppress its heading.",
       "short": "o",
       "repeatable": true,
       "allow_attached": true
@@ -153,7 +166,7 @@
         "--ppid"
       ],
       "value": "required",
-      "description": "Select parent processes.",
+      "description": "Select processes whose parent PID matches the list.",
       "repeatable": true,
       "allow_attached": true
     },

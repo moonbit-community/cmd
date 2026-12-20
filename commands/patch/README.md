@@ -1,18 +1,20 @@
 # patch
 
-Apply unified, context or normal diffs through MoonX.
+Apply unified, context or normal diffs to file contents.
 
 ## Usage
 
 ```sh
+# Check a patch without changing files
 moonx cli/patch --dry-run -p1 -i changes.patch
 
-moonx cli/patch -p1 -i changes.patch --output=- > patched.txt
-
-moonx cli/patch -n -l -D FEATURE -o - source.c changes.diff
+# Save the patched content separately
+moonx cli/patch -p1 -i changes.patch -o - > patched.txt
 ```
 
-Read a patch from standard input, `-i` or the second operand. For a normal diff, supply the original file or use an `Index:` line. `-n`, `-c` and `-u` select the input format. By default, matching allows offsets and up to two lines of fuzz.
+Read a patch from standard input, `-i FILE` or the second file operand. To
+change existing content, print the result with `-o -` and redirect it to a
+different file.
 
 ## Common options
 
@@ -21,51 +23,28 @@ Read a patch from standard input, `-i` or the second operand. For a normal diff,
 
 | Option | Description |
 | --- | --- |
-| `-p VALUE`, `--strip VALUE` | remove N leading file-name components |
-| `-i VALUE`, `--input VALUE` | read the patch from FILE instead of stdin |
-| `-o VALUE`, `--output VALUE` | write patched files to stdout |
-| `-r VALUE`, `--reject-file VALUE` | write rejected hunks to a new FILE; - discards |
-| `-R`, `--reverse` | apply additions as removals and vice versa |
-| `--dry-run` | check without writing or deleting files |
-| `-n`, `--normal` | require normal diff input |
-| `-l`, `--ignore-whitespace` | match runs of spaces and tabs loosely |
-| `-D VALUE`, `--ifdef VALUE` | wrap changes in preprocessor conditionals |
-| `-N`, `--forward` | skip patches that appear reversed |
+| `-p VALUE`, `--strip VALUE` | Remove N leading file-name components. |
+| `-i VALUE`, `--input VALUE` | Read the patch from FILE instead of stdin. |
+| `-o VALUE`, `--output VALUE` | Use `-o -` to write patched content to standard output. |
+| `-r VALUE`, `--reject-file VALUE` | Save rejected hunks in a new file. Use `-` to discard them. |
+| `-R`, `--reverse` | Apply additions as removals and vice versa. |
+| `--dry-run` | Check without writing or deleting files. |
+| `-l`, `--ignore-whitespace` | Match runs of spaces and tabs loosely. |
+| `-N`, `--forward` | Skip patches that appear reversed. |
 | `-F VALUE`, `--fuzz VALUE` | Ignore up to this many outer context lines. Default: `2`. |
 | `--help` | Show help. |
 | `-v`, `--version` | Show the version. |
 | `-b`, `--backup` | Always save the original file before a supported write. |
-| `--backup-if-mismatch` | Retain originals on offsets, fuzz or failures. |
-| `-V VALUE`, `--version-control VALUE` | Choose simple, numbered or existing backups. |
-| `-z VALUE`, `--suffix VALUE` | Set the simple backup suffix. |
-| `-B VALUE`, `--prefix VALUE` | Set the backup path prefix. |
-| `-Y VALUE`, `--basename-prefix VALUE` | Prefix the final component of backup names. |
-| `--posix` | Disable automatic mismatch backups and retain empty files. |
-| `--verbose` | Report successful hunks even without offsets. |
-| `--read-only VALUE` | Choose ignore, warn or fail for read-only inputs. |
-| `--quoting-style VALUE` | Choose literal or shell quoting in file diagnostics. |
-| `-g VALUE`, `--get VALUE` | Set version control retrieval policy. Only disabled retrieval is supported. |
-| `-e`, `--ed` | External ed scripts are unavailable. |
-| `--merge[=VALUE]` | Conflict marker merging is unavailable. |
-| `-Z`, `--set-utc` | Setting UTC timestamps is unavailable. |
-| `-T`, `--set-time` | Setting local timestamps is unavailable. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`-b` requests a backup even on a clean in-place operation. `-V`, `-B`, `-Y` and `-z` control backup names. `--posix` disables automatic mismatch backups by default. `--read-only` selects `ignore`, `warn` or `fail`. Merge output, ed scripts and timestamp restoration are unavailable.
+- Directly rewriting existing content and named `-o` outputs require
+  unavailable permission metadata. In-place operations can still create or
+  delete files.
+- Matching allows offsets and up to two lines of fuzz by default. Use `-F 0` to
+  require all context lines.
+- `-r FILE` requires a new reject file. Git binary, rename and mode patches are
+  unavailable.
 
-Use `-l` to match runs of spaces and tabs. Internal gaps must still be present. A CRLF patch normally loses the trailing carriage returns. Use `--binary` to keep them when patching a CRLF file.
-
-If the first hunk matches in the opposite direction, `-N` skips the patch, `-t` switches direction and `-f` keeps the requested direction. Without these options, patch uses the default answers to the reversal prompts.
-
-- Matched and inserted lines retain their original bytes, including a missing final newline when marked in the diff.
-- Paths are relative to the directory selected by `-d`, including any intermediate symbolic links and `..`.
-- Use `--dry-run` to check a patch or `-o -` to print the result. In-place changes can create a file, delete a file through a `/dev/null` patch or remove a file left empty by a successful `-E` patch. Rewriting existing content and named `-o` outputs require source mode metadata unavailable in MoonX.
-- On a mismatch during in-place patching, patch saves the original bytes in `FILE.orig` or the next numbered backup if numbered backups exist. Use `--no-backup-if-mismatch` to disable this. Backups request mode `0600` because the original permissions are unavailable.
-- `--reject-format=unified` and `--reject-format=context` select the reject format. A default `.rej` replaces the directory entry and leaves other links intact. `-r FILE` requires a new file and `-r -` discards rejects.
-- Git binary, rename and mode patches are unsupported.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#comparison-and-splitting).

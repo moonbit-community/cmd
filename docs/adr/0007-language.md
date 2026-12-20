@@ -183,7 +183,7 @@ runtime blockers.
 Session::finish reparses pending source and can run a complete continued command
 through async run_jobs. Its async public type is required by that execution
 contract. The earlier synchronous trial predates EOF execution and is no longer
-applicable; see [ADR-0003](0003-streams.md#pending-cleanup-decisions).
+applicable. See [ADR-0003](0003-streams.md#repository-simplification-dispositions).
 
 ## Verification and reconsideration
 

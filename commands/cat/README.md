@@ -1,18 +1,22 @@
 # cat
 
-Concatenate files or standard input through MoonX.
+Copy files or standard input to standard output in order.
 
 ## Usage
 
 ```sh
-moonx cli/cat first.txt second.txt
+# Combine two files
+moonx cli/cat first.txt second.txt > joined.txt
 
-moonx cli/cat -n input.txt
+# Number nonempty lines
+moonx cli/cat -b notes.txt
 
-printf 'hello\n' | moonx cli/cat
+# Show tabs and line endings
+printf 'a\tb\n' | moonx cli/cat -A
 ```
 
-Read operands in order, using stdin when no file is supplied or an operand is -. Write stdout; formatting state continues across files.
+With no files, read standard input. Use `-` to read it between files. Numbering
+and blank-line suppression continue across file boundaries.
 
 ## Common options
 
@@ -29,13 +33,10 @@ Read operands in order, using stdin when no file is supplied or an operand is -.
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Formatting carries line numbers and blank-line state across files. With `-v`, byte `0x89` displays as `M-^I` while a literal tab passes through unless `-T` is active.
-With `-E`, a CR immediately before LF prints as `^M$`. A bare CR retains its byte value unless a nonprinting display option is active.
+- `-b` takes precedence over `-n`. Display options work on bytes.
+- With `-E`, a CRLF line ends in `^M$` followed by a newline. A lone carriage
+  return passes through.
 
-- -b takes precedence over -n. Visible-character formatting works on bytes; -u is accepted as a no-op.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -1,16 +1,23 @@
 # zip
 
-Create and edit ZIP archives containing files and directories.
+Create or edit ZIP archives of regular files and directories.
 
 ## Usage
 
 ```sh
+# Preview a directory without writing the archive
+moonx cli/zip -rsf bundle.zip documents
+
+# Create the archive
 moonx cli/zip -qr bundle.zip documents
-moonx cli/zip -vdc -t 2026-01-01 -tt 2027-01-01 photos.zip photo.jpg
-printf 'Project notes\n.\n' | moonx cli/zip -z notes.zip notes.txt
-moonx cli/zip -rsf preview.zip src -x '*/cache/*'
+
+# Read one filename per line from standard input
 printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 ```
+
+Use a new archive name for creation. Supply portable relative input paths. Use
+`-` as the archive name for standard output. Quote inclusion and exclusion
+patterns.
 
 ## Common options
 
@@ -22,86 +29,26 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `-r`, `--recurse-paths` | Include directory contents recursively. |
 | `-q`, `--quiet` | Suppress progress messages. |
 | `-0`, `--store` | Store entries without compression. |
-| `-1`, `--compress-1` | Use Deflate compression level 1. |
-| `-9`, `--compress-9` | Use Deflate compression level 9. |
 | `-h`, `-H`, `-?`, `--help` | Show help. |
 | `--version` | Show the version. |
 | `-T`, `--test` | Verify an existing or newly created archive. |
-| `-TT VALUE`, `--unzip-command VALUE` | Use COMMAND to test the archive with -T before committing it. |
 | `-j`, `--junk-paths` | Store basenames and omit directory entries. |
-| `-D`, `--no-dir-entries` | Omit directory entries while descending with -r. |
 | `-@`, `--names-stdin` | Read input paths from standard input, one per line. |
 | `-sf`, `--show-files` | Preview selected additions, updates, copies or deletions without writing. |
-| `-MM`, `--must-match` | Fail when a named input is missing. |
 | `-i VALUE`, `--include VALUE` | Include input paths matching the member patterns. |
 | `-x VALUE`, `--exclude VALUE` | Exclude input paths matching the member patterns. |
-| `-Z VALUE`, `--compression-method VALUE` | Select Store or Deflate compression. |
-| `-n VALUE`, `--suffixes VALUE` | Store files whose names end in a listed suffix. |
-| `-X`, `--strip-extra` | Omit the extended modification time field. |
-| `-t VALUE`, `--from-date VALUE` | Include files modified on or after DATE. |
-| `-tt VALUE`, `--before-date VALUE` | Include files modified before DATE. |
-| `-l`, `--to-crlf` | Expand LF to CRLF in text files. |
-| `-ll`, `--from-crlf` | Convert CRLF to LF and remove a trailing control-Z in text files. |
-| `-c`, `--entry-comments` | Read one comment per entry from standard input. |
-| `-z`, `--archive-comment` | Read the archive comment until a line with just a period. |
-| `-fd`, `--force-descriptors` | Write a data descriptor after each member. |
-| `-v`, `--verbose` | Show input and compressed sizes and total savings. |
-| `-db`, `--display-bytes` | Show bytes processed and remaining. |
-| `-dc`, `--display-counts` | Show member counts processed and remaining. |
-| `-du`, `--display-usize` | Show the original size of each input. |
 | `-d`, `--delete` | Delete selected entries from an archive. |
 | `-u`, `--update` | Update older entries and add new files. |
-| `-f`, `--freshen` | Update existing entries only. |
-| `-g`, `--grow` | Merge new entries into a local archive. |
-| `--copy-entries`, `-U` | Copy selected entries to a new output archive. |
 | `-O VALUE`, `--output-file VALUE` | Write a new archive at the specified path. |
-| `-R`, `--recurse-patterns` | Recurse from the current directory and select patterns. |
-| `--no-wild` | Treat stars and brackets literally. ? still matches one byte. |
-| `--wild-stop-dirs` | Stop * and ? at /. Use ** to cross directories. |
-| `-L`, `--license` | Print license information. |
-| `--show-command` | Display the command without writing an archive. |
-| `--show-options` | Display the available options. |
-| `--logfile-path VALUE` | Write a new progress log. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-If a new archive cannot be written completely, cleanup removes the partial file and leaves directories in place.
+- `-sf` also previews deletes and copies without modifying archives. Edits
+  require a classic single-volume ZIP file.
+- Input, converted payload and archive are each limited to 64 MiB, with at most
+  65,535 entries. Symlinks, encryption and split volumes are unavailable.
+- A failed write removes the incomplete new archive. Existing directories
+  remain in place.
 
-`-u`, `-f` and `-g` merge selected files into a local archive. `-d` deletes matching entries. `-U` copies selected entries to a new `-O` archive, and `-DF` writes changed files. Updates compare DOS timestamps. Editing requires classic single-volume ZIP records. Encryption, archive repair, split volumes and source deletion are unavailable.
-
-Use `-R` to match names below the current directory. `-nw` makes stars and brackets literal but preserves `?`. With `-ws`, `*` and `?` stay within a component. For example, `-i 'src/**.mbt'` also selects files in subdirectories. `-lf FILE` writes an entry log and `-la` appends to it.
-
-New archive names acquire a `.zip` extension when the last component has no
-extension. Use `-` for stdout. Input names must be portable relative paths.
-Ordinary creation rejects links and existing destinations. Input, converted payload and
-archive each have a 64 MiB limit. An archive can contain up to 65,535 entries.
-
-`-@` reads filenames before the command-line operands. Recursion follows
-filesystem order. Quote `-i` and `-x` patterns. They match full paths.
-`-j` strips directory prefixes from patterns and stored names. `-p` leaves
-the default paths in place and does not cancel `-j`.
-
-`-sf` previews names and sizes without reading file contents. With `-d` or `-U`
-it lists the members that would be deleted or copied and leaves both archive
-paths untouched. With no inputs it lists the existing archive. Use `-t` and `-tt` with `yyyy-mm-dd` or `mmddyyyy`
-to select local modification dates. The start date is inclusive and the end
-date exclusive. DOS timestamps round up to even seconds. They use `TZ` or
-the system timezone file and fall back to UTC. `-X` omits extended Unix time.
-
-For text, `-l` adds a CR before every LF, including an LF preceded by CR.
-`-ll` converts CRLF to LF and drops a final control-Z. The last option wins.
-`-c` reads a line per entry. `-z` then reads the archive comment until EOF
-or a line containing a single period. These options require stdin for comments.
-
-The writer stores files when Deflate would save no space. `-fd` keeps Deflate
-for compression candidates and writes a descriptor after each regular file.
-`-0` and stored suffixes still select Store. The default suffixes are `.Z`,
-`.zip`, `.zoo`, `.arc`, `.lzh` and `.arj`. `-n` replaces them with a case-sensitive
-list separated by `:` or `;`. `-n :` and `-9` try all suffixes.
-
-`-T -TT COMMAND` runs the verifier in the built-in shell on a temporary
-archive. `{}` designates the archive argument. An incomplete script or
-nonzero exit leaves the destination untouched.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#zip-creation-limits).

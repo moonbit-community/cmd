@@ -421,7 +421,7 @@
     {
       "name": "false",
       "package_name": "cli/false",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1163,7 +1163,7 @@
     {
       "name": "sleep",
       "package_name": "cli/sleep",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1437,7 +1437,7 @@
     {
       "name": "true",
       "package_name": "cli/true",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

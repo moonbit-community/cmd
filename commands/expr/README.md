@@ -1,16 +1,20 @@
 # expr
 
-Evaluate integer, string and basic-regex expressions through MoonX.
+Evaluate an integer, string or basic regular expression and print the result.
 
 ## Usage
 
 ```sh
+# Add two integers
 moonx cli/expr 7 + 5
 
+# Extract the part after the first letter
 moonx cli/expr abc : 'a\(.*\)'
 ```
 
-Pass operators and operands as separate arguments. Output the result; status distinguishes a nonzero/nonempty result, a zero/empty result and errors.
+Pass each operand and operator as a separate argument. Quote operators that the
+shell could interpret. A true result exits with `0` and a false result with
+`1`.
 
 ## Common options
 
@@ -25,7 +29,8 @@ Pass operators and operands as separate arguments. Output the result; status dis
 
 ## Notes
 
-- `|` and `&` still require valid syntax in a skipped operand. An empty string or an integer spelling of zero, including `-00`, is false.
-- Uses the documented C-byte expression grammar, not a general-purpose language. Quote operators that the invoking shell would interpret.
+- Empty strings and integer spellings of zero are false. Skipped operands of
+  `|` and `&` still need valid syntax.
+- String operations use the C locale's byte rules.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#numbers-and-time).

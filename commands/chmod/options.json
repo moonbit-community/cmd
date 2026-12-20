@@ -21,11 +21,10 @@
     "silent",
     "preserve-root",
     "verbose",
-    "help",
-    "version",
     "logical",
     "no-dereference",
-    "changes"
+    "help",
+    "version"
   ],
   "options": [
     {

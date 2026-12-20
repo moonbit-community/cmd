@@ -1,16 +1,20 @@
 # mktemp
 
-Create a unique temporary file or directory through MoonX.
+Create a unique temporary file or directory and print its path.
 
 ## Usage
 
 ```sh
+# Create a file in the current directory
 moonx cli/mktemp -p . sample.XXXXXX
 
-moonx cli/mktemp -d -p . sample.XXXXXX
+# Create a directory in the current directory
+moonx cli/mktemp -d -p . work.XXXXXX
 ```
 
-Create exclusively and print the path. Templates need at least three consecutive X characters in their final X run.
+Use at least three consecutive `X` characters in the final run. Without a
+template, the command uses `tmp.XXXXXXXXXX` in `TMPDIR` or `/tmp`. The parent
+directory must already exist.
 
 ## Common options
 
@@ -19,21 +23,21 @@ Create exclusively and print the path. Templates need at least three consecutive
 
 | Option | Description |
 | --- | --- |
-| `-d`, `--directory` | create a directory |
-| `-q`, `--quiet` | suppress creation and output errors |
-| `-p VALUE` | use DIR for temporary files |
-| `--tmpdir[=VALUE]` | use DIR, then TMPDIR, then /tmp |
-| `--suffix VALUE` | append SUFFIX to a template ending in X |
+| `-d`, `--directory` | Create a directory. |
+| `-q`, `--quiet` | Suppress creation and output errors. |
+| `-p VALUE` | Use DIR for temporary files. |
+| `--tmpdir[=VALUE]` | Use DIR, then TMPDIR, then /tmp. |
+| `--suffix VALUE` | Append SUFFIX to a template ending in X. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
-| `-t` | use DIR, then TMPDIR, then /tmp |
+| `-t` | Prefer `TMPDIR` over a supplied directory. Reject directory separators in the template. |
 | `-u`, `--dry-run` | Print an available name without creating it. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- `-p DIR` consumes a directory argument. A bare `--tmpdir` leaves the next word as the template. Use `--tmpdir=DIR` to specify the directory.
-- `-u` or `--dry-run` prints an available name without creating the file or directory. Suffixes cannot contain path separators.
-- With the default template, `TMPDIR` or its fallback `/tmp` must name an existing directory.
+- Use `-p DIR` or `--tmpdir=DIR` to select the parent. Bare `--tmpdir` leaves
+  the next argument available as the template.
+- `-u` only prints an available name. It leaves the path unreserved.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

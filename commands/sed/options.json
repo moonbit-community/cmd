@@ -18,6 +18,21 @@
     "posix",
     "debug"
   ],
+  "readme_options": [
+    "quiet",
+    "regexp-extended",
+    "expression",
+    "file",
+    "unbuffered",
+    "separate",
+    "null-data",
+    "line-length",
+    "posix",
+    "debug",
+    "sandbox",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "quiet",

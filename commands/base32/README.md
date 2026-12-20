@@ -1,18 +1,22 @@
 # base32
 
-Encode and decode Base32 data through MoonX.
+Encode and decode files or standard input as Base32 through MoonX.
 
 ## Usage
 
 ```sh
-moonx cli/base32 input.txt
+# Encode a file
+moonx cli/base32 input.txt > encoded.txt
 
+# Decode the saved text
 moonx cli/base32 --decode encoded.txt > decoded.txt
 
+# Read from standard input
 printf 'hello' | moonx cli/base32
 ```
 
-With no file, or with - as the filename, read stdin. Encoding wraps at 76 characters by default; -w 0 disables wrapping and the trailing newline.
+With no file, or with `-` as the filename, read from standard input. Write
+results to standard output.
 
 ## Common options
 
@@ -23,14 +27,16 @@ With no file, or with - as the filename, read stdin. Encoding wraps at 76 charac
 | --- | --- |
 | `-d`, `--decode` | Decode input. |
 | `-i`, `--ignore-garbage` | Ignore non-alphabet bytes when decoding. |
-| `-w VALUE`, `--wrap VALUE` | Set output width; 0 disables wrapping and the final newline. Default: `76`. |
+| `-w VALUE`, `--wrap VALUE` | Wrap encoded lines at this width. Use 0 to disable wrapping and the final newline. Default: `76`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- Decoding rejects lowercase characters unless -i discards them.
-- Encoding streams input. Decoding reads the whole input into memory. A read error prevents decoding. After a successful read, a malformed group can leave the bytes already determined by its valid symbols.
+- Decoding expects uppercase letters. `-i` discards lowercase letters instead
+  of converting them.
+- Decoding reads the entire input into memory. Invalid data can leave a decoded
+  prefix on standard output.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

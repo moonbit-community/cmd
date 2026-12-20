@@ -1,11 +1,9 @@
 # Performance Algorithms
 
-Updated: 2026-11-01
-
-This guide explains the current implementation: where work happens, which
-inputs enter an optimized path, what storage it owns and why alternatives were
-retained or rejected. It is organized by mechanism so a future change can update
-one explanation and reuse the existing tests and workloads.
+These guides explain which inputs use each algorithm, what storage it owns
+and which trade-offs shaped the implementation. Measurements apply to the
+revisions, platforms and workloads described in each section. For supported
+command behavior, see the [compatibility guide](../compatibility.md).
 
 | Topic | Main questions |
 | --- | --- |

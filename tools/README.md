@@ -24,12 +24,21 @@ upstream compatibility. The generated catalog includes the common `help` and
 aliases. [Upstream options](../docs/upstream-options.md) lists the references
 and counts. Runtime limits remain in the compatibility guide.
 
-README tables use the two-column layout in
-[`docs/readme_template.md`](../docs/readme_template.md). Optional
-`readme_options` selects common option IDs from the complete declaration;
-omitting it includes all options. This only affects the README, preserving
-parser tables, help output and catalog bindings. Run `metadata update` after
-changing the selection or wording, then `metadata check`.
+Write the summary, examples and notes using the
+[command README template](../docs/readme_template.md). Inside each README,
+the generator replaces only the region between the `BEGIN GENERATED OPTIONS`
+and `END GENERATED OPTIONS` comments. Set `readme_options` in `options.json`
+to select common option IDs. Rows follow declaration order. Omitting the
+selection includes every option. The selection leaves parser tables, help
+output and catalog bindings unchanged.
+
+Regenerate artifacts after changing option descriptions or the selection,
+then verify them from the workspace root.
+
+```sh
+MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- metadata update
+MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- metadata check
+```
 
 Command versions come from `moon.mod`. Each driver's `moon.pkg` uses
 `dev_build` with `moonbit-community/gen_version@0.0.2` to generate `version.mbt`.

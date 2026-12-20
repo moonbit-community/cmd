@@ -1,16 +1,20 @@
 # yes
 
-Repeat a line until output fails through MoonX.
+Repeat a line until interrupted or the output closes.
 
 ## Usage
 
 ```sh
-moonx cli/yes
+# Read three repetitions
+moonx cli/yes ready | head -n 3
 
-moonx cli/yes ready
+# Repeat text that looks like an option
+moonx cli/yes -- -n | head -n 2
 ```
 
-Print y followed by a newline by default, or join supplied arguments with spaces and repeat that line. These examples run until interrupted or their output closes.
+With no operands, print `y` followed by a newline repeatedly. Otherwise join
+the operands with spaces. Pipe the output to a reader that stops after a fixed
+number of lines.
 
 ## Common options
 
@@ -25,7 +29,7 @@ Print y followed by a newline by default, or join supplied arguments with spaces
 
 ## Notes
 
-- Use `--` before option-like text, as in `moonx cli/yes -- -n`. Unknown options fail before any lines are written.
-- Exact host broken-pipe signal behavior is not claimed.
+- Unknown options fail before output. A closed pipe can produce a write error
+  and a different status from the host's native SIGPIPE behavior.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

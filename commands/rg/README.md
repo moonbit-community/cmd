@@ -1,18 +1,23 @@
 # rg
 
-Search text with regular expressions, globs and ignore rules through MoonX.
+Search text using Unicode regular expressions, file globs and ignore rules.
 
 ## Usage
 
 ```sh
+# Show matching lines and line numbers
 moonx cli/rg -n 'TODO' .
 
+# Search MoonBit files for a literal string
 moonx cli/rg -F -g '*.mbt' 'StringBuilder' .
 
+# Read standard input explicitly
 printf 'hello\n' | moonx cli/rg 'hello' -
 ```
 
-With no path on Linux or macOS, `rg` reads a redirected regular file, pipe or socket and otherwise searches the current directory. On Windows, pass a path or use `-` for stdin. Unicode regex matching, ignore files, file-type filters and JSON output are supported.
+With no path on Linux or macOS, read redirected files, pipes or sockets and
+otherwise search the current directory. On Windows, supply a path or `-` for
+standard input.
 
 ## Common options
 
@@ -36,16 +41,13 @@ With no path on Linux or macOS, `rg` reads a redirected regular file, pipe or so
 | `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-The multi-literal prefilter preserves pattern priority for matches starting at the same byte.
-Both line-buffered and block-buffered output use standard binary stdout.
+- Default decoding recognizes UTF-16 byte order marks. `-E none` keeps the
+  original bytes. `-z` can search gzip files, including concatenated members.
+- Select color, headings and line numbers explicitly. Exit status is normally
+  `0` for a match, `1` for no match and `2` for errors.
+- Search runs on one thread. Multiline mode can retain the whole input. PCRE2
+  and memory mapping are unavailable.
 
-- `-z` searches `.gz` and `.tgz` files through a streaming gzip decoder, including concatenated members. Ordinary files and stdin retain their input bytes. Other upstream compression formats require additional decoders. PCRE2, one-filesystem traversal and byte-based DFA cache limits remain unavailable.
-- Default decoding recognizes UTF-16 byte order marks. Use `-E none` to search the original bytes.
-- Search runs on one thread without memory mapping. Multiline mode may retain the complete input.
-- Automatic terminal detection is unavailable: color, headings and line numbers require explicit options. Use --help for the full option list.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#rg-profile).

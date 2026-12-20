@@ -1,17 +1,19 @@
 # md5sum
 
-Compute and verify MD5 checksums through MoonX.
+Compute MD5 checksums or verify files against a checksum list.
 
 ## Usage
 
 ```sh
-moonx cli/md5sum input.bin
+# Record checksums for two files
+moonx cli/md5sum first.bin second.bin > checksums.txt
 
-moonx cli/md5sum input.bin > checksums.txt
+# Check the recorded files
 moonx cli/md5sum -c checksums.txt
 ```
 
-Hash files incrementally, or read stdin when no file is supplied or the operand is -. Verification reports each checked file.
+With no file, hash standard input. For named files, each output line contains a
+digest, a mode marker and a filename.
 
 ## Common options
 
@@ -20,22 +22,20 @@ Hash files incrementally, or read stdin when no file is supplied or the operand 
 
 | Option | Description |
 | --- | --- |
-| `--tag` | print BSD tagged records |
-| `-c`, `--check` | verify files from UTF-8 checksum records |
-| `--ignore-missing` | skip missing files when checking |
-| `--quiet` | suppress successful verification output |
-| `--status` | suppress verification results and summaries |
-| `--strict` | fail if a checksum line is malformed |
+| `--tag` | Print BSD tagged records. |
+| `-c`, `--check` | Verify files from UTF-8 checksum records. |
+| `--ignore-missing` | Skip missing files when checking. |
+| `--quiet` | Suppress successful verification output. |
+| `--status` | Suppress verification results and summaries. |
+| `--strict` | Fail if a checksum line is malformed. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
+- Use UTF-8 filenames in lists. `--strict` fails on malformed records.
+  `--ignore-missing` still requires a successful check.
+- Binary and text markers leave the input bytes unchanged.
 
-The first untagged line determines how subsequent filename markers are read across lists. Use UTF-8 filenames in checksum records. Invalid UTF-8 counts as a malformed line. Use `--strict` to fail on any such line. With `--ignore-missing`, at least one file must still pass verification.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#checksum-lists).

@@ -1,18 +1,22 @@
 # head
 
-Print the beginning of files or standard input through MoonX.
+Print the beginning of files or standard input.
 
 ## Usage
 
 ```sh
-moonx cli/head input.txt
-
+# Print the first three lines
 moonx cli/head -n 3 input.txt
 
+# Read a 16-byte header
 moonx cli/head -c 16 input.bin
+
+# Omit the final line
+printf 'first\nlast\n' | moonx cli/head -n -1
 ```
 
-Print ten lines by default. Use -n for lines or -c for bytes; negative counts omit that many records or bytes from the end.
+By default, print the first ten lines. Use a negative count to omit that many
+lines or bytes from the end.
 
 ## Common options
 
@@ -32,9 +36,7 @@ Print ten lines by default. Use -n for lines or -c for bytes; negative counts om
 
 ## Notes
 
-Repeated `-` operands continue from the previous position. After a positive line or byte count, the next reader of a redirected regular file starts at the first unread byte.
+- Repeated `-` operands continue from the previous position. A positive count
+  leaves redirected regular input at the first unread byte.
 
-- Only the first argument can use the old `-NUM` syntax. For example, `-n -2` omits the final two records.
-- Counts and supported size suffixes must fit the command's Int64 range.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

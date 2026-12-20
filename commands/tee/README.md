@@ -1,16 +1,19 @@
 # tee
 
-Copy standard input to files and standard output through MoonX.
+Copy standard input to standard output and one or more files.
 
 ## Usage
 
 ```sh
+# Save a copy while printing the input
 printf 'hello\n' | moonx cli/tee -p output.txt
 
+# Append another file's contents
 moonx cli/tee -p -a output.txt < extra.txt
 ```
 
-Write each input byte to stdout and every file operand. Files are truncated unless -a selects append mode.
+Files are truncated by default. Use `-a` to append. Select `-p` to keep writing
+to other destinations when a pipe closes.
 
 ## Common options
 
@@ -29,10 +32,9 @@ Write each input byte to stdout and every file operand. Files are truncated unle
 
 ## Notes
 
-`-i` removes SIGINT from the runtime's cancellation signals. Output failures still follow the selected `--output-error` policy.
+- A broken pipe with the default policy reports an error and exits with
+  status `2`. Use `-p` to continue writing to the other outputs.
+- New files request mode `0666` before the POSIX umask. Existing files keep
+  their permissions.
 
-On POSIX, `tee` requests mode `0666` for new files. A umask of `0002` gives mode `0664`. Existing files retain their permissions.
-
-- Use -p or --output-error with warn, warn-nopipe, exit or exit-nopipe. Default broken-pipe handling reports an unsupported capability with status 2 instead of raising SIGPIPE.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -17,7 +17,7 @@
         "--bytes"
       ],
       "value": "none",
-      "description": "count bytes rather than columns",
+      "description": "Measure line width in bytes.",
       "short": "b",
       "repeatable": true,
       "allow_attached": false,
@@ -32,7 +32,7 @@
         "--characters"
       ],
       "value": "none",
-      "description": "count characters in the selected locale profile",
+      "description": "Count characters in the selected locale.",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
@@ -47,7 +47,7 @@
         "--spaces"
       ],
       "value": "none",
-      "description": "break after the last available blank",
+      "description": "Break after the last available blank.",
       "short": "s",
       "repeatable": true,
       "allow_attached": false,

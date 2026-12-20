@@ -31,20 +31,16 @@
     "recursive"
   ],
   "readme_options": [
-    "bits",
-    "rsyncable",
-    "synchronous",
     "force",
     "test",
-    "help",
-    "ascii",
-    "keep",
     "list",
-    "license",
+    "name",
     "verbose",
-    "version",
+    "quiet",
     "suffix",
-    "recursive"
+    "recursive",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -194,7 +190,7 @@
         "--name"
       ],
       "value": "none",
-      "description": "Save the original name and modification time.",
+      "description": "Use the stored name and timestamp in listings when available.",
       "repeatable": true,
       "allow_attached": false,
       "short": "N",

@@ -25,10 +25,7 @@
     "backup-control",
     "suffix",
     "help",
-    "version",
-    "logical",
-    "physical",
-    "directory"
+    "version"
   ],
   "options": [
     {

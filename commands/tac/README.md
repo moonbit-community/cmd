@@ -1,18 +1,22 @@
 # tac
 
-Print records in reverse order through MoonX.
+Print the records of each input in reverse order.
 
 ## Usage
 
 ```sh
+# Reverse the lines of a file
 moonx cli/tac input.txt
 
+# Reverse two records from a pipe
 printf 'one\ntwo\n' | moonx cli/tac
 
-moonx cli/tac -s : input.txt
+# Use a colon as the separator
+printf 'one:two:three:' | moonx cli/tac -s :
 ```
 
-Use newline separators by default. Fixed-string mode reads backwards from files and spools non-seekable input.
+Records end at newlines by default. `-s` chooses a different separator and `-b`
+attaches the separator to the following record.
 
 ## Common options
 
@@ -30,7 +34,9 @@ Use newline separators by default. Fixed-string mode reads backwards from files 
 
 ## Notes
 
-- Fixed separators use reverse reads on seekable files. Stream input is spooled before reversal.
-- Regex separators use the supported C-locale Emacs-style grammar and retain the entire input, subject to Int32 size limits.
+- Fixed separators allow reverse reads on seekable files. Stream input needs
+  temporary storage.
+- Regex separators use the C-locale Emacs-style grammar and keep the entire
+  input in memory.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

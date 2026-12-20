@@ -32,7 +32,7 @@
         "--address-radix"
       ],
       "value": "required",
-      "description": "address base, or no addresses",
+      "description": "Select decimal, octal or hexadecimal addresses, or suppress them with n.",
       "short": "A",
       "repeatable": true,
       "allow_attached": true,
@@ -52,7 +52,7 @@
         "--skip-bytes"
       ],
       "value": "required",
-      "description": "skip N input bytes",
+      "description": "Skip N input bytes.",
       "short": "j",
       "repeatable": true,
       "allow_attached": true,
@@ -72,7 +72,7 @@
         "--read-bytes"
       ],
       "value": "required",
-      "description": "print at most N bytes",
+      "description": "Print at most N bytes.",
       "short": "N",
       "repeatable": true,
       "allow_attached": true,
@@ -87,7 +87,7 @@
         "--format"
       ],
       "value": "required",
-      "description": "a, c, integers 1/2/4/8; floats 2/4/8/16; optional z",
+      "description": "Choose character, integer or floating-point output. Append z for a printable byte column.",
       "short": "t",
       "repeatable": true,
       "allow_attached": true,

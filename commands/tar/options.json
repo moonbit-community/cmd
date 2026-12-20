@@ -93,6 +93,22 @@
     "usage",
     "warning"
   ],
+  "readme_options": [
+    "create",
+    "list",
+    "extract",
+    "file",
+    "gzip",
+    "to-stdout",
+    "directory",
+    "verbose",
+    "strip-components",
+    "one-top-level",
+    "exclude",
+    "files-from",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "create",

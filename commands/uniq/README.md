@@ -1,16 +1,20 @@
 # uniq
 
-Filter adjacent duplicate records through MoonX.
+Filter adjacent duplicate records or count runs of equal records.
 
 ## Usage
 
 ```sh
-moonx cli/uniq input.txt
-
+# Count adjacent repeats
 moonx cli/uniq -c input.txt
+
+# Print only records that occur once in their group
+printf 'a\na\nb\n' | moonx cli/uniq -u
 ```
 
-Compare adjacent records, optionally skipping fields or bytes. Use sort first when equal records are not already adjacent.
+Read a file or standard input and print one record per group by default. Sort
+first to bring equal records together when their original order does not
+matter.
 
 ## Common options
 
@@ -30,11 +34,11 @@ Compare adjacent records, optionally skipping fields or bytes. Use sort first wh
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- `-f` skips fields before `-s` skips bytes. `-w` limits the comparison to the remaining bytes, even for very large counts.
-- Field handling and case folding use C-locale byte semantics.
+- `-f` skips fields before `-s` skips bytes. `-w` limits how many remaining
+  bytes are compared.
+- With `-z`, embedded newlines separate fields. Case folding follows C-locale
+  byte rules.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

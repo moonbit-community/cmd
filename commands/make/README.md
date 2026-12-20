@@ -1,24 +1,22 @@
 # make
 
-Build targets from makefiles through MoonX.
+Build targets by evaluating makefile rules and running recipes.
 
 ## Usage
 
 ```sh
+# Build the default goal
 moonx cli/make
 
-moonx cli/make -f Buildfile -j 2 all
-
+# Show the recipes for a target
 moonx cli/make -n all
 
-moonx cli/make -q out
-
-moonx cli/make -C app -I config --eval='MODE ?= debug' all
-
-moonx cli/make -f defaults.mk --makefile=Buildfile all
+# Build independent targets with two job slots
+moonx cli/make -f Buildfile -j 2 all
 ```
 
-Evaluate rules and variables, check dependencies and run recipes through the built-in shell. Use `-j` to run independent recipes in parallel.
+With no target, build the default goal. Use `-f` for a specific makefile or `-f -`
+for standard input. Jobs run serially unless `-j` selects parallel execution.
 
 ## Common options
 
@@ -37,39 +35,19 @@ Evaluate rules and variables, check dependencies and run recipes through the bui
 | `--version`, `-v` | Show the version. |
 | `-I VALUE`, `--include-dir VALUE` | Search DIR for included makefiles. Use -I- to reset the search path. |
 | `-E VALUE`, `--eval VALUE` | Read TEXT as makefile syntax before the makefiles. |
-| `-e`, `--environment-overrides` | Prefer environment variables over ordinary makefile assignments. |
-| `-i`, `--ignore-errors` | Continue after failed recipe commands. |
 | `-q`, `--question` | Return 1 if a recipe needs to run. Recursive and + lines still run. |
-| `-o VALUE`, `--old-file VALUE`, `--assume-old VALUE` | Skip remaking FILE and treat it as old. |
 | `--trace` | Report why a recipe runs. |
-| `-d[VALUE]`, `--debug[=VALUE]` | Enable build diagnostics. |
 | `-t`, `--touch` | Run recursive lines and create missing targets for skipped ordinary recipes. |
-| `-p`, `--print-data-base` | Print known variables and rules. |
-| `--warn-undefined-variables` | Warn when expanding undefined variables. |
-| `-r`, `--no-builtin-rules` | Disable implicit built-in rules. |
-| `-R`, `--no-builtin-variables` | Disable built-in variables and rules. |
-| `-L`, `--check-symlink-times` | Include the final symlink timestamp in update decisions. |
-| `-l[VALUE]`, `--load-average[=VALUE]`, `--max-load[=VALUE]` | Limit parallel builds by load. |
-| `-O[VALUE]`, `--output-sync[=VALUE]` | Select output synchronization. |
-| `--shuffle[=VALUE]` | Choose prerequisite ordering. |
-| `--jobserver-style VALUE` | Select the jobserver style. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Blank lines, comments and conditionals can separate a target from its recipes. `ifdef` expands the variable name and tests its stored value. Commas inside function references stay inside the `ifeq` or `ifneq` operand.
+- `-q` exits with `0` when up to date, `1` for pending work and `2` for an
+  error. Recursive recipes and lines marked `+` can still run with `-n` or
+  `-q`.
+- `-C` changes directories before reading makefiles. Relative includes search
+  the working directory and explicit include paths.
+- External commands need launcher permission. Automatic makefile rebuilding and
+  the full GNU built-in rule database are unavailable.
 
-Use `--trace` to show why a target runs and `-p` to print variables and rules. `-t` runs recursive and `+` lines. If any ordinary lines are skipped, it creates the missing target unless it is phony. Changing an existing target's timestamp is unavailable. Load limits and output synchronization require serial execution.
-
-- `-C` changes the working directory before makefile input. `--eval` reads definitions before the ordered `-f` inputs. `-f -` reads standard input. Relative includes search the working directory and then the explicit `-I` directories. `-I-` clears earlier search paths.
-- Command-line assignments take priority. `-e` gives inherited variables priority over ordinary file assignments. `$(origin NAME)` reports the source of a variable.
-- `-q` returns 0 for an up-to-date build, 1 for pending work and 2 for errors. Like `-n`, it can still run recursive or `+` recipes. `-o FILE` skips that file's build, even with `-W FILE` making it appear new to its dependents.
-- Use `--no-print-directory` to suppress directory messages during `-C` and recursive builds. `-i` ignores recipe failures. `-k` continues independent work after a failed target.
-
-- Recipes, prerequisites and variable assignments accept GNU text and filename functions such as `$(sort $(SOURCES))`, `$(patsubst %.c,%.o,$(SOURCES))` and `$(wordlist 1,3,$(SOURCES))`. `if`, `and`, `or` and `foreach` expand only the arguments required by the operation.
-- Recipes and `$(shell ...)` use the built-in shell. A syntax error at the end of a script gives shell status 2. `$(shell ...)` records the status in `.SHELLSTATUS`.
-- External commands require launcher permission. Without a FIFO jobserver, recursive builds run serially in each parent slot.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

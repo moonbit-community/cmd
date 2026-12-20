@@ -1,24 +1,22 @@
 # wget
 
-Download HTTP and HTTPS resources through MoonX.
+Download HTTP or HTTPS resources to local files.
 
 ## Usage
 
 ```sh
-moonx cli/wget https://example.com/
-
+# Save a page under a chosen name
 moonx cli/wget -O page.html https://example.com/
 
-moonx cli/wget -c https://example.com/archive.tar
+# Check a resource without saving its body
+moonx cli/wget --spider https://example.com/
 
-moonx cli/wget --spider https://example.com/archive.tar
-
-moonx cli/wget -r -l 1 -np -P pages https://example.com/docs/
+# Read URLs from a list and save files under a directory
+moonx cli/wget -i urls.txt -P downloads
 ```
 
-Save downloads to named files by default. Supports URL lists, redirects, Basic authentication, cookies, retries, resume and timestamp selection.
-
-`--spider` checks the response headers. An HTTP 500 or 501 response to HEAD uses the next available attempt for a regular request. Both paths leave the response body unread. `--waitretry` accepts zero and the `s`, `m`, `h` and `d` time units. Set `-U` or `--referer` to customize request headers. An explicit `--header` for the same name takes precedence, and an empty `-U` omits User-Agent.
+By default, derive a filename from the URL. Use `-O FILE` to select a
+destination or `-O -` to write to standard output.
 
 ## Common options
 
@@ -27,50 +25,28 @@ Save downloads to named files by default. Supports URL lists, redirects, Basic a
 
 | Option | Description |
 | --- | --- |
-| `-q`, `--quiet` | quiet (no output) Default: `false`. |
-| `-O VALUE`, `--output-document VALUE` | write documents to FILE |
-| `-i VALUE`, `--input-file VALUE` | download URLs found in FILE |
-| `-c`, `--continue` | resume from the existing file, including a named -O output Default: `false`. |
-| `-N`, `--timestamping` | check timestamps unless -O is used Default: `false`. |
-| `-t VALUE`, `--tries VALUE` | set number of retries (0 means unlimited) Default: `20`. |
-| `--load-cookies VALUE` | load a Netscape cookie jar |
-| `--save-cookies VALUE` | save persistent cookies |
+| `-q`, `--quiet` | Suppress log output. Default: `false`. |
+| `-O VALUE`, `--output-document VALUE` | Write documents to FILE. |
+| `-i VALUE`, `--input-file VALUE` | Download URLs found in FILE. |
+| `-c`, `--continue` | Resume an existing download, including a file named with `-O`. Default: `false`. |
+| `-N`, `--timestamping` | Check timestamps unless `-O` selects the output. Default: `false`. |
+| `-t VALUE`, `--tries VALUE` | Limit download attempts. Zero allows unlimited attempts. Default: `20`. |
 | `--help`, `-h` | Show help. |
 | `--version`, `-V` | Show the version. |
-| `-U VALUE`, `--user-agent VALUE` | Choose the HTTP User-Agent. An empty value omits the header. |
-| `--referer VALUE` | Send the specified HTTP Referer on requests and redirects. |
 | `--spider` | Check whether a remote resource exists. |
-| `--no-spider` | Resume normal downloads after --spider. |
-| `--ignore-length[=VALUE]` | Read the HTTP body through the terminating chunk or connection close. |
-| `--content-on-error[=VALUE]` | Save HTTP error bodies and keep the HTTP failure exit status. |
-| `--post-data VALUE` | POST a string as form data. |
 | `--recursive`, `-r` | Retrieve linked HTML documents. |
-| `--no-clobber`, `-nc` | Disable --clobber. |
 | `--compression VALUE` | Select auto, gzip or none for HTTP content coding. |
 | `--server-response`, `-S` | Print HTTP response headers to the log. |
 | `--directory-prefix VALUE`, `-P VALUE` | Save downloads under this directory. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-When discarding incomplete downloads or link-conversion files, `wget` leaves directories in place.
+- Use `-c` to resume a partial download if the server supports ranges. `-O`
+  disables timestamp checks. A failed transfer can leave a partial file.
+- Recursive retrieval follows HTML links. It skips robots.txt processing and
+  CSS discovery. Use recursion only where permitted.
+- FTP, HSTS, WARC recording and restoration of server timestamps are
+  unavailable.
 
-`-c -O FILE` resumes from the size of `FILE`. A resumed 206 response must specify the matching offset in decimal digits. The `bytes` unit is case-insensitive. An invalid range leaves the existing prefix intact. `--start-pos` overrides `-c`. A positive offset omits saved headers. `-N` has no effect with `-O` and conflicts with `-nc`. Explicit `-q` and `-v` conflict. Pair `--method` with `--body-data` or `--body-file` and use `--post-data` or `--post-file` on its own.
-
-Wget sends HTTP/1.1 requests for HTTP and HTTPS downloads. Internationalized hostname conversion uses the shared Unicode 15 IDNA tables. With ASCII input, IRI conversion decodes unreserved ASCII escapes in paths and queries. `--no-iri` preserves those escapes.
-
-Wget reads the decimal prefix of the first `Content-Length` field. With `--ignore-length`, it reads through the final chunk or connection close. With `--content-on-error`, a 404 response can write its body and still exit 8. Exhausting retries for a status selected by `--retry-on-http-error` returns 4. HTTP 401 exits 6 and discards the body.
-
-On POSIX, `wget` requests mode `0666` for new downloads, including numbered names such as `file.1`. The process umask determines their initial permissions.
-
-- Use `--post-data` or `--post-file` for POST requests, `-S` to report response headers and `--save-headers` to include them in the file. `--compression=auto` requests gzip when compatible with the download mode.
-- `-P` sets the output directory. `-x`, `-nH`, `--cut-dirs` and `-E` control local names. `-E` assumes HTML without a media type. Use `--restrict-file-names=lowercase` or `uppercase` to change ASCII case. The `windows` and `vms` modes separate a query from the filename with `@`. `-nc` preserves existing files. `--backups=N` rotates numbered copies before replacement.
-- `-F -i FILE -B URL` resolves HTML links against a base URL. `-r` follows ordinary HTML links on the same host by default. `-p` includes embedded resources. `-m` enables unlimited depth and timestamp checks. Use `-k` to convert downloaded links in individual UTF-8 HTML files and `-K` to keep `.orig` copies. This subset omits robots.txt processing, CSS discovery and server timestamp restoration. Use it only on sites where retrieval is permitted.
-- Recursive downloads visit each resolved URL once, in discovery order. Without recursion, repeated input URLs remain separate downloads.
-- During recursion, `-A 'part[a\-z].txt'` accepts `parta.txt`, `part-.txt` and `partz.txt`.
-- FTP, WARC, HSTS and advanced TLS controls are unavailable. Configuration and IRI support are partial.
-- Authentication replay cannot rewind stdin request bodies. Multiple failures retain the lowest nonzero Wget status; partial files can remain after errors.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#http-transfers).

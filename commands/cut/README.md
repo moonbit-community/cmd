@@ -5,12 +5,19 @@ Select bytes, characters or fields from each input record.
 ## Usage
 
 ```sh
+# Keep the first five bytes of each line
 moonx cli/cut -b 1-5 input.txt
 
+# Select the first and third colon-separated fields
 moonx cli/cut -d : -f 1,3 records.txt
+
+# Select fields from runs of spaces and tabs
+printf 'one   two\tthree\n' | moonx cli/cut -w -f 2
 ```
 
-Read files or stdin and write selected portions of each record. Lists accept individual positions, ranges and open-ended ranges.
+Positions start at one. Separate positions or ranges with commas, spaces or
+tabs. Field mode uses a tab by default and passes through lines without a
+delimiter unless `-s` is set.
 
 ## Common options
 
@@ -30,14 +37,13 @@ Read files or stdin and write selected portions of each record. Lists accept ind
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-n`, `--no-partial` | With -b, avoid splitting multibyte characters. |
-| `-F VALUE` | Select fields using blank runs and a space as the default output delimiter. |
-| `--whitespace-delimited[=VALUE]` | Use runs of blank characters as the field delimiter; trimmed ignores outer blanks. |
 | `-w` | Use each run of blank characters as one field delimiter. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- In UTF-8 locales `-c` counts Unicode scalar values, including combining marks as individual positions. `-b` counts original bytes. Use `-b -n` to emit whole characters.
-- `-d` accepts a multibyte delimiter. `-w` groups consecutive spaces and tabs, and `--whitespace-delimited=trimmed` also discards leading and trailing blanks.
+- In UTF-8 locales, `-c` counts Unicode scalars, including combining marks. Use
+  `-b -n` to avoid splitting characters.
+- `-d` accepts a multibyte delimiter. Quote lists that contain spaces or tabs.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

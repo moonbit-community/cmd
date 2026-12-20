@@ -1,22 +1,22 @@
 # curl
 
-Transfer HTTP(S) data and local files through MoonX.
+Transfer data over HTTP or HTTPS and read or write local `file:` URLs.
 
 ## Usage
 
 ```sh
+# Print the response body
 moonx cli/curl https://example.com/
 
-moonx cli/curl -L -o page.html https://example.com/
+# Save the decoded body and response headers separately
+moonx cli/curl -L --compressed -D headers.txt -o page.html https://example.com/
 
-moonx cli/curl --json '{"ok":true}' https://example.com/
-
+# Add a URL-encoded query parameter
 moonx cli/curl --url-query 'q=two words' https://example.com/search
-
-moonx cli/curl --compressed -o 'part-#1' 'https://example.com/part[01-03]'
 ```
 
-Write response bodies to stdout by default. Supports configured headers, Basic authentication, cookies, redirects, retries, uploads and resume in the documented HTTP profile.
+A single HTTP URL makes a GET request and writes the response body to standard
+output. Use `-L` to follow redirects and `-o` to choose a file.
 
 ## Common options
 
@@ -25,91 +25,30 @@ Write response bodies to stdout by default. Supports configured headers, Basic a
 
 | Option | Description |
 | --- | --- |
-| `-o VALUE`, `--output VALUE` | write to file instead of stdout |
-| `-L`, `--location` | follow redirects Default: `false`. |
-| `-H VALUE`, `--header VALUE` | send custom fields in order, retaining repeats |
-| `-u VALUE`, `--user VALUE` | HTTP Basic authentication |
-| `-c VALUE`, `--cookie-jar VALUE` | write a Netscape cookie jar |
-| `-X VALUE`, `--request VALUE` | specify a supported HTTP method |
-| `-d VALUE`, `--data VALUE` | HTTP POST data |
-| `--data-binary VALUE` | HTTP POST data without conversion |
+| `-o VALUE`, `--output VALUE` | Write to file instead of stdout. |
+| `-L`, `--location` | Follow redirects. Default: `false`. |
+| `-H VALUE`, `--header VALUE` | Send a request header. Repeated headers keep their order. |
+| `-d VALUE`, `--data VALUE` | Send data in an HTTP POST request. |
 | `--help`, `-h` | Show help. |
 | `--version`, `-V` | Show the version. |
-| `-A VALUE`, `--user-agent VALUE` | Set the HTTP User-Agent header. |
-| `-G`, `--get` | Append the data fields to the URL query string. |
-| `--variable VALUE` | Define a byte string from text, a file, stdin or an environment variable. |
 | `--json VALUE` | Send JSON bytes from text or @FILE and default the Accept and Content-Type headers to application/json. |
 | `--url-query VALUE` | Append a URL query field. Encode its value or prefix it with + to send it unchanged. |
-| `-e VALUE`, `--referer VALUE` | Set the Referer header. Append ;auto to use the previous URL after each redirect. |
 | `--fail-with-body` | Return status 22 for HTTP errors and keep the response body. |
-| `-0`, `--http1.0` | Use HTTP/1.0 for requests. |
-| `--http1.1` | Use HTTP/1.1 for requests. |
 | `-r VALUE`, `--range VALUE` | Request a byte range over HTTP or read a byte range from a local file. |
-| `--out-null` | Discard the response for the next unassigned output. |
-| `--remote-name-all` | Use the URL basename by default for subsequently allocated transfers. |
-| `--path-as-is` | Preserve dot segments in the initial request path. |
-| `-i`, `--show-headers` | Include response headers in the selected output. |
 | `-D VALUE`, `--dump-header VALUE` | Write response headers to a file, stdout (-) or stderr (%). |
-| `--output-dir VALUE` | Place named download outputs in the selected directory. |
-| `--create-dirs` | Create missing parent directories for output files and header dumps. |
-| `--skip-existing` | Skip the transfer when its local output path already exists. |
-| `--no-clobber` | Create a numbered output when the requested name already exists. |
-| `--clobber` | Allow overwriting, including a filename from Content-Disposition. |
-| `--max-filesize VALUE` | Limit downloaded body bytes. A binary unit accepts a decimal fraction, and zero disables the limit. |
-| `--ignore-content-length` | Read HTTP bodies through the terminating chunk or connection close, ignoring the advertised length. |
-| `--etag-compare VALUE` | Read an ETag from a file and send it in If-None-Match for one URL. |
-| `--etag-save VALUE` | Save HTTP response ETags in a file, or write them to stdout with -. |
 | `--form VALUE`, `-F VALUE` | Send a multipart field, file or file contents. |
-| `--next`, `-:` | Start a new group after at least one URL. |
-| `--verbose`, `-v` | Report HTTP request and response details on stderr. |
 | `--write-out VALUE`, `-w VALUE` | Print transfer fields including urlnum and redirect_url using a format or @file. |
 | `--compressed` | Request and decode gzip or deflate content. |
 | `--continue-at VALUE`, `-C VALUE` | Resume a download at an offset or use - for the output size. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-`--remove-on-error` leaves directories in place, even if the output name changes during the transfer.
+- Use `--fail-with-body` to keep an HTTP error response and return a failure
+  status. A failed transfer can leave partial output.
+- `-C -` resumes from the size of the existing output. The server must support
+  the requested range for more data to be appended.
+- HTTP/1.0 and HTTP/1.1 are supported. Multipart forms are buffered. Network
+  and file access depend on launcher permissions.
 
-Use `-g` to keep braces and brackets literal. A range or a comma-separated list in braces supplies a numbered capture for `-o`. One URL argument can expand to at most 10,000 transfers. Place `--next` after a URL to start a group with fresh request options. Global settings such as `--parallel` and `--fail-early` apply across groups. `%{urlnum}` counts URL arguments from zero across groups. `%{redirect_url}` resolves a relative `Location` against the effective URL. `-Z` runs independent transfers concurrently. With `--fail-early`, a failed serial transfer stops URL expansion and a failed parallel transfer stops waiting jobs. Transfers already running can finish. Shared cookie jars, header dumps, ETag files and stdin uploads require ordered transfers.
-
-`-F name=value`, `-F data=@file` and `--form-string` build a buffered multipart request. File parts accept `type=` and `filename=`. `-w '%{response_code} %{size_download}\n'` prints the response code and transferred body size. The available fields cover common HTTP results and a subset of upstream JSON output.
-
-`--raw` preserves HTTP chunk framing and content coding. `--compressed` decodes gzip and zlib-wrapped deflate as the body arrives. `-C -` resumes a download from the existing output size. `-C N` skips N source bytes and appends a valid partial response to the named file. For a resumed 206 response, the `bytes` unit is case-insensitive and offsets must be unsigned decimal digits. An HTTP 200 whose declared size equals the requested offset leaves the file unchanged. Use a separate file for compressed and resumed downloads because range offsets refer to the encoded response. `--resolve` accepts one IP address per mapping. On direct connections it and `--connect-to` retain the original HTTP host and TLS server name.
-
-Local `file:` transfers reject an output that aliases the input, including hard links and symbolic links. For a download, `--no-clobber` can select a new numbered name. Uploading to a directory checks the final name after appending the source basename.
-
-Use `--etag-compare cache --etag-save cache URL` to send a stored ETag and record the server’s reply. A missing or empty input sends `If-None-Match: ""`. Only a 2xx or 3xx HTTP response with a nonempty ETag updates the file. `--etag-save -` writes each tag to stdout in response order. Selecting a directory for ETag output skips the transfer and exits with status 26. A shorter replacement in a regular file requires open-file truncation and exits with status 23, preserving the previous value.
-
-`-0` and `--http1.0` use HTTP/1.0 for each request. `--http1.1` selects HTTP/1.1. The last version setting applies to all URLs and redirects. An attached value on a command-line flag is ignored, so `--http1.0=anything` still selects HTTP/1.0. HTTP/1.0 can upload a named file of known size. Uploading from a pipe with `-T -` exits with status 25.
-
-`-o`, `-O` and `--out-null` each select the output for one URL. `--remote-name-all` supplies the default for subsequent transfers. Repeat `-T` to upload once per URL. Remote names retain percent escapes. A trailing slash uses the last directory name or `curl_response` for the root.
-
-`--url @urls.txt`, a positional `@urls.txt`, and `@-` read one URL per line from a file or stdin. Blank lines and lines whose first nonblank character is `#` are skipped. Each listed URL uses its remote filename by default. Explicit output options still select successive transfers in order.
-
-Use `--output-dir downloads --create-dirs -O` to save a URL under `downloads/`. `--create-dirs` also creates parents for a separate `-D` header file. `--skip-existing` checks the local output name before the transfer, including the URL basename for `-OJ`. A server-selected filename is resolved under the same output directory.
-
-With `--no-clobber -o report`, an existing `report` is preserved. Curl creates the first available name from `report.1` through `report.99`. Retries reuse that file. `--clobber` allows replacing a filename supplied by the server through `-OJ`.
-
-`--max-filesize 1.5M` limits each download to 1,572,864 body bytes. An HTTP response that advertises a larger size exits with status 63 before its body is written. For chunked or close-delimited responses and local files, curl writes up to the limit and exits with 63 if another byte arrives. `--ignore-content-length` reads through the terminating chunk or connection close. `--no-ignore-content-length` restores the advertised length.
-
-HTTP removes `.` and `..` path components, including their percent-encoded forms. `--path-as-is` preserves them in the initial URL and absolute redirects. Request paths use uppercase hex for valid percent escapes. Relative redirects resolve against the current URL.
-
-Use `-i` to include response headers with the body and `-I` to request headers only. Both follow the selected output, including `-o FILE`. `-D FILE` writes a separate header dump for all URLs, including informational responses, redirects and supported trailers. Use `-D -` for stdout or `-D %` for stderr.
-
-Use `-r 2-5` for bytes 2 through 5, `-r 2-` for an open end or `-r -4` for a suffix. HTTP sends the range to the server and preserves its response, including a full response if the server ignores it. For a `file:` URL curl reads the selected bytes directly. HTTP supports comma-separated ranges.
-
-Uploads with chunked transfer encoding use a hexadecimal byte count for each chunk. Cookie domain checks use the pinned public-suffix list.
-
-On POSIX, `curl` requests mode `0666` for new response files. The process umask determines their initial permissions.
-
-- `--json @-` reads standard input once and reuses those bytes for every URL. Repeated `--json` arguments concatenate. Use `--url-query` to add a field independently of the HTTP method. With `-G`, POST data takes precedence over `--url-query`. Use `--data-urlencode` for arbitrary bytes in a query.
-- With `-L`, `--post301`, `--post302` and `--post303` preserve POST on the corresponding redirect. `-e ';auto'` sends the previous URL without credentials or its fragment. `--fail-with-body` retains HTTP error bodies and exits with status 22.
-- Absolute `file:` URLs support reading, directory listings, `-I` metadata and `-T` uploads. Listings omit names beginning with a dot on all platforms. The file adapter accepts local paths and loopback authorities. HTTP transfers support Basic authentication.
-- `--variable key=value` and `key@filename` define byte strings. `key[2-4]@file` selects bytes 2 through 4. A set environment variable imported with `%key` supplies its whole value. A missing variable can take a ranged default. A range on standard input consumes whole 4,096-byte blocks, so later options can read the remaining blocks.
-- Chain functions with colons, as in `{{key:trim:url}}`. `json` escapes control bytes, `b64` encodes and `64dec` decodes padded Base64. Expanded request bodies and variable assignments preserve binary data. Encode a NUL byte before expansion. Text options such as URLs and filenames require UTF-8.
-- TLS, proxy and network access depend on the launcher and runtime. Full upstream URL/IRI, config and Cookie grammar is not claimed.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#http-transfers).

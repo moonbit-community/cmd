@@ -55,22 +55,13 @@
     "timestamping",
     "tries",
     "quiet",
-    "load-cookies",
-    "save-cookies",
-    "help",
-    "version",
-    "user-agent",
-    "referer",
     "spider",
-    "no-spider",
-    "ignore-length",
-    "content-on-error",
     "directory-prefix",
-    "no-clobber",
-    "post-data",
     "server-response",
     "recursive",
-    "compression"
+    "compression",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -121,7 +112,7 @@
         "--quiet"
       ],
       "value": "none",
-      "description": "quiet (no output)",
+      "description": "Suppress log output.",
       "short": "q",
       "repeatable": true,
       "allow_attached": false,
@@ -141,7 +132,7 @@
         "--output-document"
       ],
       "value": "required",
-      "description": "write documents to FILE",
+      "description": "Write documents to FILE.",
       "short": "O",
       "repeatable": true,
       "allow_attached": true,
@@ -186,7 +177,7 @@
         "--input-file"
       ],
       "value": "required",
-      "description": "download URLs found in FILE",
+      "description": "Download URLs found in FILE.",
       "short": "i",
       "repeatable": true,
       "allow_attached": true,
@@ -201,7 +192,7 @@
         "--continue"
       ],
       "value": "none",
-      "description": "resume from the existing file, including a named -O output",
+      "description": "Resume an existing download, including a file named with `-O`.",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
@@ -221,7 +212,7 @@
         "--timestamping"
       ],
       "value": "none",
-      "description": "check timestamps unless -O is used",
+      "description": "Check timestamps unless `-O` selects the output.",
       "short": "N",
       "repeatable": true,
       "allow_attached": false,
@@ -241,7 +232,7 @@
         "--tries"
       ],
       "value": "required",
-      "description": "set number of retries (0 means unlimited)",
+      "description": "Limit download attempts. Zero allows unlimited attempts.",
       "short": "t",
       "repeatable": true,
       "allow_attached": true,

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-10-30
+Updated: 2026-12-21
 
 ## Decision
 
@@ -18,6 +18,9 @@ it is not support for that operation.
 | --- | --- |
 | patch | A failed hunk preserves its input region and permits later hunks. Own new reject handles; dry-run creates no target/reject files. Existing-path limitations remain in ADR-0004. |
 | gzip decoding | Preserve output before CRC, size, framing, truncation or reader failures. Cleanup never retries a failed write. |
+| rm | If a directory replaces a file during confirmation, leave it in place and report failure. Another file at the same path can still be removed. |
+| tar | If append or update fails while collecting inputs, preserve the existing archive and index. |
+| zip and unzip | Previewing deletes or copies with `zip -sf` leaves archives unchanged. A later extraction failure can leave earlier completed files in place. |
 | cp/touch/mv | Refuse unsafe preservation/overwrite; never rewrite content to simulate timestamps. EXDEV fails without a metadata-losing fallback. Never delete a recreated/remaining source to force rename success. |
 | split/csplit | Own exclusively created outputs. Split retains completed pieces after later failure; csplit removes owned fragments unless -k. Never remove pre-existing names. |
 | curl/wget | Follow separate retry, opening, prefix and cleanup profiles. A failed writer may have made an unmeasurable partial write; network failure does not mean an untouched file. |

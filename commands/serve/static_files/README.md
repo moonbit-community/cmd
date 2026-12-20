@@ -1,10 +1,11 @@
 # Static files
 
 Serve independent directory roots through caller-owned Wasm HTTP listeners.
-This public Wasm package is included in `cli/serve`.
+
+## Usage
 
 Import `cli/serve/static_files` as `@static_files` and
-`moonbitlang/core/async/http` and `moonbitlang/core/async/socket` for the listener:
+`moonbitlang/core/async/http` and `moonbitlang/core/async/socket` for the listener.
 
 ```moonbit
 async fn main {
@@ -22,9 +23,11 @@ async fn main {
 }
 ```
 
-Construction canonicalizes the root and rejects missing paths and regular
-files. Each instance has an immutable private root and can handle concurrent
-requests; open files and buffers belong to individual requests.
+## Notes
+
+`Directory::Directory` canonicalizes the root and rejects missing paths and
+regular files. Each instance has an immutable private root and can handle
+concurrent requests. Open files and buffers belong to individual requests.
 
 `serve(request, connection, path?)` responds to one request. Omit `path` to use
 the original request target. When mounting a route, pass a slash-prefixed,
@@ -32,8 +35,9 @@ still percent-encoded URL path after removing the route prefix. The handler
 decodes it once and checks the resolved target against that instance's root.
 Directory redirects preserve the original request's prefix and query.
 
-The handler retains the command's GET/HEAD, index.html, MIME and file-streaming
-behavior. It does not start or close the listener. Launcher permissions must
-cover the selected roots and listen addresses; per-root path checks still
-apply when one process can read multiple roots. Use trusted, stable roots:
-path canonicalization and open cannot prevent concurrent path replacement.
+The handler shares the [serve command](../README.md)'s `GET`, `HEAD`,
+`index.html`, MIME and file-streaming behavior. The caller starts and closes
+the listener. Launcher permissions must cover the selected roots and listen
+addresses. Each handler checks its own root even if the process can read
+several roots. Use trusted, stable roots because another process could
+replace a path between canonicalization and opening the file.

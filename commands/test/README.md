@@ -1,18 +1,23 @@
 # test
 
-Evaluate a condition and report it through the exit status with MoonX.
+Evaluate a condition and report the result through the exit status.
 
 ## Usage
 
 ```sh
+# Check for a regular file
 moonx cli/test -f input.txt
 
+# Compare two integers
 moonx cli/test 3 -lt 5
 
+# Check for a nonempty string
 moonx cli/test -n value
 ```
 
-Return 0 for true, 1 for false and a nonzero error status for invalid expressions. Successful evaluation produces no output.
+A true condition exits with `0` and a false condition with `1`. Neither writes
+output. Invalid expressions report an error. Pass each operator and operand
+separately.
 
 ## Common options
 
@@ -23,26 +28,21 @@ Return 0 for true, 1 for false and a nonzero error status for invalid expression
 | --- | --- |
 | `-n VALUE` | True when the string is nonempty. |
 | `-z VALUE` | True when the string is empty. |
-| `-e VALUE`, `-a VALUE` | Test existence or file type. |
-| `-f VALUE` | Test existence or file type. |
-| `-d VALUE` | Test existence or file type. |
+| `-e VALUE`, `-a VALUE` | True when the path exists. |
+| `-f VALUE` | True for a regular file. |
+| `-d VALUE` | True for a directory. |
+| `-ef` | Compare followed file identities on Linux and macOS. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-eq` | Compare integer operands for equality. |
 | `-lt` | Compare integer operands using less than. |
-| `-O`, `-G` | Test effective user or group ownership. Requires file ownership metadata. |
-| `-g`, `-k`, `-u` | Test special mode bits. Requires file mode metadata. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-For `-O`, `-G`, `-g`, `-k` and `-u`, missing paths yield false. Existing files require unavailable owner IDs or permission bits and produce status 2.
+- On Linux and macOS, `-ef` follows links and compares file identities. Windows
+  rejects this comparison.
+- Ownership and special permission tests return false for missing paths.
+  Existing files need additional metadata and can produce status `2`.
 
-- Each leading `!` negates the result of the following condition.
-- On Linux and macOS, `test FILE1 -ef FILE2` follows symbolic links and compares file identities. Missing files and dangling links yield status 1. Windows rejects this comparison because the volume type cannot be verified.
-- Supports strings, Int64 integers and available file/access/size/time predicates. The -t predicate returns false for redirected POSIX standard descriptors. Terminal devices, ownership and unavailable mode queries are unsupported.
-- Unary -a is a project alias for file existence.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

@@ -1,14 +1,22 @@
 # id
 
-Print the current process credentials on Linux.
+Print user and group IDs for the current Linux process or local accounts.
 
 ## Usage
 
 ```sh
+# Print the effective user name
+moonx cli/id -un
+
+# Print the current group IDs
 moonx cli/id -G
-moonx cli/id -a -un
-moonx cli/id -u root +0
+
+# Look up a local user's numeric ID
+moonx cli/id -u root
 ```
+
+With no operand, read process credentials from procfs. Choose one of `-u`, `-g`
+or `-G` to select a user ID, group ID or group list. Add `-n` for names.
 
 ## Common options
 
@@ -17,8 +25,6 @@ moonx cli/id -u root +0
 
 | Option | Description |
 | --- | --- |
-| `-a` | Accept the historical compatibility flag. |
-| `-Z`, `--context` | Request the process security context. The pinned GNU build has no SELinux support. |
 | `-u`, `--user` | Print only the user ID. |
 | `-g`, `--group` | Print only the group ID. |
 | `-G`, `--groups` | Print all group IDs. |
@@ -31,8 +37,7 @@ moonx cli/id -u root +0
 
 ## Notes
 
-`-u`, `-g` and `-G` are mutually exclusive. With several users, `-Gz` separates group lists with two NUL bytes.
+- Name lookup requires local account files. The default process report requires
+  matching real and effective group IDs.
 
-Linux reads real and effective IDs and supplementary groups from procfs. The default report resolves local account names. It requires matching real and effective groups. Unambiguous long options are accepted. With `POSIXLY_CORRECT` set, option parsing ends at the first operand. `-a` is accepted for compatibility. `-Z` and `--context` report that SELinux support is unavailable, as in the pinned GNU Coreutils build. Named operands select local accounts by login or decimal UID. A leading `+` forces a numeric UID lookup. With `-Gz`, each group is NUL-separated and multiple users have a double-NUL terminator. An unresolved name or a supplementary list that depends on an external NSS provider is reported. Local lookups skip comments and invalid numeric records. The first matching decimal ID supplies the name.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

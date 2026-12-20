@@ -1,22 +1,26 @@
 # sed
 
-Transform a text stream with editing commands through MoonX.
+Edit streams of text using a sed script.
 
 ## Usage
 
 ```sh
+# Replace every occurrence on a line
 moonx cli/sed 's/old/new/g' input.txt
+
+# Print only lines 2 through 4
 moonx cli/sed -n '2,4p' input.txt
-moonx cli/sed -n '1~2p' input.txt
-moonx cli/sed --posix -E 's/([0-9]+)/[\1]/g' input.txt
-moonx cli/sed --debug -n '/error/,+2p' input.txt
-moonx cli/sed -n -l 40 'l' input.txt
+
+# Wrap runs of digits in brackets
+moonx cli/sed -E 's/([0-9]+)/[\1]/g' input.txt
+
+# Print the last line of each file
 moonx cli/sed -s -n '$p' first.txt second.txt
-moonx cli/sed -z 's/old/new/' records.nul
-moonx cli/sed 'y/abc/ABC/' input.txt
 ```
 
-Read a script operand, `-e` expressions or `-f` files. Use `-n` to suppress automatic printing.
+Read files or standard input and write each processed line to standard output
+unless `-n` suppresses automatic printing. Multiple `-e` and `-f` scripts run
+in argument order.
 
 ## Common options
 
@@ -26,13 +30,9 @@ Read a script operand, `-e` expressions or `-f` files. Use `-n` to suppress auto
 | Option | Description |
 | --- | --- |
 | `-n`, `--quiet` | Suppress automatic output. |
-| `--silent` | Suppress automatic output. |
 | `-E`, `--regexp-extended` | Use extended regular expressions. |
-| `-r`, `--extended` | Use extended regular expressions. |
 | `-e VALUE`, `--expression VALUE` | Append a script; may repeat. |
 | `-f VALUE`, `--file VALUE` | Read a script file; may repeat. |
-| `-i[VALUE]`, `--in-place[=VALUE]` | In-place replacement requires preserving file ownership and mode. |
-| `--follow-symlinks` | Follow symlinks when editing in place. |
 | `-u`, `--unbuffered` | Read as little input as possible and flush output between records. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
@@ -46,28 +46,9 @@ Read a script operand, `-e` expressions or `-f` files. Use `-n` to suppress auto
 
 ## Notes
 
-Use `first~step` to select records at a fixed interval. For example, `1~2` selects odd lines and `0~2` selects even lines. A range ending in `+N` includes N more lines. A range ending in `~N` ends at the next multiple of N.
+- Matching operates on bytes. `-z` uses NUL records. Scripts that accumulate
+  records can use substantial memory.
+- Use a separate output file to save changes. In-place editing, shell execution
+  and script commands that access other files are unavailable.
 
-`--posix` disables GNU extensions for scripts that follow it, including stepped addresses, `Q` and the `i` substitution flag. It keeps `-E` available. With either `--posix` or `POSIXLY_CORRECT`, an `N` that reaches EOF skips automatic printing. The environment variable alone allows GNU script syntax.
-
-`--debug` writes the compiled script, commands visited, pattern and hold spaces and first-match capture positions to stdout alongside normal output. Positions count bytes. Octal escapes for non-ASCII bytes follow the x86-64 GNU reference.
-
-In GNU replacements, `\L` and `\U` change ASCII case until `\E`, and `\l` and `\u` affect the next character.
-
-Use `--sandbox` to reject `e`, `r`, `R`, `w`, `W` and the `e` and `w` substitution flags while compiling a script. A rejection names the expression and byte position, or the script file and line. It exits with status 1 before processing input or creating a script-requested output file. Named input files and `-f` script files remain available.
-
-`-u` reads one byte at a time and flushes output before reading more input. With `q`, a second program sharing the same input can read the remaining records. `--follow-symlinks` applies to in-place editing. `-i[SUFFIX]` and `--in-place[=SUFFIX]` report the missing ownership and mode operations before opening a file.
-
-`-e` and `-f` add commands in argument order. A script can mix both forms.
-
-`q N` ends the script after automatic printing and pending appends. `Q N` exits immediately. Both accept an optional exit status. `F` prints the current input filename and `z` empties the pattern space.
-
-`l` displays control bytes and marks each record end with `$`. It wraps at 70 columns by default. Use `-l N` or `--line-length=N` for the whole script, or `l N` for one command. Zero disables wrapping. With `-z`, wrapped and completed records end in NUL. `-f -` reads the script from standard input.
-
-When a write fails after partial output, `sed` reports the error and leaves the delivered prefix intact.
-
-`y/source/dest/` replaces corresponding bytes in the C locale and characters in UTF-8 locales. Pattern and hold spaces can include embedded newlines.
-
-The script language is a subset. File and shell commands such as `r`, `w` and `e`, and multiline regex modifiers `m` and `M`, are unavailable. Memory can grow with script-controlled pattern and hold spaces.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

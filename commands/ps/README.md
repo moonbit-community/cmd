@@ -1,13 +1,19 @@
 # ps
 
-Select and format Linux processes and threads.
+List Linux processes or threads using fields from procfs.
 
 ## Usage
 
 ```sh
+# Print the command name for PID 1 without a heading
 moonx cli/ps -p 1 -o comm=
+
+# List processes in descending PID order
 moonx cli/ps -e -o pid,ppid,user,comm --sort=-pid
 ```
+
+Use `-o` with comma-separated fields or repeat it. Append `=` to a field to
+suppress its heading. `-q` preserves the requested PID order.
 
 ## Common options
 
@@ -16,48 +22,26 @@ moonx cli/ps -e -o pid,ppid,user,comm --sort=-pid
 
 | Option | Description |
 | --- | --- |
-| `-p VALUE`, `--pid VALUE` | Select a positive numeric process ID. |
-| `-o VALUE`, `--format VALUE` | Print selected no-heading process fields. |
+| `-p VALUE`, `--pid VALUE` | Select the processes with the specified PIDs. |
+| `-o VALUE`, `--format VALUE` | Select output fields. Append `=` to a field to suppress its heading. |
 | `--help` | Show help. |
 | `--version`, `-V` | Show the version. |
 | `-A`, `-e` | Select every process. |
-| `-C VALUE` | Select command names. |
-| `-s VALUE`, `--sid VALUE` | Select sessions. |
-| `-g VALUE`, `--group VALUE` | Select process groups or effective groups. |
-| `-G VALUE`, `--Group VALUE` | Select real groups. |
 | `-u VALUE`, `--user VALUE` | Select effective users. |
-| `-U VALUE`, `--User VALUE` | Select real users. |
-| `--ppid VALUE` | Select parent processes. |
-| `-t VALUE`, `--tty VALUE` | Select terminals. |
+| `--ppid VALUE` | Select processes whose parent PID matches the list. |
 | `-q VALUE`, `--quick-pid VALUE` | Read PIDs in the supplied order. |
 | `--sort VALUE` | Sort rows by field. |
-| `-N`, `--deselect` | Reverse selection. |
 | `--no-headers` | Omit column headers. |
-| `--headers` | Repeat headers per page. |
-| `--cols VALUE`, `--columns VALUE`, `--width VALUE` | Set output width. |
-| `--rows VALUE`, `--lines VALUE` | Set page length. |
-| `-w` | Widen output. |
-| `-a` | Select processes with a terminal except session leaders. |
-| `-d` | Omit session leaders. |
-| `-f` | Include user, PID and parent columns. |
 | `-L`, `-T`, `-m` | Report individual threads. |
-| `-H`, `--forest` | Show process ancestry. |
-| `-O VALUE` | Add output fields. |
-| `-n` | Show numeric IDs in user and group columns. |
-| `-M`, `-c`, `-y`, `--context`, `--signames` | Additional procps formats require fields outside the supported set. |
-| `a`, `x`, `r`, `h`, `p`, `q`, `o`, `k`, `V`, `L`, `U`, `t`, `g`, `T`, `w`, `H`, `O`, `S`, `X`, `Z`, `c`, `e`, `f`, `j`, `l`, `m`, `n`, `s`, `u`, `v` | BSD selection, display and format switches. |
-| `-j` | Include process groups and sessions. |
-| `-F` | Include memory and processor columns in the full listing. |
-| `-l` | Include state, priority and memory columns. |
-| `-P` | Show the current processor. |
-| `--cumulative` | Include CPU time from reaped children. |
-| `-D VALUE` | Custom date columns are unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Processes that exit while being sampled are skipped. A missing `VmRSS` is reported as zero.
+- Processes that exit during sampling are skipped. Missing `VmRSS` values are
+  reported as zero.
+- User names come from local account files. Security labels and custom date
+  columns are unavailable.
+- `-V` prints the procps-ng compatibility version. `--version` prints the
+  command version.
 
-Linux reads process and thread records from procfs. Repeat `-o`, separate fields with commas or use `FIELD=` for an empty heading. `-q` keeps the requested PID order. `--sort` accepts signed field names. Names use local account files and command names use printable ASCII. Full and BSD formats show a subset of procps fields. Security labels and custom date columns are unavailable.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).
