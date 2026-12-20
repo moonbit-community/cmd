@@ -5,18 +5,7 @@
 // `typst-cli/src/main.rs`).
 
 ///|
-/// The CLI's exit code.
-let exit_code : Ref[Int32] = { val: 0, }
-
-///|
-/// Ensure a failure exit code.
-fn set_failed() -> Unit {
-  exit_code.val = 1
-}
-
-///|
 pub async fn run_main(argv : Array[String]) -> Int32 {
-  exit_code.val = 0
   color_choice.val = Auto
   run(argv) catch {
     error => {
@@ -62,15 +51,14 @@ async fn run(argv : Array[String]) -> Int32 {
   color_choice.val = args.color
   dispatch(args) catch {
     HintedFailure(msg) => {
-      set_failed()
       print_error(msg.message)
       for hint in msg.hints {
         print_hint(hint)
       }
+      1
     }
     error => raise error
   }
-  exit_code.val
 }
 
 ///|
@@ -103,13 +91,13 @@ async fn print_clap_error(message : String, usage : String?) -> Unit {
 
 ///|
 /// Execute the requested command.
-async fn dispatch(args : CliArguments) -> Unit {
+async fn dispatch(args : CliArguments) -> Int32 {
   match args.command {
-    Compile(command) => compile(command)
+    Compile(command) => return compile(command)
     Watch(command) => watch(command)
     Init(command) => init_project(command)
-    Query(command) => query(command)
-    Eval(command) => eval(command)
+    Query(command) => return query(command)
+    Eval(command) => return eval(command)
     Fonts(command) => fonts(command)
     Update =>
       raise bail(
@@ -119,4 +107,5 @@ async fn dispatch(args : CliArguments) -> Unit {
       raise bail("generating shell completions is not supported by this build")
     Info(command) => info(command)
   }
+  0
 }

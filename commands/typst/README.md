@@ -38,6 +38,7 @@ Use `--help` for the complete option list.
 
 - Packages and templates must already be installed locally. Network downloads, self-update, viewer opening, completion generation and timing traces are unsupported.
 - HTML needs --features html; HTML watch also needs --no-serve. Compilation is single-threaded and watch performs full recompilation.
+- Watch mode skips unchanged image pages only after a successful write to the same path. Missing pages are recreated on the next compilation.
 - Inputs, fonts and output may remain in memory. Canonicalization is lexical, local time defaults to UTC and full Rust Typst parity is not claimed. See LICENSE and NOTICE for upstream attribution.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

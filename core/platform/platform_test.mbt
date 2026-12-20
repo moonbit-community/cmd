@@ -25,3 +25,23 @@ test "automatic output stays off without proof of a terminal" {
     assert_false(@platform.terminal_output_enabled(IfTerminal, stream))
   }
 }
+
+///|
+test "Windows roots retain the drive or share and one trailing separator" {
+  for
+    (path, expected) in [
+      ("dir/file", ""),
+      ("C:dir", "C:"),
+      ("C:/dir", "C:/"),
+      ("\\dir", "\\"),
+      ("\\\\server", "\\"),
+      ("///dir", "/"),
+      ("//server/share", "//server/share"),
+      ("\\\\host\\share\\dir", "\\\\host\\share\\"),
+      ("//host//share///dir", "//host//share/"),
+      ("\\\\?\\C:\\dir", "\\\\?\\C:\\"),
+      ("\\\\.\\pipe\\name", "\\\\.\\pipe\\"),
+    ] {
+    assert_eq(@platform.windows_root(path), expected[:], msg=path)
+  }
+}

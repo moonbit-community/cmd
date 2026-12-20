@@ -5,14 +5,11 @@ pub fn option_child_path() -> String {
 
 ///|
 fn option_child_executable(program : String) -> String {
-  @path.Path(
-    // Path.resolve uses the released win32 resolver on Windows, including
-    // drive-relative argv[0], before a child receives a different fixture cwd.
-    program,
-  )
-  .resolve()
-  .to_string()
-  .replace_all(old="\\", new="/")
+  // Resolve argv[0] before changing to the fixture directory.
+  let executable = @path.Path(program).resolve() catch {
+    _ => abort("cannot resolve the test executable without a working directory")
+  }
+  executable.to_string().replace_all(old="\\", new="/")
 }
 
 ///|

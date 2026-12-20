@@ -15,10 +15,6 @@ pub struct Watcher {
   priv watcher : RecommendedWatcher
   /// Notify event receiver.
   priv rx : Receiver
-  /// Keeps track of which paths are watched via `watcher`. The boolean is
-  /// used during updating for mark-and-sweep garbage collection of paths we
-  /// should unwatch.
-  priv watched : Map[String, Bool]
   /// A set of files that should be watched, but don't exist. We manually poll
   /// for those.
   priv missing : Map[String, Unit]
@@ -52,7 +48,7 @@ pub fn Watcher::new(output : String?, group : Tasks) -> Watcher {
   // (Upstream sets the poll interval of `notify::PollWatcher` here, which
   // only a tiny number of systems use. There is no such fallback.)
   let (watcher, rx) = RecommendedWatcher::new(group)
-  { output, rx, watcher, watched: Map([]), missing: Map([]), }
+  { output, rx, watcher, missing: Map([]), }
 }
 
 ///|
@@ -64,48 +60,21 @@ pub async fn Watcher::update(
   self : Watcher,
   iter : Array[String],
 ) -> Unit raise @kit.StrError {
-  // Mark all files as not "seen" so that we may unwatch them if they
-  // aren't in the dependency list.
-  for path in self.watched.keys().to_array() {
-    self.watched[path] = false
-  }
-
-  // Reset which files are missing.
+  let wanted : Set[String] = Set([])
   self.missing.clear()
-
-  // Retrieve the dependencies of the last compilation and watch new paths
-  // that weren't watched yet.
   for path in iter {
-    // We can't watch paths that don't exist with notify-rs. Instead, we
-    // add those to a `missing` set and fall back to manual poll
-    // watching.
-    if !@platform.exists(path) {
-      self.missing[path] = ()
-      continue
-    }
-
-    // Watch the path if it's not already watched.
-    //
-    // (The path is only recorded here and watched by the `commit` below,
-    // which is also where upstream's error for it is raised.)
-    if !self.watched.contains(path) {
+    if @platform.exists(path) {
+      wanted.insert(path)
       self.watcher.watch(path)
+    } else {
+      self.missing[path] = ()
     }
-
-    // Mark the file as "seen" so that we don't unwatch it.
-    self.watched[path] = true
   }
-
-  // Unwatch old paths that don't need to be watched anymore.
-  for path, seen in self.watched.copy() {
-    if !seen {
+  for path in self.watcher.paths.keys().to_array() {
+    if !wanted.contains(path) {
       self.watcher.unwatch(path)
-      self.watched.remove(path)
     }
   }
-
-  // Not upstream: start watching the new paths, one `@fs.Watcher` for all
-  // of a directory (see `notify.mbt`).
   self.watcher.commit() catch {
     NotifyError(_, path~) as err =>
       raise @kit.StrError(
@@ -171,10 +140,7 @@ pub async fn Watcher::wait(self : Watcher) -> Unit raise @kit.StrError {
       //
       // (`notify.mbt` reports every removal this way: see there.)
       match event.kind {
-        Removed | RenamedFrom => {
-          self.watcher.unwatch(event.path)
-          self.watched.remove(event.path)
-        }
+        Removed | RenamedFrom => self.watcher.unwatch(event.path)
         Created | Modified | RenamedTo => ()
       }
 

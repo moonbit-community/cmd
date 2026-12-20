@@ -175,8 +175,8 @@ commands keep their published coordinates. These correctness changes have no
 formal timing acceptance; the existing protection registry remains authoritative.
 
 Jq owns one parser, AST and resumable evaluator under `internal`, together with
-the original MoonJQ 0.2.0 attribution and retained regression coverage. Shared
-AST adaptations belong to `internal/filter`. The private jq driver owns
+the original MoonJQ 0.2.0 attribution and retained regression coverage. The
+evaluator handles slicing and ordering directly. The private jq driver owns
 argument mapping, module loading, shared-input continuation and rendering;
 language packages never depend on that driver.
 
@@ -273,7 +273,7 @@ execution or selection defect, not to reproduce assertions in another format.
 | shell | Session and control-flow state; sh, make and split own orchestration |
 | netops / curl and wget internals | Scoped single-request transport, URL/IDNA/PSL mechanisms / command-owned Cookie, authentication, redirect, retry, resume and output policies |
 | numfmt / time_zone | Exact fixed-profile numeric formatting / checked timezone conversion |
-| jq engine and internals | One parser/evaluator and AST adaptation, an opaque public value-filter API and private CLI effects; preserve lexical bindings, assignment paths and original shared expectations |
+| jq engine and internals | One parser and resumable evaluator, an opaque public value-filter API and private CLI effects; preserve lexical bindings, assignment paths and original shared expectations |
 | jqlog command internals | Private JSONL driver consuming cli/jq/engine; retain line admission, option meanings and per-record output |
 | textwidth / quoting | Shared scalar decoding, display widths and tab stops / byte-preserving file name quoting. Commands own column movement and diagnostics. |
 
@@ -323,9 +323,9 @@ evaluation/comparison to seq. Core retains the cp/mv path relationship mechanism
 and private numeric rounding/comparison needed by its formatter. Seq keeps its
 own bounded arithmetic helpers rather than publishing an arithmetic API just to
 avoid duplication. The test-only backup-name wrapper is removed; its tests call
-the private selection directly. Jq owns the shared AST adaptation used by both
-its driver and the public engine; the engine consumer and implementation run
-the unchanged 28-record fixture, with error tests beside their boundaries.
+the private selection directly. The jq driver and the public engine share
+one evaluator. The engine runs the original 28-record fixture, with error
+tests beside their boundaries.
 Expand and unexpand own their grids independently. Reconsider sharing
 only for an actual common mechanism and identical consumer contracts; consumer
 count alone does not establish that boundary.
@@ -342,9 +342,8 @@ operation.
 
 `commands/typst` owns the migrated CLI driver, document environment, font and
 local-package discovery, and watcher. The engine remains the released external
-`moonbitlang/typst@0.1.10` dependency. The upstream executable has no callable
-public dispatcher, and its kit imports its own platform implementation; copying
-only its main function cannot replace that dependency. Keep the necessary kit
+`moonbitlang/typst@0.1.18` dependency. Its dispatcher is internal and its kit
+binds directly to a platform implementation with unstable Wasm host calls. Keep the necessary kit
 packages private here, with a local pure MoonBit platform adapter. Do not copy
 the evaluator, layout engine, exporters or embedded font assets into cmd, and
 do not introduce a shared core API without a second actual consumer.
@@ -473,6 +472,7 @@ slowdowns or permission to waive a failed gate. Full measurements remain in the
 
 | Decision | Recorded cost and condition for reconsideration |
 | --- | --- |
+| Path API migration | On 2026-12-20 local curl downloads took 0.03% and 3.34% longer. The second wget download window exceeded 5%. In a focused repeat curl took 1.4% longer and 1.0% less, and wget took 2.1% and 0.5% less. These stdout workloads do not convert file links. Keep the supported path API and remeasure when changing startup or transfer I/O. |
 | Linux mount snapshots | On 2026-12-19 the two focused small-file cp windows took 3.07% and 0.80% longer. This regular copy runs without `--one-file-system` and skips mount lookup. Keep the consistent snapshot and remeasure when changing cp startup or regular-file copying. |
 | Filesystem backup recovery | On 2026-12-19 local curl downloads took 0.12% less and 3.08% longer in the two windows. The download path uses output creation and bypasses backup selection. Keep non-replacing recovery and remeasure when changing curl startup or output handling. |
 | Byte regex plans | On 2026-12-18 local nl numbering took 3.08% and 0.53% longer. In a focused repeat, tac RFC reversal took 3.74% longer and 0.57% less, and 257-byte pipe writes took 3.52% longer and 0.05% less. These default workloads skip regex matching. Retain the bounded candidate log and remeasure when changing startup or record handling. The 65,537-byte pipe measurements were unstable even with identical binaries. |

@@ -129,13 +129,19 @@ mode-preserving replacement remains a filesystem boundary.
 | [comm](../../commands/comm/internal/driver/merge.mbt) | Synchronous merge of available borrowed records | Keep ordering diagnostics and own pending records across refill |
 | [join](../../commands/join/internal/driver/main.mbt) | Group equal keys and batch complete output records | Duplicate groups require their output product; unpaired/header rules remain distinct |
 | [jq input](../../commands/jq/internal/driver/cursor.mbt) | Scan each available byte chunk synchronously while framing complete JSON values | Quoting, nesting, concatenated values and late parse errors determine safe emission |
-| [jq grouping](../../commands/jq/internal/filter/grouping.mbt) / [sorting](../../commands/jq/internal/filter/sorting.mbt) | Evaluate each key stream once, retain original values and preserve stable ties | Lexical bindings, empty/multiple keys and object key semantics cannot use debug-string equality |
+| [jq ordering and grouping](../../commands/jq/internal/ast/evaluator_collections.mbt) | Evaluate each key stream once, retain original values and preserve stable ties | Lexical bindings, empty/multiple keys and object key semantics cannot use debug-string equality |
 | [seq](../../commands/seq/internal/driver/integer.mbt) | Checked Int64 admission and synchronous digit/output batches | Overflow, nonintegral values and formatted output use the exact numeric path |
 | [cmp](../../commands/cmp/internal/driver/main.mbt) | Quiet byte-span comparison stops at the first mismatch | Reported differences, offsets and input-error ordering use their command-specific paths |
 
-Jq's dependency comparator still limits exact numeric ordering at and above
-2^53. The AST adapters and fixed Extended80 numeric profile are decisions in
-[ADR-0008](../adr/0008-data.md); throughput tuning cannot silently change them.
+Jq collects the complete key stream for each item in input order, including
+any reads requested by the filter. [jq 1.8.2](https://github.com/jqlang/jq/blob/jq-1.8.2/src/jv_aux.c#L702-L727)
+breaks ties with the original index. Here a stable sort of indices preserves
+that order in O(n log n) comparisons and O(n) extra space plus key storage.
+Grouping and deduplication scan consecutive equal keys. Extrema use one
+linear scan and retain the first minimum or last maximum.
+The [engine corpus](../../commands/jq/engine/adapter_test.mbt) covers stable
+ties and composite keys. Exact numeric order at and above 2^53 remains
+outside the [supported profile](../adr/0008-data.md).
 
 ## Verification routes
 

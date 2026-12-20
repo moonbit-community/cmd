@@ -212,8 +212,8 @@ fn visit_html_links(
   base : String?,
   policy : LinkPolicy?,
   depth : Int32,
-  visit : (HtmlLink) -> Unit,
-) -> Unit {
+  visit : (HtmlLink) -> Unit raise,
+) -> Unit raise {
   let mut origin = match base {
     Some(value) => Some(@netops.parse_absolute_url(value)) catch { _ => return }
     None => None

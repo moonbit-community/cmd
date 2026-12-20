@@ -1,6 +1,6 @@
 name = "cli/jqlog"
 
-version = "0.2.15"
+version = "0.2.16"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "jqlog command for MoonX."
 
 import {
-  "cli/jq@0.2.19",
+  "cli/jq@0.2.20",
 }

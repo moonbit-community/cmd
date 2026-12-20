@@ -1,7 +1,7 @@
 ///|
 /// Synchronous consumers use the same machine with an exhausted input source.
 pub fn eval(expr : Expr, input : Json) -> Iter[Json] raise {
-  eval_with_env(expr, input, Env::new())
+  eval_with_env(expr, input, Env::new()).iter()
 }
 
 ///|
@@ -9,16 +9,25 @@ fn eval_with_env(
   expr : Expr,
   input : Json,
   env : Env,
-) -> Iter[Json] raise InterpreterError {
-  let values : Array[Json] = []
-  for current = evaluate(expr, input, env) {
+) -> Array[Json] raise InterpreterError {
+  evaluate(expr, input, env).collect_values(_ => Ok(None))
+}
+
+///|
+/// Finish the whole record before publishing any results to a synchronous caller.
+pub fn Stream::collect_values(
+  self : Stream,
+  request : (Request) -> Result[Json?, InterpreterError],
+) -> Array[Json] raise InterpreterError {
+  let values = []
+  for current = self {
     match current.step() {
-      Done => break values.iter()
+      Done => break values
       Yield(value, next) => {
         values.push(value)
         continue next
       }
-      Request(_, advance) => continue advance(Ok(None))
+      Request(effect, advance) => continue advance(request(effect))
       Failed(error) => raise error
       Continue(_) => abort("step must resolve continuations")
     }

@@ -9,7 +9,7 @@ fn eval_indices_of(
   input : Json,
   env : Env,
 ) -> Iter[Json] raise InterpreterError {
-  match eval_with_env(expr, input, env).collect() {
+  match eval_with_env(expr, input, env) {
     [] => Iter::singleton(Json::array([]))
     [needle, ..] =>
       match input {
@@ -33,7 +33,7 @@ fn eval_index_of(
   input : Json,
   env : Env,
 ) -> Iter[Json] raise InterpreterError {
-  match eval_with_env(expr, input, env).collect() {
+  match eval_with_env(expr, input, env) {
     [] => Iter::singleton(null)
     [needle, ..] =>
       match input {
@@ -81,7 +81,7 @@ fn eval_rindex(
   input : Json,
   env : Env,
 ) -> Iter[Json] raise InterpreterError {
-  match eval_with_env(search_expr, input, env).collect() {
+  match eval_with_env(search_expr, input, env) {
     [] => Iter::singleton(null)
     [needle, ..] =>
       match input {

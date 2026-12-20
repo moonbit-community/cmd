@@ -18,5 +18,5 @@ dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
 import {
   "moonbitlang/async",
   "cli/core/platform",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 } for "wbtest"

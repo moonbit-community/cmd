@@ -97,6 +97,8 @@ The optional `inspect_directory` callback can keep all children, select one chil
 
 `fswalk.Exclusions.read_file` reads newline-delimited exclusion patterns from a file or standard input. Use `read_patterns` with an existing binary reader. Callers can enable literal matching, case folding and wildcard matching across path separators for each input.
 
+`platform.windows_root` returns a borrowed drive, device or UNC root without normalizing the remaining components. `pathresolve.relative_path` reports `ResolveError` if a relative path needs an unavailable working directory.
+
 `pathresolve.missing_reason` distinguishes a missing path from a regular-file ancestor when Windows reports a failed path lookup.
 
 The `textwidth` decoder returns each invalid byte separately and keeps an incomplete UTF-8 prefix until more input or EOF. `TabStops.next` accepts nonnegative display columns in any order. [Display columns and quoting](../docs/performance/streams.md#display-columns-and-quoting) covers lookup and byte handling.

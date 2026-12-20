@@ -1,8 +1,6 @@
 ///|
 async test "complete shared jq adapter corpus preserves independent expectations" {
-  let value = @json.parse(
-    @fs.read_file("internal/filter/fixtures/adapter.json").text(),
-  )
+  let value = @json.parse(@fs.read_file("engine/fixtures/adapter.json").text())
   guard value
     is {
       "schema": Number(1, ..),
@@ -29,6 +27,22 @@ async test "complete shared jq adapter corpus preserves independent expectations
       fail("invalid or duplicate jq adapter record")
     }
     seen.insert(id)
-    assert_eq(@ast.eval(parse_filter(query), input).collect(), expected, msg=id)
+    assert_eq(@engine.compile(query).apply(input), expected, msg=id)
+  }
+}
+
+///|
+test "sorting and grouping reject outer types before evaluating keys and propagate key errors" {
+  for name in ["sort_by", "group_by"] {
+    let filter = @engine.compile(name + "(.)")
+    for input in ["null", "42", "{}", "\"text\""] {
+      try filter.apply(@json.parse(input)) catch {
+        _ => ()
+      } noraise {
+        _ => fail(name + " accepted " + input)
+      }
+    }
+    let query = "try " + name + "(. / 0) catch \"caught\""
+    assert_eq(@engine.compile(query).apply([1, 2]), [Json::string("caught")])
   }
 }

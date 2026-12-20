@@ -18,7 +18,7 @@ fn bail(message : String) -> HintedFailure {
 
 ///|
 /// Execute a compilation command.
-async fn compile(args : CompileArgs) -> Unit {
+async fn compile(args : CompileArgs) -> Int32 {
   let config = CompileConfig::new(args)
   let world = SystemWorld::new(Some(args.input), args.world, args.process) catch {
     err => raise bail("\{err}")
@@ -31,10 +31,7 @@ async fn compile(args : CompileArgs) -> Unit {
 priv struct CompileConfig {
   /// Static warnings to emit after compilation.
   warnings : Array[@library.HintedString]
-  /// Whether we are watching.
-  watching : Bool
-  /// Whether to clear the terminal on recompilation (only while watching).
-  fullscreen : Bool
+  watch : WatchState?
   /// Path to input Typst file or stdin.
   input : Input
   /// Path to output file (PDF, PNG, SVG, or HTML).
@@ -63,9 +60,12 @@ priv struct CompileConfig {
   deps_format : DepsFormat
   /// The PPI (pixels per inch) to use for PNG export.
   ppi : Double?
-  /// The export cache for images, used for caching output files in `typst
-  /// watch` sessions with images.
-  export_cache : ExportCache
+}
+
+///|
+priv struct WatchState {
+  fullscreen : Bool
+  mut pages : Map[String, @library.U128]
 }
 
 ///|
@@ -109,27 +109,9 @@ fn trim_trailing_slashes(path : String) -> String {
 
 ///|
 /// Preprocess a `CompileCommand`, producing a compilation config.
-fn CompileConfig::new(args : CompileArgs) -> CompileConfig raise HintedFailure {
-  CompileConfig::new_impl(args, None)
-}
-
-///|
-/// Preprocess a `WatchCommand`, producing a compilation config.
-// Only `watch` calls it (watch.rs:21), which not every target has
-// (`watch_unsupported.mbt`).
-#warnings("-unused_value")
-fn CompileConfig::watching(
-  command : WatchCommand,
-) -> CompileConfig raise HintedFailure {
-  CompileConfig::new_impl(command.args, Some(command))
-}
-
-///|
-/// The shared implementation of [`CompileConfig::new`] and
-/// [`CompileConfig::watching`].
-fn CompileConfig::new_impl(
+fn CompileConfig::new(
   args : CompileArgs,
-  watch : WatchCommand?,
+  watch? : WatchCommand,
 ) -> CompileConfig raise HintedFailure {
   let warnings = []
   let input = args.input
@@ -238,10 +220,6 @@ fn CompileConfig::new_impl(
       },
     )
   }
-  let fullscreen = match watch {
-    Some(command) => !command.no_fullscreen
-    None => true
-  }
   let mut deps = args.deps
   let mut deps_format = args.deps_format
   if args.make_deps is Some(path) && deps is None {
@@ -296,7 +274,10 @@ fn CompileConfig::new_impl(
   }
   {
     warnings,
-    watching: watch is Some(_),
+    watch: watch.map(command => {
+      fullscreen: !command.no_fullscreen,
+      pages: Map([]),
+    }),
     input,
     output,
     output_format,
@@ -308,67 +289,50 @@ fn CompileConfig::new_impl(
     ppi: args.ppi,
     diagnostic_format: args.process.diagnostic_format,
     open: args.open,
-    export_cache: ExportCache::new(),
     deps,
     deps_format,
-    fullscreen,
   }
 }
 
 ///|
-/// Compile a single time.
-///
-/// Returns whether it compiled without errors.
-async fn compile_once(world : SystemWorld, config : CompileConfig) -> Unit {
+async fn compile_once(world : SystemWorld, config : CompileConfig) -> Int32 {
   let start = @platform.monotonic_nanos()
-  if config.watching {
+  if config.watch is Some(_) {
     Status::Compiling.print(config)
   }
   let warned = compile_and_export(world, config)
-  let warnings : Array[@library.SourceDiagnostic] = warned.warnings.copy()
-
-  // Add static warnings (for deprecated CLI flags and such).
+  let warnings = warned.warnings
   for warning in config.warnings {
     warnings.push(warning.into_warning_at(@syntax.Span::detached()))
   }
-  match warned.output {
-    // Print success message and possibly warnings.
-    Ok(_) => {
-      // (Not negative: the clock of the wasm targets is the wall clock.)
-      let elapsed = @platform.monotonic_nanos() - start
-      let duration = if elapsed < 0L { 0L } else { elapsed }
-      if config.watching {
-        if warnings.is_empty() {
-          Status::Success(duration).print(config)
-        } else {
-          Status::PartialSuccess(duration).print(config)
-        }
-      }
-      print_diagnostics(world, [], warnings, config.diagnostic_format) catch {
-        err => raise bail("failed to print diagnostics (\{err})")
-      }
-      open_output(config)
+  let (outputs, errors) = match warned.output {
+    Ok(outputs) => (Some(outputs), [])
+    Err(errors) => (None, errors)
+  }
+  if config.watch is Some(_) {
+    let duration = (@platform.monotonic_nanos() - start).max(0L)
+    let status : Status = if outputs is None {
+      Error
+    } else if warnings.is_empty() {
+      Success(duration)
+    } else {
+      PartialSuccess(duration)
     }
-
-    // Print failure message and diagnostics.
-    Err(errors) => {
-      set_failed()
-      if config.watching {
-        Status::Error.print(config)
-      }
-      print_diagnostics(world, errors, warnings, config.diagnostic_format) catch {
-        err => raise bail("failed to print diagnostics (\{err})")
-      }
-    }
+    status.print(config)
+  }
+  print_diagnostics(world, errors, warnings, config.diagnostic_format)
+  if outputs is Some(_) {
+    open_output(config)
   }
   if config.deps is Some(dest) {
-    let outputs = match warned.output {
-      Ok(outputs) => Some(outputs)
-      Err(_) => None
-    }
     write_deps(world, dest, config.deps_format, outputs) catch {
       err => raise bail("failed to create dependency file (\{err})")
     }
+  }
+  if outputs is Some(_) {
+    0
+  } else {
+    1
   }
 }
 
@@ -469,16 +433,12 @@ async fn export_paged(
         warnings: exported.warnings,
       }
     }
-    Png =>
+    Png | Svg =>
       plain(
-        export_image(document, config, Png) catch {
+        try export_image(document, config) catch {
           @kit.StrError(msg) => Err(detached_error(msg))
-        },
-      )
-    Svg =>
-      plain(
-        export_image(document, config, Svg) catch {
-          @kit.StrError(msg) => Err(detached_error(msg))
+        } noraise {
+          outputs => Ok(outputs)
         },
       )
     Html | Bundle => panic()
@@ -531,7 +491,7 @@ fn export_bundle(
       match config.output {
         Stdout => Err(detached_error("cannot write bundle to standard output"))
         Path(root) =>
-          write_virtual_fs(root, fs) catch {
+          Ok(write_virtual_fs(root, fs)) catch {
             @kit.StrError(msg) => Err(detached_error(msg))
           }
       }
@@ -557,7 +517,7 @@ fn bundle_png(
 fn write_virtual_fs(
   root : String,
   fs : @bundle.VirtualFs,
-) -> Result[Array[Output], Array[@library.SourceDiagnostic]] raise @kit.StrError {
+) -> Array[Output] raise @kit.StrError {
   @platform.create_dir_all(root) catch {
     err => raise @kit.StrError("failed to create output directory (\{err})")
   }
@@ -576,7 +536,7 @@ fn write_virtual_fs(
     }
     outputs.push(Output::Path(realized))
   }
-  Ok(outputs)
+  outputs
 }
 
 ///|
@@ -593,45 +553,33 @@ fn convert_datetime(dt : @kit.UtcDateTime) -> @library.Datetime? {
 }
 
 ///|
-/// An image format to export in.
-priv enum ImageExportFormat {
-  Png
-  Svg
-}
-
-///|
-/// Export to one or multiple images.
 async fn export_image(
   document : @layout.PagedDocument,
   config : CompileConfig,
-  fmt : ImageExportFormat,
-) -> Result[Array[Output], Array[@library.SourceDiagnostic]] raise @kit.StrError {
-  match fmt {
-    Png => {
-      let options = png_options(config).resolve(
-        @render.PngFormatOptions::get(document.options()),
-      )
-      export_image_pages(config, document, (page, output) => {
-        let pixmap = @render.render(page, options) catch {
-          @render.RenderPanic(msg) => raise @kit.StrError(msg)
-        }
-        let buf = pixmap.encode_png()
-        output.write(buf) catch {
-          err => raise @kit.StrError("failed to write PNG file (\{err})")
-        }
-      })
-    }
-    Svg => {
-      let options = svg_options(config).resolve(
-        @svg.SvgFormatOptions::get(document.options()),
-      )
-      export_image_pages(config, document, (page, output) => {
-        let svg = @svg.svg(page, options)
-        output.write(@utf8.encode(svg)) catch {
-          err => raise @kit.StrError("failed to write SVG file (\{err})")
-        }
-      })
-    }
+) -> Array[Output] raise @kit.StrError {
+  if config.output_format is Png {
+    let options = png_options(config).resolve(
+      @render.PngFormatOptions::get(document.options()),
+    )
+    export_image_pages(config, document.pages(), (page, output) => {
+      let pixmap = @render.render(page, options) catch {
+        @render.RenderPanic(msg) => raise @kit.StrError(msg)
+      }
+      let buf = pixmap.encode_png()
+      output.write(buf) catch {
+        err => raise @kit.StrError("failed to write PNG file (\{err})")
+      }
+    })
+  } else {
+    let options = svg_options(config).resolve(
+      @svg.SvgFormatOptions::get(document.options()),
+    )
+    export_image_pages(config, document.pages(), (page, output) => {
+      let svg = @svg.svg(page, options)
+      output.write(@utf8.encode(svg)) catch {
+        err => raise @kit.StrError("failed to write SVG file (\{err})")
+      }
+    })
   }
 }
 
@@ -640,58 +588,49 @@ async fn export_image(
 /// format-specific `export_image_page` function.
 async fn export_image_pages(
   config : CompileConfig,
-  document : @layout.PagedDocument,
+  pages : ArrayView[@layout.Page],
   export_image_page : async (@layout.Page, Output) -> Unit raise @kit.StrError,
-) -> Result[Array[Output], Array[@library.SourceDiagnostic]] raise @kit.StrError {
-  // Determine whether we have indexable templates in output
-  let can_handle_multiple = match config.output {
-    Stdout => false
-    Path(output) => has_indexable_template(output)
-  }
-  let pages = document.pages()
-  let exported_pages = []
-  for i, page in pages {
+) -> Array[Output] raise @kit.StrError {
+  let indexed = config.output is Path(path) && has_indexable_template(path)
+  let selected = []
+  for i in 0..<pages.length() {
     if config.pages is Some(ranges) && !ranges.includes_page(i + 1) {
       continue
     }
-    exported_pages.push((i, page))
-  }
-  if !can_handle_multiple && exported_pages.length() > 1 {
-    let err = match config.output {
-      Stdout => "to stdout"
-      Path(_) => "without a page number template ({p}, {0p}) in the output path"
-    }
-    raise @kit.StrError("cannot export multiple images \{err}")
-  }
-  let outputs = []
-  for entry in exported_pages {
-    let (i, page) = entry
-    // Use output with converted path.
-    let output = match config.output {
-      Path(path) => {
-        let path = if can_handle_multiple {
-          format_template(path, i + 1, pages.length())
-        } else {
-          path
-        }
-
-        // If we are not watching, don't use the cache.
-        // If the frame is in the cache, skip it.
-        // If the file does not exist, always create it.
-        if config.watching &&
-          config.export_cache.is_cached(i, page) &&
-          @platform.exists(path) {
-          outputs.push(Output::Path(path))
-          continue
-        }
-        Output::Path(path)
+    if !indexed && !selected.is_empty() {
+      let reason = match config.output {
+        Stdout => "to stdout"
+        Path(_) =>
+          "without a page number template ({p}, {0p}) in the output path"
       }
-      Stdout => Stdout
+      raise @kit.StrError("cannot export multiple images \{reason}")
     }
-    export_image_page(page, output)
+    selected.push(i)
+  }
+  // Templates can change with the page count. Remember only successful
+  // writes to the actual destination, even when this run fails partway.
+  let written = Map([])
+  defer (if config.watch is Some(watch) { watch.pages = written })
+  let outputs = []
+  for i in selected {
+    let output : Output = match config.output {
+      Path(path) if indexed =>
+        Path(format_template(path, i + 1, pages.length()))
+      other => other
+    }
+    let page = pages[i]
+    if output is Path(path) && config.watch is Some(watch) {
+      let hash = @library.hash128(page)
+      if watch.pages.get(path) != Some(hash) || !@platform.exists(path) {
+        export_image_page(page, output)
+      }
+      written[path] = hash
+    } else {
+      export_image_page(page, output)
+    }
     outputs.push(output)
   }
-  Ok(outputs)
+  outputs
 }
 
 ///|
@@ -797,43 +736,6 @@ fn png_options(config : CompileConfig) -> @render.RenderOptions {
 }
 
 ///|
-/// Caches exported files so that we can avoid re-exporting them if they
-/// haven't changed.
-///
-/// This is done by having a list of size `files.len()` that contains the
-/// hashes of the last rendered frame in each file. If a new frame is
-/// inserted, this will invalidate the rest of the cache, this is deliberate
-/// as to decrease the complexity and memory usage of such a cache.
-priv struct ExportCache {
-  /// The hashes of last compilation's frames.
-  cache : Array[@library.U128]
-}
-
-///|
-/// Creates a new export cache.
-fn ExportCache::new() -> ExportCache {
-  { cache: Array(capacity=32), }
-}
-
-///|
-/// Returns true if the entry is cached and appends the new hash to the
-/// cache (for the next compilation).
-fn ExportCache::is_cached(
-  self : ExportCache,
-  i : Int32,
-  page : @layout.Page,
-) -> Bool {
-  let hash = @library.hash128(page)
-  if i >= self.cache.length() {
-    self.cache.push(hash)
-    return false
-  }
-  let cached = self.cache[i]
-  self.cache[i] = hash
-  cached == hash
-}
-
-///|
 /// Opens the output if desired.
 fn open_output(config : CompileConfig) -> Unit raise HintedFailure {
   guard config.open is Some(_) else { return }
@@ -851,6 +753,10 @@ async fn print_diagnostics(
   format : @kit.DiagnosticFormat,
 ) -> Unit {
   let out = terminal_out()
-  @kit.emit_diagnostics(out, world, [..errors, ..warnings], format)
-  flush_terminal(out)
+  try {
+    @kit.emit_diagnostics(out, world, [..errors, ..warnings], format)
+    flush_terminal(out)
+  } catch {
+    err => raise bail("failed to print diagnostics (\{err})")
+  }
 }

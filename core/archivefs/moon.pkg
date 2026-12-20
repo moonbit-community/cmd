@@ -8,7 +8,7 @@ import {
   "cli/core/platform",
   "cli/core/tempio",
   "moonbitlang/x/fs" @xfs,
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"

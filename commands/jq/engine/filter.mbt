@@ -22,9 +22,8 @@ pub fn compile(source : String) -> Filter raise {
       "Module loading is unavailable for a supplied JSON value",
     )
   }
-  let expression = @filter.lower(program.body)
-  @ast.Env::new().validate(expression)
-  { expression, }
+  @ast.Env::new().validate(program.body)
+  { expression: program.body, }
 }
 
 ///|
@@ -32,29 +31,13 @@ pub fn compile(source : String) -> Filter raise {
 /// complete evaluation succeeds, so a failed log record cannot emit a prefix.
 /// Input and module requests fail explicitly; this API never performs I/O.
 pub fn Filter::apply(self : Filter, input : Json) -> Array[Json] raise {
-  let values : Array[Json] = []
-  for stream = @ast.evaluate(self.expression, input, @ast.Env::new()) {
-    match stream.step() {
-      Done => break values
-      Yield(value, next) => {
-        values.push(value)
-        continue next
-      }
-      Request(request, advance) => {
-        let name = match request {
-          Input => "input/inputs"
-          InputFilename => "input_filename"
-          InputLineNumber => "input_line_number"
-          ModuleMetadata(_) => "modulemeta"
-        }
-        continue advance(
-            Err(
-              @ast.EvalError("\{name} is unavailable for a supplied JSON value"),
-            ),
-          )
-      }
-      Failed(error) => raise error
-      Continue(_) => abort("step must resolve continuations")
+  @ast.evaluate(self.expression, input, @ast.Env::new()).collect_values(request => {
+    let name = match request {
+      Input => "input/inputs"
+      InputFilename => "input_filename"
+      InputLineNumber => "input_line_number"
+      ModuleMetadata(_) => "modulemeta"
     }
-  }
+    Err(@ast.EvalError("\{name} is unavailable for a supplied JSON value"))
+  })
 }

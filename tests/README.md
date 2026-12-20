@@ -9,10 +9,10 @@ its arguments from that root. Moon commands sharing a build directory run
 serially. Product acceptance targets Wasm; Native is only for test tools.
 All command packages declare Wasm only. The Native tools also use
 `core/platform` and `core/gzipops`; these two shared packages retain both targets.
-The Native harness uses `moonbitlang/core/env` for exit statuses and
-`moonbitlang/x@0.5.9` for path and cryptography APIs.
+The Native harness uses `moonbitlang/core/env` for exit statuses,
+`moonbitlang/core/path` for paths and `moonbitlang/x/crypto` for digests.
 
-The jq filter package runs all 28 frozen adapter records, including the 3,000-member stable-order input. The public jq engine runs the 57 frozen evaluation records. The jqlog process cases exercise JSONL file input, output before EOF and errors after earlier records.
+The public jq engine runs all 57 frozen evaluation records and the 28 adapter records, including the 3,000-member stable-order input. The jqlog process cases exercise JSONL file input, output before EOF and errors after earlier records.
 
 When metadata and contract suites run together, plain help and version fixtures share a process observation. Each case still checks its own expected bytes and retains its own result. Cases with a custom environment, input or working directory run separately. A large stable stdout can be pinned by its raw SHA-256 digest.
 

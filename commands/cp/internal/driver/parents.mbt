@@ -6,7 +6,7 @@ fn parent_target(directory : String, source : String) -> String {
     @fsops.strip_source_slashes(source),
   )
   let relative = if @platform.is_windows() {
-    path[@win32.Path(path).root().length():].trim_start(chars="\\")
+    path[@platform.windows_root(path).length():].trim_start(chars="\\")
   } else {
     path.trim_start(chars="/")
   }
@@ -23,7 +23,7 @@ async fn missing_parents(
     @fsops.strip_source_slashes(source),
   )
   let windows = @platform.is_windows()
-  let start = if windows { @win32.Path(path).root().length() } else { 0 }
+  let start = if windows { @platform.windows_root(path).length() } else { 0 }
   let missing = []
   let mut component = start
   for i in start..<path.length() {

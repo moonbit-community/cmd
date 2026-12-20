@@ -43,7 +43,7 @@ priv struct Modules {
 }
 
 ///|
-fn Modules::new(options : CliOptions) -> Modules {
+fn Modules::new(options : CliOptions) -> Modules raise @path.ResolveError {
   let home = module_home(@platform.is_windows(), @env.get_env_var)
   let origin = @path.Path(@env.args().get(0).unwrap_or("."))
     .resolve()
@@ -244,11 +244,11 @@ async fn Modules::link(
   for body = program.body {
     match body {
       Pipe(FunctionDef(name, parameters, filter), rest) => {
-        scope = scope.set_function(name, @filter.lower(filter), parameters)
+        scope = scope.set_function(name, filter, parameters)
         exports.push((name, parameters.length()))
         continue rest
       }
-      _ => break { scope, exports, body: @filter.lower(body), }
+      _ => break { scope, exports, body, }
     }
   }
 }

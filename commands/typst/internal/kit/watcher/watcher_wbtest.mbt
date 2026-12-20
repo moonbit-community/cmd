@@ -87,7 +87,7 @@ async test "update watches exactly the listed files" {
     watcher.update([a, b, c, d])
     // Existing files are watched, the others are polled for.
     inspect(
-      keys(watcher.watched),
+      keys(watcher.watcher.paths),
       content="_build/kit_watcher_test/update/a.typ _build/kit_watcher_test/update/b.typ _build/kit_watcher_test/update/sub/d.typ",
     )
     inspect(
@@ -114,7 +114,7 @@ async test "update watches exactly the listed files" {
     write(c, "c")
     watcher.update([b, c, d])
     inspect(
-      keys(watcher.watched),
+      keys(watcher.watcher.paths),
       content="_build/kit_watcher_test/update/b.typ _build/kit_watcher_test/update/c.typ _build/kit_watcher_test/update/sub/d.typ",
     )
     inspect(keys(watcher.missing), content="")
@@ -147,7 +147,7 @@ async test "update watches exactly the listed files" {
 
     // Nothing is listed: nothing is watched.
     watcher.update([])
-    inspect(keys(watcher.watched), content="")
+    inspect(keys(watcher.watcher.paths), content="")
     inspect(registered(watcher), content="")
     inspect(running(watcher), content="")
     inspect(watcher.watcher.idle.length(), content="0")
@@ -190,10 +190,10 @@ async test "wait: a file that is replaced stays watched" {
     @fs.rename("\{dir}/a.typ.tmp", a, replace=true)
     inspect(returns_within(watcher, 5000), content="true")
     // The removal was reported, so the path is watched anew.
-    inspect(keys(watcher.watched), content="")
+    inspect(keys(watcher.watcher.paths), content="")
     watcher.update([a])
     inspect(
-      keys(watcher.watched),
+      keys(watcher.watcher.paths),
       content="_build/kit_watcher_test/replace/a.typ",
     )
     write(a, "third")
@@ -220,7 +220,7 @@ async test "wait: changes between an unwatch and the next update are seen" {
     watcher.update([a])
     @fs.remove(a)
     inspect(returns_within(watcher, 5000), content="true")
-    inspect(keys(watcher.watched), content="")
+    inspect(keys(watcher.watcher.paths), content="")
     // What a compilation that fails would not see: the file comes back
     // before the watcher is updated.
     write(a, "back")
@@ -356,7 +356,7 @@ async test "wait: which events are relevant" {
     inject(watcher, Removed, a)
     inspect(returns_within(watcher, 2000), content="true")
     inspect(
-      keys(watcher.watched),
+      keys(watcher.watcher.paths),
       content="_build/kit_watcher_test/relevant/b.typ",
     )
     inspect(
@@ -369,7 +369,7 @@ async test "wait: which events are relevant" {
     )
     inject(watcher, RenamedFrom, b)
     inspect(returns_within(watcher, 2000), content="true")
-    inspect(keys(watcher.watched), content="")
+    inspect(keys(watcher.watcher.paths), content="")
     watcher.update([a, b])
     inspect(
       registered(watcher),
@@ -380,7 +380,7 @@ async test "wait: which events are relevant" {
     inject(watcher, RenamedTo, b)
     inspect(returns_within(watcher, 2000), content="true")
     inspect(
-      keys(watcher.watched),
+      keys(watcher.watcher.paths),
       content="_build/kit_watcher_test/relevant/a.typ _build/kit_watcher_test/relevant/b.typ",
     )
   })

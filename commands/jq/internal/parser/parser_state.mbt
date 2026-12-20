@@ -8,8 +8,8 @@ priv struct Parser {
   tokens : Array[Token]
   mut pos : Int32
   mut functions : Set[String]
-  mut positions : Array[Int32]
-  mut interpolations : Map[Int32, Array[Int32]]
+  positions : Array[Int32]
+  interpolations : Map[Int32, Array[Int32]]
 }
 
 ///|
@@ -25,13 +25,24 @@ fn Parser::new(tokens : Array[Token]) -> Parser {
 }
 
 ///|
-/// Get current token
-fn Parser::current(self : Parser) -> Token? {
-  if self.pos < self.tokens.length() {
-    Some(self.tokens[self.pos])
-  } else {
-    None
+fn Parser::from_source(
+  input : String,
+  origin : Int32?,
+) -> Parser raise LexError {
+  guard origin is Some(origin) else { return Parser::new(lex(input)) }
+  let lexer = tokenize(input, origin~)
+  {
+    tokens: lexer.tokens,
+    pos: 0,
+    functions: Set([]),
+    positions: lexer.positions,
+    interpolations: lexer.interpolations,
   }
+}
+
+///|
+fn Parser::current(self : Parser) -> Token? {
+  self.tokens.get(self.pos)
 }
 
 ///|
@@ -45,10 +56,7 @@ fn Parser::advance(self : Parser) -> Unit {
 ///|
 /// Check if current token matches type
 fn Parser::check(self : Parser, expected : Token) -> Bool {
-  match self.current() {
-    Some(t) => t == expected
-    None => false
-  }
+  self.current() == Some(expected)
 }
 
 ///|

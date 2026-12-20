@@ -17,7 +17,7 @@ import {
   "moonbitlang/core/encoding/hex",
   "moonbitlang/moon_config",
   "moonbitlang/x/crypto",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 import {

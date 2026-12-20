@@ -21,7 +21,7 @@ import {
   "cli/core/filemode",
   "cli/core/time_zone",
   "moonbitlang/x/time",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
   "moonbitlang/x/fs" @xfs,
   "cli/tar/internal/ustar",
 }

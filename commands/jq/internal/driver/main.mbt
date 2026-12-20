@@ -214,52 +214,47 @@ priv suberror RenderError {
 }
 
 ///|
-async fn write_results(
-  results : Iter[Json],
-  raw_output : Bool,
-  compact_output : Bool,
-  join_output : Bool,
-  sort_keys : Bool,
-  indent : Int32?,
-  tab : Bool,
-  colors : Array[String]?,
-  ascii~ : Bool = false,
-  zero~ : Bool = false,
-  sequence~ : Bool = false,
-) -> Json? {
-  let mut last : Json? = None
-  for value in results {
-    if zero && !ascii && value is String(text) && text.contains("\u0000") {
-      raise RenderError(
-        "Cannot dump a string containing NUL with --raw-output0 option",
-      )
-    }
-    let rendered = render_result(
-      value,
-      raw_output && !ascii,
-      compact_output,
-      sort_keys,
-      indent,
-      tab,
-      colors,
+async fn Evaluation::write_result(self : Evaluation, value : Json) -> Unit {
+  let options = self.options
+  let raw = options.raw_output || options.join_output
+  if options.raw_zero &&
+    !options.ascii_output &&
+    value is String(text) &&
+    text.contains("\u0000") {
+    raise RenderError(
+      "Cannot dump a string containing NUL with --raw-output0 option",
     )
-    if sequence && !(raw_output && value is String(_)) {
-      @stdio.stdout.write("\u001e")
-    }
-    @stdio.stdout.write(if ascii { ascii_json(rendered) } else { rendered })
-    if zero {
-      @stdio.stdout.write("\u0000")
-    } else if !join_output {
-      @stdio.stdout.write("\n")
-    }
-    last = Some(value)
   }
-  last
+  let rendered = render_result(
+    value,
+    raw && !options.ascii_output,
+    options.compact_output,
+    options.sort_keys,
+    options.indent,
+    options.tab,
+    self.colors,
+  )
+  if options.sequence && !(raw && value is String(_)) {
+    @stdio.stdout.write("\u001e")
+  }
+  @stdio.stdout.write(
+    if options.ascii_output {
+      ascii_json(rendered)
+    } else {
+      rendered
+    },
+  )
+  if options.raw_zero {
+    @stdio.stdout.write("\u0000")
+  } else if !options.join_output {
+    @stdio.stdout.write("\n")
+  }
+  self.last = Some(value)
 }
 
 ///|
-fn status_for_results(values : Array[Json]) -> Int32 {
-  match values.last() {
+fn result_status(last : Json?) -> Int32 {
+  match last {
     None => 4
     Some(False | Null) => 1
     Some(_) => 0
@@ -268,12 +263,11 @@ fn status_for_results(values : Array[Json]) -> Int32 {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args is ["--version" | "-V"] {
+  let args = @env.args()[1:]
+  if args is ["--version" | "-V"] {
     @stdio.stdout.write("jq \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
   match parse_cli(args) {
     Configuration =>
       @stdio.stdout.write("MoonBit Wasm, tree-walking jq evaluator\n")
@@ -388,14 +382,7 @@ pub async fn run_main() -> Unit {
           return
         }
         if options.exit_status {
-          @env.exit(
-            status_for_results(
-              match state.last {
-                None => []
-                Some(value) => [value]
-              },
-            ),
-          )
+          @env.exit(result_status(state.last))
         }
       } catch {
         RenderError(message) => {

@@ -2,8 +2,7 @@ import {
   "cli/core/platform",
   "moonbitlang/async/fs",
   "moonbitlang/async/os_error",
-  "moonbitlang/x/path",
-  "moonbitlang/x/path/win32" @winpath,
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"

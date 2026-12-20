@@ -73,19 +73,7 @@ async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
       if options.trace {
         @stdio.stdout.write("result: " + value.stringify() + "\n")
       }
-      self.last = write_results(
-        Iter::singleton(value),
-        options.raw_output || options.join_output,
-        options.compact_output,
-        options.join_output,
-        options.sort_keys,
-        options.indent,
-        options.tab,
-        self.colors,
-        ascii=options.ascii_output,
-        zero=options.raw_zero,
-        sequence=options.sequence,
-      )
+      self.write_result(value)
     },
   )
 }

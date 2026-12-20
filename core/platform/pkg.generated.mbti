@@ -18,6 +18,8 @@ pub fn symbolic_link_creation_supported() -> Bool
 
 pub fn terminal_output_enabled(TerminalPolicy, StandardStream) -> Bool
 
+pub fn windows_root(StringView) -> StringView
+
 // Errors
 
 // Types and methods
