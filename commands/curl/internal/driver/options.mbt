@@ -18,13 +18,60 @@ fn http_failure(parsed : @args.ParsedArgs) -> HttpFailure {
 }
 
 ///|
-priv struct Options {
-  mut ca_file : String?
-  mut keepalive : @netops.KeepAlive?
-  destinations : Array[@download.Destination]
+priv struct GlobalOptions {
   mut parallel : Bool
   mut concurrency : Int32
   mut per_host : Int32
+  mut silent : Bool
+  mut show_error : Bool
+  mut verbose : Bool
+  mut fail_early : Bool
+  mut progress_meter : Bool
+  mut compact_progress : Bool
+}
+
+///|
+fn GlobalOptions::new() -> GlobalOptions {
+  {
+    parallel: false,
+    concurrency: 50,
+    per_host: 0,
+    silent: DEFAULT_SILENT,
+    show_error: DEFAULT_SHOW_ERROR,
+    verbose: false,
+    fail_early: false,
+    progress_meter: true,
+    compact_progress: false,
+  }
+}
+
+///|
+fn GlobalOptions::report_errors(self : GlobalOptions) -> Bool {
+  !self.silent || self.show_error
+}
+
+///|
+fn GlobalOptions::set_flag(self : GlobalOptions, name : String) -> Unit {
+  match name {
+    "parallel" | "no-parallel" => self.parallel = name == "parallel"
+    "silent" | "no-silent" => self.silent = name == "silent"
+    "show-error" | "no-show-error" => self.show_error = name == "show-error"
+    "verbose" | "no-verbose" => self.verbose = name == "verbose"
+    "fail-early" | "no-fail-early" => self.fail_early = name == "fail-early"
+    "progress-meter" | "no-progress-meter" =>
+      self.progress_meter = name == "progress-meter"
+    "progress-bar" | "no-progress-bar" =>
+      self.compact_progress = name == "progress-bar"
+    _ => ()
+  }
+}
+
+///|
+priv struct Options {
+  global : GlobalOptions
+  mut ca_file : String?
+  mut keepalive : @netops.KeepAlive?
+  destinations : Array[@download.Destination]
   mut interval : Int32
   mut write_out : String?
   mut raw : Bool
@@ -33,8 +80,6 @@ priv struct Options {
   mut limit_rate : Int64
   mut low_speed : Int64
   mut low_time : Int32
-  mut verbose : Bool
-  mut compact_progress : Bool
   mut unbuffered : Bool
   mut junk_session : Bool
   mut resume_at : Resume?
@@ -58,14 +103,10 @@ priv struct Options {
   mut create_dirs : Bool
   mut skip_existing : Bool
   mut remote_header_name : Bool
-  mut silent : Bool
-  mut show_error : Bool
   mut fail : HttpFailure
-  mut progress_meter : Bool
   keep_post : Array[Int32]
   mut referer : String?
   mut auto_referer : Bool
-  mut fail_early : Bool
   mut get : Bool
   mut version : Bool
   mut user_agent : String?
@@ -209,14 +250,12 @@ fn parse_header(
 }
 
 ///|
-fn default_options() -> Options {
+fn default_options(global~ : GlobalOptions = GlobalOptions::new()) -> Options {
   {
+    global,
     ca_file: None,
     keepalive: None,
     destinations: [],
-    parallel: false,
-    concurrency: 50,
-    per_host: 0,
     interval: 0,
     write_out: None,
     raw: false,
@@ -225,8 +264,6 @@ fn default_options() -> Options {
     limit_rate: 0L,
     low_speed: 0L,
     low_time: 0,
-    verbose: false,
-    compact_progress: false,
     unbuffered: false,
     junk_session: false,
     resume_at: None,
@@ -250,18 +287,14 @@ fn default_options() -> Options {
     create_dirs: false,
     skip_existing: false,
     remote_header_name: DEFAULT_REMOTE_HEADER_NAME,
-    silent: DEFAULT_SILENT,
-    show_error: DEFAULT_SHOW_ERROR,
     fail: if DEFAULT_FAIL {
       DropBody
     } else {
       Allow
     },
-    progress_meter: true,
     keep_post: [],
     referer: None,
     auto_referer: false,
-    fail_early: false,
     get: false,
     version: false,
     user_agent: None,
@@ -303,7 +336,7 @@ fn default_options() -> Options {
 }
 
 ///|
-fn option_specs() -> Array[@args.OptionSpec] {
+let option_specs : Array[@args.OptionSpec] = {
   let specs = transfer_option_specs()
   specs.append(restricted_option_specs())
   specs.append(negative_option_specs())
@@ -322,7 +355,7 @@ fn parse_options(
   data~ : RequestData = RequestData::new(),
   options~ : Options = default_options(),
 ) -> Options raise UsageError {
-  let parsed = @args.parse(args, option_specs()) catch {
+  let parsed = @args.parse(args, option_specs) catch {
     CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
@@ -365,15 +398,17 @@ fn parse_options(
       )
     }
   }
-  options.parallel = enabled(parsed, "parallel")
+  for key in parsed.order {
+    options.global.set_flag(key)
+  }
   if parsed.last_value("parallel-max") is Some(value) {
     let count = parse_nonnegative(value, "--parallel-max")
     if count > 0 {
-      options.concurrency = count.min(300)
+      options.global.concurrency = count.min(300)
     }
   }
   if parsed.last_value("parallel-max-host") is Some(value) {
-    options.per_host = parse_nonnegative(value, "--parallel-max-host")
+    options.global.per_host = parse_nonnegative(value, "--parallel-max-host")
   }
   if parsed.last_value("rate") is Some(value) {
     let (number, unit) = value.split_once("/").unwrap_or((value[:], "h"[:]))
@@ -395,8 +430,6 @@ fn parse_options(
   options.compressed = enabled(parsed, "compressed")
   options.unbuffered = parsed.last_occurrence(["buffer", "no-buffer"]) ==
     Some("no-buffer")
-  options.verbose = enabled(parsed, "verbose")
-  options.compact_progress = enabled(parsed, "progress-bar")
   options.junk_session = enabled(parsed, "junk-session-cookies")
   options.globoff = enabled(parsed, "globoff")
   options.follow = enabled(parsed, "follow")
@@ -493,13 +526,7 @@ fn parse_options(
   options.skip_existing = enabled(parsed, "skip-existing")
   options.ignore_content_length = enabled(parsed, "ignore-content-length")
   options.remote_header_name = enabled(parsed, "remote-header-name")
-  options.silent = enabled(parsed, "silent")
-  options.show_error = enabled(parsed, "show-error")
   options.fail = http_failure(parsed)
-  options.progress_meter = parsed.last_occurrence([
-      "progress-meter", "no-progress-meter",
-    ]) !=
-    Some("no-progress-meter")
   for code in [301, 302, 303] {
     if enabled(parsed, "post" + code.to_string()) {
       options.keep_post.push(code)
@@ -516,7 +543,6 @@ fn parse_options(
       options.referer = Some(initial.to_owned())
     }
   }
-  options.fail_early = enabled(parsed, "fail-early")
   options.get = enabled(parsed, "get")
   options.version = enabled(parsed, "version")
   options.user_agent = parsed.last_value("user-agent")
@@ -633,13 +659,13 @@ fn parse_options(
         GET_OPTION
       }
       if selected is Some(previous) && previous != requested {
-        raise MethodConflict(requested, previous, quiet=options.silent)
+        raise MethodConflict(requested, previous, quiet=options.global.silent)
       }
       selected = Some(requested)
     }
     if options.uploads.any(path => !path.is_empty()) &&
       selected is Some(previous) {
-      raise MethodConflict(PUT_OPTION, previous, quiet=options.silent)
+      raise MethodConflict(PUT_OPTION, previous, quiet=options.global.silent)
     }
   }
   options

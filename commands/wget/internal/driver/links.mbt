@@ -68,6 +68,9 @@ fn link_policy(parsed : @args.ParsedArgs) -> LinkPolicy? raise UsageError {
       @fswalk.Glob::compile(pattern, insensitive=enabled(parsed, "ignore-case"))
     })
   }
+  fn domains(name : String) -> Array[String] {
+    list(name).map(d => d.trim_start(chars=".").to_lower().to_owned())
+  }
   Some({
     depth: if !recursive {
       0
@@ -81,8 +84,8 @@ fn link_policy(parsed : @args.ParsedArgs) -> LinkPolicy? raise UsageError {
     https: enabled(parsed, "https-only"),
     span: enabled(parsed, "span-hosts"),
     parent: parsed.last_occurrence(["no-parent", "parent"]) != Some("no-parent"),
-    domains: list("domains"),
-    excluded: list("exclude-domains"),
+    domains: domains("domains"),
+    excluded: domains("exclude-domains"),
     accept_re,
     reject_re,
     accept: patterns("accept", false),
@@ -99,8 +102,9 @@ fn LinkPolicy::allows(
   self : LinkPolicy,
   root : @netops.ParsedUrl,
   url : @netops.ParsedUrl,
+  target : String,
 ) -> Bool {
-  if url.user_info is Some(_) || (self.https && url.scheme != "https") {
+  if self.https && url.scheme != "https" {
     return false
   }
   let host = url.host.to_lower()
@@ -108,7 +112,6 @@ fn LinkPolicy::allows(
     return false
   }
   fn matches(domain : String) -> Bool {
-    let domain = domain.trim_start(chars=".").to_lower().to_owned()
     host == domain || host.has_suffix("." + domain)
   }
   if self.excluded.any(matches) ||
@@ -121,19 +124,24 @@ fn LinkPolicy::allows(
       return false
     }
   }
-  if self.accept_re is Some(re) && !re.is_match(url.to_url()) {
+  if self.accept_re is Some(re) && !re.is_match(target) {
     return false
   }
-  if self.reject_re is Some(re) && re.is_match(url.to_url()) {
+  if self.reject_re is Some(re) && re.is_match(target) {
     return false
   }
-  let directory = @fsops.dirname(url.path)
-  if self.exclude_dirs.any(p => p.matches(directory)) ||
-    (
-      !self.include_dirs.is_empty() &&
-      !self.include_dirs.any(p => p.matches(directory))
-    ) {
-    return false
+  if !self.include_dirs.is_empty() || !self.exclude_dirs.is_empty() {
+    let directory = @fsops.dirname(url.path)
+    if self.exclude_dirs.any(p => p.matches(directory)) ||
+      (
+        !self.include_dirs.is_empty() &&
+        !self.include_dirs.any(p => p.matches(directory))
+      ) {
+      return false
+    }
+  }
+  if self.accept.is_empty() && self.reject.is_empty() {
+    return true
   }
   let name = @fsops.basename(url.path)
   !self.reject.any(p => p.matches(name)) &&
@@ -146,21 +154,70 @@ fn LinkPolicy::allows(
 }
 
 ///|
-priv struct HtmlLink {
-  start : Int32
-  end : Int32
-  target : String?
+priv struct DownloadQueue {
+  items : Array[(String, String, Int32)]
+  scheduled : Set[String]
 }
 
 ///|
-fn html_links(
+fn DownloadQueue::new(
+  urls : ArrayView[String],
+  recursive~ : Bool,
+) -> DownloadQueue {
+  let queue : DownloadQueue = { items: [], scheduled: Set([]), }
+  for url in urls {
+    if !recursive || queue.scheduled.insert_and_check(url) {
+      queue.items.push((url, url, 0))
+    }
+  }
+  queue
+}
+
+///|
+fn DownloadQueue::add_links(
+  self : DownloadQueue,
+  text : String,
+  base : String,
+  policy : LinkPolicy,
+  root~ : String,
+  depth~ : Int32,
+  same_origin_only~ : Bool,
+) -> Unit raise {
+  let start = @netops.parse_absolute_url(root)
+  let origin = if same_origin_only { Some(start.origin_key()) } else { None }
+  visit_html_links(text, Some(base), Some(policy), depth, link => {
+    guard link.target is Some(parsed) else { return }
+    let target = parsed.to_url()
+    if self.scheduled.contains(target) || !policy.allows(start, parsed, target) {
+      return
+    }
+    if origin is Some(key) && parsed.origin_key() != key {
+      return
+    }
+    self.scheduled.insert(target)
+    self.items.push((target, root, depth + 1))
+  })
+}
+
+///|
+priv struct HtmlLink {
+  start : Int32
+  end : Int32
+  target : @netops.ParsedUrl?
+}
+
+///|
+fn visit_html_links(
   text : String,
   base : String?,
   policy : LinkPolicy?,
   depth : Int32,
-) -> Array[HtmlLink] {
-  let urls = []
-  let mut origin = base
+  visit : (HtmlLink) -> Unit,
+) -> Unit {
+  let mut origin = match base {
+    Some(value) => Some(@netops.parse_absolute_url(value)) catch { _ => return }
+    None => None
+  }
   let mut i = 0
   fn space(c : UInt16) -> Bool {
     c is (' ' | '\t' | '\n' | '\r' | '\u000c')
@@ -260,7 +317,7 @@ fn html_links(
       }
       let url = try {
         if origin is Some(value) {
-          @netops.resolve_location(@netops.parse_absolute_url(value), link)
+          @netops.resolve_location(value, link)
         } else {
           @netops.parse_absolute_url(link)
         }
@@ -271,14 +328,13 @@ fn html_links(
         continue
       }
       if tag == "base" {
-        origin = Some(url.to_url())
-        urls.push({ start: offset, end, target: None, })
+        origin = Some(url)
+        visit({ start: offset, end, target: None, })
       } else {
-        urls.push({ start: offset, end, target: Some(url.to_url()), })
+        visit({ start: offset, end, target: Some(url), })
       }
     }
   }
-  urls
 }
 
 ///|
@@ -323,7 +379,7 @@ async fn LinkConversion::rewrite(
   let text = @utf8.decode(source)
   let converted = StringBuilder()
   let mut cursor = 0
-  for link in html_links(text, Some(url), None, 0) {
+  visit_html_links(text, Some(url), None, 0, link => {
     let original = text[link.start:link.end]
     let (raw, fragment) = match original.find("#") {
       Some(n) => (original[:n], original[n:].to_owned())
@@ -331,7 +387,8 @@ async fn LinkConversion::rewrite(
     }
     let value = match link.target {
       None => ""
-      Some(target) => {
+      Some(parsed) => {
+        let target = parsed.to_url()
         let href = match files.get(target) {
           Some(file) if self.file_only => {
             let prefix = raw[:raw.rev_find("/").unwrap_or(-1) + 1]
@@ -348,16 +405,16 @@ async fn LinkConversion::rewrite(
         href + fragment
       }
     }
-    if value != original.to_owned() {
-      converted.write_string(text[cursor:link.start].to_owned())
+    if value[:] != original {
+      converted.write_view(text[cursor:link.start])
       converted.write_string(value)
       cursor = link.end
     }
-  }
+  })
   if cursor == 0 {
     return
   }
-  converted.write_string(text[cursor:].to_owned())
+  converted.write_view(text[cursor:])
   let temporary = path + ".tmp-" + @async.now().to_string()
   let output = @fsops.open_output(temporary, CreateNew)
   errdefer @fs.remove(temporary)

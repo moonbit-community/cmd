@@ -35,6 +35,7 @@ See the [library example](static_files/README.md).
 
 ## Notes
 
+- `HEAD` sends the same headers as `GET` without reading a response body. Empty files have a content length of zero.
 - Every readable file under the selected root, including hidden files, can be served. Use a trusted, stable directory; path checks do not guarantee confinement against concurrent filesystem replacement.
 - There is no directory listing, SPA fallback, upload, range, compression or TLS support. Paths and symlink targets must stay under the selected root.
 - Use numeric IP addresses; port 0 selects an available port. Launcher policy must allow reading the directory and binding the address.

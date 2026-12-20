@@ -77,7 +77,7 @@ fn TransferInfo::observe(
 fn TransferInfo::header(self : TransferInfo, name : String) -> String {
   self.fields
   .iter()
-  .find_first(h => h.name.to_lower() == name.to_lower())
+  .find_first(h => h.name.equal_ignore_ascii_case(name))
   .map(h => h.value)
   .unwrap_or("")
 }

@@ -20,7 +20,7 @@ async fn output_setup_failure(
   detail : String,
   reason : String,
 ) -> Int32 {
-  if !options.silent || options.show_error {
+  if options.global.report_errors() {
     config_diagnostic(detail)
     @stdio.stderr.write("curl: (\{code}) \{reason}\n")
   }
@@ -86,7 +86,7 @@ async fn output_for(
           )
         err => raise err
       }
-      if name is None && !options.silent {
+      if name is None && !options.global.silent {
         @stdio.stderr.write(
           "Warning: No remote filename, uses \"curl_response\"\n",
         )

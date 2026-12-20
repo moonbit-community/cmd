@@ -202,7 +202,7 @@
     {
       "name": "curl",
       "package_name": "cli/curl",
-      "version": "0.2.31",
+      "version": "0.2.32",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1096,7 +1096,7 @@
     {
       "name": "serve",
       "package_name": "cli/serve",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1621,7 +1621,7 @@
     {
       "name": "wget",
       "package_name": "cli/wget",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

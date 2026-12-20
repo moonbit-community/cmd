@@ -908,11 +908,11 @@
         "--fail-early"
       ],
       "value": "none",
-      "description": "Stop after the first transfer error.",
+      "description": "Stop starting transfers after the first error.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --fail-early  Stop after the first transfer error."
+        "      --fail-early  Stop starting transfers after the first error."
       ]
     },
     {

@@ -34,7 +34,7 @@ async fn output_retry_fixture(
 ///|
 fn retry_options() -> Options {
   let options = default_options()
-  options.silent = true
+  options.global.silent = true
   options.no_proxy = Some("*")
   options.retry_count = 1
   options.retry_all_errors = true
