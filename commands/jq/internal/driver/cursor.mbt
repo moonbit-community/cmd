@@ -2,19 +2,20 @@
 // Strategy: jq-frame-chunks
 
 ///|
+priv enum ActiveSource {
+  Stdin
+  File(@fs.File)
+}
+
+///|
 /// Open the next operand only when the parser asks for another byte.
 priv struct Sources {
   inputs : Array[InputSource]
   stdin : &@io.Reader
   report : async (String) -> Unit
-  separate_files : Bool
-  boundaries : Set[Int64]
   mut index : Int32
-  mut active : &@io.Reader?
-  mut file : @fs.File?
-  mut chunk : Bytes
-  mut position : Int32
-  mut offset : Int64
+  mut active : ActiveSource?
+  mut chunk : BytesView
   mut filename : String?
   mut line : Int32
   mut status : Int32
@@ -25,20 +26,14 @@ fn Sources::new(
   inputs : Array[InputSource],
   stdin : &@io.Reader,
   report : async (String) -> Unit,
-  separate_files~ : Bool = false,
 ) -> Sources {
   {
     inputs,
     stdin,
     report,
-    separate_files,
-    boundaries: Set([]),
     index: 0,
     active: None,
-    file: None,
     chunk: b"",
-    position: 0,
-    offset: 0L,
     filename: None,
     line: 0,
     status: 0,
@@ -47,88 +42,102 @@ fn Sources::new(
 
 ///|
 fn Sources::close(self : Sources) -> Unit {
-  if self.file is Some(file) {
+  if self.active is Some(File(file)) {
     file.close()
   }
-  self.file = None
   self.active = None
 }
 
 ///|
-async fn Sources::next_chunk(self : Sources) -> Bytes? {
-  while true {
-    if self.active is None {
-      if self.index == self.inputs.length() {
-        return None
+async fn Sources::next_chunk(self : Sources) -> InputChunk? {
+  while self.active is None {
+    guard self.inputs.get(self.index) is Some(source) else { return None }
+    self.index += 1
+    self.line = 0
+    match source {
+      Stdin => {
+        self.filename = Some("<stdin>")
+        self.active = Some(Stdin)
       }
-      let source = self.inputs[self.index]
-      self.index += 1
-      self.chunk = b""
-      self.position = 0
-      self.line = 0
-      match source {
-        Stdin => {
-          self.active = Some(self.stdin)
-          self.filename = Some("<stdin>")
-        }
-        File(path) => {
-          self.filename = Some(path)
-          let file = @fs.open(path, mode=ReadOnly) catch {
-            error => {
-              self.status = 2
-              let reason = if @fs.exists(path) {
-                error.to_string()
-              } else {
+      File(path) => {
+        self.filename = Some(path)
+        let file = @fs.open(path, mode=ReadOnly) catch {
+          error => {
+            self.status = 2
+            let reason = match error {
+              @os_error.OSError(_) as err if err.is_ENOENT() =>
                 "No such file or directory"
-              }
-              (self.report)(
-                "jq: error: Could not open file \{path}: \{reason}\n",
-              )
-              continue
+              _ => error.to_string()
             }
+            (self.report)("jq: error: Could not open file \{path}: \{reason}\n")
+            continue
           }
-          self.file = Some(file)
-          self.active = Some(file)
         }
+        self.active = Some(File(file))
       }
     }
-    let reader = self.active.unwrap()
-    if self.position == self.chunk.length() {
-      match reader.read_some(max_len=65536) {
-        None => {
-          self.close()
-          self.boundaries.insert(self.offset)
-          // Logs are independently framed per operand, unlike jq raw input.
-          if self.separate_files {
-            self.offset += 1L
-            return Some(b"\n")
-          }
-          continue
-        }
-        Some(chunk) => {
-          self.chunk = chunk
-          self.position = 0
-        }
-      }
-    }
-    let limit = STREAM_PARSER_BUFFER_BYTES.min(
-      self.chunk.length() - self.position,
-    )
-    let start = self.position
-    let mut count = 0
-    while count < limit {
-      let byte = self.chunk[self.position]
-      self.position += 1
-      self.offset += 1L
-      count += 1
-      if byte == b'\n' {
-        self.line += 1
-        break
-      }
-    }
-    return Some(self.chunk[start:self.position].to_owned())
   }
-  None
+  if self.chunk.is_empty() {
+    let reader : &@io.Reader = match self.active.unwrap() {
+      Stdin => self.stdin
+      File(file) => file
+    }
+    guard reader.read_some(max_len=65536) is Some(chunk) else {
+      self.close()
+      return Some(EndFile)
+    }
+    self.chunk = chunk[:]
+  }
+  // Keep source locations at the current line even when the reader prefetched more.
+  let available = self.chunk[:self.chunk
+    .length()
+    .min(STREAM_PARSER_BUFFER_BYTES)]
+  let count = match available.find(b"\n") {
+    Some(index) => {
+      self.line += 1
+      index + 1
+    }
+    None => available.length()
+  }
+  self.chunk = self.chunk[count:]
+  Some(Data(available[:count]))
+}
+
+///|
+/// Raw input concatenates operands. A log operand ends its own final record.
+async fn Sources::read_text(
+  self : Sources,
+  logs~ : Bool,
+  slurp~ : Bool = false,
+) -> String? {
+  let buffer = @buffer.Buffer()
+  while self.next_chunk() is Some(chunk) {
+    match chunk {
+      EndFile => if logs && buffer.length() > 0 { break }
+      Data(bytes) => {
+        if !slurp && bytes.has_suffix(b"\n") {
+          let line = bytes[:bytes.length() - 1]
+          if buffer.length() == 0 {
+            return Some(
+              if logs {
+                @utf8.decode(line)
+              } else {
+                @utf8.decode_lossy(line)
+              },
+            )
+          }
+          buffer.write_bytesview(line)
+          break
+        }
+        buffer.write_bytesview(bytes)
+      }
+    }
+  }
+  if buffer.length() == 0 && !slurp {
+    return None
+  }
+  let bytes = buffer.to_bytes()
+  Some(if logs { @utf8.decode(bytes) } else { @utf8.decode_lossy(bytes) })
 }
 
 ///|
@@ -145,17 +154,11 @@ fn InputCursor::new(
   stdin : &@io.Reader,
   report : async (String) -> Unit,
 ) -> InputCursor {
-  let sources = Sources::new(
-    options.inputs,
-    stdin,
-    report,
-    separate_files=options.logs,
-  )
+  let sources = Sources::new(options.inputs, stdin, report)
   {
     sources,
     parser: StreamInput::pull(
       () => sources.next_chunk(),
-      sources.boundaries,
       sequence=options.sequence,
     ),
     options,
@@ -174,11 +177,9 @@ async fn InputCursor::next(
     }
     self.slurped = true
     if self.options.raw_input {
-      let bytes : Array[Byte] = []
-      while self.parser.take() is Some(byte) {
-        bytes.push(byte)
-      }
-      return Some(Json::string(@utf8.decode_lossy(Bytes::from_array(bytes))))
+      return Some(
+        Json::string(self.sources.read_text(logs=false, slurp=true).unwrap()),
+      )
     }
     let values : Array[Json] = []
     while self.next_value(report_sequence_errors~) is Some(value) {
@@ -195,30 +196,13 @@ async fn InputCursor::next_value(
   report_sequence_errors~ : Bool,
 ) -> Json? {
   if self.options.raw_input || self.options.logs {
-    while true {
-      let bytes : Array[Byte] = []
-      let mut ended = false
-      while self.parser.take() is Some(byte) {
-        ended = true
-        if byte == b'\n' {
-          break
-        }
-        bytes.push(byte)
-      }
-      if !ended {
-        return None
-      }
-      let data = Bytes::from_array(bytes)
-      let text = if self.options.logs {
-        @utf8.decode(data)
-      } else {
-        @utf8.decode_lossy(data)
-      }
+    while self.sources.read_text(logs=self.options.logs) is Some(text) {
       if self.options.raw_input {
         return Some(Json::string(text))
       }
       return Some(@json.parse(text) catch { _ => continue })
     }
+    return None
   }
   while true {
     try {

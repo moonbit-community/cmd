@@ -16,7 +16,7 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"

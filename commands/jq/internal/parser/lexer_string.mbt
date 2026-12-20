@@ -28,7 +28,7 @@ fn Lexer::lex_string(self : Lexer) -> Unit raise LexError {
             buf.reset()
             // Find the matching closing paren
             let expr_start = self.pos
-            positions.push(expr_start)
+            positions.push(self.origin + expr_start)
             let mut paren_depth = 1
             while true {
               match self.current() {

@@ -1,5 +1,5 @@
 import {
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
   "cli/core/platform",
   "cli/core/quoting",
   "cli/core/args",

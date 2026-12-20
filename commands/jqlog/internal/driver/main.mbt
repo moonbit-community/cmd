@@ -20,58 +20,38 @@ priv enum CliParseResult {
 
 ///|
 fn parse_cli(args : ArrayView[String]) -> CliParseResult {
-  let mut input_opt : InputSource? = None
-  let mut index = 0
-  while index < args.length() {
-    let arg = args[index]
+  let mut file = None
+  let mut rest = args
+  while rest is [arg, .. tail] {
     if metadata_option_matches("help", arg) {
       return Help
     }
     if metadata_option_matches("file", arg) {
-      if index + 1 >= args.length() {
+      guard tail is [path, .. after] else {
         return Error("Missing path after --file")
       }
-      if input_opt is Some(_) {
+      if file is Some(_) {
         return Error("Multiple inputs provided")
       }
-      input_opt = Some(File(args[index + 1]))
-      index = index + 2
-      continue
-    }
-    if arg == "--" {
-      index = index + 1
+      file = Some(path)
+      rest = after
+    } else if arg == "--" {
+      rest = tail
+      break
+    } else if arg.has_prefix("-") {
+      return Error("Unknown option: \"" + arg + "\"")
+    } else {
       break
     }
-    if arg.has_prefix("-") {
-      return Error("Unknown option: \"" + arg + "\"")
-    }
-    break
   }
-  if index >= args.length() {
-    return Error("Missing query")
+  match (rest, file) {
+    ([], _) => Error("Missing query")
+    ([query], Some(path)) => Run({ query, input: File(path), })
+    ([query] | [query, "-"], None) => Run({ query, input: Stdin, })
+    ([query, text], None) => Run({ query, input: Inline(text), })
+    (_, Some(_)) => Error("Multiple inputs provided")
+    _ => Error("Too many arguments")
   }
-  let query = args[index]
-  index = index + 1
-  if index < args.length() {
-    if input_opt is Some(_) {
-      return Error("Multiple inputs provided")
-    }
-    let inline = args[index]
-    if inline == "-" {
-      input_opt = Some(Stdin)
-    } else {
-      input_opt = Some(Inline(inline))
-    }
-    index = index + 1
-  }
-  if index < args.length() {
-    return Error("Too many arguments")
-  }
-  let input = match input_opt {
-    Some(source) => source
-    None => Stdin
-  }
-  Run({ query, input, })
 }
 
 ///|

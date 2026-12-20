@@ -61,6 +61,7 @@ Format filters require a name, as in `@json`. A bare `@` fails at compile time w
 - `--ascii-output` escapes non-ASCII characters. `--raw-output0` terminates each result with NUL and reports embedded NUL in raw strings.
 - `has($key)` accepts computed keys. `keys` sorts object keys, `keys_unsorted` preserves insertion order, and `values` passes through each non-null input.
 - Use -f with a positional filter filename. --arg NAME VALUE and --argjson NAME JSON each consume two arguments.
+- `sort_by` evaluates each key stream once per element and keeps input order for ties. String slices count Unicode code points.
 - The implemented language is a subset of jq; exact numeric ordering at or above 2^53 and complete upstream diagnostics are not claimed. Invalid later input may follow already-written results.
 - Color requires -C. -l/--logs skips invalid JSON lines. The value-filter engine is also available as cli/jq/engine.
 

@@ -17,5 +17,4 @@ description = "mktemp command for MoonX."
 import {
   "cli/core@0.11.90",
   "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
 }

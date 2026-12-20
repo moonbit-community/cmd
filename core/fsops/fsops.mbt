@@ -53,9 +53,9 @@ fn windows_path_in(parent : String, name : String) -> String {
   if name.is_empty() || parent.is_empty() {
     return name
   }
-  let root = @win32.Path(name).root()
+  let root = @platform.windows_root(name)
   let child = if root == "\\" {
-    return @win32.Path(parent).root().trim_end(chars="\\").to_owned() + name
+    return @platform.windows_root(parent).trim_end(chars="\\").to_owned() + name
   } else if root.is_empty() {
     name
   } else if root.length() == 2 &&

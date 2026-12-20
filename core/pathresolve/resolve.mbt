@@ -23,7 +23,7 @@ fn slashes(path : String) -> String {
 ///|
 fn path_root(path : String) -> String {
   if @platform.is_windows() {
-    slashes(@winpath.Path(path).root().to_owned())
+    slashes(@platform.windows_root(path).to_owned())
   } else {
     "/"
   }
@@ -150,7 +150,10 @@ pub async fn resolve_path(
 }
 
 ///|
-pub fn relative_path(path : String, base : String) -> String {
+pub fn relative_path(
+  path : String,
+  base : String,
+) -> String raise @path.ResolveError {
   let result = @path.Path(path).relative(base=@path.Path(base)).to_string()
   if result.is_empty() {
     "."

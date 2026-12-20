@@ -4,7 +4,7 @@ test "jq module changes select its jqlog engine consumer" {
   for
     path in [
       "commands/jq/engine/filter.mbt", "commands/jq/internal/ast/evaluator.mbt",
-      "commands/jq/internal/filter/moon.pkg", "commands/jq/moon.mod",
+      "commands/jq/internal/parser/moon.pkg", "commands/jq/moon.mod",
     ] {
     assert_eq(
       oracle_impact(Some([path]), commands, []).2,

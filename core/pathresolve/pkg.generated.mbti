@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/core/pathresolve"
 
+import {
+  "moonbitlang/core/path/error",
+}
+
 // Values
 pub fn error_text(Error) -> String
 
@@ -8,7 +12,7 @@ pub fn inside(String, String) -> Bool
 
 pub async fn missing_reason(String) -> String noraise
 
-pub fn relative_path(String, String) -> String
+pub fn relative_path(String, String) -> String raise @error.ResolveError
 
 pub async fn resolve_path(String, Existence, Bool) -> String
 

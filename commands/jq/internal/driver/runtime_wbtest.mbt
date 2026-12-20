@@ -1,7 +1,7 @@
 ///|
 test "shared input requests suspend before reading" {
   let state = @ast.evaluate(
-    parse_filter("input, inputs"),
+    @parser.parse("input, inputs"),
     null,
     @ast.Env::new(),
   )
@@ -74,10 +74,37 @@ test "module home uses Windows fallbacks only when HOME is absent" {
 }
 
 ///|
+async test "sort_by requests each key once in input order and keeps ties stable" {
+  let stream = @ast.evaluate(
+    @parser.parse("sort_by(input)"),
+    ["a", "b", "c"],
+    @ast.Env::new(),
+  )
+  let keys : Array[Json] = [2, 1, 2]
+  let mut reads = 0
+  let outputs : Array[Json] = []
+  consume(
+    stream,
+    request => {
+      assert_true(request is Input)
+      let key = keys.get(reads)
+      reads += 1
+      Ok(key)
+    },
+    value => {
+      assert_eq(reads, 3)
+      outputs.push(value)
+    },
+  )
+  assert_eq(reads, 3)
+  assert_eq(outputs, [Json(["b", "a", "c"])])
+}
+
+///|
 async test "failed output neither replays nor consumes the following input" {
   let mut reads = 0
   let outputs : Array[Json] = []
-  let stream = @ast.evaluate(parse_filter("1,input"), null, @ast.Env::new())
+  let stream = @ast.evaluate(@parser.parse("1,input"), null, @ast.Env::new())
   try
     consume(
       stream,

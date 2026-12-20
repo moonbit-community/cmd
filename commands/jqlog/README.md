@@ -33,6 +33,6 @@ Each JSON line can use `any(condition)`, `all(condition)`, `isempty(filter)` and
 - File and stdin input are processed one line at a time. A complete line can produce output while the pipe remains open. A final line can end at EOF.
 - File input replaces malformed UTF-8 with U+FFFD. Malformed UTF-8 on stdin stops processing with status 2.
 - Invalid JSON lines are skipped. A failed filter emits no results for that line, preserves earlier successful output and exits 2.
-- Filters use the shared jq engine, including computed `has` keys, type selectors and `keys_unsorted`. Module loading and `input`/`inputs` are unavailable.
+- Filters use the shared jq engine, including Unicode string slices, stable `sort_by`, computed `has` keys, type selectors and `keys_unsorted`. Module loading and `input`/`inputs` are unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

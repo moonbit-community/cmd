@@ -16,5 +16,4 @@ description = "env command for MoonX."
 
 import {
   "cli/core@0.11.90",
-  "moonbitlang/x@0.5.9",
 }

@@ -21,16 +21,38 @@ fn json_type_rank(v : Json) -> Int32 {
 /// Compare JSON values using jq's total order (used by comparisons, `==`,
 /// sorting, `unique`, `min`/`max`, ...).
 fn compare_json(a : Json, b : Json) -> Int32 {
+  compare_value(a, b, false)
+}
+
+///|
+/// Grouping must keep distinct large decimal spellings even when both
+/// numbers round to the same Double, including inside composite keys.
+fn compare_value(a : Json, b : Json, grouping : Bool) -> Int32 {
   let rank_a = json_type_rank(a)
   let rank_b = json_type_rank(b)
   if rank_a != rank_b {
     return rank_a.compare(rank_b)
   }
   match (a, b) {
-    (Number(x, ..), Number(y, ..)) => x.compare(y)
+    (Number(x, ..), Number(y, ..)) => {
+      let order = x.compare(y)
+      if grouping && order == 0 && x.abs() >= 9007199254740992.0 {
+        compare_code_points(a.stringify(), b.stringify())
+      } else {
+        order
+      }
+    }
     (String(x), String(y)) => compare_code_points(x, y)
-    (Array(x), Array(y)) => compare_array_view(x, y)
-    (Object(x), Object(y)) => compare_objects(x, y)
+    (Array(x), Array(y)) => {
+      for i in 0..<x.length().min(y.length()) {
+        let order = compare_value(x[i], y[i], grouping)
+        if order != 0 {
+          return order
+        }
+      }
+      x.length().compare(y.length())
+    }
+    (Object(x), Object(y)) => compare_objects(x, y, grouping)
     // Same rank and not a container, number or string: null/false/true.
     _ => 0
   }
@@ -63,15 +85,14 @@ fn sorted_object_keys(obj : Map[String, Json]) -> Array[String] {
 ///|
 /// Objects compare first by their sorted key arrays, then value by value in
 /// sorted key order.
-fn compare_objects(x : Map[String, Json], y : Map[String, Json]) -> Int32 {
+fn compare_objects(
+  x : Map[String, Json],
+  y : Map[String, Json],
+  grouping : Bool,
+) -> Int32 {
   let keys_x = sorted_object_keys(x)
   let keys_y = sorted_object_keys(y)
-  let common = if keys_x.length() < keys_y.length() {
-    keys_x.length()
-  } else {
-    keys_y.length()
-  }
-  for i in 0..<common {
+  for i in 0..<keys_x.length().min(keys_y.length()) {
     let cmp = compare_code_points(keys_x[i], keys_y[i])
     if cmp != 0 {
       return cmp
@@ -82,30 +103,10 @@ fn compare_objects(x : Map[String, Json], y : Map[String, Json]) -> Int32 {
     return cmp
   }
   for key in keys_x {
-    let cmp = compare_json(
-      x.get(key).unwrap_or(null),
-      y.get(key).unwrap_or(null),
-    )
+    let cmp = compare_value(x[key], y[key], grouping)
     if cmp != 0 {
       return cmp
     }
   }
   0
-}
-
-///|
-fn compare_array_view(a : ArrayView[Json], b : ArrayView[Json]) -> Int32 {
-  match (a, b) {
-    ([], []) => 0
-    ([], _) => -1
-    (_, []) => 1
-    ([head_a, .. tail_a], [head_b, .. tail_b]) => {
-      let cmp = compare_json(head_a, head_b)
-      if cmp != 0 {
-        cmp
-      } else {
-        compare_array_view(tail_a, tail_b)
-      }
-    }
-  }
 }

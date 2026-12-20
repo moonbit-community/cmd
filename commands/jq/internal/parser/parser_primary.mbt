@@ -35,21 +35,13 @@ fn Parser::parse_primary(self : Parser) -> @ast.Expr raise ParseError {
         let (text, expr_opt) = pair
         match expr_opt {
           Some(expr_str) => {
-            let (expr_tokens, positions, nested) = lex_positions(expr_str) catch {
+            let expr_parser = Parser::from_source(
+              expr_str,
+              offsets.get(expression_index),
+            ) catch {
               _ => raise InvalidExpression("Failed to parse interpolation")
             }
-            let expr_parser = Parser::new(expr_tokens)
             expr_parser.functions = self.functions.copy()
-            if offsets.get(expression_index) is Some(offset) {
-              expr_parser.positions = positions.map(position => {
-                position + offset
-              })
-              for token, positions in nested {
-                expr_parser.interpolations[token] = positions.map(position => {
-                  position + offset
-                })
-              }
-            }
             expression_index += 1
             let expr = expr_parser.parse_pipe()
             expr_parser.expect(TEof)

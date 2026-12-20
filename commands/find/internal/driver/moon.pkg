@@ -11,7 +11,7 @@ import {
   "cli/core/quoting",
   "moonbitlang/async/io",
   "moonbitlang/x/fs" @xfs,
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
   "moonbitlang/core/async/os_error" @file_error,
   "cli/core/process",
   "cli/core/fsops",

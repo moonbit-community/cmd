@@ -304,6 +304,7 @@ pub struct Stream {
   advance : () -> Step
   empty : Bool
 }
+pub fn Stream::collect_values(Self, (Request) -> Result[@json.Json?, InterpreterError]) -> Array[@json.Json] raise InterpreterError
 pub fn Stream::step(Self) -> Step
 
 #derive(Eq, @debug.Debug, @json.ToJson)

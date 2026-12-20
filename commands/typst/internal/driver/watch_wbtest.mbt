@@ -21,7 +21,7 @@ fn watch_config(argv : Array[String]) -> Result[CompileConfig, String] {
   match watch_command(argv) {
     Err(err) => Err(err)
     Ok(command) =>
-      try CompileConfig::watching(command) catch {
+      try CompileConfig::new(command.args, watch=command) catch {
         HintedFailure(msg) => Err(msg.message)
       } noraise {
         config => Ok(config)
@@ -99,7 +99,7 @@ test "watch configuration" {
     match watch_config(argv) {
       Err(err) => err
       Ok(config) =>
-        "watching=\{config.watching} fullscreen=\{config.fullscreen} output=\{config.output.to_string()}"
+        "watching=\{config.watch is Some(_)} fullscreen=\{config.watch.unwrap().fullscreen} output=\{config.output.to_string()}"
     }
   }
   inspect(
@@ -143,8 +143,7 @@ test "watch configuration" {
       _ => fail("not a compile command")
     },
   )
-  inspect(compiling.watching, content="false")
-  inspect(compiling.fullscreen, content="true")
+  assert_true(compiling.watch is None)
 }
 
 ///|
@@ -156,7 +155,7 @@ fn status_text(
 ) -> String raise {
   guard watch_config(argv) is Ok(config) else { fail("no configuration") }
   let out = @kit.ColorWriter::new(color)
-  if config.fullscreen {
+  if config.watch is Some({ fullscreen: true, .. }) {
     status.print_fullscreen(out, config)
   } else {
     status.print_message(out)
@@ -292,31 +291,46 @@ fn test_page(width : Double) -> @layout.Page {
 }
 
 ///|
-test "export cache" {
-  let cache = ExportCache::new()
-  let a = test_page(100.0)
-  let b = test_page(200.0)
-  // The first compilation fills the cache.
-  inspect(cache.is_cached(0, a), content="false")
-  inspect(cache.is_cached(1, b), content="false")
-  // The same pages again.
-  inspect(cache.is_cached(0, test_page(100.0)), content="true")
-  inspect(cache.is_cached(1, test_page(200.0)), content="true")
-  // A page that changed, and the same page once more.
-  inspect(cache.is_cached(1, test_page(300.0)), content="false")
-  inspect(cache.is_cached(1, test_page(300.0)), content="true")
-  inspect(cache.is_cached(0, a), content="true")
-  // A page that was not there before.
-  inspect(cache.is_cached(2, a), content="false")
-  inspect(cache.is_cached(2, a), content="true")
-  // The other fields of a page count too.
-  inspect(cache.is_cached(0, { ..a, number: 2UL, }), content="false")
-  inspect(
-    cache.is_cached(0, { ..a, number: 2UL, fill: Custom(None), }),
-    content="false",
-  )
-  inspect(
-    cache.is_cached(0, { ..a, number: 2UL, fill: Custom(None), }),
-    content="true",
-  )
+async test "watch retries failed page writes and reuses only unchanged existing outputs" {
+  let dir = @test_fs.tmpdir(prefix="cmd-typst-watch-")
+  defer @test_fs.rmdir(dir, recursive=true)
+  let output = dir + "/page-2.svg"
+  @test_fs.write_file(output, "stale")
+  guard watch_config(["doc.typ", dir + "/page-{p}.svg", "--pages", "2"])
+    is Ok(config) else {
+    fail("invalid watch config")
+  }
+  let pages = [test_page(100.0), test_page(200.0)]
+  let mut writes = 0
+  async fn export_pages() -> Unit raise @kit.StrError {
+    ignore(
+      export_image_pages(config, pages, (_, dest) => {
+        writes += 1
+        if writes == 1 {
+          raise @kit.StrError("write failed")
+        }
+        dest.write(b"updated") catch {
+          err => raise @kit.StrError(err.to_string())
+        }
+      }),
+    )
+  }
+  try export_pages() catch {
+    @kit.StrError(message) => assert_eq(message, "write failed")
+  } noraise {
+    _ => fail("ignored export failure")
+  }
+  export_pages()
+  assert_eq(@test_fs.read_file(output).text(), "updated")
+  export_pages()
+  assert_eq(writes, 2)
+  pages[1] = { ..pages[1], number: 2UL, }
+  export_pages()
+  pages[1] = { ..pages[1], fill: Custom(None), }
+  export_pages()
+  assert_eq(writes, 4)
+  @test_fs.remove(output)
+  export_pages()
+  assert_eq(@test_fs.read_file(output).text(), "updated")
+  assert_eq(writes, 5)
 }

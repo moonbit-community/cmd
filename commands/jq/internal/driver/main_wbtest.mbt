@@ -44,9 +44,10 @@ test "jq sort and output modes are deterministic" {
     render_result(value, false, true, true, None, false, None),
     "{\"a\":2,\"z\":1}",
   )
-  assert_eq(status_for_results([@json.parse("false")]), 1)
-  assert_eq(status_for_results([@json.parse("null")]), 1)
-  assert_eq(status_for_results([@json.parse("true")]), 0)
+  assert_eq(result_status(None), 4)
+  assert_eq(result_status(Some(false)), 1)
+  assert_eq(result_status(Some(null)), 1)
+  assert_eq(result_status(Some(true)), 0)
 }
 
 ///|

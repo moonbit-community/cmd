@@ -7,7 +7,7 @@ import {
   "cli/core/platform",
   "moonbitlang/async",
   "moonbitlang/core/env",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
   "cli/core/epoch",
   "cli/core/time_zone",
   "moonbitlang/x/time",

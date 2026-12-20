@@ -110,7 +110,7 @@ pub async fn transfer_operands(
 pub fn strip_source_slashes(path : String) -> String {
   let windows = @platform.is_windows()
   let root_length = if windows {
-    @win32.Path(@platform.normalize_input_separators(path)).root().length()
+    @platform.windows_root(@platform.normalize_input_separators(path)).length()
   } else if path.has_prefix("/") {
     1
   } else {

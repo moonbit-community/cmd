@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.91",
+  "core_version": "0.11.92",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -655,7 +655,7 @@
     {
       "name": "jq",
       "package_name": "cli/jq",
-      "version": "0.2.19",
+      "version": "0.2.20",
       "published": false,
       "compare_profile": "jq",
       "supported_options": [
@@ -675,7 +675,7 @@
     {
       "name": "jqlog",
       "package_name": "cli/jqlog",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "published": false,
       "compare_profile": "jqlog",
       "supported_options": [
@@ -1477,7 +1477,7 @@
     {
       "name": "typst",
       "package_name": "cli/typst",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "published": false,
       "compare_profile": "typst",
       "supported_options": [
