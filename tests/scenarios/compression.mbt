@@ -77,10 +77,7 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
   guard named.stdout is [0x1f, 0x8b, 8, 8, u32le(mtime), _, os_code, ..] else {
     fail("expected a named gzip member")
   }
-  let (seconds, _) = filesystem_native_unix_time(
-    observed_time(@fs.mtime(work + "/payload")),
-  )
-  assert_eq(mtime, seconds.to_uint())
+  assert_eq(mtime, @fs.mtime(work + "/payload").sec().to_uint())
   assert_eq(os_code, if @async.platform is Windows { b'\x0b' } else { b'\x03' })
   assert_eq(named.stdout[10:18].to_owned(), b"payload\x00")
   assert_eq(@gzip.decompress(named.stdout), original)

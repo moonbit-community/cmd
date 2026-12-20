@@ -83,14 +83,6 @@ async test "implicit directory declarations preserve creation modes and reject m
 }
 
 ///|
-// async/fs reports Windows FILETIME seconds and POSIX Unix seconds.
-let fixture_unix_epoch : Int64 = if @async.platform is Windows {
-  11644473600L
-} else {
-  0L
-}
-
-///|
 async test "paired fixture trees retain independent bytes, root templates and timestamp order" {
   let root = @fs.tmpdir(prefix="mooncmd-paired-fixtures-")
   defer @fs.remove(root, recursive=true)
@@ -129,12 +121,9 @@ async test "paired fixture trees retain independent bytes, root templates and ti
   assert_eq(requests, [2, 2])
   for work in [a, b] {
     let data = work + "/parent/金 [a]'.bin"
-    assert_eq(@fs.atime(data).sec(), fixture_unix_epoch + 946684800L)
-    assert_eq(@fs.mtime(data).sec(), fixture_unix_epoch + 946684800L)
-    assert_eq(
-      @fs.mtime(work + "/parent").sec(),
-      fixture_unix_epoch + 978307200L,
-    )
+    assert_eq(@fs.atime(data).sec(), 946684800L)
+    assert_eq(@fs.mtime(data).sec(), 946684800L)
+    assert_eq(@fs.mtime(work + "/parent").sec(), 978307200L)
     assert_eq(@fs.read_binary(data), b"\x00\xff")
     assert_eq(@fs.read_text(work + "/here"), work + "\nhttp://local")
     assert_eq(@fs.read_text(work + "/url"), "http://local")
@@ -170,9 +159,9 @@ async test "concurrent timestamp requests retain their own responses after an in
       ]),
     )
   })
-  assert_eq(@fs.atime(root + "/first").sec(), fixture_unix_epoch + 915148800L)
-  assert_eq(@fs.mtime(root + "/first").sec(), fixture_unix_epoch + 946684800L)
-  assert_eq(@fs.mtime(root + "/second").sec(), fixture_unix_epoch + 978307200L)
+  assert_eq(@fs.atime(root + "/first").sec(), 915148800L)
+  assert_eq(@fs.mtime(root + "/first").sec(), 946684800L)
+  assert_eq(@fs.mtime(root + "/second").sec(), 978307200L)
 }
 
 ///|

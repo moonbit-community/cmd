@@ -141,7 +141,7 @@ owning command; there is no executable `moonx cli/core` entry.
 - Product consumers target MoonX/Wasm and use released public MoonBit APIs.
   Host permissions and unavailable filesystem/process metadata remain explicit
   limits; these libraries do not delegate command implementations to host tools.
-- Packages support Wasm only, except `platform` and `gzipops`, which also
+- Packages support Wasm only, except `platform`, `dir` and `gzipops`, which also
   support Native for the test runner and benchmark-tool regressions.
 - Internal package APIs can differ between releases. Use the interface for your
   selected dependency; command compatibility does not imply a stable internal

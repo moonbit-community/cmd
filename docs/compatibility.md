@@ -39,9 +39,9 @@ coordinate or mismatched version stops acceptance before the first case.
 artifact inventories against the command catalog before comparing timings.
 Manual resource observations have a separate scope.
 
-All command packages declare Wasm as their only build target. Core packages
-do the same except `platform` and `gzipops`, which retain Native support for
-test-tool consumers. The execution tools under `tests` and `tools` remain Native.
+All command packages target Wasm. The [core package notes](../core/README.md#notes)
+list the shared libraries that also support Native test tools.
+The execution tools under `tests` and `tools` remain Native.
 
 ## Terminal and signal queries
 

@@ -9,8 +9,9 @@ bounded retries for installer and archive downloads. Setup does not require Nu o
 GitHub release assets. The entry discovers the workspace and resolves
 its arguments from that root. Moon commands sharing a build directory run
 serially. Product acceptance targets Wasm; Native is only for test tools.
-All command packages declare Wasm only. The Native tools also use
-`core/platform` and `core/gzipops`; these two shared packages retain both targets.
+All command packages declare Wasm only. The [core package notes](../core/README.md#notes)
+list the packages shared with Native tools. Native filesystem observations use
+Unix timestamps on all three platforms.
 The Native harness uses `moonbitlang/core/env` for exit statuses,
 `moonbitlang/core/path` for paths and `moonbitlang/x/crypto` for digests.
 

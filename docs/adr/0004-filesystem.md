@@ -310,15 +310,12 @@ attributes/ACLs without calling them POSIX permission bits. Missing required
 host setup or observation fails infrastructure; host utilities never implement
 the product predicates.
 
-The Native Windows observer expects FILETIME seconds since 1601.
-It retains the raw seconds and nanoseconds from `Timestamp` and subtracts
-11,644,473,600 seconds only in the test observer. The pinned Wasm host already converts to Unix time in
-[`windows_timestamp`](https://github.com/moonbitlang/moon/blob/940aa18df6db921386e87e16fa94b84fa267864b/crates/moonrun/src/filesystem/job/stat.rs#L246).
-Do not apply the correction to product code. Fixed .NET UTC setup/readback and
-the actual current clock validate the conversion, while 24 Windows Wasm age
-controls distinguish old, future and fresh timestamps; relative comparisons
-alone cannot detect a shared epoch error. A changed Native API epoch must fail
-the fixed preconditions until the observer is reviewed.
+The Native observer reads Unix seconds and subsecond nanoseconds from
+`core/async/fs.Timestamp` on every host. The pinned Wasm host also uses
+[Unix time](https://github.com/moonbitlang/moon/blob/940aa18df6db921386e87e16fa94b84fa267864b/crates/moonrun/src/filesystem/job/stat.rs#L246).
+Fixed .NET UTC setup and readback, the current clock and 24 Windows Wasm
+age controls distinguish old, future and fresh timestamps. Relative comparisons
+alone cannot detect a shared epoch error.
 
 The stateful contracts in `tests/scenarios/filesystem_{predicates,special,time,
 precision,windows,unreadable}.mbt` retain original modes, identities, timestamps and effects.
