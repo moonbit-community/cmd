@@ -440,7 +440,7 @@ async fn Spool::merge(
   for run in runs {
     largest_entry = largest_entry.max(run.largest_entry)
     level = level.max(run.level)
-    @legacy_fs.remove(run.path)
+    @xfs.remove_file(run.path)
   }
   { path, largest_entry, level: level + 1, }
 }

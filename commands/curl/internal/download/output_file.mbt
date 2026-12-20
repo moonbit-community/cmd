@@ -1,16 +1,4 @@
 ///|
-async fn cleanup_file_if_exists(path : String) -> Unit {
-  try @fs.kind(path, follow_symlink=false) catch {
-    @os_error.OSError(_) as err if err.is_ENOENT() => return
-    err => raise err
-  } noraise {
-    Directory =>
-      raise @fsops.FsOpError("temporary path is a directory: '\{path}'")
-    _ => @fs.remove(path)
-  }
-}
-
-///|
 async fn open_numbered(path : String) -> (String, @fs.File)? {
   let length = @utf8.encode(path).length()
   for number = 0 {
@@ -22,15 +10,16 @@ async fn open_numbered(path : String) -> (String, @fs.File)? {
     }
     let candidate = path + suffix
     let file = @fsops.open_output(candidate, CreateNew) catch {
-      @os_error.OSError(_) as err if err.is_EINTR() => continue number
-      @os_error.OSError(code, ..) as err if number < 99 => {
-        let collision = err.is_EEXIST() ||
+      @os_error.OsError(_, raw_code=4, ..) if !(@async.platform is Windows) =>
+        continue number
+      @os_error.OsError(kind, raw_code=code, ..) as err if number < 99 => {
+        let collision = kind == AlreadyExists ||
           (code == 21 && !(@async.platform is Windows)) ||
           (
             @async.platform is Windows &&
-            err.is_EACCES() &&
+            kind == AccessDenied &&
             (try @fs.kind(candidate) == Directory catch {
-              @os_error.OSError(_) => false
+              @os_error.OsError(_, ..) => false
               other => raise other
             })
           )

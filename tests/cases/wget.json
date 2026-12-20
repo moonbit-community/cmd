@@ -1677,7 +1677,7 @@
         "version"
       ],
       "source_version": "workspace cli/wget@0.2.17 metadata contract",
-      "expected_stdout_text": "wget 0.2.22\n",
+      "expected_stdout_text": "wget 0.2.23\n",
       "expected_stderr_text": ""
     },
     {

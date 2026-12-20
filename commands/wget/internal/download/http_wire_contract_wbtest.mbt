@@ -1,16 +1,17 @@
 ///|
 async fn wire_contract_upload_server(
-  group : @async.TaskGroup[Unit],
+  group : @async.TaskGroup,
   requests : Array[String],
   bodies : Array[Bytes],
 ) -> @socket.TcpServer {
   let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
   group.add_defer(() => server.close())
   group.spawn_bg(no_wait=true, () => {
-    server.run_forever((connection, _) => {
+    server.run_forever(connection => {
       let request = StringBuilder()
       let mut length : Int32? = None
-      while connection.read_until("\r\n") is Some(line) && line != "" {
+      while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+            line != "" {
         request.write_string(line + "\r\n")
         if line.to_lower().has_prefix("content-length:") {
           length = Some(@string.parse_int(line[15:].trim()))
@@ -21,7 +22,9 @@ async fn wire_contract_upload_server(
       }
       requests.push(request.to_string())
       bodies.push(connection.read_exactly(length))
-      connection.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+      @io.Utf8Writer(connection).write(
+        "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok",
+      )
     })
   })
   server
@@ -32,9 +35,7 @@ async test "public transfer consumes informational responses before exposing the
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-interim-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       let server = serve_raw_response(
         group,
@@ -44,7 +45,7 @@ async test "public transfer consumes informational responses before exposing the
       )
       let statuses : Array[Int32] = []
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/",
+        "http://127.0.0.1:\{server.local_addr().port}/",
         FileOutput(
           path~,
           mode=Truncate,
@@ -63,7 +64,7 @@ async test "public transfer consumes informational responses before exposing the
       assert_eq(result.header("X-Final"), Some("yes"))
       assert_eq(result.header("Link"), None)
       assert_eq(statuses, [200])
-      assert_eq(@fs.read_file(path).binary(), b"xyz")
+      assert_eq(@fs.read_binary(path), b"xyz")
     })
   })
 }
@@ -79,7 +80,7 @@ async test "public transfer preserves separate Set-Cookie fields and sends both 
         requests~,
       )
       let jar = CookieJar::new()
-      let url = "http://127.0.0.1:\{server.addr.port()}/"
+      let url = "http://127.0.0.1:\{server.local_addr().port}/"
       let result = transfer(url, DiscardOutput, options(cookie_jar=jar))
       let cookies = result.headers.filter(header => {
         header.name.to_lower() == "set-cookie"
@@ -107,18 +108,16 @@ async test "public transfer uploads exact binary bytes with fixed lengths from m
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-upload-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let payload : Bytes = [0, 1, 10, 13, 0x7f, 0x80, 0xff, 0, 65]
       let path = directory + "/input"
-      @fs.write_file(path, payload)
+      @fs.write_binary(path, payload)
       let requests : Array[String] = []
       let bodies : Array[Bytes] = []
       let server = wire_contract_upload_server(group, requests, bodies)
       for body in [@netops.BytesBody(payload), @netops.FileBody(path)] {
         let result = transfer(
-          "http://127.0.0.1:\{server.addr.port()}/upload?mode=fixed",
+          "http://127.0.0.1:\{server.local_addr().port}/upload?mode=fixed",
           DiscardOutput,
           options(request_method=Put, body~),
         )
@@ -141,25 +140,22 @@ async test "public transfer reports request length failures before response or o
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-request-error-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/output"
-      @fs.write_file(path, "preserve")
+      @fs.write_text(path, "preserve")
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
       group.add_defer(() => server.close())
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((
-          connection,
-          _,
+        server.run_forever(
           // Do not race a response or a peer close against request validation.
-        ) => ignore(connection.read_all()))
+          connection => ignore(connection.read_all()),
+        )
       })
       for declared_length in ["2", "8"] {
         let observed : Array[TransferEvent] = []
         try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -190,7 +186,7 @@ async test "public transfer reports request length failures before response or o
           _ => fail("mismatched request Content-Length must fail")
         }
         assert_true(observed.is_empty())
-        assert_eq(@fs.read_file(path).text(), "preserve")
+        assert_eq(@fs.read_text(path), "preserve")
       }
     })
   })
@@ -201,9 +197,7 @@ async test "response admission distinguishes truncation from tolerated header sp
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-header-boundary-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       for
         response in [
           "HTTP/1.1 20", "HTTP/1.1 100 Continue\r\n\r\n", "HTTP/1.1 200 OK\nContent-Length: 1\n\nx",
@@ -215,12 +209,12 @@ async test "response admission distinguishes truncation from tolerated header sp
           let path = directory +
             (if existing { "/existing" } else { "/absent" })
           if existing {
-            @fs.write_file(path, "preserve")
+            @fs.write_text(path, "preserve")
           }
           let observed : Array[TransferEvent] = []
           try
             transfer(
-              "http://127.0.0.1:\{server.addr.port()}/",
+              "http://127.0.0.1:\{server.local_addr().port}/",
               FileOutput(
                 path~,
                 mode=Truncate,
@@ -249,7 +243,7 @@ async test "response admission distinguishes truncation from tolerated header sp
           if accepted {
             assert_false(observed.is_empty())
             assert_eq(
-              @fs.read_file(path).text(),
+              @fs.read_text(path),
               if response.has_suffix("x") {
                 "x"
               } else {
@@ -258,7 +252,7 @@ async test "response admission distinguishes truncation from tolerated header sp
             )
           } else if existing {
             assert_true(observed.is_empty())
-            assert_eq(@fs.read_file(path).text(), "preserve")
+            assert_eq(@fs.read_text(path), "preserve")
           } else {
             assert_true(observed.is_empty())
             assert_false(@fs.exists(path))

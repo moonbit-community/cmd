@@ -6,7 +6,7 @@ import {
 warnings = "-implicit_impl_as_method"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "moonbitlang/core/encoding/utf8",
   "cli/rg/internal/regex",
   "cli/rg/internal/regex/syntax",

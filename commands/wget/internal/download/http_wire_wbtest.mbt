@@ -3,11 +3,9 @@ async test "wire protocol metadata limits reject before opening output" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-limits-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
-      @fs.write_file(path, "preserve")
+      @fs.write_text(path, "preserve")
       let oversized = StringBuilder()
       oversized.write_string("HTTP/1.1 200 OK\r\nX-Large: ")
       for _ in 0..<65537 {
@@ -45,7 +43,7 @@ async test "wire protocol metadata limits reject before opening output" {
         let server = serve_raw_response(group, wire)
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -64,7 +62,7 @@ async test "wire protocol metadata limits reject before opening output" {
           _ => None
         }
         assert_eq(failure, Some(ReceiveFailure))
-        assert_eq(@fs.read_file(path).text(), "preserve")
+        assert_eq(@fs.read_text(path), "preserve")
       }
       let maximum_interim = StringBuilder()
       for _ in 0..<128 {
@@ -75,7 +73,7 @@ async test "wire protocol metadata limits reject before opening output" {
       )
       let server = serve_raw_response(group, maximum_interim.to_string())
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/",
+        "http://127.0.0.1:\{server.local_addr().port}/",
         DiscardOutput,
         options(),
       )
@@ -90,9 +88,7 @@ async test "wire trailer metadata limits retain already delivered body" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-trailer-limit-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       let response = StringBuilder()
       response.write_string(
@@ -105,7 +101,7 @@ async test "wire trailer metadata limits retain already delivered body" {
       let server = serve_raw_response(group, response.to_string())
       let failure = try
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           FileOutput(
             path~,
             mode=Truncate,
@@ -134,7 +130,7 @@ async test "wire trailer metadata limits retain already delivered body" {
         _ => None
       }
       assert_eq(failure, Some(ReceiveFailure))
-      assert_eq(@fs.read_file(path).text(), "hello")
+      assert_eq(@fs.read_text(path), "hello")
     })
   })
 }

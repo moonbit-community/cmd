@@ -1,7 +1,7 @@
 ///|
 async test "oracle equality cannot substitute for independent local assertions" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-local-contract-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let fixture : OracleCase = @json.from_json({
     "id": "local-contract",
     "command": "cat",
@@ -15,7 +15,7 @@ async test "oracle equality cannot substitute for independent local assertions" 
     "expected_stderr_text": "",
     "expected_files": [{ "path": "kept", "content_text": "expected" }],
   })
-  @fs.write_file(root + "/kept", b"expected")
+  @fs.write_binary(root + "/kept", b"expected")
   let output : @harness.RunResult = {
     status: 0,
     stdout: b"expected\n",
@@ -55,7 +55,7 @@ async test "oracle equality cannot substitute for independent local assertions" 
   )
   assert_false(wrong_bytes.failures.is_empty())
   assert_true(wrong_bytes.local_contract is Some({ passed: false, .. }))
-  @fs.write_file(root + "/kept", b"same wrong candidate and oracle file")
+  @fs.write_binary(root + "/kept", b"same wrong candidate and oracle file")
   let wrong_file = check_oracle_candidate_contract(
     fixture,
     fixture,
@@ -219,7 +219,7 @@ async test "shared metadata preserves fixed expectations, selection and probe co
   ])
   assert_eq(shared["cat"].map(f => f.id), ["pinned"])
   let root = @fs.tmpdir(prefix="mooncmd-shared-metadata-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let version = @harness.metadata_version("cat")
   let calls : Array[String] = []
   let reports = metadata_reports("cat", ".", "wasm", root, [plain], probe=(
@@ -246,7 +246,7 @@ async test "shared metadata preserves fixed expectations, selection and probe co
   assert_true(@fs.exists(reports[1].evidence.unwrap()))
   for unavailable in [true, false] {
     let dir = @fs.tmpdir(prefix="mooncmd-independent-probes-")
-    defer @fs.rmdir(dir, recursive=true)
+    defer @fs.remove(dir, recursive=true)
     let correct = {
       ..plain,
       expected_stdout_text: Some("cat " + version + "\n"),

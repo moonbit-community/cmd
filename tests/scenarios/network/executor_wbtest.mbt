@@ -1,7 +1,7 @@
 ///|
 async test "shared network executor retains exact identity and incomplete output evidence" {
   let directory = @fs.tmpdir(prefix="mooncmd-shared-network-")
-  defer (@fs.rmdir(directory, recursive=true) catch { _ => () })
+  defer (@fs.remove(directory, recursive=true) catch { _ => () })
   for index in 0..<3 {
     let work = directory + "/" + index.to_string()
     @fs.mkdir(work)
@@ -52,22 +52,14 @@ async test "shared network executor retains exact identity and incomplete output
           error is Some(@harness.ScenarioCleanup("child cleanup failed")),
         )
     }
-    assert_eq(
-      @fs.read_file(work + "/call-0.stdout.bin").binary(),
-      b"partial\x00",
-    )
-    assert_eq(
-      @fs.read_file(work + "/call-0.stderr.bin").binary(),
-      b"diagnostic\n",
-    )
-    assert_eq(@fs.read_file(work + "/call-0.status.txt").text(), "18")
-    let receipt = @fs.read_file(work + "/call-0.execution.json").text()
+    assert_eq(@fs.read_binary(work + "/call-0.stdout.bin"), b"partial\x00")
+    assert_eq(@fs.read_binary(work + "/call-0.stderr.bin"), b"diagnostic\n")
+    assert_eq(@fs.read_text(work + "/call-0.status.txt"), "18")
+    let receipt = @fs.read_text(work + "/call-0.execution.json")
     assert_true(receipt.contains("cli/curl@0.2.3"))
     assert_true(receipt.contains("selected-moonx"))
     assert_true(
-      @fs.read_file(work + "/call-0.request.json")
-      .text()
-      .contains("cli/curl@0.2.3"),
+      @fs.read_text(work + "/call-0.request.json").contains("cli/curl@0.2.3"),
     )
   }
 }
@@ -76,7 +68,7 @@ async test "shared network executor retains exact identity and incomplete output
 async test "returned execution survives observer failure cancellation and missing work directory" {
   for mode in ["failure", "cancel", "files"] {
     let root = @fs.tmpdir(prefix="mooncmd-returned-observer-")
-    defer @fs.rmdir(root, recursive=true)
+    defer @fs.remove(root, recursive=true)
     let work = root + "/work"
     let evidence = root + "/evidence"
     @fs.mkdir(work)
@@ -86,7 +78,7 @@ async test "returned execution survives observer failure cancellation and missin
     let executor : Executor = {
       invoke: _ => {
         if mode == "files" {
-          @fs.rmdir(work)
+          @fs.remove(work)
         }
         {
           run: {
@@ -138,22 +130,17 @@ async test "returned execution survives observer failure cancellation and missin
       })
     })
     assert_eq(
-      @fs.read_file(evidence + "/call-0.stdout.bin").binary(),
+      @fs.read_binary(evidence + "/call-0.stdout.bin"),
       b"returned\x00\xff",
     )
-    assert_eq(
-      @fs.read_file(evidence + "/call-0.stderr.bin").binary(),
-      b"diagnostic\n",
-    )
-    assert_eq(@fs.read_file(evidence + "/call-0.status.txt").text(), "18")
+    assert_eq(@fs.read_binary(evidence + "/call-0.stderr.bin"), b"diagnostic\n")
+    assert_eq(@fs.read_text(evidence + "/call-0.status.txt"), "18")
     assert_true(
-      @json.parse(@fs.read_file(evidence + "/call-0.execution.json").text())
+      @json.parse(@fs.read_text(evidence + "/call-0.execution.json"))
       is { "program": "returned-fixture", .. },
     )
     assert_true(
-      @json.parse(
-        @fs.read_file(evidence + "/call-0.invocation-end.json").text(),
-      )
+      @json.parse(@fs.read_text(evidence + "/call-0.invocation-end.json"))
       is { "returned": true, .. },
     )
   }
@@ -162,7 +149,7 @@ async test "returned execution survives observer failure cancellation and missin
 ///|
 async test "outer cancellation retains invocation intent without fabricating execution" {
   let work = @fs.tmpdir(prefix="mooncmd-network-cancel-")
-  defer (@fs.rmdir(work, recursive=true) catch { _ => () })
+  defer (@fs.remove(work, recursive=true) catch { _ => () })
   let entered : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
   let hold : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
   let executor : Executor = {
@@ -193,11 +180,11 @@ async test "outer cancellation retains invocation intent without fabricating exe
   assert_false(@fs.exists(work + "/call-0.execution.json"))
   assert_false(@fs.exists(work + "/call-0.status.txt"))
   assert_true(
-    @json.parse(@fs.read_file(work + "/call-0.intent.json").text())
+    @json.parse(@fs.read_text(work + "/call-0.intent.json"))
     is { "command": "wget", "phase": "before-invoke", .. },
   )
   assert_true(
-    @json.parse(@fs.read_file(work + "/call-0.invocation-end.json").text())
+    @json.parse(@fs.read_text(work + "/call-0.invocation-end.json"))
     is { "returned": false, .. },
   )
 }
@@ -205,10 +192,10 @@ async test "outer cancellation retains invocation intent without fabricating exe
 ///|
 async test "invocation intent does not appear among product-created files" {
   let work = @fs.tmpdir(prefix="mooncmd-network-effects-")
-  defer (@fs.rmdir(work, recursive=true) catch { _ => () })
+  defer (@fs.remove(work, recursive=true) catch { _ => () })
   let executor : Executor = {
     invoke: _ => {
-      @fs.write_file(work + "/out.bin", b"body")
+      @fs.write_binary(work + "/out.bin", b"body")
       {
         run: {
           output: { status: 0, stdout: b"", stderr: b"", },
@@ -227,11 +214,11 @@ async test "invocation intent does not appear among product-created files" {
     ]),
   )
   assert_eq(
-    @json.parse(@fs.read_file(work + "/call-0.files.json").text()),
+    @json.parse(@fs.read_text(work + "/call-0.files.json")),
     Json(["out.bin"]),
   )
   assert_true(
-    @json.parse(@fs.read_file(work + "/call-0.invocation-end.json").text())
+    @json.parse(@fs.read_text(work + "/call-0.invocation-end.json"))
     is { "returned": true, .. },
   )
 }
@@ -240,14 +227,14 @@ async test "invocation intent does not appear among product-created files" {
 async test "external invocation evidence never hides a same-named product file" {
   for expected_file in [true, false] {
     let root = @fs.tmpdir(prefix="mooncmd-external-evidence-")
-    defer @fs.rmdir(root, recursive=true)
+    defer @fs.remove(root, recursive=true)
     let work = root + "/work"
     let evidence = root + "/evidence"
     @fs.mkdir(work)
     @fs.mkdir(evidence)
     let executor : Executor = {
       invoke: _ => {
-        @fs.write_file(work + "/call-0.intent.json", b"product")
+        @fs.write_binary(work + "/call-0.intent.json", b"product")
         {
           run: {
             output: { status: 0, stdout: b"", stderr: b"", },
@@ -281,19 +268,19 @@ async test "external invocation evidence never hides a same-named product file" 
     }
     assert_eq(accepted, expected_file)
     assert_eq(
-      @json.parse(@fs.read_file(evidence + "/call-0.files.json").text()),
+      @json.parse(@fs.read_text(evidence + "/call-0.files.json")),
       Json(["call-0.intent.json"]),
     )
-    assert_eq(@fs.read_file(work + "/call-0.intent.json").binary(), b"product")
+    assert_eq(@fs.read_binary(work + "/call-0.intent.json"), b"product")
   }
 }
 
 ///|
 async test "before-response snapshots exclude exactly the current invocation intent" {
   let work = @fs.tmpdir(prefix="mooncmd-network-before-response-")
-  defer (@fs.rmdir(work, recursive=true) catch { _ => () })
-  @fs.write_file(work + "/call-999.intent.json", b"product")
-  @fs.write_file(work + "/oracle", b"payload")
+  defer (@fs.remove(work, recursive=true) catch { _ => () })
+  @fs.write_binary(work + "/call-999.intent.json", b"product")
+  @fs.write_binary(work + "/oracle", b"payload")
   let observation : TransferFileObservation = {
     directory: None,
     snapshots: [],
@@ -301,7 +288,7 @@ async test "before-response snapshots exclude exactly the current invocation int
   let executor : Executor = {
     invoke: _ => {
       observation.capture()
-      @fs.write_file(work + "/out.bin", b"body")
+      @fs.write_binary(work + "/out.bin", b"body")
       observation.capture()
       {
         run: {
@@ -345,16 +332,16 @@ async test "before-response snapshots exclude exactly the current invocation int
 async test "network evidence cannot replace an existing input or a newly created output" {
   for before in [true, false] {
     let work = @fs.tmpdir(prefix="mooncmd-network-collision-")
-    defer @fs.rmdir(work, recursive=true)
+    defer @fs.remove(work, recursive=true)
     let path = work +
       (if before { "/call-1.intent.json" } else { "/call-0.stdout.bin" })
     if before {
-      @fs.write_file(path, b"original")
+      @fs.write_binary(path, b"original")
     }
     let executor : Executor = {
       invoke: _ => {
         if !before {
-          @fs.write_file(path, b"original")
+          @fs.write_binary(path, b"original")
         }
         {
           run: {
@@ -374,7 +361,7 @@ async test "network evidence cannot replace an existing input or a newly created
     } catch {
       _ => true
     }
-    assert_eq(@fs.read_file(path).binary(), b"original")
+    assert_eq(@fs.read_binary(path), b"original")
     assert_true(rejected)
   }
 }

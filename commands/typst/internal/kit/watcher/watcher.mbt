@@ -3,7 +3,7 @@
 // This can be used to implement `typst watch`-like functionality.
 //
 // Upstream is built on the `notify` crate; here its part is played by
-// `notify.mbt` on `moonbitlang/async`'s `@fs.Watcher`. That makes `update`
+// `notify.mbt` on `moonbitlang/core/async`'s `@fs.Watcher`. That makes `update`
 // and `wait` asynchronous: they have to run inside [`run`].
 
 ///|

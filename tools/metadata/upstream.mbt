@@ -56,9 +56,7 @@ async fn generate_upstream(
   check : Bool,
 ) -> Unit {
   let inventory : OptionInventory = @json.from_json(
-    @json.parse(
-      @fs.read_file("tests/fixtures/oracle/option-spellings.json").text(),
-    ),
+    @json.parse(@fs.read_text("tests/fixtures/oracle/option-spellings.json")),
   )
   guard inventory.commands.length() == declarations.length() else {
     fail("upstream inventory and workspace command lists differ")

@@ -6,22 +6,25 @@ async test "custom request fields retain curl repetition and wget replacement" {
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
       group.add_defer(() => server.close())
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
+        server.run_forever(connection => {
           let fields : Array[String] = []
-          while connection.read_until("\r\n") is Some(line) && line != "" {
+          while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                line != "" {
             if line.to_lower().has_prefix("x-marker:") ||
               line.to_lower().has_prefix("user-agent:") {
               fields.push(line)
             }
           }
           requests.push(fields)
-          connection.write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+          @io.Utf8Writer(connection).write(
+            "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n",
+          )
         })
       })
 
       ignore(
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           DiscardOutput,
           options(headers=[
             @netops.http_header("X-Marker", "first"),
@@ -49,7 +52,7 @@ async test "response fields retain repetition casing and interleaved cookies" {
       )
       let observed : Array[Array[HttpHeader]] = []
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/",
+        "http://127.0.0.1:\{server.local_addr().port}/",
         DiscardOutput,
         options(),
         observer=event => {

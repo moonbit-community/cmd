@@ -164,6 +164,8 @@ moonx cli/tar -cf files.tar --null -T names.list
 
 ## Notes
 
+If writing a new archive or extracted file fails, cleanup removes the incomplete file and leaves directories in place.
+
 Use `-rf archive.tar file` to append, `-uf` for newer files, `-Af` to concatenate and `--delete -f archive.tar member` to remove entries. These operations replace a local uncompressed archive after validating the result. A failed input during append or update leaves both the original archive and the index file intact. `-d` compares regular file bytes and directory kinds. `-W` checks the bytes written. `-h` follows links to regular files. `--one-file-system` requires Linux mount metadata.
 
 `--overwrite` and `-U` replace regular files. `--keep-newer-files` compares modification times to the second. `--backup` creates a separate copy and fails if its name exists. `-p` applies the stored low nine permission bits to files. Ownership and extended metadata remain unavailable.

@@ -120,7 +120,7 @@ async fn expand_glob(pattern : String, context : Context) -> Array[String] {
           resolve_path(context, prefix)
         }
         let names = @fs.readdir(directory, include_hidden=true, sort=false) catch {
-          @os_error.OSError(_) => []
+          @os_error.OsError(_, ..) => []
           error => raise error
         }
         for name in names {

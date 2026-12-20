@@ -11,7 +11,7 @@ priv enum ActiveSource {
 /// Open the next operand only when the parser asks for another byte.
 priv struct Sources {
   inputs : Array[InputSource]
-  stdin : &@io.Reader
+  stdin : &@io.BinaryReader
   report : async (String) -> Unit
   mut index : Int32
   mut active : ActiveSource?
@@ -24,7 +24,7 @@ priv struct Sources {
 ///|
 fn Sources::new(
   inputs : Array[InputSource],
-  stdin : &@io.Reader,
+  stdin : &@io.BinaryReader,
   report : async (String) -> Unit,
 ) -> Sources {
   {
@@ -65,8 +65,7 @@ async fn Sources::next_chunk(self : Sources) -> InputChunk? {
           error => {
             self.status = 2
             let reason = match error {
-              @os_error.OSError(_) as err if err.is_ENOENT() =>
-                "No such file or directory"
+              @os_error.OsError(NotFound, ..) => "No such file or directory"
               _ => error.to_string()
             }
             (self.report)("jq: error: Could not open file \{path}: \{reason}\n")
@@ -78,11 +77,11 @@ async fn Sources::next_chunk(self : Sources) -> InputChunk? {
     }
   }
   if self.chunk.is_empty() {
-    let reader : &@io.Reader = match self.active.unwrap() {
+    let reader : &@io.BinaryReader = match self.active.unwrap() {
       Stdin => self.stdin
       File(file) => file
     }
-    guard reader.read_some(max_len=65536) is Some(chunk) else {
+    guard reader.read() is Some(chunk) else {
       self.close()
       return Some(EndFile)
     }
@@ -151,7 +150,7 @@ priv struct InputCursor {
 ///|
 fn InputCursor::new(
   options : CliOptions,
-  stdin : &@io.Reader,
+  stdin : &@io.BinaryReader,
   report : async (String) -> Unit,
 ) -> InputCursor {
   let sources = Sources::new(options.inputs, stdin, report)

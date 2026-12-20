@@ -33,7 +33,7 @@ priv struct AuthenticationCase {
 ///|
 async fn authentication_cases() -> Array[AuthenticationCase] {
   let source = @json.parse(
-    @fs.read_file("internal/driver/fixtures/authentication.json").text(),
+    @fs.read_text("internal/driver/fixtures/authentication.json"),
   )
   guard source is { "schema": 1, "cases": Array(rows), .. } else {
     fail("frozen authentication corpus required")
@@ -73,9 +73,10 @@ async fn authentication_cases() -> Array[AuthenticationCase] {
 async fn authentication_headers(
   connection : @socket.Tcp,
 ) -> (String, Array[(String, String)]) {
-  let first = connection.read_until("\r\n").unwrap()
+  let first = @io.Utf8Reader(connection).read_until("\r\n").unwrap()
   let fields : Array[(String, String)] = []
-  while connection.read_until("\r\n") is Some(line) && line != "" {
+  while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+        line != "" {
     let split = line.find(":").unwrap()
     fields.push(
       (line[:split].to_owned().to_lower(), line[split + 1:].trim().to_owned()),
@@ -87,19 +88,21 @@ async fn authentication_headers(
 ///|
 async fn check_authentication_case(fixture : AuthenticationCase) -> Unit {
   let directory = @fs.tmpdir(prefix="wget-authentication")
-  defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
+  defer @fs.remove(directory, recursive=true)
   let body = Bytes::from_array([0, 1, 2, 65, 66, 67, 255, 13, 10])
-  @fs.write_file(directory + "/body.bin", body)
+  @fs.write_binary(directory + "/body.bin", body)
   let output = directory + "/output"
   let requests : Array[String] = []
   @async.with_task_group(group => {
     let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => server.close())
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
+      server.run_forever(connection => {
         let (tunnel, _) = authentication_headers(connection)
         assert_true(tunnel.has_prefix("CONNECT "))
-        connection.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+        @io.Utf8Writer(connection).write(
+          "HTTP/1.1 200 Connection Established\r\n\r\n",
+        )
         let (start, fields) = authentication_headers(connection)
         let parts = start.split(" ").to_array()
         assert_eq(parts.length(), 3)
@@ -166,7 +169,7 @@ async fn check_authentication_case(fixture : AuthenticationCase) -> Unit {
         } else {
           "ok\n"
         }
-        connection.write(
+        @io.Utf8Writer(connection).write(
           "HTTP/1.1 " +
           status +
           "\r\n" +
@@ -205,23 +208,15 @@ async fn check_authentication_case(fixture : AuthenticationCase) -> Unit {
     }
     let status = run(options, lookup_env=name => {
       if name == "http_proxy" {
-        Some("http://127.0.0.1:" + server.addr.port().to_string())
+        Some("http://127.0.0.1:" + server.local_addr().port.to_string())
       } else {
         None
       }
     })
     assert_eq(status, fixture.expected.status, msg=fixture.label)
-    assert_eq(
-      @fs.read_file(output).text(),
-      fixture.expected.stdout,
-      msg=fixture.label,
-    )
+    assert_eq(@fs.read_text(output), fixture.expected.stdout, msg=fixture.label)
     assert_eq(requests, fixture.expected.requests, msg=fixture.label)
-    assert_eq(
-      @fs.read_file(directory + "/body.bin").binary(),
-      body,
-      msg=fixture.label,
-    )
+    assert_eq(@fs.read_binary(directory + "/body.bin"), body, msg=fixture.label)
     let entries = @fs.readdir(directory, sort=true, include_hidden=true)
     entries.sort_by((left, right) => left.lexical_compare(right))
     assert_eq(

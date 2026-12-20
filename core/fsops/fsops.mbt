@@ -91,7 +91,7 @@ pub fn destination_in(directory : String, source : String) -> String {
 pub async fn kind_if_exists(path : String) -> @fs.FileKind? {
   let path = @platform.normalize_input_separators(path)
   try @fs.kind(path, follow_symlink=false) catch {
-    @os_error.OSError(_) as err if err.is_ENOENT() => None
+    @os_error.OsError(NotFound, ..) => None
     err => raise err
   } noraise {
     kind => Some(kind)
@@ -104,8 +104,7 @@ pub async fn kind_if_exists(path : String) -> @fs.FileKind? {
 pub async fn output_identity(path : String) -> @xfs.FileIdentity? {
   let path = @platform.normalize_input_separators(path)
   let _ = @fs.kind(path, follow_symlink=true) catch {
-    @os_error.OSError(_) as err if err.is_ENOENT() || err.is_ENOTDIR() =>
-      return None
+    @os_error.OsError(NotFound | NotDirectory, ..) => return None
     err => raise err
   }
   guard @xfs.identity(path) is Some(id) else {
@@ -159,6 +158,24 @@ pub async fn ensure_not_nested_destination(
 }
 
 ///|
+/// A temporary file may already be gone. The file-only operation also
+/// refuses a directory swapped in between closing and removing the file.
+pub async fn remove_file_if_exists(path : String) -> Unit nocancel {
+  let path = @platform.normalize_input_separators(path)
+  @xfs.remove_file(path) catch {
+    error =>
+      @async.protect_from_cancel(() => {
+        match kind_if_exists(path) {
+          None => ()
+          Some(Directory) =>
+            raise FsOpError("temporary path is a directory: '\{path}'")
+          Some(_) => raise error
+        }
+      })
+  }
+}
+
+///|
 pub async fn remove_path(path : String, recursive : Bool) -> Unit {
   let path = @platform.normalize_input_separators(path)
   match @fs.kind(path, follow_symlink=false) {
@@ -166,18 +183,9 @@ pub async fn remove_path(path : String, recursive : Bool) -> Unit {
       if !recursive {
         raise FsOpError("cannot remove directory without recursion: '\{path}'")
       }
-      let entries = @fs.readdir(
-        path,
-        include_hidden=true,
-        include_special=false,
-        sort=false,
-      )
-      for entry in entries {
-        remove_path(path_in(path, entry), true)
-      }
-      @fs.rmdir(path)
+      @dir.remove(path, recursive=true)
     }
-    _ => @fs.remove(path)
+    _ => @xfs.remove_file(path)
   }
 }
 

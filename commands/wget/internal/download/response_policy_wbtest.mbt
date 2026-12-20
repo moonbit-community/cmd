@@ -8,7 +8,7 @@ async test "Wget HEAD partial responses require an actual Range request" {
         )
         let success = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             DiscardOutput,
             options(
               request_method=Head,
@@ -43,7 +43,7 @@ async test "wget accepts EOF after a partial first field without delivering body
     @async.with_task_group(group => {
       let server = serve_raw_response(group, "HTTP/1.1 200 OK\r\nContent-Len")
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/",
+        "http://127.0.0.1:\{server.local_addr().port}/",
         DiscardOutput,
         options(),
       )
@@ -71,7 +71,7 @@ async test "Wget accepts EOF in chunk data or trailers and rejects it in size li
         )
         let result = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             DiscardOutput,
             options(),
           )
@@ -105,9 +105,7 @@ async test "Wget 416 preserves outputs independently of range metadata or resume
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wget-416-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for range in ["bytes */6", "bytes */bad", "missing"] {
         for prefix in [Some("abc"), Some("abcdef"), Some("abcdefg"), None] {
@@ -115,7 +113,7 @@ async test "Wget 416 preserves outputs independently of range metadata or resume
             @fs.remove(path)
           }
           if prefix is Some(prefix) {
-            @fs.write_file(path, prefix)
+            @fs.write_text(path, prefix)
           }
           let server = serve_raw_response(
             group,
@@ -128,7 +126,7 @@ async test "Wget 416 preserves outputs independently of range metadata or resume
             "Content-Length: 0\r\n\r\n",
           )
           let result = transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Append,
@@ -144,7 +142,7 @@ async test "Wget 416 preserves outputs independently of range metadata or resume
           assert_eq(result.received, 0L)
           assert_eq(@fs.exists(path), prefix is Some(_))
           if prefix is Some(prefix) {
-            assert_eq(@fs.read_file(path).text(), prefix)
+            assert_eq(@fs.read_text(path), prefix)
           }
         }
       }
@@ -157,11 +155,9 @@ async test "Wget range mismatch is a receive failure and a complete shorter resp
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wget-range--")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
-      @fs.write_file(path, "preserve")
+      @fs.write_text(path, "preserve")
       for
         (response, success) in [
           (
@@ -177,7 +173,7 @@ async test "Wget range mismatch is a receive failure and a complete shorter resp
         let server = serve_raw_response(group, response)
         let actual_success = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Append,
@@ -196,7 +192,7 @@ async test "Wget range mismatch is a receive failure and a complete shorter resp
           _ => true
         }
         assert_eq(actual_success, success)
-        assert_eq(@fs.read_file(path).text(), "preserve")
+        assert_eq(@fs.read_text(path), "preserve")
       }
     })
   })

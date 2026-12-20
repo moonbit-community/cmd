@@ -4,7 +4,7 @@ async fn split_fixture(
   args : Array[String],
 ) -> (Int32, Array[(String, Bytes)]) {
   let directory = @fs.tmpdir(prefix="split-test-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let parsed = @args.parse([..args, "-", directory + "/p"], option_specs())
   let reader = @io.MemoryReader(writer => writer.write(input))
   defer reader.close()
@@ -17,7 +17,7 @@ async fn split_fixture(
   }
   let files : Array[(String, Bytes)] = []
   for name in @fs.readdir(directory, sort=true) {
-    files.push((name, @fs.read_file(directory + "/" + name).binary()))
+    files.push((name, @fs.read_binary(directory + "/" + name)))
   }
   (status, files)
 }

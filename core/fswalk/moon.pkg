@@ -1,9 +1,8 @@
 import {
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async/fs",
   "cli/core/bytere",
   "cli/core/stream",
   "cli/core/pathresolve",
-  "moonbitlang/core/async/fs" @binary_fs,
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/async/os_error",
@@ -14,8 +13,7 @@ import {
 }
 
 import {
-  "moonbitlang/async",
-  "moonbitlang/core/async" @current,
+  "moonbitlang/core/async",
 } for "test"
 
 supported_targets = "wasm"

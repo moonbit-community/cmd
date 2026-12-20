@@ -99,7 +99,7 @@ async fn run_real_local_contracts(
   }
   let local_manifest = output + "/local-cases.json"
   let descriptors = @json.parse(
-    @fs.read_file(real_registry_path("tests/cases/manifest.json")).text(),
+    @fs.read_text(real_registry_path("tests/cases/manifest.json")),
   )
   write_json(local_manifest, {
     "schema": 2,
@@ -130,10 +130,10 @@ async fn run_real_local_contracts(
     @process.run(
       driver,
       args,
-      stdout=capture,
-      stderr=capture,
+      stdout=Shared(capture),
+      stderr=Shared(capture),
       cancel_handler=@process.hard_cancel(),
-    )
+    ).exit_code
   })
   guard status == Some(0) else {
     fail(
@@ -145,13 +145,11 @@ async fn run_real_local_contracts(
     local_manifest_sha,
     msg="local case manifest changed during execution",
   )
-  let run = @json.parse(
-    @fs.read_file(output + "/local-contracts/run.json").text(),
-  )
+  let run = @json.parse(@fs.read_text(output + "/local-contracts/run.json"))
   guard real_field(run, "failed") == Json(0) else {
     fail("local correctness run contains failure")
   }
-  let actual = @fs.read_file(output + "/local-contracts/summary.jsonl").text()
+  let actual = @fs.read_text(output + "/local-contracts/summary.jsonl")
   guard real_field(run, "results_sha256") ==
     Json(@harness.sha256_bytes(@utf8.encode(actual))) else {
     fail("local correctness result hash differs")

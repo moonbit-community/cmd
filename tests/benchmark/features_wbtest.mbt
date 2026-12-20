@@ -17,7 +17,7 @@ fn feature_histogram(value : Json, key : String) -> Array[Json] raise {
 ///|
 async test "observed feature histograms retain both row and complete-byte weights" {
   let root = @fs.tmpdir(prefix="cmd-feature-weights-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/mixed"
   let text = "\n" +
     "a".repeat(128) +
@@ -26,7 +26,7 @@ async test "observed feature histograms retain both row and complete-byte weight
     "\n" +
     "d".repeat(1025) +
     "\n"
-  @fs.write_file(path, text)
+  @fs.write_text(path, text)
   let observed = observe_benchmark_features(path)
   assert_eq(feature_field(observed, "bytes"), Json(1289L))
   assert_eq(feature_field(observed, "sha256"), Json(@harness.sha256_file(path)))
@@ -48,7 +48,7 @@ async test "observed feature histograms retain both row and complete-byte weight
     assert_eq(feature_field(bins[index], "bytes"), Json(bytes))
     assert_eq(feature_field(bins[index], "payload_bytes"), Json(payload))
   }
-  @fs.write_file(root + "/empty", b"")
+  @fs.write_binary(root + "/empty", b"")
   let empty = feature_field(
     observe_benchmark_features(root + "/empty"),
     "records",
@@ -61,9 +61,9 @@ async test "observed feature histograms retain both row and complete-byte weight
 ///|
 async test "observed markers cross read boundaries and long records retain all bytes" {
   let root = @fs.tmpdir(prefix="cmd-feature-boundaries-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/split-marker"
-  @fs.write_file(path, "x".repeat(65534) + "needle\nnexneedle")
+  @fs.write_text(path, "x".repeat(65534) + "needle\nnexneedle")
   let observed = observe_benchmark_features(path)
   assert_eq(feature_field(observed, "bytes"), Json(65550L))
   let marker = feature_field(observed, "literal_marker")
@@ -83,7 +83,7 @@ async test "observed markers cross read boundaries and long records retain all b
   assert_eq(feature_field(bins[3], "bytes"), Json(65541L))
   let long = root + "/long"
   let bytes = Bytes::make(196613, b'z')
-  @fs.write_file(long, bytes)
+  @fs.write_binary(long, bytes)
   let observed = observe_benchmark_features(long)
   assert_eq(feature_field(observed, "bytes"), Json(196613L))
   assert_eq(
@@ -106,9 +106,9 @@ async test "observed markers cross read boundaries and long records retain all b
 ///|
 async test "observed binary bytes and unterminated tails remain byte based" {
   let root = @fs.tmpdir(prefix="cmd-feature-binary-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/binary"
-  @fs.write_file(path, b"\x00\xff \t\r\n\x80")
+  @fs.write_binary(path, b"\x00\xff \t\r\n\x80")
   let observed = observe_benchmark_features(path)
   let distribution = feature_field(observed, "byte_distribution")
   for
@@ -138,7 +138,7 @@ async test "observed binary bytes and unterminated tails remain byte based" {
 ///|
 async test "observed SHA record runs distinguish repetition from distinct records" {
   let root = @fs.tmpdir(prefix="cmd-feature-runs-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   for
     (name, bytes, runs, max_run, pairs, distinct) in [
       ("repeated", b"same\nsame\nother\nother\nother\nsame", 3L, 3L, 3L, 2),
@@ -147,7 +147,7 @@ async test "observed SHA record runs distinguish repetition from distinct record
       ),
     ] {
     let path = root + "/" + name
-    @fs.write_file(path, bytes)
+    @fs.write_binary(path, bytes)
     let repetition = feature_field(
       observe_benchmark_features(path),
       "record_repetition",
@@ -165,7 +165,7 @@ async test "observed SHA record runs distinguish repetition from distinct record
     assert_eq(feature_field(repetition, "distinct_records_exact"), Json(true))
   }
   let path = root + "/capacity"
-  @fs.write_file(
+  @fs.write_text(
     path,
     Array::makei(4100, index => index.to_string()).join("\n"),
   )
@@ -189,23 +189,23 @@ async test "observed SHA record runs distinguish repetition from distinct record
 ///|
 async test "frozen input feature caching preserves actual identity and rejects malformed evidence" {
   let root = @fs.tmpdir(prefix="cmd-feature-cache-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/frozen"
-  @fs.write_file(path, b"needle\nneedle")
+  @fs.write_binary(path, b"needle\nneedle")
   let encoder_metadata : Json = {
     "deflate_block": "fixed",
     "source_validated": true,
   }
-  @fs.write_file(path + ".features.json", encoder_metadata.stringify())
+  @fs.write_text(path + ".features.json", encoder_metadata.stringify())
   let observed = ensure_benchmark_features(path)
   assert_true(@fs.exists(path + ".observed-features.json"))
   assert_eq(
-    @json.parse(@fs.read_file(path + ".features.json").text()),
+    @json.parse(@fs.read_text(path + ".features.json")),
     encoder_metadata,
   )
   assert_eq(ensure_benchmark_features(path), observed)
   assert_eq(feature_field(observed, "sha256"), Json(@harness.sha256_file(path)))
-  @fs.write_file(path + ".observed-features.json", "{}")
+  @fs.write_text(path + ".observed-features.json", "{}")
   let accepted = try {
     ignore(ensure_benchmark_features(path))
     true

@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.92",
+  "core_version": "0.11.93",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -182,7 +182,7 @@
     {
       "name": "csplit",
       "package_name": "cli/csplit",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -202,7 +202,7 @@
     {
       "name": "curl",
       "package_name": "cli/curl",
-      "version": "0.2.32",
+      "version": "0.2.33",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -701,7 +701,7 @@
     {
       "name": "ln",
       "package_name": "cli/ln",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1175,7 +1175,7 @@
     {
       "name": "sort",
       "package_name": "cli/sort",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1301,7 +1301,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.29",
+      "version": "0.1.30",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1557,7 +1557,7 @@
     {
       "name": "unlink",
       "package_name": "cli/unlink",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1569,7 +1569,7 @@
     {
       "name": "unzip",
       "package_name": "cli/unzip",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [
@@ -1621,7 +1621,7 @@
     {
       "name": "wget",
       "package_name": "cli/wget",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1730,7 +1730,7 @@
     {
       "name": "zip",
       "package_name": "cli/zip",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [

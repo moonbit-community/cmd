@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
 }
 ----
@@ -39,27 +39,30 @@ async fn main {
   }
   let workspace = @fs.realpath(".")
   let reports = workspace + "/test-reports/resources-linux"
-  @fs.mkdir(reports, recursive=true, allow_exist=false)
+  @fs.mkdir(reports, recursive=true, allow_existing=false)
   let prefix = reports + "/oracle"
   @fs.mkdir(prefix)
-  defer @async.protect_from_cancel(() => @fs.rmdir(prefix, recursive=true))
+  defer @fs.remove(prefix, recursive=true)
   {
-    let created = @shell.Cmd("docker", ["create", image]).output()
-    created.check()
-    let container = created.stdout().trim().to_owned()
-    defer @async.protect_from_cancel(() => {
-      @shell.Cmd("docker", ["rm", container], stdout=Inherit, stderr=Inherit).run()
+    let created = @process.run("docker", ["create", image], stdout=Collect, accepted_exit_code=code => {
+      code == 0
     })
-    @shell.Cmd(
-      "docker",
-      ["cp", container + ":/oracle/.", prefix],
-      stdout=Inherit,
-      stderr=Inherit,
-    ).run()
+    let container = created.stdout_text().trim().to_owned()
+    defer @async.protect_from_cancel(() => {
+      @process.run("docker", ["rm", container], accepted_exit_code=code => {
+        code == 0
+      })
+      |> ignore
+    })
+    @process.run("docker", ["cp", container + ":/oracle/.", prefix], accepted_exit_code=code => {
+      code == 0
+    })
+    |> ignore
   }
-  let located = @shell.Cmd("which", ["moonrun"]).output()
-  located.check()
-  let moonrun = @fs.realpath(located.stdout().trim())
+  let located = @process.run("which", ["moonrun"], stdout=Collect, accepted_exit_code=code => {
+    code == 0
+  })
+  let moonrun = @fs.realpath(located.stdout_text().trim())
   let previous = @env.get_env_var("LD_LIBRARY_PATH").unwrap_or("")
   let libraries = prefix +
     "/lib:" +
@@ -76,7 +79,7 @@ async fn main {
     "moonrun": moonrun,
     "LD_LIBRARY_PATH": libraries,
   }
-  @fs.write_file(reports + "/setup.json", metadata.stringify(indent=2) + "\n")
+  @fs.write_text(reports + "/setup.json", metadata.stringify(indent=2) + "\n")
   let profile = @env.get_env_var("CMD_TEST_PROFILE").unwrap_or("debug")
   guard ["debug", "release"].contains(profile) else {
     fail("unknown test-tool profile")
@@ -100,7 +103,10 @@ async fn main {
     if profile == "release" {
       build.push("--release")
     }
-    @shell.Cmd("moon", build, cwd=workspace, stdout=Inherit, stderr=Inherit).run()
+    @process.run("moon", build, cwd=workspace, accepted_exit_code=code => {
+      code == 0
+    })
+    |> ignore
   }
   let results : Array[Json] = []
   let mut failures = 0
@@ -111,15 +117,15 @@ async fn main {
     let status = try {
       let code = if name == "performance" {
         let parent = @fs.tmpdir(prefix="cmd-benchmark-corpora-")
-        defer @async.protect_from_cancel(() => @fs.rmdir(parent, recursive=true))
+        defer @fs.remove(parent, recursive=true)
         let corpus = parent + "/inputs"
-        @shell.Cmd(
+        @process.run(
           "moon",
           ["run", "tools/corpus.mbtx", "--", corpus, "--download"],
-          stdout=Inherit,
-          stderr=Inherit,
-        ).run()
-        @shell.Cmd(
+          accepted_exit_code=code => code == 0,
+        )
+        |> ignore
+        @process.run(
           "moon",
           [
             "run",
@@ -130,13 +136,11 @@ async fn main {
             prefix + "/bin",
             selected_commands,
           ],
-          env=Map([
+          extra_env=Map([
             ("LD_LIBRARY_PATH", libraries),
             ("CMD_BENCH_CORPUS_ROOT", corpus),
           ]),
-          stdout=Inherit,
-          stderr=Inherit,
-        ).status()
+        ).exit_code
       } else {
         let args = [..common, "--report-dir", reports + "/" + name, ..options]
         if !selected_commands.is_empty() {
@@ -146,18 +150,16 @@ async fn main {
             "--commands", "rev,split,csplit,tac,column,sort,diff,cut,uniq,wc",
           ])
         }
-        @shell.Cmd(
+        @process.run(
           observer,
           args,
-          env=Map([("LD_LIBRARY_PATH", libraries)]),
-          stdout=Inherit,
-          stderr=Inherit,
-        ).status()
+          extra_env=Map([("LD_LIBRARY_PATH", libraries)]),
+        ).exit_code
       }
       Some(code)
     } catch {
       error => {
-        @fs.write_file(reports + "/" + name + "-error.txt", error.to_string())
+        @fs.write_text(reports + "/" + name + "-error.txt", error.to_string())
         None
       }
     }
@@ -165,7 +167,7 @@ async fn main {
       "profile": name,
       "status": status.map(code => Json(code)).unwrap_or(Json::null()),
     })
-    @fs.write_file(
+    @fs.write_text(
       reports + "/profiles.json",
       Json(results).stringify(indent=2) + "\n",
     )

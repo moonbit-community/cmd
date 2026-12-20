@@ -39,16 +39,12 @@ async fn read_variable(path : String, first : Int64, last : Int64) -> Bytes {
     None
   } else {
     Some(@fs.open(path, mode=ReadOnly)) catch {
-      @os_error.OSError(code, ..) as err => {
+      @os_error.OsError(kind, ..) as err => {
         let prefix = "Failed to open " + path
-        let detail = if err.is_ENOENT() {
-          prefix + ": No such file or directory"
-        } else if err.is_ENOTDIR() {
-          prefix + ": Not a directory"
-        } else if err.is_EACCES() {
-          prefix + ": Permission denied"
-        } else {
-          @os_error.OSError(code, context=prefix).to_string()
+        let detail = match kind {
+          NotFound | NotDirectory | AccessDenied =>
+            prefix + ": " + @pathresolve.error_text(err)
+          _ => err.wrap_context(_ => prefix).to_string()
         }
         raise VariableRead(Some(detail))
       }
@@ -56,13 +52,14 @@ async fn read_variable(path : String, first : Int64, last : Int64) -> Bytes {
     }
   }
   defer (if file is Some(f) { f.close() })
-  let reader : &@io.Reader = match file {
-    Some(f) => (f : &@io.Reader)
-    None => (@stdio.stdin : &@io.Reader)
+  let reader : &@io.BinaryReader = match file {
+    Some(f) if first > 0L => (f.at(first) : &@io.BinaryReader)
+    Some(f) => (f : &@io.BinaryReader)
+    None => (@stdio.stdin : &@io.BinaryReader)
   }
   try {
     if first == 0L && last == @int64.MAX_VALUE {
-      return reader.read_all().binary()
+      return reader.read_all()
     }
     // curl's stdin range consumes whole 4096-byte blocks, leaving later blocks for subsequent options.
     let buffer = FixedArray::make(4096, b'\x00')
@@ -71,16 +68,7 @@ async fn read_variable(path : String, first : Int64, last : Int64) -> Bytes {
     while offset <= last {
       let mut size = 0
       while size < buffer.length() {
-        let n = if first > 0L && file is Some(f) {
-          f.read_at(
-            buffer,
-            position=offset + size.to_int64(),
-            offset=size,
-            len=buffer.length() - size,
-          )
-        } else {
-          reader.read(buffer, offset=size, max_len=buffer.length() - size)
-        }
+        let n = reader.read_into(buffer.mut_view(start=size))
         if n == 0 {
           break
         }
@@ -101,7 +89,8 @@ async fn read_variable(path : String, first : Int64, last : Int64) -> Bytes {
     }
     out.to_bytes()
   } catch {
-    @os_error.OSError(_, ..) => raise VariableRead(None)
+    @io.ReaderError::TransportError(@os_error.OsError(_), ..) =>
+      raise VariableRead(None)
     err => raise err
   }
 }

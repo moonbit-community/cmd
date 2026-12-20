@@ -1,6 +1,6 @@
 ///|
 async fn wc_stdin_width(root : String, work : String) -> Unit {
-  @fs.write_file(work + "/counts", "one\ntwo\nthree\n")
+  @fs.write_text(work + "/counts", "one\ntwo\nthree\n")
   for
     (args, expected) in [
       ([], b" 3  3 14\n"),
@@ -43,7 +43,7 @@ async fn sed_shared_pipe(root : String, work : String) -> Unit {
 
 ///|
 async fn head_shared_stdin(root : String, work : String) -> Unit {
-  @fs.write_file(work + "/input", "skip\none\ntwo\nend")
+  @fs.write_text(work + "/input", "skip\none\ntwo\nend")
   for
     (args, expected) in [
       (["-n1"], b"one\n|two\nend"),
@@ -81,7 +81,7 @@ async fn grep_shared_stdin(root : String, work : String) -> Unit {
         b"a\nb\n--\nb\na\n|a\nd\n",
       ),
     ] {
-    @fs.write_file(work + "/input", input)
+    @fs.write_binary(work + "/input", input)
     let result = @harness.run(
       "/bin/sh",
       [
@@ -97,7 +97,7 @@ async fn grep_shared_stdin(root : String, work : String) -> Unit {
     assert_eq(result.stderr, b"")
     assert_eq(result.stdout, expected)
   }
-  @fs.write_file(work + "/input", "a\nb\na\nd\n")
+  @fs.write_text(work + "/input", "a\nb\na\nd\n")
   let positioned = @harness.run(
     "/bin/sh",
     [
@@ -125,8 +125,8 @@ async fn grep_shared_stdin(root : String, work : String) -> Unit {
 
 ///|
 async fn rg_implicit_inputs(root : String, work : String) -> Unit {
-  @fs.write_file(work + "/input", "needle on stdin\n")
-  @fs.write_file(work + "/only.dat", "needle in directory\n")
+  @fs.write_text(work + "/input", "needle on stdin\n")
+  @fs.write_text(work + "/only.dat", "needle in directory\n")
   for
     (path, expected) in [
       ("input", b"needle on stdin\n"),
@@ -156,7 +156,7 @@ async fn rg_implicit_inputs(root : String, work : String) -> Unit {
 async fn follow_interval_scenario(root : String, work : String) -> Unit {
   for (label, interval) in [("fast", "0.05"), ("slow", "2")] {
     let source = work + "/" + label
-    @fs.write_file(source, "ready\n")
+    @fs.write_text(source, "ready\n")
     @async.with_task_group(group => {
       let (reader, stdout) = @process.read_from_process()
       defer reader.close()
@@ -171,20 +171,20 @@ async fn follow_interval_scenario(root : String, work : String) -> Unit {
         cancel_handler=@process.hard_cancel(),
       )
       assert_eq(
-        @async.with_timeout(5000, () => reader.read_until("\n")),
+        @async.with_timeout(5000, () => reader.text.read_until("\n")),
         Some("ready"),
       )
       let start = @async.now()
       let writer = @fs.open(source, mode=WriteOnly, append=true)
-      writer.write("later\n")
+      writer.text.write("later\n")
       writer.close()
       assert_true(@async.now() - start < 250L, msg="append readiness window")
-      let next = @async.with_timeout(5000, () => reader.read_until("\n"))
+      let next = @async.with_timeout(5000, () => reader.text.read_until("\n"))
       let elapsed = @async.now() - start
       child.cancel()
       child.wait() |> ignore
-      assert_eq(reader.read_all().binary(), b"")
-      let errors = @fs.read_file(stderr_path).text()
+      assert_eq(reader.read_all(), b"")
+      let errors = @fs.read_text(stderr_path)
       let actual : Json = {
         "record": next.map(value => Json(value)).unwrap_or(Json::null()),
         "stderr": errors,
@@ -193,7 +193,7 @@ async fn follow_interval_scenario(root : String, work : String) -> Unit {
         } else {
           elapsed >= 1400L && elapsed < 5000L
         },
-        "retained": @fs.read_file(source).text(),
+        "retained": @fs.read_text(source),
       }
       let expected : Json = {
         "record": "later",
@@ -201,7 +201,7 @@ async fn follow_interval_scenario(root : String, work : String) -> Unit {
         "interval_effect": true,
         "retained": "ready\nlater\n",
       }
-      @fs.write_file(
+      @fs.write_text(
         work + "/../tail-" + label + ".timing.json",
         ({ "elapsed_ms": elapsed, "requested_seconds": interval } : Json).stringify(
           indent=2,
@@ -243,7 +243,7 @@ async fn failure_prefix_scenario(root : String, work : String) -> Unit {
     "gzip/truncated-prefix", "gzip", gzip_actual, gzip_expected,
   )
 
-  @fs.write_file(work + "/short", "a\n")
+  @fs.write_text(work + "/short", "a\n")
   assert_false(@fs.exists(work + "/missing"))
   let wc = scenario_run(work, root, "wc", ["-l", "short", "missing"], cwd=work)
   let wc_message = @harness.scenario_text(wc.stderr)
@@ -252,7 +252,7 @@ async fn failure_prefix_scenario(root : String, work : String) -> Unit {
     "stdout": @harness.scenario_text(wc.stdout),
     "missing_operand": wc_message.has_prefix("wc: missing:") &&
     wc_message.has_suffix("\n"),
-    "retained": @fs.read_file(work + "/short").text(),
+    "retained": @fs.read_text(work + "/short"),
   }
   let wc_expected : Json = {
     "status": 1,
@@ -264,7 +264,7 @@ async fn failure_prefix_scenario(root : String, work : String) -> Unit {
 
   @harness.assert_observation("wc/error-prefix", "wc", wc_actual, wc_expected)
 
-  @fs.write_file(work + "/hay", "source\n")
+  @fs.write_text(work + "/hay", "source\n")
   let rg = scenario_run(
     work,
     root,
@@ -279,7 +279,7 @@ async fn failure_prefix_scenario(root : String, work : String) -> Unit {
     "stdout": @harness.scenario_text(rg.stdout),
     "child_error": rg_message.contains("preprocessor failed") &&
     rg_message.has_suffix("\n"),
-    "retained": @fs.read_file(work + "/hay").text(),
+    "retained": @fs.read_text(work + "/hay"),
   }
   let rg_expected : Json = {
     "status": 2,

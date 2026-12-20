@@ -375,7 +375,7 @@ async fn LinkConversion::rewrite(
   url : String,
   files : Map[String, String],
 ) -> Unit {
-  let source = @fs.read_file(path).binary()
+  let source = @fs.read_binary(path)
   let text = @utf8.decode(source)
   let converted = StringBuilder()
   let mut cursor = 0
@@ -417,13 +417,13 @@ async fn LinkConversion::rewrite(
   converted.write_view(text[cursor:])
   let temporary = path + ".tmp-" + @async.now().to_string()
   let output = @fsops.open_output(temporary, CreateNew)
-  errdefer @fs.remove(temporary)
+  errdefer @fsops.remove_file_if_exists(temporary)
   {
     defer output.close()
-    output.write(converted.to_string())
+    output.text.write(converted.to_string())
   }
   if self.backup {
-    @fs.write_file(path + ".orig", source, create_mode=CreateNew)
+    @fs.write_binary(path + ".orig", source, create_mode=CreateNew)
   }
   @fs.rename(temporary, path, replace=true)
 }

@@ -3,7 +3,7 @@ async test "wasm: unsupported operations" {
   // Removal and child processes are now public Wasm operations. Detection and
   // readlink remain explicit boundaries instead of the old fabricated false.
   let root = @fs.tmpdir(prefix="rg-wasm-capabilities-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @sys.write_file(root + "/file", b"data")
   @sys.remove_file(root + "/file")
   assert_false(@sys.path_exists(root + "/file"))

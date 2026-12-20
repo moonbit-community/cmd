@@ -8,7 +8,7 @@ async test "transfer timeouts identify stalled request headers and body phases" 
     }
     let artifact = @fs.realpath(program)
     let directory = @fs.tmpdir(prefix="netops-timeout-phase-child-")
-    defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
+    defer @fs.remove(directory, recursive=true)
     let directory = @fs.realpath(directory)
     let marker = directory + "/completed"
     let stdout_path = directory + "/stdout"
@@ -17,8 +17,7 @@ async test "transfer timeouts identify stalled request headers and body phases" 
     // The empty pipe stays open until the child has exited. Request timeout is
     // therefore caused by real stdin input, independently of socket buffering.
     defer writer.close()
-    let stdout = @process.redirect_to_file(stdout_path)
-    let stderr = @process.redirect_to_file(stderr_path)
+    defer input.close()
     let environment : Map[String, String] = Map([])
     environment[marker_name] = directory
     let wasm = artifact.has_suffix(".wasm")
@@ -37,23 +36,23 @@ async test "transfer timeouts identify stalled request headers and body phases" 
           artifact
         },
         args,
-        stdin=input,
-        stdout~,
-        stderr~,
+        stdin=Shared(input),
+        stdout=ToFile(stdout_path),
+        stderr=ToFile(stderr_path),
         extra_env=environment,
         no_console_window=true,
         cancel_handler=@process.hard_cancel(),
-      )
+      ).exit_code
     })
     // A generated test driver can exit successfully after reporting a failed
     // assertion, so require a fresh marker written after every child assertion.
     guard status == Some(0) &&
       @fs.exists(marker) &&
-      @fs.read_file(marker).binary() == completed else {
+      @fs.read_binary(marker) == completed else {
       fail(
         "isolated timeout phase test did not complete: \{Repr(status)}\n" +
-        @fs.read_file(stdout_path).text() +
-        @fs.read_file(stderr_path).text(),
+        @fs.read_text(stdout_path) +
+        @fs.read_text(stderr_path),
       )
     }
     return
@@ -63,9 +62,7 @@ async test "transfer timeouts identify stalled request headers and body phases" 
   @async.with_timeout(15000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-timeout-phases-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let phases : Array[@netops.TransferPhase] = [
         Request,
         ResponseHeaders,
@@ -80,14 +77,15 @@ async test "transfer timeouts identify stalled request headers and body phases" 
         let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
         group.add_defer(() => server.close())
         group.spawn_bg(no_wait=true, () => {
-          server.run_forever((connection, _) => {
+          server.run_forever(connection => {
             let request = StringBuilder()
-            while connection.read_until("\r\n") is Some(line) && line != "" {
+            while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                  line != "" {
               request.write_string(line + "\r\n")
             }
             headers_seen.push(request.to_string())
             if phase == ResponseBody {
-              connection.write(
+              @io.Utf8Writer(connection).write(
                 "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nabc",
               )
             }
@@ -103,7 +101,7 @@ async test "transfer timeouts identify stalled request headers and body phases" 
         }
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/stall",
+            "http://127.0.0.1:\{server.local_addr().port}/stall",
             FileOutput(
               path~,
               mode=Truncate,
@@ -141,12 +139,12 @@ async test "transfer timeouts identify stalled request headers and body phases" 
         assert_true(failure)
         assert_eq(headers_seen.length(), 1)
         if phase == ResponseBody {
-          assert_eq(@fs.read_file(path).binary(), b"abc")
+          assert_eq(@fs.read_binary(path), b"abc")
         } else {
           assert_false(@fs.exists(path))
         }
       }
     })
   })
-  @fs.write_file(marker, completed)
+  @fs.write_binary(marker, completed)
 }

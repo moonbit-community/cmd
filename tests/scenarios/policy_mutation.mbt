@@ -6,10 +6,10 @@ async fn check_mutation_policy(
   let fixture = root_path(run.work, "write-fixture-runner")
   @fs.mkdir(fixture)
   @fs.mkdir(root_path(fixture, "empty-dir"))
-  @fs.write_file(root_path(fixture, "source"), b"policy-fixture\n")
-  @fs.write_file(root_path(fixture, "backup-target"), b"old-target\n")
-  @fs.write_file(root_path(fixture, "movable"), b"move-me\n")
-  @fs.write_file(root_path(fixture, "removable"), b"remove-me\n")
+  @fs.write_binary(root_path(fixture, "source"), b"policy-fixture\n")
+  @fs.write_binary(root_path(fixture, "backup-target"), b"old-target\n")
+  @fs.write_binary(root_path(fixture, "movable"), b"move-me\n")
+  @fs.write_binary(root_path(fixture, "removable"), b"remove-me\n")
   expect_denied(
     run,
     "read-workspace.json",
@@ -93,8 +93,7 @@ async fn check_mutation_policy(
     )
   }
   record_result(
-    @fs.read_file(root_path(fixture, "backup-target")).binary() ==
-    b"old-target\n" &&
+    @fs.read_binary(root_path(fixture, "backup-target")) == b"old-target\n" &&
     !@fs.exists(root_path(fixture, "backup-target.~1~")),
     "cp backup: denied operation changed target or left a backup",
     failures,
@@ -150,8 +149,7 @@ async fn check_mutation_policy(
   )
   record_result(
     !@fs.exists(root_path(fixture, "backup-target.~1~")) &&
-    @fs.read_file(root_path(fixture, "backup-target")).binary() ==
-    b"old-target\n",
+    @fs.read_binary(root_path(fixture, "backup-target")) == b"old-target\n",
     "cp backup: unsupported overwrite must preserve target and avoid backup mutation",
     failures,
   )
@@ -170,7 +168,7 @@ async fn check_mutation_policy(
       failures,
     )
     record_result(
-      @fs.read_file(root_path(fixture, "source")).text() == "policy-fixture\n",
+      @fs.read_text(root_path(fixture, "source")) == "policy-fixture\n",
       "chmod: unsupported operation changed fixture contents",
       failures,
     )
@@ -235,8 +233,7 @@ async fn check_mutation_policy(
     )
   }
   record_result(
-    @fs.read_file(root_path(fixture, "allowed-copy")).text() ==
-    "policy-fixture\n",
+    @fs.read_text(root_path(fixture, "allowed-copy")) == "policy-fixture\n",
     "cp: copied content mismatch",
     failures,
   )

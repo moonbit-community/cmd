@@ -8,12 +8,12 @@ async fn run_tail_follow_process(
   failures~ : Array[String],
 ) -> (Bytes, Bytes) {
   let root = @fs.tmpdir(prefix="mooncmd-tail-follow")
-  defer cleanup_compat_fixture(root)
+  defer @dir.remove(root, recursive=true)
   let paths = []
   for index, (initial, _) in files {
     let path = root_path(root, "log-\{index}")
     paths.push(path)
-    @fs.write_file(path, initial)
+    @fs.write_binary(path, initial)
   }
   let stdout = root_path(root, "stdout")
   let stderr = root_path(root, "stderr")
@@ -32,7 +32,7 @@ async fn run_tail_follow_process(
     async fn observed(marker : Bytes) -> Bool {
       let deadline = @async.now() + 5000L
       while @async.now() < deadline {
-        if @fs.read_file(stdout).binary().find(marker) is Some(_) {
+        if @fs.read_binary(stdout).find(marker) is Some(_) {
           return true
         }
         if child.try_wait() is Some(_) {
@@ -48,7 +48,7 @@ async fn run_tail_follow_process(
       if append.is_empty() {
         continue
       }
-      @fs.write_file(
+      @fs.write_binary(
         paths[index],
         append,
         append=true,
@@ -57,7 +57,7 @@ async fn run_tail_follow_process(
       guard observed(append) else { return }
     }
     if truncate is Some(data) {
-      @fs.write_file(paths[0], data)
+      @fs.write_binary(paths[0], data)
       guard observed(data) else { return }
     }
     record_result(
@@ -66,7 +66,7 @@ async fn run_tail_follow_process(
       failures,
     )
   })
-  (@fs.read_file(stdout).binary(), @fs.read_file(stderr).binary())
+  (@fs.read_binary(stdout), @fs.read_binary(stderr))
 }
 
 ///|

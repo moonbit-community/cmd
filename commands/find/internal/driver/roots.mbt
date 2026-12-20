@@ -14,11 +14,11 @@ priv struct StartingList {
 
 ///|
 fn StartingPoints::from_reader(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   name : String,
 ) -> StartingPoints {
   List({
-    scanner: @stream.LineScanner::new(reader, delimiter=b'\x00'),
+    scanner: @stream.LineScanner::from_binary(reader, delimiter=b'\x00'),
     label: @quoting.locale_word(name),
     number: 0L,
     failed: false,
@@ -28,7 +28,7 @@ fn StartingPoints::from_reader(
 ///|
 async fn StartingList::reject(self : StartingList, reason : String) -> Unit {
   self.failed = true
-  @stdio.stderr.write("find: \{self.label}:\{self.number}: \{reason}\n")
+  @stdio.stderr.text.write("find: \{self.label}:\{self.number}: \{reason}\n")
 }
 
 ///|
@@ -41,7 +41,7 @@ async fn StartingPoints::next(self : StartingPoints) -> String? {
     let record = list.scanner.next() catch {
       err => {
         list.failed = true
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "find: \{list.label}: read error: \{find_error_message(err)}\n",
         )
         return None

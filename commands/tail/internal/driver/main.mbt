@@ -124,34 +124,30 @@ async fn tail_file(
 }
 
 ///|
-async fn read_chunk(r : &@io.Reader) -> Bytes? {
-  r.read_some(max_len=CHUNK_SIZE)
-}
-
-///|
 /// Tail an unseekable stream (stdin, pipes). `Last` keeps a ring of chunks
 /// holding just the bytes of the selection, so memory is bounded by the
 /// output size plus one chunk; `FromStart` writes through once the start
 /// point has passed, buffering nothing.
 async fn tail_stream(
-  r : &@io.Reader,
+  r : &@io.BinaryReader,
   spec : CountSpec,
   bytes_mode : Bool,
   delimiter~ : Byte = b'\n',
 ) -> Unit {
+  let chunks = @stream.ChunkReader::new(r, size=CHUNK_SIZE)
   match spec {
     Last(n) => {
       if n <= 0 {
         // Drain the input like GNU tail, producing no output.
         while true {
-          if read_chunk(r) is None {
+          if chunks.read() is None {
             break
           }
         }
         return
       }
       let window = TailWindow::new()
-      while read_chunk(r) is Some(chunk) {
+      while chunks.read() is Some(chunk) {
         window.push(chunk, n, bytes_mode, delimiter)
       }
       window.write(@stdio.stdout)
@@ -160,7 +156,7 @@ async fn tail_stream(
       if bytes_mode {
         let mut to_skip : Int64 = if k > 1 { k - 1 } else { 0 }
         for ;; {
-          match read_chunk(r) {
+          match chunks.read() {
             Some(chunk) =>
               if to_skip >= chunk.length().to_int64() {
                 to_skip -= chunk.length().to_int64()
@@ -176,7 +172,7 @@ async fn tail_stream(
       } else {
         let mut remaining : Int64 = if k > 1 { k - 1 } else { 0 }
         for ;; {
-          match read_chunk(r) {
+          match chunks.read() {
             Some(chunk) => {
               if remaining == 0 {
                 @stdio.stdout.write(chunk)
@@ -210,7 +206,7 @@ async fn Headers::select(self : Headers, index : Int32, path : String) -> Unit {
   guard self.enabled && self.last != index else { return }
   let label = if path == "-" { "standard input" } else { path }
   let prefix = if self.last < 0 { "" } else { "\n" }
-  @stdio.stdout.write("\{prefix}==> \{label} <==\n")
+  @stdio.stdout.text.write("\{prefix}==> \{label} <==\n")
   self.last = index
 }
 
@@ -220,18 +216,18 @@ async fn run(options : Options) -> Int32 {
   if retry {
     match follow {
       Once =>
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tail: warning: --retry ignored; --retry is useful only when following\n",
         )
       Descriptor =>
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tail: warning: --retry only effective for the initial open\n",
         )
       Name => ()
     }
   }
   if follow is Once && !writers.is_empty() {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "tail: warning: PID ignored; --pid=PID is useful only when following\n",
     )
   }
@@ -250,7 +246,7 @@ async fn run(options : Options) -> Int32 {
   }
   if !(follow is Once) && !writers.is_empty() {
     guard @async.platform is Linux &&
-      (@std_fs.kind("/proc/self") catch { _ => Unknown }) is Directory else {
+      (@fs.kind("/proc/self") catch { _ => Unknown }) is Directory else {
       raise Failure("--pid requires Linux procfs when following")
     }
   }
@@ -274,7 +270,7 @@ async fn run(options : Options) -> Int32 {
     let file = open_input(path, follow) catch {
       error => {
         let message = open_message(error)
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tail: cannot open \{@quoting.shell_name(path, force=true)} for reading: \{message}\n",
         )
         status = 1
@@ -299,12 +295,12 @@ async fn run(options : Options) -> Int32 {
       }
       Directory => {
         headers.select(index, path)
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tail: error reading \{@quoting.shell_name(path, force=true)}: Is a directory\n",
         )
         if !(follow is Once) {
           let suffix = if retry { "" } else { "; giving up on this name" }
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "tail: \{@quoting.shell_name(path)}: cannot follow end of this type of file\{suffix}\n",
           )
           if retry {
@@ -346,18 +342,18 @@ pub async fn run_main() -> Unit {
   let status = try {
     match parse_arguments(@env.args()[1:]) {
       Help => {
-        @stdio.stdout.write(metadata_help())
+        @stdio.stdout.text.write(metadata_help())
         0
       }
       Version => {
-        @stdio.stdout.write("tail \{MODULE_VERSION}\n")
+        @stdio.stdout.text.write("tail \{MODULE_VERSION}\n")
         0
       }
       Run(options) => run(options)
     }
   } catch {
     error => {
-      @stdio.stderr.write("tail: \{open_message(error)}\n")
+      @stdio.stderr.text.write("tail: \{open_message(error)}\n")
       1
     }
   }

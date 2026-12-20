@@ -13,7 +13,7 @@ async test "curl content disposition creates exclusive output before empty body 
           }
         })
         if existing {
-          @fs.write_file(path, b"preserve")
+          @fs.write_binary(path, b"preserve")
         }
         let server = serve_raw_response(
           group,
@@ -22,7 +22,7 @@ async test "curl content disposition creates exclusive output before empty body 
         let opened : Array[String?] = []
         try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/body",
+            "http://127.0.0.1:\{server.local_addr().port}/body",
             FileOutput(
               path=path + ".fallback",
               mode=Truncate,
@@ -45,7 +45,7 @@ async test "curl content disposition creates exclusive output before empty body 
             fail("an incomplete body or an existing curl destination must fail")
         }
         assert_eq(opened, [Some(path)])
-        assert_eq(@fs.read_file(path).binary(), b"")
+        assert_eq(@fs.read_binary(path), b"")
         assert_false(@fs.exists(path + ".fallback"))
       }
     })
@@ -73,7 +73,7 @@ async test "content disposition naming remains active on HTTP errors" {
         "HTTP/1.1 404 Not Found\r\nContent-Disposition: attachment; filename=\"\{selected}\"\r\nContent-Length: 5\r\n\r\nhello",
       )
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/" + fallback,
+        "http://127.0.0.1:\{server.local_addr().port}/" + fallback,
         FileOutput(
           path=fallback,
           mode=Truncate,
@@ -83,7 +83,7 @@ async test "content disposition naming remains active on HTTP errors" {
         options(),
       )
       assert_eq(result.output_path, Some(selected))
-      assert_eq(@fs.read_file(selected).binary(), b"hello")
+      assert_eq(@fs.read_binary(selected), b"hello")
       assert_false(@fs.exists(fallback))
     })
   })

@@ -15,7 +15,7 @@ async fn rule_file(
   if !directory {
     let entry = @fs.kind(path, follow_symlink=true) catch { _ => return None }
     match entry {
-      Regular => return Some(@fs.read_file(path).text()) catch { _ => None }
+      Regular => return Some(@fs.read_text(path)) catch { _ => None }
       Directory => ()
       _ => return None
     }
@@ -25,7 +25,7 @@ async fn rule_file(
     let content = try {
       // Opening a named pipe in place of a rules file could block the walk.
       if @fs.kind(candidate, follow_symlink=true) is Regular {
-        Some(@fs.read_file(candidate).text())
+        Some(@fs.read_text(candidate))
       } else {
         None
       }

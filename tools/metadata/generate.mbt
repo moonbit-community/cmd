@@ -269,7 +269,7 @@ async fn generate(metadata : Metadata, check : Bool) -> Unit {
     generate_rg(metadata.options, check)
   }
   let readme_path = root + "/README.md"
-  let readme = @fs.read_file(readme_path).text()
+  let readme = @fs.read_text(readme_path)
   let readme_options = match metadata.readme_options {
     Some(selected) => {
       let names = Set(selected)

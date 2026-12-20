@@ -1,10 +1,10 @@
 ///|
 async test "tree links are leaves even for dangling and cyclic targets" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-links-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/README.mbt.md", "documentation")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/README.mbt.md", "documentation")
   @fs.mkdir(root + "/sub")
-  @fs.write_file(root + "/sub/child", "retained")
+  @fs.write_text(root + "/sub/child", "retained")
   for
     (name, target) in [
       ("README.md", "README.mbt.md"),
@@ -51,7 +51,7 @@ async test "tree links are leaves even for dangling and cyclic targets" {
     parse_arguments(["--prune", "-P", "README.md"]).options,
   )
   assert_eq(pruned.children.map(child => child.name), ["README.md"])
-  assert_eq(@fs.read_file(root + "/sub/child").text(), "retained")
+  assert_eq(@fs.read_text(root + "/sub/child"), "retained")
   for name in ["README.md", "broken", "cycle", "directory-link"] {
     assert_true(@fs.kind(root + "/" + name, follow_symlink=false) == SymLink)
   }
@@ -60,8 +60,8 @@ async test "tree links are leaves even for dangling and cyclic targets" {
 ///|
 async test "tree measures valid dangling and cyclic links without reading their referents" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-link-size-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/regular", b"abc")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_binary(root + "/regular", b"abc")
   for
     (name, target) in [
       ("valid", "regular"),

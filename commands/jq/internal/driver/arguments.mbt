@@ -38,7 +38,7 @@ async fn read_data_file(path : String, raw~ : Bool) -> Json {
     raise ArgError("Could not open \{path}: It's a directory")
   }
   if raw {
-    return Json::string(@utf8.decode_lossy(file.read_all().binary()))
+    return Json::string(@utf8.decode_lossy(file.read_all()))
   }
   let parser = StreamInput::new(file)
   let values : Array[Json] = []
@@ -56,11 +56,11 @@ async fn file_argument(option : String, name : String, path : String) -> Json {
         StreamError(message, line, column) =>
           "\{message} at line \{line}, column \{column}"
         ArgError(message) => message
-        @os_error.OSError(_) as e if e.is_ENOENT() =>
+        @os_error.OsError(NotFound, ..) =>
           "Could not open \{path}: No such file or directory"
-        @os_error.OSError(_) as e if e.is_ENOTDIR() =>
+        @os_error.OsError(NotDirectory, ..) =>
           "Could not open \{path}: Not a directory"
-        @os_error.OSError(_) as e if e.is_EACCES() =>
+        @os_error.OsError(AccessDenied, ..) =>
           "Could not open \{path}: Permission denied"
         _ => "Could not open \{path}: \{error}"
       }

@@ -98,12 +98,12 @@ async fn network_wire_scenario(
     let requests : Array[@harness.TransferFixtureRequest] = []
     let wires : Array[Bytes] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
+      server.run_forever(connection => {
         @harness.serve_wire_fixture(connection, requests, wires)
       })
     })
-    let base = "http://127.0.0.1:\{server.addr.port()}"
-    @fs.write_file(work + "/../wire-origin.txt", base)
+    let base = "http://127.0.0.1:\{server.local_addr().port}"
+    @fs.write_text(work + "/../wire-origin.txt", base)
     for
       (label, value, encoded) in [
         ("space", " ", "%20"),

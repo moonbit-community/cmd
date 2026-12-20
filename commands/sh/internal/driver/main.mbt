@@ -3,7 +3,7 @@ async fn drive_input(session : @shell.Session, interactive : Bool) -> Int32 {
   let mut continuation = false
   for ;; {
     if interactive {
-      @stdio.stderr.write(session.prompt(continuation~))
+      @stdio.stderr.text.write(session.prompt(continuation~))
     }
     let line = @shell.read_line(@stdio.stdin)
     guard line is Some(line) else {
@@ -14,7 +14,7 @@ async fn drive_input(session : @shell.Session, interactive : Bool) -> Int32 {
     }
     let result = session.feed(line) catch {
       @shell.ShellError(message) => {
-        @stdio.stderr.write("sh: \{message}\n")
+        @stdio.stderr.text.write("sh: \{message}\n")
         if !interactive {
           return 2
         }
@@ -42,11 +42,11 @@ async fn run(raw : Array[String]) -> Int32 {
   let arguments = raw[1:]
   match arguments {
     ["--version"] => {
-      @stdio.stdout.write("sh \{MODULE_VERSION}\n")
+      @stdio.stdout.text.write("sh \{MODULE_VERSION}\n")
       return 0
     }
     ["--help"] => {
-      @stdio.stdout.write(metadata_help())
+      @stdio.stdout.text.write(metadata_help())
       return 0
     }
     _ => ()
@@ -73,7 +73,7 @@ async fn run(raw : Array[String]) -> Int32 {
         _ => {
           let name = if letter == 'o' {
             guard arguments.get(index) is Some(name) else {
-              @stdio.stderr.write("sh: -o requires an option name\n")
+              @stdio.stderr.text.write("sh: -o requires an option name\n")
               return 2
             }
             index += 1
@@ -82,7 +82,7 @@ async fn run(raw : Array[String]) -> Int32 {
             letter.to_string()
           }
           guard @shell.OptionFlag::parse(name) is Some(flag) else {
-            @stdio.stderr.write("sh: unsupported option '\{argument}'\n")
+            @stdio.stderr.text.write("sh: unsupported option '\{argument}'\n")
             return 2
           }
           if enable {
@@ -97,7 +97,7 @@ async fn run(raw : Array[String]) -> Int32 {
   let rest = arguments[index:]
   let (source, name, positional) = if inline_source {
     guard rest is [text, .. params] else {
-      @stdio.stderr.write("sh: -c requires a command string\n")
+      @stdio.stderr.text.write("sh: -c requires a command string\n")
       return 2
     }
     match params {
@@ -130,12 +130,12 @@ async fn run(raw : Array[String]) -> Int32 {
   )
   if interactive {
     session.load_startup() catch {
-      err => @stdio.stderr.write("sh: startup: \{err}\n")
+      err => @stdio.stderr.text.write("sh: startup: \{err}\n")
     }
   }
   match source {
     Command(text) => session.run(text)
-    Script(path) => session.run(@fs.read_file(path).text())
+    Script(path) => session.run(@fs.read_text(path))
     StandardInput => drive_input(session, interactive)
   }
 }
@@ -144,11 +144,11 @@ async fn run(raw : Array[String]) -> Int32 {
 pub async fn run_main() -> Unit {
   let status = run(@env.args()) catch {
     @shell.ShellError(message) => {
-      @stdio.stderr.write("sh: \{message}\n")
+      @stdio.stderr.text.write("sh: \{message}\n")
       2
     }
     err => {
-      @stdio.stderr.write("sh: \{err}\n")
+      @stdio.stderr.text.write("sh: \{err}\n")
       2
     }
   }

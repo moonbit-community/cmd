@@ -1,7 +1,7 @@
 ///|
 async fn link_dereference_scenario(root : String, work : String) -> Unit {
   @fs.mkdir(work + "/dir")
-  @fs.write_file(work + "/dir/a", "retained\n")
+  @fs.write_text(work + "/dir/a", "retained\n")
   @fs.symlink(target="dir", work + "/link")
   @fs.symlink(target="absent", work + "/broken")
   @fs.symlink(target="absent", work + "/dir/missing")
@@ -33,7 +33,7 @@ async fn link_dereference_scenario(root : String, work : String) -> Unit {
       @fs.SymLink &&
       @fs.kind(work + "/broken", follow_symlink=false) == @fs.SymLink &&
       @fs.kind(work + "/dir/missing", follow_symlink=false) == @fs.SymLink,
-      "source": @fs.read_file(work + "/dir/a").text(),
+      "source": @fs.read_text(work + "/dir/a"),
     }
     let expected : Json = {
       "status": status,

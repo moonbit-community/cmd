@@ -13,14 +13,12 @@ async fn natural_key_overlap(left : String, right : String) -> Json {
   guard @fs.file_size(left) <= 4194304L && @fs.file_size(right) <= 4194304L else {
     fail("natural key-set observation exceeds4MiB bound")
   }
-  let a = @fs.read_file(left)
-    .text()
+  let a = @fs.read_text(left)
     .split("\n")
     .filter(line => !line.is_empty())
     .map(line => line.to_owned())
     .to_array()
-  let b = @fs.read_file(right)
-    .text()
+  let b = @fs.read_text(right)
     .split("\n")
     .filter(line => !line.is_empty())
     .map(line => line.to_owned())

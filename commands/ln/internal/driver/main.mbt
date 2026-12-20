@@ -71,8 +71,8 @@ async fn relative_target(target : String, link_path : String) -> String {
 
 ///|
 async fn confirm_overwrite(path : String) -> Bool {
-  @stdio.stderr.write("ln: replace '\{path}'? ")
-  match @stdio.stdin.read_until("\n") {
+  @stdio.stderr.text.write("ln: replace '\{path}'? ")
+  match @stdio.stdin.text.read_until("\n") {
     Some(answer) => answer.has_prefix("y") || answer.has_prefix("Y")
     None => false
   }
@@ -141,7 +141,7 @@ async fn create_link(
   }
   create_symlink(link_path, actual_target, backup_path)
   if options.verbose {
-    @stdio.stdout.write("'\{link_path}' -> '\{actual_target}'\n")
+    @stdio.stdout.text.write("'\{link_path}' -> '\{actual_target}'\n")
   }
   true
 }
@@ -150,29 +150,29 @@ async fn create_link(
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
   if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("ln \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("ln \{MODULE_VERSION}\n")
     return
   }
   let parsed = @args.parse(normalized_args(metadata_args), option_specs()) catch {
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("ln: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("ln: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if !parsed.contains("symbolic") {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ln: hard links are unavailable in the portable filesystem API; use -s\n",
     )
     @env.exit(1)
     return
   }
   if !@platform.symbolic_link_creation_supported() {
-    @stdio.stderr.write("ln: unsupported capability: symbolic links\n")
+    @stdio.stderr.text.write("ln: unsupported capability: symbolic links\n")
     @env.exit(1)
     return
   }
@@ -183,7 +183,7 @@ pub async fn run_main() -> Unit {
     parsed.contains("suffix") {
     @fsops.backup_control(parsed.last_value("backup-control")) catch {
       @fsops.FsOpError(message) => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "ln: \{message}\nTry 'ln --help' for more information.\n",
         )
         @env.exit(1)
@@ -212,12 +212,12 @@ pub async fn run_main() -> Unit {
   let (targets, destination) = match target_directory {
     Some(directory) => {
       if operands.is_empty() {
-        @stdio.stderr.write("ln: missing operand\n")
+        @stdio.stderr.text.write("ln: missing operand\n")
         @env.exit(1)
         return
       }
       if no_target_directory {
-        @stdio.stderr.write("ln: -t cannot be combined with -T\n")
+        @stdio.stderr.text.write("ln: -t cannot be combined with -T\n")
         @env.exit(1)
         return
       }
@@ -225,7 +225,7 @@ pub async fn run_main() -> Unit {
     }
     None => {
       guard operands is [_, .., destination] else {
-        @stdio.stderr.write("ln: missing operand\n")
+        @stdio.stderr.text.write("ln: missing operand\n")
         @env.exit(1)
         return
       }
@@ -238,14 +238,14 @@ pub async fn run_main() -> Unit {
       !parsed.contains("no-dereference"),
   ) catch {
     err => {
-      @stdio.stderr.write("ln: cannot inspect '\{destination}': \{err}\n")
+      @stdio.stderr.text.write("ln: cannot inspect '\{destination}': \{err}\n")
       @env.exit(1)
       return
     }
   }
   let destination_is_directory = !no_target_directory && kind is Some(Directory)
   if target_directory is Some(_) && !destination_is_directory {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ln: target directory is not a directory: '\{destination}'\n",
     )
     @env.exit(1)
@@ -254,7 +254,9 @@ pub async fn run_main() -> Unit {
   if target_directory is None &&
     targets.length() > 1 &&
     !destination_is_directory {
-    @stdio.stderr.write("ln: target is not a directory: '\{destination}'\n")
+    @stdio.stderr.text.write(
+      "ln: target is not a directory: '\{destination}'\n",
+    )
     @env.exit(1)
     return
   }
@@ -267,12 +269,16 @@ pub async fn run_main() -> Unit {
     }
     let created = create_link(target, link_path, options) catch {
       @fsops.FsOpError(message) => {
-        @stdio.stderr.write("ln: failed to create '\{link_path}': \{message}\n")
+        @stdio.stderr.text.write(
+          "ln: failed to create '\{link_path}': \{message}\n",
+        )
         failed = true
         continue
       }
       err => {
-        @stdio.stderr.write("ln: failed to create '\{link_path}': \{err}\n")
+        @stdio.stderr.text.write(
+          "ln: failed to create '\{link_path}': \{err}\n",
+        )
         failed = true
         continue
       }

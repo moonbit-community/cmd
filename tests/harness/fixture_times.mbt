@@ -90,8 +90,8 @@ pub async fn with_fixture_timestamps(
           broken = true
           child.cancel()
         }
-        writer.write(request.stringify() + "\n")
-        guard reader.read_until("\n") is Some(line) else {
+        writer.text.write(request.stringify() + "\n")
+        guard reader.text.read_until("\n") is Some(line) else {
           fail("unexpected end of timestamp worker output")
         }
         line.trim_end().to_owned()

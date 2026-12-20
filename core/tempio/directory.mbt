@@ -29,7 +29,7 @@ pub async fn Directory::new(
     None => @fs.tmpdir(prefix~)
     Some(parent) => create_in(parent, prefix)
   }
-  errdefer @legacy_fs.rmdir(path)
+  errdefer @dir.remove(path)
   { path, state: Open(@xfs.identity(path, follow_symlink=false)), }
 }
 
@@ -67,6 +67,6 @@ pub async fn Directory::close(self : Directory) -> Unit nocancel {
     None => @xfs.kind(self.path, follow_symlink=false) is Directory
   }
   guard same else { raise TemporaryError("temporary directory was replaced") }
-  @legacy_fs.rmdir(self.path, recursive=true)
+  @dir.remove(self.path, recursive=true)
   self.state = Closed
 }

@@ -114,7 +114,7 @@ async fn execute_functional_side(
         name +
         ".observed-features.json"
       let features = if @fs.exists(receipt) {
-        @json.parse(@fs.read_file(receipt).text())
+        @json.parse(@fs.read_text(receipt))
       } else {
         let features = observe_benchmark_features(path)
         write_json(receipt, features)
@@ -451,7 +451,7 @@ async fn run_functional_row(
       let enriched = fields.copy()
       if workload.facets.unwrap_or([]).contains("utf8") {
         let valid = try {
-          ignore(@utf8.decode(@fs.read_file(path).binary()))
+          ignore(@utf8.decode(@fs.read_binary(path)))
           true
         } catch {
           _ => false
@@ -605,7 +605,7 @@ async fn run_functional(
     )
     .resolve()
     .to_string()
-  @fs.mkdir(output, recursive=true, allow_exist=false)
+  @fs.mkdir(output, recursive=true, allow_existing=false)
   @fs.mkdir(output + "/corpora")
   let (options, artifact_identities) = freeze_functional_artifacts(
     options, inventory, output,
@@ -665,7 +665,7 @@ async fn run_functional(
       run_real_http_fixture(server, real_http_payload)
     })
     defer serving.cancel()
-    let http_base = "http://127.0.0.1:" + server.addr.port().to_string()
+    let http_base = "http://127.0.0.1:" + server.local_addr().port.to_string()
     for workload in workloads {
       let fixture = functional_fixture(workload)
       println("functional " + workload.id)

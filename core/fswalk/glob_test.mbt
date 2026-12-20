@@ -76,17 +76,17 @@ test "bracket escapes quote members and range endpoints without adding a backsla
 
 ///|
 async test "cancelling pattern input keeps complete rules and releases the borrowed reader" {
-  @current.with_timeout(5000, () => {
+  @async.with_timeout(5000, () => {
     let (reader, writer) = @io.memory_pipe()
     defer reader.close()
     let rules = @fswalk.Exclusions::new()
-    @current.with_task_group() <| group => {
+    @async.with_task_group() <| group => {
       let task = group.spawn(() => rules.read_patterns(reader))
       writer.write(b" first \t\r\npartial")
       writer.write(b"-rule")
       task.cancel()
       try task.wait() catch {
-        @current.WaitedTaskAlreadyCancelled => ()
+        @async.WaitedTaskAlreadyCancelled => ()
         error => raise error
       } noraise {
         _ => fail("pattern reader returned before EOF")

@@ -226,15 +226,14 @@ async fn open_sink(
       } catch {
         err => {
           let reason = match err {
-            @os_error.OSError(_) as e if e.is_EEXIST() => "File exists"
-            @os_error.OSError(_) as e if e.is_ENOENT() =>
-              "No such file or directory"
-            @os_error.OSError(_) as e if e.is_ENOTDIR() => "Not a directory"
-            @os_error.OSError(_) as e if e.is_EACCES() => "Permission denied"
+            @os_error.OsError(AlreadyExists, ..) => "File exists"
+            @os_error.OsError(NotFound, ..) => "No such file or directory"
+            @os_error.OsError(NotDirectory, ..) => "Not a directory"
+            @os_error.OsError(AccessDenied, ..) => "Permission denied"
             // EISDIR on the supported Linux and macOS hosts.
-            @os_error.OSError(21, ..) if !(@async.platform is Windows) =>
-              "Is a directory"
-            @os_error.OSError(code, ..) if (code, @async.platform)
+            @os_error.OsError(_, raw_code=21, ..) if !(@async.platform
+              is Windows) => "Is a directory"
+            @os_error.OsError(_, raw_code=code, ..) if (code, @async.platform)
               is ((36, Linux) | (63, MacOS) | (206, Windows)) =>
               "File name too long"
             _ => err.to_string()
@@ -285,7 +284,7 @@ async fn OutputSink::write(self : OutputSink, chunk : Bytes) -> Unit {
         err =>
           raise transfer_error(
             OutputFailure,
-            "cannot write standard output: \{err}",
+            "cannot write standard output: \{@stream.transport_cause(err)}",
           )
       }
     DiscardSink => ()
@@ -294,7 +293,7 @@ async fn OutputSink::write(self : OutputSink, chunk : Bytes) -> Unit {
         err =>
           raise transfer_error(
             OutputFailure,
-            "cannot write output '\{path}': \{err}",
+            "cannot write output '\{path}': \{@stream.transport_cause(err)}",
           )
       }
   }
@@ -303,7 +302,7 @@ async fn OutputSink::write(self : OutputSink, chunk : Bytes) -> Unit {
 ///|
 async fn OutputSink::cleanup_after_error(self : OutputSink) -> Unit {
   match self {
-    FileSink(path, _, true) => cleanup_file_if_exists(path)
+    FileSink(path, _, true) => @fsops.remove_file_if_exists(path)
     FileSink(_, _, false) | StdoutSink | DiscardSink => ()
   }
 }

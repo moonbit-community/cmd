@@ -13,7 +13,10 @@ pub async fn File::read(
   start : Int32,
   len : Int32,
 ) -> Int32 {
-  self.inner.read(buf, offset=start, max_len=len) catch {
+  if len == 0 {
+    return 0
+  }
+  self.inner.read_into(buf.mut_view(start~, end=start + len)) catch {
     e => raise from_error(e)
   }
 }
@@ -31,28 +34,28 @@ pub fn File::is_regular(self : File) -> Bool {
 
 ///|
 pub async fn read_file(path : String) -> Bytes {
-  @fs.read_file(path).binary() catch {
+  @fs.read_binary(path) catch {
     e => raise from_error(e)
   }
 }
 
 ///|
 pub async fn write_file(path : String, data : Bytes) -> Unit {
-  @fs.write_file(path, data) catch {
+  @fs.write_binary(path, data) catch {
     e => raise from_error(e)
   }
 }
 
 ///|
 pub async fn create_dir_all(path : String) -> Unit {
-  @fs.mkdir(path, recursive=true, allow_exist=true) catch {
+  @fs.mkdir(path, recursive=true, allow_existing=true) catch {
     e => raise from_error(e)
   }
 }
 
 ///|
 pub async fn remove_dir_all(path : String) -> Unit {
-  @fs.rmdir(path, recursive=true) catch {
+  @dir.remove(path, recursive=true) catch {
     e => raise from_error(e)
   }
 }
@@ -154,11 +157,15 @@ pub async fn DirEntry::file_type(self : DirEntry, path : String) -> FileType {
 
 ///|
 pub async fn file_times(path : String) -> FileTimes {
-  let (msec, mnsec) = @fs.mtime(path) catch { e => raise from_error(e) }
-  let (asec, ansec) = @fs.atime(path) catch { e => raise from_error(e) }
+  let modified = @fs.mtime(path) catch { e => raise from_error(e) }
+  let accessed = @fs.atime(path) catch { e => raise from_error(e) }
   {
-    modified: Some(msec * 1000000000L + mnsec.to_int64()),
-    accessed: Some(asec * 1000000000L + ansec.to_int64()),
+    modified: Some(
+      modified.sec() * 1000000000L + modified.subsec_nanos().to_int64(),
+    ),
+    accessed: Some(
+      accessed.sec() * 1000000000L + accessed.subsec_nanos().to_int64(),
+    ),
     created: None,
   }
 }

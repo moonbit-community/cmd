@@ -1,7 +1,7 @@
 ///|
 async test "unsupported lazy functions reject before expanding side-effect arguments" {
   let root = @fs.tmpdir(prefix="make-function-boundary-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   for name in ["error", "eval", "file"] {
     try
       expand(

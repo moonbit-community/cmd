@@ -88,7 +88,11 @@ fn Entry::format_path(self : Entry, field : Char) -> String {
 }
 
 ///|
-async fn pad_output(out : &@io.Writer, byte : Byte, count : Int32) -> Unit {
+async fn pad_output(
+  out : &@io.BinaryWriter,
+  byte : Byte,
+  count : Int32,
+) -> Unit {
   if count <= 0 {
     return
   }
@@ -106,7 +110,7 @@ async fn pad_output(out : &@io.Writer, byte : Byte, count : Int32) -> Unit {
 async fn Entry::print_format(
   self : Entry,
   parts : Array[@expression.FormatPart],
-  out : &@io.Writer,
+  out : &@io.BinaryWriter,
   buffered : @stream.BlockWriter?,
   context : FindEvaluation,
 ) -> Bool {
@@ -127,7 +131,7 @@ async fn Entry::print_format(
           }
           SecurityContext => {
             self.failed = true
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "find: getfilecon failed: \{@quoting.locale_word(self.path)}: Operation not supported\n",
             )
             b""
@@ -176,7 +180,7 @@ async fn Entry::print_format(
           pad_output(out, b' ', padding)
         }
         if prefix != "" {
-          out.write(prefix)
+          out.write(@utf8.encode(prefix))
         }
         pad_output(out, b'0', if zero_pad { padding } else { leading })
         if length == bytes.length() {
@@ -198,10 +202,10 @@ async fn Entry::format_kind(self : Entry, target : Bool) -> String {
   let kind = self.kind.unwrap()
   let code = if target && kind == SymLink {
     kind_code(@fs.kind(self.lookup)) catch {
-      @os_error.OSError(_) as err if err.is_ENOENT() || err.is_ENOTDIR() => b'N'
-      @os_error.OSError(_) as err if is_link_loop(err) => b'L'
-      @os_error.OSError(_) as err => {
-        @stdio.stderr.write(
+      @os_error.OsError(NotFound | NotDirectory, ..) => b'N'
+      @os_error.OsError(_, ..) as err if is_link_loop(err) => b'L'
+      @os_error.OsError(_, ..) as err => {
+        @stdio.stderr.text.write(
           "find: \{@quoting.locale_word(self.path)}: \{find_os_message(err)}\n",
         )
         b'?'

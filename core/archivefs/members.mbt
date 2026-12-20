@@ -66,7 +66,7 @@ async fn create_new(
     @os_error.OsError(AlreadyExists, ..) => return false
     error => raise error
   }
-  errdefer @fs.remove(path, allow_missing=true)
+  errdefer @fsops.remove_file_if_exists(path)
   defer file.close()
   write(file)
   true

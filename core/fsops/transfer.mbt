@@ -53,7 +53,7 @@ pub async fn transfer_destination_kind(
   let kind = kind_if_exists(path)
   if follow_directory_link && kind == Some(SymLink) {
     Some(@fs.kind(path)) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() => kind
+      @os_error.OsError(NotFound, ..) => kind
       error => raise error
     }
   } else {

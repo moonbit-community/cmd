@@ -10,7 +10,7 @@ async fn check_split_filter_process_policy(
   let policy_name = "split-filter-process.json"
   let policy_path = root_path(run.work, policy_name)
   let policy : Map[String, Json] = { "fs": { "read": [Json(run.work)] } }
-  @fs.write_file(policy_path, Json::object(policy).stringify())
+  @fs.write_text(policy_path, Json::object(policy).stringify())
   let denied = run.invoke(policy_name, "split", args, stdin=b"x")
   record_result(
     denied.status != 0 &&
@@ -27,7 +27,7 @@ async fn check_split_filter_process_policy(
       },
     ],
   }
-  @fs.write_file(policy_path, Json::object(policy).stringify())
+  @fs.write_text(policy_path, Json::object(policy).stringify())
   let allowed = run.invoke(policy_name, "split", args, stdin=b"x")
   record_result(
     stdout_is(allowed, b"xaa\n") && allowed.stderr.is_empty(),
@@ -145,7 +145,7 @@ async fn check_process_and_network_policy(
   )
   // printf is now interpreted locally and needs no process permission.
   // Exercise an actual external command for the process-denial assertion.
-  @fs.write_file(
+  @fs.write_binary(
     makefile, b".PHONY: all\nall:\n\t@printenv CMD_PROCESS_DENIAL\n",
   )
   expect_denied(
@@ -156,7 +156,7 @@ async fn check_process_and_network_policy(
     None,
     failures,
   )
-  @fs.write_file(makefile, b".PHONY: all\nall:\n\t@printf policy-make-ok\n")
+  @fs.write_binary(makefile, b".PHONY: all\nall:\n\t@printf policy-make-ok\n")
   // Use the controlled MoonBit child; Windows does not provide an external
   // echo executable independently of the runner's shell and PATH.
   let child = @harness.option_child_path()
@@ -171,11 +171,11 @@ async fn check_process_and_network_policy(
   }
   let allowed_policy = "process-child.json"
   let allowed_cwd_policy = "process-child-cwd.json"
-  @fs.write_file(
+  @fs.write_text(
     root_path(run.work, allowed_policy),
     ({ "process": process_policy } : Json).stringify(),
   )
-  @fs.write_file(
+  @fs.write_text(
     root_path(run.work, allowed_cwd_policy),
     ({ "fs": { "read": [Json(run.work)] }, "process": process_policy } : Json).stringify(),
   )

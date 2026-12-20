@@ -1,12 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.9/path",
-  "moonbitlang/x@0.5.9/crypto",
+  "moonbitlang/core/path",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -27,7 +27,7 @@ fn local_input(path : String, report : String) -> String {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
-  @shell.Cmd(driver, args, stdout=Inherit, stderr=Inherit).run()
+  @process.run(driver, args, accepted_exit_code=code => code == 0) |> ignore
 }
 
 ///|
@@ -40,7 +40,7 @@ fn required(name : String) -> String raise {
 
 ///|
 async fn step_output(key : String, value : String) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     required("GITHUB_OUTPUT"),
     key + "=" + value + "\n",
     create_mode=OpenOrCreate,
@@ -50,7 +50,7 @@ async fn step_output(key : String, value : String) -> Unit {
 
 ///|
 async fn build_paths() -> Array[String] {
-  let source = @json.parse(@fs.read_file("tests/cases/manifest.json").text())
+  let source = @json.parse(@fs.read_text("tests/cases/manifest.json"))
   guard source is { "commands": Array(commands), .. } && !commands.is_empty() else {
     fail("missing commands")
   }
@@ -144,7 +144,7 @@ fn checked_inventory(
 
 ///|
 async fn checked_artifact(path : String, digest : String) -> Bytes {
-  let bytes = @fs.read_file(path).binary()
+  let bytes = @fs.read_binary(path)
   guard !bytes.is_empty() else { fail("empty build artifact: " + path) }
   assert_eq(
     @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
@@ -219,17 +219,23 @@ async fn actions_json(endpoint : String, fields~ : Array[String] = []) -> Json {
     args.append(["-f", field])
   }
   let response = @async.with_timeout(30000, () => {
-    @shell.Cmd("gh", args).output()
+    @process.run("gh", args, stdout=Collect, accepted_exit_code=code => {
+      code == 0
+    })
   })
-  response.check()
-  @json.parse(response.stdout())
+  @json.parse(response.stdout_text())
 }
 
 ///|
 async fn git_value(args : Array[String], cwd? : String) -> String {
-  let result = @shell.Cmd("git", args, cwd?).output()
-  result.check()
-  result.stdout().trim().to_owned()
+  let result = @process.run(
+    "git",
+    args,
+    cwd?=cwd.map(path => path[:]),
+    stdout=Collect,
+    accepted_exit_code=code => code == 0,
+  )
+  result.stdout_text().trim().to_owned()
 }
 
 ///|
@@ -241,7 +247,7 @@ async fn pull_request_baseline(
   if @env.get_env_var("GITHUB_EVENT_NAME") != Some("pull_request") {
     return base
   }
-  let event = @json.parse(@fs.read_file(required("GITHUB_EVENT_PATH")).text())
+  let event = @json.parse(@fs.read_text(required("GITHUB_EVENT_PATH")))
   guard event
     is {
       "number": Number(number, ..),
@@ -261,7 +267,7 @@ async fn pull_request_baseline(
     return base
   }
   let toolchain = @crypto.bytes_to_hex_string(
-    @crypto.sha256(@fs.read_file(report + "/toolchain.log").binary()),
+    @crypto.sha256(@fs.read_binary(report + "/toolchain.log")),
   )
   let prefix = "cmd-oracle-pr-" +
     number.to_int().to_string() +
@@ -322,21 +328,24 @@ async fn verified_pr_baseline(
       ) else {
       continue
     }
-    guard @shell.Cmd(
+    guard @process.run(
         "git",
         ["merge-base", "--is-ancestor", previous, head],
-        cwd?,
-      ).status() ==
+        cwd?=cwd.map(path => path[:]),
+        stdout=Discard,
+        stderr=Discard,
+      ).exit_code ==
       0 else {
       continue
     }
-    let merged = @shell.Cmd(
+    let merged = @process.run(
       "git",
       ["merge-tree", "--write-tree", base, previous],
-      cwd?,
-    ).output()
-    guard merged.exit_code() == 0 else { continue }
-    let previous_tree = merged.stdout().trim().to_owned()
+      cwd?=cwd.map(path => path[:]),
+      stdout=Collect,
+    )
+    guard merged.exit_code == 0 else { continue }
+    let previous_tree = merged.stdout_text().trim().to_owned()
     let run_id = id.to_int64().to_string()
     let artifacts = artifacts_for_run(run_id)
     if inputs_ready(artifacts, prefix + previous_tree) {
@@ -410,12 +419,15 @@ async fn test_pr_baseline(root : String) -> Unit {
   // the owner removes this temporary repository.
   defer @async.protect_from_cancel(() => {
     if @async.platform is Windows {
-      @shell.Cmd("attrib.exe", ["-R", "*", "/S", "/D"], cwd=root + "/.git").run()
+      @process.run("attrib.exe", ["-R", "*", "/S", "/D"], cwd=root + "/.git", accepted_exit_code=code => {
+        code == 0
+      })
+      |> ignore
     }
   })
   let commits = []
   for name in ["base", "initial", "interrupted", "latest"] {
-    @fs.write_file(root + "/" + name, name)
+    @fs.write_text(root + "/" + name, name)
     ignore(git_value(["add", name], cwd=root))
     ignore(
       git_value(
@@ -631,14 +643,14 @@ async fn self_test() -> Unit {
     }
   }
   let root = @fs.tmpdir(prefix="cmd-ci-integrity-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   test_pr_baseline(root)
   try checked_artifact(root + "/missing", digest) catch {
     _ => ()
   } noraise {
     _ => fail("missing artifact passed")
   }
-  @fs.write_file(root + "/changed", b"changed")
+  @fs.write_binary(root + "/changed", b"changed")
   try checked_artifact(root + "/changed", digest) catch {
     _ => ()
   } noraise {
@@ -683,7 +695,7 @@ async fn main {
     ["wait"] => wait_for_inputs()
     ["metrics"] => {
       let (files, bytes) = report_size(report)
-      @fs.write_file(
+      @fs.write_text(
         report + "/footprint.json",
         (
           {
@@ -695,7 +707,7 @@ async fn main {
       )
     }
     ["select", base, head] => {
-      @fs.mkdir(report, recursive=true, allow_exist=true)
+      @fs.mkdir(report, recursive=true, allow_existing=true)
       let comparison_base = pull_request_baseline(base, head, report) catch {
         error => {
           println("Using the event comparison base: " + error.to_string())
@@ -717,21 +729,21 @@ async fn main {
       let paths = build_paths()
       let files : Array[Json] = []
       for path in paths {
-        let bytes = @fs.read_file(local_input(path, report)).binary()
+        let bytes = @fs.read_binary(local_input(path, report))
         guard !bytes.is_empty() else { fail("empty build artifact: " + path) }
         let destination = bundle + "/" + path
         @fs.mkdir(
           @path.Path(destination).dirname().to_string(),
           recursive=true,
-          allow_exist=true,
+          allow_existing=true,
         )
-        @fs.write_file(destination, bytes)
+        @fs.write_binary(destination, bytes)
         files.push({
           "path": path,
           "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
         })
       }
-      @fs.write_file(
+      @fs.write_text(
         bundle + "/build.json",
         (
           {
@@ -739,7 +751,7 @@ async fn main {
             "commit": required("GITHUB_SHA"),
             "platform": "linux",
             "profile": "wasm-release-tools-debug",
-            "toolchain": @fs.read_file(report + "/toolchain.log").text(),
+            "toolchain": @fs.read_text(report + "/toolchain.log"),
             "files": Json(files),
           } : Json).stringify(indent=2) +
         "\n",
@@ -749,13 +761,13 @@ async fn main {
       guard @async.platform is Linux else {
         fail("CI build import requires Linux")
       }
-      let manifest = @json.parse(@fs.read_file(bundle + "/build.json").text())
+      let manifest = @json.parse(@fs.read_text(bundle + "/build.json"))
       let commit = required("GITHUB_SHA")
       for
         (path, digest) in checked_inventory(
           manifest,
           commit,
-          @fs.read_file(report + "/toolchain.log").text(),
+          @fs.read_text(report + "/toolchain.log"),
           build_paths(),
         ) {
         let bytes = checked_artifact(bundle + "/" + path, digest)
@@ -763,21 +775,16 @@ async fn main {
         @fs.mkdir(
           @path.Path(destination).dirname().to_string(),
           recursive=true,
-          allow_exist=true,
+          allow_existing=true,
         )
-        @fs.write_file(destination, bytes)
+        @fs.write_binary(destination, bytes)
       }
       @fs.chmod(driver, 0o755)
-      let selection = @json.parse(
-        @fs.read_file(report + "/" + selection_file).text(),
-      )
+      let selection = @json.parse(@fs.read_text(report + "/" + selection_file))
       step_output("required", selection_required(selection, commit).to_string())
     }
     ["differential"] => {
-      let image = @fs.read_file(report + "/oracle-image.txt")
-        .text()
-        .trim()
-        .to_owned()
+      let image = @fs.read_text(report + "/oracle-image.txt").trim().to_owned()
       run([
         "--run-oracle-selection",
         report + "/" + selection_file,

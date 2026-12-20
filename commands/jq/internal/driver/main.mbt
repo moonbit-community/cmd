@@ -179,7 +179,7 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
 async fn read_query(source : QuerySource) -> String {
   match source {
     Inline(text) => text
-    File(path) => @fs.read_file(path).text()
+    File(path) => @fs.read_text(path)
   }
 }
 
@@ -235,9 +235,9 @@ async fn Evaluation::write_result(self : Evaluation, value : Json) -> Unit {
     self.colors,
   )
   if options.sequence && !(raw && value is String(_)) {
-    @stdio.stdout.write("\u001e")
+    @stdio.stdout.text.write("\u001e")
   }
-  @stdio.stdout.write(
+  @stdio.stdout.text.write(
     if options.ascii_output {
       ascii_json(rendered)
     } else {
@@ -245,9 +245,9 @@ async fn Evaluation::write_result(self : Evaluation, value : Json) -> Unit {
     },
   )
   if options.raw_zero {
-    @stdio.stdout.write("\u0000")
+    @stdio.stdout.text.write("\u0000")
   } else if !options.join_output {
-    @stdio.stdout.write("\n")
+    @stdio.stdout.text.write("\n")
   }
   self.last = Some(value)
 }
@@ -265,16 +265,16 @@ fn result_status(last : Json?) -> Int32 {
 pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
   if args is ["--version" | "-V"] {
-    @stdio.stdout.write("jq \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("jq \{MODULE_VERSION}\n")
     return
   }
   match parse_cli(args) {
     Configuration =>
-      @stdio.stdout.write("MoonBit Wasm, tree-walking jq evaluator\n")
+      @stdio.stdout.text.write("MoonBit Wasm, tree-walking jq evaluator\n")
     Tests(path) => {
       let code = run_tests(path) catch {
         err => {
-          @stdio.stderr.write("jq: \{err}\n")
+          @stdio.stderr.text.write("jq: \{err}\n")
           2
         }
       }
@@ -283,13 +283,13 @@ pub async fn run_main() -> Unit {
       }
     }
     Help => {
-      @stdio.stdout.write(metadata_help())
+      @stdio.stdout.text.write(metadata_help())
       return
     }
     Error(msg) => {
-      @stdio.stderr.write(msg)
+      @stdio.stderr.text.write(msg)
       if !msg.has_suffix("\n") {
-        @stdio.stderr.write("\n")
+        @stdio.stderr.text.write("\n")
       }
       @env.exit(2)
       return
@@ -297,11 +297,11 @@ pub async fn run_main() -> Unit {
     Run(options) => {
       let (palette, valid_colors) = parse_colors(@env.get_env_var("JQ_COLORS"))
       if !valid_colors {
-        @stdio.stderr.write("Failed to set $JQ_COLORS\n")
+        @stdio.stderr.text.write("Failed to set $JQ_COLORS\n")
       }
       let query_text = read_query(options.query) catch {
         err => {
-          @stdio.stderr.write("moonjq: \{err}\n")
+          @stdio.stderr.text.write("moonjq: \{err}\n")
           @env.exit(2)
           return
         }
@@ -318,7 +318,7 @@ pub async fn run_main() -> Unit {
         let linked = modules.link(program, directory, modules.main_scope())
         linked.scope.validate(linked.body) catch {
           @ast.Undefined(message, symbol, position, source) => {
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               compile_diagnostic(
                 message,
                 symbol,
@@ -332,7 +332,7 @@ pub async fn run_main() -> Unit {
           }
         }
         if options.dump {
-          @stdio.stdout.write(linked.body.to_string() + "\n")
+          @stdio.stdout.text.write(linked.body.to_string() + "\n")
         }
         (modules, linked)
       } catch {
@@ -342,18 +342,20 @@ pub async fn run_main() -> Unit {
           } else {
             "jq: error: "
           }
-          @stdio.stderr.write(prefix + message + "\n\njq: 1 compile error\n")
+          @stdio.stderr.text.write(
+            prefix + message + "\n\njq: 1 compile error\n",
+          )
           @env.exit(3)
           return
         }
         error => {
-          @stdio.stderr.write("moonjq: \{error}\n")
+          @stdio.stderr.text.write("moonjq: \{error}\n")
           @env.exit(3)
           return
         }
       }
       let cursor = InputCursor::new(options, @stdio.stdin, message => {
-        @stdio.stderr.write(message)
+        @stdio.stderr.text.write(message)
       })
       defer cursor.sources.close()
       try {
@@ -390,13 +392,13 @@ pub async fn run_main() -> Unit {
             Some(file) => "\{file}:\{cursor.sources.line}"
             None => "<unknown>"
           }
-          @stdio.stderr.write("jq: error (at \{location}): \{message}\n")
+          @stdio.stderr.text.write("jq: error (at \{location}): \{message}\n")
           @env.exit(5)
           return
         }
         @ast.InputError(message) => {
           let filename = cursor.sources.filename.unwrap_or("<stdin>")
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "jq: error (at \{filename}:\{cursor.sources.line}): " +
             message +
             "\n",
@@ -411,7 +413,7 @@ pub async fn run_main() -> Unit {
           return
         }
         StreamError(message, line, column) => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "jq: parse error: " +
             message +
             " at line " +
@@ -432,7 +434,7 @@ pub async fn run_main() -> Unit {
           return
         }
         err => {
-          @stdio.stderr.write("moonjq: \{err}\n")
+          @stdio.stderr.text.write("moonjq: \{err}\n")
           @env.exit(
             if cursor.sources.status != 0 {
               cursor.sources.status

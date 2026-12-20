@@ -15,7 +15,6 @@ preferred_target = "wasm"
 description = "find command for MoonX."
 
 import {
-  "cli/core@0.11.90",
-  "moonbitlang/x@0.5.9",
-  "moonbitlang/async@0.22.11",
+  "cli/core@0.11.93",
+  "moonbitlang/x@0.5.10",
 }

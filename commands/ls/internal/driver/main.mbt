@@ -87,7 +87,7 @@ async fn displayed_kind(
     }
     if links == FollowCommandLineDirectories && command_line {
       let target = @fs.kind(path, follow_symlink=true) catch {
-        @os_error.OSError(_) as error if error.is_ENOENT() ||
+        @os_error.OsError(kind, ..) as error if kind is NotFound ||
           is_symlink_loop(error) => SymLink
         error => raise error
       }
@@ -98,10 +98,10 @@ async fn displayed_kind(
 }
 
 ///|
-fn is_symlink_loop(error : @os_error.OSError) -> Bool {
+fn is_symlink_loop(error : @os_error.OsError) -> Bool {
   match (@async.platform, error) {
-    (Linux, @os_error.OSError(40, ..)) | (MacOS, @os_error.OSError(62, ..)) =>
-      true
+    (Linux, @os_error.OsError(_, raw_code=40, ..))
+    | (MacOS, @os_error.OsError(_, raw_code=62, ..)) => true
     _ => false
   }
 }
@@ -172,8 +172,7 @@ async fn read_entry(
   }
   let directory_for_sort = if kind == SymLink && options.group_directories {
     (@fs.kind(path) == Directory) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() ||
-        error.is_ENOTDIR() ||
+      @os_error.OsError(kind, ..) as error if kind is (NotFound | NotDirectory) ||
         is_symlink_loop(error) => false
       error => raise error
     }
@@ -260,7 +259,7 @@ async fn sorted_entries(
     let entry = read_entry(name, full_path, options, false) catch {
       @fsops.FsOpError(_) as error => raise error
       error => {
-        @stdio.stderr.write("ls: cannot access '\{full_path}': \{error}\n")
+        @stdio.stderr.text.write("ls: cannot access '\{full_path}': \{error}\n")
         status.val = status.val.max(1)
         let fallback_kind = try
           @fs.kind(full_path, follow_symlink=false)
@@ -363,7 +362,7 @@ async fn print_directory(
 ) -> Unit {
   if show_header {
     if printed_section.val {
-      @stdio.stdout.write("\n")
+      @stdio.stdout.text.write("\n")
     }
     let (header, _, _) = quote_name(
       path,
@@ -375,7 +374,7 @@ async fn print_directory(
       Some(host) => linked_text(header, hyperlink(path, host))
       None => header
     }
-    @stdio.stdout.write(label + ":\n")
+    @stdio.stdout.text.write(label + ":\n")
   }
   printed_section.val = true
   let entries = sorted_entries(path, options, status)
@@ -542,17 +541,17 @@ fn ls_options(
 pub async fn run_main() -> Unit {
   let parsed = parse_arguments(@env.args()[1:]) catch {
     ArgumentError(message, status) => {
-      @stdio.stderr.write(message)
+      @stdio.stderr.text.write(message)
       @env.exit(status)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("ls \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("ls \{MODULE_VERSION}\n")
     return
   }
   let links_enabled = parsed.last_occurrence(["dired", "hyperlink"]) ==
@@ -560,7 +559,7 @@ pub async fn run_main() -> Unit {
     parsed.last_value("hyperlink") == Some("always")
   if selected_layout(parsed) is None {
     if parsed.contains("dired") && !links_enabled && parsed.contains("zero") {
-      @stdio.stderr.write("ls: --dired and --zero are incompatible\n")
+      @stdio.stderr.text.write("ls: --dired and --zero are incompatible\n")
       @env.exit(2)
       return
     }
@@ -570,7 +569,7 @@ pub async fn run_main() -> Unit {
       None => @env.get_env_var("TIME_STYLE")
     }
     if style is Some(value) && invalid_time_style(value) is Some(message) {
-      @stdio.stderr.write(message)
+      @stdio.stderr.text.write(message)
       @env.exit(2)
       return
     }
@@ -578,7 +577,7 @@ pub async fn run_main() -> Unit {
   let warnings = []
   let mut options = ls_options(parsed, warnings~) catch {
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("ls: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("ls: \{message}: '\{option}'\n")
       @env.exit(2)
       return
     }
@@ -592,20 +591,20 @@ pub async fn run_main() -> Unit {
     }
   }
   for warning in warnings {
-    @stdio.stderr.write(warning)
+    @stdio.stderr.text.write(warning)
   }
   if parsed.last_occurrence(["escape", "literal", "quote", "quoting-style"])
     is None &&
     @env.get_env_var("QUOTING_STYLE") is Some(value) &&
     quote_style(value) is None {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ls: ignoring invalid value of environment variable QUOTING_STYLE: " +
       @quoting.locale_quote(@utf8.encode(value)[:]) +
       "\n",
     )
   }
   let (palette, color_warning) = color_palette(options.color)
-  @stdio.stderr.write(color_warning)
+  @stdio.stderr.text.write(color_warning)
   if palette is Some(_) {
     options = { ..options, tabsize: 0UL, }
   }
@@ -618,7 +617,7 @@ pub async fn run_main() -> Unit {
   for path in paths {
     let entry = read_entry(path, path, options, true) catch {
       err => {
-        @stdio.stderr.write("ls: cannot access '\{path}': \{err}\n")
+        @stdio.stderr.text.write("ls: cannot access '\{path}': \{err}\n")
         status.val = 2
         continue
       }
@@ -633,7 +632,7 @@ pub async fn run_main() -> Unit {
     files.sort_by((left, right) => compare_entries(left, right, options))
   }
   if options.sort == SortBySize && directories.length() > 1 {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ls: -S cannot sort multiple directory operands without directory size metadata\n",
     )
     @env.exit(2)
@@ -644,12 +643,12 @@ pub async fn run_main() -> Unit {
   }
   print_entries(files, options, palette, used_color) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("ls: \{message}\n")
+      @stdio.stderr.text.write("ls: \{message}\n")
       @env.exit(2)
       return
     }
     err => {
-      @stdio.stderr.write("ls: \{err}\n")
+      @stdio.stderr.text.write("ls: \{err}\n")
       @env.exit(2)
       return
     }
@@ -670,13 +669,13 @@ pub async fn run_main() -> Unit {
       if options.recursive {
         let real = @fs.realpath(path) catch {
           err => {
-            @stdio.stderr.write("ls: cannot resolve '\{path}': \{err}\n")
+            @stdio.stderr.text.write("ls: cannot resolve '\{path}': \{err}\n")
             status.val = 2
             continue
           }
         }
         if ancestors.contains(real) {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "ls: recursive symbolic-link cycle at '\{path}'\n",
           )
           status.val = 2
@@ -690,11 +689,11 @@ pub async fn run_main() -> Unit {
         pending,
       ) catch {
         @fsops.FsOpError(message) => {
-          @stdio.stderr.write("ls: \{message}\n")
+          @stdio.stderr.text.write("ls: \{message}\n")
           status.val = 2
         }
         err => {
-          @stdio.stderr.write("ls: cannot open '\{path}': \{err}\n")
+          @stdio.stderr.text.write("ls: cannot open '\{path}': \{err}\n")
           status.val = 2
         }
       }

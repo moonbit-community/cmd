@@ -1,6 +1,6 @@
 ///|
 async test "complete shared jq adapter corpus preserves independent expectations" {
-  let value = @json.parse(@fs.read_file("engine/fixtures/adapter.json").text())
+  let value = @json.parse(@fs.read_text("engine/fixtures/adapter.json"))
   guard value
     is {
       "schema": Number(1, ..),

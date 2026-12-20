@@ -105,13 +105,13 @@ async fn filesystem_sparse_scenario(
   let report_work = work
   let isolated = @fs.tmpdir(prefix="cmd-sparse-")
   defer @async.protect_from_cancel(() => {
-    defer @fs.rmdir(isolated, recursive=true)
+    defer @fs.remove(isolated, recursive=true)
     if @fs.exists(isolated + "/streams") {
       @fs.mkdir(report_work + "/streams")
       for name in @fs.readdir(isolated + "/streams") {
-        @fs.write_file(
+        @fs.write_binary(
           report_work + "/streams/" + name,
-          @fs.read_file(isolated + "/streams/" + name).binary(),
+          @fs.read_binary(isolated + "/streams/" + name),
         )
       }
     }
@@ -138,7 +138,7 @@ async fn filesystem_sparse_scenario(
       create_mode=CreateNew,
     )
     defer file.close()
-    file.write_at(b"x", position=size - 1L)
+    file.at(size - 1L).write(b"x")
     let (flag, format) = if @async.platform is MacOS {
       ("-f", "%z %b")
     } else {
@@ -157,8 +157,8 @@ async fn filesystem_sparse_scenario(
       "stdout": @harness.scenario_text(allocation.stdout),
       "stderr": @harness.scenario_text(allocation.stderr),
       "observed_size": file.size().to_string(),
-      "first_byte": file.read_exactly_at(1, position=0L)[0].to_int(),
-      "last_byte": file.read_exactly_at(1, position=size - 1L)[0].to_int(),
+      "first_byte": file.at(0L).read_exactly(1)[0].to_int(),
+      "last_byte": file.at(size - 1L).read_exactly(1)[0].to_int(),
     })
     assert_eq(allocation.status, 0)
     assert_eq(allocation.stderr, b"")
@@ -174,8 +174,8 @@ async fn filesystem_sparse_scenario(
       msg="actual sparse allocation required",
     )
     assert_eq(file.size(), size)
-    assert_eq(file.read_exactly_at(1, position=0L), b"\x00")
-    assert_eq(file.read_exactly_at(1, position=size - 1L), b"x")
+    assert_eq(file.at(0L).read_exactly(1), b"\x00")
+    assert_eq(file.at(size - 1L).read_exactly(1), b"x")
     let before = filesystem_mode(work + "/" + name)
     for
       i, token in [
@@ -212,8 +212,8 @@ async fn filesystem_sparse_scenario(
     )
     assert_eq(filesystem_mode(work + "/" + name), before)
     assert_eq(file.size(), size)
-    assert_eq(file.read_exactly_at(1, position=0L), b"\x00")
-    assert_eq(file.read_exactly_at(1, position=size - 1L), b"x")
+    assert_eq(file.at(0L).read_exactly(1), b"\x00")
+    assert_eq(file.at(size - 1L).read_exactly(1), b"x")
   }
 
   @harness.assert_observation(
@@ -266,8 +266,8 @@ async fn filesystem_special_scenario(
       filesystem_record(observation_path, observations, {
         "phase": "socket-fixture-cleanup",
         "status": status,
-        "stdout": @fs.read_file(evidence + "/socket-setup.stdout").text(),
-        "stderr": @fs.read_file(evidence + "/socket-setup.stderr").text(),
+        "stdout": @fs.read_text(evidence + "/socket-setup.stdout"),
+        "stderr": @fs.read_text(evidence + "/socket-setup.stderr"),
       })
     })
     @async.with_timeout(5000, () => {
@@ -282,9 +282,7 @@ async fn filesystem_special_scenario(
     filesystem_record(observation_path, observations, {
       "phase": "socket-precondition",
       "program": "/usr/bin/nc",
-      "program_sha256": @harness.sha256_bytes(
-        @fs.read_file("/usr/bin/nc").binary(),
-      ),
+      "program_sha256": @harness.sha256_bytes(@fs.read_binary("/usr/bin/nc")),
       "args": ["-d", "-l", "-U", socket_path],
       "socket": kind is Socket,
     })
@@ -320,7 +318,7 @@ async fn filesystem_special_scenario(
     }
     path
   }
-  @fs.write_file(work + "/regular", "retained")
+  @fs.write_text(work + "/regular", "retained")
   let mut checked = 0
   for
     (path, flag, expected_kind) in [
@@ -336,9 +334,9 @@ async fn filesystem_special_scenario(
       "predicate": flag,
       "kind_matches": actual_kind == expected_kind,
       "mode_identity": metadata.1,
-      "atime": @fs.atime(path),
-      "mtime": @fs.mtime(path),
-      "ctime": @fs.ctime(path),
+      "atime": observed_time(@fs.atime(path)),
+      "mtime": observed_time(@fs.mtime(path)),
+      "ctime": observed_time(@fs.ctime(path)),
     })
     assert_eq(actual_kind, expected_kind)
     for other in ["S", "b", "c", "p", "f", "d"] {
@@ -430,7 +428,7 @@ async fn filesystem_special_scenario(
     )
     assert_eq(filesystem_mode(path), metadata)
   }
-  assert_eq(@fs.read_file(work + "/regular").text(), "retained")
+  assert_eq(@fs.read_text(work + "/regular"), "retained")
 
   @harness.assert_observation(
     "test/special-kinds",
@@ -439,7 +437,7 @@ async fn filesystem_special_scenario(
     { "kind_checks": 18, "positive_kinds": 3, "regular_preserved": true },
   )
 
-  @fs.rmdir(isolated, recursive=true)
+  @fs.remove(isolated, recursive=true)
   filesystem_record(observation_path, observations, {
     "phase": "owned-fixture-cleaned",
     "path": isolated,

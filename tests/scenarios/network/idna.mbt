@@ -176,16 +176,16 @@ async fn network_idna_scenario(
     let location : Ref[String?] = Ref(None)
     let response_cookies = Ref("")
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
+      server.run_forever(connection => {
         let mut request = suffix_request(connection)
         if request.0.has_prefix("CONNECT ") {
           tunnels.push(request.2)
-          connection.write("HTTP/1.1 200 Connected\r\n\r\n")
+          @io.Utf8Writer(connection).write("HTTP/1.1 200 Connected\r\n\r\n")
           request = suffix_request(connection)
         }
         requests.push(request)
         if requests.length() == 1 && location.val is Some(target) {
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 302 Found\r\nLocation: " +
             target +
             "\r\n" +
@@ -193,13 +193,13 @@ async fn network_idna_scenario(
             "Content-Length: 0\r\nConnection: close\r\n\r\n",
           )
         } else {
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nok\n",
           )
         }
       })
     })
-    let proxy = "http://127.0.0.1:\{server.addr.port()}"
+    let proxy = "http://127.0.0.1:\{server.local_addr().port}"
     for fixture in cases {
       for
         command in (if fixture.label == "mapped-bracket-cookie" {
@@ -210,10 +210,10 @@ async fn network_idna_scenario(
         let directory = work + "/idna-" + command + "-" + fixture.label
         @fs.mkdir(directory)
         let input = "# Netscape HTTP Cookie File\n" + fixture.seed
-        @fs.write_file(directory + "/input.jar", input)
+        @fs.write_text(directory + "/input.jar", input)
         if oracle_image is Some(_) {
           @fs.mkdir(directory + "/oracle")
-          @fs.write_file(directory + "/oracle/input.jar", input)
+          @fs.write_text(directory + "/oracle/input.jar", input)
         }
         location.val = fixture.location
         response_cookies.val = if fixture.label == "mapped-bracket-cookie" {
@@ -226,7 +226,7 @@ async fn network_idna_scenario(
         let candidate : Array[(String, String, String)] = []
         let candidate_tunnels : Array[String] = []
         defer @async.protect_from_cancel(() => {
-          @fs.write_file(
+          @fs.write_text(
             directory + "/requests.wire.json",
             Json({
               "candidate": @json.to_json(candidate),
@@ -300,26 +300,21 @@ async fn network_idna_scenario(
         let observed = host_observations(candidate, fixture, command)
         if oracle_image is Some(_) {
           assert_eq(host_observations(requests, fixture, command), observed)
-          assert_eq(
-            @fs.read_file(directory + "/oracle/input.jar").text(),
-            input,
-          )
+          assert_eq(@fs.read_text(directory + "/oracle/input.jar"), input)
         } else {
           assert_true(requests.is_empty())
         }
-        assert_eq(@fs.read_file(directory + "/input.jar").text(), input)
+        assert_eq(@fs.read_text(directory + "/input.jar"), input)
         let bracket_rows = [
           "127.0.0.1\tFALSE\t/\tTRUE\t0\tplain_secure\tone", "[127.0.0.1]\tFALSE\t/\tFALSE\t0\tbracket_plain\ttwo",
           "[127.0.0.1]\tFALSE\t/\tFALSE\t0\tnew_plain\tvalue",
         ]
         let rows = if fixture.label == "mapped-bracket-cookie" {
-          let actual = cookie_rows(
-            @fs.read_file(directory + "/saved.jar").text(),
-          )
+          let actual = cookie_rows(@fs.read_text(directory + "/saved.jar"))
           assert_eq(actual, bracket_rows)
           if oracle_image is Some(_) {
             assert_eq(
-              cookie_rows(@fs.read_file(directory + "/oracle/saved.jar").text()),
+              cookie_rows(@fs.read_text(directory + "/oracle/saved.jar")),
               bracket_rows,
             )
           }

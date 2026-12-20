@@ -79,7 +79,7 @@ async fn plan_targets(
         if read_only == "fail" {
           raise @hunks.PatchError(message)
         }
-        @stdio.stderr.write("patch: warning: \{message}\n")
+        @stdio.stderr.text.write("patch: warning: \{message}\n")
       }
       if kind is Some(kind) && kind != @fs.FileKind::Regular {
         raise @hunks.PatchError("output is not a regular file: '\{path}'")

@@ -22,6 +22,6 @@ pub async fn compact_evidence(directory : String) -> String {
   }
   // Any read, write or cleanup failure propagates; original files survive until
   // every observation has been written successfully.
-  @fs.rmdir(directory, recursive=true)
+  @fs.remove(directory, recursive=true)
   output
 }

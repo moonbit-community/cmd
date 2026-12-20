@@ -53,11 +53,13 @@ fn arguments(
 
 ///|
 async fn decode(program : String, input : String, output : String) -> Bool {
-  let result = @shell.Cmd(
-    program,
-    ["-d", "-c"],
-    stdin=FromFile(input),
-    stdout=ToFile(output),
-  ).status(timeout_ms=900000)
+  let result = @async.with_timeout(900000, () => {
+    @process.run(
+      program,
+      ["-d", "-c"],
+      stdin=FromFile(input),
+      stdout=ToFile(output),
+    ).exit_code
+  })
   result == 0
 }

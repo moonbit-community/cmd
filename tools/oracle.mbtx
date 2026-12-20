@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
@@ -27,28 +27,26 @@ async fn main {
   let directory = report_root + "/oracle-profile"
   @fs.mkdir(directory, recursive=true)
   for name in ["profile.json", "Dockerfile", "versions.sh", "entrypoint.sh"] {
-    @fs.write_file(
+    @fs.write_binary(
       directory + "/" + name,
-      @fs.read_file("tests/fixtures/oracle/" + name).binary(),
+      @fs.read_binary("tests/fixtures/oracle/" + name),
     )
   }
-  @shell.Cmd(
+  @process.run(
     "./_build/native/" +
     profile +
     "/build/mooxCLI/cmd-tests/harness/driver/driver.exe",
     ["--seal-oracle", image, "--oracle-profile", directory + "/profile.json"],
-    stdout=Inherit,
-    stderr=Inherit,
-  ).run()
-  let profile_data = @json.parse(
-    @fs.read_file(directory + "/profile.json").text(),
+    accepted_exit_code=code => code == 0,
   )
+  |> ignore
+  let profile_data = @json.parse(@fs.read_text(directory + "/profile.json"))
   guard profile_data is { "versions": String(versions), .. } else {
     fail("missing sealed version inventory")
   }
-  @fs.write_file(report_root + "/oracle-versions.txt", versions)
-  @fs.write_file(report_root + "/oracle-image.txt", image + "\n")
-  @shell.Cmd(
+  @fs.write_text(report_root + "/oracle-versions.txt", versions)
+  @fs.write_text(report_root + "/oracle-image.txt", image + "\n")
+  @process.run(
     "moon",
     [
       "run",
@@ -58,7 +56,7 @@ async fn main {
       image,
       report_root + "/oracle-public-suffix",
     ],
-    stdout=Inherit,
-    stderr=Inherit,
-  ).run()
+    accepted_exit_code=code => code == 0,
+  )
+  |> ignore
 }

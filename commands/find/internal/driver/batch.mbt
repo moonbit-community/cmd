@@ -46,14 +46,14 @@ async fn FindBatch::flush(
     // actions before passing that path to the launcher.
     let current = path_identity(cwd, true) catch {
       error => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "find: -execdir: \{@quoting.locale_word(cwd)}: \{find_error_message(error)}\n",
         )
         return false
       }
     }
     if current != identity {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "find: -execdir: working directory changed: \{@quoting.locale_word(cwd)}\n",
       )
       return false
@@ -86,7 +86,7 @@ async fn FindBatch::push(
 ) -> Bool {
   let cost = @process.argument_bytes(path)
   if self.base + cost > self.limit {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "find: argument exceeds \{self.limit} byte execution limit: '\{path}'\n",
     )
     return false

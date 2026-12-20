@@ -12,19 +12,18 @@ async fn read_makefile(
     [name, ..include_dirs.map(dir => path_in(dir, name))]
   }
   for file in candidates {
-    let contents = @fs.read_file(path_in(cwd, file)) catch {
-      @os_error.OSError(_) as err if err.is_ENOENT() || err.is_ENOTDIR() =>
-        continue
+    let contents = @fs.read_text(path_in(cwd, file)) catch {
+      @os_error.OsError(NotFound | NotDirectory, ..) => continue
       err => raise err
     }
-    return Some((file, contents.text()))
+    return Some((file, contents))
   }
   None
 }
 
 ///|
 async fn missing_makefile(name : String, location : String) -> MakeError {
-  @stdio.stderr.write("\{location}: \{name}: No such file or directory\n")
+  @stdio.stderr.text.write("\{location}: \{name}: No such file or directory\n")
   MakeError("*** No rule to make target '\{name}'.  Stop.")
 }
 
@@ -92,7 +91,7 @@ async fn read_inputs(
   } else {
     for file in requested_files {
       let text = if file == "-" {
-        @stdio.stdin.read_all().text()
+        @stdio.stdin.text.read_all()
       } else {
         guard read_makefile(database.cwd, file, []) is Some((_, text)) else {
           raise missing_makefile(file, "make")

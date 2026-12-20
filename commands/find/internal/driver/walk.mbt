@@ -31,9 +31,9 @@ async fn DirectoryVisit::names(
     self.state = Read(names)
     Some(names)
   } catch {
-    @os_error.OSError(_) as error => {
+    @os_error.OsError(_, ..) as error => {
       self.state = Failed
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "find: \{@quoting.locale_word(self.path)}: \{find_os_message(error)}\n",
       )
       None
@@ -88,7 +88,7 @@ async fn push_children(
     // directory-entry type before handing control to those actions.
     let kind = if remember_kinds {
       Some(@fs.kind(child, follow_symlink=false)) catch {
-        @os_error.OSError(_) => None
+        @os_error.OsError(_, ..) => None
         err => raise err
       }
     } else {
@@ -121,7 +121,7 @@ async fn Entry::read(
     if follows_links && physical == SymLink {
       followed_link = true
       Some(@fs.kind(lookup)) catch {
-        @os_error.OSError(_) as err if err.is_ENOENT() =>
+        @os_error.OsError(NotFound, ..) =>
           Some(@fs.kind(lookup, follow_symlink=false))
         err => raise err
       }
@@ -129,10 +129,10 @@ async fn Entry::read(
       Some(physical)
     }
   } catch {
-    @os_error.OSError(_) as err if depth > 0 && !is_link_loop(err) => {
+    @os_error.OsError(_, ..) as err if depth > 0 && !is_link_loop(err) => {
       debug.lookup_error(path, depth, follows_links, err)
-      if !(parser.ignore_race && err.is_ENOENT()) {
-        @stdio.stderr.write(
+      if !(parser.ignore_race && err is @os_error.OsError(NotFound, ..)) {
+        @stdio.stderr.text.write(
           "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
         )
         failed = true
@@ -194,7 +194,7 @@ async fn walk_find(
     trace=debug.expression,
   )
   if debug.expression is Some(trace) && trace.tree {
-    @stdio.stderr.write(trace.output.to_string())
+    @stdio.stderr.text.write(trace.output.to_string())
   }
   let needs = MetadataNeeds::new()
   needs.collect(expression)
@@ -258,9 +258,9 @@ async fn walk_find(
           },
           read_directory,
         ) catch {
-          @os_error.OSError(_) as err => {
+          @os_error.OsError(_, ..) as err => {
             debug.lookup_error(path, depth, parser.links.follows(depth), err)
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "find: \{@quoting.locale_word(path)}: \{find_os_message(err)}\n",
             )
             failed = true
@@ -274,7 +274,7 @@ async fn walk_find(
           }
           let key = directory_key(entry.lookup) catch {
             err => {
-              @stdio.stderr.write(
+              @stdio.stderr.text.write(
                 "find: \{@quoting.locale_word(path)}: \{find_error_message(err)}\n",
               )
               failed = true
@@ -285,7 +285,7 @@ async fn walk_find(
             if debug.search {
               debug.early(path, depth, path, "FTS_DC")
             }
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "find: File system loop detected; \{@quoting.locale_word(path)} is part of the same file system loop as \{@quoting.locale_word(ancestor)}.\n",
             )
             failed = true
@@ -352,7 +352,7 @@ async fn walk_find(
   }
   let completed = flush_batches(batches.values())
   if !quit && debug.expression is Some(trace) && trace.rates {
-    @stdio.stderr.write(expression.success_rates())
+    @stdio.stderr.text.write(expression.success_rates())
   }
   failed || !completed || roots is List({ failed: true, .. })
 }

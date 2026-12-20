@@ -1,8 +1,9 @@
 ///|
+priv suberror IdentityUnavailable
+
+///|
 fn require_identity(id : @xfs.FileIdentity?) -> @xfs.FileIdentity raise {
-  guard id is Some(identity) else {
-    raise @os_error.OSError(@os_error.errno_ENOTSUP, context="file identity")
-  }
+  guard id is Some(identity) else { raise IdentityUnavailable }
   identity
 }
 
@@ -43,7 +44,7 @@ async fn reference_identity(
   // An open reference prevents ID reuse after deletion. An unreadable
   // reference can still be compared by its stat identity.
   let file = @xfs.open(lookup, mode=ReadOnly) catch {
-    @file_error.OsError(_) => return id
+    @os_error.OsError(_) => return id
     err => raise err
   }
   errdefer file.close()

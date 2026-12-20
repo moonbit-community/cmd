@@ -66,6 +66,8 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 
 ## Notes
 
+If a new archive cannot be written completely, cleanup removes the partial file and leaves directories in place.
+
 `-u`, `-f` and `-g` merge selected files into a local archive. `-d` deletes matching entries. `-U` copies selected entries to a new `-O` archive, and `-DF` writes changed files. Updates compare DOS timestamps. Editing requires classic single-volume ZIP records. Encryption, archive repair, split volumes and source deletion are unavailable.
 
 Use `-R` to match names below the current directory. `-nw` makes stars and brackets literal but preserves `?`. With `-ws`, `*` and `?` stay within a component. For example, `-i 'src/**.mbt'` also selects files in subdirectories. `-lf FILE` writes an entry log and `-la` appends to it.

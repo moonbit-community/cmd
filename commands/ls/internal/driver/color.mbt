@@ -214,7 +214,7 @@ async fn entry_color(entry : Entry, palette : Palette) -> Bytes? {
   if kind == Some(SymLink) &&
     (palette.codes.get("ln") == Some(b"target") || active(palette, "or")) {
     let target = try @fs.kind(entry.path, follow_symlink=true) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() ||
+      @os_error.OsError(kind, ..) as error if kind is NotFound ||
         is_symlink_loop(error) => None
       error => raise error
     } noraise {

@@ -148,7 +148,7 @@ async fn panel_child(
 ) -> Int32 {
   let capture = @process.redirect_to_file(log)
   defer capture.close()
-  @process.run(program, args, stdout=capture, stderr=capture)
+  @process.run(program, args, stdout=Shared(capture), stderr=Shared(capture)).exit_code
 }
 
 ///|
@@ -172,7 +172,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
   guard inventory.manifest is Object(fields) else {
     fail("all new panels use the unified real-corpus schema3 manifest")
   }
-  @fs.mkdir(output, recursive=true, allow_exist=false)
+  @fs.mkdir(output, recursive=true, allow_existing=false)
   @fs.mkdir(output + "/tools/oracle", recursive=true)
   let fixed : Array[(String, String)] = []
   @fs.mkdir(output + "/policy/tests/cases/generated", recursive=true)
@@ -251,9 +251,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
     frozen[field] = Json(target)
   }
   let case_path = output + "/cases.json"
-  let command_catalog = @json.parse(
-    @fs.read_file("tests/cases/manifest.json").text(),
-  )
+  let command_catalog = @json.parse(@fs.read_text("tests/cases/manifest.json"))
   write_json(case_path, {
     "schema": 2,
     "commands": real_field(command_catalog, "commands"),
@@ -307,7 +305,7 @@ async fn run_panels(options : Map[String, String]) -> Bool {
     statuses.push(panel_child(program, args, target + ".log"))
     windows.push(
       if @fs.exists(target + "/report.json") {
-        @json.parse(@fs.read_file(target + "/report.json").text())
+        @json.parse(@fs.read_text(target + "/report.json"))
       } else {
         Json::null()
       },

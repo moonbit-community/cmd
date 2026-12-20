@@ -142,7 +142,7 @@ async fn stop_oracle_worker(worker : OracleWorker) -> Unit {
     is Some(error) {
     fail(error)
   }
-  @fs.rmdir(worker.owner.reservation, recursive=true)
+  @fs.remove(worker.owner.reservation, recursive=true)
 }
 
 ///|
@@ -154,7 +154,7 @@ async fn start_oracle_worker(
   let token = @path.Path(reservation).basename().to_owned()
   let evidence = pool.root + "/oracle-workers/" + token
   {
-    errdefer @fs.rmdir(reservation, recursive=true)
+    errdefer @fs.remove(reservation, recursive=true)
     @fs.mkdir(evidence, recursive=true)
   }
   let owner = { token, evidence, reservation, }
@@ -170,7 +170,7 @@ async fn start_oracle_worker(
       errors.push(error)
       fail(errors.join("; "))
     }
-    @fs.rmdir(reservation, recursive=true)
+    @fs.remove(reservation, recursive=true)
   })
   try {
     let result = oracle_control(
@@ -314,12 +314,12 @@ async fn run_in_oracle_worker(
     args.append(["-w", path])
   }
   args.append([worker.owner.token, ..plan.command])
-  @fs.write_file(
+  @fs.write_text(
     evidence_dir + "/exec.json",
     canonical_json({ "worker": worker.owner.token, "args": Json(args) }),
   )
   let result = (pool.execute)({ args, timeout_ms, stdin, })
-  @fs.write_file(evidence_dir + "/result.json", oracle_result_json(result))
+  @fs.write_text(evidence_dir + "/result.json", oracle_result_json(result))
   if result.timed_out || result.cleanup_error is Some(_) {
     return result
   }
@@ -328,12 +328,12 @@ async fn run_in_oracle_worker(
     timeout_ms: 15000,
     stdin: b"",
   })
-  @fs.write_file(evidence_dir + "/processes.txt", state.output.stdout)
+  @fs.write_binary(evidence_dir + "/processes.txt", state.output.stdout)
   guard oracle_control_succeeded(state) &&
     oracle_worker_is_idle(state.output.stdout) else {
     fail("oracle worker retained a process or could not observe cleanup")
   }
-  @fs.rmdir(temporary, recursive=true)
+  @fs.remove(temporary, recursive=true)
   reusable = true
   result
 }

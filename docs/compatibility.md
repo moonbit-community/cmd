@@ -39,9 +39,9 @@ coordinate or mismatched version stops acceptance before the first case.
 artifact inventories against the command catalog before comparing timings.
 Manual resource observations have a separate scope.
 
-All command packages declare Wasm as their only build target. Core packages
-do the same except `platform` and `gzipops`, which retain Native support for
-test-tool consumers. The execution tools under `tests` and `tools` remain Native.
+All command packages target Wasm. The [core package notes](../core/README.md#notes)
+list the shared libraries that also support Native test tools.
+The execution tools under `tests` and `tools` remain Native.
 
 ## Terminal and signal queries
 
@@ -79,18 +79,18 @@ retry within the same workflow run. The upstream driver requires the complete
 set of case IDs for the selected commands. See the [validation guide](../tests/README.md).
 
 Build from source with the latest stable MoonBit toolchain, as used in CI.
-The basename, date, dirname,
-echo, false, printenv, printf, pwd, sleep, true and yes commands use the
-standard library for asynchronous I/O. The base64, cat, column, comm, cut, fold,
-head, join, nl, paste, rev, tr, uniq and wc drivers also use standard binary
-streams. Base32, cmp, diff, expand, expr, fmt, hexdump, od, seq, strings,
-unexpand, xxd, the checksum family and gzip/gunzip/zcat also use standard
-async I/O. Grep, sed and sort use standard binary streams for records and rg uses
-standard binary stdout. Binary output preserves arbitrary bytes. `env`, `timeout`, `xargs` and
-external commands launched by `sh` use standard async child processes. Shell
-redirections retain the parent-owned pipes until the child exits. Curl and wget
-use standard async TCP and TLS through `cli/core/netops`. Serve exposes a
-`moonbitlang/core/async/http` request handler. The workspace pins `moonbitlang/async` 0.22.11 so legacy and standard timers can share deadlines.
+Commands use `moonbitlang/core/async` for binary and text I/O, task groups,
+child processes and networking. Binary streams preserve arbitrary bytes.
+`sh` retains the parent ends of redirected pipes until the child exits.
+`curl` and `wget` share TCP and TLS through `cli/core/netops`. The `serve`
+handler uses `moonbitlang/core/async/http`.
+
+`cli/core/dir` keeps the directory-only `rmdir` operation from
+`moonbitlang/async` 0.22.11. Generic removal also accepts regular files.
+File-only removal protects directories during `unlink`, link replacement,
+sort run disposal and incomplete download, split or archive cleanup.
+The name can still be replaced by another file before removal.
+
 Filesystem commands append child names to the supplied directory without collapsing `..`. On POSIX a preceding symbolic link determines which parent is reached. New `tee`, `curl` and `wget` data files request mode `0666` before the process umask is applied. Existing files keep their mode.
 
 On Linux and macOS, `wc` sizes multiple count columns using the byte length of a regular file redirected to stdin.
@@ -107,7 +107,7 @@ The shared byte-search code uses the standard library's experimental SIMD
 package on Wasm.
 
 The test harness and standalone tools that import `moonbitlang/x` use version
-0.5.9. The benchmark launcher and the rg process fixture use
+0.5.10. The benchmark launcher and the rg process fixture use
 `moonbitlang/core/env` to return their exit statuses.
 
 Use `moonx cli/<command>` for published commands. `timeout` is local-only;

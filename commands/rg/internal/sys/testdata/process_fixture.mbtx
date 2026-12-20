@@ -1,7 +1,7 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
 }
 ----
@@ -17,7 +17,7 @@ async fn main {
     "copy" => {
       let chunk = FixedArray::make(4096, b'\x00')
       for ;; {
-        let count = @stdio.stdin.read(chunk)
+        let count = @stdio.stdin.read_into(chunk.mut_view())
         if count == 0 {
           return
         }

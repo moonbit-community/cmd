@@ -10,7 +10,7 @@ async test "output read failure propagates after direct-child cleanup" {
       ["-c", "printf '%s\\n' \"$$\"; exec sleep 30"],
       2000,
       read_stream=reader => {
-        let bytes = reader.read_some()
+        let bytes = reader.read()
         if bytes is Some(bytes) {
           pid.val = @utf8.decode(bytes).trim().to_owned()
           fail("injected output read failure")
@@ -31,7 +31,7 @@ async test "output read failure propagates after direct-child cleanup" {
 ///|
 async test "missing product artifact and unavailable report destination fail closed" {
   let root = @fs.tmpdir(prefix="mooncmd-failure-injection-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let fixture : Case = @json.from_json({
     "id": "missing-product",
     "command": "cat",
@@ -47,19 +47,19 @@ async test "missing product artifact and unavailable report destination fail clo
   let report = execute_contract(fixture, root + "/missing", root + "/cases")
   assert_false(report.semantic_pass())
   assert_true(report.result == "fail" || report.result == "infra")
-  @fs.write_file(root + "/blocked", b"not a directory")
+  @fs.write_binary(root + "/blocked", b"not a directory")
   try write_reports(root + "/blocked/reports", [report]) catch {
     _ => ()
   } noraise {
     _ => fail("report write failure reported success")
   }
-  @fs.write_file(root + "/summary.md", b"previous run")
+  @fs.write_binary(root + "/summary.md", b"previous run")
   try write_reports(root, [report]) catch {
     _ => ()
   } noraise {
     _ => fail("old report overwritten")
   }
-  assert_eq(@fs.read_file(root + "/summary.md").binary(), b"previous run")
+  assert_eq(@fs.read_binary(root + "/summary.md"), b"previous run")
   assert_false(@fs.exists(root + "/run.json"))
   try write_reports(root + "/empty", []) catch {
     _ => ()
@@ -71,7 +71,7 @@ async test "missing product artifact and unavailable report destination fail clo
 ///|
 async test "invalid case metadata fails before platform exclusion can hide it" {
   let root = @fs.tmpdir(prefix="mooncmd-platform-metadata-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let fixture : Case = @json.from_json({
     "id": "platform-selection",
     "command": "true",

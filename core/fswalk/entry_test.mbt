@@ -1,9 +1,9 @@
 ///|
 async test "directory enumeration owns its handle and leaves ordering to callers" {
   let root = @fs.tmpdir(prefix="cmd-fswalk-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/visible", b"abc")
-  @fs.write_file(root + "/.hidden", b"")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_binary(root + "/visible", b"abc")
+  @fs.write_binary(root + "/.hidden", b"")
   let names = @fswalk.read_directory(root)
   names.sort()
   assert_eq(names, [".hidden", "visible"])
@@ -21,7 +21,7 @@ async test "directory enumeration owns its handle and leaves ordering to callers
   assert_eq(entry.kind, @fs.Regular)
   assert_eq(entry.regular_size(OpenFile), Some(3L))
   assert_eq(entry.regular_size(ResolvedPath), Some(3L))
-  @fs.write_file(root + "/visible", b"later")
+  @fs.write_binary(root + "/visible", b"later")
   assert_eq(entry.regular_size(OpenFile), Some(5L))
   assert_eq(entry.regular_size(ResolvedPath), Some(5L))
   let directory = @fswalk.Entry::read(root)
@@ -32,7 +32,7 @@ async test "directory enumeration owns its handle and leaves ordering to callers
 ///|
 async test "known kinds do not query paths and size failures remain observable" {
   let root = @fs.tmpdir(prefix="cmd-fswalk-lazy-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let absent = @fswalk.Entry::known(root + "/absent", @fs.Regular)
   assert_eq(absent.kind, @fs.Regular)
   for source in [@fswalk.OpenFile, @fswalk.ResolvedPath] {
@@ -51,8 +51,8 @@ async test "kind and size preserve explicit link-following policy" {
     return
   }
   let root = @fs.tmpdir(prefix="cmd-fswalk-links-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/target", b"payload")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_binary(root + "/target", b"payload")
   @fs.symlink(root + "/link", target="target")
   let link = @fswalk.Entry::read(root + "/link")
   assert_eq(link.kind, @fs.SymLink)

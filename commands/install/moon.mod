@@ -15,7 +15,6 @@ preferred_target = "wasm"
 description = "Copy regular files and create directories with a requested POSIX mode."
 
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
-  "cli/core@0.11.90",
+  "moonbitlang/x@0.5.10",
+  "cli/core@0.11.93",
 }

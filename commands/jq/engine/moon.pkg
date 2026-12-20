@@ -5,8 +5,8 @@ import {
 
 import {
   "moonbitlang/core/json",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
 } for "test"
 
 supported_targets = "wasm"

@@ -1,19 +1,3 @@
-// Font discovery uses async/fs on native and wasm: real offset reads and
-// block transfers across the wasm host boundary, not x/fs's byte-at-a-time
-// whole-file transfer. Parsing and the resulting FontStore stay synchronous.
-
-///|
-async fn font_read_range(file : @fs.File, offset : Int64, len : Int32) -> Bytes {
-  let buffer = FixedArray::make(len, b'\x00')
-  let n = file.read_at(buffer, position=offset)
-  let bytes = buffer.unsafe_reinterpret_as_bytes()
-  if n == len {
-    bytes
-  } else {
-    bytes[:n].to_owned()
-  }
-}
-
 ///|
 async fn font_stat_kind(
   path : String,

@@ -1,7 +1,7 @@
 ///|
 async test "workspace discovery resolves nested module and runner working directories" {
   let temporary = @fs.tmpdir(prefix="mooncmd-workspace-root")
-  defer (@fs.rmdir(temporary, recursive=true) catch { _ => () })
+  defer (@fs.remove(temporary, recursive=true) catch { _ => () })
   let root = @fs.realpath(temporary)
   for
     directory in [
@@ -9,8 +9,8 @@ async test "workspace discovery resolves nested module and runner working direct
     ] {
     @fs.mkdir(root + "/" + directory, recursive=true)
   }
-  @fs.write_file(root + "/moon.work", "members = []")
-  @fs.write_file(root + "/tests/moon.mod", "name = \"test/workspace\"")
+  @fs.write_text(root + "/moon.work", "members = []")
+  @fs.write_text(root + "/tests/moon.mod", "name = \"test/workspace\"")
   for
     directory in [
       root,
@@ -33,13 +33,13 @@ async test "workspace discovery resolves nested module and runner working direct
 ///|
 async test "workspace inputs preserve caller paths and default outputs stay explicit" {
   let temporary = @fs.tmpdir(prefix="mooncmd-workspace-paths")
-  defer (@fs.rmdir(temporary, recursive=true) catch { _ => () })
+  defer (@fs.remove(temporary, recursive=true) catch { _ => () })
   let root = @fs.realpath(temporary)
   let caller = root + "/tests/harness/driver"
   @fs.mkdir(caller, recursive=true)
   @fs.mkdir(root + "/_build/native", recursive=true)
-  @fs.write_file(root + "/tests/cases.json", "{}")
-  @fs.write_file(caller + "/local.json", "{}")
+  @fs.write_text(root + "/tests/cases.json", "{}")
+  @fs.write_text(caller + "/local.json", "{}")
   let cases_path = @fs.realpath(root + "/tests/cases.json")
   let local_path = @fs.realpath(caller + "/local.json")
   let native_path = @fs.realpath(root + "/_build/native")

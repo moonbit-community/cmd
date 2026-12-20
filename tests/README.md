@@ -1,5 +1,7 @@
 # Command validation
 
+Native observers use `core/async`. The test launcher takes ownership of the child ends of shared pipes. Admission checks treat production imports of either async process or shell package as process access, including aliased imports. Test-only imports stay outside that check.
+
 Use `MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- COMMAND`.
 Keep the current PATH toolchain. CI installs MoonBit and its matching core through
 the official Unix/PowerShell installers in `.github/actions/setup-moonbit`, with
@@ -7,8 +9,9 @@ bounded retries for installer and archive downloads. Setup does not require Nu o
 GitHub release assets. The entry discovers the workspace and resolves
 its arguments from that root. Moon commands sharing a build directory run
 serially. Product acceptance targets Wasm; Native is only for test tools.
-All command packages declare Wasm only. The Native tools also use
-`core/platform` and `core/gzipops`; these two shared packages retain both targets.
+All command packages declare Wasm only. The [core package notes](../core/README.md#notes)
+list the packages shared with Native tools. Native filesystem observations use
+Unix timestamps on all three platforms.
 The Native harness uses `moonbitlang/core/env` for exit statuses,
 `moonbitlang/core/path` for paths and `moonbitlang/x/crypto` for digests.
 

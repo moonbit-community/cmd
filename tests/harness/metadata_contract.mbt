@@ -15,7 +15,7 @@ pub async fn module_version(root : String, name : String) -> String {
   let directory = if name == "core" { "core" } else { "commands/" + name }
   parse_module_version(
     name,
-    @fs.read_file(root + "/" + directory + "/moon.mod").text(),
+    @fs.read_text(root + "/" + directory + "/moon.mod"),
   )
 }
 

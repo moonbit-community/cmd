@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "yes command for MoonX."
 
 import {
-  "cli/core@0.11.87",
+  "cli/core@0.11.93",
 }

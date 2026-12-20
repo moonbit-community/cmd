@@ -56,7 +56,7 @@ async fn freeze_benchmark_file(
   let buffer = FixedArray::make(65536, b'\x00')
   let bytes = buffer.unsafe_reinterpret_as_bytes()
   let mut copied = 0L
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     let chunk = bytes[:count]
     output.write(chunk)
     hash.update(chunk)

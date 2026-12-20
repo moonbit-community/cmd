@@ -44,8 +44,8 @@ pub fn json_digest(value : Json) -> String {
 /// so callers can distinguish an unavailable input from a valid hash.
 pub async fn file_digest(path : String) -> String {
   guard @fs.exists(path) else { return "" }
-  let data = @fs.read_file(path) catch { _ => return "" }
-  sha256_bytes(data.binary())
+  let data = @fs.read_binary(path) catch { _ => return "" }
+  sha256_bytes(data)
 }
 
 ///|
@@ -60,7 +60,7 @@ pub async fn sha256_file(path : String) -> String {
   let hash = @crypto.SHA256::new()
   let buffer = FixedArray::make(65536, b'\x00')
   let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     hash.update(bytes[:count])
   }
   @crypto.bytes_to_hex_string(hash.finalize())
@@ -79,8 +79,8 @@ pub async fn files_equal(left : String, right : String) -> Bool {
   let mut offset = 0L
   while offset < size {
     let count = (size - offset).min(65536L).to_int()
-    if left_file.read_exactly_at(count, position=offset) !=
-      right_file.read_exactly_at(count, position=offset) {
+    if left_file.at(offset).read_exactly(count) !=
+      right_file.at(offset).read_exactly(count) {
       return false
     }
     offset += count.to_int64()

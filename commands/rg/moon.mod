@@ -13,6 +13,5 @@ preferred_target = "wasm"
 description = "Recursive text search for MoonX."
 
 import {
-  "cli/core@0.11.89",
-  "moonbitlang/async@0.22.11",
+  "cli/core@0.11.93",
 }

@@ -60,8 +60,8 @@ fn child_label(parent : String, name : String) -> String {
 
 ///|
 async fn confirm(message : String) -> Bool {
-  @stdio.stderr.write("rm: \{message}? ")
-  match @stdio.stdin.read_until("\n") {
+  @stdio.stderr.text.write("rm: \{message}? ")
+  match @stdio.stdin.text.read_until("\n") {
     Some(answer) => answer.has_prefix("y") || answer.has_prefix("Y")
     None => false
   }
@@ -70,10 +70,9 @@ async fn confirm(message : String) -> Bool {
 ///|
 fn remove_error(error : Error) -> String {
   match error {
-    @os_error.OSError(_) as error if error.is_ENOENT() =>
-      "No such file or directory"
-    @os_error.OSError(_) as error if error.is_ENOTDIR() => "Not a directory"
-    @os_error.OSError(_) as error if error.is_EACCES() => "Permission denied"
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
     _ => error.to_string()
   }
 }
@@ -86,7 +85,7 @@ async fn report_error(
   directory : Bool,
 ) -> Unit {
   let denied = match error {
-    @os_error.OSError(_) as error => error.is_EACCES()
+    @os_error.OsError(AccessDenied, ..) => true
     _ => false
   }
   let message = if directory && !denied {
@@ -103,7 +102,7 @@ async fn report_error(
   } else {
     remove_error(error)
   }
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "rm: cannot remove \{@quoting.shell_name(label, force=true)}: \{message}\n",
   )
 }
@@ -123,7 +122,7 @@ async fn file_type(path : String, kind : @fs.FileKind) -> String {
     Pipe => "fifo"
     BlockDevice => "block special file"
     CharDevice => "character special file"
-    Unknown => "weird file"
+    _ => "weird file"
   }
 }
 
@@ -166,7 +165,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
       }
     }
     if kind is Some(SymLink) {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "rm: refusing to traverse symbolic link with trailing separator '\{operand}'\n",
       )
       return false
@@ -192,7 +191,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
         }
         guard kind is Some(kind) else {
           if !(options.interaction is Force) {
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "rm: cannot remove \{@quoting.shell_name(label, force=true)}: No such file or directory\n",
             )
             failed = true
@@ -204,7 +203,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
     }
     if work is Visit(_, _) && kind is Directory {
       if options.recursive && options.one_file_system && path != operand {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "rm: --one-file-system requires filesystem device IDs for nested directory " +
           @quoting.shell_name(label, force=true) +
           "\n",
@@ -213,7 +212,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
         continue
       }
       if !options.recursive && !options.empty_directories {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "rm: cannot remove \{@quoting.shell_name(label, force=true)}: Is a directory\n",
         )
         failed = true
@@ -234,7 +233,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
         }
         if !entries.is_empty() {
           guard options.recursive else {
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "rm: cannot remove \{@quoting.shell_name(label, force=true)}: Is a directory\n",
             )
             failed = true
@@ -262,13 +261,13 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
     }
     try {
       if kind is Directory {
-        @fs.rmdir(path)
+        @dir.remove(path)
       } else {
         @fs.remove(path)
       }
     } catch {
-      @os_error.OSError(_) as err if options.interaction is Force &&
-        err.is_ENOENT() => continue
+      @os_error.OsError(NotFound, ..) if options.interaction is Force =>
+        continue
       error => {
         report_error(path, label, error, kind is Directory)
         failed = true
@@ -281,7 +280,7 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
       } else {
         "removed "
       }
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         prefix + @quoting.shell_name(label, force=true) + "\n",
       )
     }
@@ -293,17 +292,17 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
 pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("rm: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("rm: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("rm \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("rm \{MODULE_VERSION}\n")
     return
   }
   let preserve_root = parsed.last_occurrence([
@@ -312,7 +311,7 @@ pub async fn run_main() -> Unit {
     Some("no-preserve-root")
   let mode = interaction(parsed) catch {
     CliError(message~, ..) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "rm: \{message}\nTry 'rm --help' for more information.\n",
       )
       @env.exit(1)
@@ -331,7 +330,7 @@ pub async fn run_main() -> Unit {
     if mode is Force {
       return
     }
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "rm: missing operand\nTry 'rm --help' for more information.\n",
     )
     @env.exit(1)
@@ -347,7 +346,9 @@ pub async fn run_main() -> Unit {
   let mut failed = false
   for path in paths {
     if protects_removal_operand(path, preserve_root~) {
-      @stdio.stderr.write("rm: refusing to remove protected path '\{path}'\n")
+      @stdio.stderr.text.write(
+        "rm: refusing to remove protected path '\{path}'\n",
+      )
       failed = true
       continue
     }

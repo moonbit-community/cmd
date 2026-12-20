@@ -3,7 +3,7 @@ async fn write_candidate(output : String, candidate : Json) -> Unit {
   // An output argument can point to the published snapshot or its case file.
   let replace = @fs.exists(output)
   if replace && @fs.file_size(output) > 0L {
-    guard @json.parse(@fs.read_file(output).text()) is { "candidate": True, .. } else {
+    guard @json.parse(@fs.read_text(output)) is { "candidate": True, .. } else {
       fail("refusing to replace a non-candidate file: " + output)
     }
   }
@@ -12,7 +12,7 @@ async fn write_candidate(output : String, candidate : Json) -> Unit {
   errdefer @fs.remove(pending, allow_missing=true)
   {
     defer file.close()
-    file.write(candidate.stringify(indent=2) + "\n")
+    file.text.write(candidate.stringify(indent=2) + "\n")
   }
   @fs.rename(pending, output, replace~)
 }

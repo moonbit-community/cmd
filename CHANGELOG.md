@@ -14,6 +14,10 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-20
 
+- Development moves command, library and test I/O to `core/async`. `cli/core` 0.11.93 drops legacy stream adapters, separates file and directory cleanup and encodes Punycode directly into the label buffer.
+
+- Development aligns workspace dependencies with the current local core, updates Unicode data, Punycode and Typst’s document libraries, and moves standalone tools to `core/path` and `x` 0.5.10.
+
 - Development updates the Typst engine to 0.1.18 and retries failed image writes in watch mode. `jq` and `jqlog` share direct slice and ordering evaluation. Path operations use `core/path` and `pathresolve.relative_path` propagates working directory errors.
 
 - Development fixes `curl --fail-early` so later URL expansion preserves the first error and transfers waiting for a host slot stay stopped. It simplifies curl request retries, queues each recursive `wget` URL once and reduces copying in `serve`.

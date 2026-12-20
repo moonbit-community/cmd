@@ -73,7 +73,7 @@ async fn find_executables(name : String, all~ : Bool, silent~ : Bool) -> Bool {
       if silent {
         return true
       }
-      @stdio.stdout.write(candidate + "\n")
+      @stdio.stdout.text.write(candidate + "\n")
       if !all {
         return true
       }
@@ -111,22 +111,22 @@ pub async fn run_main() -> Unit {
           )
         _ => (text, "")
       }
-      @stdio.stderr.write("which: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("which: \{message}: '\{option}'\n")
       @env.exit(2)
       return
     }
   }
   let operands = parsed.values.get("operands").unwrap_or([])
   if parsed.flags.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.flags.contains("version") {
-    @stdio.stdout.write("which \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("which \{MODULE_VERSION}\n")
     return
   }
   if operands.is_empty() {
-    @stdio.stderr.write("which: missing command name\n")
+    @stdio.stderr.text.write("which: missing command name\n")
     @env.exit(2)
     return
   }
@@ -137,7 +137,7 @@ pub async fn run_main() -> Unit {
     if !find_executables(name, all~, silent~) {
       missing = true
       if !silent {
-        @stdio.stderr.write("\{name} not found\n")
+        @stdio.stderr.text.write("\{name} not found\n")
       }
     }
   }

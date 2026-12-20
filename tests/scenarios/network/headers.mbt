@@ -11,15 +11,16 @@ async fn network_header_fields_scenario(
     let requests : Array[String] = []
     let response_fields = "X-Value: first\r\nSet-Cookie: a=1\r\nx-value: second\r\nSet-Cookie: b=2\r\nContent-Length: 0\r\n"
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
-        guard connection.read_until("\r\n") is Some(start) else {
+      server.run_forever(connection => {
+        let input = @io.Utf8Reader(connection)
+        guard input.read_until("\r\n") is Some(start) else {
           fail("missing request line")
         }
         let fields : Array[String] = []
         let wire = StringBuilder()
         let mut authorization = None
         wire.write_string(start + "\r\n")
-        while connection.read_until("\r\n") is Some(line) && line != "" {
+        while input.read_until("\r\n") is Some(line) && line != "" {
           wire.write_string(line + "\r\n")
           let lower = line.to_lower()
           if lower.has_prefix("x-marker:") || lower.has_prefix("user-agent:") {
@@ -31,9 +32,11 @@ async fn network_header_fields_scenario(
         }
         requests.push(wire.to_string())
         if start.has_prefix("HEAD /response ") {
-          connection.write("HTTP/1.1 200 OK\r\n" + response_fields + "\r\n")
+          @io.Utf8Writer(connection).write(
+            "HTTP/1.1 200 OK\r\n" + response_fields + "\r\n",
+          )
         } else if start.has_prefix("GET /challenge ") && authorization is None {
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Unknown realm=\"first\"\r\nWWW-Authenticate: Basic realm=\"a,b\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
           )
         } else {
@@ -42,14 +45,14 @@ async fn network_header_fields_scenario(
           } else {
             fields.join("\n") + "\n"
           }
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 200 OK\r\nContent-Length: \{body.length()}\r\nConnection: close\r\n\r\n" +
             body,
           )
         }
       })
     })
-    let base = "http://127.0.0.1:\{server.addr.port()}"
+    let base = "http://127.0.0.1:\{server.local_addr().port}"
     for
       (label, command, args, expected, count) in [
         (
@@ -160,7 +163,7 @@ async fn network_header_fields_scenario(
           assert_eq(auth, [[], ["Authorization: Basic dXNlcjpwYXNz"]])
         }
       }
-      @fs.write_file(
+      @fs.write_text(
         work + "/" + label + ".wire.json",
         @json.to_json({ "candidate": candidate, "oracle": requests }).stringify(
           indent=2,

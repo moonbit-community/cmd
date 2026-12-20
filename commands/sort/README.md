@@ -42,6 +42,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+After a merge, `sort` removes the consumed run files. A directory under a run name makes cleanup fail.
+
 `--debug` marks key spans on stdout and reports ordering on stderr. `--parallel=N` validates a positive worker limit. Sorting uses one worker. External compression programs are unavailable.
 
 C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GNU byte dictionary classes in both locales.

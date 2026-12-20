@@ -148,9 +148,9 @@ fn config_arguments(text : String) -> Array[String] raise {
 ///|
 async fn config_text(path : String) -> String {
   if path == "-" {
-    @stdio.stdin.read_all().text()
+    @stdio.stdin.text.read_all()
   } else {
-    @fs.read_file(path).text()
+    @fs.read_text(path)
   }
 }
 
@@ -317,7 +317,7 @@ async fn config_url(
         read_url_list(file, add)
       }
     } catch {
-      @os_error.OSError(_)
+      @os_error.OsError(_, ..)
       | ConfigOptionError(_, _)
       | BadUrlList
       | @utf8.Malformed::_ =>
@@ -579,7 +579,7 @@ async fn expand_config_into(
         if previous.last_occurrence(["http1.0", "http1.1"]) is Some(version) &&
           version != spec.name &&
           !options.global.silent {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "Warning: Overrides previous HTTP version option\n",
           )
         }
@@ -588,11 +588,11 @@ async fn expand_config_into(
         if !options.global.silent {
           match (spec.name, http_failure(@args.parse(output, specs))) {
             ("fail", KeepBody) =>
-              @stdio.stderr.write(
+              @stdio.stderr.text.write(
                 "Warning: --fail deselects --fail-with-body here\n",
               )
             ("fail-with-body", DropBody) =>
-              @stdio.stderr.write(
+              @stdio.stderr.text.write(
                 "Warning: --fail-with-body deselects --fail here\n",
               )
             _ => ()

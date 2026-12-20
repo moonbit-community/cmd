@@ -138,7 +138,7 @@ async fn read_archive_members(
   if !zip && @async.platform is Windows {
     // Windows tar renders names in its active code page, which can lose
     // Unicode characters. Its exit status above still checks readability.
-    let data = @fs.read_file(root + "/" + path).binary()
+    let data = @fs.read_binary(root + "/" + path)
     if data.length() >= 512 &&
       (data[257:262] == b"ustar" || data[:512].iter().all(byte => byte == 0)) {
       return stored_tar_members(data)

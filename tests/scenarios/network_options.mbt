@@ -5,8 +5,8 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
     group.add_defer(() => server.close())
     let observed : Array[Json] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever() <| ((request, body, connection) => {
-        let payload = body.read_all().text()
+      server.run_forever() <| ((request, connection) => {
+        let payload = connection.text.read_all()
         observed.push({
           "path": request.path,
           "method": @harness.oracle_request_name(request),
@@ -34,12 +34,12 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
           _ =>
             connection
             ..send_response(200, "OK", extra_headers={ "Content-Length": "5" })
-            ..write("hello")
+            ..write(b"hello")
             .end_response()
         }
       })
     })
-    let base = "http://127.0.0.1:\{server.addr.port()}"
+    let base = "http://127.0.0.1:\{server.local_addr().port}"
     for
       (label, args, expected_request) in [
         (
@@ -91,11 +91,12 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
     let headers : Array[Json] = []
     let request_lines : Array[String] = []
     group.spawn_bg(no_wait=true, () => {
-      header_server.run_forever((connection, _) => {
-        guard connection.read_until("\r\n") is Some(start) else { return }
+      header_server.run_forever(connection => {
+        let input = @io.Utf8Reader(connection)
+        guard input.read_until("\r\n") is Some(start) else { return }
         request_lines.push(start)
         let fields : Array[Json] = []
-        while connection.read_until("\r\n") is Some(line) && line != "" {
+        while input.read_until("\r\n") is Some(line) && line != "" {
           let lower = line.to_lower()
           if lower.has_prefix("x-marker:") || lower.has_prefix("user-agent:") {
             fields.push(Json(line))
@@ -103,15 +104,17 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
         }
         headers.push(Json(fields))
         if start.has_prefix("GET /version-redirect ") {
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 302 Found\r\nLocation: /inspect\r\nContent-Length: 0\r\n\r\n",
           )
         } else {
-          connection.write("HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello")
+          @io.Utf8Writer(connection).write(
+            "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+          )
         }
       })
     })
-    let header_url = "http://127.0.0.1:\{header_server.addr.port()}/inspect"
+    let header_url = "http://127.0.0.1:\{header_server.local_addr().port}/inspect"
     for
       (flags, wire_version) in [
         (["-0"], "HTTP/1.0"),
@@ -127,7 +130,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
         [
           "-qsSL",
           ..flags,
-          "http://127.0.0.1:\{header_server.addr.port()}/version-redirect",
+          "http://127.0.0.1:\{header_server.local_addr().port}/version-redirect",
         ],
         cwd=work,
         extra_env={ "NO_PROXY": "*", "no_proxy": "*" },
@@ -189,7 +192,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
     for append in [false, true] {
       observed.clear()
       let path = work + (if append { "/append.log" } else { "/replace.log" })
-      @fs.write_file(path, "old log\n")
+      @fs.write_text(path, "old log\n")
       let result = scenario_run(
         work,
         root,
@@ -213,7 +216,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
         "status": result.status,
         "stdout": @harness.scenario_text(result.stdout),
         "stderr": @harness.scenario_text(result.stderr),
-        "log": @fs.read_file(path).text(),
+        "log": @fs.read_text(path),
         "requests": observed.length(),
       }
       let expected : Json = {
@@ -314,7 +317,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
     group.spawn_bg(no_wait=true, () => {
       run_connect_proxy(proxy, proxy_count, targets~)
     })
-    let proxy_url = "http://127.0.0.1:\{proxy.addr.port()}"
+    let proxy_url = "http://127.0.0.1:\{proxy.local_addr().port}"
     for (command, bypass) in [("curl", false), ("wget", false), ("wget", true)] {
       observed.clear()
       targets.clear()
@@ -347,7 +350,7 @@ async fn network_options_scenario(root : String, work : String) -> Unit {
         "stderr": @harness.scenario_text(result.stderr),
         "proxy_requests": proxy_count.val,
         "target": targets ==
-        (if bypass { [] } else { ["127.0.0.1:\{server.addr.port()}"] }),
+        (if bypass { [] } else { ["127.0.0.1:\{server.local_addr().port}"] }),
         "origin_requests": observed.length(),
       }
       let expected : Json = {

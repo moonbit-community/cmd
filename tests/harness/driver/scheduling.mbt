@@ -24,7 +24,7 @@ async fn run_scheduled_tasks(
       independent.push(() => execute(fixture))
     }
   }
-  ignore(@async.all(independent, max_concurrent=jobs))
+  ignore(@async.all(independent, max_concurrency=jobs))
   for fixture in ordered {
     execute(fixture)
   }

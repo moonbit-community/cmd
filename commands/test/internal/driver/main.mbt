@@ -113,7 +113,7 @@ async fn optional_mtime(path : String) -> @fsops.FileTimestamp? {
     guard test_lookup_path(path) is Some(path) else { return None }
     Some(@fsops.read_file_timestamp(path, ModificationTime))
   } catch {
-    @os_error.OSError(_) => None
+    @os_error.OsError(_, ..) => None
     error => raise error
   }
 }
@@ -222,11 +222,11 @@ async fn Parser::parse_or(self : Parser) -> Bool {
 pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
   if args is ["--version"] {
-    @stdio.stdout.write("test \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("test \{MODULE_VERSION}\n")
     return
   }
   if args is ["--help"] {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if args.is_empty() {
@@ -236,18 +236,20 @@ pub async fn run_main() -> Unit {
   let parser : Parser = { args, pos: 0, }
   let result = parser.evaluate_count(args.length()) catch {
     TestError(message) => {
-      @stdio.stderr.write("test: \{message}\n")
+      @stdio.stderr.text.write("test: \{message}\n")
       @env.exit(2)
       return
     }
     err => {
-      @stdio.stderr.write("test: \{err}\n")
+      @stdio.stderr.text.write("test: \{err}\n")
       @env.exit(2)
       return
     }
   }
   if parser.pos != args.length() {
-    @stdio.stderr.write("test: unexpected argument: '\{args[parser.pos]}'\n")
+    @stdio.stderr.text.write(
+      "test: unexpected argument: '\{args[parser.pos]}'\n",
+    )
     @env.exit(2)
     return
   }

@@ -143,7 +143,7 @@ test "library parsing rejects executable bodies" {
 async test "module metadata reports invalid syntax and returns null" {
   let directory = @tempio.Directory::new(prefix="jq-metadata-")
   defer directory.close()
-  @fs.write_file(directory.path() + "/bad.jq", "1")
+  @fs.write_text(directory.path() + "/bad.jq", "1")
   guard parse_cli(["-L", directory.path(), "-n", "."]) is Run(options) else {
     fail("module options")
   }
@@ -177,8 +177,8 @@ async test "logs preserve each operand's unterminated final record" {
         [@json.parse("{\"a\":1}"), @json.parse("{\"b\":2}")],
       ),
     ] {
-    @fs.write_file(a, left)
-    @fs.write_file(b, right)
+    @fs.write_text(a, left)
+    @fs.write_text(b, right)
     guard parse_cli(["-lc", ".", a, b]) is Run(options) else {
       fail("logs options")
     }
@@ -190,7 +190,7 @@ async test "logs preserve each operand's unterminated final record" {
     assert_eq(cursor.next(), Some(expected[1]))
     assert_eq(cursor.next(), None)
   }
-  @fs.write_file(a, b"\xff\n1\n")
+  @fs.write_binary(a, b"\xff\n1\n")
   guard parse_cli(["-lc", ".", a]) is Run(options) else { fail("logs options") }
   let cursor = InputCursor::new(options, stdin, _ => {
     fail("unexpected file error")

@@ -445,7 +445,7 @@ async fn validate_real_suite(
 ) -> Set[String] {
   let errors = real_suite_errors(manifest, catalog, coverage, rows)
   let protection = @json.parse(
-    @fs.read_file(real_registry_path("tests/benchmark/protection.json")).text(),
+    @fs.read_text(real_registry_path("tests/benchmark/protection.json")),
   )
   errors.append(protection_errors(protection, coverage, rows))
   let index = @catalog.load(real_registry_path("tests/cases/index.json"))
@@ -727,7 +727,7 @@ async fn prepare_real_inputs(
     @fs.mkdir(
       @path.Path(target).dirname().to_string(),
       recursive=true,
-      allow_exist=true,
+      allow_existing=true,
     )
     ignore(freeze_benchmark_file(source, target, expected=input.source.sha256))
   }

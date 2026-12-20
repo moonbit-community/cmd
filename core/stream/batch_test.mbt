@@ -1,7 +1,7 @@
 ///|
 async test "batch visitor resumes after every stop and interleaves with next" {
   let long = Bytes::make(1048581, b'x')
-  let reader = @binary.MemoryReader(writer => {
+  let reader = @io.MemoryReader(writer => {
     writer.write(b"a\x00\x00four\x00" + long + b"\x00tail")
   })
   defer reader.close()

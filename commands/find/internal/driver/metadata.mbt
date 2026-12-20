@@ -87,7 +87,8 @@ priv enum FindMetadata[T] {
 async fn find_lookup_path(path : String) -> String {
   if !(@async.platform is Windows) && path.has_suffix("/") {
     if @fs.kind(path) != Directory {
-      raise @os_error.OSError(@os_error.errno_ENOTDIR, context=path)
+      // ENOTDIR on both supported POSIX hosts.
+      raise @os_error.OsError::from_errno(20, context=path)
     }
     @fs.realpath(path)
   } else {
@@ -111,40 +112,39 @@ async fn directory_key(path : String) -> DirectoryKey {
 }
 
 ///|
-fn is_link_loop(error : @os_error.OSError) -> Bool {
-  let @os_error.OSError(code, ..) = error
+fn is_link_loop(error : @os_error.OsError) -> Bool {
+  let @os_error.OsError(_, raw_code=code, ..) = error
   match @async.platform {
-    Linux => code == 40
     MacOS => code == 62
     Windows => code == 1921
+    _ => code == 40
   }
 }
 
 ///|
-fn find_os_message(error : @os_error.OSError) -> String {
-  if error.is_ENOENT() {
-    "No such file or directory"
-  } else if error.is_ENOTDIR() {
-    "Not a directory"
-  } else if error.is_EACCES() {
-    "Permission denied"
-  } else if is_link_loop(error) {
-    "Too many levels of symbolic links"
-  } else {
-    let @os_error.OSError(code, ..) = error
-    match (@async.platform, code) {
-      (Linux, 39) | (MacOS, 66) | (Windows, 145) => "Directory not empty"
-      (Linux | MacOS, 21) => "Is a directory"
-      (Linux | MacOS, 28) | (Windows, 112) => "No space left on device"
-      _ => error.to_string()
-    }
+fn find_os_message(error : @os_error.OsError) -> String {
+  let @os_error.OsError(kind, raw_code=code, ..) = error
+  match kind {
+    NotFound => "No such file or directory"
+    NotDirectory => "Not a directory"
+    AccessDenied => "Permission denied"
+    NotEmpty => "Directory not empty"
+    _ if is_link_loop(error) => "Too many levels of symbolic links"
+    _ =>
+      match (@async.platform, code) {
+        (Linux | MacOS, 21) => "Is a directory"
+        (Linux | MacOS, 28) | (Windows, 112) => "No space left on device"
+        _ => error.to_string()
+      }
   }
 }
 
 ///|
 fn metadata_message(error : Error, dimension : String) -> String {
   match error {
-    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP =>
+    @mountinfo.NumbersUnavailable
+    | IdentityUnavailable
+    | @os_error.OsError(OperationNotSupported, ..) =>
       "unsupported capability: " + dimension + " metadata"
     _ => find_error_message(error)
   }
@@ -157,7 +157,7 @@ async fn Entry::metadata_error(
   dimension : String,
 ) -> Unit {
   self.failed = true
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "find: \{@quoting.locale_word(self.path)}: \{metadata_message(error, dimension)}\n",
   )
 }
@@ -165,7 +165,7 @@ async fn Entry::metadata_error(
 ///|
 async fn Entry::missing_link_text(self : Entry) -> Unit {
   self.failed = true
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "find: \{@quoting.locale_word(self.path)}: stored symbolic-link target unavailable\n",
   )
 }
@@ -173,7 +173,7 @@ async fn Entry::missing_link_text(self : Entry) -> Unit {
 ///|
 async fn Entry::load_numbers(self : Entry) -> Unit {
   if self.numbers is Unloaded && self.kind is Some(kind) {
-    self.numbers = Available(@mountinfo.numbers(self.lookup, kind)) catch {
+    self.numbers = Available(@mountinfo.file_numbers(self.lookup, kind)) catch {
       error => Unavailable(error)
     }
   }
@@ -187,11 +187,7 @@ async fn Entry::inode(self : Entry) -> UInt64 {
   match self.numbers {
     Available({ inode: Some(inode), .. }) => return inode
     Unavailable(error) => self.metadata_error(error, "inode")
-    _ =>
-      self.metadata_error(
-        @os_error.OSError(@os_error.errno_ENOTSUP, context=self.path),
-        "inode",
-      )
+    _ => self.metadata_error(IdentityUnavailable, "inode")
   }
   raise SkipEntry
 }
@@ -233,7 +229,7 @@ async fn Entry::load_size(self : Entry) -> Unit {
       }
       Available(size)
     } catch {
-      @os_error.OSError(_) as error => Unavailable(error)
+      @os_error.OsError(_, ..) as error => Unavailable(error)
       error => raise error
     }
   }
@@ -275,7 +271,7 @@ async fn Entry::load_timestamp(
       follow_symlink=self.follows_links && self.kind != Some(SymLink),
     ),
   ) catch {
-    @os_error.OSError(_) as error => Unavailable(error)
+    @os_error.OsError(_, ..) as error => Unavailable(error)
     error => raise error
   }
   match kind {
@@ -321,9 +317,10 @@ async fn Entry::ensure_stat(self : Entry, trace_stat : Bool) -> Bool {
       trace~,
     ),
   ) catch {
-    @os_error.OSError(_) as err => {
+    @os_error.OsError(_, ..) as err => {
       // Retry for later predicates, but diagnose a failed stat just once per visit.
-      if !error_reported && !(self.ignore_race && err.is_ENOENT()) {
+      if !error_reported &&
+        !(self.ignore_race && err is @os_error.OsError(NotFound, ..)) {
         self.stat = Pending(needs, error_reported=true)
         self.metadata_error(err, "file")
       }
@@ -377,7 +374,7 @@ async fn find_access(path : String, mode : Char) -> Bool {
       _ => @fs.can_execute(path)
     }
   } catch {
-    @os_error.OSError(_) => false
+    @os_error.OsError(_, ..) => false
     error => raise error
   }
 }
@@ -400,9 +397,9 @@ async fn Entry::followed_kind_matches(
     dereference => @fs.kind(self.lookup, follow_symlink=dereference),
     trace~,
   ) catch {
-    @os_error.OSError(_) as err if follow &&
-      (err.is_ENOENT() || is_link_loop(err)) => kind
-    @os_error.OSError(_) as err => {
+    @os_error.OsError(_, ..) as err if follow &&
+      (err is @os_error.OsError(NotFound, ..) || is_link_loop(err)) => kind
+    @os_error.OsError(_, ..) as err => {
       self.metadata_error(err, "target type")
       return false
     }
@@ -420,8 +417,7 @@ async fn[T] stat_reference(
   trace~ : String? = None,
 ) -> T {
   read(follow) catch {
-    @os_error.OSError(_) as err if follow &&
-      (err.is_ENOENT() || err.is_ENOTDIR()) => {
+    @os_error.OsError(NotFound | NotDirectory, ..) if follow => {
       if trace is Some(path) {
         trace_fallback(path)
       }

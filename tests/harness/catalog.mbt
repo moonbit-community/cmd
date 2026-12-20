@@ -13,7 +13,7 @@ fn case_reference_path(index_path : String, reference : String) -> String {
 ///|
 /// Read the current schema and independent frozen collections without overlays.
 pub async fn load_cases(path : String) -> Array[Case] {
-  let value = @json.parse(@fs.read_file(path).text())
+  let value = @json.parse(@fs.read_text(path))
   guard value is { "schema": Number(2, ..), .. } else {
     fail("case collection requires schema 2: " + path)
   }
@@ -28,7 +28,7 @@ pub async fn load_cases(path : String) -> Array[Case] {
     for file in files {
       guard file is String(file) else { fail("case_files must contain paths") }
       let source = case_reference_path(path, file)
-      let contents = @json.parse(@fs.read_file(source).text())
+      let contents = @json.parse(@fs.read_text(source))
       guard contents is { "schema": Number(2, ..), .. } else {
         fail("case collection requires schema 2: " + source)
       }
@@ -103,6 +103,7 @@ pub fn host_platform() -> String {
     Linux => "linux"
     MacOS => "macos"
     Windows => "windows"
+    @types.Platform::.. => "unknown"
   }
 }
 

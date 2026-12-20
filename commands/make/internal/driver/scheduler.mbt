@@ -128,7 +128,9 @@ async fn execute_target(
     } else {
       "update target '\{node.target}' due to: target is .PHONY"
     }
-    @stdio.stdout.write("\{first.source}:\{first.line_number}: \{reason}\n")
+    @stdio.stdout.text.write(
+      "\{first.source}:\{first.line_number}: \{reason}\n",
+    )
   }
   let touch = settings.touch && !settings.dry_run && !settings.question
   if !touch || rule.recipes.any(r => r.is_recursive()) {
@@ -155,7 +157,7 @@ async fn execute_target(
         raise MakeError("*** " + message)
       }
       if !settings.silent {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "\{settings.output.program}: \{message} (ignored)\n",
         )
       }
@@ -167,9 +169,9 @@ async fn execute_target(
       raise MakeError("touching an existing target requires timestamp updates")
     }
     if !settings.silent {
-      @stdio.stdout.write("touch " + node.target + "\n")
+      @stdio.stdout.text.write("touch " + node.target + "\n")
     }
-    @fs.write_file(target_path, b"", create_mode=CreateNew, permission=0o666)
+    @fs.write_binary(target_path, b"", create_mode=CreateNew, permission=0o666)
   }
   Built
 }
@@ -236,7 +238,9 @@ async fn build_targets(
                 _ => err.to_string()
               }
               settings.output.enter()
-              @stdio.stderr.write("\{settings.output.program}: \{message}\n")
+              @stdio.stderr.text.write(
+                "\{settings.output.program}: \{message}\n",
+              )
               return Failed
             }
           }
@@ -253,7 +257,9 @@ async fn build_targets(
                 "Nothing to be done for '\{node.target}'."
               }
               settings.output.enter()
-              @stdio.stdout.write("\{settings.output.program}: \{message}\n")
+              @stdio.stdout.text.write(
+                "\{settings.output.program}: \{message}\n",
+              )
             }
             _ => ()
           }

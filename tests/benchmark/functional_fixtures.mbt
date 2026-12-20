@@ -71,7 +71,7 @@ async fn reset_functional_fixture(
   http_base : String,
 ) -> Unit {
   if @fs.exists(root) {
-    @fs.rmdir(root, recursive=true)
+    @fs.remove(root, recursive=true)
   }
   @fs.mkdir(root)
   @harness.prepare_fixture(root, fixture, http_base~)
@@ -107,5 +107,5 @@ async fn bounded_capture(path : String) -> Bytes {
       "small fixture assertion exceeds64KiB; use a streaming workload relation",
     )
   }
-  file.read_exactly_at(file.size().to_int(), position=0L)
+  file.at(0L).read_exactly(file.size().to_int())
 }

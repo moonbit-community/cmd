@@ -35,16 +35,16 @@ pub async fn run_main() -> Unit {
     }
   }
   for _ in 0..<warnings {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n",
     )
   }
   if action is Some(request) {
     match request {
-      Help => @stdio.stdout.write(metadata_help())
-      Version => @stdio.stdout.write("mkdir \{MODULE_VERSION}\n")
+      Help => @stdio.stdout.text.write(metadata_help())
+      Version => @stdio.stdout.text.write("mkdir \{MODULE_VERSION}\n")
       Invalid(message) => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mkdir: \{message}\nTry 'mkdir --help' for more information.\n",
         )
         @env.exit(1)
@@ -53,7 +53,7 @@ pub async fn run_main() -> Unit {
     return
   }
   if directories.is_empty() {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "mkdir: missing operand\nTry 'mkdir --help' for more information.\n",
     )
     @env.exit(1)
@@ -64,12 +64,12 @@ pub async fn run_main() -> Unit {
     Some(value) =>
       creation_mode(value) catch {
         InvalidMode => {
-          @stdio.stderr.write("mkdir: invalid mode '\{value}'\n")
+          @stdio.stderr.text.write("mkdir: invalid mode '\{value}'\n")
           @env.exit(1)
           return
         }
         NeedsUmask => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "mkdir: unsupported capability: symbolic mode requires process umask\n",
           )
           @env.exit(2)
@@ -87,7 +87,7 @@ pub async fn run_main() -> Unit {
       } else {
         "directory permission setter"
       }
-      @stdio.stderr.write("mkdir: unsupported capability: \{setter}\n")
+      @stdio.stderr.text.write("mkdir: unsupported capability: \{setter}\n")
       @env.exit(2)
       return
     }
@@ -109,17 +109,17 @@ pub async fn run_main() -> Unit {
         @fs.chmod(directory, permission)
       }
       if verbose {
-        @stdio.stdout.write("mkdir: created directory '\{directory}'\n")
+        @stdio.stdout.text.write("mkdir: created directory '\{directory}'\n")
       }
     } catch {
       ParentPermissionUnavailable(path) => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mkdir: unsupported capability: parent permission adjustment for '\{path}'; created parents are retained\n",
         )
         status = 2
       }
       err => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mkdir: cannot create directory '\{directory}': \{mkdir_error(err)}\n",
         )
         status = status.max(1)

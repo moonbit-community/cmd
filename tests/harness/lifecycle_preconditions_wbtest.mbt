@@ -28,11 +28,11 @@ fn require_lifecycle_unprivileged_user(identity : RunResult) -> Unit raise {
 ///|
 async test "missing lifecycle observers fail before fixture execution" {
   let root = @fs.tmpdir(prefix="mooncmd-lifecycle-precondition-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let marker = root + "/fixture-executed"
   try {
     require_lifecycle_observers([root + "/missing-observer"])
-    @fs.write_file(marker, "must not execute")
+    @fs.write_text(marker, "must not execute")
   } catch {
     error => {
       assert_true(

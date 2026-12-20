@@ -227,7 +227,7 @@ async fn create_fixture_entry(
 ) -> Unit {
   let parent = @path.Path(destination).dirname().to_string()
   if file.kind is Some(kind) && kind != "file" && !@fs.exists(parent) {
-    @fs.mkdir(parent, recursive=true, allow_exist=true)
+    @fs.mkdir(parent, recursive=true, allow_existing=true)
   }
   match file.kind {
     Some("symlink") => {
@@ -320,8 +320,8 @@ async fn create_fixture_entry(
         )
       }
       let output = open_output() catch {
-        @os_error.OSError(_) as err if err.is_ENOENT() => {
-          @fs.mkdir(parent, recursive=true, allow_exist=true)
+        @os_error.OsError(NotFound, ..) => {
+          @fs.mkdir(parent, recursive=true, allow_existing=true)
           open_output()
         }
         err => raise err
@@ -366,7 +366,8 @@ fn kind_name(kind : @fs.FileKind) -> String {
     CharDevice => "character-device"
     Pipe => "pipe"
     Socket => "socket"
-    Unknown => "unknown"
+    Console => "console"
+    _ => "unknown"
   }
 }
 
@@ -464,16 +465,16 @@ async fn snapshot_into(
             }
           }
         "atime" => {
-          let (s, n) = @fs.atime(child, follow_symlink=false)
-          metadata[dimension] = "\{s}:\{n}"
+          let time = @fs.atime(child, follow_symlink=false)
+          metadata[dimension] = "\{time.sec()}:\{time.subsec_nanos()}"
         }
         "mtime" => {
-          let (s, n) = @fs.mtime(child, follow_symlink=false)
-          metadata[dimension] = "\{s}:\{n}"
+          let time = @fs.mtime(child, follow_symlink=false)
+          metadata[dimension] = "\{time.sec()}:\{time.subsec_nanos()}"
         }
         "ctime" => {
-          let (s, n) = @fs.ctime(child, follow_symlink=false)
-          metadata[dimension] = "\{s}:\{n}"
+          let time = @fs.ctime(child, follow_symlink=false)
+          metadata[dimension] = "\{time.sec()}:\{time.subsec_nanos()}"
         }
         "size" =>
           if kind == Regular {
@@ -495,6 +496,18 @@ async fn snapshot_into(
       )
     }
   }
+}
+
+///|
+async fn snapshot_content(path : String, sync_timestamp~ : Bool) -> Bytes {
+  if !sync_timestamp {
+    return @fs.read_binary(path)
+  }
+  let file = @fs.open(path, mode=ReadOnly)
+  defer file.close()
+  let bytes = file.read_all()
+  file.sync(only_data=false)
+  bytes
 }
 
 ///|
@@ -527,16 +540,17 @@ pub async fn snapshot(
       }
       let path = @path.Path(root).join(Path(entry.path)).to_string()
       let sync_timestamp = baseline && observe.contains("atime")
-      let content = @fs.read_file(path, sync_timestamp~).binary() catch {
-        @os_error.OSError(_) as err if err.is_EACCES() &&
-          unreadable_inputs.contains(entry.path) => {
+      let content = snapshot_content(path, sync_timestamp~) catch {
+        @os_error.OsError(AccessDenied, ..) if unreadable_inputs.contains(
+            entry.path,
+          ) => {
           guard entry.metadata.get("mode") is Some(octal) else {
             fail("reading a locked fixture requires its observed POSIX mode")
           }
           let mode = @string.parse_int(octal, radix=8)
           @fs.chmod(path, mode | 0o400)
           defer @async.protect_from_cancel(() => @fs.chmod(path, mode))
-          @fs.read_file(path, sync_timestamp~).binary()
+          snapshot_content(path, sync_timestamp~)
         }
         error => raise error
       }
@@ -554,11 +568,11 @@ pub async fn snapshot(
   // The final snapshot retains atime measured before reading content.
   if content && baseline && observe.contains("atime") {
     for entry in entries {
-      let (s, n) = @fs.atime(
+      let time = @fs.atime(
         @path.Path(root).join(Path(entry.path)).to_string(),
         follow_symlink=false,
       )
-      entry.metadata["atime"] = "\{s}:\{n}"
+      entry.metadata["atime"] = "\{time.sec()}:\{time.subsec_nanos()}"
     }
   }
   // Independent fixtures compare their identity relations. Before/after

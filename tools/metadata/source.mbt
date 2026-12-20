@@ -61,7 +61,7 @@ fn quoted(value : String) -> String {
 ///|
 async fn output(path : String, content : String, check : Bool) -> Unit {
   if @fs.exists(path) {
-    let current = @fs.read_file(path).text()
+    let current = @fs.read_text(path)
     if current == content {
       return
     }
@@ -70,5 +70,5 @@ async fn output(path : String, content : String, check : Bool) -> Unit {
     }
   }
   guard !check else { fail("generated metadata drift: " + path) }
-  @fs.write_file(path, content)
+  @fs.write_text(path, content)
 }

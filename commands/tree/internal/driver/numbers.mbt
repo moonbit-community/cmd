@@ -47,13 +47,13 @@ async fn TreeOptions::entry_numbers(
   let lookup = if structured && !root && kind == SymLink {
     @fs.kind(path, follow_symlink=true) catch {
       // tree clears the target stat record when a link cannot be resolved.
-      @os_error.OSError(_) => return (self.zero_numbers(), None)
+      @os_error.OsError(_, ..) => return (self.zero_numbers(), None)
       _ => raise TreeError("cannot follow '\{path}' for filesystem numbers")
     }
   } else {
     kind
   }
-  let numbers = @mountinfo.numbers(path, lookup) catch {
+  let numbers = @mountinfo.file_numbers(path, lookup) catch {
     _ => raise TreeError("cannot read Linux fdinfo for '\{path}'")
   }
   let device = if compare || self.device {

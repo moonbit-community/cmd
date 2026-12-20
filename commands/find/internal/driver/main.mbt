@@ -119,7 +119,7 @@ fn find_parser(
     files_from: None,
     path_exists: path => {
       @fs.exists(path) catch {
-        @os_error.OSError(_) => false
+        @os_error.OsError(_, ..) => false
         error => raise error
       }
     },
@@ -199,14 +199,14 @@ async fn run_find(argv : ArrayView[String], outputs : FindOutputs) -> Bool {
       zone.at_unix(now.seconds - 86400L),
       "%a %b %e %T %Y",
     )
-    @stdio.stderr.write("cur_day_start = \{start}\n")
+    @stdio.stderr.text.write("cur_day_start = \{start}\n")
   }
   if args is ["--version" | "-version"] {
-    @stdio.stdout.write("find \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("find \{MODULE_VERSION}\n")
     return false
   }
   if args is ["--help" | "-help"] {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return false
   }
   let paths : Array[String] = []
@@ -298,17 +298,17 @@ pub async fn run_main() -> Unit {
   let outputs : FindOutputs = { files: [], }
   let failed = run_find(@env.args()[1:], outputs) catch {
     @expression.UnknownType(option, byte) => {
-      @stdio.stderr.write("find: Unknown argument to \{option}: ")
+      @stdio.stderr.text.write("find: Unknown argument to \{option}: ")
       @stdio.stderr.write(Bytes::make(1, byte))
       @stdio.stderr.write(b"\n")
       true
     }
     @expression.ParseError(message) => {
-      @stdio.stderr.write("find: \{message}\n")
+      @stdio.stderr.text.write("find: \{message}\n")
       true
     }
     err => {
-      @stdio.stderr.write("find: " + find_error_message(err) + "\n")
+      @stdio.stderr.text.write("find: " + find_error_message(err) + "\n")
       true
     }
   }

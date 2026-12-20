@@ -39,7 +39,7 @@ async fn local_path(
   }
   let mut directory = options.prefix.unwrap_or("")
   if directory != "" {
-    @fs.mkdir(directory, recursive=true, allow_exist=true)
+    @fs.mkdir(directory, recursive=true, allow_existing=true)
   }
   if options.directories {
     let components = []
@@ -74,7 +74,7 @@ async fn local_path(
         raise UsageError("unsafe output directory")
       }
       directory = @fsops.path_in(directory, component)
-      @fs.mkdir(directory, allow_exist=true)
+      @fs.mkdir(directory, allow_existing=true)
       guard @fs.kind(directory, follow_symlink=false) is Directory else {
         raise UsageError("unsafe output directory")
       }

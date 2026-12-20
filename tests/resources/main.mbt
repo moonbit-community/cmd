@@ -70,7 +70,7 @@ async fn main {
   guard !kernel || @async.platform is Linux else {
     fail("kernel RSS requires Linux GNU time")
   }
-  @fs.mkdir(directory, recursive=true, allow_exist=false)
+  @fs.mkdir(directory, recursive=true, allow_existing=false)
   let root = @fs.realpath(directory)
   let metadata : Json = {
     "kind": "direct-wasm-resource-observation",
@@ -100,7 +100,7 @@ async fn main {
     "record_keys": "deterministic varying decimal keys; mixed-synthetic widths 7/89/4097/65537/128 with NUL/0xff on byte profiles; diff and csplit select ordinary 80 or short-byte-dominant mixed 32/64/96/128/512/4096 ASCII content modes",
     "command_specific_overrides": "diff selects distinct-equal, sparse interior insert/delete and distributed interior edit modes; csplit selects repeated interior SECTION boundaries; these content modes use many short records; long-record additionally retains a separately named single-record control for each command",
   }
-  @fs.write_file(root + "/metadata.json", metadata.stringify(indent=2))
+  @fs.write_text(root + "/metadata.json", metadata.stringify(indent=2))
   let summary = @fs.create(root + "/summary.jsonl")
   defer summary.close()
   let mut failures = 0
@@ -150,7 +150,7 @@ async fn main {
             let right = @fs.create(changed)
             defer right.close()
             copy_content_range(source, right, 0L, size)
-            right.write_at(b"x", position=0L)
+            right.at(0L).write(b"x")
           }
           {
             "regime": regime,
@@ -242,7 +242,7 @@ async fn main {
           "actual_single_record": layout is LongRecord,
           "recipe": content_recipe,
         }
-        @fs.write_file(
+        @fs.write_text(
           directory + "/input-identities.json",
           input_identity.stringify(indent=2),
         )
@@ -329,15 +329,15 @@ async fn main {
           "oracle": reference,
           "bytes_status_effects_equal": same,
         }
-        @fs.write_file(directory + "/result.json", result.stringify(indent=2))
-        summary.write(result.stringify() + "\n")
+        @fs.write_text(directory + "/result.json", result.stringify(indent=2))
+        summary.text.write(result.stringify() + "\n")
         println(
           "resource done \{command} bytes=\{size} equal=\{same} rss=\{candidate.kernel_peak_rss_bytes.unwrap_or(candidate.sampled_rss_bytes)} temp=\{candidate.sampled_temp_bytes}",
         )
         if same {
           for side in ["candidate", "oracle"] {
             @fs.remove(directory + "/" + side + "/stdout")
-            @fs.rmdir(directory + "/" + side + "/effects", recursive=true)
+            @fs.remove(directory + "/" + side + "/effects", recursive=true)
           }
           if command == "gzip" {
             @fs.remove(directory + "/decoded-candidate")

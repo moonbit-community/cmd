@@ -132,7 +132,7 @@ async fn csplit_retention_scenario(root : String, work : String) -> Unit {
     names.sort()
     let contents : Array[String] = []
     for name in names {
-      contents.push(@fs.read_file(directory + "/" + name).text())
+      contents.push(@fs.read_text(directory + "/" + name))
     }
     let actual : Json = {
       "status": result.status,

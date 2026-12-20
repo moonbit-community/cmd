@@ -1,9 +1,9 @@
 ///|
 async fn run_tests(path : String) -> Int32 {
   let text = if path == "-" {
-    @stdio.stdin.read_all().text()
+    @stdio.stdin.text.read_all()
   } else {
-    @fs.read_file(path).text()
+    @fs.read_text(path)
   }
   let lines = text.split("\n").collect()
   let mut total = 0
@@ -17,7 +17,9 @@ async fn run_tests(path : String) -> Int32 {
       continue
     }
     total += 1
-    @stdio.stdout.write("Test #\{total}: '\{source}' at line number \{index}\n")
+    @stdio.stdout.text.write(
+      "Test #\{total}: '\{source}' at line number \{index}\n",
+    )
     let start = index
     while index < lines.length() && !lines[index].trim().is_empty() {
       index += 1
@@ -34,19 +36,19 @@ async fn run_tests(path : String) -> Int32 {
     }
     let actual = @engine.compile(source).apply(input) catch {
       error => {
-        @stdio.stdout.write("*** \{error}\n")
+        @stdio.stdout.text.write("*** \{error}\n")
         continue
       }
     }
     if expected.to_owned() == actual {
       passed += 1
     } else {
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         "*** Expected \{Json(expected.to_owned()).stringify()}, got \{Json(actual).stringify()}\n",
       )
     }
   }
-  @stdio.stdout.write(
+  @stdio.stdout.text.write(
     "\{passed} of \{total} tests passed (\{malformed} malformed, 0 skipped)\n",
   )
   if total == passed {

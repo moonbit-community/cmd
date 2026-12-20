@@ -87,8 +87,8 @@ async fn run_case(
       )
   }
   let candidate = candidate_run.output
-  @fs.write_file(root + "/candidate.stdout.bin", candidate.stdout)
-  @fs.write_file(root + "/candidate.stderr.bin", candidate.stderr)
+  @fs.write_binary(root + "/candidate.stdout.bin", candidate.stdout)
+  @fs.write_binary(root + "/candidate.stderr.bin", candidate.stderr)
   if candidate_run.cleanup_error is Some(error) {
     return (CleanupFailed(error), None)
   }
@@ -153,8 +153,8 @@ async fn run_case(
       )
   }
   let oracle = oracle_run.output
-  @fs.write_file(root + "/oracle.stdout.bin", oracle.stdout)
-  @fs.write_file(root + "/oracle.stderr.bin", oracle.stderr)
+  @fs.write_binary(root + "/oracle.stdout.bin", oracle.stdout)
+  @fs.write_binary(root + "/oracle.stderr.bin", oracle.stderr)
   if oracle_run.cleanup_error is Some(error) {
     return (CleanupFailed(error), receipt)
   }
@@ -212,7 +212,7 @@ async fn run_case(
     )
   }
   if failures.is_empty() {
-    @fs.rmdir(root, recursive=true) catch {
+    @fs.remove(root, recursive=true) catch {
       error => return (CleanupFailed(error.to_string()), receipt)
     }
   }

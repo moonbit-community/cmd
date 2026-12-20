@@ -50,11 +50,11 @@ fn http_date(seconds : Int64) -> String raise {
 
 ///|
 async fn timestamp_header(path : String) -> @netops.HttpHeader? {
-  let (seconds, _) = @fs.mtime(path) catch {
-    @os_error.OSError(_) as error if error.is_ENOENT() => return None
+  let stamp = @fs.mtime(path) catch {
+    @os_error.OsError(NotFound, ..) => return None
     error => raise error
   }
-  Some(@netops.http_header("If-Modified-Since", http_date(seconds)))
+  Some(@netops.http_header("If-Modified-Since", http_date(stamp.sec())))
 }
 
 ///|
@@ -168,7 +168,7 @@ async fn output_for(
       let disposition = options.content_disposition && selected_name is None
       let size = if options.continue_download && !defer_resume {
         Some(@fs.file_size(path)) catch {
-          @os_error.OSError(_) as error if error.is_ENOENT() => None
+          @os_error.OsError(NotFound, ..) => None
           error => raise error
         }
       } else {
@@ -426,7 +426,7 @@ async fn download_one(
             } else {
               progress_text(label, received, content_length)
             }
-            @stdio.stderr.write(bar + " " + units + "\n")
+            @stdio.stderr.text.write(bar + " " + units + "\n")
           }
         }
       })

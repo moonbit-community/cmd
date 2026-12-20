@@ -35,12 +35,12 @@ pub async fn read_file_timestamp(
   follow_symlink~ : Bool = true,
 ) -> FileTimestamp {
   let path = @platform.normalize_input_separators(path)
-  let (seconds, nanoseconds) = match kind {
+  let stamp = match kind {
     AccessTime => @fs.atime(path, follow_symlink~)
     ModificationTime => @fs.mtime(path, follow_symlink~)
     StatusChangeTime => @fs.ctime(path, follow_symlink~)
   }
-  { seconds, nanoseconds, }
+  { seconds: stamp.sec(), nanoseconds: stamp.subsec_nanos(), }
 }
 
 ///|

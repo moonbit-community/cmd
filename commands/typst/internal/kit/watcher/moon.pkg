@@ -2,11 +2,11 @@ import {
   "cli/typst/internal/kit",
   "cli/typst/internal/kit/platform",
   "moonbitlang/typst/unicode",
-  "moonbitlang/async",
-  "moonbitlang/async/aqueue",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/signal",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/aqueue",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/signal",
 }
 
 import {

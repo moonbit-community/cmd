@@ -1,8 +1,8 @@
 ///|
 async test "trailing separators allow missing leaves but require directories for existing names" {
   let root = @fs.tmpdir(prefix="resolve-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/file", b"")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_binary(root + "/file", b"")
   for strip in [true, false] {
     let base = @pathresolve.resolve_path(root, Existing, strip)
     assert_eq(

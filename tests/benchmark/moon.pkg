@@ -1,13 +1,13 @@
 import {
   "mooxCLI/cmd-tests/harness/catalog",
   "mooxCLI/cmd-tests/harness",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/http",
-  "moonbitlang/async/socket",
-  "moonbitlang/async/process",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/bench",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
@@ -20,7 +20,6 @@ import {
 
 import {
   "cli/core/gzipops",
-  "moonbitlang/core/async/fs" @binary_fs,
   "moonbitlang/core/buffer",
   "moonbitlang/core/double",
 } for "wbtest"

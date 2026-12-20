@@ -83,44 +83,44 @@ pub async fn run_main() -> Unit {
     @fsops.FsOpError(message) => Err(message)
   }
   for _ in 0..<context_warnings {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "cp: warning: ignoring --context; it requires an SELinux-enabled kernel\n",
     )
   }
   let (parsed, update) = match result {
     Ok(options) => options
     Err(message) => {
-      @stdio.stderr.write("cp: " + message + "\n")
+      @stdio.stderr.text.write("cp: " + message + "\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("cp \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("cp \{MODULE_VERSION}\n")
     return
   }
   let no_clobber = parsed.last_occurrence(["interactive", "no-clobber"]) ==
     Some("no-clobber")
   let backup = @fsops.transfer_backup("cp", parsed, update, no_clobber~) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("cp: " + message + "\n")
+      @stdio.stderr.text.write("cp: " + message + "\n")
       @env.exit(1)
       return
     }
   }
   if reflink is Always && !(sparse is Auto) {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "cp: --reflink can be used only with --sparse=auto\nTry 'cp --help' for more information.\n",
     )
     @env.exit(1)
     return
   }
   if preservation.require_context || preservation.require_xattr {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       if preservation.require_context {
         "cp: cannot preserve security context without an SELinux-enabled kernel\n"
       } else {
@@ -137,13 +137,13 @@ pub async fn run_main() -> Unit {
     no_target_directory=parsed.contains("no-target-directory"),
   ) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("cp: \{message}\n")
+      @stdio.stderr.text.write("cp: \{message}\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("link") {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       if parsed.contains("symbolic-link") {
         "cp: cannot make both hard and symbolic links\nTry 'cp --help' for more information.\n"
       } else {
@@ -154,7 +154,7 @@ pub async fn run_main() -> Unit {
     return
   }
   if !preservation.metadata.is_empty() {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "cp: metadata and symbolic-link preservation are unavailable in the portable filesystem profile\n",
     )
     @env.exit(1)
@@ -162,7 +162,7 @@ pub async fn run_main() -> Unit {
   }
   if (parsed.contains("symbolic-link") || parsed.contains("attributes-only")) &&
     (backup != NoBackup || (parsed.contains("interactive") && !no_clobber)) {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "cp: symbolic links and attributes-only copies do not support interaction or backups\n",
     )
     @env.exit(1)
@@ -177,7 +177,7 @@ pub async fn run_main() -> Unit {
       parsed.contains("interactive") ||
       backup != NoBackup
     ) {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "cp: --remove-destination supports one nonrecursive source without interaction or backups\n",
     )
     @env.exit(1)
@@ -239,9 +239,9 @@ pub async fn run_main() -> Unit {
       destination,
       follow_directory_link=!no_target_directory,
     ) catch {
-      @os_error.OSError(_) as e if e.is_ENOTDIR() => None
+      @os_error.OsError(NotDirectory, ..) => None
       error => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "cp: cannot stat " +
           @quoting.shell_name(destination, force=true) +
           ": " +
@@ -258,7 +258,7 @@ pub async fn run_main() -> Unit {
     destination_kind == Some(Directory)
   let parents = parsed.contains("parents")
   if parents && !into_directory {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "cp: with --parents, the destination must be a directory\nTry 'cp --help' for more information.\n",
     )
     @env.exit(1)
@@ -287,7 +287,7 @@ pub async fn run_main() -> Unit {
       copy_one(source, target, options, parents=missing)
     } catch {
       CopyDiagnostic(message) => {
-        @stdio.stderr.write("cp: \{message}\n")
+        @stdio.stderr.text.write("cp: \{message}\n")
         failed = true
       }
       err => {
@@ -295,7 +295,7 @@ pub async fn run_main() -> Unit {
           @fsops.FsOpError(message) => message
           _ => err.to_string()
         }
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "cp: cannot copy '\{source}' to '\{target}': \{message}\n",
         )
         failed = true

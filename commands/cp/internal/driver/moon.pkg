@@ -4,14 +4,14 @@ import {
   "cli/core/mountinfo",
   "cli/core/tempio",
   "cli/core/pathresolve",
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "cli/core/args",
   "cli/core/fsops",
   "cli/core/quoting",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/os_error",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/x/fs" @xfs,
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
 }
 

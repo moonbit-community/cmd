@@ -59,7 +59,7 @@ fn transport_observer_invocation(
 
 ///|
 async fn assert_transport_child_reaped(stdout : String) -> Unit {
-  let pid = @fs.read_file(stdout).text().trim().to_owned()
+  let pid = @fs.read_text(stdout).trim().to_owned()
   assert_true(@string.parse_int(pid) > 1, msg="observer PID missing")
   let observed = if @async.platform is Windows {
     @harness.run("powershell.exe", [
@@ -81,10 +81,10 @@ async fn assert_transport_child_reaped(stdout : String) -> Unit {
 ///|
 async test "pipe transport preserves exact binary bytes across producer fragmentation and EOF" {
   let root = @fs.tmpdir(prefix="cmd-pipe-fragmentation-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/input"
   let expected = Bytes::makei(196867, index => (index % 251).to_byte())
-  @fs.write_file(input, expected)
+  @fs.write_binary(input, expected)
   let invocation = transport_observer_invocation(
     transport_copy_observer(),
     root,
@@ -99,7 +99,7 @@ async test "pipe transport preserves exact binary bytes across producer fragment
   assert_eq(regular.status, Some(0))
   assert_eq(regular.error, None)
   assert_false(regular.timed_out)
-  assert_eq(@fs.read_file(root + "/regular").binary(), expected)
+  assert_eq(@fs.read_binary(root + "/regular"), expected)
   for chunk_bytes in [257, 65537] {
     let output = root + "/pipe-\{chunk_bytes}"
     let observed = measure_invocation_pipe(
@@ -115,9 +115,9 @@ async test "pipe transport preserves exact binary bytes across producer fragment
     assert_true(finite_positive(observed.elapsed_us))
     assert_true(@harness.files_equal(input, output))
     assert_true(@harness.files_equal(root + "/regular", output))
-    assert_eq(@fs.read_file(output + ".err").binary(), b"")
+    assert_eq(@fs.read_binary(output + ".err"), b"")
   }
-  @fs.write_file(input, b"")
+  @fs.write_binary(input, b"")
   let empty = measure_invocation_pipe(
     invocation,
     root + "/empty",
@@ -128,61 +128,33 @@ async test "pipe transport preserves exact binary bytes across producer fragment
   assert_eq(empty.status, Some(0))
   assert_eq(empty.error, None)
   assert_false(empty.timed_out)
-  assert_eq(@fs.read_file(root + "/empty").binary(), b"")
+  assert_eq(@fs.read_binary(root + "/empty"), b"")
 }
 
 ///|
 test "early pipe closure recognizes only typed platform write errors" {
-  let code = if @async.platform is Windows { 109 } else { 32 }
-  assert_true(
-    pipe_writer_closed(
-      @os_error.OSError(code, context="@process.WriteToProcess::write()"),
-    ),
-  )
-  assert_false(
-    pipe_writer_closed(@os_error.OSError(code, context="source.read()")),
-  )
-  assert_false(
-    pipe_writer_closed(
-      @os_error.OSError(13, context="@process.WriteToProcess::write()"),
-    ),
-  )
-  assert_false(
-    pipe_writer_closed(
-      Failure::Failure("@process.WriteToProcess::write(): Broken pipe (32)"),
-    ),
-  )
-  if @async.platform is Windows {
-    assert_true(
-      pipe_writer_closed(
-        @os_error.OSError(232, context="@process.WriteToProcess::write()"),
-      ),
-    )
-    assert_false(
-      pipe_writer_closed(
-        @os_error.OSError(32, context="@process.WriteToProcess::write()"),
-      ),
-    )
-  } else {
-    for windows_code in [109, 232] {
-      assert_false(
-        pipe_writer_closed(
-          @os_error.OSError(
-            windows_code,
-            context="@process.WriteToProcess::write()",
-          ),
-        ),
-      )
-    }
+  let closed = fn(code) {
+    let error = @os_error.OsError::from_errno(code, context="write")
+    pipe_writer_closed(TransportError(error, context="write"))
   }
+  let windows = @async.platform is Windows
+  assert_eq(closed(109), windows)
+  assert_eq(closed(232), windows)
+  assert_eq(closed(32), !windows)
+  assert_false(closed(13))
+  assert_false(
+    pipe_writer_closed(
+      TransportError(Failure("Broken pipe (32)"), context="write"),
+    ),
+  )
 }
 
 ///|
 async test "successful early pipe consumer requires explicit permission" {
   let root = @fs.tmpdir(prefix="cmd-pipe-early-close-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/input"
-  @fs.write_file(input, Bytes::make(4194304, b'x'))
+  @fs.write_binary(input, Bytes::make(4194304, b'x'))
   let invocation = transport_observer_invocation(
     transport_early_observer(),
     root,
@@ -201,8 +173,8 @@ async test "successful early pipe consumer requires explicit permission" {
     assert_eq(observed.status, Some(0))
     assert_false(observed.timed_out)
     assert_true(finite_positive(observed.elapsed_us))
-    assert_eq(@fs.read_file(output).binary(), b"x")
-    assert_eq(@fs.read_file(output + ".err").binary(), b"")
+    assert_eq(@fs.read_binary(output), b"x")
+    assert_eq(@fs.read_binary(output + ".err"), b"")
     if allow_early_close {
       assert_eq(observed.error, None)
     } else {
@@ -217,9 +189,9 @@ async test "successful early pipe consumer requires explicit permission" {
 ///|
 async test "pipe source failure remains fatal with early closure allowed and reaps the child" {
   let root = @fs.tmpdir(prefix="cmd-pipe-source-failure-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/input"
-  @fs.write_file(input, Bytes::make(131073, b'x'))
+  @fs.write_binary(input, Bytes::make(131073, b'x'))
   let stdout = root + "/stdout"
   let calls = Ref(0)
   let observed = measure_invocation_pipe(
@@ -233,13 +205,13 @@ async test "pipe source failure remains fatal with early closure allowed and rea
       calls.val += 1
       if calls.val == 3 {
         let mut waited = 0
-        while !@fs.read_file(stdout).text().contains("\n") && waited < 1000 {
+        while !@fs.read_text(stdout).contains("\n") && waited < 1000 {
           @async.sleep(10)
           waited += 1
         }
         fail("injected pipe source read failure")
       }
-      source.read_exactly_at(length, position=offset)
+      source.at(offset).read_exactly(length)
     },
   )
   assert_eq(calls.val, 3)
@@ -258,7 +230,7 @@ async test "pipe source failure remains fatal with early closure allowed and rea
 ///|
 async test "pipe deadline cancels a backpressured producer and reaps its direct child" {
   let root = @fs.tmpdir(prefix="cmd-pipe-timeout-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/input"
   write_observer_input(input, 8388608)
   let read_bytes = Ref(0L)
@@ -275,7 +247,7 @@ async test "pipe deadline cancels a backpressured producer and reaps its direct 
     65537,
     read_chunk=(source, offset, length) => {
       read_bytes.val += length.to_int64()
-      source.read_exactly_at(length, position=offset)
+      source.at(offset).read_exactly(length)
     },
   )
   assert_true(observed.timed_out)

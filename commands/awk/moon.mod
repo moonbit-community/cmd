@@ -15,7 +15,7 @@ preferred_target = "wasm"
 description = "awk command for MoonX."
 
 import {
-  "cli/core@0.11.89",
-  "moonbitlang/x@0.5.9",
+  "cli/core@0.11.93",
+  "moonbitlang/x@0.5.10",
   "zhengming2004/awk@0.10.2",
 }

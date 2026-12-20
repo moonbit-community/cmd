@@ -20,8 +20,8 @@ async fn non_directory_parent(path : String) -> Bool noraise {
   }
   while parent.0 != "" {
     try @fs.kind(parent.0) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() => ()
-      @os_error.OSError(_) as error => return error.is_ENOTDIR()
+      @os_error.OsError(NotFound, ..) => ()
+      @os_error.OsError(NotDirectory, ..) => return true
       _ => return false
     } noraise {
       kind => return !(kind is Directory)

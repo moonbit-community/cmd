@@ -85,8 +85,8 @@ async test "tree rendering uses deterministic C locale branches" {
 ///|
 async test "terminal links escape path punctuation without changing the visible label" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-links-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/f+g", "")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/f+g", "")
   let options = parse_arguments([
       "--hyperlink", "--authority=.", "--scheme=https://",
     ]).options

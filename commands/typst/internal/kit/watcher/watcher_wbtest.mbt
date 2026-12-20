@@ -5,7 +5,7 @@
 /// Creates an empty directory for a test and returns its path.
 async fn scratch(name : String) -> String {
   let path = "_build/kit_watcher_test/\{name}"
-  @fs.rmdir(path, recursive=true) catch {
+  @fs.remove(path, recursive=true) catch {
     _ => ()
   }
   @fs.mkdir(path, recursive=true)
@@ -15,7 +15,7 @@ async fn scratch(name : String) -> String {
 ///|
 /// Writes a file in place (created if it does not exist).
 async fn write(path : String, content : String) -> Unit {
-  @fs.write_file(path, content)
+  @fs.write_text(path, content)
 }
 
 ///|
@@ -279,7 +279,7 @@ async test "wait: a directory that is removed and created again" {
     write(b, "b")
     let watcher = Watcher::new(None, group)
     watcher.update([a, b])
-    @fs.rmdir(sub, recursive=true)
+    @fs.remove(sub, recursive=true)
     @fs.mkdir(sub)
     write(a, "a2")
     write(b, "b2")

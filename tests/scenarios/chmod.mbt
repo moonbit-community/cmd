@@ -6,8 +6,8 @@ async fn chmod_root_guard(
   oracle_image? : String,
 ) -> Unit {
   let policy = work + "/read-only.json"
-  @fs.write_file(policy, "{\"fs\":{\"read\":[\"*\"],\"write\":[]}}\n")
-  @fs.write_file(work + "/sentinel", "retained")
+  @fs.write_text(policy, "{\"fs\":{\"read\":[\"*\"],\"write\":[]}}\n")
+  @fs.write_text(work + "/sentinel", "retained")
   @fs.symlink(target="/", work + "/root-link")
   // Retained reports can be uploaded recursively, including after failures.
   defer @fs.remove(work + "/root-link", allow_missing=true)

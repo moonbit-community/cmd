@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "md5sum command for MoonX."
 
 import {
-  "cli/core@0.11.88",
+  "cli/core@0.11.93",
 }

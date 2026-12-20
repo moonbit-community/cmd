@@ -40,7 +40,7 @@ async fn load_published_cases(
   eligible : Map[String, Bool],
 ) -> Array[@harness.Case] {
   let selection : PublishedSelection = @json.from_json(
-    @json.parse(@fs.read_file(path).text()),
+    @json.parse(@fs.read_text(path)),
   )
   let cases = @harness.load_cases(selection.expectation_path(path, current))
   let selected = @harness.select_cases(cases, [], selection.case_ids)

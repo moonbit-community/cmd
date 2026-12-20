@@ -285,7 +285,7 @@ async fn FontFile::open(path : String) -> FontFile {
     }
   }
   // Small files are cheaper to read whole.
-  let data = font_read_range(file, 0L, size.to_int())
+  let data = file.read_exactly(size.to_int())
   file.close()
   FontFile::whole(data)
 }
@@ -324,11 +324,8 @@ async fn FontFile::read(self : FontFile, offset : Int64, len : Int32) -> Bytes? 
     return Some(data[start:start + len].to_owned())
   }
   guard self.file is Some(file) else { return None }
-  let bytes = font_read_range(file, offset, len) catch { _ => return None }
-  if bytes.length() == len {
-    Some(bytes)
-  } else {
-    None
+  Some(file.at(offset).read_exactly(len)) catch {
+    _ => None
   }
 }
 
@@ -342,9 +339,7 @@ async fn FontFile::all(self : FontFile) -> Bytes? {
   // (`fs::read` of a larger file fails as well.)
   guard self.size <= 0x7FFFFFFFL else { return None }
   let size = self.size.to_int()
-  let data = font_read_range(file, 0L, size) catch { _ => return None }
-  // The file got shorter since it was opened.
-  guard data.length() == size else { return None }
+  let data = file.at(0L).read_exactly(size) catch { _ => return None }
   self.data = Some(data)
   Some(data)
 }

@@ -24,6 +24,6 @@ Remove exactly one file or symbolic link. Removing a link does not remove its ta
 ## Notes
 
 - Removing a symbolic link leaves its target intact. Use `--` before a name that begins with `-`.
-- Directories and extra operands are rejected.
+- Directories, including empty ones, and extra operands are rejected.
 
 See the [compatibility guide](../../docs/compatibility.md) for the supported profile.

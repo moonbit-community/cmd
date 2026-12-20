@@ -1,5 +1,5 @@
 import {
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async/fs",
   "moonbitlang/typst/syntax",
   "moonbitlang/typst/library",
   "moonbitlang/typst/otf",
@@ -18,7 +18,7 @@ import {
 } for "test"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"
 
 supported_targets = "wasm"

@@ -155,19 +155,19 @@ pub async fn execute_contract(
             content=dimensions.contains("content"),
           )
       }
-      @fs.write_file(work + "/snapshot.txt", snapshot_fingerprint(entries))
+      @fs.write_text(work + "/snapshot.txt", snapshot_fingerprint(entries))
     } catch {
       error => return failure("infra", "snapshot", error.to_string())
     }
   } else {
-    @async.protect_from_cancel(() => @fs.rmdir(work, recursive=true)) catch {
+    @fs.remove(work, recursive=true) catch {
       error => {
         // The fixture may have removed write access from its own directory.
         let fallback = work + ".cleanup-evidence"
         try {
           @fs.mkdir(fallback)
           observed.write_evidence(fallback)
-          @fs.write_file(fallback + "/fixture-path.txt", work + "\n")
+          @fs.write_text(fallback + "/fixture-path.txt", work + "\n")
         } catch {
           write_error =>
             return failure(
@@ -205,9 +205,9 @@ async fn RunResult::write_evidence(
   self : RunResult,
   directory : String,
 ) -> Unit {
-  @fs.write_file(directory + "/stdout.bin", self.stdout)
-  @fs.write_file(directory + "/stderr.bin", self.stderr)
-  @fs.write_file(directory + "/status.txt", self.status.to_string())
+  @fs.write_binary(directory + "/stdout.bin", self.stdout)
+  @fs.write_binary(directory + "/stderr.bin", self.stderr)
+  @fs.write_text(directory + "/status.txt", self.status.to_string())
 }
 
 ///|

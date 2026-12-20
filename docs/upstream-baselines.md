@@ -160,10 +160,9 @@ System access uses released public async APIs. Gzip search uses the
 MoonBit streaming decoder. The removed experiment and migration ledgers remain recoverable
 from Git commit `65b4b7eea24c8215776c40721e1e00ad436268ce`.
 
-Current shared dependencies are declared in [core/moon.mod](../core/moon.mod):
-async 0.22.5, x 0.5.5, moonjq 0.2.0 and mooncry 0.95.0. Individual commands
-retain their own published dependency coordinates. Source provenance and
-dependency resolution do not themselves establish behavioral compatibility.
+[core/moon.mod](../core/moon.mod) declares shared dependencies. Command
+modules pin their direct dependencies separately. The versions above record
+source provenance. Compatibility is checked against the command cases.
 
 ## Reference Manuals
 

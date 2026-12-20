@@ -1,10 +1,10 @@
 ///|
 async test "creation failure restores real backup contents and preserves the primary error" {
   let root = @fs.tmpdir(prefix="ln-recovery-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  defer @fs.remove(root, recursive=true)
   let destination = root + "/destination"
   for control in [@fsops.SimpleBackup, @fsops.NumberedBackup] {
-    @fs.write_file(destination, b"original destination")
+    @fs.write_binary(destination, b"original destination")
     let backup = @fsops.backup_destination(destination, control).unwrap()
     let mut created = false
     try
@@ -13,7 +13,7 @@ async test "creation failure restores real backup contents and preserves the pri
         assert_eq(path, destination)
         assert_eq(target, "target")
         assert_true(@fsops.kind_if_exists(destination) is None)
-        assert_eq(@fs.read_file(backup).binary(), b"original destination")
+        assert_eq(@fs.read_binary(backup), b"original destination")
         raise @fsops.FsOpError("injected creation failure")
       })
     catch {
@@ -24,7 +24,7 @@ async test "creation failure restores real backup contents and preserves the pri
       _ => fail("creation must fail")
     }
     assert_true(created)
-    assert_eq(@fs.read_file(destination).binary(), b"original destination")
+    assert_eq(@fs.read_binary(destination), b"original destination")
     assert_true(@fsops.kind_if_exists(backup) is None)
   }
 }
@@ -32,10 +32,10 @@ async test "creation failure restores real backup contents and preserves the pri
 ///|
 async test "creation and recovery errors retain both diagnostics and actual path state" {
   let root = @fs.tmpdir(prefix="ln-recovery-error-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  defer @fs.remove(root, recursive=true)
   let destination = root + "/destination"
   for restored_before_error in [false, true] {
-    @fs.write_file(destination, b"original destination")
+    @fs.write_binary(destination, b"original destination")
     let backup = @fsops.backup_destination(destination, @fsops.NumberedBackup).unwrap()
     let mut restored = false
     try
@@ -49,7 +49,7 @@ async test "creation and recovery errors retain both diagnostics and actual path
           assert_eq(path, destination)
           assert_eq(saved, backup)
           assert_true(@fsops.kind_if_exists(destination) is None)
-          assert_eq(@fs.read_file(backup).binary(), b"original destination")
+          assert_eq(@fs.read_binary(backup), b"original destination")
           if restored_before_error {
             @fsops.restore_backup(path, saved)
           }
@@ -68,11 +68,11 @@ async test "creation and recovery errors retain both diagnostics and actual path
     }
     assert_true(restored)
     if restored_before_error {
-      assert_eq(@fs.read_file(destination).binary(), b"original destination")
+      assert_eq(@fs.read_binary(destination), b"original destination")
       assert_true(@fsops.kind_if_exists(backup) is None)
     } else {
       assert_true(@fsops.kind_if_exists(destination) is None)
-      assert_eq(@fs.read_file(backup).binary(), b"original destination")
+      assert_eq(@fs.read_binary(backup), b"original destination")
     }
   }
 }
@@ -101,11 +101,11 @@ async test "creation without a backup never invokes recovery" {
 async test "cancellation after committed creation preserves destination and backup" {
   @async.with_timeout(5000, () => {
     let root = @fs.tmpdir(prefix="ln-committed-cancel-")
-    defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+    defer @fs.remove(root, recursive=true)
     let destination = root + "/destination"
     let target = root + "/target"
-    @fs.write_file(target, b"target contents")
-    @fs.write_file(destination, b"original destination")
+    @fs.write_binary(target, b"target contents")
+    @fs.write_binary(destination, b"original destination")
     let backup = @fsops.backup_destination(destination, @fsops.SimpleBackup).unwrap()
     @async.with_task_group(group => {
       let ready : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
@@ -117,7 +117,7 @@ async test "cancellation after committed creation preserves destination and back
             symlink_entry(path, target)
           } else {
             // Windows exercises cancellation ownership with an injected file commit.
-            @fs.write_file(path, b"committed entry")
+            @fs.write_binary(path, b"committed entry")
           }
           @async.protect_from_cancel(() => {
             ready.put(())
@@ -138,11 +138,11 @@ async test "cancellation after committed creation preserves destination and back
     })
     if @platform.symbolic_link_creation_supported() {
       assert_true(@fs.kind(destination, follow_symlink=false) is SymLink)
-      assert_eq(@fs.read_file(destination).binary(), b"target contents")
+      assert_eq(@fs.read_binary(destination), b"target contents")
     } else {
-      assert_eq(@fs.read_file(destination).binary(), b"committed entry")
+      assert_eq(@fs.read_binary(destination), b"committed entry")
     }
-    assert_eq(@fs.read_file(backup).binary(), b"original destination")
-    assert_eq(@fs.read_file(target).binary(), b"target contents")
+    assert_eq(@fs.read_binary(backup), b"original destination")
+    assert_eq(@fs.read_binary(target), b"target contents")
   })
 }

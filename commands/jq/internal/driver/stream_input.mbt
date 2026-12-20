@@ -54,10 +54,8 @@ priv struct StreamInput {
 }
 
 ///|
-fn StreamInput::new(reader : &@io.Reader) -> StreamInput {
-  StreamInput::pull(() => {
-    reader.read_some(max_len=65536).map(bytes => InputChunk::Data(bytes[:]))
-  })
+fn StreamInput::new(reader : &@io.BinaryReader) -> StreamInput {
+  StreamInput::pull(() => reader.read().map(bytes => InputChunk::Data(bytes[:])))
 }
 
 ///|

@@ -57,7 +57,9 @@ async fn FindDebug::parse(self : FindDebug, flags : String) -> Bool {
       "help" => help = true
       _ => {
         let word = @quoting.locale_word(flags[:first_end].to_owned())
-        @stdio.stderr.write("find: Ignoring unrecognised debug flag \{word}\n")
+        @stdio.stderr.text.write(
+          "find: Ignoring unrecognised debug flag \{word}\n",
+        )
       }
     }
   }
@@ -74,7 +76,7 @@ async fn FindDebug::parse(self : FindDebug, flags : String) -> Bool {
       #|all        Set all of the debug flags (but help)
       #|help       Explain the various -D options
       #|
-    @stdio.stdout.write(usage)
+    @stdio.stdout.text.write(usage)
   }
   help
 }
@@ -98,7 +100,7 @@ async fn FindDebug::early(
 ) -> Unit {
   let quoted = @quoting.locale_word(path)
   let level = if depth < 10 { " \{depth}" } else { depth.to_string() }
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "consider_visiting (early): \{quoted}: fts_info=\{info}, fts_level=\{level}, prev_depth=\{self.previous_depth} fts_path=\{quoted}, fts_accpath=\{@quoting.locale_word(access)}\n",
   )
   self.previous_depth = depth
@@ -134,7 +136,7 @@ async fn FindDebug::visit(
     let skipped = if evaluate { 0 } else { 1 }
     let stat = if entry.stat is Loaded { 1 } else { 0 }
     let known = if entry.kind is Some(_) { 1 } else { 0 }
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "consider_visiting (late): \{@quoting.locale_word(entry.path)}: fts_info=\{info}, isdir=\{directory} ignore=\{skipped} have_stat=\{stat} have_type=\{known} \n",
     )
   }
@@ -146,7 +148,7 @@ async fn FindDebug::lookup_error(
   path : String,
   depth : Int32,
   follows_links : Bool,
-  error : @os_error.OSError,
+  error : @os_error.OsError,
 ) -> Unit {
   let access = access_path(path, depth, follows_links)
   if self.search {
@@ -155,7 +157,7 @@ async fn FindDebug::lookup_error(
   // GNU checks failed child lookups for a link loop before reporting them.
   if self.stat && depth > 0 {
     trace_stat_call(access)
-    if follows_links && (error.is_ENOENT() || error.is_ENOTDIR()) {
+    if follows_links && error is @os_error.OsError(NotFound | NotDirectory, ..) {
       trace_fallback(access)
     }
   }
@@ -163,12 +165,12 @@ async fn FindDebug::lookup_error(
 
 ///|
 async fn trace_stat_call(path : String) -> Unit {
-  @stdio.stderr.write("debug_stat (\{path})\n")
+  @stdio.stderr.text.write("debug_stat (\{path})\n")
 }
 
 ///|
 async fn trace_fallback(path : String) -> Unit {
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "fallback_stat(): stat(\{path}) failed; falling back on lstat()\n",
   )
 }

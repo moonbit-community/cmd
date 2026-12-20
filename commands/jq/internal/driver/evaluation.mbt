@@ -49,7 +49,7 @@ priv struct Evaluation {
 async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
   let options = self.options
   if options.trace {
-    @stdio.stdout.write("input: " + input.stringify() + "\n")
+    @stdio.stdout.text.write("input: " + input.stringify() + "\n")
   }
   consume(
     @ast.evaluate(self.query, input, self.scope),
@@ -59,7 +59,7 @@ async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
           Ok(
             Some(
               self.modules.metadata(name, message => {
-                @stdio.stderr.write(message)
+                @stdio.stderr.text.write(message)
               }),
             ),
           ) catch {
@@ -71,7 +71,7 @@ async fn Evaluation::emit(self : Evaluation, input : Json) -> Unit {
     },
     value => {
       if options.trace {
-        @stdio.stdout.write("result: " + value.stringify() + "\n")
+        @stdio.stdout.text.write("result: " + value.stringify() + "\n")
       }
       self.write_result(value)
     },

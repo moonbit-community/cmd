@@ -1,9 +1,4 @@
 ///|
-async fn cleanup_compat_fixture(root : String) -> Unit nocancel {
-  @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
-}
-
-///|
 async fn check_catalog(bin_root : String, failures : Array[String]) -> Unit {
   let catalog = @catalog.commands()
   let names : Set[String] = Set([])
@@ -42,9 +37,9 @@ async fn run_environment_boundary_cases(
   )
 
   let root = @fs.tmpdir(prefix="mooncmd-environment")
-  defer cleanup_compat_fixture(root)
+  defer @dir.remove(root, recursive=true)
   let makefile = @path.Path(root).join(Path("Makefile")).to_string()
-  @fs.write_file(makefile, b"all:\n\t@export\n")
+  @fs.write_binary(makefile, b"all:\n\t@export\n")
   let make = @harness.run_command(
     bin_root,
     "make",

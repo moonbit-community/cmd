@@ -105,7 +105,8 @@ fn backup_number(name : String) -> (StringView, StringView)? {
 async fn backup_alias_exists(path : String, number : StringView) -> Bool {
   try (kind_if_exists("\{path}.~\{number}~") is Some(_)) catch {
     // An unrelated short basename can have a suffix too long for this target.
-    @os_error.OSError(code, ..) if code == name_too_long_code() => false
+    @os_error.OsError(_, raw_code=code, ..) if code == name_too_long_code() =>
+      false
     error => raise error
   }
 }
@@ -115,9 +116,9 @@ fn name_too_long_code() -> Int32 {
   // Released OSError exposes native errno/GetLastError, but no named predicate
   // for this code. OS definitions and replacement conditions are in ADR-0004.
   match @async.platform {
-    Linux => 36
     MacOS => 63
     Windows => 206
+    _ => 36
   }
 }
 
@@ -214,7 +215,7 @@ async fn rename_backup(
     guard distinct_entries(source, destination) else {
       raise FsOpError("backup would replace the original entry")
     }
-    @fs.remove(source)
+    @xfs.remove_file(source)
   } else {
     @fs.rename(source, destination, replace~)
   }

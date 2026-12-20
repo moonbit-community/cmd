@@ -55,6 +55,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+When discarding incomplete downloads or link-conversion files, `wget` leaves directories in place.
+
 `-c -O FILE` resumes from the size of `FILE`. A resumed 206 response must specify the matching offset in decimal digits. The `bytes` unit is case-insensitive. An invalid range leaves the existing prefix intact. `--start-pos` overrides `-c`. A positive offset omits saved headers. `-N` has no effect with `-O` and conflicts with `-nc`. Explicit `-q` and `-v` conflict. Pair `--method` with `--body-data` or `--body-file` and use `--post-data` or `--post-file` on its own.
 
 Wget sends HTTP/1.1 requests for HTTP and HTTPS downloads. Internationalized hostname conversion uses the shared Unicode 15 IDNA tables. With ASCII input, IRI conversion decodes unreserved ASCII escapes in paths and queries. `--no-iri` preserves those escapes.

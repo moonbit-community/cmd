@@ -5,11 +5,11 @@ async fn run_rg_preprocessor(mode : String, args : ArrayView[String]) -> Unit {
     fail("preprocessor argv/cwd was not preserved")
   }
   match mode {
-    "marker" => @stdio.stdout.write("transformed\n")
+    "marker" => @stdio.stdout.write(b"transformed\n")
     "copy" => {
       let chunk = FixedArray::make(7, b'\x00')
       for ;; {
-        let count = @stdio.stdin.read(chunk)
+        let count = @stdio.stdin.read_into(chunk.mut_view())
         if count == 0 {
           return
         }

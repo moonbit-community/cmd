@@ -54,7 +54,7 @@ async fn expand_oracle_selection(
     fail("selected differential requires its pinned oracle image")
   }
   let selection : OracleSelection = @json.from_json(
-    @json.parse(@fs.read_file(path).text()),
+    @json.parse(@fs.read_text(path)),
   )
   guard selection.schema == 1 &&
     ["all", "commands"].contains(selection.scope) &&
@@ -290,7 +290,7 @@ async fn select_oracle_changes(
     case_ids: cases.map(fixture => fixture.id),
     changed_paths: paths.unwrap_or([]),
   }
-  @fs.write_file(
+  @fs.write_text(
     output,
     @json.to_json(selection).stringify(indent=2) + "\n",
     create_mode=CreateNew,

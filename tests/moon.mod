@@ -1,6 +1,6 @@
 name = "mooxCLI/cmd-tests"
 
-version = "0.2.13"
+version = "0.2.14"
 
 readme = "README.md"
 
@@ -15,8 +15,7 @@ preferred_target = "native"
 description = "Unified compatibility, policy, and pinned-oracle runner for the cmd workspace."
 
 import {
-  "cli/core@0.11.92",
-  "moonbitlang/async@0.22.11",
+  "cli/core@0.11.93",
   "moonbitlang/moon_config@0.4.6",
-  "moonbitlang/x@0.5.9",
+  "moonbitlang/x@0.5.10",
 }

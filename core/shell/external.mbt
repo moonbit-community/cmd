@@ -13,17 +13,16 @@ fn normalize_status(status : Int32, context : Context) -> Int32 {
 
 ///|
 async fn copy_child_input(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   writer : @async_process.WriteToProcess,
 ) -> Unit {
   let buffer : FixedArray[Byte] = FixedArray::make(8192, 0)
   let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while reader.read(buffer) is count && count > 0 {
+  while reader.read_into(buffer.mut_view()) is count && count > 0 {
     writer.write(bytes[:count]) catch {
       // This is the owned pipe's write, not the source read. A child may close
       // stdin before consuming it; its own exit status remains authoritative.
-      @binary.WriterError::TransportError(@process_error.OsError(_, ..), ..) =>
-        return
+      @io.WriterError::TransportError(@os_error.OsError(_, ..), ..) => return
       error => raise error
     }
   }
@@ -32,7 +31,7 @@ async fn copy_child_input(
 ///|
 async fn copy_child_output(
   reader : @async_process.ReadFromProcess,
-  writer : &@io.Writer,
+  writer : &@io.BinaryWriter,
 ) -> Unit {
   defer reader.close()
   let buffer : FixedArray[Byte] = FixedArray::make(8192, 0)
@@ -65,7 +64,7 @@ async fn launch_external(
     stdout?=stdout.map(handle => @async_process.ProcessOutput::Shared(handle)),
     stderr?=stderr.map(handle => @async_process.ProcessOutput::Shared(handle)),
   ) catch {
-    @process_error.OsError(kind, ..) as error => {
+    @os_error.OsError(kind, ..) as error => {
       write_output(context, "sh: \{argv[0]}: \{error}\n", error=true)
       @child_process.launch_failure_status(
         if kind is (NotFound | NotDirectory) {
@@ -81,6 +80,7 @@ async fn launch_external(
 
 ///|
 async fn run_external(argv : Array[String], context : Context) -> Int32 {
+  let mut status = 0
   @async.with_task_group() <| group => {
     let stdin : @async_process.SharedProcessInput? = match context.input {
       None => None
@@ -98,27 +98,26 @@ async fn run_external(argv : Array[String], context : Context) -> Int32 {
     }
     defer (if stdin is Some(handle) { handle.close() })
     fn pipe_to(
-      writer : &@io.Writer,
+      writer : &@io.BinaryWriter,
     ) -> @async_process.SharedProcessOutput raise {
       let (reader, output) = @async_process.read_from_process()
       group.spawn_bg(() => copy_child_output(reader, writer))
       output
     }
-    if context.outputs is Merged(writer) {
-      let output = pipe_to(writer)
-      defer output.close()
-      return normalize_status(
-        launch_external(argv, context, stdin?, stdout=output, stderr=output),
-        context,
-      )
+    status = match context.outputs {
+      Merged(writer) => {
+        let output = pipe_to(writer)
+        defer output.close()
+        launch_external(argv, context, stdin?, stdout=output, stderr=output)
+      }
+      Separate(out, err) => {
+        let stdout = out.map(pipe_to)
+        defer (if stdout is Some(handle) { handle.close() })
+        let stderr = err.map(pipe_to)
+        defer (if stderr is Some(handle) { handle.close() })
+        launch_external(argv, context, stdin?, stdout?, stderr?)
+      }
     }
-    let stdout = context.outputs.stdout().map(pipe_to)
-    defer (if stdout is Some(handle) { handle.close() })
-    let stderr = context.outputs.stderr().map(pipe_to)
-    defer (if stderr is Some(handle) { handle.close() })
-    normalize_status(
-      launch_external(argv, context, stdin?, stdout?, stderr?),
-      context,
-    )
   }
+  normalize_status(status, context)
 }

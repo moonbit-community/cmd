@@ -178,7 +178,7 @@ async test "transfer fixture sends uncompleted wire bytes and closes the socket"
     group.add_defer(() => server.close())
     let requests : Array[TransferFixtureRequest] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever() <| ((request, _, connection) => {
+      server.run_forever() <| ((request, connection) => {
         assert_true(serve_transfer_fixture(request, connection, requests~))
       })
     })
@@ -224,12 +224,12 @@ async test "transfer fixture sends uncompleted wire bytes and closes the socket"
         ),
       ] {
       let completed = @async.with_timeout_opt(2000, () => {
-        let client = @socket.Tcp::connect(server.addr)
+        let client = @socket.Tcp::connect(server.local_addr())
         defer client.close()
         let range_header = range
           .map(value => "Range: " + value + "\r\n")
           .unwrap_or("")
-        client.write(
+        @io.Utf8Writer(client).write(
           request_method +
           " " +
           path +
@@ -237,7 +237,7 @@ async test "transfer fixture sends uncompleted wire bytes and closes the socket"
           range_header +
           "\r\n",
         )
-        client.read_all().text()
+        @utf8.decode(client.read_all())
       })
       assert_eq(completed, Some(expected))
       expected_requests.push({
@@ -250,18 +250,18 @@ async test "transfer fixture sends uncompleted wire bytes and closes the socket"
     }
     for body in [b"\x00bin\xff", b""] {
       let completed = @async.with_timeout_opt(2000, () => {
-        let client = @socket.Tcp::connect(server.addr)
+        let client = @socket.Tcp::connect(server.local_addr())
         defer client.close()
-        client.write(
+        @io.Utf8Writer(client).write(
           "PUT /transfer-stdin-retry HTTP/1.1\r\nHost: fixture\r\nExpect: 100-continue\r\nTransfer-Encoding: chunked\r\n\r\n",
         )
-        assert_eq(client.read_until("\r\n"), Some("HTTP/1.1 100 Continue"))
-        assert_eq(client.read_until("\r\n"), Some(""))
+        assert_eq(client.read_until(b"\r\n"), Some(b"HTTP/1.1 100 Continue"))
+        assert_eq(client.read_until(b"\r\n"), Some(b""))
         if !body.is_empty() {
           client.write(b"5\r\n" + body + b"\r\n")
         }
-        client.write("0\r\n\r\n")
-        client.read_all().text()
+        client.write(b"0\r\n\r\n")
+        @utf8.decode(client.read_all())
       })
       assert_eq(
         completed,
@@ -292,16 +292,16 @@ async test "transfer fixture captures framed GET bytes before entering passthrou
     group.add_defer(() => server.close())
     let requests : Array[TransferFixtureRequest] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever() <| ((request, _, connection) => {
+      server.run_forever() <| ((request, connection) => {
         assert_true(serve_transfer_fixture(request, connection, requests~))
       })
     })
     let body = b"\x00bin\xff"
     for chunked in [false, true] {
       let completed = @async.with_timeout_opt(2000, () => {
-        let client = @socket.Tcp::connect(server.addr)
+        let client = @socket.Tcp::connect(server.local_addr())
         defer client.close()
-        client.write(
+        @io.Utf8Writer(client).write(
           "GET /transfer-fixed-complete HTTP/1.1\r\nHost: fixture\r\nCookie: observed=actual\r\nExpect: 100-continue\r\n" +
           (if chunked {
             "Transfer-Encoding: chunked"
@@ -310,8 +310,8 @@ async test "transfer fixture captures framed GET bytes before entering passthrou
           }) +
           "\r\n\r\n",
         )
-        assert_eq(client.read_until("\r\n"), Some("HTTP/1.1 100 Continue"))
-        assert_eq(client.read_until("\r\n"), Some(""))
+        assert_eq(client.read_until(b"\r\n"), Some(b"HTTP/1.1 100 Continue"))
+        assert_eq(client.read_until(b"\r\n"), Some(b""))
         client.write(
           if chunked {
             b"5\r\n" + body + b"\r\n0\r\n\r\n"
@@ -319,7 +319,7 @@ async test "transfer fixture captures framed GET bytes before entering passthrou
             body
           },
         )
-        client.read_all().text()
+        @utf8.decode(client.read_all())
       })
       assert_eq(
         completed,
@@ -380,7 +380,7 @@ async test "transfer retry lifecycle fixture replays independently after request
     let requests : Array[TransferFixtureRequest] = []
     let observed_before_response : Array[Int32] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever() <| ((request, _, connection) => {
+      server.run_forever() <| ((request, connection) => {
         assert_true(
           serve_transfer_fixture(request, connection, requests~, before_response=() => {
             observed_before_response.push(requests.length())
@@ -414,10 +414,12 @@ async test "transfer retry lifecycle fixture replays independently after request
             fixed + second_headers + second_body,
           ] {
           let completed = @async.with_timeout_opt(2000, () => {
-            let client = @socket.Tcp::connect(server.addr)
+            let client = @socket.Tcp::connect(server.local_addr())
             defer client.close()
-            client.write("GET " + path + " HTTP/1.1\r\nHost: fixture\r\n\r\n")
-            client.read_all().text()
+            @io.Utf8Writer(client).write(
+              "GET " + path + " HTTP/1.1\r\nHost: fixture\r\n\r\n",
+            )
+            @utf8.decode(client.read_all())
           })
           assert_eq(completed, Some(expected))
         }
@@ -445,7 +447,7 @@ async test "wire fixture preserves escaped targets and repeated Cookie fields" {
     let requests : Array[TransferFixtureRequest] = []
     let wires : Array[Bytes] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
+      server.run_forever(connection => {
         serve_wire_fixture(connection, requests, wires)
       })
     })
@@ -454,10 +456,10 @@ async test "wire fixture preserves escaped targets and repeated Cookie fields" {
       requests.clear()
       wires.clear()
       let received = @async.with_timeout_opt(2000, () => {
-        let client = @socket.Tcp::connect(server.addr)
+        let client = @socket.Tcp::connect(server.local_addr())
         defer client.close()
-        client.write(wire)
-        client.read_all().text()
+        @io.Utf8Writer(client).write(wire)
+        @utf8.decode(client.read_all())
       })
       assert_eq(
         received,

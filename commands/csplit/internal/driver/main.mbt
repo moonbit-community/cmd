@@ -54,7 +54,7 @@ async fn Output::write(
   }
   let path = self.path(self.paths.length())
   let file = @fs.create(path, allow_existing=false) catch {
-    @os_error.OSError(_) as e if e.is_EEXIST() =>
+    @os_error.OsError(AlreadyExists, ..) =>
       fail("existing output is unsupported: \{path}")
     err => raise err
   }
@@ -62,7 +62,7 @@ async fn Output::write(
   defer file.close()
   input.copy(start, stop, file)
   if !self.quiet {
-    @stdio.stdout.write("\{stop - start}\n")
+    @stdio.stdout.text.write("\{stop - start}\n")
   }
 }
 
@@ -127,7 +127,7 @@ async fn partition(
 
 ///|
 async fn process(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   controls : Array[Control],
   output : Output,
   suppress : Bool,
@@ -144,12 +144,12 @@ async fn process(
 ///|
 async fn process_spool(
   directory : String,
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   controls : Array[Control],
   output : Output,
   suppress : Bool,
 ) -> Unit {
-  defer @fs.rmdir(directory, recursive=true)
+  defer @dir.remove(directory, recursive=true)
   let data = @fs.open(
     directory + "/input",
     mode=ReadWrite,
@@ -171,17 +171,17 @@ async fn process_spool(
 pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(message~, option~, ..) => {
-      @stdio.stderr.write("csplit: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("csplit: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("csplit \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("csplit \{MODULE_VERSION}\n")
     return
   }
   let (controls, width, suffix) = try {
@@ -198,17 +198,17 @@ pub async fn run_main() -> Unit {
     (parse_controls(parsed.operands[1:]), width, suffix)
   } catch {
     SuffixError(message) => {
-      @stdio.stderr.write("csplit: " + message + "\n")
+      @stdio.stderr.text.write("csplit: " + message + "\n")
       @env.exit(1)
       return
     }
     @bytere.PatternError(message) => {
-      @stdio.stderr.write("csplit: \{message}\n")
+      @stdio.stderr.text.write("csplit: \{message}\n")
       @env.exit(1)
       return
     }
     err => {
-      @stdio.stderr.write("csplit: " + diagnostic(err) + "\n")
+      @stdio.stderr.text.write("csplit: " + diagnostic(err) + "\n")
       @env.exit(1)
       return
     }
@@ -230,15 +230,15 @@ pub async fn run_main() -> Unit {
       Some(@fs.open(path, mode=ReadOnly))
     }
     defer (if source is Some(file) { file.close() })
-    let reader : &@io.Reader = match source {
-      Some(file) => (file : &@io.Reader)
-      None => (@stdio.stdin : &@io.Reader)
+    let reader : &@io.BinaryReader = match source {
+      Some(file) => (file : &@io.BinaryReader)
+      None => (@stdio.stdin : &@io.BinaryReader)
     }
     process(reader, controls, output, parsed.contains("suppress-matched"))
   } catch {
     err => {
       let name_boundary = err is UnsupportedOutputName
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         if name_boundary {
           "csplit: unsupported capability: verbatim output names ending in spaces or dots\n"
         } else {
@@ -247,8 +247,8 @@ pub async fn run_main() -> Unit {
       )
       if !parsed.contains("keep-files") {
         for path in output.paths {
-          @fs.remove(path) catch {
-            cleanup => @stdio.stderr.write("csplit: cleanup: \{cleanup}\n")
+          @fsops.remove_file_if_exists(path) catch {
+            cleanup => @stdio.stderr.text.write("csplit: cleanup: \{cleanup}\n")
           }
         }
       }

@@ -30,14 +30,12 @@ pub fn RegistryEntry::is_case(self : RegistryEntry) -> Bool {
 ///|
 pub async fn load(path : String) -> Registry raise Failure {
   try {
-    let index = @json.parse(
-      @fs.read_file(@harness.repository_path(path)).text(),
-    )
+    let index = @json.parse(@fs.read_text(@harness.repository_path(path)))
     guard index is { "schema": Number(3, ..), "entries": entries, .. } else {
       fail("current runtime index schema required")
     }
     let policy = @json.parse(
-      @fs.read_file(@harness.repository_path("tests/release/policy.json")).text(),
+      @fs.read_text(@harness.repository_path("tests/release/policy.json")),
     )
     guard policy is { "schema": Number(1, ..), "commands": rows, .. } else {
       fail("current release policy schema required")

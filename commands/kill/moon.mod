@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "List signals and translate between signal names and numbers."
 
 import {
-  "cli/core@0.11.90",
+  "cli/core@0.11.93",
 }

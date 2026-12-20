@@ -36,52 +36,31 @@ pub async fn Process::spawn(
       changed.broadcast()
     }
     started.val = true
-    try {
-      // Pending Windows reads must finish cancellation before pipe handles close.
-      let (stdout_reader, stdout_sink) = @process.read_from_process()
-      defer stdout_reader.close()
-      let (stderr_reader, stderr_sink) = @process.read_from_process()
-      defer stderr_reader.close()
-      let stderr_complete = Ref(false)
+    try
       @async.with_task_group() <| group => {
-        group.spawn_bg() <| () => {
-          defer {
-            stderr_complete.val = true
-            changed.broadcast()
-          }
-          let chunk = FixedArray::make(8192, b'\x00')
-          for ;; {
-            let count = stderr_reader.read(chunk)
-            if count == 0 {
-              break
-            }
-            stderr.write_bytesview(chunk.unsafe_reinterpret_as_bytes()[:count])
-          }
-        }
-        let stdin = match stdin_path {
-          Some(path) => Some(@process.redirect_from_file(path))
-          None => None
-        }
         let process = @process.spawn(
           group,
           program,
           args,
-          stdin?,
-          stdout=stdout_sink,
-          stderr=stderr_sink,
-          inherit_env=true,
+          stdin?=stdin_path.map(path => @process.ProcessInput::FromFile(path)),
+          stdout=Collect,
+          stderr=Collect,
           no_wait=true,
           cancel_handler=@process.hard_cancel(),
         )
         child.val = Some(process)
         changed.broadcast()
-        output.write_reader(stdout_reader)
-        ignore(process.wait())
-        while !stderr_complete.val {
-          changed.wait()
+        defer process.stdout.close()
+        group.spawn_bg() <| () => {
+          defer process.stderr.close()
+          while process.stderr.read() is Some(chunk) {
+            stderr.write_bytesview(chunk)
+          }
         }
+        output.write_reader(process.stdout)
+        ignore(process.wait())
       }
-    } catch {
+    catch {
       error => {
         failure.val = Some(error)
         changed.broadcast()
@@ -123,10 +102,10 @@ pub async fn Process::read(
   start : Int32,
   len : Int32,
 ) -> Int32 {
-  if self.closed {
+  if self.closed || len == 0 {
     return 0
   }
-  let count = self.reader.read(buf, offset=start, max_len=len)
+  let count = self.reader.read_into(buf.mut_view(start~, end=start + len))
   if count == 0 {
     self.eof = true
   }

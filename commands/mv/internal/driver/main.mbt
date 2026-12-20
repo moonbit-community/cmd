@@ -52,10 +52,10 @@ fn unverified_windows_link_rename() -> Bool {
 
 ///|
 async fn confirm_overwrite(target : String) -> Bool {
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "mv: overwrite " + @quoting.shell_name(target, force=true) + "? ",
   )
-  match @stdio.stdin.read_until("\n") {
+  match @stdio.stdin.text.read_until("\n") {
     Some(answer) => answer.has_prefix("y") || answer.has_prefix("Y")
     None => false
   }
@@ -246,7 +246,7 @@ async fn move_one(
   }
   rename(source, target, backup is None) catch {
     // GNU --no-copy retains the backup when the final rename syscall fails.
-    @os_error.OSError(_) as error if options.no_copy => raise error
+    @os_error.OsError(_, ..) as error if options.no_copy => raise error
     primary if backup is Some(path) => {
       restore(target, path) catch {
         recovery => raise @fsops.recovery_error(target, path, primary, recovery)
@@ -276,17 +276,17 @@ pub async fn run_main() -> Unit {
     option_specs(),
   ) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("mv: " + message + "\n")
+      @stdio.stderr.text.write("mv: " + message + "\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("mv \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("mv \{MODULE_VERSION}\n")
     return
   }
   let overwrite : Overwrite = match
@@ -304,7 +304,7 @@ pub async fn run_main() -> Unit {
     no_target_directory~,
   ) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("mv: \{message}\n")
+      @stdio.stderr.text.write("mv: \{message}\n")
       @env.exit(1)
       return
     }
@@ -317,9 +317,9 @@ pub async fn run_main() -> Unit {
       destination,
       follow_directory_link=!no_target_directory,
     ) catch {
-      @os_error.OSError(_) as error if error.is_ENOTDIR() => None
+      @os_error.OsError(NotDirectory, ..) => None
       error => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mv: cannot inspect " +
           @quoting.shell_name(destination, force=true) +
           ": " +
@@ -338,7 +338,7 @@ pub async fn run_main() -> Unit {
     no_clobber=overwrite is Keep,
   ) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("mv: " + message + "\n")
+      @stdio.stderr.text.write("mv: " + message + "\n")
       @env.exit(1)
       return
     }
@@ -388,19 +388,19 @@ pub async fn run_main() -> Unit {
       moved_targets?,
     ) catch {
       MoveDiagnostic(message) => {
-        @stdio.stderr.write("mv: " + message + "\n")
+        @stdio.stderr.text.write("mv: " + message + "\n")
         failed = true
         continue
       }
       @fsops.FsOpError(message) => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mv: cannot move '\{source}' to '\{target}': \{message}\n",
         )
         failed = true
         continue
       }
       err => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mv: cannot move '\{source}' to '\{target}': \{err}\n",
         )
         failed = true
@@ -414,7 +414,7 @@ pub async fn run_main() -> Unit {
             " (backup: " + @quoting.shell_name(path, force=true) + ")"
           None => ""
         }
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           "renamed " +
           @quoting.shell_name(source, force=true) +
           " -> " +
@@ -428,13 +428,13 @@ pub async fn run_main() -> Unit {
           failed = true
         }
         if parsed.contains("debug") {
-          @stdio.stdout.write(
+          @stdio.stdout.text.write(
             "skipped " + @quoting.shell_name(target, force=true) + "\n",
           )
         }
       }
       NotReplaced => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mv: not replacing " + @quoting.shell_name(target, force=true) + "\n",
         )
         failed = true

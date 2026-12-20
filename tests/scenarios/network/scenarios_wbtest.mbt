@@ -1,9 +1,9 @@
 ///|
 async test "transfer file checks retain independent failures" {
   let work = @fs.tmpdir(prefix="mooncmd-transfer-observation-")
-  defer @fs.rmdir(work, recursive=true)
-  @fs.write_file(work + "/wrong.bin", "actual")
-  @fs.write_file(work + "/extra.bin", "unexpected")
+  defer @fs.remove(work, recursive=true)
+  @fs.write_text(work + "/wrong.bin", "actual")
+  @fs.write_text(work + "/extra.bin", "unexpected")
   let error = try {
     check_transfer_files(
       work,

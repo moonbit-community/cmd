@@ -1,11 +1,11 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.9/path",
+  "moonbitlang/core/path",
 }
 ----
 
@@ -49,8 +49,8 @@ async fn main {
   let wasm = @fs.realpath(args[2])
   let oracle = @fs.realpath(args[3])
   let root = @path.Path(args[1]).resolve().to_string()
-  @fs.mkdir(root, recursive=true, allow_exist=false)
-  @fs.write_file(
+  @fs.mkdir(root, recursive=true, allow_existing=false)
+  @fs.write_text(
     root + "/verdict.json",
     (
       {
@@ -61,9 +61,9 @@ async fn main {
       } : Json).stringify(indent=2) +
     "\n",
   )
-  let located = @process.collect_output("which", ["moonrun"])
-  guard located.0 == 0 else { fail("moonrun is required") }
-  let runtime = @fs.realpath(located.1.text().trim())
+  let located = @process.run("which", ["moonrun"], stdout=Collect)
+  guard located.exit_code == 0 else { fail("moonrun is required") }
+  let runtime = @fs.realpath(located.stdout_text().trim())
   let actual = [
     "run",
     "tools/benchmark.mbtx",
@@ -86,15 +86,17 @@ async fn main {
   let status = try {
     let log = @process.redirect_to_file(root + "/panels.log")
     defer log.close()
-    Some(@process.run("moon", actual, stdout=log, stderr=log))
+    Some(
+      @process.run("moon", actual, stdout=Shared(log), stderr=Shared(log)).exit_code,
+    )
   } catch {
     error => {
-      @fs.write_file(root + "/panels-error.txt", error.to_string())
+      @fs.write_text(root + "/panels-error.txt", error.to_string())
       None
     }
   }
   let report = if @fs.exists(root + "/panels/panels.json") {
-    @json.parse(@fs.read_file(root + "/panels/panels.json").text())
+    @json.parse(@fs.read_text(root + "/panels/panels.json"))
   } else {
     Json::null()
   }
@@ -108,7 +110,7 @@ async fn main {
     field(report, "artifact_integrity") == Json(true) &&
     field(report, "windows") == Json(2) &&
     required > 0
-  @fs.write_file(
+  @fs.write_text(
     root + "/verdict.json",
     (
       {

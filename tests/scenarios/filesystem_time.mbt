@@ -18,7 +18,7 @@ async fn filesystem_time_scenario(
       ("middle", "202001010000.00", 1577836800L),
       ("future", "209901010000.00", 4070908800L),
     ] {
-    @fs.write_file(work + "/" + name, name)
+    @fs.write_text(work + "/" + name, name)
     let set = @harness.run(
       "/usr/bin/touch",
       ["-a", "-m", "-t", date, work + "/" + name],
@@ -31,14 +31,14 @@ async fn filesystem_time_scenario(
       "status": set.status,
       "stdout": @harness.scenario_text(set.stdout),
       "stderr": @harness.scenario_text(set.stderr),
-      "atime": @fs.atime(work + "/" + name),
-      "mtime": @fs.mtime(work + "/" + name),
-      "ctime": @fs.ctime(work + "/" + name),
+      "atime": observed_time(@fs.atime(work + "/" + name)),
+      "mtime": observed_time(@fs.mtime(work + "/" + name)),
+      "ctime": observed_time(@fs.ctime(work + "/" + name)),
     })
     assert_eq(set.status, 0)
     assert_eq(set.stderr, b"")
-    assert_eq(@fs.atime(work + "/" + name), (seconds, 0))
-    assert_eq(@fs.mtime(work + "/" + name), (seconds, 0))
+    assert_eq(observed_time(@fs.atime(work + "/" + name)), (seconds, 0))
+    assert_eq(observed_time(@fs.mtime(work + "/" + name)), (seconds, 0))
   }
   let start = @env.now().reinterpret_as_int64()
   filesystem_record(observation_path, observations, {
@@ -82,8 +82,8 @@ async fn filesystem_time_scenario(
       }
     }
   }
-  @fs.write_file(work + "/fresh", "fresh")
-  let fresh_ctime = @fs.ctime(work + "/fresh")
+  @fs.write_text(work + "/fresh", "fresh")
+  let fresh_ctime = observed_time(@fs.ctime(work + "/fresh"))
   @async.sleep(1100)
   let minute_start = @env.now().reinterpret_as_int64()
   filesystem_record(observation_path, observations, {
@@ -188,17 +188,21 @@ async fn filesystem_time_scenario(
       "status": set.status,
       "stdout": @harness.scenario_text(set.stdout),
       "stderr": @harness.scenario_text(set.stderr),
-      "nofollow_atime": @fs.atime(work + "/" + name, follow_symlink=false),
-      "nofollow_mtime": @fs.mtime(work + "/" + name, follow_symlink=false),
+      "nofollow_atime": observed_time(
+        @fs.atime(work + "/" + name, follow_symlink=false),
+      ),
+      "nofollow_mtime": observed_time(
+        @fs.mtime(work + "/" + name, follow_symlink=false),
+      ),
     })
     assert_eq(set.status, 0)
     assert_eq(set.stderr, b"")
     assert_eq(
-      @fs.atime(work + "/" + name, follow_symlink=false),
+      observed_time(@fs.atime(work + "/" + name, follow_symlink=false)),
       (946684800L, 0),
     )
     assert_eq(
-      @fs.mtime(work + "/" + name, follow_symlink=false),
+      observed_time(@fs.mtime(work + "/" + name, follow_symlink=false)),
       (946684800L, 0),
     )
     for predicate in ["-newer", "-anewer", "-cnewer", "-newerma", "-neweraa"] {
@@ -255,8 +259,8 @@ async fn filesystem_error_scenario(
   }
   let observations : Array[Json] = []
   @fs.mkdir(work + "/locked")
-  @fs.write_file(work + "/locked/file", "retained")
-  @fs.write_file(work + "/victim", "retained")
+  @fs.write_text(work + "/locked/file", "retained")
+  @fs.write_text(work + "/victim", "retained")
   @fs.symlink(work + "/denied-link", target="locked/file")
   // readlink/follow can update a new link's atime on relatime mounts, including
   // during the observer's own snapshot. Pin its access time after mtime/ctime
@@ -266,7 +270,9 @@ async fn filesystem_error_scenario(
     ["-h", "-a", "-t", "209901010000.00", work + "/denied-link"],
     extra_env={ "TZ": "UTC" },
   )
-  let pinned = @fs.atime(work + "/denied-link", follow_symlink=false)
+  let pinned = observed_time(
+    @fs.atime(work + "/denied-link", follow_symlink=false),
+  )
   filesystem_record(observation_path, observations, {
     "phase": "link-access-precondition",
     "status": pin.status,
@@ -288,7 +294,7 @@ async fn filesystem_error_scenario(
   )
   assert_eq(@fs.kind(work + "/denied-link"), Regular)
   assert_eq(
-    @fs.atime(work + "/denied-link", follow_symlink=false),
+    observed_time(@fs.atime(work + "/denied-link", follow_symlink=false)),
     pinned,
     msg="fixture requires stable link access time after observer readlink and follow",
   )
@@ -525,8 +531,8 @@ async fn filesystem_error_scenario(
   for key in ["identity", "mtime"] {
     assert_eq(locked_after.metadata[key], locked_before.metadata[key])
   }
-  assert_eq(@fs.read_file(work + "/victim").text(), "retained")
-  assert_eq(@fs.read_file(work + "/locked/file").text(), "retained")
+  assert_eq(@fs.read_text(work + "/victim"), "retained")
+  assert_eq(@fs.read_text(work + "/locked/file"), "retained")
 
   @harness.assert_observation(
     "find/error-order-effects",

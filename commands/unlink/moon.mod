@@ -1,6 +1,6 @@
 name = "cli/unlink"
 
-version = "0.1.10"
+version = "0.1.11"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "unlink command for MoonX."
 
 import {
-  "cli/core@0.11.90",
-  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.10",
+  "cli/core@0.11.93",
 }

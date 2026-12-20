@@ -1,13 +1,14 @@
 import {
+  "cli/core/stream",
   "cli/core/netops",
   "cli/core/fsops",
   "cli/core/terminal",
   "cli/core/time_zone",
-  "moonbitlang/async/io",
-  "moonbitlang/core/async/socket" @address,
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/utf8",
@@ -24,11 +25,10 @@ import {
 } for "wbtest"
 
 import {
-  "moonbitlang/async/http",
-  "moonbitlang/async/socket",
-  "moonbitlang/async/cond_var",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/cond_var",
 } for "wbtest"
 
 import {
-  "moonbitlang/async/os_error",
+  "moonbitlang/core/async/os_error",
 }

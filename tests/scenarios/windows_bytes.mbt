@@ -9,23 +9,23 @@ async fn windows_byte_observe(
 ) -> @harness.RunResult {
   if source == "redirect" {
     let status = @process.run(
-      program,
-      args,
-      stdin=@process.redirect_from_file(work + "/payload"),
-      stdout=@process.redirect_to_file(receipts + ".stdout"),
-      stderr=@process.redirect_to_file(receipts + ".stderr"),
-      cwd=work,
-    )
-    @fs.write_file(receipts + ".status", status.to_string())
+        program,
+        args,
+        stdin=FromFile(work + "/payload"),
+        stdout=ToFile(receipts + ".stdout"),
+        stderr=ToFile(receipts + ".stderr"),
+        cwd=work,
+      ).exit_code
+    @fs.write_text(receipts + ".status", status.to_string())
     return {
       status,
-      stdout: @fs.read_file(receipts + ".stdout").binary(),
-      stderr: @fs.read_file(receipts + ".stderr").binary(),
+      stdout: @fs.read_binary(receipts + ".stdout"),
+      stderr: @fs.read_binary(receipts + ".stderr"),
     }
   }
   let result = @harness.run(program, args, stdin=input, cwd=work)
-  @fs.write_file(receipts + ".stdout", result.stdout)
-  @fs.write_file(receipts + ".stderr", result.stderr)
-  @fs.write_file(receipts + ".status", result.status.to_string())
+  @fs.write_binary(receipts + ".stdout", result.stdout)
+  @fs.write_binary(receipts + ".stderr", result.stderr)
+  @fs.write_text(receipts + ".status", result.status.to_string())
   result
 }

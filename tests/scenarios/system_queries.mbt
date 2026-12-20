@@ -82,7 +82,7 @@ async fn named_account_reference(
   args : Array[String],
 ) -> Unit {
   let services : Map[String, Array[String]] = Map([])
-  for line in @fs.read_file("/etc/nsswitch.conf").text().split("\n") {
+  for line in @fs.read_text("/etc/nsswitch.conf").split("\n") {
     let entry = line.split("#").next().unwrap()
     if entry.split(":").to_array() is [name, providers] {
       services[name.trim().to_owned()] = providers

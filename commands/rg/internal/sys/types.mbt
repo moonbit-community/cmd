@@ -125,9 +125,10 @@ pub fn IoError::from_errno(code : Int32) -> IoError {
 
 ///|
 pub fn from_error(error : Error) -> IoError {
+  let error = @stream.transport_cause(error)
   match error {
     IoError(..) as e => e
-    @core_os.OsError(kind, raw_code=code, ..) as e => {
+    @os_error.OsError(kind, raw_code=code, ..) as e => {
       let kind = match kind {
         NotFound => NotFound
         AccessDenied => PermissionDenied
@@ -137,26 +138,6 @@ pub fn from_error(error : Error) -> IoError {
         _ if !is_windows() && code == 21 => IsADirectory
         _ if !is_windows() && code == 32 => BrokenPipe
         _ => Other
-      }
-      IoError(kind~, code=-1, message=e.to_string())
-    }
-    @os_error.OSError(code, ..) as e => {
-      let kind = if e.is_ENOENT() {
-        NotFound
-      } else if e.is_EACCES() {
-        PermissionDenied
-      } else if e.is_EEXIST() {
-        AlreadyExists
-      } else if e.is_EINTR() {
-        Interrupted
-      } else if e.is_ENOTDIR() {
-        NotADirectory
-      } else if code == 21 && !is_windows() {
-        IsADirectory
-      } else if code == 32 && !is_windows() {
-        BrokenPipe
-      } else {
-        Other
       }
       IoError(kind~, code=-1, message=e.to_string())
     }
