@@ -8,7 +8,8 @@ fn compression_suffix(path : String, suffix : String) -> String? {
     path[start:].equal_ignore_ascii_case(ending[:])
   }
   let known = [".gz", ".z", ".taz", ".tgz", "-gz", "-z", "_z"]
-  if matches(suffix) &&
+  let custom = matches(suffix)
+  if custom &&
     !known.any(ending => {
       ending.length() > suffix.length() && ending.has_suffix(suffix)
     }) {
@@ -19,7 +20,7 @@ fn compression_suffix(path : String, suffix : String) -> String? {
       return Some(ending)
     }
   }
-  if matches(suffix) {
+  if custom {
     Some(suffix)
   } else {
     None

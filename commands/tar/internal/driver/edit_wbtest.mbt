@@ -35,3 +35,25 @@ async test "editing rejects a nonzero trailer without replacing the archive" {
   assert_true(refused)
   assert_eq(@fs.read_binary(path), bytes)
 }
+
+///|
+async test "failed append preserves the archive and existing index" {
+  let root = @fs.tmpdir(prefix="tar-append-")
+  defer @fs.remove(root, recursive=true)
+  let path = root + "/archive.tar"
+  let index = root + "/index"
+  let original = @ustar.write([{ name: "one", content: Regular(b"first"), }]).bytes
+  @fs.write_binary(path, original)
+  @fs.write_binary(root + "/two", b"second")
+  @fs.write_binary(index, b"one\n")
+  let refused = try {
+    tar(["-rvf", path, "--index-file", index, "-C", root, "two", "missing"])
+    false
+  } catch {
+    TarUsage(_) => true
+    error => raise error
+  }
+  assert_true(refused)
+  assert_eq(@fs.read_binary(path), original)
+  assert_eq(@fs.read_binary(index), b"one\n")
+}

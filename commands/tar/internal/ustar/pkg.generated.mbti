@@ -5,6 +5,7 @@ import {
   "cli/core/archivefs",
   "cli/core/fswalk",
   "cli/core/time_zone",
+  "moonbitlang/core/buffer",
 }
 
 // Values
@@ -18,13 +19,15 @@ pub let defaults : HeaderOptions
 
 pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
+pub fn finish(@buffer.Buffer, Int32) -> Bytes raise
+
 pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
 
 pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, pax? : PaxOptions, label_only? : Bool, names? : NameOptions, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
 
 pub fn unquote_name(Bytes) -> Bytes
 
-pub fn write(ArrayView[@archivefs.Member], record_size? : Int32, options? : HeaderOptions, label? : (String, Int64), clamp? : ArrayView[Int64]) -> Encoded raise
+pub fn write(ArrayView[@archivefs.Member], record_size? : Int32, options? : HeaderOptions, label? : (String, Int64), clamp? : ArrayView[Int64], prefix? : BytesView) -> Encoded raise
 
 // Errors
 pub suberror InvalidLabel {

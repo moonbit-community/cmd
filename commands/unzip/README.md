@@ -86,6 +86,6 @@ the selected data and exits 11 if any requested pattern is missing.
 Text conversion maps CRLF and CR to LF and removes control-Z. `-a` follows
 the archive's text flag, `-aa` includes binary data and `-b` resets conversion.
 
-Extraction validates the selected contents and paths before creating files. By default existing files are refused. `-n` skips them even when overwriting is enabled. The caller must control the destination tree while unpacking. On a write error or cancellation, extraction removes the incomplete new file and keeps earlier completed files. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
+Extraction checks each selected member’s CRC and validates all target paths before creating files. `-p` streams data as it decodes, so bytes already written remain on stdout if a later check fails. By default existing files are refused. `-n` skips them even when overwriting is enabled. The caller must control the destination tree while unpacking. On a write error or cancellation, extraction removes the incomplete new file and keeps earlier completed files. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md).

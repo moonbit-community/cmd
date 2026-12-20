@@ -44,8 +44,22 @@ fn record_bytes(value : String) -> UInt64? {
 }
 
 ///|
+#derive(Eq)
+priv enum Operation {
+  Create
+  List
+  Extract
+  TestLabel
+  Append
+  Update
+  Delete
+  Concatenate
+  Compare
+}
+
+///|
 priv struct ArchiveOptions {
-  operation : String?
+  operation : Operation?
   headers : @ustar.HeaderOptions
   warnings : Warnings
   record_size : UInt64
@@ -94,7 +108,15 @@ fn archive_options(parsed : @args.ParsedArgs) -> ArchiveOptions raise {
   let owners = parsed.values("owner").iter()
   let groups = parsed.values("group").iter()
   let numeric = parsed.contains("numeric-owner")
-  let mut operation = None
+  let mut operation : Operation? = None
+  fn choose(next : Operation) -> Unit raise {
+    if operation is Some(previous) && previous != next {
+      raise TarUsage(
+        "You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option",
+      )
+    }
+    operation = Some(next)
+  }
   let mut old_files = None
   let mut format : @ustar.Format = if parsed.contains("pax-option") {
     Pax
@@ -127,22 +149,15 @@ fn archive_options(parsed : @args.ParsedArgs) -> ArchiveOptions raise {
     match option {
       "verbose" => warnings = { ..warnings, existing_file: true, }
       "warning" => warnings = warnings.change(warning_values.next().unwrap())
-      "create"
-      | "list"
-      | "extract"
-      | "test-label"
-      | "append"
-      | "update"
-      | "delete"
-      | "concatenate"
-      | "compare" => {
-        if operation is Some(previous) && previous != option {
-          raise TarUsage(
-            "You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option",
-          )
-        }
-        operation = Some(option)
-      }
+      "create" => choose(Create)
+      "list" => choose(List)
+      "extract" => choose(Extract)
+      "test-label" => choose(TestLabel)
+      "append" => choose(Append)
+      "update" => choose(Update)
+      "delete" => choose(Delete)
+      "concatenate" => choose(Concatenate)
+      "compare" => choose(Compare)
       "keep-old-files" | "skip-old-files" => {
         if old_files is Some(previous) && previous != option {
           raise TarUsage("'--\{option}' cannot be used with '--\{previous}'")
@@ -264,7 +279,7 @@ fn archive_options(parsed : @args.ParsedArgs) -> ArchiveOptions raise {
       _ => ()
     }
   }
-  if operation == Some("create") {
+  if operation is Some(Create) {
     if parsed.contains("old-style") {
       format = V7
     }

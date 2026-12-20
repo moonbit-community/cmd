@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.90",
+  "core_version": "0.11.91",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -532,7 +532,7 @@
     {
       "name": "gunzip",
       "package_name": "cli/gunzip",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -544,7 +544,7 @@
     {
       "name": "gzip",
       "package_name": "cli/gzip",
-      "version": "0.1.22",
+      "version": "0.1.23",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1301,7 +1301,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.28",
+      "version": "0.1.29",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1569,7 +1569,7 @@
     {
       "name": "unzip",
       "package_name": "cli/unzip",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [
@@ -1718,7 +1718,7 @@
     {
       "name": "zcat",
       "package_name": "cli/zcat",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1730,7 +1730,7 @@
     {
       "name": "zip",
       "package_name": "cli/zip",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "info-zip",
       "supported_options": [

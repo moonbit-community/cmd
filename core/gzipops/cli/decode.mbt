@@ -1,4 +1,10 @@
 ///|
+fn stops_stream(reason : String) -> Bool {
+  reason
+  is ("unexpected end of file" | "corrupted input -- file name too large")
+}
+
+///|
 priv suberror RejectedHeader {
   RejectedHeader
 }
@@ -13,7 +19,7 @@ async fn decode_input(
   listing : Listing?,
   options : Options,
   windows~ : Bool,
-) -> Int32 {
+) -> Outcome {
   let { verbosity, force, kept, .. } = options
   let restore_name = options.metadata is Preserve
   let test_only = options.action.test_only()
@@ -110,14 +116,13 @@ async fn decode_input(
       if first && file is None {
         raise err
       }
-      return 1
+      return Failed
     }
     @gzipops.GzipError(reason) as error => {
       if !first &&
         file is Some(_) &&
         listing is Some(list) &&
-        reason != "unexpected end of file" &&
-        reason != "corrupted input -- file name too large" {
+        !stops_stream(reason) {
         list.totals()
       }
       raise error
@@ -151,10 +156,10 @@ async fn decode_input(
     }
   }
   if header_error {
-    1
+    Failed
   } else if warning {
-    2
+    Warning
   } else {
-    0
+    Success
   }
 }
