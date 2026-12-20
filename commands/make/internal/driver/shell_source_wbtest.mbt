@@ -1,7 +1,7 @@
 ///|
 async test "no-command shell expansions retain status and skip exported side effects" {
   let root = @fs.tmpdir(prefix="make-no-command-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let variables : Map[String, Variable] = {
     ".SHELLSTATUS": { value: "7", immediate: true, origin: File, },
     "EFFECT": {

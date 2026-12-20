@@ -47,9 +47,9 @@ test "request URL preparation distinguishes initial URLs from redirect quoting" 
 async test "public transfer rejects request line injection before connection and file effects" {
   @async.with_timeout(10000, () => {
     let directory = @fs.tmpdir(prefix="netops-request-target-")
-    defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
+    defer @fs.remove(directory, recursive=true)
     let path = directory + "/output"
-    @fs.write_file(path, "preserve")
+    @fs.write_text(path, "preserve")
     let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
     defer server.close()
 
@@ -61,7 +61,7 @@ async test "public transfer rejects request line injection before connection and
       let events : Array[TransferEvent] = []
       try
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}" + suffix,
+          "http://127.0.0.1:\{server.local_addr().port}" + suffix,
           FileOutput(
             path~,
             mode=Truncate,
@@ -78,11 +78,11 @@ async test "public transfer rejects request line injection before connection and
         _ => fail("request injection must fail before network access")
       }
       assert_true(events.is_empty())
-      assert_eq(@fs.read_file(path).binary(), b"preserve")
+      assert_eq(@fs.read_binary(path), b"preserve")
     }
 
     let accepted = @async.with_timeout_opt(50, () => server.accept())
-    if accepted is Some((connection, _)) {
+    if accepted is Some(connection) {
       connection.close()
       fail("rejected URLs must not open a connection")
     }

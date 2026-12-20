@@ -35,7 +35,7 @@ async test "command-line dereferencing differs from traversal and reports broken
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-ls-links")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let directory = join_path(root, "directory")
   let link = join_path(root, "link")
   let broken = join_path(root, "broken")
@@ -50,13 +50,13 @@ async test "command-line dereferencing differs from traversal and reports broken
   assert_eq(displayed_kind(broken, FollowCommandLineDirectories, true), SymLink)
   assert_eq(displayed_kind(broken, NeverFollowLinks, true), SymLink)
   try displayed_kind(broken, FollowCommandLineLinks, true) catch {
-    @os_error.OSError(_) as error => assert_true(error.is_ENOENT())
+    @os_error.OsError(NotFound, ..) => ()
     error => raise error
   } noraise {
     _ => fail("-H must report a dangling command-line link")
   }
   try displayed_kind(broken, FollowAllLinks, false) catch {
-    @os_error.OSError(_) as error => assert_true(error.is_ENOENT())
+    @os_error.OsError(NotFound, ..) => ()
     error => raise error
   } noraise {
     _ => fail("-L must report a dangling directory entry")
@@ -98,9 +98,9 @@ test "time sorting uses nanoseconds with bytewise ties and reverse order" {
 ///|
 async test "C profile all and almost all select dot names" {
   let root = @fs.tmpdir(prefix="mooncmd-ls-dot-names")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/.hidden", "")
-  @fs.write_file(root + "/visible", "")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/.hidden", "")
+  @fs.write_text(root + "/visible", "")
   @fs.mkdir(root + "/.directory")
   let names = async fn(args : Array[String]) {
     let status = Ref(0)
@@ -124,11 +124,11 @@ async test "C profile all and almost all select dot names" {
 ///|
 async test "name and extension sorting use UTF-8 order across the BMP boundary" {
   let root = @fs.tmpdir(prefix="ls-byte-order-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let earlier = "\uE000.\uE000"
   let later = "\u{10000}.\u{10000}"
   for name in [later, earlier] {
-    @fs.write_file(join_path(root, name), b"")
+    @fs.write_binary(join_path(root, name), b"")
   }
   for flags in [[], ["-X"]] {
     let entries = sorted_entries(

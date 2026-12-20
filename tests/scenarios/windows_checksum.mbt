@@ -5,13 +5,13 @@ async fn windows_checksum_scenario(
   work : String,
 ) -> Unit {
   let input = b"A\r\nB\n\xff\x00\rX\x1aAFTER\r\n"
-  @fs.write_file(work + "/payload", input)
+  @fs.write_binary(work + "/payload", input)
   // MSYS2 releases also ship older cksum versions without --untagged.
   // Its SHA-256 untagged format is the standalone sha256sum format.
   let oracle_command = if command == "cksum" { "sha256sum" } else { command }
   let oracle = "C:/msys64/usr/bin/" + oracle_command + ".exe"
   let version = @harness.run(oracle, ["--version"], cwd=work)
-  @fs.write_file(work + "/oracle-version.txt", version.stdout)
+  @fs.write_binary(work + "/oracle-version.txt", version.stdout)
   assert_eq(version.status, 0)
   assert_true(@harness.scenario_text(version.stdout).contains("GNU coreutils"))
   let differences : Array[String] = []

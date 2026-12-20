@@ -1,5 +1,7 @@
 # Command validation
 
+Native observers use `core/async`. The test launcher takes ownership of the child ends of shared pipes. Admission checks treat production imports of either async process or shell package as process access, including aliased imports. Test-only imports stay outside that check.
+
 Use `MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- COMMAND`.
 Keep the current PATH toolchain. CI installs MoonBit and its matching core through
 the official Unix/PowerShell installers in `.github/actions/setup-moonbit`, with

@@ -6,7 +6,7 @@ test "policy admission separates complete test scopes from production imports" {
     #|}
     #|
     #|import {
-    #|  "moonbitlang/async/process" @observer,
+    #|  "moonbitlang/core/async/process" @observer,
     #|  "moonbitlang/core/json",
     #|} for "wbtest" // Fixed host observer used only by package tests.
     #|
@@ -21,7 +21,8 @@ test "policy admission separates complete test scopes from production imports" {
   assert_false(admission_has_process_authority(manifest))
   for
     authority in [
-      "moonbitlang/async/process", "cli/core/process", "cli/core/shell",
+      "moonbitlang/core/async/process", "moonbitlang/core/async/shell", "moonbitlang/async/process",
+      "moonbitlang/async/shell", "cli/core/process", "cli/core/shell",
     ] {
     let production = "import {\n  \"" + authority + "\" @renamed,\n}\n"
     assert_true(admission_has_process_authority(production + manifest))

@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Select and format Linux processes and threads."
 
 import {
-  "cli/core@0.11.90",
+  "cli/core@0.11.93",
 }

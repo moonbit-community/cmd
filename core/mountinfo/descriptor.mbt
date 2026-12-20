@@ -1,4 +1,7 @@
 ///|
+pub suberror NumbersUnavailable
+
+///|
 pub struct Numbers {
   inode : UInt64?
   mount_id : String
@@ -49,20 +52,7 @@ fn same_file(fd : String, id : @xfs.FileIdentity) -> Bool {
 /// Read Linux fdinfo for a pinned file or directory, verifying the descriptor
 /// by identity. Physical links and special files use the containing mount
 /// without opening the entry and have no inode available.
-pub async fn numbers(path : String, kind : @fs.FileKind) -> Numbers {
-  read_numbers(
-    path,
-    match kind {
-      Regular | Directory => Direct
-      SymLink => PhysicalLink
-      _ => Special
-    },
-  )
-}
-
-///|
-/// The core async API and the standalone async module have distinct FileKind types.
-pub async fn file_numbers(path : String, kind : @core_fs.FileKind) -> Numbers {
+pub async fn file_numbers(path : String, kind : @fs.FileKind) -> Numbers {
   read_numbers(
     path,
     match kind {
@@ -89,18 +79,16 @@ async fn read_numbers(path : String, entry : Source) -> Numbers {
   }
   let file = @xfs.open(source, mode=ReadOnly)
   defer file.close()
-  guard file.identity() is Some(id) else {
-    raise @os_error.OSError(@os_error.errno_ENOTSUP, context=path)
-  }
+  guard file.identity() is Some(id) else { raise NumbersUnavailable }
   for fd in @fs.readdir("/proc/self/fd", sort=false) {
     guard same_file(fd, id) else { continue }
-    let text = @fs.read_file("/proc/self/fdinfo/" + fd).text() catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() => continue
+    let text = @fs.read_text("/proc/self/fdinfo/" + fd) catch {
+      @os_error.OsError(NotFound, ..) => continue
       error => raise error
     }
     if same_file(fd, id) {
       return parse_descriptor(text, entry is Direct)
     }
   }
-  raise @os_error.OSError(@os_error.errno_ENOTSUP, context=path)
+  raise NumbersUnavailable
 }

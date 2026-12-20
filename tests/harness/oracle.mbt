@@ -235,7 +235,7 @@ async fn read_reviewed_sources(
   profile : OracleProfile,
 ) -> Array[OracleSource] {
   let directory = @path.Path(profile_path).dirname().to_string()
-  let recipe = @fs.read_file(directory + "/Dockerfile").binary()
+  let recipe = @fs.read_binary(directory + "/Dockerfile")
   guard sha256_bytes(recipe) == profile.dockerfile_sha256 &&
     file_digest(directory + "/versions.sh") == profile.versions_script_sha256 &&
     file_digest(directory + "/entrypoint.sh") == profile.entrypoint_sha256 else {
@@ -270,7 +270,7 @@ async fn observe_inventory(
 
 ///|
 pub async fn read_oracle_profile(path : String) -> OracleProfile {
-  @json.from_json(@json.parse(@fs.read_file(path).text()))
+  @json.from_json(@json.parse(@fs.read_text(path)))
 }
 
 ///|
@@ -352,7 +352,7 @@ async fn seal_oracle_profile_with(
     guard errors.is_empty() else { fail(errors.join("; ")) }
   }
   verify_image_recipe(expected_digest, profile_with_identity, execute)
-  @fs.write_file(
+  @fs.write_text(
     profile_path,
     canonical_json(ToJson::to_json(profile_with_identity)) + "\n",
   )

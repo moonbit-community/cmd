@@ -266,7 +266,7 @@ async fn render_lines(
             // tree 2.2.1 sends only this padding to stdout even under -o.
             let padding = " ".repeat(metadata_width)
             if to_file {
-              @stdio.stdout.write(padding)
+              @stdio.stdout.text.write(padding)
             } else {
               output.write(padding)
             }

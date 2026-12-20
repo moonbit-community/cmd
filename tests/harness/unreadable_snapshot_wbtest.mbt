@@ -4,9 +4,9 @@ async test "reading a declared unreadable file preserves its observed mode and b
     return
   }
   let root = @fs.tmpdir(prefix="cmd-unreadable-observation")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/locked"
-  @fs.write_file(path, b"contents")
+  @fs.write_binary(path, b"contents")
   @fs.chmod(path, 0)
   let before = snapshot(root, observe=["mode"], content=false)
   assert_eq(before[0].metadata.get("mode"), Some("0"))

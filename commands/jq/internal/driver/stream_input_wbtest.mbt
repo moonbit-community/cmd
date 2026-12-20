@@ -1,8 +1,6 @@
 ///|
 async test "stream events retain frozen jq paths and prefixes across chunk boundaries" {
-  guard @json.parse(
-      @fs.read_file("internal/driver/fixtures/stream.json").text(),
-    )
+  guard @json.parse(@fs.read_text("internal/driver/fixtures/stream.json"))
     is { "cases": Array(cases), .. } else {
     fail("missing stream cases")
   }
@@ -86,7 +84,7 @@ async test "stream events retain frozen jq paths and prefixes across chunk bound
 async test "stream emits completed children before requesting the remaining document" {
   let events : Array[Json] = []
   let reader = @io.MemoryReader(writer => {
-    writer.write("[1,")
+    writer.write(b"[1,")
     fail("late reader failure")
   })
   defer reader.close()
@@ -100,7 +98,7 @@ async test "stream emits completed children before requesting the remaining docu
 ///|
 async test "stream output failure prevents later input reads" {
   let reader = @io.MemoryReader(writer => {
-    writer.write("[1,")
+    writer.write(b"[1,")
     fail("must not request the next chunk")
   })
   defer reader.close()

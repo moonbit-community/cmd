@@ -97,7 +97,7 @@ async fn run_recipe(
   defer (if expanding { settings.expansion_lock.release() })
   settings.output.enter()
   if !recipe.silent || settings.dry_run || settings.trace {
-    @stdio.stdout.write(recipe.command + "\n")
+    @stdio.stdout.text.write(recipe.command + "\n")
   }
   // GNU avoids constructing a target environment for a pure colon no-op,
   // empty recipes, and dry-run lines that do not actually execute.

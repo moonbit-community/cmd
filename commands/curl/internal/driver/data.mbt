@@ -67,9 +67,9 @@ priv suberror DataReadError {
 async fn read_data_file(path : String) -> Bytes {
   try {
     if path == "-" {
-      @stdio.stdin.read_all().binary()
+      @stdio.stdin.read_all()
     } else {
-      @fs.read_file(path).binary()
+      @fs.read_binary(path)
     }
   } catch {
     _ => raise DataReadError(path)

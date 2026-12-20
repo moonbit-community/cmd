@@ -37,7 +37,7 @@ fn FollowState::close(self : FollowState) -> Unit {
 /// Check the type before opening a name that could be a FIFO, then verify
 /// the acquired handle. Descriptor following never needs a path identity.
 async fn open_input(path : String, follow : FollowMode) -> Input {
-  match @std_fs.kind(path) {
+  match @fs.kind(path) {
     Directory => return Directory
     Regular => ()
     _ if follow is Name => raise Failure("not a regular file")
@@ -101,7 +101,7 @@ async fn reopen(
   let input = open_input(path, options.follow) catch {
     error => {
       if previous is Open(_) {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tail: \{label} has become inaccessible: \{open_message(error)}\n",
         )
       }
@@ -119,7 +119,7 @@ async fn reopen(
     }
     if previous is Open(_) {
       let suffix = if options.retry { "" } else { "; giving up on this name" }
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "tail: \{label} has been replaced with an untailable file\{suffix}\n",
       )
     }
@@ -135,14 +135,16 @@ async fn reopen(
         file.handle.close()
         return previous
       }
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "tail: \{label} has been replaced;  following new file\n",
       )
     }
     Waiting(missing=true) =>
-      @stdio.stderr.write("tail: \{label} has appeared;  following new file\n")
+      @stdio.stderr.text.write(
+        "tail: \{label} has appeared;  following new file\n",
+      )
     Waiting(missing=false) =>
-      @stdio.stderr.write("tail: \{label} has become accessible\n")
+      @stdio.stderr.text.write("tail: \{label} has become accessible\n")
     Finished => abort("cannot reopen a finished input")
   }
   previous.close()
@@ -158,7 +160,7 @@ async fn writers_alive(writers : Array[Int32]) -> Bool {
     if pid == 0 {
       continue
     }
-    ignore(@std_fs.kind("/proc/\{pid}")) catch {
+    ignore(@fs.kind("/proc/\{pid}")) catch {
       @os_error.OsError(NotFound, ..) => ignore(writers.remove(i))
       @os_error.OsError(AccessDenied, ..) => ()
       error => raise error
@@ -174,7 +176,7 @@ async fn follow_files(
   headers : Headers,
 ) -> Unit {
   if options.debug {
-    @stdio.stderr.write("tail: using polling mode\n")
+    @stdio.stderr.text.write("tail: using polling mode\n")
   }
   let buffer : FixedArray[Byte] = FixedArray::make(CHUNK_SIZE, 0)
   // Initial selection already read each descriptor through its observed end.
@@ -209,7 +211,7 @@ async fn follow_files(
         None => file.handle.size()
       }
       if size < file.offset {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tail: \{@quoting.shell_name(path)}: file truncated\n",
         )
         file.offset = 0

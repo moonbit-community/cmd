@@ -173,7 +173,7 @@ async fn Modules::load(self : Modules, path : String) -> Linked {
   }
   self.loading.insert(path)
   defer self.loading.remove(path)
-  let source = @fs.read_file(path).text() catch {
+  let source = @fs.read_text(path) catch {
     error => raise ModuleReadError(error.to_string())
   }
   self.sources[path] = source
@@ -284,7 +284,7 @@ async fn Modules::metadata(
     { "search": Json::array(self.paths.map(Json::string)) },
     None,
   )
-  let source = @fs.read_file(path).text()
+  let source = @fs.read_text(path)
   let program = @parser.parse_program(source, library=true) catch {
     error => {
       report("moonjq: \{error}\n")

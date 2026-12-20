@@ -1,7 +1,7 @@
 ///|
 async test "unlink refuses an empty directory without removing it" {
   let dir = @fs.tmpdir(prefix="cmd-unlink-")
-  defer @fs.rmdir(dir)
+  defer @fs.remove(dir)
   try unlink_one(dir) catch {
     Failure(message) => assert_eq(message, "is a directory")
     err => raise err

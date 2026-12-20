@@ -1,15 +1,19 @@
 ///|
-async fn read_lines(reader : &@io.Reader, listing : @listing.Listing) -> Unit {
+async fn read_lines(
+  reader : &@io.BinaryReader,
+  listing : @listing.Listing,
+) -> Unit {
   let mut line_number = 0
-  while reader.read_until("\n") is Some(line) {
+  let text = @io.Utf8Reader(reader)
+  while text.read_until("\n") is Some(line) {
     line_number += 1
     listing.add(line) catch {
       @listing.Orphan(name) =>
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tree: Orphaned file [\{name}] on line \{line_number}, check tab depth in file.\n",
         )
       @listing.TooDeep(depth) =>
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tree: Tab depth exceeds maximum path depth (\{depth} >= \{@listing.MAX_TABS}) on line \{line_number}\n",
         )
     }

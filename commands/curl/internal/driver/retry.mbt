@@ -131,7 +131,7 @@ async fn TransferOutput::cleanup_after_failure(self : TransferOutput) -> Unit {
     let path = @platform.normalize_input_separators(path)
     try {
       if @fs.kind(path, follow_symlink=true) == Regular {
-        @fs.remove(path)
+        @fsops.remove_file_if_exists(path)
       }
     } catch {
       _ => ()
@@ -179,7 +179,7 @@ async fn transfer_http(
         }
         let complete = if source == "-" {
           jar.load_bytes(
-            @stdio.stdin.read_all().binary(),
+            @stdio.stdin.read_all(),
             junk_session=options.junk_session,
           )
         } else {
@@ -189,7 +189,7 @@ async fn transfer_http(
         }
         if !complete {
           if options.global.report_errors() {
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "curl: (100) A value or data field grew larger than allowed\n",
             )
           }
@@ -202,7 +202,7 @@ async fn transfer_http(
         info.observe(event)
         if options.global.verbose &&
           event is @download.ResponseHeader(bytes, ..) {
-          @stdio.stderr.write("< ")
+          @stdio.stderr.text.write("< ")
           @stdio.stderr.write(bytes)
         }
         if options.low_time > 0 &&
@@ -230,7 +230,7 @@ async fn transfer_http(
       @netops.TransferError(kind~, message~, status~, context~) => {
         if request.resume_from is Some(_) && kind == @netops.ProtocolFailure {
           if options.global.report_errors() {
-            @stdio.stderr.write("curl: (33) " + message + "\n")
+            @stdio.stderr.text.write("curl: (33) " + message + "\n")
           }
           return 33
         }
@@ -246,20 +246,20 @@ async fn transfer_http(
           transfer_output.cleanup_after_failure()
           let code = exit_code(kind)
           if !diagnostic.is_empty() && options.global.report_errors() {
-            @stdio.stderr.write("curl: (\{code}) \{diagnostic}\n")
+            @stdio.stderr.text.write("curl: (\{code}) \{diagnostic}\n")
           }
           return code
         }
         if reports_retry_error(options, kind) {
           let code = exit_code(kind)
-          @stdio.stderr.write("curl: (\{code}) \{diagnostic}\n")
+          @stdio.stderr.text.write("curl: (\{code}) \{diagnostic}\n")
         }
         (delay, message)
       }
       err => {
         transfer_output.cleanup_after_failure()
         if options.global.report_errors() {
-          @stdio.stderr.write("curl: (1) \{err}\n")
+          @stdio.stderr.text.write("curl: (1) \{err}\n")
         }
         return 1
       }
@@ -267,7 +267,7 @@ async fn transfer_http(
       result => {
         let failed_with_body = options.fail is KeepBody && result.status >= 400
         if failed_with_body && options.global.report_errors() {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "curl: (22) The requested URL returned error: \{result.status}\n",
           )
         }
@@ -283,7 +283,7 @@ async fn transfer_http(
       }
     }
     if !options.global.silent {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "Warning: transient problem: \{warning}. Retrying...\n",
       )
     }
@@ -291,7 +291,7 @@ async fn transfer_http(
       error => {
         transfer_output.cleanup_after_failure()
         if options.global.report_errors() {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "curl: (23) cannot reset output for retry: \{error}\n",
           )
         }

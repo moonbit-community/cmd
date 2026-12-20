@@ -1,11 +1,11 @@
 // The event loop a `Watcher` runs on. Not upstream: notify delivers its
 // events from a thread of its own, `@fs.Watcher` from tasks of
-// `moonbitlang/async`'s event loop, so whoever watches has to run on that
+// `moonbitlang/core/async`'s event loop, so whoever watches has to run on that
 // loop.
 
 ///|
 /// The tasks of a [`run`]: where a [`Watcher`]'s event sources live.
-pub type Tasks = @async.TaskGroup[Unit]
+pub type Tasks = @async.TaskGroup
 
 ///|
 /// Runs `f` in a task group on the caller's event loop.

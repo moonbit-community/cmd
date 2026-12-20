@@ -8,7 +8,7 @@ fn scenario_failure(error : Error) -> (String, String, String) {
       ("infra", "timeout", "reference deadline expired")
     @harness.CandidateTimeout =>
       ("fail", "timeout", "scenario deadline expired")
-    @os_error.OSError(_, ..) => ("infra", "infrastructure", error.to_string())
+    @os_error.OsError(_, ..) => ("infra", "infrastructure", error.to_string())
     _ => ("fail", "assertion", error.to_string())
   }
 }
@@ -64,7 +64,7 @@ pub async fn execute_scenario(
   }
   guard @harness.safe_relative_path(fixture.id) else { fail("unsafe case ID") }
   let evidence = report_dir + "/" + fixture.id
-  @fs.mkdir(evidence, allow_exist=false) catch {
+  @fs.mkdir(evidence, allow_existing=false) catch {
     error =>
       return {
         ..base,
@@ -93,7 +93,7 @@ pub async fn execute_scenario(
       match retention {
         Keep => Some(@harness.compact_evidence(evidence))
         Discard => {
-          @fs.rmdir(evidence, recursive=true)
+          @fs.remove(evidence, recursive=true)
           None
         }
       }

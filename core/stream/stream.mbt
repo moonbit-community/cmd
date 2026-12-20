@@ -12,36 +12,35 @@ fn take_bytes(buffer : @buffer.Buffer) -> Bytes {
 /// Recover the underlying error for command diagnostics and exit status.
 pub fn transport_cause(error : Error) -> Error {
   match error {
-    @binary.ReaderError::TransportError(cause, ..)
-    | @binary.WriterError::TransportError(cause, ..) => transport_cause(cause)
+    @io.ReaderError::TransportError(cause, ..)
+    | @io.WriterError::TransportError(cause, ..) => transport_cause(cause)
     _ => error
   }
-}
-
-///|
-pub async fn read_chunk(reader : &@io.Reader) -> Bytes? {
-  reader.read_some(max_len=chunk_size)
 }
 
 ///|
 /// Read bounded chunks without waiting for a full block. Each returned chunk
 /// owns its bytes, including when the source produces a short read.
 struct ChunkReader {
-  reader : &@binary.BinaryReader
+  reader : &@io.BinaryReader
   mut buffer : FixedArray[Byte]
 }
 
 ///|
 pub fn ChunkReader::new(
-  reader : &@binary.BinaryReader,
+  reader : &@io.BinaryReader,
   size~ : Int32 = chunk_size,
 ) -> ChunkReader {
   { reader, buffer: FixedArray::make(size.max(1), b'\x00'), }
 }
 
 ///|
-pub async fn ChunkReader::read(self : ChunkReader) -> Bytes? {
-  let length = self.reader.read_into(self.buffer.mut_view())
+pub async fn ChunkReader::read(self : ChunkReader, max_len? : Int32) -> Bytes? {
+  let end = max_len.unwrap_or(self.buffer.length()).min(self.buffer.length())
+  if end <= 0 {
+    return None
+  }
+  let length = self.reader.read_into(self.buffer.mut_view(end~))
   if length == 0 {
     None
   } else if length == self.buffer.length() {
@@ -67,26 +66,12 @@ pub struct LineScanner {
 }
 
 ///|
-pub fn LineScanner::new(
-  reader : &@io.Reader,
-  delimiter~ : Byte = b'\n',
-) -> LineScanner {
-  {
-    records: RecordReader::with_source(() => read_chunk(reader), delimiter),
-    batch: None,
-  }
-}
-
-///|
 pub fn LineScanner::from_binary(
-  reader : &@binary.BinaryReader,
+  reader : &@io.BinaryReader,
   delimiter~ : Byte = b'\n',
 ) -> LineScanner {
   let chunks = ChunkReader::new(reader)
-  {
-    records: RecordReader::with_source(() => chunks.read(), delimiter),
-    batch: None,
-  }
+  { records: RecordReader::with_source(chunks, delimiter), batch: None, }
 }
 
 ///|

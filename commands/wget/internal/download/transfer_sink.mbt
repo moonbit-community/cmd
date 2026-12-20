@@ -155,7 +155,7 @@ async fn OutputSink::write(self : OutputSink, chunk : Bytes) -> Unit {
         err =>
           raise transfer_error(
             OutputFailure,
-            "cannot write standard output: \{err}",
+            "cannot write standard output: \{@stream.transport_cause(err)}",
           )
       }
     DiscardSink => ()
@@ -164,7 +164,7 @@ async fn OutputSink::write(self : OutputSink, chunk : Bytes) -> Unit {
         err =>
           raise transfer_error(
             OutputFailure,
-            "cannot write output '\{path}': \{err}",
+            "cannot write output '\{path}': \{@stream.transport_cause(err)}",
           )
       }
   }
@@ -173,7 +173,7 @@ async fn OutputSink::write(self : OutputSink, chunk : Bytes) -> Unit {
 ///|
 async fn OutputSink::cleanup_after_error(self : OutputSink) -> Unit {
   match self {
-    FileSink(path, _, true) => cleanup_file_if_exists(path)
+    FileSink(path, _, true) => @fsops.remove_file_if_exists(path)
     FileSink(_, _, false) | StdoutSink | DiscardSink => ()
   }
 }

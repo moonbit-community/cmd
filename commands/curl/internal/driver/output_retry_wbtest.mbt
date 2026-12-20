@@ -1,6 +1,6 @@
 ///|
 async fn output_retry_fixture(
-  group : @async.TaskGroup[Unit],
+  group : @async.TaskGroup,
   responses : Array[String],
   output : String,
   before_response : Array[Bytes?],
@@ -8,14 +8,15 @@ async fn output_retry_fixture(
   let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
   group.add_defer(() => server.close())
   group.spawn_bg(no_wait=true, () => {
-    server.run_forever((connection, _) => {
-      while connection.read_until("\r\n") is Some(line) && line != "" {
+    server.run_forever(connection => {
+      while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+            line != "" {
         ()
       }
       let ordinal = before_response.length()
       before_response.push(
         if @fs.exists(output) {
-          Some(@fs.read_file(output).binary())
+          Some(@fs.read_binary(output))
         } else {
           None
         },
@@ -24,7 +25,7 @@ async fn output_retry_fixture(
         fail("unexpected request after the supplied response sequence")
       }
       if response != "" {
-        connection.write(response)
+        @io.Utf8Writer(connection).write(response)
       }
     })
   })
@@ -47,9 +48,9 @@ async test "no-clobber retries reuse the numbered file opened by the first attem
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let dir = @fs.tmpdir(prefix="curl-numbered-retry")
-      defer @async.protect_from_cancel(() => @fs.rmdir(dir, recursive=true))
+      defer @fs.remove(dir, recursive=true)
       let path = dir + "/body"
-      @fs.write_file(path, b"original")
+      @fs.write_binary(path, b"original")
       let before : Array[Bytes?] = []
       let server = output_retry_fixture(
         group,
@@ -64,14 +65,14 @@ async test "no-clobber retries reuse the numbered file opened by the first attem
       options.outputs.push(Named(path))
       let status = transfer_one(
         options,
-        "http://127.0.0.1:\{server.addr.port()}/body",
+        "http://127.0.0.1:\{server.local_addr().port}/body",
         0,
         None,
       )
       assert_eq(status, 0)
       assert_eq(before, [None, Some(b"")])
-      assert_eq(@fs.read_file(path).binary(), b"original")
-      assert_eq(@fs.read_file(path + ".1").binary(), b"ok")
+      assert_eq(@fs.read_binary(path), b"original")
+      assert_eq(@fs.read_binary(path + ".1"), b"ok")
       assert_false(@fs.exists(path + ".2"))
     })
   })
@@ -82,16 +83,14 @@ async test "accepted retries reset opened files before a later empty failure" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="curl-retry-empty-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       for existing in [false, true] {
         for remove_on_error in [false, true] {
           for no_headers in [false, true] {
             let path = directory +
               "/\{existing}-\{remove_on_error}-\{no_headers}"
             if existing {
-              @fs.write_file(path, b"preserve")
+              @fs.write_binary(path, b"preserve")
             }
             let before : Array[Bytes?] = []
             let server = output_retry_fixture(
@@ -112,7 +111,7 @@ async test "accepted retries reset opened files before a later empty failure" {
             options.remove_on_error = remove_on_error
             let status = transfer_one(
               options,
-              "http://127.0.0.1:\{server.addr.port()}/body",
+              "http://127.0.0.1:\{server.local_addr().port}/body",
               0,
               None,
             )
@@ -127,7 +126,7 @@ async test "accepted retries reset opened files before a later empty failure" {
             ])
             assert_eq(@fs.exists(path), !remove_on_error)
             if !remove_on_error {
-              assert_eq(@fs.read_file(path).binary(), b"")
+              assert_eq(@fs.read_binary(path), b"")
             }
           }
         }
@@ -141,9 +140,7 @@ async test "leaves partial files intact when a retry is not accepted" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="curl-retry-refused-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       for exhausted_budget in [false, true] {
         let path = directory + "/\{exhausted_budget}"
         let before : Array[Bytes?] = []
@@ -164,14 +161,14 @@ async test "leaves partial files intact when a retry is not accepted" {
         assert_eq(
           transfer_one(
             options,
-            "http://127.0.0.1:\{server.addr.port()}/body",
+            "http://127.0.0.1:\{server.local_addr().port}/body",
             0,
             None,
           ),
           18,
         )
         assert_eq(before, [None])
-        assert_eq(@fs.read_file(path).binary(), b"hello")
+        assert_eq(@fs.read_binary(path), b"hello")
       }
     })
   })
@@ -182,13 +179,11 @@ async test "first empty failures preserve unopened files with final cleanup enab
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="curl-first-empty-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       for existing in [false, true] {
         let path = directory + "/\{existing}"
         if existing {
-          @fs.write_file(path, b"preserve")
+          @fs.write_binary(path, b"preserve")
         }
         let before : Array[Bytes?] = []
         let server = output_retry_fixture(
@@ -204,7 +199,7 @@ async test "first empty failures preserve unopened files with final cleanup enab
         assert_eq(
           transfer_one(
             options,
-            "http://127.0.0.1:\{server.addr.port()}/body",
+            "http://127.0.0.1:\{server.local_addr().port}/body",
             0,
             None,
           ),
@@ -213,7 +208,7 @@ async test "first empty failures preserve unopened files with final cleanup enab
         assert_eq(before.length(), 1)
         assert_eq(@fs.exists(path), existing)
         if existing {
-          assert_eq(@fs.read_file(path).binary(), b"preserve")
+          assert_eq(@fs.read_binary(path), b"preserve")
         }
       }
     })
@@ -265,7 +260,7 @@ async test "retries retain the selected content disposition path and defer remov
           assert_eq(
             transfer_one(
               options,
-              "http://127.0.0.1:\{server.addr.port()}/" + fallback,
+              "http://127.0.0.1:\{server.local_addr().port}/" + fallback,
               0,
               None,
             ),
@@ -282,7 +277,7 @@ async test "retries retain the selected content disposition path and defer remov
             assert_false(@fs.exists(first))
           } else {
             assert_eq(
-              @fs.read_file(first).binary(),
+              @fs.read_binary(first),
               if ending == "empty" {
                 b""
               } else {

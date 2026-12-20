@@ -189,8 +189,8 @@ async test "type and target color uses public file kind without executable guess
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-ls-color")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/plain", "")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/plain", "")
   @fs.symlink(target="plain", root + "/link.txt")
   @fs.symlink(target="missing", root + "/orphan")
   let palette = parse_colors(

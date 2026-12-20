@@ -97,7 +97,7 @@ async fn copy_directory(
         "recursive --one-file-system requires Linux procfs",
       )
     }
-    let numbers = @mountinfo.numbers(source, Directory)
+    let numbers = @mountinfo.file_numbers(source, Directory)
     Some(mounts.lookup(numbers.mount_id).device())
   } else {
     None
@@ -153,7 +153,7 @@ async fn copy_one(
   for (src, dst) in parents {
     @fs.mkdir(dst, permission=0o777)
     if !(options.report is Quiet) {
-      @stdio.stdout.write("\{src} -> \{dst}\n")
+      @stdio.stdout.text.write("\{src} -> \{dst}\n")
     }
   }
   if kind == Directory {

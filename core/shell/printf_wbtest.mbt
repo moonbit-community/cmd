@@ -113,38 +113,27 @@ async test "printf merged diagnostics precede buffered output on conversion fail
 }
 
 ///|
-priv struct PartialPrintfWriter {
-  bytes : Array[Byte]
-  mut calls : Int32
-}
-
-///|
-impl @io.Writer for PartialPrintfWriter with fn write_once(
-  self,
-  data,
-  offset~,
-  len~,
-) {
-  self.calls += 1
-  if len > 0 {
-    self.bytes.push(data[offset])
-  }
-  raise ShellError("injected partial write failure")
-}
-
-///|
 async test "printf never replays output after a writer raises a public shell error" {
-  let output : PartialPrintfWriter = { bytes: [], calls: 0, }
+  let bytes = []
+  let mut calls = 0
+  let output = @stream.sink("printf", data => {
+    calls += 1
+    if !data.is_empty() {
+      bytes.push(data[0])
+    }
+    raise ShellError("injected partial write failure")
+  })
   let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors)
   try printf_builtin(["prefix%d", "bad"], session.context) catch {
-    ShellError(message) => assert_eq(message, "injected partial write failure")
+    @io.WriterError::TransportError(ShellError(message), ..) =>
+      assert_eq(message, "injected partial write failure")
     err => raise err
   } noraise {
     _ => fail("injected write error was hidden")
   }
-  assert_eq(output.calls, 1)
-  assert_eq(Bytes::from_array(output.bytes), b"p")
+  assert_eq(calls, 1)
+  assert_eq(Bytes::from_array(bytes), b"p")
   assert_eq(errors.text(), "sh: printf: bad: expected numeric value\n")
 }
 

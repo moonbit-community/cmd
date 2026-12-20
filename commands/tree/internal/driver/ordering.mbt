@@ -84,7 +84,7 @@ async fn sort_children(
 
 ///|
 async fn entry_time(path : String, changed : Bool) -> Int64 raise TreeError {
-  let (seconds, _) = try {
+  let stamp = try {
     if changed {
       @fs.ctime(path, follow_symlink=false)
     } else {
@@ -96,12 +96,15 @@ async fn entry_time(path : String, changed : Bool) -> Int64 raise TreeError {
         "cannot read time of '" + path + "': " + error.to_string(),
       )
   }
-  seconds
+  stamp.sec()
 }
 
 ///|
 async fn entry_size(path : String) -> Int64 raise TreeError {
   @fs.file_size(path) catch {
+    // Keep the public size diagnostic stable across the async error format change.
+    @os_error.OsError(_, ..) as error =>
+      raise TreeError("cannot read size of '\{path}': OSError(\"\{error}\")")
     error =>
       raise TreeError(
         "cannot read size of '" + path + "': " + error.to_string(),

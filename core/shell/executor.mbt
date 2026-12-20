@@ -17,16 +17,16 @@ fn clone_context(context : Context) -> Context {
 ///|
 async fn write_output(
   context : Context,
-  value : &@io.Data,
+  value : String,
   error~ : Bool = false,
 ) -> Unit {
   if error {
-    error_writer(context).write(value)
+    error_writer(context).write(@utf8.encode(value))
   } else {
-    if !context.output_buffer_allocated && value.binary().length() > 0 {
+    if !context.output_buffer_allocated && !value.is_empty() {
       context.output_buffer_allocated = true
     }
-    output_writer(context).write(value)
+    output_writer(context).write(@utf8.encode(value))
   }
 }
 
@@ -314,7 +314,8 @@ async fn run_redirected(
       match redirect {
         ReadPath(path) => {
           let file = @fs.open(path, mode=ReadOnly) catch {
-            @os_error.OSError(_) as error => raise ShellError(error.to_string())
+            @os_error.OsError(_, ..) as error =>
+              raise ShellError(error.to_string())
             error => raise error
           }
           files.push(file)
@@ -326,7 +327,9 @@ async fn run_redirected(
           } else {
             body
           }
-          let reader = @io.MemoryReader(writer => writer.write(data))
+          let reader = @io.MemoryReader(writer => {
+            writer.write(@utf8.encode(data))
+          })
           memories.push(reader)
           context.input = Some(reader)
         }
@@ -343,7 +346,8 @@ async fn run_redirected(
             },
             append~,
           ) catch {
-            @os_error.OSError(_) as error => raise ShellError(error.to_string())
+            @os_error.OsError(_, ..) as error =>
+              raise ShellError(error.to_string())
             error => raise error
           }
           files.push(file)
@@ -412,7 +416,8 @@ async fn run_command(command : Command, context : Context) -> Int32 {
       run_redirected(argv, prefixes, redirects, context)
     }
   } catch {
-    @io.PipeClosed => normalize_status(-13, context)
+    @io.WriterError::TransportError(@io.PipeClosed, ..) =>
+      normalize_status(-13, context)
     err => raise err
   }
 }
@@ -422,8 +427,9 @@ async fn run_pipeline(pipeline : Pipeline, context : Context) -> Int32 {
   if pipeline.commands.length() == 1 {
     return run_command(pipeline.commands[0], context)
   }
+  let mut result = 0
   @async.with_task_group() <| group => {
-    let mut previous : @io.PipeRead? = None
+    let mut previous : @io.MemoryPipeRead? = None
     let last = pipeline.commands.length() - 1
     for index in 0..<last {
       let child = clone_context(context)
@@ -431,7 +437,7 @@ async fn run_pipeline(pipeline : Pipeline, context : Context) -> Int32 {
       if input is Some(reader) {
         child.input = Some(reader)
       }
-      let (reader, writer) = @io.pipe()
+      let (reader, writer) = @io.memory_pipe()
       previous = Some(reader)
       child.outputs = Separate(Some(writer), child.outputs.stderr())
       let command = pipeline.commands[index]
@@ -449,8 +455,8 @@ async fn run_pipeline(pipeline : Pipeline, context : Context) -> Int32 {
     let input = previous.unwrap()
     defer input.close()
     child.input = Some(input)
-    let status = run_command(pipeline.commands[last], child)
+    result = run_command(pipeline.commands[last], child)
     context.last_signal = child.last_signal
-    status
   }
+  result
 }

@@ -1,11 +1,11 @@
 ///|
 async test "tree all never descends dot entries and prunes only selected empty branches" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-options")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/.hidden", "h")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/.hidden", "h")
   @fs.mkdir(root + "/empty")
   @fs.mkdir(root + "/sub")
-  @fs.write_file(root + "/sub/z.txt", "zz")
+  @fs.write_text(root + "/sub/z.txt", "zz")
   let all = collect_node(root, "root", 0, parse_arguments(["-aL1"]).options)
   assert_eq(all.children.map(node => node.name), [".hidden", "empty", "sub"])
   let pruned = collect_node(
@@ -34,9 +34,9 @@ async test "tree all never descends dot entries and prunes only selected empty b
 ///|
 async test "unsorted traversal preserves host enumeration even with reverse and grouping" {
   let root = @fs.tmpdir(prefix="tree-unsorted-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   for name in ["v10", "a", "v2"] {
-    @fs.write_file(root + "/" + name, "")
+    @fs.write_text(root + "/" + name, "")
   }
   @fs.mkdir(root + "/middle")
   let raw = @fswalk.read_directory(root)
@@ -164,7 +164,7 @@ test "tree sizes retain C float32 rounding and report widths" {
 ///|
 async test "tree uses available public size and rejects unavailable mode predicates" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-boundary")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let observed = try @fs.file_size(root) catch {
     _ => None
   } noraise {
@@ -182,8 +182,8 @@ async test "tree uses available public size and rejects unavailable mode predica
       let node = collect_node(root, "root", 0, options)
       assert_eq(node.size, Some(size))
       @fs.mkdir(root + "/sub")
-      @fs.write_file(root + "/a", "aaa")
-      @fs.write_file(root + "/sub/b", "bb")
+      @fs.write_text(root + "/a", "aaa")
+      @fs.write_text(root + "/sub/b", "bb")
       let expected = @fs.file_size(root) + @fs.file_size(root + "/sub") + 5L
       let usage = collect_node(
         root,

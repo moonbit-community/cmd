@@ -97,7 +97,7 @@ async fn time_condition(value : String) -> @netops.HttpHeader {
     let seconds = if arg.strip_prefix("@") is Some(s) {
       @string.parse_int64(s)
     } else {
-      @fs.mtime(arg.to_owned()).0
+      @fs.mtime(arg).sec()
     }
     @time_zone.format(
       @time_zone.load(utc=true).at_unix(seconds),

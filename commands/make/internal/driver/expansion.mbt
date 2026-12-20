@@ -167,7 +167,7 @@ async fn shell_result(
     variables, automatic, depth, cwd, exported, state,
   )
   let (status, result) = if script == "" {
-    @stdio.stderr.write("sh: -c requires an argument\n")
+    @stdio.stderr.text.write("sh: -c requires an argument\n")
     (2, "")
   } else {
     capture_shell(script, environment, cwd)

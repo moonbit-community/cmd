@@ -13,7 +13,7 @@ async fn network_retries_scenario(root : String, work : String) -> Unit {
       group.add_defer(() => server.close())
       let requests : Array[Int64] = []
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever() <| ((request, _, connection) => {
+        server.run_forever() <| ((request, connection) => {
           assert_eq(request.path, "/retry")
           requests.push(@async.now())
           let failure = if label.has_prefix("retry-on-http-error") {
@@ -38,7 +38,7 @@ async fn network_retries_scenario(root : String, work : String) -> Unit {
             },
           )
           if code == 200 {
-            connection.write("hello")
+            connection.write(b"hello")
           }
           connection.end_response()
         })
@@ -85,7 +85,7 @@ async fn network_retries_scenario(root : String, work : String) -> Unit {
         work,
         root,
         command,
-        [..args, "http://127.0.0.1:\{server.addr.port()}/retry"],
+        [..args, "http://127.0.0.1:\{server.local_addr().port}/retry"],
         cwd=work,
         extra_env={ "NO_PROXY": "*", "no_proxy": "*" },
       )
@@ -95,11 +95,7 @@ async fn network_retries_scenario(root : String, work : String) -> Unit {
       } else {
         0L
       }
-      let data = if @fs.exists(output) {
-        @fs.read_file(output).text()
-      } else {
-        ""
-      }
+      let data = if @fs.exists(output) { @fs.read_text(output) } else { "" }
       let actual : Json = {
         "status": result.status,
         "stdout": @harness.scenario_text(result.stdout),
@@ -135,7 +131,7 @@ async fn network_retries_scenario(root : String, work : String) -> Unit {
         },
         "schedule": true,
       }
-      @fs.write_file(
+      @fs.write_text(
         work + "/../" + command + "-" + label + ".schedule.json",
         Json(requests).stringify(indent=2),
       )
@@ -157,9 +153,9 @@ async fn refused_retry_scenario(root : String, work : String) -> Unit {
     for retry in [false, true] {
       @async.with_task_group(group => {
         let reserved = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
-        let address = reserved.addr
+        let address = reserved.local_addr()
         reserved.close()
-        let url = "http://127.0.0.1:\{address.port()}/recover"
+        let url = "http://127.0.0.1:\{address.port}/recover"
         let (errors, stderr) = @process.read_from_process()
         defer errors.close()
         let stdout_path = work +
@@ -206,14 +202,14 @@ async fn refused_retry_scenario(root : String, work : String) -> Unit {
           cancel_handler=@process.hard_cancel(),
         )
         let heading = if command == "wget" {
-          errors.read_until("\n")
+          errors.text.read_until("\n")
         } else {
           None
         }
         if command == "wget" {
           assert_eq(heading, Some("--  " + url))
         }
-        let first = @async.with_timeout(5000, () => errors.read_until("\n"))
+        let first = @async.with_timeout(5000, () => errors.text.read_until("\n"))
         guard first is Some(first) else {
           fail("missing connection-refusal acknowledgment")
         }
@@ -227,21 +223,21 @@ async fn refused_retry_scenario(root : String, work : String) -> Unit {
           let recovered = @http.Server(address)
           group.add_defer(() => recovered.close())
           group.spawn_bg(no_wait=true, () => {
-            recovered.run_forever() <| ((request, _, connection) => {
+            recovered.run_forever() <| ((request, connection) => {
               assert_eq(request.path, "/recover")
               seen.val += 1
               connection
               ..send_response(200, "OK", extra_headers={ "Content-Length": "9" })
-              ..write("recovered")
+              ..write(b"recovered")
               .end_response()
             })
           })
         }
-        let remaining = errors.read_all().text()
+        let remaining = errors.text.read_all()
         let status = @async.with_timeout(5000, () => child.wait())
-        let output = @fs.read_file(stdout_path).text()
+        let output = @fs.read_text(stdout_path)
         let elapsed = @async.now() - acknowledged
-        @fs.write_file(stdout_path + ".stderr", first + "\n" + remaining)
+        @fs.write_text(stdout_path + ".stderr", first + "\n" + remaining)
         let actual : Json = {
           "status": status,
           "stdout": output,

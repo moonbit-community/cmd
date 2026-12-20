@@ -11,7 +11,7 @@ async fn copy_content_range(
   let mut offset = start
   while offset < end {
     let length = (end - offset).min(65536L).to_int()
-    output.write(source.read_exactly_at(length, position=offset))
+    output.write(source.at(offset).read_exactly(length))
     offset += length.to_int64()
   }
 }
@@ -152,8 +152,8 @@ async fn content_fragments_match(
     let mut position = 0L
     while position < end - offset {
       let length = (end - offset - position).min(65536L).to_int()
-      if fragment.read_exactly_at(length, position~) !=
-        source.read_exactly_at(length, position=offset + position) {
+      if fragment.at(position).read_exactly(length) !=
+        source.at(offset + position).read_exactly(length) {
         return false
       }
       position += length.to_int64()

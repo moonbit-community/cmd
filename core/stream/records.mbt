@@ -68,7 +68,7 @@ const RECORD_CHUNK_SIZE : Int32 = 1024 * 1024
 
 ///|
 struct RecordReader {
-  read : async () -> Bytes?
+  chunks : ChunkReader
   delimiter : Bytes
   pending : @buffer.Buffer
   mut eof : Bool
@@ -76,20 +76,20 @@ struct RecordReader {
 
 ///|
 pub fn RecordReader::from_binary(
-  reader : &@binary.BinaryReader,
+  reader : &@io.BinaryReader,
   delimiter~ : Byte = b'\n',
 ) -> RecordReader {
   let chunks = ChunkReader::new(reader, size=RECORD_CHUNK_SIZE)
-  RecordReader::with_source(() => chunks.read(), delimiter)
+  RecordReader::with_source(chunks, delimiter)
 }
 
 ///|
 fn RecordReader::with_source(
-  read : async () -> Bytes?,
+  chunks : ChunkReader,
   delimiter : Byte,
 ) -> RecordReader {
   {
-    read,
+    chunks,
     delimiter: Bytes::from_array([delimiter]),
     pending: @buffer.Buffer(),
     eof: false,
@@ -102,7 +102,7 @@ fn RecordReader::with_source(
 /// unreported, matching `LineScanner`; previously returned views stay valid.
 pub async fn RecordReader::next_batch(self : RecordReader) -> RecordBatch? {
   while !self.eof {
-    guard (self.read)() is Some(chunk) else {
+    guard self.chunks.read() is Some(chunk) else {
       self.eof = true
       if self.pending.is_empty() {
         return None

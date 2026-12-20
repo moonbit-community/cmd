@@ -10,7 +10,7 @@ async fn Report::transfer(
   target : String,
 ) -> Unit {
   if !(self is Quiet) {
-    @stdio.stdout.write(
+    @stdio.stdout.text.write(
       "\{@quoting.shell_name(source, force=true)} -> \{@quoting.shell_name(target, force=true)}\n",
     )
   }
@@ -49,7 +49,9 @@ async fn should_copy(
     }
   }
   if phase is Copy && options.report is Debug {
-    @stdio.stdout.write("skipped \{@quoting.shell_name(target, force=true)}\n")
+    @stdio.stdout.text.write(
+      "skipped \{@quoting.shell_name(target, force=true)}\n",
+    )
   }
   false
 }
@@ -122,7 +124,7 @@ async fn link_source(
   } catch {
     err => {
       let reason = match err {
-        @os_error.OSError(_) as e if e.is_EEXIST() => "File exists"
+        @os_error.OsError(AlreadyExists, ..) => "File exists"
         _ => @pathresolve.error_text(err)
       }
       raise CopyDiagnostic(
@@ -172,7 +174,7 @@ async fn copy_data(
     }
     let clone = if reflink is Never { "no" } else { "unsupported" }
     let holes = if sparse is Always { "zeros" } else { "no" }
-    @stdio.stdout.write(
+    @stdio.stdout.text.write(
       "copy offload: \{offload}, reflink: \{clone}, sparse detection: \{holes}\n",
     )
   }
@@ -189,26 +191,26 @@ async fn copy_sparse(input : @fs.File, output : @fs.File) -> Unit {
   let bytes = buffer.unsafe_reinterpret_as_bytes()
   let mut offset = 0L
   let mut written = 0L
-  while input.read(buffer, max_len=buffer.length()) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     let mut start = 0
     for i = 0; i < count; i = i + SPARSE_BLOCK_BYTES {
       let end = (i + SPARSE_BLOCK_BYTES).min(count)
       if @bytesearch.count(b'\x00', buffer, i, end) == end - i {
         if start < i {
-          output.write_at(bytes[start:i], position=offset + start.to_int64())
+          output.at(offset + start.to_int64()).write(bytes[start:i])
           written = offset + i.to_int64()
         }
         start = end
       }
     }
     if start < count {
-      output.write_at(bytes[start:count], position=offset + start.to_int64())
+      output.at(offset + start.to_int64()).write(bytes[start:count])
       written = offset + count.to_int64()
     }
     offset += count.to_int64()
   }
   if written < offset {
-    output.write_at(b"\x00"[:], position=offset - 1L)
+    output.at(offset - 1L).write(b"\x00")
   }
 }
 
@@ -306,7 +308,7 @@ async fn copy_leaf(
   if options.remove_destination && existing is Some(_) {
     @xfs.remove_file(destination)
     if !(options.report is Quiet) {
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         "removed \{@quoting.shell_name(destination, force=true)}\n",
       )
     }

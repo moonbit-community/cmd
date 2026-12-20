@@ -1,7 +1,7 @@
 ///|
 async test "published manifests resolve aliases once and keep frozen expectations separate" {
   let root = @fs.tmpdir(prefix="release-selection-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/selection.json"
   let current = root + "/current.json"
   let frozen : Json = {
@@ -15,7 +15,7 @@ async test "published manifests resolve aliases once and keep frozen expectation
     "expected_status": 0,
     "comparison": "contract",
   }
-  @fs.write_file(
+  @fs.write_text(
     root + "/frozen.json",
     ({ "schema": 2, "cases": [frozen] } : Json).stringify(),
   )
@@ -31,7 +31,7 @@ async test "published manifests resolve aliases once and keep frozen expectation
       "case_ids": ids,
       "extra_cases": [],
     }
-    @fs.write_file(path, manifest.stringify())
+    @fs.write_text(path, manifest.stringify())
     load_published_cases(path, current, eligible)
   }
   let cases = select(["old-cat"])

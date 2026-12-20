@@ -76,10 +76,9 @@ fn Template::fill(self : Template) -> String raise MktempError {
 fn creation_error(error : Error) -> String {
   match error {
     MktempError(message) => message
-    @os_error.OSError(_) as error if error.is_ENOENT() =>
-      "No such file or directory"
-    @os_error.OSError(_) as error if error.is_ENOTDIR() => "Not a directory"
-    @os_error.OSError(_) as error if error.is_EACCES() => "Permission denied"
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
     _ => error.to_string()
   }
 }
@@ -95,7 +94,7 @@ async fn create_unique(
     let candidate = template.fill()
     if dry_run {
       let _ = @fs.kind(candidate, follow_symlink=false) catch {
-        @os_error.OSError(_) as error if error.is_ENOENT() => return candidate
+        @os_error.OsError(NotFound, ..) => return candidate
         error => raise error
       }
       continue
@@ -113,7 +112,7 @@ async fn create_unique(
         file.close()
       }
     } catch {
-      @os_error.OSError(_) as error if error.is_EEXIST() => continue
+      @os_error.OsError(AlreadyExists, ..) => continue
       error => raise error
     }
     return candidate
@@ -130,28 +129,28 @@ pub async fn run_main() -> Unit {
       } else {
         "option '--suffix' requires an argument"
       }
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "mktemp: \{description}\nTry 'mktemp --help' for more information.\n",
       )
       @env.exit(1)
       return
     }
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("mktemp: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("mktemp: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("mktemp \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("mktemp \{MODULE_VERSION}\n")
     return
   }
   if parsed.operands.length() > 1 {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "mktemp: too many templates\nTry 'mktemp --help' for more information.\n",
     )
     @env.exit(1)
@@ -160,7 +159,7 @@ pub async fn run_main() -> Unit {
   let template = parsed.operands.get(0).unwrap_or("tmp.XXXXXXXXXX")
   let spec = parse_template(template, parsed.last_value("suffix")) catch {
     MktempError(message) => {
-      @stdio.stderr.write("mktemp: \{message}\n")
+      @stdio.stderr.text.write("mktemp: \{message}\n")
       @env.exit(1)
       return
     }
@@ -175,14 +174,14 @@ pub async fn run_main() -> Unit {
       with_suffix.contains("/") ||
       (@platform.is_windows() && with_suffix.contains("\\"))
     ) {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "mktemp: invalid template, '\{with_suffix}', contains directory separator\n",
     )
     @env.exit(1)
     return
   }
   if destination && !legacy && @path.Path(template).is_absolute() {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "mktemp: invalid template, '\{with_suffix}'; with --tmpdir, it may not be absolute\n",
     )
     @env.exit(1)
@@ -217,7 +216,7 @@ pub async fn run_main() -> Unit {
           "X".repeat(spec.width) +
           spec.suffix
         let kind = if make_directory { "directory" } else { "file" }
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "mktemp: failed to create \{kind} via template '\{display_template}': \{creation_error(error)}\n",
         )
       }
@@ -225,10 +224,10 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  @stdio.stdout.write(result + "\n") catch {
+  @stdio.stdout.text.write(result + "\n") catch {
     error => {
       if !dry_run && make_directory {
-        @fs.rmdir(result) catch {
+        @dir.remove(result) catch {
           _ => ()
         }
       } else if !dry_run {
@@ -237,7 +236,9 @@ pub async fn run_main() -> Unit {
         }
       }
       if !quiet {
-        @stdio.stderr.write("mktemp: write error: \{creation_error(error)}\n")
+        @stdio.stderr.text.write(
+          "mktemp: write error: \{creation_error(error)}\n",
+        )
       }
       @env.exit(1)
     }

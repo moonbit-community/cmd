@@ -33,12 +33,12 @@ fn copy_options() -> CpOptions {
 ///|
 async test "cp shares tree preflight and rejects later conflicts before any copy" {
   let root = @fs.tmpdir(prefix="mooncmd-cp-preflight")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/source")
   @fs.mkdir(root + "/target")
-  @fs.write_file(root + "/source/a", "new a")
-  @fs.write_file(root + "/source/z", "new z")
-  @fs.write_file(root + "/target/z", "old z")
+  @fs.write_text(root + "/source/a", "new a")
+  @fs.write_text(root + "/source/z", "new z")
+  @fs.write_text(root + "/target/z", "old z")
   try copy_one(root + "/source", root + "/target", copy_options()) catch {
     @fsops.FsOpError(message) =>
       assert_true(message.contains("overwriting an existing file"))
@@ -47,17 +47,17 @@ async test "cp shares tree preflight and rejects later conflicts before any copy
     _ => fail("existing destination must be rejected")
   }
   assert_true(@fsops.kind_if_exists(root + "/target/a") is None)
-  assert_eq(@fs.read_file(root + "/target/z").text(), "old z")
+  assert_eq(@fs.read_text(root + "/target/z"), "old z")
 }
 
 ///|
 async test "cp creates an empty directory and reuses an existing directory" {
   let root = @fs.tmpdir(prefix="mooncmd-cp-empty")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/source")
   copy_one(root + "/source", root + "/target", copy_options())
   assert_true(@fs.kind(root + "/target") is Directory)
-  @fs.write_file(root + "/target/keep", b"keep")
+  @fs.write_binary(root + "/target/keep", b"keep")
   copy_one(root + "/source", root + "/target", copy_options())
-  assert_eq(@fs.read_file(root + "/target/keep").binary(), b"keep")
+  assert_eq(@fs.read_binary(root + "/target/keep"), b"keep")
 }

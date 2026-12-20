@@ -1,13 +1,12 @@
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/process",
-  "moonbitlang/async/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/bench",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "mooxCLI/cmd-tests/harness",
-  "moonbitlang/async/os_error",
+  "moonbitlang/core/async/os_error",
 }
 
 supported_targets = "native"

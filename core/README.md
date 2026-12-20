@@ -22,6 +22,8 @@ On Windows, `process.run` suppresses console creation by default. Pass `no_conso
 
 ## Usage
 
+`fsops.remove_file_if_exists` cleans up incomplete files, accepts missing paths and refuses directories. Use `dir.remove` for directories.
+
 Before replacing a file, `fsops.output_identity` follows links to identify an existing output. `fsops.backup_destination` can check the selected replacement path before renaming. It treats empty or multi-component suffixes as `~` and detaches a distinct POSIX hard link when the backup already has the same identity. `fsops.restore_backup` requires a vacant destination. `fsops.recovery_error` reports both failures if recovery also fails. Use `fsops.select_backup` to choose a name for a copy while leaving the input in place. Honor its `replace` field when installing the copy. `archivefs.collect` accepts a source check for each regular input, including files reached through recursive traversal.
 
 The checksum command adapter selects the default untagged record marker for
@@ -47,6 +49,8 @@ catching a general `Error`, qualify it as `@args.CliError::CliError`.
 
 For standard async I/O, use `stream.ChunkReader` for bounded reads and the
 `from_binary` constructors on `RecordReader`, `LineScanner` and `BlockWriter`.
+Pass a positive `max_len` to `ChunkReader::read` to limit consumption.
+`stream.sink` adapts an asynchronous byte consumer to a binary writer.
 Record views retain their bytes across subsequent reads. A failed write or
 forwarded flush stops further writes. Cleanup can safely call `flush` again.
 
@@ -113,6 +117,7 @@ The `terminal` package decodes control characters, octal bytes, hexadecimal byte
 | basenc | Shared file selection, decode mode and wrapping for Base32 and Base64. |
 | dump | Byte counts, partial rows and duplicate suppression across binary input files. |
 | stream, tempio | Bounded binary reads, record scanning, buffered output and exclusive temporary directories. Cleanup rejects replacements when a stable file identity is available. Callers must control the parent until cleanup completes. |
+| dir | Directory-only removal on Native and Wasm. A file at the same path is an error. |
 | fsops, fswalk, platform | Filesystem operations, directory traversal, filename patterns from arguments or byte streams, and host capabilities. Empty pattern-list filenames report a missing file on every platform. |
 | filemode | Octal and symbolic permissions. `parse` checks independence from existing permissions across at most eight representative modes. `creation` applies clauses to the supplied initial bits (zero by default) and records which bits they affect. |
 | pathresolve | Physical and lexical canonicalization. `AllButLast` allows a missing leaf even with trailing separators. Existing entries followed by separators must be directories in this mode. |

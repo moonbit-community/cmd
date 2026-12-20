@@ -1,9 +1,9 @@
 ///|
 async test "realpath missing and strip modes preserve physical link semantics" {
   let root = @fs.tmpdir(prefix="mooncmd-realpath-o10")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/existing/child", recursive=true)
-  @fs.write_file(root + "/file", b"data")
+  @fs.write_binary(root + "/file", b"data")
   let canonical_root = @fs.realpath(root)
   let lexical_root = @path.Path(root).resolve().to_string()
   assert_eq(

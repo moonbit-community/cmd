@@ -2,7 +2,7 @@
 priv enum Destination {
   File(@fs.File)
   Suspended
-  Filter(@io.PipeWrite, @async.Task[(Int32, Int32?)])
+  Filter(@io.MemoryPipeWrite, @async.Task[(Int32, Int32?)])
   BrokenPipe(@async.Task[(Int32, Int32?)])
 }
 
@@ -15,12 +15,12 @@ priv struct Piece {
 ///|
 priv struct Outputs {
   names : Names
-  group : @async.TaskGroup[Unit]
+  group : @async.TaskGroup
   active : Map[String, Piece]
 }
 
 ///|
-fn Outputs::new(options : Options, group : @async.TaskGroup[Unit]) -> Outputs {
+fn Outputs::new(options : Options, group : @async.TaskGroup) -> Outputs {
   { names: Names::new(options), group, active: Map([]), }
 }
 
@@ -30,17 +30,17 @@ async fn Outputs::open(self : Outputs) -> Piece {
   if self.names.options.verbose {
     let bytes = @utf8.encode(name)
     if self.names.options.filter is Some(_) {
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         "executing with FILE=\{@quoting.shell_escape(bytes[:])}\n",
       )
     } else {
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         "creating file \{@quoting.shell_escape(bytes[:], force=true)}\n",
       )
     }
   }
   let destination = if self.names.options.filter is Some(source) {
-    let (reader, writer) = @io.pipe()
+    let (reader, writer) = @io.memory_pipe()
     let environment = @env.get_env_vars()
     environment["FILE"] = name
     let task = self.group.spawn(() => {
@@ -54,7 +54,7 @@ async fn Outputs::open(self : Outputs) -> Piece {
       )
       let status = session.run(source) catch {
         @shell.ShellError(message) => {
-          @stdio.stderr.write("sh: \{message}\n")
+          @stdio.stderr.text.write("sh: \{message}\n")
           2
         }
         error => raise error
@@ -64,7 +64,7 @@ async fn Outputs::open(self : Outputs) -> Piece {
     Filter(writer, task)
   } else {
     let file = @fs.open(name, mode=WriteOnly, create_mode=CreateNew) catch {
-      @os_error.OSError(_) as e if e.is_EEXIST() =>
+      @os_error.OsError(AlreadyExists, ..) =>
         raise SplitError(1, "existing output is unsupported: \{name}")
       error => raise error
     }
@@ -91,7 +91,7 @@ async fn Piece::write(self : Piece, bytes : BytesView) -> Unit {
     }
     Filter(writer, task) =>
       writer.write(bytes) catch {
-        @io.PipeClosed => {
+        @io.WriterError::TransportError(@io.PipeClosed, ..) => {
           writer.close()
           self.destination = BrokenPipe(task)
         }

@@ -109,11 +109,11 @@ async fn printf_state_scenario(
         evidence_dir=work + "/oracle-" + name + "-lifecycle",
         stdin=b"",
       )
-      @fs.write_file(
+      @fs.write_binary(
         work + "/oracle-" + name + ".stdout.bin",
         result.output.stdout,
       )
-      @fs.write_file(
+      @fs.write_binary(
         work + "/oracle-" + name + ".stderr.bin",
         result.output.stderr,
       )

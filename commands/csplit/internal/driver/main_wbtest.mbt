@@ -12,7 +12,7 @@ async fn with_snapshot(
   accept : async (Snapshot) -> Unit,
 ) -> Unit {
   let directory = @fs.tmpdir(prefix="csplit-test-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let data = @fs.open(
     directory + "/input",
     mode=ReadWrite,
@@ -93,11 +93,6 @@ async test "csplit flushes full index pages before an unterminated final boundar
 }
 
 ///|
-priv struct FailedIndexWriter {
-  mut calls : Int32
-}
-
-///|
 test "csplit synchronous index scans resume before an uncommitted boundary" {
   let page : IndexPage = {
     bytes: FixedArray::make(16, b'\x00'),
@@ -126,13 +121,6 @@ test "csplit synchronous index scans resume before an uncommitted boundary" {
 }
 
 ///|
-impl @io.Writer for FailedIndexWriter with fn write_once(self, _, offset~, len~) {
-  ignore((offset, len))
-  self.calls += 1
-  fail("injected index write failure")
-}
-
-///|
 async test "csplit index pages retain 64 bit offsets and never replay a failed flush" {
   let page : IndexPage = {
     bytes: FixedArray::make(65536, b'\x00'),
@@ -151,15 +139,23 @@ async test "csplit index pages retain 64 bit offsets and never replay a failed f
     _ => fail("must reject unaddressable index")
   }
   assert_eq(page.used, 8)
-  let writer : FailedIndexWriter = { calls: 0, }
+  let mut calls = 0
+  let writer = @stream.sink("index", _ => {
+    calls += 1
+    fail("injected index write failure")
+  })
   try page.flush(writer) catch {
     error =>
-      assert_true(error.to_string().contains("injected index write failure"))
+      assert_true(
+        @stream.transport_cause(error)
+        .to_string()
+        .contains("injected index write failure"),
+      )
   } noraise {
     _ => fail("must propagate index write failure")
   }
   page.flush(writer)
-  assert_eq(writer.calls, 1)
+  assert_eq(calls, 1)
 }
 
 ///|
@@ -236,7 +232,7 @@ async fn csplit_fixture(
   suppress~ : Bool = false,
 ) -> Array[Bytes] {
   let directory = @fs.tmpdir(prefix="csplit-partition-test-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let output : Output = {
     prefix: directory + "/part-",
     width: 2,
@@ -250,7 +246,7 @@ async fn csplit_fixture(
   process(reader, parse_controls(patterns), output, suppress)
   let pieces : Array[Bytes] = []
   for path in output.paths {
-    pieces.push(@fs.read_file(path).binary())
+    pieces.push(@fs.read_binary(path))
   }
   pieces
 }
@@ -272,7 +268,7 @@ async test "csplit spool retains negative-offset repeat and suppression cursors"
 ///|
 async test "csplit input failure and observed cancellation create no fragments" {
   let directory = @fs.tmpdir(prefix="csplit-input-failure-test-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let output : Output = {
     prefix: directory + "/part-",
     width: 2,

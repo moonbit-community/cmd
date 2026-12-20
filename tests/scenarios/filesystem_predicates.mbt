@@ -5,7 +5,7 @@ async fn filesystem_record(
   observation : Json,
 ) -> Unit {
   observations.push(observation)
-  @fs.write_file(destination, Json(observations).stringify(indent=2) + "\n")
+  @fs.write_text(destination, Json(observations).stringify(indent=2) + "\n")
 }
 
 ///|
@@ -95,12 +95,12 @@ async fn mkdir_umask_scenario(
       @fs.mkdir(directory)
       @fs.mkdir(directory + "/existing", permission=0o700)
       @fs.chmod(directory + "/existing", 0o750)
-      @fs.write_file(directory + "/existing/sentinel", "retained")
+      @fs.write_text(directory + "/existing/sentinel", "retained")
       let existing_before = filesystem_mode(directory + "/existing")
       let before_time = (
-        @fs.atime(directory + "/existing"),
-        @fs.mtime(directory + "/existing"),
-        @fs.ctime(directory + "/existing"),
+        observed_time(@fs.atime(directory + "/existing")),
+        observed_time(@fs.mtime(directory + "/existing")),
+        observed_time(@fs.ctime(directory + "/existing")),
       )
       // Confirm that this runner observes denied owner access; root/ACL bypass
       // must be an infrastructure failure, not a successful boundary test.
@@ -116,7 +116,7 @@ async fn mkdir_umask_scenario(
         "can_execute": searchable,
       })
       @fs.chmod(directory + "/access-control", 0o700)
-      @fs.rmdir(directory + "/access-control")
+      @fs.remove(directory + "/access-control")
       guard (writable && searchable) == !boundary else {
         raise @harness.ScenarioInfrastructure(
           "umask infrastructure: access-control precondition differs",
@@ -232,9 +232,9 @@ async fn mkdir_umask_scenario(
         let (mode, raw) = filesystem_mode(absolute)
         let kind = @fs.kind(absolute, follow_symlink=false)
         let timestamps = (
-          @fs.atime(absolute),
-          @fs.mtime(absolute),
-          @fs.ctime(absolute),
+          observed_time(@fs.atime(absolute)),
+          observed_time(@fs.mtime(absolute)),
+          observed_time(@fs.ctime(absolute)),
         )
         let parent = path == "parent" || path == "parent/child"
         let expected_mode = if parent {
@@ -272,16 +272,13 @@ async fn mkdir_umask_scenario(
       assert_eq(filesystem_mode(directory + "/existing"), existing_before)
       assert_eq(
         (
-          @fs.atime(directory + "/existing"),
-          @fs.mtime(directory + "/existing"),
-          @fs.ctime(directory + "/existing"),
+          observed_time(@fs.atime(directory + "/existing")),
+          observed_time(@fs.mtime(directory + "/existing")),
+          observed_time(@fs.ctime(directory + "/existing")),
         ),
         before_time,
       )
-      assert_eq(
-        @fs.read_file(directory + "/existing/sentinel").text(),
-        "retained",
-      )
+      assert_eq(@fs.read_text(directory + "/existing/sentinel"), "retained")
       checked += 1
     }
   }
@@ -328,7 +325,7 @@ async fn mkdir_mixed_error_controls(
     ] {
     let directory = work + "/mixed-" + index.to_string()
     @fs.mkdir(directory)
-    @fs.write_file(directory + "/obstacle", "retained")
+    @fs.write_text(directory + "/obstacle", "retained")
     let before = @harness.snapshot(
       directory,
       observe=["mode", "identity", "atime", "mtime", "ctime"],
@@ -434,9 +431,9 @@ async fn mkdir_mixed_error_controls(
         "raw_mode_identity": raw,
         "directory": kind is Directory,
         "timestamps": (
-          @fs.atime(absolute),
-          @fs.mtime(absolute),
-          @fs.ctime(absolute),
+          observed_time(@fs.atime(absolute)),
+          observed_time(@fs.mtime(absolute)),
+          observed_time(@fs.ctime(absolute)),
         ),
       })
       assert_true(kind is Directory)
@@ -472,6 +469,6 @@ async fn mkdir_mixed_error_controls(
       }),
     })
     assert_true(@harness.snapshots_equal(before, obstacle_after))
-    assert_eq(@fs.read_file(directory + "/obstacle").text(), "retained")
+    assert_eq(@fs.read_text(directory + "/obstacle"), "retained")
   }
 }

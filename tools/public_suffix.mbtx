@@ -1,12 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
   "moonbitlang/async@0.22.11/shell",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x@0.5.9/crypto",
-  "moonbit-community/punycode@0.7.1",
+  "moonbitlang/x@0.5.10/crypto",
+  "moonbit-community/punycode@0.9.0",
 }
 ----
 
@@ -54,7 +54,7 @@ async fn main {
       "Usage: moon run tools/public_suffix.mbtx -- check|update|oracle IMAGE FRESH_DIRECTORY (from repository root)",
     )
   }
-  let source = @fs.read_file("tests/fixtures/psl/public_suffix_list.dat").binary()
+  let source = @fs.read_binary("tests/fixtures/psl/public_suffix_list.dat")
   let digest = @crypto.bytes_to_hex_string(@crypto.sha256(source))
   guard digest ==
     "762b6cbdd2dacc597b398fcd7860e2184b684125a58aa177dbdf54916a1f3430" else {
@@ -144,9 +144,9 @@ async fn main {
     println("Canonicalized formatter CRLF output to LF")
   }
   if args == ["update"] {
-    @fs.write_file(target, generated)
+    @fs.write_text(target, generated)
   } else {
-    let stored = @fs.read_file(target).binary()
+    let stored = @fs.read_binary(target)
     let expected = @utf8.encode(generated)
     guard stored == expected else {
       fail(
@@ -167,8 +167,8 @@ async fn main {
     @fs.mkdir(directory, recursive=true)
     let input = queries.join("\n") + "\n"
     let expected = answers.join("\n") + "\n"
-    @fs.write_file(directory + "/queries.txt", input)
-    @fs.write_file(directory + "/expected.txt", expected)
+    @fs.write_text(directory + "/queries.txt", input)
+    @fs.write_text(directory + "/expected.txt", expected)
     let path = "/usr/share/publicsuffix/public_suffix_list.dat"
     let inspected = @shell.Cmd("docker", [
       "image", "inspect", "--format={{.Id}}", image,
@@ -179,13 +179,13 @@ async fn main {
       "run", "--rm", image, "/usr/bin/sha256sum", path,
     ]).output(timeout_ms=30000)
     hashes.check()
-    @fs.write_file(directory + "/data.sha256", hashes.stdout())
+    @fs.write_text(directory + "/data.sha256", hashes.stdout())
     assert_eq(hashes.stdout(), digest + "  " + path + "\n")
     let info = @shell.Cmd("docker", [
       "run", "--rm", image, "/usr/bin/psl", "--print-info",
     ]).output(timeout_ms=30000)
     info.check()
-    @fs.write_file(directory + "/latest-info.txt", info.stdout())
+    @fs.write_text(directory + "/latest-info.txt", info.stdout())
     for line in ["suffixes: 10398", "exceptions: 8", "wildcards: 314"] {
       assert_true(
         info.stdout().split("\n").any(part => part == line[:]),
@@ -196,7 +196,7 @@ async fn main {
       "run", "--rm", image, "/usr/bin/stat", "--format=%n %s %Y", path,
     ]).output(timeout_ms=30000)
     metadata.check()
-    @fs.write_file(directory + "/data-stat.txt", metadata.stdout())
+    @fs.write_text(directory + "/data-stat.txt", metadata.stdout())
     assert_eq(metadata.stdout(), path + " 338457 1793955696\n")
     let absent = @shell.Cmd("docker", [
       "run", "--rm", image, "/usr/bin/test", "!", "-e", "/usr/share/publicsuffix/public_suffix_list.dafsa",
@@ -205,12 +205,12 @@ async fn main {
     let retained = @shell.Cmd("docker", [
       "run", "--rm", image, "/usr/bin/sha256sum", "--check", "--strict", "/oracle/observations/retained-network-binaries.sha256",
     ]).output(timeout_ms=30000)
-    @fs.write_file(directory + "/retained-binaries.txt", retained.stdout())
+    @fs.write_text(directory + "/retained-binaries.txt", retained.stdout())
     retained.check()
     let version = @shell.Cmd("docker", [
       "run", "--rm", image, "/usr/bin/psl", "--version",
     ]).output(timeout_ms=30000)
-    @fs.write_file(directory + "/psl-version.txt", version.stdout())
+    @fs.write_text(directory + "/psl-version.txt", version.stdout())
     version.check()
     assert_true(version.stdout().has_prefix("psl 0.21.2 "))
     for mode in ["latest", "explicit"] {
@@ -227,9 +227,9 @@ async fn main {
         ],
         stdin=Text(input),
       ).output(timeout_ms=60000, max_output_bytes=2097152)
-      @fs.write_file(directory + "/" + mode + ".stdout.txt", observed.stdout())
-      @fs.write_file(directory + "/" + mode + ".stderr.txt", observed.stderr())
-      @fs.write_file(
+      @fs.write_text(directory + "/" + mode + ".stdout.txt", observed.stdout())
+      @fs.write_text(directory + "/" + mode + ".stderr.txt", observed.stderr())
+      @fs.write_text(
         directory + "/" + mode + ".status.txt",
         observed.exit_code().to_string(),
       )
@@ -240,7 +240,7 @@ async fn main {
         msg="complete Unicode and A-label PSL rules: " + mode,
       )
     }
-    @fs.write_file(
+    @fs.write_text(
       directory + "/receipt.json",
       Json::object({
         "image_digest": Json(image),
@@ -255,7 +255,7 @@ async fn main {
         ),
         "generator_sha256": Json(
           @crypto.bytes_to_hex_string(
-            @crypto.sha256(@fs.read_file("tools/public_suffix.mbtx").binary()),
+            @crypto.sha256(@fs.read_binary("tools/public_suffix.mbtx")),
           ),
         ),
         "generated_sha256": Json(

@@ -2,12 +2,6 @@
 // Strategy: bounded-output
 
 ///|
-priv enum Destination {
-  Legacy(&@io.Writer)
-  Binary(&@binary.BinaryWriter)
-}
-
-///|
 priv enum WriteState {
   Ready
   Writing
@@ -19,8 +13,8 @@ priv enum WriteState {
 /// Failure consumes the queued prefix and prevents deferred cleanup from
 /// replaying bytes already accepted by the destination.
 struct BlockWriter {
-  writer : Destination
-  controller : @binary.BinaryWriterController
+  writer : &@io.BinaryWriter
+  controller : @io.BinaryWriterController
   buffer : FixedArray[Byte]
   mut length : Int32
   line_buffered : Bool
@@ -28,32 +22,14 @@ struct BlockWriter {
 }
 
 ///|
-pub fn BlockWriter::new(
-  writer : &@io.Writer,
-  size~ : Int32 = chunk_size,
-  line_buffered~ : Bool = false,
-) -> BlockWriter {
-  BlockWriter::with_destination(Legacy(writer), size, line_buffered)
-}
-
-///|
 pub fn BlockWriter::from_binary(
-  writer : &@binary.BinaryWriter,
+  writer : &@io.BinaryWriter,
   size~ : Int32 = chunk_size,
   line_buffered~ : Bool = false,
-) -> BlockWriter {
-  BlockWriter::with_destination(Binary(writer), size, line_buffered)
-}
-
-///|
-fn BlockWriter::with_destination(
-  writer : Destination,
-  size : Int32,
-  line_buffered : Bool,
 ) -> BlockWriter {
   {
     writer,
-    controller: @binary.BinaryWriterController(),
+    controller: @io.BinaryWriterController(),
     buffer: FixedArray::make(size.max(1), b'\x00'),
     length: 0,
     line_buffered,
@@ -82,10 +58,7 @@ async fn BlockWriter::write_block(
   errdefer {
     self.state = Failed
   }
-  match self.writer {
-    Legacy(writer) => writer.write(bytes)
-    Binary(writer) => writer.write(bytes)
-  }
+  self.writer.write(bytes)
   self.state = Ready
 }
 
@@ -127,31 +100,20 @@ pub async fn BlockWriter::flush(self : BlockWriter) -> Unit {
 }
 
 ///|
-pub impl @io.Writer for BlockWriter with fn write_once(
-  self,
-  bytes,
-  offset~,
-  len~,
-) {
-  self.write_bytes(bytes[offset:offset + len])
-  len
-}
+pub extend BlockWriter with @io.BinaryWriter::{write, write_reader}
 
 ///|
-pub extend BlockWriter with @io.Writer::{write_once, write, write_reader}
-
-///|
-impl @binary.BinaryWriterImpl for BlockWriter with fn name(_) {
+impl @io.BinaryWriterImpl for BlockWriter with fn name(_) {
   "BlockWriter"
 }
 
 ///|
-impl @binary.BinaryWriterImpl for BlockWriter with fn get_controller(self) {
+impl @io.BinaryWriterImpl for BlockWriter with fn get_controller(self) {
   self.controller
 }
 
 ///|
-impl @binary.BinaryWriterImpl for BlockWriter with fn raw_write_impl(
+impl @io.BinaryWriterImpl for BlockWriter with fn raw_write_impl(
   self,
   bytes,
   offset~,
@@ -162,20 +124,20 @@ impl @binary.BinaryWriterImpl for BlockWriter with fn raw_write_impl(
 }
 
 ///|
-impl @binary.BinaryWriterImpl for BlockWriter with fn flush_partial_data(self) {
+impl @io.BinaryWriterImpl for BlockWriter with fn flush_partial_data(self) {
   self.flush()
-  if self.state is Ready && self.writer is Binary(writer) {
+  if self.state is Ready {
     self.state = Writing
     errdefer {
       self.state = Failed
     }
-    writer.flush_partial_data()
+    self.writer.flush_partial_data()
     self.state = Ready
   }
 }
 
 ///|
-pub impl @binary.BinaryWriter for BlockWriter
+pub impl @io.BinaryWriter for BlockWriter
 
 ///|
 /// Accept a complete span without I/O. False leaves the buffer unchanged;
@@ -258,10 +220,56 @@ fn BlockWriter::append_bytes(self : BlockWriter, bytes : BytesView) -> Unit {
 ///|
 /// Consume pending bytes before writing so a partial write cannot be replayed.
 pub async fn flush_binary(
-  writer : &@binary.BinaryWriter,
+  writer : &@io.BinaryWriter,
   buffer : @buffer.Buffer,
 ) -> Unit {
   if !buffer.is_empty() {
     writer.write(take_bytes(buffer))
   }
+}
+
+///|
+priv struct Sink {
+  controller : @io.BinaryWriterController
+  name : String
+  consume : async (BytesView) -> Unit
+}
+
+///|
+/// Adapt an unbuffered consumer to a binary writer. Consume the entire
+/// borrowed slice before returning or raise the write failure.
+pub fn sink(
+  name : String,
+  consume : async (BytesView) -> Unit,
+) -> &@io.BinaryWriter {
+  Sink::{ controller: @io.BinaryWriterController(), name, consume, }
+}
+
+///|
+impl @io.BinaryWriter for Sink
+
+///|
+impl @io.BinaryWriterImpl for Sink with fn name(self) {
+  self.name
+}
+
+///|
+impl @io.BinaryWriterImpl for Sink with fn get_controller(self) {
+  self.controller
+}
+
+///|
+impl @io.BinaryWriterImpl for Sink with fn flush_partial_data(_) {
+  ()
+}
+
+///|
+impl @io.BinaryWriterImpl for Sink with fn raw_write_impl(
+  self,
+  bytes,
+  offset~,
+  len~,
+) {
+  (self.consume)(bytes[offset:offset + len])
+  len
 }

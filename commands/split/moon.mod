@@ -15,6 +15,5 @@ preferred_target = "wasm"
 description = "split command for MoonX."
 
 import {
-  "cli/core@0.11.86",
-  "moonbitlang/async@0.22.11",
+  "cli/core@0.11.93",
 }

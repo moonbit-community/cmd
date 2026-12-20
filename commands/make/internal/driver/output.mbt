@@ -26,14 +26,18 @@ fn MakeOutput::new(cwd : String, level : Int32, enabled : Bool) -> MakeOutput {
 async fn MakeOutput::enter(self : MakeOutput) -> Unit {
   if self.enabled && !self.entered {
     self.entered = true
-    @stdio.stdout.write("\{self.program}: Entering directory '\{self.cwd}'\n")
+    @stdio.stdout.text.write(
+      "\{self.program}: Entering directory '\{self.cwd}'\n",
+    )
   }
 }
 
 ///|
 async fn MakeOutput::leave(self : MakeOutput) -> Unit {
   if self.entered {
-    @stdio.stdout.write("\{self.program}: Leaving directory '\{self.cwd}'\n")
+    @stdio.stdout.text.write(
+      "\{self.program}: Leaving directory '\{self.cwd}'\n",
+    )
   }
 }
 

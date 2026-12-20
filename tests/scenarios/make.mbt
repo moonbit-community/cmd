@@ -1,6 +1,6 @@
 ///|
 async fn make_concurrency_scenario(root : String, work : String) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     work + "/Makefile",
     "VALUE := $(shell printf 'one\\ntwo\\n')\nall:\n\t@printf '%s\\n' '$(VALUE)'\n",
   )
@@ -17,7 +17,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
   let helper = shell_quote(@fs.realpath(@env.args()[0])) +
     " --test-helper ready " +
     shell_quote(work)
-  @fs.write_file(
+  @fs.write_text(
     work + "/Makefile",
     ".PHONY: all shared left right\nall: left right\nshared:\n\t@printf S >> events\nleft: shared\n\t@" +
     helper +
@@ -40,7 +40,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
           @fs.exists(work + "/right.ready")) {
       @async.sleep(5)
     }
-    assert_eq(@fs.read_file(work + "/events").binary(), b"S")
+    assert_eq(@fs.read_binary(work + "/events"), b"S")
     assert_false(@fs.exists(work + "/left.done"))
     assert_false(@fs.exists(work + "/right.done"))
 
@@ -56,20 +56,20 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
           @fs.exists(work + "/left.done"),
           @fs.exists(work + "/right.done"),
         ],
-        "shared": @fs.read_file(work + "/events").text(),
+        "shared": @fs.read_text(work + "/events"),
       },
       { "ready": [true, true], "done": [false, false], "shared": "S" },
     )
 
-    @fs.write_file(work + "/left.ack", "ack")
-    @fs.write_file(work + "/right.ack", "ack")
+    @fs.write_text(work + "/left.ack", "ack")
+    @fs.write_text(work + "/right.ack", "ack")
     let result = task.wait()
     assert_eq(result.status, 0)
     assert_eq(result.stdout, b"")
     assert_eq(result.stderr, b"")
     assert_true(@fs.exists(work + "/left.done"))
     assert_true(@fs.exists(work + "/right.done"))
-    assert_eq(@fs.read_file(work + "/events").binary(), b"S")
+    assert_eq(@fs.read_binary(work + "/events"), b"S")
 
     @harness.assert_observation(
       "make/jobs-after-ack",
@@ -82,7 +82,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
           @fs.exists(work + "/left.done"),
           @fs.exists(work + "/right.done"),
         ],
-        "shared": @fs.read_file(work + "/events").text(),
+        "shared": @fs.read_text(work + "/events"),
       },
       {
         "status": 0,
@@ -93,7 +93,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
       },
     )
   })
-  @fs.write_file(
+  @fs.write_text(
     work + "/Makefile",
     ".PHONY: all broken\nall: broken\n\t@printf wrong > forbidden\nbroken:\n\t@false\n",
   )
@@ -107,7 +107,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
   assert_eq(stopped.status, 2)
   assert_eq(stopped.stdout, b"")
   assert_false(@fs.exists(work + "/forbidden"))
-  @fs.write_file(
+  @fs.write_text(
     work + "/Makefile",
     ".PHONY: all broken after independent\nall: after independent\nafter: broken\n\t@printf wrong > forbidden\nbroken:\n\t@false\nindependent:\n\t@printf done > independent\n",
   )
@@ -121,7 +121,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
   assert_eq(failed.status, 2)
   assert_eq(failed.stdout, b"")
   assert_false(@fs.exists(work + "/forbidden"))
-  assert_eq(@fs.read_file(work + "/independent").binary(), b"done")
+  assert_eq(@fs.read_binary(work + "/independent"), b"done")
 
   @harness.assert_observation(
     "make/keep-going",
@@ -130,12 +130,12 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
       "status": failed.status,
       "stdout": @harness.scenario_text(failed.stdout),
       "forbidden": @fs.exists(work + "/forbidden"),
-      "independent": @fs.read_file(work + "/independent").text(),
+      "independent": @fs.read_text(work + "/independent"),
     },
     { "status": 2, "stdout": "", "forbidden": false, "independent": "done" },
   )
 
-  @fs.write_file(
+  @fs.write_text(
     work + "/Makefile",
     ".PHONY: all broken independent\nall: broken independent\nbroken:\n\t@false\nindependent:\n\t@printf done > sequential-independent\n",
   )
@@ -162,7 +162,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
   ])
   assert_eq(continued_sequential.status, 2)
   assert_eq(continued_sequential.stdout, b"")
-  assert_eq(@fs.read_file(work + "/sequential-independent").text(), "done")
+  assert_eq(@fs.read_text(work + "/sequential-independent"), "done")
 
   @harness.assert_observation(
     "make/keep-going-sequential",
@@ -170,7 +170,7 @@ async fn make_concurrency_scenario(root : String, work : String) -> Unit {
     {
       "status": continued_sequential.status,
       "stdout": @harness.scenario_text(continued_sequential.stdout),
-      "independent": @fs.read_file(work + "/sequential-independent").text(),
+      "independent": @fs.read_text(work + "/sequential-independent"),
     },
     { "status": 2, "stdout": "", "independent": "done" },
   )

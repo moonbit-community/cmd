@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-12-14
+Updated: 2026-12-20
 
 ## Decision
 
@@ -10,12 +10,12 @@ GNU diff’s `--no-dereference` uses the public no-follow kind query for both co
 
 Implement each operation's correct subset through released public MoonBit APIs.
 Do not infer inode identity from paths, timestamps or content, use rename as
-inode-preserving overwrite, or rewrite content to simulate touch. Public async
-0.22.11 lacks the identity, raw mode, handle truncation, timestamp-setting,
+inode-preserving overwrite, or rewrite content to simulate touch. The standard
+`core/async/fs` API lacks the identity, raw mode, handle truncation, timestamp-setting,
 hard-link and readlink operations required by the boundaries below. Host
 observers, private APIs and FFI do not expand the product's capabilities.
 
-`x/fs` 0.5.9 supplies optional file identities on POSIX and NTFS. `mv` uses
+`x/fs` 0.5.10 supplies optional file identities on POSIX and NTFS. `mv` uses
 no-follow identities to decide equal-time `-i` and `-u` on POSIX. Windows
 retains the refusal because the public API cannot verify that the volume uses
 NTFS. These path observations do not make a subsequent rename atomic with
@@ -26,9 +26,10 @@ compares the two observations, returning false for a failed path lookup.
 reopens the path after the configured number of unchanged polls and compares
 file identities. A different file starts at offset zero. `--retry` keeps
 missing names eligible for reopening. With descriptor following it applies
-only until the first successful open. The public API lacks filesystem
-notifications and a nonblocking open flag. Polling can miss short-lived
-versions, and the rotation profile covers regular files.
+only until the first successful open. Both async packages expose directory
+watchers, but coalesced events cannot count unchanged polls for
+`--max-unchanged-stats`. Polling can miss short-lived versions. The public
+open API lacks a nonblocking flag. Rotation covers regular files.
 
 Linux `tail --pid` observes each writer through its procfs directory and
 drains the open files once more after the last writer exits. This requires
@@ -49,29 +50,42 @@ permissions never relaxes the selected instance's containment checks.
 Launcher-supplied Wasm policy can separately
 grant root-only reads and loopback bind, without writes or outbound connections.
 It does not replace URL containment checks when the caller grants broader reads.
-Path canonicalization and open remain separate operations: released async 0.22.11
-does not provide descriptor-relative confined opening on Wasm, and the current
-host policy does not establish race-free filesystem isolation. Hostile concurrent
-replacement is an explicit unsupported boundary. Reopen this decision when a
-released public Wasm API and host provide confined descriptor-relative opens;
-require concurrent symlink/ancestor replacement regressions before expanding the
-claim. [Serve scenarios](../../tests/scenarios/serve.mbt) test exact file/MIME
+Path canonicalization and open remain separate operations. On Wasm,
+`Directory::open` and `Directory::remove` keep the original parent across
+renames. A relative open can still follow a symlink below that parent.
+Neither this API nor the host policy guarantees confinement under concurrent
+replacement. Revisit when a released public Wasm API and host support
+confined descriptor-relative opens. Require tests for concurrent replacement
+of symlinks and ancestors before expanding the claim.
+[Serve scenarios](../../tests/scenarios/serve.mbt) test exact file/MIME
 responses, encoded traversal, POSIX outside-root links, and restrictive policy.
 
-Rmdir retains the directory-only operation in `moonbitlang/async/fs`. The
-standard `core/async/fs.remove` also removes regular files, and `x/fs.remove_dir`
-recursively removes nonempty directories. Temporary directory cleanup also uses
-`async/fs.rmdir`. Before recursive removal, [tempio](../../core/tempio/directory.mbt)
-compares the non-followed identity with the one recorded at creation. This
-costs two metadata queries per directory and preserves an unrelated replacement.
+[Directory removal](../../core/dir/remove.mbt) isolates the only workspace
+package that imports `moonbitlang/async`. Its `rmdir` accepts directories only.
+Translate errors to the standard `OsError` at this boundary. Both async
+packages' `remove` and the standard `Directory::remove` also accept ordinary
+files on macOS Wasm. `x/fs.remove_dir` removes nonempty directories recursively.
+Neither provides the empty-directory contract required by rmdir.
+
+For file-only deletion, use `x/fs.remove_file`. This synchronous operation
+rejects directories on the tested Wasm host. Sort requires each completed
+run to exist. [Incomplete output cleanup](../../core/fsops/fsops.mbt)
+accepts an already absent path and checks its type only after a failed
+removal. It cannot distinguish two regular files successively occupying
+one name. A parent handle alone would not enforce the final entry type.
+
+Before recursive removal,
+[tempio](../../core/tempio/directory.mbt) compares the non-followed identity
+with the one recorded at creation. This costs two metadata queries per
+directory and preserves an unrelated replacement.
 Where the filesystem lacks comparable IDs, only the entry type is checked.
 Identity reuse and concurrent changes between lookup and removal remain
-outside the guarantee. Revisit when Wasm supports removal by directory handle.
-Sort uses the file-only removal operation for individual runs.
+outside the guarantee. Revisit when removal can require the observed
+child identity.
 
 Rmdir's ignore-nonempty policy classifies a failed removal, rather than reading
-a directory first and reporting simulated success. Typed OSError values identify
-ENOTEMPTY (Linux 39, macOS 66, Windows 145) and EEXIST. GNU's additional
+a directory first and reporting simulated success. The runtime identifies
+nonempty directories through the typed `NotEmpty` and `AlreadyExists` errors. GNU's additional
 permission/busy/read-only cases are ignored only after observing a real,
 non-followed directory with entries. Regular files, missing paths and directory
 symlinks retain failure on POSIX. Windows follows the actual public removal
@@ -81,8 +95,9 @@ junction cases assert that distinct platform contract. Parent removal stops on t
 and verbose messages precede each attempted syscall. The local removal tests
 and tests/cases/rmdir.json assert both status and retained paths; POSIX link
 fixtures are platform-scoped. These pathname observations do not eliminate
-concurrent replacement races. Stronger guarantees require public handle-relative
-directory operations supported on Wasm, plus race regressions.
+concurrent replacement races. A general `Directory::remove` cannot require a
+directory as the final entry. Revisit with a directory-only relative removal
+operation and race regressions.
 
 | Operation | Supported behavior and deliberate limit | Condition for expansion |
 | --- | --- | --- |
@@ -149,7 +164,7 @@ the primary error. A second failure reports both errors and paths.
 [Link recovery tests](../../commands/ln/internal/driver/recovery_wbtest.mbt)
 and [move tests](../../commands/mv/internal/driver/) cover failed recovery
 and cancellation after commit. Path lookups require a caller-controlled tree.
-Reconsider stronger guarantees when the host provides handle-relative operations
+Reconsider stronger guarantees when the host provides handle-relative renames
 and a reliable commit result under cancellation.
 
 GNU mv 9.11 preserves an explicit backup at its backup name when a final
@@ -295,9 +310,9 @@ attributes/ACLs without calling them POSIX permission bits. Missing required
 host setup or observation fails infrastructure; host utilities never implement
 the product predicates.
 
-The async 0.22.9 Native Windows observer returns FILETIME seconds since 1601;
-its records retain that raw pair and subtract 11,644,473,600 seconds only in the
-test observer. The pinned Wasm host already converts to Unix time in
+The Native Windows observer expects FILETIME seconds since 1601.
+It retains the raw seconds and nanoseconds from `Timestamp` and subtracts
+11,644,473,600 seconds only in the test observer. The pinned Wasm host already converts to Unix time in
 [`windows_timestamp`](https://github.com/moonbitlang/moon/blob/940aa18df6db921386e87e16fa94b84fa267864b/crates/moonrun/src/filesystem/job/stat.rs#L246).
 Do not apply the correction to product code. Fixed .NET UTC setup/readback and
 the actual current clock validate the conversion, while 24 Windows Wasm age

@@ -7,7 +7,7 @@ async fn reversed(
   size~ : Int32 = 3,
 ) -> Bytes {
   let root = @fs.tmpdir(prefix="cli-tac-test-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let file = @fs.open(
     root + "/input",
     mode=ReadWrite,
@@ -23,7 +23,7 @@ async fn reversed(
     }
   })
   defer output.close()
-  output.read_all().binary()
+  output.read_all()
 }
 
 ///|
@@ -114,9 +114,9 @@ async test "tac spools a nonseekable input and retains the complete regex span" 
   let span = FixedArray::make(65539, b'x').unsafe_reinterpret_as_bytes()
   let output = @io.MemoryReader(writer => {
     let input = @io.MemoryReader(source => {
-      source.write("A<")
+      source.write(b"A<")
       source.write(span)
-      source.write(">B")
+      source.write(b">B")
     })
     defer input.close()
     reverse_spooled(
@@ -130,7 +130,7 @@ async test "tac spools a nonseekable input and retains the complete regex span" 
   defer output.close()
   assert_eq(output.read_exactly(3), b"BA<")
   assert_eq(output.read_exactly(span.length()), span)
-  assert_eq(output.read_all().binary(), b">")
+  assert_eq(output.read_all(), b">")
 }
 
 ///|
@@ -141,7 +141,7 @@ async test "tac byte ranges retain 64-bit sparse offsets" {
     return
   }
   let root = @fs.tmpdir(prefix="cli-tac-offset-test-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let file = @fs.open(
     root + "/input",
     mode=ReadWrite,
@@ -150,18 +150,18 @@ async test "tac byte ranges retain 64-bit sparse offsets" {
   )
   defer file.close()
   let start = 4294967296L - 2L
-  file.write_at(b"tail", position=start)
+  file.at(start).write(b"tail")
   let output = @io.MemoryReader(writer => {
     copy_range(file, start, start + 4L, FixedArray::make(3, b'\x00'), writer)
   })
   defer output.close()
-  assert_eq(output.read_all().binary(), b"tail")
+  assert_eq(output.read_all(), b"tail")
 }
 
 ///|
 async test "tac propagates output closure without retrying a buffered write" {
   let root = @fs.tmpdir(prefix="cli-tac-write-test-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let file = @fs.open(
     root + "/input",
     mode=ReadWrite,
@@ -169,15 +169,15 @@ async test "tac propagates output closure without retrying a buffered write" {
     permission=0o600,
   )
   defer file.close()
-  file.write("one\ntwo\n")
-  let (reader, writer) = @io.pipe()
+  file.write(b"one\ntwo\n")
+  let (reader, writer) = @io.memory_pipe()
   reader.close()
   defer writer.close()
   let closed = try {
     reverse_file(file, b"\n", false, writer~)
     false
   } catch {
-    @io.PipeClosed => true
+    @io.WriterError::TransportError(@io.PipeClosed, ..) => true
     error => raise error
   }
   assert_true(closed)
@@ -193,24 +193,25 @@ async test "tac emits nothing when input spooling is interrupted" {
   let interrupted = Ref(false)
   let output = @io.MemoryReader(writer => {
     let input = @io.MemoryReader(source => {
-      source.write("one\ntwo\n")
+      source.write(b"one\ntwo\n")
       raise TacInterruptedInput
     })
     defer input.close()
     reverse_spooled(input, b"\n", false, writer~) catch {
-      TacInterruptedInput => interrupted.val = true
+      @io.ReaderError::TransportError(TacInterruptedInput, ..) =>
+        interrupted.val = true
       error => raise error
     }
   })
   defer output.close()
-  assert_eq(output.read_all().binary(), b"")
+  assert_eq(output.read_all(), b"")
   assert_true(interrupted.val)
 }
 
 ///|
 async test "tac verifies nominal regular extents before using backward reads" {
   let root = @fs.tmpdir(prefix="cli-tac-extent-test-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let file = @fs.open(
     root + "/input",
     mode=ReadWrite,
@@ -220,7 +221,7 @@ async test "tac verifies nominal regular extents before using backward reads" {
   defer file.close()
   assert_true(has_extent(file, 0L))
   assert_true(!has_extent(file, 4096L))
-  file.write("one\ntwo\n")
+  file.write(b"one\ntwo\n")
   assert_true(has_extent(file, file.size()))
   assert_true(!has_extent(file, 0L))
   assert_true(!has_extent(file, 4096L))
@@ -229,5 +230,5 @@ async test "tac verifies nominal regular extents before using backward reads" {
     reverse_spooled(file, b"\n", false, writer~)
   })
   defer output.close()
-  assert_eq(output.read_all().binary(), b"two\none\n")
+  assert_eq(output.read_all(), b"two\none\n")
 }

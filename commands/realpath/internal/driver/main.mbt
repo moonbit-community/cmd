@@ -26,28 +26,28 @@ pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(kind=MissingOptionValue, option~, ..) if option == "relative-to" ||
       option == "relative-base" => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "realpath: option '--\{option}' requires an argument\nTry 'realpath --help' for more information.\n",
       )
       @env.exit(1)
       return
     }
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("realpath: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("realpath: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("realpath \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("realpath \{MODULE_VERSION}\n")
     return
   }
   if parsed.operands.is_empty() {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "realpath: missing operand\nTry 'realpath --help' for more information.\n",
     )
     @env.exit(1)
@@ -75,14 +75,14 @@ pub async fn run_main() -> Unit {
     if argument is Some(argument) {
       let value = resolve(argument, existence, mode) catch {
         @pathresolve.ReadlinkBoundary(_) => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: unsupported capability: unresolved symbolic-link target (readlink)\n",
           )
           @env.exit(2)
           return
         }
         error => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: \{argument}: \{@pathresolve.error_text(error)}\n",
           )
           @env.exit(1)
@@ -90,7 +90,7 @@ pub async fn run_main() -> Unit {
         }
       }
       if existence is Existing && !(@fs.kind(value) is Directory) {
-        @stdio.stderr.write("realpath: \{argument}: Not a directory\n")
+        @stdio.stderr.text.write("realpath: \{argument}: Not a directory\n")
         @env.exit(1)
         return
       }
@@ -114,7 +114,7 @@ pub async fn run_main() -> Unit {
     let value = resolve(operand, existence, mode) catch {
       @pathresolve.ReadlinkBoundary(_) => {
         if !parsed.contains("quiet") {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: unsupported capability: unresolved symbolic-link target (readlink)\n",
           )
         }
@@ -123,7 +123,7 @@ pub async fn run_main() -> Unit {
       }
       error => {
         if !parsed.contains("quiet") {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: \{operand}: \{@pathresolve.error_text(error)}\n",
           )
         }
@@ -136,7 +136,7 @@ pub async fn run_main() -> Unit {
       (_, Some(base)) if !@pathresolve.inside(value, base) => value
       (Some(to), _) => @pathresolve.relative_path(value, to)
     }
-    @stdio.stdout.write(output + separator)
+    @stdio.stdout.text.write(output + separator)
   }
   if status != 0 {
     @env.exit(status)

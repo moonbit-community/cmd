@@ -1,29 +1,15 @@
 ///|
-fn directory_not_empty(error : @os_error.OSError) -> Bool {
-  let @os_error.OSError(code, ..) = error
-  // Public OSError carries the host error number: ENOTEMPTY on POSIX,
-  // ERROR_DIR_NOT_EMPTY on Windows. EEXIST is the other POSIX spelling.
-  error.is_EEXIST() ||
-  code ==
-  (match @async.platform {
-    Linux => 39
-    MacOS => 66
-    Windows => 145
-  })
-}
-
-///|
 async fn ignored_removal_failure(
   path : String,
-  error : @os_error.OSError,
+  error : @os_error.OsError,
 ) -> Bool {
-  if directory_not_empty(error) {
+  let @os_error.OsError(kind, raw_code=code, ..) = error
+  if kind is (NotEmpty | AlreadyExists) {
     return true
   }
-  let @os_error.OSError(code, ..) = error
   // GNU also checks nonemptiness after permission, read-only and busy errors.
   // Never let that check turn a non-directory or symbolic link into success.
-  let may_mask_nonempty = error.is_EACCES() ||
+  let may_mask_nonempty = kind == AccessDenied ||
     (!(@async.platform is Windows) && (code == 1 || code == 16 || code == 30))
   if !may_mask_nonempty {
     return false
@@ -43,10 +29,10 @@ async fn remove_directory(
   verbose : Bool,
 ) -> Bool {
   if verbose {
-    @stdio.stdout.write("rmdir: removing directory, '\{path}'\n")
+    @stdio.stdout.text.write("rmdir: removing directory, '\{path}'\n")
   }
-  @fs.rmdir(path) catch {
-    @os_error.OSError(_) as error => {
+  @dir.remove(path) catch {
+    @os_error.OsError(_, ..) as error => {
       if ignore_non_empty && ignored_removal_failure(path, error) {
         return false
       }
@@ -61,17 +47,17 @@ async fn remove_directory(
 pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("rmdir: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("rmdir: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("rmdir \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("rmdir \{MODULE_VERSION}\n")
     return
   }
   let directories = parsed.operands
@@ -79,7 +65,7 @@ pub async fn run_main() -> Unit {
   let ignore_non_empty = parsed.contains("ignore-fail-on-non-empty")
   let verbose = parsed.contains("verbose")
   if directories.is_empty() {
-    @stdio.stderr.write("rmdir: missing operand\n")
+    @stdio.stderr.text.write("rmdir: missing operand\n")
     @env.exit(1)
     return
   }
@@ -89,7 +75,9 @@ pub async fn run_main() -> Unit {
     for ;; {
       let removed = remove_directory(current, ignore_non_empty, verbose) catch {
         err => {
-          @stdio.stderr.write("rmdir: failed to remove '\{current}': \{err}\n")
+          @stdio.stderr.text.write(
+            "rmdir: failed to remove '\{current}': \{err}\n",
+          )
           failed = true
           break
         }

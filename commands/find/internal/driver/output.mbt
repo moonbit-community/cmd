@@ -13,22 +13,9 @@ priv struct OutputFile {
 }
 
 ///|
-priv struct FileSink(@xfs.File)
-
-///|
-impl @io.Writer for FileSink with fn write_once(self, bytes, offset~, len~) {
-  self.0.write_once(bytes, offset~, len~)
-}
-
-///|
 fn find_error_message(error : Error) -> String {
-  match error {
-    @os_error.OSError(_) as err => find_os_message(err)
-    @file_error.OsError(NotFound, ..) => "No such file or directory"
-    @file_error.OsError(NotDirectory, ..) => "Not a directory"
-    @file_error.OsError(AccessDenied, ..) => "Permission denied"
-    @file_error.OsError(_, raw_code~, ..) =>
-      find_os_message(@os_error.OSError(raw_code, context="output"))
+  match @stream.transport_cause(error) {
+    @os_error.OsError(_, ..) as err => find_os_message(err)
     @xfs.IOError(message) => message
     _ => error.to_string()
   }
@@ -75,7 +62,10 @@ fn FindOutputs::open(
     path,
     file,
     id,
-    writer: @stream.BlockWriter::new(FileSink(file), size=8192),
+    writer: @stream.BlockWriter::from_binary(
+      @stream.sink(path, data => file.write(data)),
+      size=8192,
+    ),
     failed: false,
   })
   File(index)
@@ -84,7 +74,7 @@ fn FindOutputs::open(
 ///|
 async fn OutputFile::report(self : OutputFile, error : Error) -> Unit {
   self.failed = true
-  @stdio.stderr.write(
+  @stdio.stderr.text.write(
     "find: " +
     @quoting.locale_word(self.path) +
     ": " +

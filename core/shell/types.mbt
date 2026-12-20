@@ -116,7 +116,7 @@ priv struct Context {
   mut last_signal : Int32?
   mut flow : Flow
   mut tested : Bool
-  mut input : &@io.Reader?
+  mut input : &@io.BinaryReader?
   mut outputs : Outputs
   mut output_buffer_allocated : Bool
   functions : Map[String, Array[Job]]

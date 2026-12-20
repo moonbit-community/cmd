@@ -85,15 +85,13 @@ async fn check_local_output(source : String, destination : String) -> Unit {
 }
 
 ///|
-async fn upload_local(source : &@io.Reader, destination : String) -> Unit {
+async fn upload_local(source : &@io.BinaryReader, destination : String) -> Unit {
   let out = @fsops.open_output(destination, CreateOrTruncate) catch {
     _ =>
       raise FileTransferError(23, "cannot open " + destination + " for writing")
   }
   defer out.close()
-  while source.read_some(max_len=65536) is Some(bytes) {
-    out.write(bytes)
-  }
+  out.write_reader(source)
 }
 
 ///|
@@ -226,32 +224,22 @@ pub async fn transfer_file(
       } else {
         (0L, @int64.MAX_VALUE)
       }
-      let buffer = if start == 0L {
-        None
+      let reader : &@io.BinaryReader = if start == 0L {
+        (input : &@io.BinaryReader)
       } else {
-        Some(FixedArray::make(65536, b'\x00'))
+        (input.at(start) : &@io.BinaryReader)
       }
-      for position = start, left = limit; left > 0L; {
-        let len = left.min(65536L).to_int()
-        let chunk = try {
-          match buffer {
-            None => input.read_some(max_len=len)
-            Some(buffer) => {
-              let n = input.read_at(buffer, position~, len~)
-              if n == 0 {
-                None
-              } else {
-                Some(buffer.unsafe_reinterpret_as_bytes()[:n].to_owned())
-              }
-            }
-          }
-        } catch {
+      let chunks = @stream.ChunkReader::new(reader)
+      let mut left = limit
+      while left > 0L {
+        let chunk = chunks.read(
+          max_len=left.min(@stream.chunk_size.to_int64()).to_int(),
+        ) catch {
           _ => raise missing
         }
         guard chunk is Some(bytes) else { break }
         counter.write(bytes, sink, observer, 0L)
-        let n = bytes.length().to_int64()
-        continue position + n, left - n
+        left -= bytes.length().to_int64()
       }
     }
     // A successful empty transfer also creates its named output.

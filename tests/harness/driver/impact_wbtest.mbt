@@ -23,7 +23,7 @@ test "tool dependency and package configuration changes require differential exe
 ///|
 async test "selected differential preserves the pinned image through both option parsers" {
   let root = @fs.tmpdir(prefix="cmd-selection-options-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let current = @harness.run_with_deadline("git", ["rev-parse", "HEAD"], 15000)
   assert_eq(current.output.status, 0)
   let head = @utf8.decode(current.output.stdout).trim().to_owned()
@@ -37,7 +37,7 @@ async test "selected differential preserves the pinned image through both option
     "changed_paths": ["commands/cat/internal/driver/main.mbt"],
   }
   let path = root + "/selection.json"
-  @fs.write_file(path, selection.stringify())
+  @fs.write_text(path, selection.stringify())
   let image = "sha256:" + "a".repeat(64)
   let oracle = @harness.parse_oracle_options([
     "--run-oracle-selection",
@@ -165,8 +165,8 @@ test "impact selection keeps rename sources and destinations and fails closed" {
 ///|
 async test "registered fixture absence cannot disappear from a selected run" {
   let root = @fs.tmpdir(prefix="oracle-input-test-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/present.json", "{}")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/present.json", "{}")
   let fixture : @harness.Case = @json.from_json({
     "id": "fixture",
     "command": "cat",
@@ -319,7 +319,7 @@ test "a parity change selects the owners of the case index, option inventory and
 ///|
 async test "a missing comparison revision selects the full oracle suite" {
   let dir = @fs.tmpdir(prefix="cmd-oracle-baseline-")
-  defer @fs.rmdir(dir, recursive=true)
+  defer @fs.remove(dir, recursive=true)
   let output = dir + "/selection.json"
   select_oracle_changes(
     workspace_root(),
@@ -328,7 +328,7 @@ async test "a missing comparison revision selects the full oracle suite" {
     output,
   )
   let selection : OracleSelection = @json.from_json(
-    @json.parse(@fs.read_file(output).text()),
+    @json.parse(@fs.read_text(output)),
   )
   assert_eq(selection.scope, "all")
   let root = workspace_root()

@@ -22,7 +22,7 @@ async fn output_setup_failure(
 ) -> Int32 {
   if options.global.report_errors() {
     config_diagnostic(detail)
-    @stdio.stderr.write("curl: (\{code}) \{reason}\n")
+    @stdio.stderr.text.write("curl: (\{code}) \{reason}\n")
   }
   code
 }
@@ -41,8 +41,8 @@ async fn create_output_parents(path : String) -> Unit {
     }
     let parent = path[:i].to_owned()
     @fs.mkdir(@platform.normalize_input_separators(parent), permission=0o750) catch {
-      @os_error.OSError(_) as err if err.is_EEXIST() || err.is_EACCES() => ()
-      @os_error.OSError(code, ..) => {
+      @os_error.OsError(AlreadyExists | AccessDenied, ..) => ()
+      @os_error.OsError(_, raw_code=code, ..) => {
         // The released async API exposes raw errno on Unix and Win32 error codes on Windows.
         let detail = match (@async.platform, code) {
           (Linux, 36) | (MacOS, 63) | (Windows, 206) =>
@@ -87,7 +87,7 @@ async fn output_for(
         err => raise err
       }
       if name is None && !options.global.silent {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "Warning: No remote filename, uses \"curl_response\"\n",
         )
       }
@@ -111,7 +111,7 @@ async fn output_for(
       )
       return None
     } catch {
-      @os_error.OSError(_) => ()
+      @os_error.OsError(_, ..) => ()
       err => raise err
     }
   }

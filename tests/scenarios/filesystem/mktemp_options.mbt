@@ -167,7 +167,7 @@ pub async fn check_mktemp_options(
     )
     assert_eq(@fs.readdir(dry, include_hidden=true).length(), 0)
   }
-  @fs.write_file(
+  @fs.write_text(
     work + "/mktemp-relations.json",
     @harness.canonical_json({ "cases": Json(receipts) }),
   )
@@ -205,8 +205,8 @@ pub async fn check_mktemp_oracle(work : String, image : String) -> Unit {
         evidence_dir=work + "/oracle-lifecycle-" + name,
         stdin=b"",
       )
-      @fs.write_file(work + "/" + name + ".stdout", run.output.stdout)
-      @fs.write_file(work + "/" + name + ".stderr", run.output.stderr)
+      @fs.write_binary(work + "/" + name + ".stdout", run.output.stdout)
+      @fs.write_binary(work + "/" + name + ".stderr", run.output.stderr)
       run.require_completion(reference=true)
       run.output
     },

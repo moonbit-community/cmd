@@ -163,7 +163,7 @@ async fn save_destination(
     }
   }
   let selected = @fsops.select_backup(dest, backup, suffix~) catch {
-    @backup_error.OSError(code, ..) =>
+    @os_error.OsError(_, raw_code=code, ..) =>
       raise @os_error.OsError::from_errno(code, context="cannot backup " + to)
     error => raise error
   }

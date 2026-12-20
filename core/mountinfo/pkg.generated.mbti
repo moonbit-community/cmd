@@ -1,12 +1,15 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/core/mountinfo"
 
-// Values
-pub async fn file_numbers(String, @moonbitlang/core/async/fs.FileKind) -> Numbers
+import {
+  "moonbitlang/core/async/fs",
+}
 
-pub async fn numbers(String, @moonbitlang/async/fs.FileKind) -> Numbers
+// Values
+pub async fn file_numbers(String, @fs.FileKind) -> Numbers
 
 // Errors
+pub suberror NumbersUnavailable
 
 // Types and methods
 pub struct Mount {

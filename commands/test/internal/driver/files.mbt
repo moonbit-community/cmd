@@ -22,7 +22,7 @@ async fn predicate_identity(path : String) -> @identity.FileIdentity? {
     }
     Some(id)
   } catch {
-    @identity.IOError(_) | @os_error.OSError(_) => None
+    @identity.IOError(_) | @os_error.OsError(_, ..) => None
     error => raise error
   }
 }
@@ -66,11 +66,11 @@ async fn test_file(operator : String, value : String) -> Bool {
       _ => raise TestError("unknown unary operator: '\{operator}'")
     }
   } catch {
-    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP =>
+    @os_error.OsError(OperationNotSupported, ..) =>
       raise TestError(
         "unsupported capability: '\{operator}' metadata for '\{value}'",
       )
-    @os_error.OSError(_) => false
+    @os_error.OsError(_, ..) => false
     error => raise error
   }
 }

@@ -94,10 +94,10 @@ async fn network_wget_authentication_scenario(
   labels? : Array[String],
 ) -> Unit {
   let corpus = @json.parse(
-    @fs.read_file(
+    @fs.read_text(
       @harness.repository_root() +
       "/tests/fixtures/network/wget-authentication.json",
-    ).text(),
+    ),
   )
   guard corpus is { "schema": 1, "cases": Array(cases), .. } else {
     fail("frozen Wget authentication corpus required")
@@ -127,12 +127,12 @@ async fn network_wget_authentication_scenario(
     assert_eq(fixture.oracle_request_lines.length(), expected_requests.length())
     let directory = work + "/wget-authentication-" + fixture.label
     @fs.mkdir(directory)
-    @fs.write_file(directory + "/sentinel", b"unchanged\n")
-    @fs.write_file(directory + "/body.bin", file_body)
+    @fs.write_binary(directory + "/sentinel", b"unchanged\n")
+    @fs.write_binary(directory + "/body.bin", file_body)
     if oracle_image is Some(_) {
       @fs.mkdir(directory + "/oracle")
-      @fs.write_file(directory + "/oracle/sentinel", b"unchanged\n")
-      @fs.write_file(directory + "/oracle/body.bin", file_body)
+      @fs.write_binary(directory + "/oracle/sentinel", b"unchanged\n")
+      @fs.write_binary(directory + "/oracle/body.bin", file_body)
     }
     @async.with_task_group(group => {
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
@@ -154,17 +154,17 @@ async fn network_wget_authentication_scenario(
           "oracle_requests": Json(requests),
           "observer_errors": Json(observer_errors),
         }
-        @fs.write_file(
+        @fs.write_text(
           directory + "/requests.wire.json",
           trace.stringify(indent=2) + "\n",
         )
       })
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
+        server.run_forever(connection => {
           let mut request = suffix_request(connection)
           if request.0.has_prefix("CONNECT ") {
             tunnels.push(request.2)
-            connection.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+            connection.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
             request = suffix_request(connection)
           }
           let length = host_field(request.2, "content-length")
@@ -218,7 +218,7 @@ async fn network_wget_authentication_scenario(
           } else {
             "ok\n"
           }
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 " +
             status +
             "\r\n" +
@@ -248,7 +248,7 @@ async fn network_wget_authentication_scenario(
         },
       }
       let args = ["-qO-", "-t1", ..fixture.args, ..fixture.urls]
-      let proxy = "http://127.0.0.1:" + server.addr.port().to_string()
+      let proxy = "http://127.0.0.1:" + server.local_addr().port.to_string()
       let result = network_request(
         observing,
         directory,
@@ -281,8 +281,8 @@ async fn network_wget_authentication_scenario(
         "requests": Json(candidate),
       }
       assert_eq(observed, fixture.expected, msg=fixture.label)
-      assert_eq(@fs.read_file(directory + "/sentinel").binary(), b"unchanged\n")
-      assert_eq(@fs.read_file(directory + "/body.bin").binary(), file_body)
+      assert_eq(@fs.read_binary(directory + "/sentinel"), b"unchanged\n")
+      assert_eq(@fs.read_binary(directory + "/body.bin"), file_body)
       if oracle_image is Some(_) {
         assert_eq(
           Json(requests),
@@ -294,13 +294,10 @@ async fn network_wget_authentication_scenario(
           ["body.bin", "sentinel"],
         )
         assert_eq(
-          @fs.read_file(directory + "/oracle/sentinel").binary(),
+          @fs.read_binary(directory + "/oracle/sentinel"),
           b"unchanged\n",
         )
-        assert_eq(
-          @fs.read_file(directory + "/oracle/body.bin").binary(),
-          file_body,
-        )
+        assert_eq(@fs.read_binary(directory + "/oracle/body.bin"), file_body)
       } else {
         assert_true(requests.is_empty())
 

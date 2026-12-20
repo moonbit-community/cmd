@@ -1,6 +1,6 @@
 # Internal public-API system adapter
 
-The rg.mbt system boundary uses the public `moonbitlang/async@0.22.11` APIs and
+The rg.mbt system boundary uses the public `moonbitlang/core/async` APIs and
 `moonbitlang/core/env` for process exit. Wasm commands and development tests
 use this adapter. The standalone child fixture also uses `moonbitlang/core/env`
 for its exit status.

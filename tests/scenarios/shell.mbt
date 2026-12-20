@@ -1,7 +1,7 @@
 ///|
 async fn shell_interactive_scenario(root : String, work : String) -> Unit {
   let startup = work + "/startup.sh"
-  @fs.write_file(startup, "STARTUP=loaded\n")
+  @fs.write_text(startup, "STARTUP=loaded\n")
   let program = @harness.command_program()
   let args = @harness.command_args(root, "sh", ["-i"])
   @async.with_task_group(group => {
@@ -32,9 +32,9 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
       "P> ",
       assertion_id="sh/prompt",
     )
-    writer.write("VALUE=kept\n")
+    writer.text.write("VALUE=kept\n")
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write("printf '%s|%s\\n' \"$VALUE\" \"$STARTUP\"\n")
+    writer.text.write("printf '%s|%s\\n' \"$VALUE\" \"$STARTUP\"\n")
     scenario_read_exact(
       stdout,
       work + "/../stdout.bin",
@@ -47,10 +47,10 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
         ("if true; then\n", "C> "),
         ("printf 'multiline\\n'\n", "C> "),
       ] {
-      writer.write(line)
+      writer.text.write(line)
       scenario_read_exact(stderr, work + "/../stderr.bin", prompt)
     }
-    writer.write("fi\n")
+    writer.text.write("fi\n")
     scenario_read_exact(
       stdout,
       work + "/../stdout.bin",
@@ -58,9 +58,9 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/multiline",
     )
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write("read ANSWER\nhello foreground\n")
+    writer.text.write("read ANSWER\nhello foreground\n")
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write("printf 'read=<%s>\\n' \"$ANSWER\"\n")
+    writer.text.write("printf 'read=<%s>\\n' \"$ANSWER\"\n")
     scenario_read_exact(
       stdout,
       work + "/../stdout.bin",
@@ -68,7 +68,7 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/foreground-read",
     )
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write(
+    writer.text.write(
       shell_quote(@fs.realpath(@env.args()[0])) +
       " --test-helper read-line\nchild input\n",
     )
@@ -79,9 +79,9 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/child-stdin",
     )
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write("f() { printf 'function:%s\\n' \"$VALUE\"; }\n")
+    writer.text.write("f() { printf 'function:%s\\n' \"$VALUE\"; }\n")
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write("f\n")
+    writer.text.write("f\n")
     scenario_read_exact(
       stdout,
       work + "/../stdout.bin",
@@ -90,22 +90,22 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
     )
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
     @fs.mkdir(work + "/sub")
-    writer.write("cd sub\n")
+    writer.text.write("cd sub\n")
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write("pwd\n")
+    writer.text.write("pwd\n")
     scenario_read_exact(
       stdout,
       work + "/../stdout.bin",
       @path.Path(work).join(Path("sub")).to_string() + "\n",
     )
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
-    writer.write(")\n")
+    writer.text.write(")\n")
     scenario_read_exact(
       stderr,
       work + "/../stderr.bin",
       "sh: unexpected closing token\nP> ",
     )
-    writer.write("printf 'recovered\\n'\n")
+    writer.text.write("printf 'recovered\\n'\n")
     scenario_read_exact(
       stdout,
       work + "/../stdout.bin",
@@ -115,10 +115,10 @@ async fn shell_interactive_scenario(root : String, work : String) -> Unit {
     scenario_read_exact(stderr, work + "/../stderr.bin", "P> ")
     writer.close()
     let status = child.wait()
-    @fs.write_file(work + "/../interactive.status.txt", status.to_string())
+    @fs.write_text(work + "/../interactive.status.txt", status.to_string())
     assert_eq(status, 0)
-    let remaining_stdout = stdout.read_all().binary()
-    let remaining_stderr = stderr.read_all().binary()
+    let remaining_stdout = stdout.read_all()
+    let remaining_stderr = stderr.read_all()
     assert_eq(remaining_stdout, b"")
     assert_eq(remaining_stderr, b"")
 

@@ -528,7 +528,7 @@ async fn collect_node(
             let entry_path = join_path(path, entry)
             let (kind, directory) = entry_kind(entry_path) catch {
               // A child may have disappeared since readdir, notably in /proc.
-              @os_error.OSError(_) as error if error.is_ENOENT() => continue
+              @os_error.OsError(NotFound, ..) => continue
               _ => raise TreeError("cannot access '\{entry_path}'")
             }
             if options.directories_only && !directory {
@@ -710,20 +710,20 @@ pub async fn run_main() -> Unit {
   let status = try {
     let invocation = parse_arguments(@env.args()[1:].to_owned())
     if invocation.options.help {
-      @stdio.stdout.write(metadata_help())
+      @stdio.stdout.text.write(metadata_help())
       return
     }
     run(invocation)
   } catch {
     InvalidSort(value) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "tree: Sort type '" + value + "' not valid, should be one of: ",
       )
-      @stdio.stdout.write("name,version,size,mtime,ctime,none\n")
+      @stdio.stdout.text.write("name,version,size,mtime,ctime,none\n")
       1
     }
     TreeError(message) => {
-      @stdio.stderr.write("tree: \{message}\n")
+      @stdio.stderr.text.write("tree: \{message}\n")
       1
     }
     error => raise error
@@ -790,7 +790,7 @@ async fn emit(
       }
     } catch {
       TreeError(message) => {
-        @stdio.stderr.write("tree: \{message}\n")
+        @stdio.stderr.text.write("tree: \{message}\n")
         failed = true
         continue
       }

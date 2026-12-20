@@ -4,9 +4,10 @@ import {
   "cli/core/pathresolve",
   "cli/core/args",
   "cli/core/quoting",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/os_error",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "cli/core/dir",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/env",
   "moonbitlang/x/fs" @xfs,
   "moonbitlang/core/path",
@@ -15,5 +16,5 @@ import {
 supported_targets = "wasm"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "test"

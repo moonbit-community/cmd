@@ -1,10 +1,8 @@
 ///|
-async fn serve_test_requests(
-  group : @async.TaskGroup[Unit],
-) -> (@http.Server, Int32) {
+async fn serve_test_requests(group : @async.TaskGroup) -> (@http.Server, Int32) {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   group.spawn_bg(no_wait=true) <| () => {
-    server.run_forever() <| ((request, _body, connection) => {
+    server.run_forever() <| ((request, connection) => {
       match request.path {
         "/fixed" => {
           connection.send_response(200, "OK", extra_headers={
@@ -13,14 +11,14 @@ async fn serve_test_requests(
           if request.meth == @http.Head {
             connection.end_response()
           } else {
-            connection..write("hello").end_response()
+            connection..write(b"hello").end_response()
           }
         }
         "/chunked" => {
           connection.send_response(200, "OK")
-          connection..write("slow-").flush()
+          connection..write(b"slow-").flush_partial_data()
           @async.sleep(5)
-          connection..write("stream").end_response()
+          connection..write(b"stream").end_response()
         }
         "/redirect-a" =>
           connection
@@ -33,7 +31,7 @@ async fn serve_test_requests(
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "5",
           })
-          connection..write("final").end_response()
+          connection..write(b"final").end_response()
         }
         "/redirect-loop" =>
           connection
@@ -50,7 +48,7 @@ async fn serve_test_requests(
           })
           .end_response()
         "/echo" => {
-          let content = _body.read_all().binary()
+          let content = connection.read_all()
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": content.length().to_string(),
           })
@@ -58,7 +56,7 @@ async fn serve_test_requests(
         }
         "/range" => {
           let ranged = request.headers.get("Range") == Some("bytes=3-")
-          let content = if ranged { "lo" } else { "hello" }
+          let content = if ranged { b"lo" } else { b"hello" }
           let headers : Map[@http.CaseInsensitiveString, String] = {
             "Content-Length": content.length().to_string(),
           }
@@ -86,8 +84,8 @@ async fn serve_test_requests(
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "9",
           })
-          connection.write("abc")
-          connection.flush()
+          connection.write(b"abc")
+          connection.flush_partial_data()
           connection.close()
         }
         "/missing" =>
@@ -104,15 +102,15 @@ async fn serve_test_requests(
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "5",
           })
-          connection.flush()
+          connection.flush_partial_data()
           @async.sleep(500)
-          connection..write("later").end_response()
+          connection..write(b"later").end_response()
         }
         _ => connection..send_response(400, "Bad Request").end_response()
       }
     })
   }
-  (server, server.addr.port())
+  (server, server.local_addr().port.to_int())
 }
 
 ///|
@@ -172,7 +170,7 @@ async test "cross-origin redirects strip authorization and partial failures clea
     let target = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => target.close())
     group.spawn_bg(no_wait=true) <| () => {
-      target.run_forever() <| ((request, _, connection) => {
+      target.run_forever() <| ((request, connection) => {
         let content = if request.headers.get("Authorization") is None {
           "clean"
         } else {
@@ -181,16 +179,16 @@ async test "cross-origin redirects strip authorization and partial failures clea
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": content.length().to_string(),
         })
-        connection..write(content).end_response()
+        connection..write(@utf8.encode(content)).end_response()
       })
     }
     let origin = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => origin.close())
     group.spawn_bg(no_wait=true) <| () => {
-      origin.run_forever() <| ((_, _, connection) => {
+      origin.run_forever() <| ((_, connection) => {
         connection
         ..send_response(302, "Found", extra_headers={
-          "Location": "http://127.0.0.1:\{target.addr.port()}/target",
+          "Location": "http://127.0.0.1:\{target.local_addr().port}/target",
           "Content-Length": "0",
         })
         .end_response()
@@ -204,7 +202,7 @@ async test "cross-origin redirects strip authorization and partial failures clea
     })
     ignore(
       transfer(
-        "http://127.0.0.1:\{origin.addr.port()}/start",
+        "http://127.0.0.1:\{origin.local_addr().port}/start",
         FileOutput(
           path~,
           mode=Truncate,
@@ -217,10 +215,10 @@ async test "cross-origin redirects strip authorization and partial failures clea
         ),
       ),
     )
-    assert_eq(@fs.read_file(path).text(), "clean")
+    assert_eq(@fs.read_text(path), "clean")
     let (server, port) = serve_test_requests(group)
     group.add_defer(() => server.close())
-    @fs.write_file(path, b"old")
+    @fs.write_binary(path, b"old")
     try
       transfer(
         "http://127.0.0.1:\{port}/partial",

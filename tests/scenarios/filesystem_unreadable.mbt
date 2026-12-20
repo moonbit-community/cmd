@@ -15,7 +15,7 @@ async fn filesystem_unreadable_scenario(
   }
   let observations : Array[Json] = []
   for (name, contents) in [("full", "payload"), ("empty", "")] {
-    @fs.write_file(work + "/" + name, contents)
+    @fs.write_text(work + "/" + name, contents)
   }
   // Restore only after the original metadata was observed, including on failure,
   // so report upload and cleanup cannot be blocked by the test's own mode 000.
@@ -34,7 +34,7 @@ async fn filesystem_unreadable_scenario(
       false
     } catch {
       // POSIX EACCES is 13 on both supported observation platforms.
-      @os_error.OSError(13, ..) => true
+      @os_error.OsError(AccessDenied, ..) => true
       error => raise error
     }
     let (mode, raw_mode) = filesystem_mode(path)
@@ -122,7 +122,7 @@ async fn filesystem_unreadable_scenario(
     assert_false(@fs.can_read(path))
     assert_eq(filesystem_mode(path).0, 0)
     @fs.chmod(path, 0o600)
-    let retained = @fs.read_file(path).text()
+    let retained = @fs.read_text(path)
     filesystem_record(observation_path, observations, {
       "phase": "observer-permission-restored-content",
       "path": name,

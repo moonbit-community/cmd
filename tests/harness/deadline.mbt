@@ -18,7 +18,7 @@ pub async fn run_with_deadline(
   extra_env~ : Map[String, String] = Map([]),
   inherit_env~ : Bool = true,
   read_stream~ : async (@process.ReadFromProcess) -> Bytes? = reader => {
-    reader.read_some()
+    reader.read()
   },
 ) -> TimedRun {
   let stdout_buffer = @buffer.Buffer()
@@ -70,9 +70,22 @@ pub async fn run_with_deadline(
         writer.write(stdin) catch {
           error =>
             match (@async.platform, error) {
-              (Linux | MacOS, @os_error.OSError(32, ..)) => ()
-              (Windows, @os_error.OSError(109, ..)) => ()
-              (_, @io.PipeClosed) => ()
+              (
+                Linux
+                | MacOS,
+                @io.WriterError::TransportError(
+                  @os_error.OsError(_, raw_code=32, ..),
+                  ..
+                ),
+              ) => ()
+              (
+                Windows,
+                @io.WriterError::TransportError(
+                  @os_error.OsError(_, raw_code=109, ..),
+                  ..
+                ),
+              ) => ()
+              (_, @io.WriterError::TransportError(@io.PipeClosed, ..)) => ()
               _ => raise error
             }
         }

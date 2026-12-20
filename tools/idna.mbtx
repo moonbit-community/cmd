@@ -1,12 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
   "moonbitlang/async@0.22.11/shell",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
-  "moonbitlang/x@0.5.9/crypto",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -79,18 +79,15 @@ async fn main {
       "Usage: moon run tools/idna.mbtx -- update|check (from repository root)",
     )
   }
-  let license = @fs.read_file("tests/fixtures/idna/LICENSE.txt").binary()
+  let license = @fs.read_binary("tests/fixtures/idna/LICENSE.txt")
   assert_eq(
     @crypto.bytes_to_hex_string(@crypto.sha256(license)),
     "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
   )
   if arguments == ["update"] {
-    @fs.write_file("core/netops/UNICODE-LICENSE.txt", license)
+    @fs.write_binary("core/netops/UNICODE-LICENSE.txt", license)
   } else {
-    assert_eq(
-      @fs.read_file("core/netops/UNICODE-LICENSE.txt").binary(),
-      license,
-    )
+    assert_eq(@fs.read_binary("core/netops/UNICODE-LICENSE.txt"), license)
   }
   let inputs : Map[String, String] = Map([])
   for
@@ -108,7 +105,7 @@ async fn main {
         "DerivedJoiningType.txt", "c4870b11e2b8b7d0eb70b99ce85608e5c28a399efa316cca97238a58ae160e5e",
       ),
     ] {
-    let bytes = @fs.read_file("tests/fixtures/idna/" + name).binary()
+    let bytes = @fs.read_binary("tests/fixtures/idna/" + name)
     assert_eq(
       @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
       expected,
@@ -244,13 +241,9 @@ async fn main {
   let generated = result.stdout().replace_all(old="\r\n", new="\n")
   let target = "core/netops/idna_data.mbt"
   if arguments == ["update"] {
-    @fs.write_file(target, generated)
+    @fs.write_text(target, generated)
   } else {
-    assert_eq(
-      @fs.read_file(target).binary(),
-      @utf8.encode(generated),
-      msg=target,
-    )
+    assert_eq(@fs.read_binary(target), @utf8.encode(generated), msg=target)
   }
   println(
     "Verified Unicode 15.0.0 IDNA mapping, categories, character and joining data",

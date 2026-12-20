@@ -256,7 +256,7 @@ async fn system_config_arguments(
   for path in paths {
     let text = try {
       if @fs.kind(path, follow_symlink=true) == Regular {
-        Some(@fs.read_file(path).text())
+        Some(@fs.read_text(path))
       } else {
         None
       }
@@ -283,7 +283,7 @@ async fn config_defaults(
     }
     if name == "--config" {
       let path = value.unwrap()
-      let text = @fs.read_file(path).text() catch {
+      let text = @fs.read_text(path) catch {
         _ => raise ConfigError(2, "cannot read config from '" + path + "'")
       }
       return config_file_arguments(text, path)
@@ -299,7 +299,7 @@ async fn config_defaults(
       @env.get_env_var("HOME").map(directory => (directory + "/.wgetrc", false))
   }
   if path is Some((path, required)) {
-    let text = @fs.read_file(path).text() catch {
+    let text = @fs.read_text(path) catch {
       _ =>
         if required {
           raise ConfigError(1, "cannot read WGETRC from '" + path + "'")

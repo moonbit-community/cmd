@@ -38,6 +38,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Replacing a link never removes an empty directory in its place.
+
 `-f` and `-i` take effect in argument order. With `-n`, an existing link to a directory is itself the destination.
 
 `-L`, `-P`, `-d` and `-F` apply to hard links and leave `-s` symbolic link creation unchanged.

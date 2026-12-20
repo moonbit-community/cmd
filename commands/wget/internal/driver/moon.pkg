@@ -7,10 +7,10 @@ import {
   "cli/core/fswalk",
   "cli/core/bytere",
   "cli/core/platform",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
@@ -18,7 +18,8 @@ import {
 }
 
 import {
-  "moonbitlang/async/socket",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/json",
   "moonbitlang/x/crypto",
 } for "wbtest"

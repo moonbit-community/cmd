@@ -1,23 +1,23 @@
 ///|
 async test "ordered output redirections preserve every filesystem effect" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/first", "old")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/first", "old")
   assert_eq(
     capture("printf final > first > second; > empty", cwd=root),
     (0, ""),
   )
-  assert_eq(@fs.read_file(root + "/first").binary(), b"")
-  assert_eq(@fs.read_file(root + "/second").binary(), b"final")
-  assert_eq(@fs.read_file(root + "/empty").binary(), b"")
+  assert_eq(@fs.read_binary(root + "/first"), b"")
+  assert_eq(@fs.read_binary(root + "/second"), b"final")
+  assert_eq(@fs.read_binary(root + "/empty"), b"")
   assert_eq(capture("printf plus 1>> second", cwd=root), (0, ""))
-  assert_eq(@fs.read_file(root + "/second").binary(), b"finalplus")
+  assert_eq(@fs.read_binary(root + "/second"), b"finalplus")
 }
 
 ///|
 async test "an early redirection failure prevents later open and command effects" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-fail-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let output = CaptureBuffer::new()
   let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, output~, error=errors)
@@ -32,11 +32,11 @@ async test "an early redirection failure prevents later open and command effects
 ///|
 async test "stdout stderr duplication retains the destination at each operation" {
   let root = @fs.tmpdir(prefix="cmd-sh-copy-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let script = "f() { printf out; printf err >&2; }; f > first 2>&1; f 2>&1 > second"
   assert_eq(capture(script, cwd=root), (0, "err"))
-  assert_eq(@fs.read_file(root + "/first").binary(), b"outerr")
-  assert_eq(@fs.read_file(root + "/second").binary(), b"out")
+  assert_eq(@fs.read_binary(root + "/first"), b"outerr")
+  assert_eq(@fs.read_binary(root + "/second"), b"out")
   let output = CaptureBuffer::new()
   let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, output~, error=errors)
@@ -54,14 +54,14 @@ async test "stdout stderr duplication retains the destination at each operation"
 ///|
 async test "ordered input redirections use the final input and restore the session" {
   let root = @fs.tmpdir(prefix="cmd-sh-input-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/first", "old\n")
-  @fs.write_file(root + "/second", "new\n")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/first", "old\n")
+  @fs.write_text(root + "/second", "new\n")
   assert_eq(
     capture("read value 0< first < second; printf '%s' \"$value\"", cwd=root),
     (0, "new"),
   )
-  let reader = @io.MemoryReader(writer => writer.write("input\n"))
+  let reader = @io.MemoryReader(writer => writer.write(b"input\n"))
   defer reader.close()
   let output = CaptureBuffer::new()
   let session = Session::new(input=reader, output~)
@@ -75,7 +75,7 @@ async test "ordered input redirections use the final input and restore the sessi
 ///|
 async test "all redirect targets expand before opens and assignments wait for success" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-expand-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let output = CaptureBuffer::new()
   let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, output~, error=errors)
@@ -95,15 +95,15 @@ async test "all redirect targets expand before opens and assignments wait for su
   )
   assert_eq(output.text(), "|7")
   assert_false(@fs.exists(root + "/7"))
-  @fs.write_file(root + "/first", "sentinel")
+  @fs.write_text(root + "/first", "sentinel")
   assert_eq(session.feed("printf wrong > first >$((1/0))"), Exit(2))
-  assert_eq(@fs.read_file(root + "/first").binary(), b"sentinel")
+  assert_eq(@fs.read_binary(root + "/first"), b"sentinel")
 }
 
 ///|
 async test "special builtin redirect failure stops the script with status two" {
   let root = @fs.tmpdir(prefix="cmd-sh-redirect-special-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let output = CaptureBuffer::new()
   let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, output~, error=errors)

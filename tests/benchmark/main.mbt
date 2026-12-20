@@ -26,7 +26,7 @@ priv struct TrialRecord {
 
 ///|
 async fn write_json(path : String, value : Json) -> Unit {
-  @fs.write_file(path, value.stringify(indent=2) + "\n")
+  @fs.write_text(path, value.stringify(indent=2) + "\n")
 }
 
 ///|
@@ -35,13 +35,15 @@ async fn observe_profile(
   args : Array[String],
 ) -> ProfileObservation {
   try {
-    let output = @shell.Cmd(program, args).output(timeout_ms=10000)
+    let output = @async.with_timeout(10000, () => {
+      @process.run(program, args, stdout=Collect, stderr=Collect)
+    })
     {
       program,
       args,
-      status: Some(output.exit_code()),
-      stdout: output.stdout(),
-      stderr: output.stderr(),
+      status: Some(output.exit_code),
+      stdout: output.stdout_text(),
+      stderr: output.stderr_text(),
       error: None,
     }
   } catch {
@@ -59,7 +61,7 @@ async fn observe_profile(
 
 ///|
 async fn append_jsonl(path : String, value : Json) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     path,
     value.stringify() + "\n",
     create_mode=OpenOrCreate,
@@ -106,7 +108,7 @@ async fn main {
       guard options.get("--report-dir") is Some(directory) else {
         fail("report requires --report-dir")
       }
-      println(@fs.read_file(directory + "/report.json").text())
+      println(@fs.read_text(directory + "/report.json"))
     }
     _ => fail("expected run, baseline, probe, panels, inventory or report")
   }

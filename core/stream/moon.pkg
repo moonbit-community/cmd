@@ -1,16 +1,13 @@
 import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/debug",
-  "moonbitlang/async/io",
-  "moonbitlang/core/async/io" @binary,
+  "moonbitlang/core/async/io",
 }
 
 import {
-  "moonbitlang/async",
-  "moonbitlang/core/async" @current,
-  "moonbitlang/async/io",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/buffer",
-  "moonbitlang/core/async/io" @binary,
 } for "test"
 
 supported_targets = "wasm"

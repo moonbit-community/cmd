@@ -28,13 +28,13 @@ fn oracle_container_test_inspect(
 
 ///|
 async fn clear_oracle_test_reservation(evidence : String) -> Unit {
-  match @json.parse(@fs.read_file(evidence + "/lifecycle.json").text()) {
+  match @json.parse(@fs.read_text(evidence + "/lifecycle.json")) {
     { "reservation": String(path), .. } => {
       assert_true(
         @fs.exists(path),
         msg="uncertain cleanup must retain its reservation",
       )
-      @fs.rmdir(path, recursive=true)
+      @fs.remove(path, recursive=true)
     }
     _ => fail("missing retained invocation reservation")
   }
@@ -43,7 +43,7 @@ async fn clear_oracle_test_reservation(evidence : String) -> Unit {
 ///|
 async test "owned oracle normal completion keeps the Docker rm fast path" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-success-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let calls : Array[Array[String]] = []
   let result = run_oracle_with_deadline_using(
     ["run", "--rm", "-i", "immutable-image", "hexdump", "-C"],
@@ -71,16 +71,16 @@ async test "owned oracle normal completion keeps the Docker rm fast path" {
   assert_eq(result.cleanup_error, None)
   assert_false(result.timed_out)
   assert_true(
-    @fs.read_file(root + "/lifecycle/lifecycle.json")
-    .text()
-    .contains("completed-with-rm"),
+    @fs.read_text(root + "/lifecycle/lifecycle.json").contains(
+      "completed-with-rm",
+    ),
   )
 }
 
 ///|
 async test "owned oracle timeout removes the verified exact container and retains state" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-timeout-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let evidence = root + "/lifecycle"
   let id = sha256_text("owned container")
   let name = Ref("")
@@ -117,9 +117,9 @@ async test "owned oracle timeout removes the verified exact container and retain
           removed.val = true
           assert_eq(args, ["rm", "--force", id])
           assert_true(
-            @fs.read_file(evidence + "/inspect-before-remove.stdout.bin")
-            .text()
-            .contains("running"),
+            @fs.read_text(evidence + "/inspect-before-remove.stdout.bin").contains(
+              "running",
+            ),
           )
           oracle_container_test_result()
         }
@@ -134,16 +134,16 @@ async test "owned oracle timeout removes the verified exact container and retain
   assert_eq(result.output.stdout, b"partial")
   assert_eq(result.cleanup_error, None)
   assert_true(
-    @fs.read_file(evidence + "/lifecycle.json")
-    .text()
-    .contains("abnormal-exit-cleaned"),
+    @fs.read_text(evidence + "/lifecycle.json").contains(
+      "abnormal-exit-cleaned",
+    ),
   )
 }
 
 ///|
 async test "owned oracle refuses mismatched identity name or ownership labels" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-mismatch-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let id = sha256_text("owned identity")
   for mismatch in ["id", "name", "label"] {
     let evidence = root + "/" + mismatch
@@ -195,9 +195,7 @@ async test "owned oracle refuses mismatched identity name or ownership labels" {
     assert_true(result.cleanup_error.unwrap().contains("ownership mismatch"))
     assert_eq(result.output.status, 1)
     assert_true(
-      @fs.read_file(evidence + "/lifecycle.json")
-      .text()
-      .contains("cleanup-failed"),
+      @fs.read_text(evidence + "/lifecycle.json").contains("cleanup-failed"),
     )
     clear_oracle_test_reservation(evidence)
   }
@@ -206,7 +204,7 @@ async test "owned oracle refuses mismatched identity name or ownership labels" {
 ///|
 async test "owned oracle observation removal and absence failures remain infrastructure errors" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-failures-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let id = sha256_text("container under observation")
   for
     fault in [
@@ -294,9 +292,7 @@ async test "owned oracle observation removal and absence failures remain infrast
     )
     if fault != "direct-child" {
       assert_true(
-        @fs.read_file(evidence + "/lifecycle.json")
-        .text()
-        .contains("cleanup-failed"),
+        @fs.read_text(evidence + "/lifecycle.json").contains("cleanup-failed"),
       )
     }
     clear_oracle_test_reservation(evidence)
@@ -306,7 +302,7 @@ async test "owned oracle observation removal and absence failures remain infrast
 ///|
 async test "owned oracle startup exception preserves failure and cleans its container" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-exception-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let evidence = root + "/lifecycle"
   let id = sha256_text("container created before exception")
   let name = Ref("")
@@ -346,21 +342,19 @@ async test "owned oracle startup exception preserves failure and cleans its cont
   }
   assert_true(removed.val)
   assert_true(
-    @fs.read_file(evidence + "/invocation-error.txt")
-    .text()
-    .contains("synthetic invocation failure"),
+    @fs.read_text(evidence + "/invocation-error.txt").contains(
+      "synthetic invocation failure",
+    ),
   )
   assert_true(
-    @fs.read_file(evidence + "/lifecycle.json")
-    .text()
-    .contains("exception-cleaned"),
+    @fs.read_text(evidence + "/lifecycle.json").contains("exception-cleaned"),
   )
 }
 
 ///|
 async test "owned oracle outer cancellation joins protected container cleanup" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-cancel-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let evidence = root + "/lifecycle"
   let id = sha256_text("outer cancellation container")
   let name = Ref("")
@@ -418,16 +412,16 @@ async test "owned oracle outer cancellation joins protected container cleanup" {
   assert_false(returned.val)
   assert_true(removed.val)
   assert_true(
-    @fs.read_file(evidence + "/lifecycle.json")
-    .text()
-    .contains("outer-cancelled-cleaned"),
+    @fs.read_text(evidence + "/lifecycle.json").contains(
+      "outer-cancelled-cleaned",
+    ),
   )
 }
 
 ///|
 async test "owned oracle absent containers retain abnormal exit without promotion" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-absent-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let calls = Ref(0)
   let result = run_oracle_with_deadline_using(
     ["run", "--rm", "missing-image", "true"],
@@ -481,7 +475,7 @@ test "owned oracle Docker options cannot override invocation ownership" {
 ///|
 async test "owned oracle interrupted creation without identity remains unresolved" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-pending-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let evidence = root + "/lifecycle"
   let removed = Ref(false)
   let result = run_oracle_with_deadline_using(
@@ -513,7 +507,7 @@ async test "owned oracle interrupted creation without identity remains unresolve
 ///|
 async test "owned oracle auto removal races require exact and owner absence" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-race-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let id = sha256_text("auto removed container")
   for race in ["inspect", "remove"] {
     let evidence = root + "/" + race
@@ -568,14 +562,14 @@ async test "owned oracle auto removal races require exact and owner absence" {
 ///|
 async test "owned oracle cleanup continues when lifecycle storage fails" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-sink-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let evidence = root + "/lifecycle"
   let id = sha256_text("container with unavailable evidence sink")
   let name = Ref("")
   let reservation = Ref("")
   let removed = Ref(false)
   defer (if reservation.val != "" {
-    @fs.rmdir(reservation.val, recursive=true) catch {
+    @fs.remove(reservation.val, recursive=true) catch {
       _ => ()
     }
   })
@@ -588,13 +582,12 @@ async test "owned oracle cleanup continues when lifecycle storage fails" {
       match args[0] {
         "run" => {
           name.val = args[2]
-          match
-            @json.parse(@fs.read_file(evidence + "/lifecycle.json").text()) {
+          match @json.parse(@fs.read_text(evidence + "/lifecycle.json")) {
             { "reservation": String(path), .. } => reservation.val = path
             _ => fail("missing reservation evidence")
           }
-          @fs.rmdir(evidence, recursive=true)
-          @fs.write_file(evidence, "blocked lifecycle directory")
+          @fs.remove(evidence, recursive=true)
+          @fs.write_text(evidence, "blocked lifecycle directory")
           oracle_container_test_result(status=1, stdout=b"retained prefix")
         }
         "ps" if !removed.val =>
@@ -622,7 +615,7 @@ async test "owned oracle cleanup continues when lifecycle storage fails" {
 ///|
 async test "owned oracle concurrent cleanup isolates invocation identities" {
   let root = @fs.tmpdir(prefix="mooncmd-owned-concurrent-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let names : Array[String] = []
   let removed_ids : Array[String] = []
   @async.with_task_group(group => {

@@ -35,7 +35,7 @@ pub fn Mount::device(self : Mount) -> UInt64 {
 
 ///|
 async fn Table::refresh(self : Table) -> Snapshot {
-  self.parse(@fs.read_file("/proc/self/mountinfo").text())
+  self.parse(@fs.read_text("/proc/self/mountinfo"))
 }
 
 ///|

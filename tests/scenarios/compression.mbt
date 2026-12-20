@@ -4,7 +4,7 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
       "abracadabra 0123456789 abracadabra\n".repeat(512),
     ) +
     b"\x00\xfftail"
-  @fs.write_file(work + "/payload", original)
+  @fs.write_binary(work + "/payload", original)
   for level in 1..<=9 {
     let spelling = if level == 1 {
       "--fast"
@@ -42,7 +42,7 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
     assert_eq(repeated.status, 0)
     assert_eq(repeated.stderr, b"")
     assert_eq(repeated.stdout, encoded.stdout)
-    let retained = @fs.read_file(work + "/payload").binary()
+    let retained = @fs.read_binary(work + "/payload")
     assert_eq(retained, original)
 
     @harness.assert_observation(
@@ -77,22 +77,24 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
   guard named.stdout is [0x1f, 0x8b, 8, 8, u32le(mtime), _, os_code, ..] else {
     fail("expected a named gzip member")
   }
-  let (seconds, _) = filesystem_native_unix_time(@fs.mtime(work + "/payload"))
+  let (seconds, _) = filesystem_native_unix_time(
+    observed_time(@fs.mtime(work + "/payload")),
+  )
   assert_eq(mtime, seconds.to_uint())
   assert_eq(os_code, if @async.platform is Windows { b'\x0b' } else { b'\x03' })
   assert_eq(named.stdout[10:18].to_owned(), b"payload\x00")
   assert_eq(@gzip.decompress(named.stdout), original)
-  assert_eq(@fs.read_file(work + "/payload").binary(), original)
+  assert_eq(@fs.read_binary(work + "/payload"), original)
   let status = @process.run(
-    @harness.command_program(),
-    @harness.command_args(root, "gzip", ["-cN"]),
-    cwd=work,
-    stdin=@process.redirect_from_file(work + "/payload"),
-    stdout=@process.redirect_to_file(work + "/from-stdin.gz"),
-    stderr=@process.redirect_to_file(work + "/from-stdin.err"),
-  )
-  let redirected = @fs.read_file(work + "/from-stdin.gz").binary()
-  let errors = @fs.read_file(work + "/from-stdin.err").text()
+      @harness.command_program(),
+      @harness.command_args(root, "gzip", ["-cN"]),
+      cwd=work,
+      stdin=FromFile(work + "/payload"),
+      stdout=ToFile(work + "/from-stdin.gz"),
+      stderr=ToFile(work + "/from-stdin.err"),
+    ).exit_code
+  let redirected = @fs.read_binary(work + "/from-stdin.gz")
+  let errors = @fs.read_text(work + "/from-stdin.err")
   if @async.platform is Windows {
     assert_eq(status, 2)
     assert_eq(redirected, b"")
@@ -112,22 +114,24 @@ async fn compression_selectors_scenario(root : String, work : String) -> Unit {
 ///|
 async fn gzip_synchronous_append(root : String, work : String) -> Unit {
   let dest = work + "/synced-output"
-  @fs.write_file(dest, b"prefix:")
-  @fs.write_file(work + "/input.gz", @gzip.compress(b"payload\x00\xff"))
-  let status = @process.run(
-    @harness.command_program(),
-    @harness.command_args(root, "gunzip", ["--synchronous", "-c", "input.gz"]),
-    cwd=work,
-    stdout=@process.redirect_to_file(
-      dest,
-      append=true,
-      create_mode=OpenExisting,
-    ),
-    stderr=@process.redirect_to_file(work + "/sync.err"),
+  @fs.write_binary(dest, b"prefix:")
+  @fs.write_binary(work + "/input.gz", @gzip.compress(b"payload\x00\xff"))
+  let output = @process.redirect_to_file(
+    dest,
+    append=true,
+    create_mode=OpenExisting,
   )
+  defer output.close()
+  let status = @process.run(
+      @harness.command_program(),
+      @harness.command_args(root, "gunzip", ["--synchronous", "-c", "input.gz"]),
+      cwd=work,
+      stdout=Shared(output),
+      stderr=ToFile(work + "/sync.err"),
+    ).exit_code
   assert_eq(status, 0)
-  assert_eq(@fs.read_file(work + "/sync.err").binary(), b"")
-  assert_eq(@fs.read_file(dest).binary(), b"prefix:payload\x00\xff")
+  assert_eq(@fs.read_binary(work + "/sync.err"), b"")
+  assert_eq(@fs.read_binary(dest), b"prefix:payload\x00\xff")
 }
 
 ///|
@@ -303,7 +307,7 @@ async fn gzip_directory_order(root : String, work : String) -> Unit {
   @fs.mkdir(dir)
   @fs.mkdir(dir + "/nested")
   for name in ["z.gz", ".hidden.gz", "nested/member.gz", "a.gz"] {
-    @fs.write_file(dir + "/" + name, @gzip.compress(@utf8.encode(name)))
+    @fs.write_binary(dir + "/" + name, @gzip.compress(@utf8.encode(name)))
   }
   let expected = StringBuilder()
   let args = ["-cn"]

@@ -4,22 +4,20 @@ import {
 
 import {
   "cli/core/process",
+  "cli/core/stream",
+  "moonbitlang/core/buffer",
   "cli/core/shell",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/io",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/semaphore",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/semaphore",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
   "moonbitlang/core/path",
 }
-
-import {
-  "moonbitlang/async/pipe",
-} for "wbtest"
 
 supported_targets = "wasm"
 

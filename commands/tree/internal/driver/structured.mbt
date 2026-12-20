@@ -261,8 +261,12 @@ async fn copy_template(path : String, output : TreeOutput) -> Unit {
     _ => @int64.MAX_VALUE
   }
   output.flush()
+  let chunks = @stream.ChunkReader::new(file)
   while remaining > 0 {
-    guard file.read_some(max_len=remaining.min(65536L).to_int()) is Some(bytes) else {
+    guard chunks.read(
+        max_len=remaining.min(@stream.chunk_size.to_int64()).to_int(),
+      )
+      is Some(bytes) else {
       break
     }
     (output.send)(bytes)

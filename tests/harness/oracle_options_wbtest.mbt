@@ -56,7 +56,7 @@ test "oracle CLI options reject missing duplicate and conflicting arguments" {
 ///|
 async test "staged oracle sealing preserves reviewed inputs and verified identity" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-override-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let reviewed_dir = root + "/reviewed"
   let staged_dir = root + "/staged"
   @fs.mkdir(reviewed_dir)
@@ -82,10 +82,10 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
   }
   let original = canonical_json(ToJson::to_json(reviewed)) + "\n"
   for directory in [reviewed_dir, staged_dir] {
-    @fs.write_file(directory + "/profile.json", original)
-    @fs.write_file(directory + "/Dockerfile", recipe)
-    @fs.write_file(directory + "/versions.sh", inventory_recipe)
-    @fs.write_file(directory + "/entrypoint.sh", entrypoint)
+    @fs.write_text(directory + "/profile.json", original)
+    @fs.write_text(directory + "/Dockerfile", recipe)
+    @fs.write_text(directory + "/versions.sh", inventory_recipe)
+    @fs.write_text(directory + "/entrypoint.sh", entrypoint)
   }
   let staged_path = staged_dir + "/profile.json"
   let digest = "sha256:" + sha256_text("immutable image")
@@ -119,12 +119,9 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     execute,
     expected_profile=reviewed,
   )
-  assert_eq(@fs.read_file(reviewed_dir + "/profile.json").text(), original)
-  assert_eq(@fs.read_file(reviewed_dir + "/Dockerfile").text(), recipe)
-  assert_eq(
-    @fs.read_file(reviewed_dir + "/versions.sh").text(),
-    inventory_recipe,
-  )
+  assert_eq(@fs.read_text(reviewed_dir + "/profile.json"), original)
+  assert_eq(@fs.read_text(reviewed_dir + "/Dockerfile"), recipe)
+  assert_eq(@fs.read_text(reviewed_dir + "/versions.sh"), inventory_recipe)
   let sealed_profile = read_oracle_profile(staged_path)
   assert_eq(sealed_profile.image_digest, digest)
   assert_eq(sealed_profile.versions_sha256, sha256_text(inventory))
@@ -179,7 +176,7 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
         sources: [{ ..sealed_profile.sources[0], version: "2.0", }],
       },
     ] {
-    @fs.write_file(staged_path, canonical_json(ToJson::to_json(unrelated)))
+    @fs.write_text(staged_path, canonical_json(ToJson::to_json(unrelated)))
     try
       verify_oracle_image_with(
         unrelated.image,
@@ -195,7 +192,7 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     }
     assert_true(inspected.is_empty())
   }
-  @fs.write_file(staged_path, canonical_json(ToJson::to_json(sealed_profile)))
+  @fs.write_text(staged_path, canonical_json(ToJson::to_json(sealed_profile)))
   try
     verify_oracle_image_with(sealed_profile.image, staged_path, execute, required_profile_ids=[
       "another-registry-profile",
@@ -207,7 +204,7 @@ async test "staged oracle sealing preserves reviewed inputs and verified identit
     _ => fail("registry profile mismatch must fail")
   }
   assert_true(inspected.is_empty())
-  assert_eq(@fs.read_file(reviewed_dir + "/profile.json").text(), original)
+  assert_eq(@fs.read_text(reviewed_dir + "/profile.json"), original)
   assert_false(
     oracle_profile_binding_errors(
       {

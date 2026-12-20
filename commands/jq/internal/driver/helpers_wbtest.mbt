@@ -4,7 +4,7 @@ priv struct JsonInput {
 }
 
 ///|
-fn JsonInput::new(reader : &@io.Reader) -> JsonInput {
+fn JsonInput::new(reader : &@io.BinaryReader) -> JsonInput {
   { parser: StreamInput::new(reader), }
 }
 

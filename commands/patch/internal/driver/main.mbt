@@ -11,11 +11,11 @@ fn nonnegative(text : String, name : String) -> Int32 raise @hunks.PatchError {
 async fn run(args : ArrayView[String]) -> Int32 {
   let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return 0
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("patch \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("patch \{MODULE_VERSION}\n")
     return 0
   }
   if parsed.contains("ed") || parsed.contains("merge") {
@@ -76,9 +76,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
     )
   let directory = parsed.last_value("directory").unwrap_or(DEFAULT_DIRECTORY)
   let data = if input == "-" {
-    @stdio.stdin.read_all().binary()
+    @stdio.stdin.read_all()
   } else {
-    @fs.read_file(@fsops.path_in(directory, input)).binary()
+    @fs.read_binary(@fsops.path_in(directory, input))
   }
   let explicit = parsed.operands.get(0)
   let patches = @hunks.parse_patch(
@@ -168,7 +168,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     let count = patch.hunks.length()
     let total = "\{count} hunk" + (if count == 1 { "" } else { "s" })
     if patch.stripped_cr && !quiet {
-      diagnostic.write(
+      diagnostic.text.write(
         "(Stripping trailing CRs from patch; use --binary to disable.)\n",
       )
     }
@@ -179,7 +179,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
         quiet~,
         automatic=batch || force,
       )
-      diagnostic.write("\{count} out of \{total} ignored\n")
+      diagnostic.text.write("\{count} out of \{total} ignored\n")
       failed = true
       continue
     }
@@ -187,7 +187,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     let conflict = (requested == Create && kind == Some(@fs.FileKind::Regular)) ||
       (requested == Delete && kind is None)
     if conflict {
-      diagnostic.write(
+      diagnostic.text.write(
         "The next patch" +
         (if reverse { ", when reversed," } else { "" }) +
         " would " +
@@ -197,12 +197,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
         "!  ",
       )
       if forward || (!batch && !force) {
-        diagnostic.write(skip_message(reverse, forward, quiet))
-        diagnostic.write("\{count} out of \{total} ignored\n")
+        diagnostic.text.write(skip_message(reverse, forward, quiet))
+        diagnostic.text.write("\{count} out of \{total} ignored\n")
         failed = true
         continue
       }
-      diagnostic.write(
+      diagnostic.text.write(
         if force {
           "Applying it anyway.\n"
         } else {
@@ -215,7 +215,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     let operation = if switched { requested.opposite() } else { requested }
     let original = match kind {
       None if operation == Create || conflict => b""
-      Some(Regular) => @fs.read_file(path).binary()
+      Some(Regular) => @fs.read_binary(path)
       _ => raise @hunks.PatchError("input is not a regular file: '\{label}'")
     }
     let policy : @hunks.ReversePolicy = if force || switched {
@@ -247,21 +247,21 @@ async fn run(args : ArrayView[String]) -> Int32 {
     }
     if !quiet {
       let display = @utf8.decode(quoting.quote(@utf8.encode(label)))
-      diagnostic.write(
+      diagnostic.text.write(
         (if dry_run { "checking file " } else { "patching file " }) +
         (if stdout { "- (read from " + display + ")" } else { display }) +
         "\n",
       )
     }
     if result.direction != Requested {
-      diagnostic.write(
+      diagnostic.text.write(
         if reverse {
           "Unreversed patch detected!  "
         } else {
           "Reversed (or previously applied) patch detected!  "
         },
       )
-      diagnostic.write(
+      diagnostic.text.write(
         if skipped {
           skip_message(reverse, forward, quiet)
         } else {
@@ -287,11 +287,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
         )
       }
       let status = if skipped { "ignored" } else { "FAILED" }
-      diagnostic.write("\{rejected} out of \{total} \{status}")
+      diagnostic.text.write("\{rejected} out of \{total} \{status}")
       if reject is Some(_) {
-        diagnostic.write(" -- saving rejects to file \{reject_name}")
+        diagnostic.text.write(" -- saving rejects to file \{reject_name}")
       }
-      diagnostic.write("\n")
+      diagnostic.text.write("\n")
     }
     if stdout {
       @stdio.stdout.write(result.data)
@@ -324,9 +324,14 @@ async fn run(args : ArrayView[String]) -> Int32 {
       } else if operation == Create && kind is None {
         let parent = @fsops.dirname(path)
         if parent != "." {
-          @fs.mkdir(parent, recursive=true, allow_exist=true, permission=0o777)
+          @fs.mkdir(
+            parent,
+            recursive=true,
+            allow_existing=true,
+            permission=0o777,
+          )
         }
-        @fs.write_file(
+        @fs.write_binary(
           path,
           result.data,
           create_mode=CreateNew,
@@ -356,15 +361,15 @@ async fn run(args : ArrayView[String]) -> Int32 {
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
     @hunks.PatchError(message) => {
-      @stdio.stderr.write("patch: \{message}\n")
+      @stdio.stderr.text.write("patch: \{message}\n")
       2
     }
     @args.CliError::CliError(option~, message~, ..) => {
-      @stdio.stderr.write("patch: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("patch: \{message}: '\{option}'\n")
       2
     }
     err => {
-      @stdio.stderr.write("patch: \{err}\n")
+      @stdio.stderr.text.write("patch: \{err}\n")
       2
     }
   }

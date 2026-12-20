@@ -23,7 +23,7 @@ async test "cohort direct child wait errors cannot report cancellation success" 
 ///|
 async test "a failed scenario cannot report completed observations or change its execution ID" {
   let root = @fs.tmpdir(prefix="mooncmd-scenario-failure-")
-  defer cleanup_compat_fixture(root)
+  defer @dir.remove(root, recursive=true)
   let fixture : @harness.Case = @json.from_json({
     "id": "unregistered",
     "command": "cat",
@@ -38,11 +38,11 @@ async test "a failed scenario cannot report completed observations or change its
   assert_eq(report.result, "infra")
   assert_eq(report.observations, [])
   let marker = report.evidence.unwrap() + "/retained"
-  @fs.write_file(marker, b"original")
+  @fs.write_binary(marker, b"original")
   let retry = execute_scenario(fixture, root, root)
   assert_eq((retry.result, retry.stage), ("infra", "setup"))
   assert_eq(retry.observations, [])
-  assert_eq(@fs.read_file(marker).binary(), b"original")
+  assert_eq(@fs.read_binary(marker), b"original")
 }
 
 ///|

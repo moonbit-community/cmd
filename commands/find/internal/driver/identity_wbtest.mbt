@@ -17,15 +17,15 @@ async test "find keeps the original reference alive when its name is replaced" {
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-find-samefile")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/reference"
-  @fs.write_file(path, b"same bytes")
+  @fs.write_binary(path, b"same bytes")
   let pins : Array[@xfs.File] = []
   defer pins.each(file => file.close())
   let id = reference_identity(path, false, pins)
   assert_eq(pins.length(), 1)
   @fs.remove(path)
-  @fs.write_file(path, b"same bytes")
+  @fs.write_binary(path, b"same bytes")
   assert_true(pins[0].identity() == Some(id))
   assert_false(@xfs.identity(path) == Some(id))
 }

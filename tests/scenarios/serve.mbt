@@ -8,13 +8,13 @@ async fn serve_static_scenario(
   @fs.mkdir(public + "/nested", recursive=true)
   @fs.mkdir(public + "/empty")
   @fs.mkdir(work + "/public-private")
-  @fs.write_file(public + "/index.html", "<h1>hello</h1>\n")
-  @fs.write_file(public + "/nested/index.html", "nested\n")
-  @fs.write_file(public + "/app.CSS", "body{}\n")
-  @fs.write_file(public + "/hello world.txt", "space\n")
-  @fs.write_file(work + "/public-private/secret.txt", "secret\n")
+  @fs.write_text(public + "/index.html", "<h1>hello</h1>\n")
+  @fs.write_text(public + "/nested/index.html", "nested\n")
+  @fs.write_text(public + "/app.CSS", "body{}\n")
+  @fs.write_text(public + "/hello world.txt", "space\n")
+  @fs.write_text(work + "/public-private/secret.txt", "secret\n")
   let binary = Bytes::from_array(Array::make(150000, b'\xff')) + b"\x00\x80\n"
-  @fs.write_file(public + "/data.bin", binary)
+  @fs.write_binary(public + "/data.bin", binary)
   // Windows ordinary CI accounts need not have symlink creation privileges.
   let links = !(@async.platform is Windows)
   if links {
@@ -29,7 +29,7 @@ async fn serve_static_scenario(
   let policy_path = work + "/policy.json"
   let denied_statuses : Array[Int32] = []
   if restricted {
-    @fs.write_file(
+    @fs.write_text(
       policy_path,
       ({ "fs": { "read": [public] }, "net": { "bind": ["127.0.0.1:*"] } } : Json).stringify(
         indent=2,
@@ -53,7 +53,7 @@ async fn serve_static_scenario(
         "Sandbox policy blocked file read",
       ),
     )
-    @fs.write_file(
+    @fs.write_text(
       work + "/deny-bind.json",
       ({ "fs": { "read": [public] } } : Json).stringify(),
     )
@@ -82,7 +82,7 @@ async fn serve_static_scenario(
   defer reader_out.close()
   defer reader_err.close()
   @async.with_task_group(group => {
-    let out_task = group.spawn(() => reader_out.read_all().binary())
+    let out_task = group.spawn(() => reader_out.read_all())
     let policy = if restricted { Some(policy_path) } else { None }
     let child = @harness.spawn(
       group,
@@ -98,7 +98,7 @@ async fn serve_static_scenario(
       stderr~,
       cancel_handler=@process.graceful_cancel(timeout=1000),
     )
-    let ready = @async.with_timeout(5000, () => reader_err.read_until("\n"))
+    let ready = @async.with_timeout(5000, () => reader_err.text.read_until("\n"))
     guard ready is Some(ready) else { fail("serve exited before listening") }
     let address = ready.split("http://").last().unwrap().trim().to_owned()
     let trace : Array[Json] = []
@@ -110,10 +110,9 @@ async fn serve_static_scenario(
       mime,
       bytes,
     ) => {
-      let (response, body) = @http.request(
-        "http://" + address + target,
+      let (response, body) = @http.request_binary(
         meth,
-        {},
+        "http://" + address + target,
         b"",
       )
       assert_eq(response.code, status, msg=target)
@@ -152,11 +151,8 @@ async fn serve_static_scenario(
     }
     check("/", Get, 200, Some("text/html"), b"<h1>hello</h1>\n")
     check("/nested/", Get, 200, Some("text/html"), b"nested\n")
-    let (redirect, redirect_body) = @http.request(
+    let (redirect, redirect_body) = @http.get(
       "http://" + address + "//nested?x=1",
-      Get,
-      {},
-      b"",
     )
     assert_eq(redirect.code, 301)
     assert_eq(redirect.headers.get("Location"), Some("/nested/?x=1"))
@@ -184,17 +180,20 @@ async fn serve_static_scenario(
     @async.with_timeout(5000, () => {
       let connection = @socket.Tcp::connect(@socket.Addr::parse(address))
       defer connection.close()
+      let input = @io.Utf8Reader(connection)
       for
         (request, status, length) in [
           ("GET /nested", "301 Moved Permanently", "0"),
           ("GET /missing", "404 Not Found", "0"),
           ("HEAD /data.bin", "200 OK", binary.length().to_string()),
         ] {
-        connection.write("\{request} HTTP/1.1\r\nHost: \{address}\r\n\r\n")
-        assert_eq(connection.read_until("\r\n"), Some("HTTP/1.1 " + status))
+        @io.Utf8Writer(connection).write(
+          "\{request} HTTP/1.1\r\nHost: \{address}\r\n\r\n",
+        )
+        assert_eq(input.read_until("\r\n"), Some("HTTP/1.1 " + status))
         let headers : Array[String] = []
         for ;; {
-          guard connection.read_until("\r\n") is Some(line) else {
+          guard input.read_until("\r\n") is Some(line) else {
             fail("serve closed before completing response headers")
           }
           if line == "" {
@@ -208,10 +207,12 @@ async fn serve_static_scenario(
         }
       }
       // The 200 HEAD response must leave the connection reusable.
-      connection.write("GET /missing HTTP/1.1\r\nHost: \{address}\r\n\r\n")
-      assert_eq(connection.read_until("\r\n"), Some("HTTP/1.1 404 Not Found"))
+      @io.Utf8Writer(connection).write(
+        "GET /missing HTTP/1.1\r\nHost: \{address}\r\n\r\n",
+      )
+      assert_eq(input.read_until("\r\n"), Some("HTTP/1.1 404 Not Found"))
       for ;; {
-        guard connection.read_until("\r\n") is Some(line) else {
+        guard input.read_until("\r\n") is Some(line) else {
           fail("serve closed before completing the reused response headers")
         }
         if line == "" {
@@ -223,9 +224,9 @@ async fn serve_static_scenario(
     @async.with_timeout(5000, () => {
       child.wait() |> ignore
       assert_eq(out_task.wait(), b"")
-      @fs.write_file(work + "/stderr", ready + reader_err.read_all().text())
+      @fs.write_text(work + "/stderr", ready + reader_err.text.read_all())
     })
-    @fs.write_file(work + "/requests.json", Json(trace).stringify(indent=2))
+    @fs.write_text(work + "/requests.json", Json(trace).stringify(indent=2))
 
     @harness.assert_observation(
       if restricted {

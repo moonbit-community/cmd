@@ -51,7 +51,7 @@ async fn ls_hyperlink_output(
     extra_env=fixture.environment,
   )
   let host = if @async.platform is Linux {
-    @fs.read_file("/proc/sys/kernel/hostname").text().trim_end().to_owned()
+    @fs.read_text("/proc/sys/kernel/hostname").trim_end().to_owned()
   } else {
     ""
   }

@@ -31,7 +31,7 @@ async fn TransferFileObservation::capture(
     let path = directory.path + "/" + name
     let regular = @fs.kind(path, follow_symlink=false) == @fs.Regular
     snapshot.push(
-      (name, regular, if regular { @fs.read_file(path).binary() } else { b"" }),
+      (name, regular, if regular { @fs.read_binary(path) } else { b"" }),
     )
   }
   self.snapshots.push(snapshot)
@@ -39,8 +39,8 @@ async fn TransferFileObservation::capture(
 
 ///|
 // Invocation records can share a directory with command inputs and outputs.
-async fn write_evidence(path : String, contents : &@io.Data) -> Unit {
-  @fs.write_file(path, contents, create_mode=CreateNew)
+async fn write_evidence(path : String, contents : String) -> Unit {
+  @fs.write_text(path, contents, create_mode=CreateNew)
 }
 
 ///|
@@ -157,7 +157,11 @@ async fn network_request(
   let actual_requests = transfer_requests.map(requests => requests.copy())
   if request_wires is Some(wires) {
     for index, wire in wires {
-      write_evidence(prefix + ".request-wire-\{index}.bin", wire)
+      @fs.write_binary(
+        prefix + ".request-wire-\{index}.bin",
+        wire,
+        create_mode=CreateNew,
+      )
     }
   }
   let actual_files_before_response = transfer_files.map(observation => {
@@ -184,7 +188,7 @@ async fn network_request(
   if oracle_image is Some(image) {
     let docker_user = @harness.docker_user()
     let oracle_work = work + "/oracle"
-    @fs.mkdir(oracle_work, allow_exist=true)
+    @fs.mkdir(oracle_work, allow_existing=true)
     let reference : TransferDirectory = {
       path: oracle_work,
       intent: None,
@@ -248,8 +252,16 @@ async fn network_request(
       evidence_dir=prefix + ".oracle.lifecycle",
       stdin~,
     )
-    write_evidence(prefix + ".oracle.stdout.bin", run.output.stdout)
-    write_evidence(prefix + ".oracle.stderr.bin", run.output.stderr)
+    @fs.write_binary(
+      prefix + ".oracle.stdout.bin",
+      run.output.stdout,
+      create_mode=CreateNew,
+    )
+    @fs.write_binary(
+      prefix + ".oracle.stderr.bin",
+      run.output.stderr,
+      create_mode=CreateNew,
+    )
     write_evidence(prefix + ".oracle.status.txt", run.output.status.to_string())
     write_evidence(
       prefix + ".oracle.execution.json",
@@ -263,7 +275,11 @@ async fn network_request(
     let oracle_requests = transfer_requests.map(requests => requests.copy())
     if request_wires is Some(wires) {
       for index, wire in wires {
-        write_evidence(prefix + ".oracle.request-wire-\{index}.bin", wire)
+        @fs.write_binary(
+          prefix + ".oracle.request-wire-\{index}.bin",
+          wire,
+          create_mode=CreateNew,
+        )
       }
     }
     let oracle_files_before_response = transfer_files.map(observation => {
@@ -298,7 +314,7 @@ async fn network_request(
       )
     }
     if trace_suffix {
-      let trace = @fs.read_file(trace_path).text()
+      let trace = @fs.read_text(trace_path)
       guard trace.contains("/usr/share/publicsuffix/public_suffix_list.dat") &&
         trace.contains("</usr/share/publicsuffix/public_suffix_list.dat>,") else {
         raise @harness.ScenarioInfrastructure(
@@ -428,11 +444,11 @@ async fn network_record_execution(
   execution : Execution,
 ) -> Unit {
   let result = execution.run.output
-  write_evidence(prefix + ".stdout.bin", result.stdout)
-  write_evidence(prefix + ".stderr.bin", result.stderr)
+  @fs.write_binary(prefix + ".stdout.bin", result.stdout, create_mode=CreateNew)
+  @fs.write_binary(prefix + ".stderr.bin", result.stderr, create_mode=CreateNew)
   write_evidence(prefix + ".status.txt", result.status.to_string())
   if !stdin.is_empty() {
-    write_evidence(prefix + ".stdin.bin", stdin)
+    @fs.write_binary(prefix + ".stdin.bin", stdin, create_mode=CreateNew)
   }
   let request : Json = {
     "command": Json(command),

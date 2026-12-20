@@ -96,8 +96,8 @@ test "runtime JSON rejects duplicate decoded keys and trailing data" {
 ///|
 async test "runtime observations freeze expected sizes before product execution" {
   let root = @fs.tmpdir(prefix="mooncmd-runtime-expected")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/file", "abc")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/file", "abc")
   @fs.mkdir(root + "/sub")
   let fixture = runtime_fixture({
     "expected_stdout_text": "😀[${STAT_SIZE:file:4}] ${STAT_SUM:file:2:4} ${HUMAN_SIZE:file} ${SI_SIZE:file}",
@@ -108,7 +108,7 @@ async test "runtime observations freeze expected sizes before product execution"
   let resolved = resolve_runtime_contract(fixture, root)
   assert_eq(resolved.expected_stdout_text, Some("😀[   3]    5    3    3"))
   assert_eq(resolved.expected_stdout_json, Some({ "size": 5 }))
-  @fs.write_file(root + "/file", "candidate changed the input")
+  @fs.write_text(root + "/file", "candidate changed the input")
   assert_eq(check_runtime_contract(resolved, runtime_output("{\"size\":5}")), [])
   assert_false(
     check_runtime_contract(resolved, runtime_output("{\"size\":\"5\"}")).is_empty(),
@@ -145,8 +145,8 @@ async test "runtime observations freeze expected sizes before product execution"
 ///|
 async test "runtime expected paths operators and template syntax fail closed" {
   let root = @fs.tmpdir(prefix="mooncmd-runtime-invalid")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/file", "abc")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/file", "abc")
   let invalid : Array[Json] = [
     { "expected_stdout_text": "${STAT_SIZE:../outside:11}" },
     { "expected_stdout_text": "${STAT_SIZE:/absolute:11}" },
@@ -181,9 +181,9 @@ async test "runtime canonical path check rejects a symlink escape" {
     return
   }
   let outer = @fs.tmpdir(prefix="mooncmd-runtime-link")
-  defer (@fs.rmdir(outer, recursive=true) catch { _ => () })
+  defer (@fs.remove(outer, recursive=true) catch { _ => () })
   @fs.mkdir(outer + "/fixture")
-  @fs.write_file(outer + "/outside", "private")
+  @fs.write_text(outer + "/outside", "private")
   @fs.symlink(target="../outside", outer + "/fixture/link")
   let rejected = try {
     ignore(

@@ -49,9 +49,9 @@ pub fn Session::new(
   args~ : Array[String] = [],
   env~ : Map[String, String] = @child_process.default_environment(),
   cwd? : String,
-  input? : &@io.Reader,
-  output? : &@io.Writer,
-  error? : &@io.Writer,
+  input? : &@io.BinaryReader,
+  output? : &@io.BinaryWriter,
+  error? : &@io.BinaryWriter,
   interactive~ : Bool = false,
   options~ : Array[OptionFlag] = [],
 ) -> Session {
@@ -179,7 +179,7 @@ pub async fn Session::load_startup(self : Session) -> Unit {
   if self.context.env.get("ENV") is Some(value) && value != "" {
     let filename = expand_startup_path(value, self.context)
     if filename != "" {
-      let source = @fs.read_file(resolve_path(self.context, filename)).text()
+      let source = @fs.read_text(resolve_path(self.context, filename))
       ignore(run_jobs(parse(source), self.context))
     }
   }
@@ -188,11 +188,11 @@ pub async fn Session::load_startup(self : Session) -> Unit {
 ///|
 /// Read one physical line without prefetching bytes from a foreground child's
 /// input. A partial final line is returned before EOF.
-pub async fn read_line(input : &@io.Reader) -> String? {
+pub async fn read_line(input : &@io.BinaryReader) -> String? {
   let bytes = @buffer.Buffer()
   let buffer : FixedArray[Byte] = FixedArray::make(1, 0)
   for ;; {
-    if input.read(buffer, max_len=1) == 0 {
+    if input.read_into(buffer.mut_view()) == 0 {
       return if bytes.is_empty() {
         None
       } else {

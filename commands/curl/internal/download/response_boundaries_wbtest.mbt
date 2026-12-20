@@ -3,13 +3,11 @@ async test "resumed chunked and close delimited bodies must satisfy their Conten
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-range-span-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for chunked in [true, false] {
         for complete in [true, false] {
-          @fs.write_file(path, "abc")
+          @fs.write_text(path, "abc")
           let payload = if complete { "def" } else { "de" }
           let body = if chunked {
             "\{payload.length()}\r\n" + payload + "\r\n0\r\n\r\n"
@@ -27,7 +25,7 @@ async test "resumed chunked and close delimited bodies must satisfy their Conten
           let server = serve_raw_response(group, wire)
           let failure = try
             transfer(
-              "http://127.0.0.1:\{server.addr.port()}/",
+              "http://127.0.0.1:\{server.local_addr().port}/",
               FileOutput(
                 path~,
                 mode=Append,
@@ -66,7 +64,7 @@ async test "resumed chunked and close delimited bodies must satisfy their Conten
               Some(@netops.PartialBodyFailure)
             },
           )
-          assert_eq(@fs.read_file(path).text(), "abc" + payload)
+          assert_eq(@fs.read_text(path), "abc" + payload)
         }
       }
     })
@@ -78,9 +76,7 @@ async test "response body EOF has a distinct failure and retains the delivered p
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-body-eof-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for
         (response, kind, expected) in [
@@ -93,7 +89,7 @@ async test "response body EOF has a distinct failure and retains the delivered p
         let server = serve_raw_response(group, response)
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -134,7 +130,7 @@ async test "response body EOF has a distinct failure and retains the delivered p
           _ => None
         }
         assert_eq(failure, Some(kind))
-        assert_eq(@fs.read_file(path).text(), expected)
+        assert_eq(@fs.read_text(path), expected)
       }
     })
   })
@@ -143,9 +139,9 @@ async test "response body EOF has a distinct failure and retains the delivered p
 ///|
 async test "failed file sink writes remain output failures and preserve the file" {
   let directory = @fs.tmpdir(prefix="netops-output-error-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
+  defer @fs.remove(directory, recursive=true)
   let path = directory + "/body"
-  @fs.write_file(path, "preserve")
+  @fs.write_text(path, "preserve")
   let file = @fs.open(path, mode=ReadOnly)
   defer file.close()
   let failure = try
@@ -180,5 +176,5 @@ async test "failed file sink writes remain output failures and preserve the file
       ),
     ),
   )
-  assert_eq(@fs.read_file(path).text(), "preserve")
+  assert_eq(@fs.read_text(path), "preserve")
 }

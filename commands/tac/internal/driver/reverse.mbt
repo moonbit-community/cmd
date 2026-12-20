@@ -8,9 +8,9 @@ const BLOCK_SIZE : Int32 = 65536
 async fn has_extent(file : @fs.File, length : Int64) -> Bool {
   let probe = FixedArray::make(1, b'\x00')
   if length == 0 {
-    file.read_at(probe, position=0L) == 0
+    file.at(0L).read_into(probe.mut_view()) == 0
   } else {
-    file.read_at(probe, position=length - 1L) == 1
+    file.at(length - 1L).read_into(probe.mut_view()) == 1
   }
 }
 
@@ -38,7 +38,7 @@ async fn reverse_file(
   file : @fs.File,
   separator : Bytes,
   before : Bool,
-  writer~ : &@io.Writer = @stdio.stdout,
+  writer~ : &@io.BinaryWriter = @stdio.stdout,
   size~ : Int32 = BLOCK_SIZE,
 ) -> Unit {
   if separator.length() == 1 {
@@ -46,7 +46,7 @@ async fn reverse_file(
     return
   }
   let length = file.size()
-  let writer = @io.BufferedWriter::new(writer, size=BLOCK_SIZE)
+  let writer = @io.BufferedWriter(writer, size=BLOCK_SIZE)
   let scan = FixedArray::make(size, b'\x00')
   let output = FixedArray::make(size, b'\x00')
   let batch = @buffer.Buffer(capacity=size)
@@ -58,8 +58,8 @@ async fn reverse_file(
   while block_end > 0 {
     let block_start = (block_end - size.to_int64()).max(0L)
     let count = (block_end - block_start).to_int()
-    if file.read_at(scan, position=block_start, len=count) != count {
-      raise @io.ReaderClosed
+    if file.at(block_start).read_into(scan.mut_view(end=count)) != count {
+      raise @io.ReaderError::UnexpectedEof
     }
     let data = scan.unsafe_reinterpret_as_bytes()[:count]
     reverse_block_matches(data, separator, failure, matched, matches)
@@ -121,11 +121,11 @@ async fn reverse_byte_file(
   file : @fs.File,
   separator : Bytes,
   before : Bool,
-  writer : &@io.Writer,
+  writer : &@io.BinaryWriter,
   size : Int32,
 ) -> Unit {
   let length = file.size()
-  let writer = @io.BufferedWriter::new(writer, size=BLOCK_SIZE)
+  let writer = @io.BufferedWriter(writer, size=BLOCK_SIZE)
   let scan = FixedArray::make(size, b'\x00')
   let range = FixedArray::make(size, b'\x00')
   let batch = @buffer.Buffer(capacity=size)
@@ -135,8 +135,8 @@ async fn reverse_byte_file(
   while block_end > 0 {
     let block_start = (block_end - size.to_int64()).max(0L)
     let count = (block_end - block_start).to_int()
-    if file.read_at(scan, position=block_start, len=count) != count {
-      raise @io.ReaderClosed
+    if file.at(block_start).read_into(scan.mut_view(end=count)) != count {
+      raise @io.ReaderError::UnexpectedEof
     }
     let data = scan.unsafe_reinterpret_as_bytes()[:count]
     if data.rev_find(separator) is Some(last) {
@@ -171,12 +171,12 @@ async fn reverse_regex(
   file : @fs.File,
   pattern : @bytere.Pattern,
   before : Bool,
-  writer : &@io.Writer,
+  writer : &@io.BinaryWriter,
 ) -> Unit {
   // The matcher takes a contiguous byte-view String. Keep its O(input) cost
   // explicit; ranges are emitted from the immutable spool without an output copy.
-  let text = @bytere.text(file.read_all().binary())
-  let writer = @io.BufferedWriter::new(writer, size=BLOCK_SIZE)
+  let text = @bytere.text(file.read_all())
+  let writer = @io.BufferedWriter(writer, size=BLOCK_SIZE)
   let output = FixedArray::make(BLOCK_SIZE, b'\x00')
   let mut search_end = text.length()
   let mut past_end = search_end
@@ -199,11 +199,11 @@ async fn reverse_regex(
 
 ///|
 async fn reverse_spooled(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   separator : Bytes,
   before : Bool,
   regex~ : @bytere.Pattern? = None,
-  writer~ : &@io.Writer = @stdio.stdout,
+  writer~ : &@io.BinaryWriter = @stdio.stdout,
 ) -> Unit {
   let directory = @tempio.Directory::new(prefix="cli-tac-")
   with_spool_cleanup(
@@ -216,7 +216,7 @@ async fn reverse_spooled(
       )
       defer file.close()
       let buffer = FixedArray::make(BLOCK_SIZE, b'\x00')
-      while reader.read(buffer) is count && count > 0 {
+      while reader.read_into(buffer.mut_view()) is count && count > 0 {
         file.write(buffer.unsafe_reinterpret_as_bytes()[:count])
       }
       match regex {

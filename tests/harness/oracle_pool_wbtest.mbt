@@ -80,7 +80,7 @@ async test "worker reuses clean invocations and destroys timed out or leaking wo
     let timeout = mode.has_prefix("timeout")
     let cleanup_failure = mode.has_suffix("cleanup")
     let root = @fs.tmpdir(prefix="oracle-pool-test-")
-    defer @fs.rmdir(root, recursive=true)
+    defer @fs.remove(root, recursive=true)
     let root = @fs.realpath(root)
     let image = "sha256:" + "a".repeat(64)
     let id = "b".repeat(64)

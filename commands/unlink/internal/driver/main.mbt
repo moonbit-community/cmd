@@ -3,24 +3,24 @@ async fn unlink_one(path : String) -> Unit {
   if @fs.kind(path, follow_symlink=false) is Directory {
     raise Failure("is a directory")
   }
-  @fs.remove(path)
+  @xfs.remove_file(path)
 }
 
 ///|
 pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
     CliError(option~, message~, ..) => {
-      @stdio.stderr.write("unlink: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("unlink: \{message}: '\{option}'\n")
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("unlink \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("unlink \{MODULE_VERSION}\n")
     return
   }
   let message = match parsed.operands {
@@ -40,6 +40,6 @@ pub async fn run_main() -> Unit {
       }
     [_, extra, ..] => "extra operand '\{extra}'"
   }
-  @stdio.stderr.write("unlink: \{message}\n")
+  @stdio.stderr.text.write("unlink: \{message}\n")
   @env.exit(1)
 }

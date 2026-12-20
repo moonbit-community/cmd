@@ -13,17 +13,17 @@ fn real_test_replace(
 ///|
 async fn real_test_registry() -> (Json, Json, Json, Array[FunctionalWorkload]) {
   let manifest = @json.parse(
-    @fs.read_file(real_registry_path("tests/benchmark/real.json")).text(),
+    @fs.read_text(real_registry_path("tests/benchmark/real.json")),
   )
   let catalog = @json.parse(
-    @fs.read_file(
+    @fs.read_text(
       real_registry_path(real_text(real_field(manifest, "source_catalog"))),
-    ).text(),
+    ),
   )
   let coverage = @json.parse(
-    @fs.read_file(
+    @fs.read_text(
       real_registry_path(real_text(real_field(manifest, "coverage_registry"))),
-    ).text(),
+    ),
   )
   let typed : FunctionalManifest = @json.from_json(manifest)
   assert_eq(real_suite_errors(manifest, catalog, coverage, typed.workloads), [])
@@ -115,7 +115,7 @@ async test "real rows cannot claim fragmented input through the separate slow-ou
 async test "protection profiles require every workload exactly once under its owner" {
   let (_, _, coverage, rows) = real_test_registry()
   let policy = @json.parse(
-    @fs.read_file(real_registry_path("tests/benchmark/protection.json")).text(),
+    @fs.read_text(real_registry_path("tests/benchmark/protection.json")),
   )
   assert_eq(protection_errors(policy, coverage, rows), [])
   guard policy is Object(fields) &&
@@ -207,11 +207,11 @@ async fn command_modules(root : String) -> Array[String] {
 ///|
 async test "command inventory ignores incidental entries but retains unregistered modules" {
   let root = @fs.tmpdir(prefix="cmd-module-inventory-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/.DS_Store", "incidental")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/.DS_Store", "incidental")
   @fs.mkdir(root + "/notes")
   @fs.mkdir(root + "/new-command")
-  @fs.write_file(root + "/new-command/moon.mod", "name = \"cli/new-command\"\n")
+  @fs.write_text(root + "/new-command/moon.mod", "name = \"cli/new-command\"\n")
   assert_eq(command_modules(root), ["new-command"])
   assert_false(Set(command_modules(root)) == real_command_scope())
 }
@@ -418,9 +418,9 @@ async test "actual unique source budget accepts64MiB rejects80MiB and counts rep
 async test "real byte and record facets require typed positive observations rather than missing or null values" {
   let (_, _, _, rows) = real_test_registry()
   let root = @fs.tmpdir(prefix="cmd-real-observation-gates-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/complete"
-  @fs.write_file(path, "first\nsecond\n")
+  @fs.write_text(path, "first\nsecond\n")
   let observed = observe_benchmark_features(path)
   for facet in ["bytes", "records"] {
     let row = { ..rows[0], facets: Some([facet]), }
@@ -457,7 +457,7 @@ async test "real byte and record facets require typed positive observations rath
       )
     }
   }
-  @fs.write_file(root + "/empty", b"")
+  @fs.write_binary(root + "/empty", b"")
   let empty = observe_benchmark_features(root + "/empty")
   assert_eq(
     real_observation_errors({ ..rows[0], facets: Some(["empty"]), }, [empty]),
@@ -475,8 +475,8 @@ async test "real byte and record facets require typed positive observations rath
 async test "real UTF8 facet requires a strict validity witness as well as nonASCII bytes" {
   let (_, _, _, rows) = real_test_registry()
   let root = @fs.tmpdir(prefix="cmd-real-utf8-gate-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/valid", "é\n")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/valid", "é\n")
   let observed = observe_benchmark_features(root + "/valid")
   let row = { ..rows[0], facets: Some(["utf8"]), }
   let valid = real_test_replace(observed, "valid_utf8", Json(true))
@@ -489,7 +489,7 @@ async test "real UTF8 facet requires a strict validity witness as well as nonASC
     ] {
     assert_true(!real_observation_errors(row, [value]).is_empty())
   }
-  @fs.write_file(root + "/invalid", b"\xff\n")
+  @fs.write_binary(root + "/invalid", b"\xff\n")
   let invalid = real_test_replace(
     observe_benchmark_features(root + "/invalid"),
     "valid_utf8",

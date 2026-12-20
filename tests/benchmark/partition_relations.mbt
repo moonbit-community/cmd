@@ -10,7 +10,7 @@ async fn partition_boundaries(source : String, marker : Bytes?) -> Array[Int64] 
   let mut start = 0L
   let mut matched = true
   let mut prefix_length = 0
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     for byte in bytes[:count] {
       if byte == b'\n' {
         if matched && prefix_length == prefix.length() && start > 0L {
@@ -79,8 +79,8 @@ async fn check_partition_source(
     while position < size {
       let count = (size - position).min(65536L).to_int()
       if offset + count.to_int64() > total ||
-        piece.read_exactly_at(count, position~) !=
-        input.read_exactly_at(count, position=offset) {
+        piece.at(position).read_exactly(count) !=
+        input.at(offset).read_exactly(count) {
         errors.push("fragment bytes differ from complete source range")
         break
       }

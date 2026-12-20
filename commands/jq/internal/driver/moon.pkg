@@ -4,10 +4,10 @@ import {
   "cli/jq/engine",
   "cli/core/args",
   "cli/core/platform",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/io",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
@@ -19,7 +19,7 @@ import {
 supported_targets = "wasm"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "cli/core/tempio",
 } for "wbtest"
 

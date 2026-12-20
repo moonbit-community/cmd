@@ -1,16 +1,17 @@
 import {
+  "cli/core/stream",
   "cli/core/fswalk",
   "cli/core/platform",
   "cli/core/terminal",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/io",
-  "moonbitlang/async/process",
-  "moonbitlang/async/cond_var",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "cli/core/dir",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/cond_var",
   "moonbitlang/core/buffer",
-  "moonbitlang/async/stdio",
-  "moonbitlang/async/os_error",
-  "moonbitlang/core/async/os_error" @core_os,
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/env",
 }
 
@@ -20,7 +21,7 @@ warnings = "-implicit_impl_as_method"
 
 import {
   "cli/rg/internal/sys",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/env",
 } for "test"

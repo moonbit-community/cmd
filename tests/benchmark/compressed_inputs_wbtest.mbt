@@ -77,7 +77,7 @@ async fn write_benchmark_backref_gzip(
   let mut isize = 0U
   while offset < size {
     let count = (size - offset).min(65536L).to_int()
-    let bytes = input.read_exactly_at(count, position=offset)
+    let bytes = input.at(offset).read_exactly(count)
     for index, byte in bytes {
       let expected = if distance == 1 {
         b'a'
@@ -99,7 +99,7 @@ async fn write_benchmark_backref_gzip(
   output.write(b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03")
   let bits : FixtureBits = { bits: 0U, count: 0, bytes: [], }
   bits.push(3U, 3)
-  let prefix = input.read_exactly_at(distance, position=0L)
+  let prefix = input.at(0L).read_exactly(distance)
   for byte in prefix {
     fixture_fixed_symbol(bits, byte.to_int())
   }
@@ -133,7 +133,7 @@ async fn write_benchmark_backref_gzip(
   output.write(Bytes::from_array(bits.bytes))
   output.write(fixture_u32_le(crc ^ 0xffffffffU))
   output.write(fixture_u32_le(isize))
-  @fs.write_file(
+  @fs.write_text(
     path + ".features.json",
     (
       {
@@ -154,14 +154,14 @@ async fn write_benchmark_backref_gzip(
 ///|
 async test "explicit stored fixed and concatenated gzip fixture modes roundtrip across block boundaries" {
   let directory = @fs.tmpdir(prefix="cmd-gzip-modes-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let source = directory + "/source"
-  @fs.write_file(source, Bytes::makei(131075, i => (i % 256).to_byte()))
+  @fs.write_binary(source, Bytes::makei(131075, i => (i % 256).to_byte()))
   for mode in ["stored", "fixed-literals", "members"] {
     let encoded = directory + "/" + mode + ".gz"
     prepare_benchmark_gzip_input(mode, source, encoded, "unused", Map([]), 1000)
     let file = @fs.open(encoded, mode=ReadOnly)
-    let header = file.read_exactly_at(11, position=0L)
+    let header = file.at(0L).read_exactly(11)
     file.close()
     assert_eq(
       (header[10].to_int() >> 1) & 3,
@@ -174,7 +174,7 @@ async test "explicit stored fixed and concatenated gzip fixture modes roundtrip 
     assert_true(gzip_roundtrip(encoded, source, directory + "/decoded"))
   }
   let empty = directory + "/empty"
-  @fs.write_file(empty, b"")
+  @fs.write_binary(empty, b"")
   for mode in ["stored", "fixed-literals"] {
     let encoded = directory + "/empty-" + mode
     write_benchmark_gzip(empty, encoded, mode)
@@ -185,10 +185,10 @@ async test "explicit stored fixed and concatenated gzip fixture modes roundtrip 
 ///|
 async test "fixed backreference controls preserve overlap full-window distances tails and checksums" {
   let directory = @fs.tmpdir(prefix="cmd-fixed-backrefs-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   for (shape, distance) in [("backref-one-v1", 1), ("backref-window-v1", 32768)] {
     let source = directory + "/" + shape
-    @fs.write_file(
+    @fs.write_binary(
       source,
       Bytes::makei(131075, index => {
         if distance == 1 {
@@ -201,7 +201,7 @@ async test "fixed backreference controls preserve overlap full-window distances 
     let encoded = source + ".gz"
     write_benchmark_backref_gzip(source, encoded, distance)
     let compressed = @fs.open(encoded, mode=ReadOnly)
-    let header = compressed.read_exactly_at(11, position=0L)
+    let header = compressed.at(0L).read_exactly(11)
     compressed.close()
     assert_eq((header[10].to_int() >> 1) & 3, 1)
     assert_true(gzip_roundtrip(encoded, source, directory + "/decoded"))
@@ -212,28 +212,22 @@ async test "fixed backreference controls preserve overlap full-window distances 
       } else {
         benchmark_window_byte(at)
       }
-      assert_eq(
-        decoded.read_exactly_at(1, position=at),
-        Bytes::make(1, expected),
-      )
+      assert_eq(decoded.at(at).read_exactly(1), Bytes::make(1, expected))
     }
     decoded.close()
-    let features = @json.parse(@fs.read_file(encoded + ".features.json").text())
+    let features = @json.parse(@fs.read_text(encoded + ".features.json"))
     assert_true(
       features
       is { "deflate_block": String("fixed"), "source_validated": True, .. },
     )
     let checksum_source = @fs.open(encoded, mode=ReadOnly)
-    let checksum_byte = checksum_source.read_exactly_at(
-        1,
-        position=@fs.file_size(encoded) - 8L,
-      )[0]
+    let checksum = @fs.file_size(encoded) - 8L
+    let checksum_byte = checksum_source.at(checksum).read_exactly(1)[0]
     checksum_source.close()
     let corrupt = @fs.open(encoded, mode=WriteOnly)
-    corrupt.write_at(
-      Bytes::make(1, (checksum_byte.to_int() ^ 1).to_byte()),
-      position=@fs.file_size(encoded) - 8L,
-    )
+    corrupt
+    .at(checksum)
+    .write(Bytes::make(1, (checksum_byte.to_int() ^ 1).to_byte()))
     corrupt.close()
     let accepted = gzip_roundtrip(
       encoded,
@@ -243,27 +237,27 @@ async test "fixed backreference controls preserve overlap full-window distances 
       _ => false
     }
     assert_false(accepted)
-    @fs.write_file(encoded, b"preserve prior fixture")
+    @fs.write_binary(encoded, b"preserve prior fixture")
     let wrong = directory + "/wrong"
-    @fs.write_file(wrong, Bytes::make(32769, b'z'))
+    @fs.write_binary(wrong, Bytes::make(32769, b'z'))
     let generated = Some(write_benchmark_backref_gzip(wrong, encoded, distance)) catch {
       _ => None
     }
     assert_true(generated is None)
-    assert_eq(@fs.read_file(encoded).binary(), b"preserve prior fixture")
+    assert_eq(@fs.read_binary(encoded), b"preserve prior fixture")
   }
 }
 
 ///|
 async test "gzip semantic relation accepts distinct valid streams and rejects payload mismatch or corruption" {
   let directory = @fs.tmpdir(prefix="cmd-gzip-relation-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let fixed = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x4b\x4c\x4a\x06\x00\xc2\x41\x24\x35\x03\x00\x00\x00"
   let stored = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\x01\x03\x00\xfc\xffabc\xc2\x41\x24\x35\x03\x00\x00\x00"
   assert_true(fixed != stored)
-  @fs.write_file(directory + "/source", b"abc")
+  @fs.write_binary(directory + "/source", b"abc")
   for (name, encoded) in [("fixed", fixed), ("stored", stored)] {
-    @fs.write_file(directory + "/" + name, encoded)
+    @fs.write_binary(directory + "/" + name, encoded)
     assert_true(
       gzip_roundtrip(
         directory + "/" + name,
@@ -272,7 +266,7 @@ async test "gzip semantic relation accepts distinct valid streams and rejects pa
       ),
     )
   }
-  @fs.write_file(directory + "/source", b"abd")
+  @fs.write_binary(directory + "/source", b"abd")
   assert_false(
     gzip_roundtrip(
       directory + "/stored",
@@ -280,7 +274,7 @@ async test "gzip semantic relation accepts distinct valid streams and rejects pa
       directory + "/decoded",
     ),
   )
-  @fs.write_file(directory + "/corrupt", b"not gzip data")
+  @fs.write_binary(directory + "/corrupt", b"not gzip data")
   let accepted = gzip_roundtrip(
     directory + "/corrupt",
     directory + "/source",

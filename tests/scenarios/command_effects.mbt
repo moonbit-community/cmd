@@ -92,7 +92,7 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
       cancel_handler=@process.hard_cancel(),
     )
     // Hold stdin open until a real disk run is observed, before completion.
-    writer.write("z\na\n".repeat(4096))
+    writer.text.write("z\na\n".repeat(4096))
     let seen = @async.with_timeout(5000, () => {
       for ;; {
         let names = @fs.readdir(temporary)
@@ -104,7 +104,7 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
     })
     assert_true(!seen.is_empty())
     assert_true(@fs.readdir(fallback).is_empty())
-    @fs.write_file(
+    @fs.write_text(
       work + "/../sort-live-files.json",
       Json(seen).stringify(indent=2),
     )
@@ -113,8 +113,8 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
     // Leave headroom within this case's existing 60-second overall deadline;
     // the live-run, exact output and cleanup requirements remain mandatory.
     let status = @async.with_timeout(30000, () => child.wait())
-    let stdout = @fs.read_file(stdout_path).binary()
-    let stderr = @fs.read_file(stderr_path).binary()
+    let stdout = @fs.read_binary(stdout_path)
+    let stderr = @fs.read_binary(stderr_path)
     let actual : Json = {
       "status": status,
       "stdout_exact": stdout ==
@@ -143,8 +143,8 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
 ///|
 async fn removal_guard_scenario(root : String, work : String) -> Unit {
   let policy = work + "/deny-all.json"
-  @fs.write_file(policy, "{}\n")
-  @fs.write_file(work + "/sentinel", "retained")
+  @fs.write_text(policy, "{}\n")
+  @fs.write_text(work + "/sentinel", "retained")
   // No filesystem capability is granted even if the product guard regresses.
   let denied = @harness.run_with_deadline(
     @harness.command_program(),
@@ -154,7 +154,7 @@ async fn removal_guard_scenario(root : String, work : String) -> Unit {
   )
   denied.require_completion()
   assert_true(denied.output.status != 0)
-  assert_eq(@fs.read_file(work + "/sentinel").binary(), b"retained")
+  assert_eq(@fs.read_binary(work + "/sentinel"), b"retained")
   let result = @harness.run_with_deadline(
     @harness.command_program(),
     @harness.command_args(root, "rm", ["-rf", "--preserve-root", "/"], policy~),
@@ -166,7 +166,7 @@ async fn removal_guard_scenario(root : String, work : String) -> Unit {
     "status": result.output.status,
     "stdout": @harness.scenario_text(result.output.stdout),
     "stderr": @harness.scenario_text(result.output.stderr),
-    "sentinel": @fs.read_file(work + "/sentinel").text(),
+    "sentinel": @fs.read_text(work + "/sentinel"),
   }
   let expected : Json = {
     "status": 1,
@@ -223,7 +223,7 @@ async fn xargs_tty_scenario(root : String, work : String) -> Unit {
     }
     return
   }
-  @fs.write_file(work + "/items", "item\n")
+  @fs.write_text(work + "/items", "item\n")
   for
     (option, expected) in [
       ([], "NO_TERMINAL"),

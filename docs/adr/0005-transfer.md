@@ -378,8 +378,10 @@ The core 0.10.0 converter pins Unicode 15.0.0 mapping, derived IDNA categories,
 canonical combining classes, general categories, bidi and joining properties
 to the complete original inputs in `tests/fixtures/idna`. The pure MoonBit
 generator verifies every input hash and full mapping coverage. The published
-normalization and Punycode primitives remain implementation dependencies;
-the complete original 19,074-record Unicode NFC corpus supplies independent
+normalization and Punycode primitives remain implementation dependencies.
+Decode the ACE suffix as a view. Encode directly after the prefix in a local
+builder so a failed encode cannot expose a partial label.
+The complete original 19,074-record Unicode NFC corpus supplies independent
 expectations. The adapter preserves libidn2 2.3.7's U+19DA override, per-label
 bidi rules, known-CONTEXTO-rule policy, ContextJ checks, ACE round-trip and
 length limits, and retries the entire original host transitionally after a

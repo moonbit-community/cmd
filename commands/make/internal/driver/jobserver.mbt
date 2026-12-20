@@ -1,7 +1,7 @@
 ///|
 priv struct Jobserver {
-  reader : &@io.Reader
-  writer : &@io.Writer
+  reader : &@io.BinaryReader
+  writer : &@io.BinaryWriter
   close_handles : () -> Unit
   implicit : @semaphore.Semaphore
   acquiring : @async.Mutex
@@ -76,7 +76,7 @@ async fn[T] Jobserver::with_slot(self : Jobserver, action : async () -> T) -> T 
     },
     () => {
       let byte = FixedArray::make(1, b'\x00')
-      if self.reader.read(byte, max_len=1) != 1 {
+      if self.reader.read_into(byte.mut_view()) != 1 {
         raise MakeError("jobserver FIFO ended while waiting for a token")
       }
       token = Some(byte.unsafe_reinterpret_as_bytes())

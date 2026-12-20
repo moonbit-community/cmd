@@ -33,9 +33,9 @@ async fn windows_mv_snapshot(
           "infrastructure: required Windows mv link observer unavailable: \{error}",
         )
     }
-    @fs.write_file(trace + ".observer.stdout.json", observed.output.stdout)
-    @fs.write_file(trace + ".observer.stderr.bin", observed.output.stderr)
-    @fs.write_file(
+    @fs.write_binary(trace + ".observer.stdout.json", observed.output.stdout)
+    @fs.write_binary(trace + ".observer.stderr.bin", observed.output.stderr)
+    @fs.write_text(
       trace + ".observer.status.txt",
       observed.output.status.to_string(),
     )
@@ -97,7 +97,7 @@ async fn windows_mv_snapshot(
       }
     }
   }
-  @fs.write_file(
+  @fs.write_text(
     trace + ".snapshot.txt",
     @harness.snapshot_fingerprint(entries),
   )
@@ -112,10 +112,10 @@ async fn prepare_windows_mv_link(
 ) -> String {
   let referent = directory + "/" + name + "-referent"
   match link_kind {
-    "file" => @fs.write_file(referent, "\{name} file referent must stay\n")
+    "file" => @fs.write_text(referent, "\{name} file referent must stay\n")
     "directory" | "junction" => {
       @fs.mkdir(referent)
-      @fs.write_file(
+      @fs.write_text(
         referent + "/payload",
         "\{name} directory referent must stay\n",
       )
@@ -195,7 +195,8 @@ async fn observe_exit_with_open_stdin(
   let output = @process.redirect_to_file(trace + ".stdout.bin")
   let error_output = @process.redirect_to_file(trace + ".stderr.bin")
   let started = @async.now()
-  let (status, timed_out, cleanup_error) = @async.with_task_group(group => {
+  let mut outcome = None
+  @async.with_task_group(group => {
     let child = @harness.spawn(
       group,
       program,
@@ -208,21 +209,24 @@ async fn observe_exit_with_open_stdin(
       no_console_window=true,
       cancel_handler=@process.hard_cancel(),
     )
-    match @async.with_timeout_opt(timeout_ms, () => child.wait()) {
-      Some(status) => (status, false, None)
-      None => {
-        child.cancel()
-        try {
-          let status = @async.protect_from_cancel(() => child.wait())
-          (status, true, None)
-        } catch {
-          error => (-1, true, Some(error.to_string()))
+    outcome = Some(
+      match @async.with_timeout_opt(timeout_ms, () => child.wait()) {
+        Some(status) => (status, false, None)
+        None => {
+          child.cancel()
+          try {
+            let status = @async.protect_from_cancel(() => child.wait())
+            (status, true, None)
+          } catch {
+            error => (-1, true, Some(error.to_string()))
+          }
         }
-      }
-    }
+      },
+    )
   })
-  @fs.write_file(trace + ".status.txt", status.to_string())
-  @fs.write_file(
+  let (status, timed_out, cleanup_error) = outcome.unwrap()
+  @fs.write_text(trace + ".status.txt", status.to_string())
+  @fs.write_text(
     trace + ".stdin-lifecycle.json",
     @harness.canonical_json({
       "stdin_bytes_sent": 0,
@@ -236,8 +240,8 @@ async fn observe_exit_with_open_stdin(
   {
     output: {
       status,
-      stdout: @fs.read_file(trace + ".stdout.bin").binary(),
-      stderr: @fs.read_file(trace + ".stderr.bin").binary(),
+      stdout: @fs.read_binary(trace + ".stdout.bin"),
+      stderr: @fs.read_binary(trace + ".stderr.bin"),
     },
     timed_out,
     cleanup_error,
@@ -301,7 +305,7 @@ async fn windows_mv_link_round(
   let source_referent = if [
       "destination-link-backup", "destination-link-replace", "destination-link-interactive-refusal",
     ].contains(operation) {
-    @fs.write_file(
+    @fs.write_binary(
       directory + "/source",
       b"regular source replaces destination link\n",
     )
@@ -354,7 +358,7 @@ async fn windows_mv_link_round(
     run_mv(launch, work, args, directory)
   }
   let after = windows_mv_snapshot(directory, trace + ".after")
-  @fs.write_file(
+  @fs.write_text(
     trace + ".command.json",
     @harness.canonical_json({
       "operation": operation,

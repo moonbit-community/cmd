@@ -1,9 +1,9 @@
 ///|
 async test "slow output consumes exact binary bytes through backpressure" {
   let root = @fs.tmpdir(prefix="cmd-slow-output-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/input"
-  @fs.write_file(input, Bytes::makei(262147, i => (i % 251).to_byte()))
+  @fs.write_binary(input, Bytes::makei(262147, i => (i % 251).to_byte()))
   let invocation = transport_observer_invocation(
     transport_copy_observer(),
     root,
@@ -27,7 +27,7 @@ async test "slow output consumes exact binary bytes through backpressure" {
 ///|
 async test "slow consumer failure and deadline cannot supply a passing process observation" {
   let root = @fs.tmpdir(prefix="cmd-slow-output-failure-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/input"
   write_observer_input(input, 8388608)
   let invocation = transport_observer_invocation(

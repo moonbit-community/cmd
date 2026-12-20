@@ -145,9 +145,9 @@ async fn network_http_cookie_scenario(
 ) -> Unit {
   let fixture = transfer_object(
     @json.parse(
-      @fs.read_file(
+      @fs.read_text(
         @harness.repository_root() + "/tests/fixtures/network/http-cookie.json",
-      ).text(),
+      ),
     ),
   )
   assert_eq(fixture["schema"], Json(1))
@@ -166,12 +166,12 @@ async fn network_http_cookie_scenario(
     ] {
     let extra = transfer_object(
       @json.parse(
-        @fs.read_file(
+        @fs.read_text(
           @harness.repository_root() +
           "/tests/fixtures/network/" +
           name +
           ".json",
-        ).text(),
+        ),
       ),
     )
     for key in ["schema", "image", "history_sha256", "binaries", "versions"] {
@@ -229,7 +229,7 @@ async fn network_http_cookie_scenario(
       let errors : Array[String] = []
       let candidate_files = Ref(Json::null())
       defer @async.protect_from_cancel(() => {
-        @fs.write_file(
+        @fs.write_text(
           evidence + "/phase-\{phase_index}.wire.json",
           (
             {
@@ -263,7 +263,7 @@ async fn network_http_cookie_scenario(
           let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
           group.add_defer(() => server.close())
           group.spawn_bg(no_wait=true, () => {
-            server.run_forever((connection, _) => {
+            server.run_forever(connection => {
               let candidate = current.val == directory
               let destination = current.val
               let requests = if candidate {
@@ -294,7 +294,7 @@ async fn network_http_cookie_scenario(
                     b"CONNECT octets.example:80 HTTP/1.1",
                   )
                   connection.write(
-                    "HTTP/1.1 200 Connection Established\r\n\r\n",
+                    b"HTTP/1.1 200 Connection Established\r\n\r\n",
                   )
                   request = cookie_request_bytes(connection)
                 }
@@ -344,7 +344,7 @@ async fn network_http_cookie_scenario(
           }
           let original : Array[String] = @json.from_json(expected["args"])
           let args = original
-          let proxy = "http://127.0.0.1:" + server.addr.port().to_string()
+          let proxy = "http://127.0.0.1:" + server.local_addr().port.to_string()
           let result = network_request(
             observing,
             directory,
@@ -479,7 +479,7 @@ async fn network_http_cookie_scenario(
         Failure(detail) => Some(detail)
         error => raise error
       }
-      @fs.write_file(
+      @fs.write_text(
         evidence + "/phase-\{phase_index}.result.json",
         (
           { "passed": Json(failure is None), "error": @json.to_json(failure) } :

@@ -39,7 +39,7 @@ pub fn Destination::parse(
   let target = fields[2].trim(chars="[]").to_owned()
   if resolve {
     guard fields[0] != "" && fields[1] != "" else { raise error }
-    ignore(@address.IpAddr(target)) catch {
+    ignore(@socket.IpAddr(target)) catch {
       _ => raise error
     }
   }

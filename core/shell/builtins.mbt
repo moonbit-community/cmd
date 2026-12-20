@@ -134,12 +134,7 @@ async fn test_term(args : Array[String], context : Context) -> Bool {
           let a = test_mtime(left, context)
           let b = test_mtime(right, context)
           match (a, b) {
-            (Some((a_sec, a_ns)), Some((b_sec, b_ns))) =>
-              if operator == "-nt" {
-                a_sec > b_sec || (a_sec == b_sec && a_ns > b_ns)
-              } else {
-                a_sec < b_sec || (a_sec == b_sec && a_ns < b_ns)
-              }
+            (Some(a), Some(b)) => if operator == "-nt" { a > b } else { a < b }
             _ => false
           }
         }
@@ -397,7 +392,7 @@ async fn run_builtin(argv : Array[String], context : Context) -> Int32? {
           }
         }
       }
-      let source = @fs.read_file(path).text() catch {
+      let source = @fs.read_text(path) catch {
         err => return Some(builtin_error(context, ".: \{err}"))
       }
       let jobs = parse(source)

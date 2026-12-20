@@ -1,6 +1,6 @@
 ///|
 async test "public value filters follow all 57 independent generator and closure observations" {
-  guard @json.parse(@fs.read_file("engine/fixtures/evaluation.json").text())
+  guard @json.parse(@fs.read_text("engine/fixtures/evaluation.json"))
     is { "binary_sha256": String(binary), "cases": Array(cases), .. } else {
     fail("missing evaluation corpus")
   }

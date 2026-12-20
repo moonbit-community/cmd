@@ -19,7 +19,7 @@ async test "curl accepts EOF after a partial first field without delivering body
     @async.with_task_group(group => {
       let server = serve_raw_response(group, "HTTP/1.1 200 OK\r\nContent-Len")
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/",
+        "http://127.0.0.1:\{server.local_addr().port}/",
         DiscardOutput,
         options(),
       )
@@ -47,7 +47,7 @@ async test "curl rejects incomplete chunk framing and counts only delivered byte
         )
         try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             DiscardOutput,
             options(),
           )
@@ -79,9 +79,7 @@ async test "curl lazy files distinguish failed empty bodies from successful empt
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-curl-lazy-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       for
         (name, response, success) in [
           ("failed", "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n", false),
@@ -92,7 +90,7 @@ async test "curl lazy files distinguish failed empty bodies from successful empt
         let server = serve_raw_response(group, response)
         let actual_success = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -117,7 +115,7 @@ async test "curl lazy files distinguish failed empty bodies from successful empt
         assert_eq(actual_success, success)
         assert_eq(@fs.exists(path), success)
         if success {
-          assert_eq(@fs.read_file(path).binary(), b"")
+          assert_eq(@fs.read_binary(path), b"")
         }
       }
     })

@@ -61,10 +61,9 @@ async fn anchor(path : String) -> (String, StringView) {
 pub fn error_text(error : Error) -> String {
   match error {
     RealpathError(message) => message
-    @os_error.OSError(_) as error if error.is_ENOENT() =>
-      "No such file or directory"
-    @os_error.OSError(_) as error if error.is_ENOTDIR() => "Not a directory"
-    @os_error.OSError(_) as error if error.is_EACCES() => "Permission denied"
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
     _ => error.to_string()
   }
 }
@@ -109,8 +108,8 @@ pub async fn resolve_path(
     let needs_directory = end < end_of_path && !(existence is Missing)
     let candidate = append_path(current, part)
     let kind = @fs.kind(candidate, follow_symlink=strip) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() ||
-        (existence is Missing && error.is_ENOTDIR()) => {
+      @os_error.OsError(kind, ..) if kind is NotFound ||
+        (existence is Missing && kind is NotDirectory) => {
         if !optional {
           guard strip &&
             existence is AllButLast &&

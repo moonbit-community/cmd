@@ -67,17 +67,17 @@ async test "default words preserve whitespace and assignment expansions are sequ
 ///|
 async test "pathname expansion respects quotes cwd and hidden entries" {
   let directory = @fs.tmpdir(prefix="cmd-sh-glob-")
-  defer @fs.rmdir(directory, recursive=true)
-  @fs.write_file(directory + "/a.txt", "a")
-  @fs.write_file(directory + "/b.txt", "b")
-  @fs.write_file(directory + "/.hidden.txt", "hidden")
+  defer @fs.remove(directory, recursive=true)
+  @fs.write_text(directory + "/a.txt", "a")
+  @fs.write_text(directory + "/b.txt", "b")
+  @fs.write_text(directory + "/.hidden.txt", "hidden")
   let (status, output) = capture(
     "printf '<%s>' *.txt '*.txt'; printf data > out; test -s out",
     cwd=directory,
   )
   assert_eq(status, 0)
   assert_eq(output, "<a.txt><b.txt><*.txt>")
-  assert_eq(@fs.read_file(directory + "/out").text(), "data")
+  assert_eq(@fs.read_text(directory + "/out"), "data")
 }
 
 ///|
@@ -119,9 +119,9 @@ async test "ENV scalar expansion preserves path characters without shell tokeniz
 ///|
 async test "interactive ENV loads a literal filename and script sessions ignore it" {
   let directory = @fs.tmpdir(prefix="cmd-sh-startup-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let basename = "startup ' two  spaces.rc"
-  @fs.write_file(directory + "/" + basename, "STARTED=yes; PS1='loaded> '")
+  @fs.write_text(directory + "/" + basename, "STARTED=yes; PS1='loaded> '")
   let env = { "ENV": "${STARTUP_DIR}/" + basename, "STARTUP_DIR": directory }
   let session = Session::new(env~, interactive=true)
   session.load_startup()
@@ -145,7 +145,7 @@ async test "read consumes one line pipeline builtins preserve parent variables" 
 
 ///|
 async test "read protects escaped field separators" {
-  let reader = @io.MemoryReader(writer => writer.write("a\\ b c\\ d\n"))
+  let reader = @io.MemoryReader(writer => writer.write(b"a\\ b c\\ d\n"))
   defer reader.close()
   let session = Session::new(input=reader)
   assert_eq(session.feed("read FIRST REST"), Completed(0))

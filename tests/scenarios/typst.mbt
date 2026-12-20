@@ -1,15 +1,14 @@
 ///|
 async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
-  let source = @fs.read_file(
+  let source = @fs.read_text(
     @harness.repository_path("tests/fixtures/typst/rectangle.typ"),
-  ).text()
-  let svg = @fs.read_file(
+  )
+  let svg = @fs.read_text(
       @harness.repository_path("tests/fixtures/typst/rectangle.svg"),
     )
-    .text()
     .trim()
     .to_owned()
-  @fs.write_file(work + "/main.typ", source)
+  @fs.write_text(work + "/main.typ", source)
   let base = ["compile", "--ignore-system-fonts", "--creation-timestamp=0"]
   let result = scenario_run(
     work,
@@ -21,7 +20,7 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
   assert_eq(result.status, 0)
   assert_eq(result.stdout, b"")
   assert_eq(result.stderr, b"")
-  let pdf = @fs.read_file(work + "/out.pdf").binary()
+  let pdf = @fs.read_binary(work + "/out.pdf")
   assert_true(pdf.length() > 200)
   assert_eq(pdf[:5].to_owned(), b"%PDF-")
   let streamed = scenario_run(
@@ -34,7 +33,7 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
   assert_eq(streamed.status, 0)
   assert_eq(streamed.stderr, b"")
   assert_eq(streamed.stdout, pdf)
-  let deps = @json.parse(@fs.read_file(work + "/deps.json").text())
+  let deps = @json.parse(@fs.read_text(work + "/deps.json"))
   assert_eq(deps, ({ "inputs": ["main.typ"], "outputs": ["out.pdf"] } : Json))
   for (ppi, width, height) in [(72, 20, 10), (144, 40, 20)] {
     let image = scenario_run(
@@ -57,7 +56,7 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
       Bytes::from_array([0, 0, 0, height.to_byte()]),
     )
   }
-  @fs.write_file(
+  @fs.write_text(
     work + "/two.typ",
     source +
     "\n#pagebreak()\n#rect(width:20pt,height:10pt,fill:black,stroke:none)\n",
@@ -73,9 +72,10 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
   assert_eq(selected.stderr, b"")
   assert_eq(selected.stdout, b"")
   assert_false(@fs.exists(work + "/page-1.svg"))
-  assert_eq(@fs.read_file(work + "/page-2.svg").text(), svg)
-  assert_eq(@fs.read_file(work + "/main.typ").text(), source)
-  let failure_status = @async.with_task_group(group => {
+  assert_eq(@fs.read_text(work + "/page-2.svg"), svg)
+  assert_eq(@fs.read_text(work + "/main.typ"), source)
+  let mut failure_status = -1
+  @async.with_task_group(group => {
     let (consumer, stdout) = @process.read_from_process()
     consumer.close()
     let child = @harness.spawn(
@@ -89,10 +89,10 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
       stderr=@process.redirect_to_file(work + "/failed-output.stderr"),
       cancel_handler=@process.hard_cancel(),
     )
-    @async.with_timeout(10000, () => child.wait())
+    failure_status = @async.with_timeout(10000, () => child.wait())
   })
   assert_eq(failure_status, 1)
-  let failure_diagnostic = @fs.read_file(work + "/failed-output.stderr").text()
+  let failure_diagnostic = @fs.read_text(work + "/failed-output.stderr")
   assert_true(failure_diagnostic.contains("failed to write eval output"))
 
   @harness.assert_observation(
@@ -103,7 +103,7 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
       "deps": deps,
       "ppi_dimensions": true,
       "selected_page": 2,
-      "svg": @fs.read_file(work + "/page-2.svg").text(),
+      "svg": @fs.read_text(work + "/page-2.svg"),
       "source_retained": true,
     },
     {
@@ -129,16 +129,15 @@ async fn typst_artifacts_scenario(root : String, work : String) -> Unit {
 
 ///|
 async fn typst_watch_scenario(root : String, work : String) -> Unit {
-  let source = @fs.read_file(
+  let source = @fs.read_text(
     @harness.repository_path("tests/fixtures/typst/rectangle.typ"),
-  ).text()
-  let svg = @fs.read_file(
+  )
+  let svg = @fs.read_text(
       @harness.repository_path("tests/fixtures/typst/rectangle.svg"),
     )
-    .text()
     .trim()
     .to_owned()
-  @fs.write_file(work + "/main.typ", source)
+  @fs.write_text(work + "/main.typ", source)
   let output = work + "/watched.svg"
   let changed = svg.replace_all(old="#000000", new="#ff0000")
   let (reader_out, child_stdout) = @process.read_from_process()
@@ -146,8 +145,8 @@ async fn typst_watch_scenario(root : String, work : String) -> Unit {
   defer reader_out.close()
   defer reader_err.close()
   @async.with_task_group(group => {
-    let out_task = group.spawn(() => reader_out.read_all().binary())
-    let err_task = group.spawn(() => reader_err.read_all().binary())
+    let out_task = group.spawn(() => reader_out.read_all())
+    let err_task = group.spawn(() => reader_err.read_all())
     let child = @harness.spawn(
       group,
       @harness.command_program(),
@@ -162,15 +161,15 @@ async fn typst_watch_scenario(root : String, work : String) -> Unit {
       cancel_handler=@process.graceful_cancel(timeout=1000),
     )
     @async.with_timeout(10000, () => {
-      while !@fs.exists(output) || @fs.read_file(output).text() != svg {
+      while !@fs.exists(output) || @fs.read_text(output) != svg {
         @async.sleep(20)
       }
     })
     // Repeated writes avoid assuming an OS watcher registration timing window.
     // Success still requires the exact new document after the initial render.
     @async.with_timeout(10000, () => {
-      while @fs.read_file(output).text() != changed {
-        @fs.write_file(
+      while @fs.read_text(output) != changed {
+        @fs.write_text(
           work + "/main.typ",
           source.replace_all(old="fill: black", new="fill: rgb(\"#ff0000\")"),
         )
@@ -180,8 +179,8 @@ async fn typst_watch_scenario(root : String, work : String) -> Unit {
     child.cancel()
     @async.with_timeout(5000, () => {
       child.wait() |> ignore
-      @fs.write_file(work + "/stdout", out_task.wait())
-      @fs.write_file(work + "/stderr", err_task.wait())
+      @fs.write_binary(work + "/stdout", out_task.wait())
+      @fs.write_binary(work + "/stderr", err_task.wait())
     })
     if @async.platform is Windows {
       // Pipe EOF and the wrapper's exit are insufficient to prove that the
@@ -209,17 +208,13 @@ async fn typst_watch_scenario(root : String, work : String) -> Unit {
         fail("watch child retained its working directory: " + last_error.val)
       }
     }
-    assert_eq(@fs.read_file(output).text(), changed)
-    assert_eq(@fs.read_file(work + "/stdout").binary(), b"")
+    assert_eq(@fs.read_text(output), changed)
+    assert_eq(@fs.read_binary(work + "/stdout"), b"")
 
     @harness.assert_observation(
       "typst/watch",
       "typst",
-      {
-        "initial": svg,
-        "updated": @fs.read_file(output).text(),
-        "child_reaped": true,
-      },
+      { "initial": svg, "updated": @fs.read_text(output), "child_reaped": true },
       { "initial": svg, "updated": changed, "child_reaped": true },
     )
   })

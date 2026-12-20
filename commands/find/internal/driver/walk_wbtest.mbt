@@ -62,7 +62,7 @@ async test "daystart preserves time predicates parsed before the switch" {
 ///|
 async test "find prune and maxdepth avoid directory enumeration" {
   let root = @fs.tmpdir(prefix="mooncmd-find-descent")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let outputs : FindOutputs = { files: [], }
   for
     (parser, expression) in [
@@ -82,8 +82,8 @@ async test "find prune and maxdepth avoid directory enumeration" {
 ///|
 async test "find postorder enumerates only to descend or evaluate empty" {
   let root = @fs.tmpdir(prefix="mooncmd-find-postorder")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/child", "payload")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/child", "payload")
   let outputs : FindOutputs = { files: [], }
   let calls : Array[String] = []
   assert_false(
@@ -120,7 +120,7 @@ async test "find postorder enumerates only to descend or evaluate empty" {
 ///|
 async test "find evaluates children in filesystem enumeration order" {
   let root = @fs.tmpdir(prefix="mooncmd-find-order")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   for name in ["z", "a", "m"] {
     @fs.mkdir(root + "/" + name)
   }

@@ -7,7 +7,7 @@ fn usage() -> String {
 async fn main {
   run_driver() catch {
     error => {
-      @stdio.stderr.write("infrastructure: " + error.to_string() + "\n")
+      @stdio.stderr.text.write("infrastructure: " + error.to_string() + "\n")
       @env.exit(1)
     }
   }
@@ -43,7 +43,7 @@ async fn run_driver() -> Unit {
   }
   let oracle_options = @harness.parse_oracle_options(@env.args()[1:]) catch {
     error => {
-      @stdio.stderr.write(error.to_string() + "\n" + usage() + "\n")
+      @stdio.stderr.text.write(error.to_string() + "\n" + usage() + "\n")
       @env.exit(2)
       return
     }
@@ -104,7 +104,7 @@ async fn run_driver() -> Unit {
   let (manifest, selected, required_oracle_profiles, coordinates) = try {
     let registry = @catalog.load(registry_path)
     let manifest : Manifest = @json.from_json(
-      @json.parse(@fs.read_file(manifest_path).text()),
+      @json.parse(@fs.read_text(manifest_path)),
     )
     let eligible = if published is Some(_) {
       Map::from_iter(
@@ -173,7 +173,7 @@ async fn run_driver() -> Unit {
     (manifest, selected, oracle_profiles(selected, owners), coordinates)
   } catch {
     error => {
-      @stdio.stderr.write(error.to_string() + "\n")
+      @stdio.stderr.text.write(error.to_string() + "\n")
       @env.exit(2)
       return
     }
@@ -200,7 +200,7 @@ async fn run_driver() -> Unit {
     return
   }
   let bin_root = @fs.realpath(wasm_root) catch { _ => wasm_root }
-  @fs.mkdir(report_dir, recursive=true, allow_exist=true)
+  @fs.mkdir(report_dir, recursive=true, allow_existing=true)
   report_dir = @fs.realpath(report_dir)
   for
     file in [
@@ -221,13 +221,13 @@ async fn run_driver() -> Unit {
         "prepared_at_ms": @async.now(),
       } : Json).stringify(indent=2) +
     "\n"
-  @fs.write_file(
+  @fs.write_text(
     report_dir + "/selected-cases.json",
     definition_text,
     create_mode=CreateNew,
   )
   if published is Some(_) {
-    @fs.write_file(
+    @fs.write_text(
       report_dir + "/resolved-coordinates.json",
       Json(coordinates).stringify(indent=2) + "\n",
       create_mode=CreateNew,
@@ -458,7 +458,7 @@ async fn finish_run(
   stage_durations : Map[String, Int64],
   reports : Array[@harness.CaseReport],
 ) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     report_dir + "/stages.json",
     ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
     create_mode=CreateNew,

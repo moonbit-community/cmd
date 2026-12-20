@@ -109,7 +109,7 @@ fn idna_decode(label : String) -> String raise HostNameError {
     }) else {
     raise InvalidName
   }
-  let payload = label[4:].to_owned()
+  let payload = label[4:]
   if payload.rev_find("-") is Some(index) &&
     (index == 0 || index + 1 == payload.length()) {
     raise InvalidName
@@ -121,7 +121,10 @@ fn idna_decode(label : String) -> String raise HostNameError {
 
 ///|
 fn idna_encode(label : String) -> String raise HostNameError {
-  "xn--" + (@punycode.encode(label) catch { _ => raise InvalidName })
+  let output = StringBuilder(capacity=label.length() + 4)
+  output.write_string("xn--")
+  ignore(@punycode.encode_to(label, output) catch { _ => raise InvalidName })
+  output.to_string()
 }
 
 ///|

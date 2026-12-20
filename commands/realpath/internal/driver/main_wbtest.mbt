@@ -11,9 +11,9 @@ test "realpath options parse existing and zero modes" {
 ///|
 async test "realpath resolves an existing file and rejects a missing path" {
   let root = @fs.tmpdir(prefix="mooncmd-realpath")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let file_path = root + "/entry"
-  @fs.write_file(file_path, b"")
+  @fs.write_binary(file_path, b"")
   let expected = @fs.realpath(file_path)
   assert_eq(resolve(file_path, Existing, Physical), expected)
   try resolve(root + "/missing", Existing, Physical) catch {

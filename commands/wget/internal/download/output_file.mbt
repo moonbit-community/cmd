@@ -12,21 +12,9 @@ async fn open_unique_numbered_output(path : String) -> (String, @fs.File) {
       path + "." + suffix.to_string()
     }
     let file = @fsops.open_output(candidate, CreateNew) catch {
-      @os_error.OSError(_) as err if err.is_EEXIST() => continue
+      @os_error.OsError(AlreadyExists, ..) => continue
       err => raise err
     }
     return (candidate, file)
-  }
-}
-
-///|
-async fn cleanup_file_if_exists(path : String) -> Unit {
-  try @fs.kind(path, follow_symlink=false) catch {
-    @os_error.OSError(_) as err if err.is_ENOENT() => return
-    err => raise err
-  } noraise {
-    Directory =>
-      raise @fsops.FsOpError("temporary path is a directory: '\{path}'")
-    _ => @fs.remove(path)
   }
 }

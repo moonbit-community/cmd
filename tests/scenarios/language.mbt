@@ -25,13 +25,13 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
     let out_trace = work + "/../language.stdout.bin"
     let err_trace = work + "/../language.stderr.bin"
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write("value=$(case x in\n")
+    writer.text.write("value=$(case x in\n")
     scenario_read_exact(stderr, err_trace, "C> ")
-    writer.write("x)\n")
+    writer.text.write("x)\n")
     scenario_read_exact(stderr, err_trace, "C> ")
-    writer.write("printf case-ok;;\n")
+    writer.text.write("printf case-ok;;\n")
     scenario_read_exact(stderr, err_trace, "C> ")
-    writer.write("esac); printf '<%s>' \"$value\"\n")
+    writer.text.write("esac); printf '<%s>' \"$value\"\n")
     scenario_read_exact(
       stdout,
       out_trace,
@@ -39,11 +39,11 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/language-case-continuation",
     )
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write("a=2; : $((a+=3))\n")
+    writer.text.write("a=2; : $((a+=3))\n")
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write("value=`printf '%s' \\\n")
+    writer.text.write("value=`printf '%s' \\\n")
     scenario_read_exact(stderr, err_trace, "C> ")
-    writer.write(" ready`; printf '%s|%s\\n' \"$a\" \"$value\"\n")
+    writer.text.write(" ready`; printf '%s|%s\\n' \"$a\" \"$value\"\n")
     scenario_read_exact(
       stdout,
       out_trace,
@@ -51,13 +51,13 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/language-backtick-state",
     )
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write(
+    writer.text.write(
       "copy() { while IFS= read -r line; do printf '%s\\n' \"$line\"; done; }; copy <<EOF\n",
     )
     scenario_read_exact(stderr, err_trace, "C> ")
-    writer.write("$a|$(printf body)|$((a+1))\n")
+    writer.text.write("$a|$(printf body)|$((a+1))\n")
     scenario_read_exact(stderr, err_trace, "C> ")
-    writer.write("EOF\n")
+    writer.text.write("EOF\n")
     scenario_read_exact(
       stdout,
       out_trace,
@@ -65,7 +65,7 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/language-heredoc-state",
     )
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write("printf before; : $((1/0))\n")
+    writer.text.write("printf before; : $((1/0))\n")
     scenario_read_exact(
       stdout,
       out_trace,
@@ -78,7 +78,7 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
       "sh: arithmetic division by zero\nP> ",
       assertion_id="sh/language-arithmetic-recovery",
     )
-    writer.write("printf '%s|%s\\n' \"$?\" \"$a\"\n")
+    writer.text.write("printf '%s|%s\\n' \"$?\" \"$a\"\n")
     scenario_read_exact(
       stdout,
       out_trace,
@@ -86,7 +86,7 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/language-preserved-status",
     )
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write(
+    writer.text.write(
       "a=parent; printf 'child\\n' | read a; printf '%s\\n' \"$a\"\n",
     )
     scenario_read_exact(
@@ -96,9 +96,9 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
       assertion_id="sh/language-pipeline-scope",
     )
     scenario_read_exact(stderr, err_trace, "P> ")
-    writer.write("test bad -eq 1\n")
+    writer.text.write("test bad -eq 1\n")
     scenario_read_exact(stderr, err_trace, "sh: test: integer expected\nP> ")
-    writer.write("printf 'recovered:%s\\n' \"$?\"\n")
+    writer.text.write("printf 'recovered:%s\\n' \"$?\"\n")
     scenario_read_exact(
       stdout,
       out_trace,
@@ -108,8 +108,8 @@ async fn shell_language_session_scenario(root : String, work : String) -> Unit {
     scenario_read_exact(stderr, err_trace, "P> ")
     writer.close()
     let status = child.wait()
-    let trailing_output = stdout.read_all().binary()
-    let trailing_error = stderr.read_all().binary()
+    let trailing_output = stdout.read_all()
+    let trailing_error = stderr.read_all()
     assert_eq(status, 0)
     assert_eq(trailing_output, b"")
     assert_eq(trailing_error, b"")
@@ -172,7 +172,7 @@ async fn shell_merged_child_scenario(root : String, work : String) -> Unit {
     ],
     cwd=work,
   )
-  let actual = @fs.read_file(work + "/2").binary()
+  let actual = @fs.read_binary(work + "/2")
   assert_eq(result.status, 0)
   assert_eq(result.stdout, b"|2")
   assert_eq(result.stderr, b"")
@@ -193,8 +193,8 @@ async fn shell_merged_child_scenario(root : String, work : String) -> Unit {
 
 ///|
 async fn make_recursive_language_scenario(root : String, work : String) -> Unit {
-  @fs.write_file(work + "/Makefile", "all:\n\t@$(MAKE) -f Child.mk\n")
-  @fs.write_file(
+  @fs.write_text(work + "/Makefile", "all:\n\t@$(MAKE) -f Child.mk\n")
+  @fs.write_text(
     work + "/Child.mk",
     "all:\n\t@printf '%s|%s|<%s>|<%s>\\n' '$(MAKELEVEL)' \"$$MAKELEVEL\" '$(VALUE)' '$(-X)'\n\t@printf done > marker\n",
   )
@@ -206,7 +206,7 @@ async fn make_recursive_language_scenario(root : String, work : String) -> Unit 
     cwd=work,
     extra_env={ "MAKELEVEL": "0", "MAKEFLAGS": "" },
   )
-  let marker = @fs.read_file(work + "/marker").text()
+  let marker = @fs.read_text(work + "/marker")
   assert_eq(result.status, 0)
   assert_eq(result.stdout, b"1|2|<$MARK>|<two words>\n")
   assert_eq(result.stderr, b"")

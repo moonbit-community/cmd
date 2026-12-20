@@ -15,7 +15,7 @@ async fn main {
   let declarations : Array[Metadata] = []
   for command in commands {
     let metadata : Metadata = @json.from_json(
-      @json.parse(@fs.read_file("commands/" + command + "/options.json").text()),
+      @json.parse(@fs.read_text("commands/" + command + "/options.json")),
     )
     validate(metadata)
     validate_help(metadata)

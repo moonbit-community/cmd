@@ -67,6 +67,8 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 ## Notes
 
+If writing a new member fails, cleanup removes its incomplete file and leaves directories in place.
+
 `-o` replaces regular files. `-u` extracts new or newer files and `-f` updates existing files only. `-B` streams replaced data to a new `~` name, even when the old file exceeds the archive size limit. An occupied backup name stops replacement. The input archive and its detectable hard links are protected. Comparisons use the archive timestamp but extraction leaves the host creation time. `-U` escapes non-ASCII names. Only UTF-8 input and unencrypted archives are supported.
 
 Quote member patterns in the shell. Wildcards `*` and `?` can cross `/`.

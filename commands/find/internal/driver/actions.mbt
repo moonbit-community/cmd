@@ -12,12 +12,12 @@ async fn run_find_child(
   }
   if trace {
     let words = argv.map(@quoting.locale_word).join(" ")
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "DebugExec: launching process (argc=\{argv.length()}): \{words}\n",
     )
   }
   let mut code = 0
-  @core_async.with_task_group(group => {
+  @async.with_task_group(group => {
     let child = @child_process.spawn(
       group,
       program,
@@ -31,13 +31,13 @@ async fn run_find_child(
     )
     code = child.wait()
     if trace && code >= 0 {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "DebugExec: process (PID=\{child.pid}) terminated with exit status: \{code}\n",
       )
     }
   }) catch {
-    @file_error.OsError(_, ..) as error => {
-      @stdio.stderr.write(
+    @os_error.OsError(_, ..) as error => {
+      @stdio.stderr.text.write(
         "find: \{@quoting.locale_word(program)}: \{find_error_message(error)}\n",
       )
       return false
@@ -45,7 +45,7 @@ async fn run_find_child(
     error => raise error
   }
   if code < 0 {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "find: \{@quoting.locale_word(program)} terminated by signal \{-code}\n",
     )
   }
@@ -83,8 +83,8 @@ async fn Action::execute(
     Quit => raise QuitWalk
     Exec(command, mode, in_dir~) => {
       if mode is Confirm {
-        @stdio.stderr.write("< \{command[0]} ... \{entry.path} > ? ")
-        guard @binary_stdio.stdin.read_until(b"\n") is Some(reply) &&
+        @stdio.stderr.text.write("< \{command[0]} ... \{entry.path} > ? ")
+        guard @stdio.stdin.read_until(b"\n") is Some(reply) &&
           !reply.is_empty() &&
           reply[0] is (b'y' | b'Y') else {
           return false
@@ -128,24 +128,23 @@ async fn Action::execute(
       }
       try {
         if entry.kind == Some(Directory) {
-          @fs.rmdir(entry.path)
+          @dir.remove(entry.path)
           if entry.directory is Some(directory) {
             directory.state = Unread
           }
         } else {
           @fs.remove(entry.path) catch {
-            @os_error.OSError(21, ..) if !(@async.platform is Windows) =>
-              @fs.rmdir(entry.path)
+            @os_error.OsError(_, raw_code=21, ..) if !(@async.platform
+              is Windows) => @dir.remove(entry.path)
             err => raise err
           }
         }
         true
       } catch {
-        @os_error.OSError(_) as error if entry.ignore_race && error.is_ENOENT() =>
-          true
-        @os_error.OSError(_) as error => {
+        @os_error.OsError(NotFound, ..) if entry.ignore_race => true
+        @os_error.OsError(_, ..) as error => {
           entry.failed = true
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "find: cannot delete \{@quoting.locale_word(entry.path)}: \{find_os_message(error)}\n",
           )
           false
@@ -161,12 +160,12 @@ async fn FindEvaluation::write_entry(
   self : FindEvaluation,
   style : @expression.PrintStyle,
   entry : Entry,
-  out : &@io.Writer,
+  out : &@io.BinaryWriter,
   buffered : @stream.BlockWriter?,
 ) -> Bool {
   match style {
     Path(zero~) => {
-      out.write(entry.path + (if zero { "\u0000" } else { "\n" }))
+      out.write(@utf8.encode(entry.path + (if zero { "\u0000" } else { "\n" })))
       true
     }
     Formatted(parts) => entry.print_format(parts, out, buffered, self)

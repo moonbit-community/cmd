@@ -12,19 +12,20 @@ struct MetadataObservation {
 // exits. Reading its remaining bytes detects even a partial stdin consumption.
 async fn metadata_observer(args : ArrayView[String]) -> Unit {
   guard args.length() > 0 else { fail("metadata observer requires a command") }
-  let (status, output, errors) = @process.collect_output(
+  let result = @process.run(
     args[0],
     args[1:],
-    stdin=@stdio.stdin,
+    stdin=Stdin,
+    stdout=Collect,
+    stderr=Collect,
   )
-  let remaining = @stdio.stdin.read_all()
   let observation : Json = {
-    "status": status,
-    "stdout": @utf8.decode(output.binary()),
-    "stderr": @utf8.decode(errors.binary()),
-    "unread": @utf8.decode(remaining.binary()),
+    "status": result.exit_code,
+    "stdout": result.stdout_text(),
+    "stderr": result.stderr_text(),
+    "unread": @stdio.stdin.text.read_all(),
   }
-  @stdio.stdout.write(observation.stringify())
+  @stdio.stdout.text.write(observation.stringify())
 }
 
 ///|
@@ -59,7 +60,7 @@ async fn invocation(
   )
   let unread = observation.unread == @harness.METADATA_STDIN
   if !unread {
-    @fs.write_file(
+    @fs.write_binary(
       evidence + "/" + probe + ".stdin-remaining.bin",
       @utf8.encode(observation.unread),
     )
@@ -69,9 +70,9 @@ async fn invocation(
     stdout: @utf8.encode(observation.stdout),
     stderr: @utf8.encode(observation.stderr),
   }
-  @fs.write_file(evidence + "/" + probe + ".stdout.bin", actual.stdout)
-  @fs.write_file(evidence + "/" + probe + ".stderr.bin", actual.stderr)
-  @fs.write_file(
+  @fs.write_binary(evidence + "/" + probe + ".stdout.bin", actual.stdout)
+  @fs.write_binary(evidence + "/" + probe + ".stderr.bin", actual.stderr)
+  @fs.write_text(
     evidence + "/" + probe + ".status.txt",
     actual.status.to_string(),
   )
@@ -293,7 +294,7 @@ async fn metadata_reports(
     )
   }
   if reports.all(row => row.result == "pass") {
-    @fs.rmdir(evidence, recursive=true) catch {
+    @fs.remove(evidence, recursive=true) catch {
       error => {
         reports[0] = {
           ..generic,

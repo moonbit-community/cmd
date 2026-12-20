@@ -62,11 +62,11 @@ async fn check_runtime_policy(
   failures : Array[String],
 ) -> Unit {
   let input = root_path(run.work, "policy/runtime-input")
-  @fs.write_file(input, b"policy-fixture\n")
+  @fs.write_binary(input, b"policy-fixture\n")
   let zero = root_path(run.work, "policy/runtime-zero")
-  @fs.write_file(zero, b"second\x00first\x00first\x00")
+  @fs.write_binary(zero, b"second\x00first\x00first\x00")
   let list = root_path(run.work, "policy/runtime-list")
-  @fs.write_file(list, @utf8.encode("policy/runtime-input\u0000"))
+  @fs.write_binary(list, @utf8.encode("policy/runtime-input\u0000"))
   expect_denied(run, "deny-all.json", "cat", [input], None, failures)
   expect_allowed(run, "cat", [input], b"policy-fixture\n", failures)
   expect_denied(
@@ -175,7 +175,7 @@ async fn check_runtime_policy(
     failures,
   )
   let fragments = @fs.tmpdir(prefix="cli-resource-policy-")
-  defer cleanup_compat_fixture(fragments)
+  defer @dir.remove(fragments, recursive=true)
   for
     (command, args) in [
       ("column", ["-t"]),

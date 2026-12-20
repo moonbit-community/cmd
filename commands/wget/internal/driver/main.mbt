@@ -9,8 +9,8 @@ priv enum LogDestination {
 async fn LogDestination::write(self : LogDestination, text : String) -> Unit {
   match self {
     LogDisabled => ()
-    LogStderr => @stdio.stderr.write(text)
-    LogFile(file) => file.write(text)
+    LogStderr => @stdio.stderr.text.write(text)
+    LogFile(file) => file.text.write(text)
   }
 }
 
@@ -48,9 +48,9 @@ async fn open_log(options : Options) -> LogDestination {
 ///|
 async fn read_url_file(path : String, options : Options) -> Array[String] {
   let text = if path == "-" {
-    @stdio.stdin.read_all().text()
+    @stdio.stdin.text.read_all()
   } else {
-    @fs.read_file(path).text()
+    @fs.read_text(path)
   }
   let urls : Array[String] = []
   if options.html_input {
@@ -82,16 +82,16 @@ async fn run(
   lookup_env~ : (String) -> String? = @env.get_env_var,
 ) -> Int32 {
   if options.version {
-    @stdio.stdout.write("wget \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("wget \{MODULE_VERSION}\n")
     return 0
   }
   if options.help {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return 0
   }
   let log = open_log(options) catch {
     err => {
-      @stdio.stderr.write("wget: cannot open log file: \{err}\n")
+      @stdio.stderr.text.write("wget: cannot open log file: \{err}\n")
       return 3
     }
   }
@@ -117,7 +117,7 @@ async fn run(
     options.timestamping = false
   }
   if options.continue_download && options.start_pos is Some(_) {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "Specifying both --start-pos and --continue is not recommended; --continue will be disabled.\n",
     )
     options.continue_download = false
@@ -219,7 +219,7 @@ async fn run(
         if options.links is Some(policy) &&
           (depth < policy.depth || policy.requisites) &&
           html {
-          let text = @utf8.decode_lossy(@fs.read_file(path).binary())
+          let text = @utf8.decode_lossy(@fs.read_binary(path))
           queue.add_links(
             text,
             response.effective_url,
@@ -268,38 +268,38 @@ async fn run(
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
   if metadata_args is ["--version" | "-V"] {
-    @stdio.stdout.write("wget \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("wget \{MODULE_VERSION}\n")
     return
   }
   if metadata_args is ["--help" | "-h"] {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let options = parse_options(configured_arguments(@env.args()[1:])) catch {
     ShowUsage => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "Usage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n",
       )
       @env.exit(2)
       return
     }
     InvocationError(message) => {
-      @stdio.stderr.write(message + "\n")
+      @stdio.stderr.text.write(message + "\n")
       @env.exit(1)
       return
     }
     UsageError(message) => {
-      @stdio.stderr.write("wget: \{message}\n")
+      @stdio.stderr.text.write("wget: \{message}\n")
       @env.exit(2)
       return
     }
     ConfigError(status, message) => {
-      @stdio.stderr.write("wget: " + message + "\n")
+      @stdio.stderr.text.write("wget: " + message + "\n")
       @env.exit(status)
       return
     }
     error => {
-      @stdio.stderr.write("wget: " + error.to_string() + "\n")
+      @stdio.stderr.text.write("wget: " + error.to_string() + "\n")
       @env.exit(2)
       return
     }

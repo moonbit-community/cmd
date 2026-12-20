@@ -1,15 +1,14 @@
 ///|
-fn pipe_writer_closed(error : Error) -> Bool {
+fn pipe_writer_closed(error : @io.WriterError) -> Bool {
   match error {
-    @os_error.OSError(code, context~) =>
-      context == "@process.WriteToProcess::write()" &&
-      (if @async.platform is Windows {
+    TransportError(@os_error.OsError(_, raw_code=code, ..), ..) =>
+      if @async.platform is Windows {
         // Raw Win32 ERROR_BROKEN_PIPE and ERROR_NO_DATA from the async SDK.
         code == 109 || code == 232
       } else {
         // POSIX EPIPE on the supported Unix tool hosts.
         code == 32
-      })
+      }
     _ => false
   }
 }
@@ -29,7 +28,7 @@ async fn measure_invocation_pipe(
     source,
     offset,
     length,
-  ) => source.read_exactly_at(length, position=offset),
+  ) => source.at(offset).read_exactly(length),
 ) -> ProcessObservation {
   guard chunk_bytes > 0 && chunk_bytes <= 1048576 else {
     fail("pipe producer chunk_bytes must be between 1 and 1048576")
@@ -41,33 +40,28 @@ async fn measure_invocation_pipe(
   defer errors.close()
   let status : Ref[Int32?] = Ref(None)
   let cleanup_error : Ref[String?] = Ref(None)
-  let mut write_error : Error? = None
+  let mut write_error : @io.WriterError? = None
   let started = @bench.monotonic_clock_start()
   let mut error : String? = None
   let finished = @async.with_timeout_opt(timeout_ms, () => {
     let source = @fs.open(invocation.stdin_path, mode=ReadOnly)
     defer source.close()
     let size = source.size()
-    // Open the source before creating temporary process input. Missing sources
-    // then fail without leaving an unconsumed temporary read descriptor.
-    let (input, writer) = @process.write_to_process()
-    // Keep these handles alive until task-group cancellation has joined
-    // pending IO, following the ownership in testkit/deadline.
-    defer writer.close()
     @async.with_task_group(group => {
       let child = @process.spawn(
         group,
         invocation.program,
         invocation.args,
-        stdin=input,
-        stdout=output,
-        stderr=errors,
+        stdin=FeedFromParent,
+        stdout=Shared(output),
+        stderr=Shared(errors),
         cwd=invocation.cwd[:],
         extra_env=invocation.environment,
         no_console_window=true,
         no_wait=true,
         cancel_handler=@process.hard_cancel(),
       )
+      let writer = child.stdin
       group.add_defer(() => {
         writer.close()
         child.cancel()
@@ -123,7 +117,9 @@ async fn measure_invocation_pipe(
     if !(allow_early_close &&
       status.val == Some(0) &&
       pipe_writer_closed(failure)) {
-      error = Some("pipe producer write failed: " + failure.to_string())
+      error = Some(
+        "pipe producer write failed: " + (failure : Error).to_string(),
+      )
     }
   }
   {

@@ -12,7 +12,7 @@ async fn ascii_reversal_expected(source : String, target : String) -> Bool {
   let buffer = FixedArray::make(65536, b'\x00')
   let bytes = buffer.unsafe_reinterpret_as_bytes()
   let record : Array[Byte] = []
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     for byte in bytes[:count] {
       if byte.to_int() > 127 {
         output.close()

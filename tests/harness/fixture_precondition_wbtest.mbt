@@ -16,7 +16,7 @@ fn readability_fixture(readable : Bool) -> Case raise {
 ///|
 async test "fixture readability prerequisites are checked before execution" {
   let root = @fs.tmpdir(prefix="mooncmd-readable-precondition")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   prepare_fixture(root, readability_fixture(true))
   let detail = try {
     prepare_fixture(root, readability_fixture(false))
@@ -31,7 +31,7 @@ async test "fixture readability prerequisites are checked before execution" {
 ///|
 async test "failed readability prerequisites remain fixture infrastructure failures" {
   let root = @fs.tmpdir(prefix="mooncmd-readable-report")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let fixture = {
     ..readability_fixture(false),
     comparison: Some("contract"),
@@ -52,7 +52,7 @@ async test "failed readability prerequisites remain fixture infrastructure failu
 ///|
 async test "implicit directory declarations preserve creation modes and reject mode overrides" {
   let root = @fs.tmpdir(prefix="mooncmd-parent-declaration-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  defer @fs.remove(root, recursive=true)
   let fixture : Case = @json.from_json({
     "id": "parent-declaration",
     "command": "find",
@@ -67,7 +67,7 @@ async test "implicit directory declarations preserve creation modes and reject m
   })
   prepare_fixture(root, fixture)
   assert_true(@fs.kind(root + "/parent", follow_symlink=false) is Directory)
-  assert_eq(@fs.read_file(root + "/parent/child").text(), "retained")
+  assert_eq(@fs.read_text(root + "/parent/child"), "retained")
   let overridden = {
     ..fixture,
     files: [{ ..fixture.files[1], mode: Some(0o777), }],
@@ -79,7 +79,7 @@ async test "implicit directory declarations preserve creation modes and reject m
     error => error.to_string()
   }
   assert_true(detail.contains("cannot override its creation mode"))
-  assert_eq(@fs.read_file(root + "/parent/child").text(), "retained")
+  assert_eq(@fs.read_text(root + "/parent/child"), "retained")
 }
 
 ///|
@@ -93,7 +93,7 @@ let fixture_unix_epoch : Int64 = if @async.platform is Windows {
 ///|
 async test "paired fixture trees retain independent bytes, root templates and timestamp order" {
   let root = @fs.tmpdir(prefix="mooncmd-paired-fixtures-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let a = root + "/candidate"
   let b = root + "/oracle"
   let fixture : Case = @json.from_json({
@@ -129,28 +129,31 @@ async test "paired fixture trees retain independent bytes, root templates and ti
   assert_eq(requests, [2, 2])
   for work in [a, b] {
     let data = work + "/parent/金 [a]'.bin"
-    assert_eq(@fs.atime(data).0, fixture_unix_epoch + 946684800L)
-    assert_eq(@fs.mtime(data).0, fixture_unix_epoch + 946684800L)
-    assert_eq(@fs.mtime(work + "/parent").0, fixture_unix_epoch + 978307200L)
-    assert_eq(@fs.read_file(data).binary(), b"\x00\xff")
-    assert_eq(@fs.read_file(work + "/here").text(), work + "\nhttp://local")
-    assert_eq(@fs.read_file(work + "/url").text(), "http://local")
+    assert_eq(@fs.atime(data).sec(), fixture_unix_epoch + 946684800L)
+    assert_eq(@fs.mtime(data).sec(), fixture_unix_epoch + 946684800L)
+    assert_eq(
+      @fs.mtime(work + "/parent").sec(),
+      fixture_unix_epoch + 978307200L,
+    )
+    assert_eq(@fs.read_binary(data), b"\x00\xff")
+    assert_eq(@fs.read_text(work + "/here"), work + "\nhttp://local")
+    assert_eq(@fs.read_text(work + "/url"), "http://local")
   }
-  @fs.write_file(a + "/parent/金 [a]'.bin", "changed")
-  assert_eq(@fs.read_file(b + "/parent/金 [a]'.bin").binary(), b"\x00\xff")
+  @fs.write_text(a + "/parent/金 [a]'.bin", "changed")
+  assert_eq(@fs.read_binary(b + "/parent/金 [a]'.bin"), b"\x00\xff")
 }
 
 ///|
 async test "concurrent timestamp requests retain their own responses after an invalid date" {
   let root = @fs.tmpdir(prefix="mooncmd-time-requests-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let file : FixtureFile = @json.from_json({
     "path": "first",
     "mtime": "200001010000.00",
   })
   let fixture = { ..readability_fixture(true), files: [file], }
-  @fs.write_file(root + "/first", "")
-  @fs.write_file(root + "/second", "")
+  @fs.write_text(root + "/first", "")
+  @fs.write_text(root + "/second", "")
   with_fixture_timestamps([fixture], set_times => {
     try set_times([root + "/first"], None, Some("invalid")) catch {
       error =>
@@ -167,9 +170,9 @@ async test "concurrent timestamp requests retain their own responses after an in
       ]),
     )
   })
-  assert_eq(@fs.atime(root + "/first").0, fixture_unix_epoch + 915148800L)
-  assert_eq(@fs.mtime(root + "/first").0, fixture_unix_epoch + 946684800L)
-  assert_eq(@fs.mtime(root + "/second").0, fixture_unix_epoch + 978307200L)
+  assert_eq(@fs.atime(root + "/first").sec(), fixture_unix_epoch + 915148800L)
+  assert_eq(@fs.mtime(root + "/first").sec(), fixture_unix_epoch + 946684800L)
+  assert_eq(@fs.mtime(root + "/second").sec(), fixture_unix_epoch + 978307200L)
 }
 
 ///|

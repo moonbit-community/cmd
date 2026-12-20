@@ -1,9 +1,9 @@
 ///|
 async test "test size follows final links and rejects broken and cyclic targets" {
   let root = @fs.tmpdir(prefix="cmd-sh-size-links-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/empty", "")
-  @fs.write_file(root + "/full", "payload")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/empty", "")
+  @fs.write_text(root + "/full", "payload")
   for
     (name, target) in [
       ("empty-link", "empty"),
@@ -53,10 +53,10 @@ async test "test size follows final links and rejects broken and cyclic targets"
 async test "test size preserves POSIX intermediate symlinks before parent components" {
   guard !(@async.platform is Windows) else { return }
   let root = @fs.tmpdir(prefix="cmd-sh-size-parent-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/real/nested", recursive=true)
-  @fs.write_file(root + "/marker", "")
-  @fs.write_file(root + "/real/marker", "payload")
+  @fs.write_text(root + "/marker", "")
+  @fs.write_text(root + "/real/marker", "payload")
   @fs.symlink(root + "/alias", target="real/nested")
   @fs.symlink(root + "/file-link", target="real/marker")
   let errors = CaptureBuffer::new()
@@ -117,9 +117,9 @@ async test "test size preserves POSIX intermediate symlinks before parent compon
 async test "test size uses metadata without opening an unreadable regular file" {
   guard !(@async.platform is Windows) else { return }
   let root = @fs.tmpdir(prefix="cmd-sh-size-permissions-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/opaque"
-  @fs.write_file(path, "payload")
+  @fs.write_text(path, "payload")
   @fs.chmod(path, 0)
   defer @async.protect_from_cancel(() => @fs.chmod(path, 0o600))
   assert_false(@fs.can_read(path), msg="unreadable-file precondition")
@@ -132,11 +132,11 @@ async test "test size uses metadata without opening an unreadable regular file" 
 ///|
 async test "test size preserves directory capability errors through expressions and sessions" {
   let root = @fs.tmpdir(prefix="cmd-sh-size-directory-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/directory")
   @fs.symlink(root + "/link", target="directory", force_symlink=true)
   let available = try @fs.file_size(root + "/directory") catch {
-    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP => None
+    @os_error.OsError(OperationNotSupported, ..) => None
     error => raise error
   } noraise {
     size => Some(size)

@@ -68,24 +68,24 @@ async fn observe_transfer(
     }
     @download.ResponseStarted(..) =>
       if show_progress && !compact {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "  % Total    % Received  Average Speed   Time    Time     Time  Current\n",
         )
       }
     @download.Progress(received~, content_length~) if show_progress => {
       if compact {
         if interactive {
-          @stdio.stderr.write("#")
+          @stdio.stderr.text.write("#")
         }
         return
       }
       let text = progress_text(received, content_length, interactive, false)
       if text != "" {
-        @stdio.stderr.write(text)
+        @stdio.stderr.text.write(text)
       }
     }
     @download.Completed(received~, content_length~) if show_progress =>
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         if compact {
           "######################################################################## 100.0%\n"
         } else {
@@ -110,7 +110,9 @@ async fn transfer_one(
   let scheme = url.split(":").next().unwrap().to_lower().to_owned()
   if options.schemes is Some(allowed) && !allowed.contains(scheme) {
     if options.global.report_errors() {
-      @stdio.stderr.write("curl: (1) Protocol \"" + scheme + "\" is disabled\n")
+      @stdio.stderr.text.write(
+        "curl: (1) Protocol \"" + scheme + "\" is disabled\n",
+      )
     }
     return 1
   }
@@ -191,7 +193,7 @@ async fn transfer_one(
           other => (37, other.to_string())
         }
         if !message.is_empty() && options.global.report_errors() {
-          @stdio.stderr.write("curl: (\{code}) \{message}\n")
+          @stdio.stderr.text.write("curl: (\{code}) \{message}\n")
         }
         return code
       }
@@ -209,7 +211,7 @@ async fn transfer_one(
       let query = query_text(data[:end]) catch {
         _ => {
           if options.global.report_errors() {
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "curl: (3) URL rejected: Malformed input to a URL function\n",
             )
           }
@@ -234,7 +236,7 @@ async fn transfer_one(
       let parsed = @netops.parse_absolute_url(url) catch { _ => return "/" }
       parsed.request_target()
     })
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "> " +
       info.verb +
       " " +
@@ -250,18 +252,18 @@ async fn transfer_one(
 ///|
 async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
   if options.version {
-    @stdio.stdout.write("curl \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("curl \{MODULE_VERSION}\n")
     return 0
   }
   if options.help {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return 0
   }
   if options.urls.is_empty() {
     if @env.args().length() > 1 {
-      @stdio.stderr.write("curl: (2) no URL specified\n")
+      @stdio.stderr.text.write("curl: (2) no URL specified\n")
     }
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "curl: try 'curl --help' or 'curl --manual' for more information\n",
     )
     return 2
@@ -269,12 +271,12 @@ async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
   if !options.forms.is_empty() {
     multipart(options) catch {
       UsageError(message) => {
-        @stdio.stderr.write("curl: option error: " + message + "\n")
+        @stdio.stderr.text.write("curl: option error: " + message + "\n")
         return 2
       }
       _ => {
         if options.global.report_errors() {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "curl: (26) Failed to open/read local data from file/application\n",
           )
         }
@@ -286,7 +288,7 @@ async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
     let header = time_condition(arg) catch {
       _ => {
         if !options.global.silent {
-          @stdio.stderr.write("curl: invalid time condition\n")
+          @stdio.stderr.text.write("curl: invalid time condition\n")
         }
         return 2
       }
@@ -299,7 +301,9 @@ async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
     options.write_out = Some(
       config_text(file.to_owned()) catch {
         _ => {
-          @stdio.stderr.write("curl: Failed to open " + file.to_owned() + "\n")
+          @stdio.stderr.text.write(
+            "curl: Failed to open " + file.to_owned() + "\n",
+          )
           return 26
         }
       },
@@ -376,7 +380,7 @@ async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
       let urls = expand_urls(original, options.globoff) catch {
         UsageError(reason) => {
           if options.global.report_errors() {
-            @stdio.stderr.write("curl: (3) " + reason + "\n")
+            @stdio.stderr.text.write("curl: (3) " + reason + "\n")
           }
           status = 3
           return
@@ -440,7 +444,7 @@ async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
     }
   })
   if options.outputs.length() > options.urls.length() && !options.global.silent {
-    @stdio.stderr.write("Warning: Got more output options than URLs\n")
+    @stdio.stderr.text.write("Warning: Got more output options than URLs\n")
   }
   status
 }
@@ -449,11 +453,11 @@ async fn run(options : Options, url_offset~ : Int32 = 0) -> Int32 {
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
   if metadata_args is ["--version" | "-V"] {
-    @stdio.stdout.write("curl \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("curl \{MODULE_VERSION}\n")
     return
   }
   if metadata_args is ["--help" | "-h"] {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let file_headers : Set[Int32] = Set([])
@@ -466,7 +470,7 @@ pub async fn run_main() -> Unit {
     options=initial,
   ) catch {
     ConfigOptionError(option, reason) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "curl: option " +
         option +
         ": " +
@@ -483,7 +487,7 @@ pub async fn run_main() -> Unit {
       return
     }
     OptionConflict(option) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "curl: option " +
         option +
         ": is badly used here\ncurl: try 'curl --help' or 'curl --manual' for more information\n",
@@ -499,12 +503,14 @@ pub async fn run_main() -> Unit {
       return
     }
     UsageError(message) => {
-      @stdio.stderr.write("curl: option error: \{message}\n")
+      @stdio.stderr.text.write("curl: option error: \{message}\n")
       @env.exit(2)
       return
     }
     error => {
-      @stdio.stderr.write("curl: option error: " + error.to_string() + "\n")
+      @stdio.stderr.text.write(
+        "curl: option error: " + error.to_string() + "\n",
+      )
       @env.exit(2)
       return
     }

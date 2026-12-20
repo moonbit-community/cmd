@@ -38,7 +38,7 @@ fn IndexPage::push(self : IndexPage, position : Int64) -> Unit raise {
 }
 
 ///|
-async fn IndexPage::flush(self : IndexPage, writer : &@io.Writer) -> Unit {
+async fn IndexPage::flush(self : IndexPage, writer : &@io.BinaryWriter) -> Unit {
   let count = self.used
   self.used = 0
   if count > 0 {
@@ -75,7 +75,7 @@ fn IndexPage::scan(
 
 ///|
 async fn snapshot(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   data : @fs.File,
   index : @fs.File,
 ) -> Snapshot {
@@ -87,7 +87,8 @@ async fn snapshot(
   offsets.push(0)
   let mut size = 0L
   let mut last = 0L
-  while reader.read_some(max_len=PAGE_BYTES) is Some(bytes) {
+  let chunks = @stream.ChunkReader::new(reader, size=PAGE_BYTES)
+  while chunks.read() is Some(bytes) {
     guard size <= 9223372036854775807L - bytes.length().to_int64() else {
       fail("input exceeds signed 64-bit file offsets")
     }
@@ -127,7 +128,7 @@ async fn Snapshot::offset(self : Snapshot, line : Int64) -> Int64 {
   let first = line / OFFSETS_PER_PAGE * OFFSETS_PER_PAGE
   if first != self.page_start {
     let count = (self.records + 1 - first).min(OFFSETS_PER_PAGE).to_int()
-    self.page = self.index.read_exactly_at(count * 8, position=first * 8)
+    self.page = self.index.at(first * 8).read_exactly(count * 8)
     self.page_start = first
   }
   let start = (line - first).to_int() * 8
@@ -246,10 +247,9 @@ async fn Snapshot::page_slice(
   let page_size = PAGE_BYTES.to_int64()
   let first = start / page_size * page_size
   if first != self.data_start {
-    self.data_page = self.data.read_exactly_at(
-      (self.size - first).min(page_size).to_int(),
-      position=first,
-    )
+    self.data_page = self.data
+      .at(first)
+      .read_exactly((self.size - first).min(page_size).to_int())
     self.data_start = first
   }
   self.data_page[(start - first).to_int():(end - first).min(page_size).to_int()]
@@ -260,12 +260,12 @@ async fn Snapshot::copy(
   self : Snapshot,
   first : Int64,
   end : Int64,
-  writer : &@io.Writer,
+  writer : &@io.BinaryWriter,
 ) -> Unit {
   let mut position = first
   while position < end {
     let length = (end - position).min(PAGE_BYTES.to_int64()).to_int()
-    let bytes = self.data.read_exactly_at(length, position~)
+    let bytes = self.data.at(position).read_exactly(length)
     writer.write(bytes)
     position += length.to_int64()
   }

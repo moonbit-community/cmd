@@ -181,9 +181,10 @@ fn admission_production_imports(manifest : String) -> Array[String] raise {
 ///|
 fn admission_has_process_authority(manifest : String) -> Bool raise {
   admission_production_imports(manifest).any(path => {
-    ["moonbitlang/async/process", "cli/core/process", "cli/core/shell"].any(authority => {
-      path == authority || path.has_prefix(authority + "/")
-    })
+    [
+      "moonbitlang/core/async/process", "moonbitlang/core/async/shell", "moonbitlang/async/process",
+      "moonbitlang/async/shell", "cli/core/process", "cli/core/shell",
+    ].any(authority => path == authority || path.has_prefix(authority + "/"))
   })
 }
 
@@ -203,7 +204,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       root,
       "commands/" + contract.name + "/internal/driver/moon.pkg",
     )
-    let manifest = @fs.read_file(manifest_path).text() catch {
+    let manifest = @fs.read_text(manifest_path) catch {
       err => {
         failures.push("\{contract.name}: cannot read moon.pkg: \{err}")
         continue
@@ -242,7 +243,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       )
       for entry in entries {
         if entry.has_suffix(".mbt") {
-          let source = @fs.read_file(root_path(command_dir, entry)).text()
+          let source = @fs.read_text(root_path(command_dir, entry))
           record_result(
             !admission_has_unsafe_source(contract.name, entry, source),
             "\{contract.name}: source contains an unsafe direct host path",

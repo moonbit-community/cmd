@@ -10,7 +10,7 @@ async fn windows_text_scenario(
     "C:/msys64/usr/bin/" + command + ".exe"
   }
   let version = @harness.run(program, ["--version"], cwd=work)
-  @fs.write_file(work + "/oracle-version.txt", version.stdout)
+  @fs.write_binary(work + "/oracle-version.txt", version.stdout)
   assert_eq(version.status, 0)
   let marker = match command {
     "cat" => "GNU coreutils"
@@ -24,9 +24,9 @@ async fn windows_text_scenario(
   } else {
     b"NUL\x00\r\nTAG\r\nTAG\ninvalid\xffTAG\rX\x1aAFTER\r\n"
   }
-  @fs.write_file(work + "/payload", input)
+  @fs.write_binary(work + "/payload", input)
   if command == "diff" {
-    @fs.write_file(
+    @fs.write_binary(
       work + "/peer",
       b"NUL\x00\nTAG\ninvalid\xff\rX\x1aAFTER\nNEW\n",
     )

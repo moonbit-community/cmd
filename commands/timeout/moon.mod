@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "timeout command for MoonX."
 
 import {
-  "cli/core@0.11.90",
+  "cli/core@0.11.93",
 }

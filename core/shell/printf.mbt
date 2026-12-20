@@ -32,7 +32,7 @@ async fn PrintfState::flush(self : PrintfState) -> Unit {
   if !self.output.is_empty() {
     let bytes = self.output.to_bytes()
     self.output.reset()
-    write_output(self.context, bytes)
+    output_writer(self.context).write(bytes)
   }
 }
 
@@ -54,7 +54,7 @@ async fn PrintfState::emit(self : PrintfState, bytes : Bytes) -> Unit {
   if bytes.length() < PRINTF_BUFFER_SIZE {
     self.output.write_bytesview(bytes)
   } else {
-    write_output(self.context, bytes)
+    output_writer(self.context).write(bytes)
   }
 }
 

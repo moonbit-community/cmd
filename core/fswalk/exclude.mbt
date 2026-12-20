@@ -161,7 +161,7 @@ pub async fn Exclusions::read_file(
     if path == "-" {
       self.read_patterns(@stdio.stdin, insensitive~, wildcards~, match_slash~)
     } else {
-      let file = @binary_fs.open(path, mode=ReadOnly)
+      let file = @fs.open(path, mode=ReadOnly)
       defer file.close()
       self.read_patterns(file, insensitive~, wildcards~, match_slash~)
     }
@@ -172,7 +172,7 @@ pub async fn Exclusions::read_file(
         @os_error.OsError(NotFound, ..) => @pathresolve.missing_reason(path)
         @os_error.OsError(NotDirectory, ..) => "Not a directory"
         _ if path != "-" &&
-          (try (@binary_fs.kind(path, follow_symlink=true) is Directory) catch {
+          (try (@fs.kind(path, follow_symlink=true) is Directory) catch {
             _ => false
           }) => "Is a directory"
         @os_error.OsError(AccessDenied, ..) => "Permission denied"

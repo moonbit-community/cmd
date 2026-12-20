@@ -2,8 +2,8 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/debug",
   "moonbitlang/x/fs",
-  "moonbitlang/async",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/stdio",
 }
 
 supported_targets = "wasm"

@@ -3,22 +3,20 @@ async test "repeated request lengths reject without writing or opening output" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-request-length-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let output = directory + "/output"
-      @fs.write_file(output, b"preserve")
+      @fs.write_binary(output, b"preserve")
       for second in ["3", "4", "bad"] {
         let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
         defer server.close()
         let observed = group.spawn(() => {
-          let (connection, _) = server.accept()
+          let connection = server.accept()
           defer connection.close()
-          connection.read_all().binary()
+          connection.read_all()
         })
         try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path=output,
               mode=Truncate,
@@ -37,7 +35,7 @@ async test "repeated request lengths reject without writing or opening output" {
           _ => fail("repeated lengths must reject")
         }
         assert_eq(observed.wait(), b"")
-        assert_eq(@fs.read_file(output).binary(), b"preserve")
+        assert_eq(@fs.read_binary(output), b"preserve")
       }
     })
   })
@@ -48,26 +46,27 @@ async test "literal Cookie fields reject injection and jar CR terminates its val
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-generated-header-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let output_path = directory + "/output"
-      @fs.write_file(output_path, "preserve")
+      @fs.write_text(output_path, "preserve")
       for variant in 0..<5 {
         let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
         defer server.close()
         let observed = group.spawn(() => {
-          let (connection, _) = server.accept()
+          let connection = server.accept()
           defer connection.close()
           if variant >= 3 {
             let request = StringBuilder()
-            while connection.read_until("\r\n") is Some(line) && line != "" {
+            while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                  line != "" {
               request.write_string(line + "\r\n")
             }
-            connection.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+            @io.Utf8Writer(connection).write(
+              "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok",
+            )
             return @utf8.encode(request.to_string())
           }
-          connection.read_all().binary()
+          connection.read_all()
         })
         let jar = CookieJar::new()
         if variant >= 3 {
@@ -83,7 +82,7 @@ async test "literal Cookie fields reject injection and jar CR terminates its val
         }
         try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path=output_path,
               mode=Truncate,
@@ -112,13 +111,13 @@ async test "literal Cookie fields reject injection and jar CR terminates its val
         }
         if variant < 3 {
           assert_eq(observed.wait(), b"")
-          assert_eq(@fs.read_file(output_path).binary(), b"preserve")
+          assert_eq(@fs.read_binary(output_path), b"preserve")
         } else {
           let request = @utf8.decode(observed.wait())
           assert_true(request.contains("Cookie: sid=one\r\n"))
           assert_false(request.contains("X-Injected"))
           assert_eq(request.contains("Cookie: explicit=safe\r\n"), variant == 4)
-          assert_eq(@fs.read_file(output_path).binary(), b"ok")
+          assert_eq(@fs.read_binary(output_path), b"ok")
         }
       }
     })

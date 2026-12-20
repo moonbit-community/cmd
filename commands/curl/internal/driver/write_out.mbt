@@ -133,9 +133,9 @@ async fn TransferInfo::write_out(
   let mut stderr = false
   async fn write(value : String) -> Unit {
     if stderr {
-      @stdio.stderr.write(value)
+      @stdio.stderr.text.write(value)
     } else {
-      @stdio.stdout.write(value)
+      @stdio.stdout.text.write(value)
     }
   }
   let mut i = 0
@@ -219,7 +219,7 @@ async fn TransferInfo::write_out(
         match fields.get(key) {
           Some(value) => write(value)
           None =>
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               "curl: unknown --write-out variable: '\{key}'\n",
             )
         }

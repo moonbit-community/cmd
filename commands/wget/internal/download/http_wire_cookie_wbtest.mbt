@@ -17,7 +17,7 @@ async test "public transfer preserves original repeated Set-Cookie fields indepe
         @utf8.encode(response),
         requests~,
       )
-      let url = "http://127.0.0.1:\{server.addr.port()}/"
+      let url = "http://127.0.0.1:\{server.local_addr().port}/"
 
       let jar = CookieJar::new()
       let observed : Array[Array[HttpHeader]] = []
@@ -56,9 +56,7 @@ async test "public transfer ignores malformed cookies without losing response he
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-cookie-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for malformed in ["broken", "odd=value; Max-Age=nope; Path=/"] {
         let values = [malformed, "valid=ok; Path=/"]
@@ -72,10 +70,10 @@ async test "public transfer ignores malformed cookies without losing response he
         )
 
         for use_jar in [false, true] {
-          @fs.write_file(path, "preserve until a complete response")
+          @fs.write_text(path, "preserve until a complete response")
           let jar = CookieJar::new()
           let result = transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -86,7 +84,7 @@ async test "public transfer ignores malformed cookies without losing response he
           )
           assert_eq(result.status, 200)
           assert_eq(result.received, 3L)
-          assert_eq(@fs.read_file(path).binary(), b"xyz")
+          assert_eq(@fs.read_binary(path), b"xyz")
           assert_eq(
             result.headers
             .filter(header => header.name.to_lower() == "set-cookie")
@@ -125,16 +123,17 @@ fn wire_cookie_response(values : Array[String], location : String?) -> String {
 
 ///|
 async fn wire_cookie_sequence_server(
-  group : @async.TaskGroup[Unit],
+  group : @async.TaskGroup,
   responses : Array[String],
   requests : Array[Array[String]],
 ) -> @socket.TcpServer {
   let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
   group.add_defer(() => server.close())
   group.spawn_bg(no_wait=true, () => {
-    server.run_forever((connection, _) => {
+    server.run_forever(connection => {
       let cookies : Array[String] = []
-      while connection.read_until("\r\n") is Some(line) && line != "" {
+      while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+            line != "" {
         if line.to_lower().has_prefix("cookie:") {
           cookies.push(line)
         }
@@ -144,7 +143,7 @@ async fn wire_cookie_sequence_server(
       guard index < responses.length() else {
         fail("unexpected extra cookie fixture request")
       }
-      connection.write(responses[index])
+      @io.Utf8Writer(connection).write(responses[index])
     })
   })
   server
@@ -179,7 +178,7 @@ async test "public transfer applies invalid Max-Age updates in response order" {
         let jar = CookieJar::new()
         let visible : Array[Array[String]] = []
         let result = transfer(
-          "http://127.0.0.1:\{server.addr.port()}/start",
+          "http://127.0.0.1:\{server.local_addr().port}/start",
           DiscardOutput,
           options(redirects=FollowRedirects(3), cookie_jar=jar),
           observer=event => {
@@ -271,7 +270,7 @@ async test "public transfer orders curl cookies by specificity and preserved cre
         let server = wire_cookie_sequence_server(group, responses, requests)
         let jar = CookieJar::new()
         let result = transfer(
-          "http://127.0.0.1:\{server.addr.port()}/start",
+          "http://127.0.0.1:\{server.local_addr().port}/start",
           DiscardOutput,
           options(redirects=FollowRedirects(3), cookie_jar=jar),
         )
@@ -303,7 +302,7 @@ async test "public transfer distinguishes numeric Max-Age overflow from nonnumer
         let server = wire_cookie_sequence_server(group, responses, requests)
         let jar = CookieJar::new()
         let result = transfer(
-          "http://127.0.0.1:\{server.addr.port()}/start",
+          "http://127.0.0.1:\{server.local_addr().port}/start",
           DiscardOutput,
           options(redirects=FollowRedirects(3), cookie_jar=jar),
         )

@@ -70,7 +70,7 @@ async fn with_network_fixtures(
         item.platform_applies() && item.needs_https()
       }) {
       let root = @fs.tmpdir(prefix="mooncmd-https-")
-      group.add_defer(() => @fs.rmdir(root, recursive=true))
+      group.add_defer(() => @fs.remove(root, recursive=true))
       let (_, url) = @harness.spawn_https_fixture_process(
         group,
         root,

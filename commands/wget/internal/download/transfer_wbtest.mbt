@@ -1,10 +1,8 @@
 ///|
-async fn serve_test_requests(
-  group : @async.TaskGroup[Unit],
-) -> (@http.Server, Int32) {
+async fn serve_test_requests(group : @async.TaskGroup) -> (@http.Server, Int32) {
   let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
   group.spawn_bg(no_wait=true) <| () => {
-    server.run_forever() <| ((request, _body, connection) => {
+    server.run_forever() <| ((request, connection) => {
       match request.path {
         "/fixed" => {
           connection.send_response(200, "OK", extra_headers={
@@ -13,14 +11,14 @@ async fn serve_test_requests(
           if request.meth == @http.Head {
             connection.end_response()
           } else {
-            connection..write("hello").end_response()
+            connection..write(b"hello").end_response()
           }
         }
         "/chunked" => {
           connection.send_response(200, "OK")
-          connection..write("slow-").flush()
+          connection..write(b"slow-").flush_partial_data()
           @async.sleep(5)
-          connection..write("stream").end_response()
+          connection..write(b"stream").end_response()
         }
         "/redirect-a" =>
           connection
@@ -33,7 +31,7 @@ async fn serve_test_requests(
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "5",
           })
-          connection..write("final").end_response()
+          connection..write(b"final").end_response()
         }
         "/redirect-loop" =>
           connection
@@ -50,7 +48,7 @@ async fn serve_test_requests(
           })
           .end_response()
         "/echo" => {
-          let content = _body.read_all().binary()
+          let content = connection.read_all()
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": content.length().to_string(),
           })
@@ -58,7 +56,7 @@ async fn serve_test_requests(
         }
         "/range" => {
           let ranged = request.headers.get("Range") == Some("bytes=3-")
-          let content = if ranged { "lo" } else { "hello" }
+          let content = if ranged { b"lo" } else { b"hello" }
           let headers : Map[@http.CaseInsensitiveString, String] = {
             "Content-Length": content.length().to_string(),
           }
@@ -86,8 +84,8 @@ async fn serve_test_requests(
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "9",
           })
-          connection.write("abc")
-          connection.flush()
+          connection.write(b"abc")
+          connection.flush_partial_data()
           connection.close()
         }
         "/missing" =>
@@ -104,15 +102,15 @@ async fn serve_test_requests(
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "5",
           })
-          connection.flush()
+          connection.flush_partial_data()
           @async.sleep(500)
-          connection..write("later").end_response()
+          connection..write(b"later").end_response()
         }
         _ => connection..send_response(400, "Bad Request").end_response()
       }
     })
   }
-  (server, server.addr.port())
+  (server, server.local_addr().port.to_int())
 }
 
 ///|
@@ -134,9 +132,9 @@ async test "transfer streams fixed and unknown length responses to a file" {
       remove_on_error=false,
     )
     ignore(transfer("http://127.0.0.1:\{port}/fixed", output, options))
-    assert_eq(@fs.read_file(path).text(), "hello")
+    assert_eq(@fs.read_text(path), "hello")
     ignore(transfer("http://127.0.0.1:\{port}/chunked", output, options))
-    assert_eq(@fs.read_file(path).text(), "slow-stream")
+    assert_eq(@fs.read_text(path), "slow-stream")
   }
 }
 
@@ -272,8 +270,8 @@ async test "transfer streams request bodies, resumes, and preserves 304 output" 
         options(request_method=Post, body=BytesBody(b"payload")),
       ),
     )
-    assert_eq(@fs.read_file(echoed).text(), "payload")
-    @fs.write_file(resumed, b"hel")
+    assert_eq(@fs.read_text(echoed), "payload")
+    @fs.write_binary(resumed, b"hel")
     ignore(
       transfer(
         base + "/range",
@@ -286,8 +284,8 @@ async test "transfer streams request bodies, resumes, and preserves 304 output" 
         options(resume_from=3L),
       ),
     )
-    assert_eq(@fs.read_file(resumed).text(), "hello")
-    @fs.write_file(unchanged, b"original")
+    assert_eq(@fs.read_text(resumed), "hello")
+    @fs.write_binary(unchanged, b"original")
     ignore(
       transfer(
         base + "/not-modified",
@@ -300,6 +298,6 @@ async test "transfer streams request bodies, resumes, and preserves 304 output" 
         options(keep_output_on_not_modified=true),
       ),
     )
-    assert_eq(@fs.read_file(unchanged).text(), "original")
+    assert_eq(@fs.read_text(unchanged), "original")
   }
 }

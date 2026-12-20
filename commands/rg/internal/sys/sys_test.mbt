@@ -1,7 +1,7 @@
 ///|
 async test "released filesystem operations preserve files links and error boundaries" {
   let dir = @fs.tmpdir(prefix="rg-system-filesystem-")
-  defer @fs.rmdir(dir, recursive=true)
+  defer @fs.remove(dir, recursive=true)
   @sys.create_dir_all(dir + "/sub/deeper")
   @sys.create_dir_all(dir + "/sub")
   @sys.write_file(dir + "/a.txt", b"hello\nworld\n")

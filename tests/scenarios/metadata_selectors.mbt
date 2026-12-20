@@ -24,7 +24,7 @@ async fn save_metadata_observations(
         Json)
     }),
   })
-  @fs.write_file(destination, Json(observations).stringify(indent=2) + "\n")
+  @fs.write_text(destination, Json(observations).stringify(indent=2) + "\n")
   snapshot
 }
 
@@ -87,7 +87,7 @@ async fn metadata_selector_matrix(
   // subsequent A/B/C/D ChangeTime order. A birth-time substitution must fail.
   for i = fixtures.length() - 1; i >= 0; i = i - 1 {
     let (name, _, _, _, _, _) = fixtures[i]
-    @fs.write_file(work + "/" + name, name)
+    @fs.write_text(work + "/" + name, name)
     @async.sleep(20)
   }
   for
@@ -117,7 +117,7 @@ async fn metadata_selector_matrix(
           "stdout": @harness.scenario_text(result.stdout),
           "stderr": @harness.scenario_text(result.stderr),
         })
-        @fs.write_file(
+        @fs.write_text(
           observation_path,
           Json(observations).stringify(indent=2) + "\n",
         )
@@ -125,9 +125,9 @@ async fn metadata_selector_matrix(
         assert_eq(result.stderr, b"")
       }
     }
-    let raw_accessed = @fs.atime(work + "/" + name)
-    let raw_modified = @fs.mtime(work + "/" + name)
-    let raw_changed = @fs.ctime(work + "/" + name)
+    let raw_accessed = observed_time(@fs.atime(work + "/" + name))
+    let raw_modified = observed_time(@fs.mtime(work + "/" + name))
+    let raw_changed = observed_time(@fs.ctime(work + "/" + name))
     let accessed = filesystem_native_unix_time(raw_accessed)
     let modified = filesystem_native_unix_time(raw_modified)
     let changed = filesystem_native_unix_time(raw_changed)
@@ -149,7 +149,7 @@ async fn metadata_selector_matrix(
       "expected_atime": (access_seconds, 0),
       "expected_mtime": (modified_seconds, 0),
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
@@ -254,7 +254,7 @@ async fn metadata_selector_matrix(
               "cleanup_error": observed.cleanup_error,
               "expected_stdout": expected_output,
             })
-            @fs.write_file(
+            @fs.write_text(
               observation_path,
               Json(observations).stringify(indent=2) + "\n",
             )
@@ -284,7 +284,7 @@ async fn metadata_selector_matrix(
         "actual": actual,
         "expected": expected,
       })
-      @fs.write_file(
+      @fs.write_text(
         observation_path,
         Json(observations).stringify(indent=2) + "\n",
       )
@@ -307,7 +307,7 @@ async fn metadata_selector_matrix(
     "metadata_unchanged": preserved,
     "entry_count": after.length(),
   })
-  @fs.write_file(
+  @fs.write_text(
     observation_path,
     Json(observations).stringify(indent=2) + "\n",
   )
@@ -317,7 +317,7 @@ async fn metadata_selector_matrix(
   )
   // Content is read only after the final timestamp observation.
   for (name, _, _, _, _, _) in fixtures {
-    assert_eq(@fs.read_file(work + "/" + name).text(), name)
+    assert_eq(@fs.read_text(work + "/" + name), name)
   }
 
   @harness.assert_observation(

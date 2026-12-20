@@ -1,11 +1,11 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.9/path",
+  "moonbitlang/core/path",
 }
 ----
 
@@ -48,19 +48,19 @@ async fn standalone_scripts(root : String) -> Array[String] {
 
 ///|
 async fn moon(root : String, args : Array[String]) -> Unit {
-  @shell.Cmd(
+  @process.run(
     "moon",
     args,
     cwd=root,
-    env=Map([
+    extra_env=Map([
       (
         "CMD_TEST_PROFILE",
         @env.get_env_var("CMD_TEST_PROFILE").unwrap_or("debug"),
       ),
     ]),
-    stdout=Inherit,
-    stderr=Inherit,
-  ).run()
+    accepted_exit_code=code => code == 0,
+  )
+  |> ignore
 }
 
 ///|
@@ -94,7 +94,7 @@ async fn validate(root : String, published : Bool, profile : String) -> Unit {
   guard @path.Path(report_root).is_absolute() else {
     fail("CMD_TEST_REPORT_ROOT must be absolute")
   }
-  @fs.mkdir(report_root, recursive=true, allow_exist=true)
+  @fs.mkdir(report_root, recursive=true, allow_existing=true)
   let program = root +
     "/_build/native/" +
     profile +
@@ -129,8 +129,7 @@ async fn validate(root : String, published : Bool, profile : String) -> Unit {
     ])
   }
   if published && @async.platform is Linux {
-    let image = @fs.read_file(report_root + "/oracle-image.txt")
-      .text()
+    let image = @fs.read_text(report_root + "/oracle-image.txt")
       .trim()
       .to_owned()
     arguments.append([
@@ -141,26 +140,24 @@ async fn validate(root : String, published : Bool, profile : String) -> Unit {
     ])
   }
   let started = @async.now()
-  let status = @shell.Cmd(
-    program,
-    arguments,
-    cwd=root,
-    env=Map([("CMD_TEST_PROFILE", profile)]),
-    stdout=Inherit,
-    stderr=Inherit,
-  ).status()
+  let status = @process.run(
+      program,
+      arguments,
+      cwd=root,
+      extra_env=Map([("CMD_TEST_PROFILE", profile)]),
+    ).exit_code
   let timing : Json = {
     "mode": mode,
     "tool_profile": profile,
     "duration_ms": @async.now() - started,
     "status": status,
   }
-  @fs.write_file(
+  @fs.write_text(
     report_root + "/execution.json",
     timing.stringify(indent=2) + "\n",
   )
   if @env.get_env_var("GITHUB_STEP_SUMMARY") is Some(path) {
-    @fs.write_file(
+    @fs.write_text(
       path,
       "Command validation: " + timing.stringify() + "\n",
       append=true,
@@ -264,7 +261,7 @@ async fn main {
       if !prepared {
         moon(root, tool_arguments(profile, ["tests/harness/driver"]))
       }
-      @shell.Cmd(
+      @process.run(
         root +
         "/_build/native/" +
         profile +
@@ -280,9 +277,9 @@ async fn main {
           ..rest,
         ],
         cwd=root,
-        stdout=Inherit,
-        stderr=Inherit,
-      ).run()
+        accepted_exit_code=code => code == 0,
+      )
+      |> ignore
     }
     "functional" | "published" => {
       guard rest.is_empty() else {
@@ -296,16 +293,16 @@ async fn main {
     }
     "resources" => {
       moon(root, tool_arguments(profile, ["tests/resources"]))
-      @shell.Cmd(
+      @process.run(
         root +
         "/_build/native/" +
         profile +
         "/build/mooxCLI/cmd-tests/resources/resources.exe",
         rest,
         cwd=root,
-        stdout=Inherit,
-        stderr=Inherit,
-      ).run()
+        accepted_exit_code=code => code == 0,
+      )
+      |> ignore
     }
     command => {
       let script = match command {

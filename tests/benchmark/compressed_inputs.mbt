@@ -79,7 +79,7 @@ async fn write_benchmark_gzip(
   }
   while at < size || (size == 0L && at == 0L) {
     let count = (size - at).min(65535L).to_int()
-    let bytes = input.read_exactly_at(count, position=at)
+    let bytes = input.at(at).read_exactly(count)
     if mode == "stored" {
       output.write(
         Bytes::from_array([
@@ -181,7 +181,7 @@ async fn prepare_benchmark_gzip_input(
     if mode == "native-dynamic" {
       let file = @fs.open(encoded, mode=ReadOnly)
       defer file.close()
-      let first = file.read_exactly_at(11, position=0L)
+      let first = file.at(0L).read_exactly(11)
       guard first[:4] == b"\x1f\x8b\x08\x00"[:] &&
         ((first[10].to_int() >> 1) & 3) == 2 else {
         fail(

@@ -71,6 +71,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+`--remove-on-error` leaves directories in place, even if the output name changes during the transfer.
+
 Use `-g` to keep braces and brackets literal. A range or a comma-separated list in braces supplies a numbered capture for `-o`. One URL argument can expand to at most 10,000 transfers. Place `--next` after a URL to start a group with fresh request options. Global settings such as `--parallel` and `--fail-early` apply across groups. `%{urlnum}` counts URL arguments from zero across groups. `%{redirect_url}` resolves a relative `Location` against the effective URL. `-Z` runs independent transfers concurrently. With `--fail-early`, a failed serial transfer stops URL expansion and a failed parallel transfer stops waiting jobs. Transfers already running can finish. Shared cookie jars, header dumps, ETag files and stdin uploads require ordered transfers.
 
 `-F name=value`, `-F data=@file` and `--form-string` build a buffered multipart request. File parts accept `type=` and `filename=`. `-w '%{response_code} %{size_download}\n'` prints the response code and transferred body size. The available fields cover common HTTP results and a subset of upstream JSON output.

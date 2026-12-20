@@ -79,7 +79,7 @@ fn path_in(cwd : String, path : String) -> String {
 
 ///|
 async fn newer(left : String, right : String, symlink_times : Bool) -> Bool {
-  async fn timestamp(path : String) -> (Int64, Int32) {
+  async fn timestamp(path : String) -> @fs.Timestamp {
     let stamp = @fs.mtime(path)
     if symlink_times {
       let link = @fs.mtime(path, follow_symlink=false)
@@ -89,9 +89,7 @@ async fn newer(left : String, right : String, symlink_times : Bool) -> Bool {
     }
     stamp
   }
-  let (left_s, left_ns) = timestamp(left)
-  let (right_s, right_ns) = timestamp(right)
-  left_s > right_s || (left_s == right_s && left_ns > right_ns)
+  timestamp(left) > timestamp(right)
 }
 
 ///|
@@ -306,10 +304,10 @@ async fn run(arguments : Array[String]) -> Int32 {
       }
       jobs = n
     } else if options && metadata_option_matches("version", argument) {
-      @stdio.stdout.write("make \{MODULE_VERSION}\n")
+      @stdio.stdout.text.write("make \{MODULE_VERSION}\n")
       return 0
     } else if options && metadata_option_matches("help", argument) {
-      @stdio.stdout.write(metadata_help())
+      @stdio.stdout.text.write(metadata_help())
       return 0
     } else if options && argument.has_prefix("-") && argument != "-" {
       raise MakeError("unsupported option '\{argument}'")
@@ -332,9 +330,9 @@ async fn run(arguments : Array[String]) -> Int32 {
   for requested in directories {
     let directory = path_in(cwd, requested)
     let kind = @fs.kind(directory) catch {
-      @os_error.OSError(_) as err if err.is_ENOENT() =>
+      @os_error.OsError(NotFound, ..) =>
         raise MakeError("*** \{requested}: No such file or directory.  Stop.")
-      @os_error.OSError(_) as err if err.is_ENOTDIR() =>
+      @os_error.OsError(NotDirectory, ..) =>
         raise MakeError("*** \{requested}: Not a directory.  Stop.")
       err => raise err
     }
@@ -573,20 +571,20 @@ async fn run(arguments : Array[String]) -> Int32 {
   }
   let status = build_targets(requested_targets, database, settings)
   if print_database {
-    @stdio.stdout.write("\n# Variables\n")
+    @stdio.stdout.text.write("\n# Variables\n")
     for name, variable in database.variables {
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         name +
         (if variable.immediate { " := " } else { " = " }) +
         variable.value +
         "\n",
       )
     }
-    @stdio.stdout.write("\n# Files\n")
+    @stdio.stdout.text.write("\n# Files\n")
     for name, rule in database.rules {
-      @stdio.stdout.write(name + ": " + rule.dependencies.join(" ") + "\n")
+      @stdio.stdout.text.write(name + ": " + rule.dependencies.join(" ") + "\n")
       for recipe in rule.recipes {
-        @stdio.stdout.write("\t" + recipe.text + "\n")
+        @stdio.stdout.text.write("\t" + recipe.text + "\n")
       }
     }
   }
@@ -602,25 +600,25 @@ pub async fn run_main() -> Unit {
       } else {
         "\{file}:\{line}"
       }
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "\{location}: *** Recursive variable '\{name}' references itself (eventually).  Stop.\n",
       )
       2
     }
     ExpansionFailure(message) => {
-      @stdio.stderr.write("make: \{message}\n")
+      @stdio.stderr.text.write("make: \{message}\n")
       2
     }
     MakeError(message) => {
       if message == "unexpected endif" {
-        @stdio.stderr.write("Makefile:1: *** extraneous 'endif'.  Stop.\n")
+        @stdio.stderr.text.write("Makefile:1: *** extraneous 'endif'.  Stop.\n")
       } else {
-        @stdio.stderr.write("make: \{message}\n")
+        @stdio.stderr.text.write("make: \{message}\n")
       }
       2
     }
     err => {
-      @stdio.stderr.write("make: \{err}\n")
+      @stdio.stderr.text.write("make: \{err}\n")
       2
     }
   }

@@ -44,7 +44,7 @@ async fn report_hunks(
           } else {
             ""
           }
-          diagnostic.write(
+          diagnostic.text.write(
             "Hunk #\{number + 1} FAILED at \{position}\{reason}.\n",
           )
         }
@@ -55,18 +55,18 @@ async fn report_hunks(
         if verbosity == Quiet || (!shifted && verbosity != Verbose) {
           continue
         }
-        diagnostic.write("Hunk #\{number + 1} succeeded at \{position}")
+        diagnostic.text.write("Hunk #\{number + 1} succeeded at \{position}")
         if fuzz != 0 {
-          diagnostic.write(" with fuzz \{fuzz}")
+          diagnostic.text.write(" with fuzz \{fuzz}")
         }
         if offset != 0 {
-          diagnostic.write(
+          diagnostic.text.write(
             " (offset \{offset} line" +
             (if offset == 1 { "" } else { "s" }) +
             ")",
           )
         }
-        diagnostic.write(".\n")
+        diagnostic.text.write(".\n")
       }
     }
   }
@@ -81,27 +81,27 @@ async fn report_missing_target(
   automatic~ : Bool,
 ) -> Unit {
   if !quiet {
-    diagnostic.write(
+    diagnostic.text.write(
       "can't find file to patch at input line \{preamble.length() + 1}\n",
     )
     if !preamble.is_empty() {
-      diagnostic.write(
+      diagnostic.text.write(
         "The text leading up to this was:\n--------------------------\n",
       )
       for line in preamble {
-        diagnostic.write("|")
+        diagnostic.text.write("|")
         diagnostic.write(line)
-        diagnostic.write("\n")
+        diagnostic.text.write("\n")
       }
-      diagnostic.write("--------------------------\n")
+      diagnostic.text.write("--------------------------\n")
     }
   }
   if automatic {
-    diagnostic.write("No file to patch.  Skipping patch.\n")
+    diagnostic.text.write("No file to patch.  Skipping patch.\n")
   } else {
-    diagnostic.write("File to patch: \nSkip this patch? [y] \n")
+    diagnostic.text.write("File to patch: \nSkip this patch? [y] \n")
     if !quiet {
-      diagnostic.write("Skipping patch.\n")
+      diagnostic.text.write("Skipping patch.\n")
     }
   }
 }

@@ -1,19 +1,20 @@
 import {
+  "cli/core/stream",
   "cli/core/args",
   "cli/core/fsops",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/io",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/stdio",
-  "moonbitlang/async/signal",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/async/signal",
   "moonbitlang/core/env",
 }
 
 supported_targets = "wasm"
 
 import {
-  "moonbitlang/async/pipe",
+  "moonbitlang/core/async/process",
 } for "wbtest"
 
 rule(

@@ -1,7 +1,7 @@
 ///|
 async fn check_chmod_policy(run : PolicyRun, failures : Array[String]) -> Unit {
   let fixture = root_path(run.work, "chmod-runner-fixture")
-  @fs.write_file(fixture, b"policy-mode\n")
+  @fs.write_binary(fixture, b"policy-mode\n")
   if @platform.permission_mutation_supported() {
     @fs.chmod(fixture, 0o640)
   }
@@ -12,7 +12,7 @@ async fn check_chmod_policy(run : PolicyRun, failures : Array[String]) -> Unit {
     failures,
   )
   record_result(
-    @fs.read_file(fixture).text() == "policy-mode\n",
+    @fs.read_text(fixture) == "policy-mode\n",
     "chmod: denial changed fixture contents",
     failures,
   )

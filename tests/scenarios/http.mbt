@@ -13,12 +13,12 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     let stateful = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => stateful.close())
     group.spawn_bg(no_wait=true) <| () => {
-      stateful.run_forever() <| ((request, _body, connection) => {
+      stateful.run_forever() <| ((request, connection) => {
         match request.path {
           "/cross-origin" =>
             connection
             ..send_response(307, "Temporary Redirect", extra_headers={
-              "Location": "http://127.0.0.1:\{server.addr.port()}/cross-origin-target",
+              "Location": "http://127.0.0.1:\{server.local_addr().port}/cross-origin-target",
               "Content-Length": "0",
             })
             .end_response()
@@ -48,7 +48,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
               connection.send_response(200, "OK", extra_headers={
                 "Content-Length": "5",
               })
-              connection..write("hello").end_response()
+              connection..write(b"hello").end_response()
             }
           }
           "/curl-retry-all" => {
@@ -63,7 +63,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
               connection.send_response(200, "OK", extra_headers={
                 "Content-Length": "5",
               })
-              connection..write("hello").end_response()
+              connection..write(b"hello").end_response()
             }
           }
           "/curl-retry-limited" => {
@@ -86,8 +86,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
         }
       })
     }
-    let base = "http://127.0.0.1:\{server.addr.port()}"
-    let stateful_base = "http://127.0.0.1:\{stateful.addr.port()}"
+    let base = "http://127.0.0.1:\{server.local_addr().port}"
+    let stateful_base = "http://127.0.0.1:\{stateful.local_addr().port}"
 
     let wget_fixed = @harness.run_command(bin_root, "wget", [
       "-O",
@@ -175,7 +175,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       failures,
     )
     let output_root = @fs.tmpdir(prefix="mooncmd-http")
-    defer cleanup_compat_fixture(output_root)
+    defer @dir.remove(output_root, recursive=true)
     let output = @path.Path(output_root).join(Path("response")).to_string()
     let wget_log = @path.Path(output_root).join(Path("wget.log")).to_string()
     let wget_logged = @harness.run_command(bin_root, "wget", [
@@ -189,11 +189,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       wget_logged.status == 0 &&
       @harness.bytes_equal(wget_logged.stdout, b"hello") &&
       wget_logged.stderr.is_empty() &&
-      @harness.contains_bytes(
-        @fs.read_file(wget_log).binary(),
-        "HTTP request sent",
-      ) &&
-      @harness.contains_bytes(@fs.read_file(wget_log).binary(), "saved [5]"),
+      @harness.contains_bytes(@fs.read_binary(wget_log), "HTTP request sent") &&
+      @harness.contains_bytes(@fs.read_binary(wget_log), "saved [5]"),
       "wget: -o did not route diagnostics to its log",
       failures,
     )
@@ -206,7 +203,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     record_result(
       curl_file.status == 0 &&
       curl_file.stdout.is_empty() &&
-      @harness.bytes_equal(@fs.read_file(output).binary(), b"hello"),
+      @harness.bytes_equal(@fs.read_binary(output), b"hello"),
       "curl: file output mismatch",
       failures,
     )
@@ -345,9 +342,9 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       failures,
     )
     let data_root = @fs.tmpdir(prefix="mooncmd-http-data")
-    defer cleanup_compat_fixture(data_root)
+    defer @dir.remove(data_root, recursive=true)
     let data_path = @path.Path(data_root).join(Path("input.bin")).to_string()
-    @fs.write_file(data_path, b"a\r\nb\x00c")
+    @fs.write_binary(data_path, b"a\r\nb\x00c")
     let curl_form_file = @harness.run_command(bin_root, "curl", [
       "-s",
       "-d",
@@ -395,7 +392,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       failures,
     )
     let upload_path = @path.Path(data_root).join(Path("upload.bin")).to_string()
-    @fs.write_file(upload_path, b"upload\x00bytes")
+    @fs.write_binary(upload_path, b"upload\x00bytes")
     let curl_upload = @harness.run_command(bin_root, "curl", [
       "-s",
       "-T",
@@ -452,7 +449,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       failures,
     )
     let named_root = @fs.tmpdir(prefix="mooncmd-http-name")
-    defer cleanup_compat_fixture(named_root)
+    defer @dir.remove(named_root, recursive=true)
     let curl_named = @harness.run_command(
       bin_root,
       "curl",
@@ -465,12 +462,12 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     record_result(
       curl_named.status == 0 &&
       @fs.exists(named_path) &&
-      @harness.bytes_equal(@fs.read_file(named_path).binary(), b"hello"),
+      @harness.bytes_equal(@fs.read_binary(named_path), b"hello"),
       "curl: -OJ content-disposition output mismatch",
       failures,
     )
     let basename_path = @path.Path(named_root).join(Path("fixed")).to_string()
-    @fs.write_file(basename_path, b"old")
+    @fs.write_binary(basename_path, b"old")
     let curl_basename = @harness.run_command(
       bin_root,
       "curl",
@@ -500,10 +497,10 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       .to_string()
     record_result(
       curl_basename.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(basename_path).binary(), b"hello") &&
+      @harness.bytes_equal(@fs.read_binary(basename_path), b"hello") &&
       curl_encoded_name.status == 0 &&
       !@fs.exists(encoded_path) &&
-      @harness.bytes_equal(@fs.read_file(url_name).binary(), b"hello") &&
+      @harness.bytes_equal(@fs.read_binary(url_name), b"hello") &&
       curl_named_partial.status == 18 &&
       !@fs.exists(named_partial_path),
       "curl: remote filename, collision, or named cleanup mismatch",
@@ -622,11 +619,11 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       failures,
     )
     let resume_root = @fs.tmpdir(prefix="mooncmd-http-resume")
-    defer cleanup_compat_fixture(resume_root)
+    defer @dir.remove(resume_root, recursive=true)
     let range_ignore_path = @path.Path(resume_root)
       .join(Path("range-ignore"))
       .to_string()
-    @fs.write_file(range_ignore_path, b"hel")
+    @fs.write_binary(range_ignore_path, b"hel")
     {
       let resume_path = @path.Path(resume_root).join(Path("range")).to_string()
       let wget_resume = @harness.run_command(
@@ -637,7 +634,7 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       )
       record_result(
         wget_resume.status == 0 &&
-        @harness.bytes_equal(@fs.read_file(resume_path).binary(), b"hello"),
+        @harness.bytes_equal(@fs.read_binary(resume_path), b"hello"),
         "wget: range resume mismatch",
         failures,
       )
@@ -650,14 +647,14 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     )
     record_result(
       wget_range_ignored.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(range_ignore_path).binary(), b"hello"),
+      @harness.bytes_equal(@fs.read_binary(range_ignore_path), b"hello"),
       "wget: ignored range response handling mismatch",
       failures,
     )
     let unchanged_path = @path.Path(resume_root)
       .join(Path("not-modified"))
       .to_string()
-    @fs.write_file(unchanged_path, b"original")
+    @fs.write_binary(unchanged_path, b"original")
     let wget_unchanged = @harness.run_command(
       bin_root,
       "wget",
@@ -666,14 +663,14 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     )
     record_result(
       wget_unchanged.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(unchanged_path).binary(), b"original"),
+      @harness.bytes_equal(@fs.read_binary(unchanged_path), b"original"),
       "wget: timestamping 304 changed the destination",
       failures,
     )
     let conditional_path = @path.Path(resume_root)
       .join(Path("conditional"))
       .to_string()
-    @fs.write_file(conditional_path, b"preserved")
+    @fs.write_binary(conditional_path, b"preserved")
     let wget_conditional = @harness.run_command(
       bin_root,
       "wget",
@@ -682,23 +679,20 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     )
     record_result(
       wget_conditional.status == 0 &&
-      @harness.bytes_equal(
-        @fs.read_file(conditional_path).binary(),
-        b"preserved",
-      ),
+      @harness.bytes_equal(@fs.read_binary(conditional_path), b"preserved"),
       "wget: timestamping did not send a conditional request",
       failures,
     )
     let input_root = @fs.tmpdir(prefix="mooncmd-http-input")
-    defer cleanup_compat_fixture(input_root)
+    defer @dir.remove(input_root, recursive=true)
     let input_one = @path.Path(input_root).join(Path("urls-one")).to_string()
     let input_two = @path.Path(input_root).join(Path("urls-two")).to_string()
     let input_mixed = @path.Path(input_root)
       .join(Path("urls-mixed"))
       .to_string()
-    @fs.write_file(input_one, @utf8.encode("# comment\n\n" + base + "/one\n"))
-    @fs.write_file(input_two, @utf8.encode("  \n" + base + "/two\n"))
-    @fs.write_file(
+    @fs.write_binary(input_one, @utf8.encode("# comment\n\n" + base + "/one\n"))
+    @fs.write_binary(input_two, @utf8.encode("  \n" + base + "/two\n"))
+    @fs.write_binary(
       input_mixed,
       @utf8.encode(base + "/missing\n" + base + "/one\n"),
     )
@@ -727,8 +721,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     )
     let append_log = @path.Path(input_root).join(Path("append.log")).to_string()
     let quiet_log = @path.Path(input_root).join(Path("quiet.log")).to_string()
-    @fs.write_file(append_log, b"before\n")
-    @fs.write_file(quiet_log, b"untouched\n")
+    @fs.write_binary(append_log, b"before\n")
+    @fs.write_binary(quiet_log, b"untouched\n")
     let wget_append_log = @harness.run_command(bin_root, "wget", [
       "-a",
       append_log,
@@ -747,15 +741,15 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     record_result(
       wget_append_log.status == 0 &&
       @harness.bytes_equal(wget_append_log.stdout, b"one") &&
-      @harness.contains_bytes(@fs.read_file(append_log).binary(), "before\n--") &&
+      @harness.contains_bytes(@fs.read_binary(append_log), "before\n--") &&
       wget_quiet_log.status == 0 &&
       @harness.bytes_equal(wget_quiet_log.stdout, b"one") &&
-      @harness.bytes_equal(@fs.read_file(quiet_log).binary(), b"untouched\n"),
+      @harness.bytes_equal(@fs.read_binary(quiet_log), b"untouched\n"),
       "wget: append log or quiet/log interaction mismatch",
       failures,
     )
     let body_file = @path.Path(input_root).join(Path("body.bin")).to_string()
-    @fs.write_file(body_file, b"body\x00bytes")
+    @fs.write_binary(body_file, b"body\x00bytes")
     let wget_body_file = @harness.run_command(bin_root, "wget", [
       "-qO-",
       "--method=POST",
@@ -901,10 +895,10 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
       failures,
     )
     let collision_root = @fs.tmpdir(prefix="mooncmd-http-collision")
-    defer cleanup_compat_fixture(collision_root)
+    defer @dir.remove(collision_root, recursive=true)
     let original = @path.Path(collision_root).join(Path("fixed")).to_string()
     let numbered = original + ".1"
-    @fs.write_file(original, b"original")
+    @fs.write_binary(original, b"original")
     let wget_collision = @harness.run_command(
       bin_root,
       "wget",
@@ -913,29 +907,29 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     )
     record_result(
       wget_collision.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(original).binary(), b"original") &&
-      @harness.bytes_equal(@fs.read_file(numbered).binary(), b"hello"),
+      @harness.bytes_equal(@fs.read_binary(original), b"original") &&
+      @harness.bytes_equal(@fs.read_binary(numbered), b"hello"),
       "wget: numbered output collision mismatch",
       failures,
     )
     let truncate = @path.Path(collision_root)
       .join(Path("truncate.bin"))
       .to_string()
-    @fs.write_file(truncate, b"old-data")
+    @fs.write_binary(truncate, b"old-data")
     let wget_truncate = @harness.run_command(bin_root, "wget", [
       "-q", "-t", "1", "-O", truncate, "http://127.0.0.1:1/unreachable",
     ])
     record_result(
-      wget_truncate.status == 4 && @fs.read_file(truncate).binary().is_empty(),
+      wget_truncate.status == 4 && @fs.read_binary(truncate).is_empty(),
       "wget: -O did not truncate before connection setup",
       failures,
     )
     let wget_name_root = @fs.tmpdir(prefix="mooncmd-http-wget-name")
-    defer cleanup_compat_fixture(wget_name_root)
+    defer @dir.remove(wget_name_root, recursive=true)
     let wget_encoded = @path.Path(wget_name_root)
       .join(Path("encoded.txt"))
       .to_string()
-    @fs.write_file(wget_encoded, b"old")
+    @fs.write_binary(wget_encoded, b"old")
     let wget_disposition = @harness.run_command(
       bin_root,
       "wget",
@@ -944,11 +938,8 @@ async fn run_http_cases(bin_root : String, failures : Array[String]) -> Unit {
     )
     record_result(
       wget_disposition.status == 0 &&
-      @harness.bytes_equal(@fs.read_file(wget_encoded).binary(), b"old") &&
-      @harness.bytes_equal(
-        @fs.read_file(wget_encoded + ".1").binary(),
-        b"hello",
-      ),
+      @harness.bytes_equal(@fs.read_binary(wget_encoded), b"old") &&
+      @harness.bytes_equal(@fs.read_binary(wget_encoded + ".1"), b"hello"),
       "wget: content-disposition duplicate filename behavior mismatch",
       failures,
     )

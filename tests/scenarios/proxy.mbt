@@ -4,14 +4,15 @@ async fn run_connect_proxy(
   requests : Ref[Int32],
   targets? : Array[String],
 ) -> Unit {
-  server.run_forever() <| ((client, _) => {
+  server.run_forever() <| client => {
     requests.val = requests.val + 1
-    guard client.read_until("\r\n") is Some(line) else { return }
-    while client.read_until("\r\n") is Some(header) && header != "" {
+    let input = @io.Utf8Reader(client)
+    guard input.read_until("\r\n") is Some(line) else { return }
+    while input.read_until("\r\n") is Some(header) && header != "" {
 
     }
     guard line.has_prefix("CONNECT ") && line.find(" HTTP/") is Some(end) else {
-      client.write("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n")
+      client.write(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n")
       return
     }
     let authority = line[8:end].to_owned()
@@ -20,12 +21,12 @@ async fn run_connect_proxy(
     }
     let destination = @socket.Tcp::connect(@socket.Addr::parse(authority))
     defer destination.close()
-    client.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+    client.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
     @async.with_task_group <| relay => {
       relay.spawn_bg(no_wait=true) <| () => { client.write_reader(destination) }
       destination.write_reader(client)
     }
-  })
+  }
 }
 
 ///|
@@ -34,19 +35,19 @@ async fn run_proxy_cases(bin_root : String, failures : Array[String]) -> Unit {
     let origin = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => origin.close())
     group.spawn_bg(no_wait=true) <| () => {
-      origin.run_forever() <| ((_, _, connection) => {
+      origin.run_forever() <| ((_, connection) => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",
         })
-        connection..write("hello").end_response()
+        connection..write(b"hello").end_response()
       })
     }
     let proxy = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => proxy.close())
     let proxy_requests = Ref(0)
     group.spawn_bg(no_wait=true, () => run_connect_proxy(proxy, proxy_requests))
-    let proxy_url = "http://127.0.0.1:\{proxy.addr.port()}"
-    let url = "http://127.0.0.1:\{origin.addr.port()}/fixed"
+    let proxy_url = "http://127.0.0.1:\{proxy.local_addr().port}"
+    let url = "http://127.0.0.1:\{origin.local_addr().port}/fixed"
 
     let curl_proxy = @harness.run_command(
       bin_root,

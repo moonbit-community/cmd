@@ -12,10 +12,10 @@ supported_targets = "wasm"
 warnings = "-implicit_impl_as_method"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "test"
 
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
 } for "wbtest"

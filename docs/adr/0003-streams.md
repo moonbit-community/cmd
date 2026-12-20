@@ -350,7 +350,7 @@ do not introduce a shared core API without a second actual consumer.
 
 The synchronous engine's filesystem callbacks use released `moonbitlang/x/fs`
 APIs. File and font reads can retain complete files. Explicit stdin is read once
-through `moonbitlang/async/stdio` after argument validation and retained by the
+through `moonbitlang/core/async/stdio` after argument validation and retained by the
 document environment. The same public async API writes binary output and
 propagates write failures to a nonzero exit. Metadata commands do not read stdin.
 No command-owned FFI, native stub or unstable host declaration is used. External
@@ -424,7 +424,16 @@ admission cannot depend on an early match or the record being first in a file.
 
 ## Input and output mechanisms
 
-`moonbitlang/async` 0.22.11 shares the standard async timer ID allocator. All workspace modules and scripts that use both runtimes pin this release so timers with the same deadline wake independently.
+Use standard binary readers and writers throughout the pipeline. Convert to
+text at UTF-8 boundaries only. `stream.ChunkReader` owns a reusable buffer
+and bounds each read without waiting for a full block. Use a positioned
+`File::at` view for independent ranges. Match the underlying transport error
+when command status depends on the operating system error.
+
+The [test launcher](../../tests/harness/launch_counts.mbt) takes ownership of
+the child ends of shared pipes and closes them when spawning returns, including
+on failure. Holding another copy delays EOF. Use `Collect` or `FeedFromParent`
+directly when the test can acquire the parent endpoint after spawning.
 
 For positive `head` counts, bounded reads preserve the inherited regular-file position. The regular-file record path caps each read at the number of remaining records. This costs more reads for a long final record. POSIX pipes reuse the standard reader's buffered suffix across operands.
 

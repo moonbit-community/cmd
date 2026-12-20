@@ -21,7 +21,7 @@ async fn save_oracle_lifecycle(
   phase : String,
   error : String?,
 ) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     owner.evidence + "/lifecycle.json",
     canonical_json({
       "name": Json(owner.token),
@@ -39,10 +39,10 @@ async fn save_oracle_lifecycle(
 async fn record_oracle_file(
   owner : OracleContainerOwner,
   path : String,
-  contents : &@io.Data,
+  contents : Bytes,
   errors : Array[String],
 ) -> Unit {
-  @fs.write_file(owner.evidence + "/" + path, contents) catch {
+  @fs.write_binary(owner.evidence + "/" + path, contents) catch {
     error =>
       errors.push("lifecycle evidence " + path + ": " + error.to_string())
   }
@@ -59,7 +59,7 @@ async fn oracle_control(
   record_oracle_file(
     owner,
     step + ".args.json",
-    canonical_json(ToJson::to_json(args)) + "\n",
+    @utf8.encode(canonical_json(ToJson::to_json(args)) + "\n"),
     evidence_errors,
   )
   let result = execute({ args, timeout_ms: 15000, stdin: b"", })
@@ -78,7 +78,7 @@ async fn oracle_control(
   record_oracle_file(
     owner,
     step + ".result.json",
-    oracle_result_json(result),
+    @utf8.encode(oracle_result_json(result)),
     evidence_errors,
   )
   result
@@ -374,9 +374,7 @@ async fn run_oracle_with_deadline_using(
   // An uncertain cleanup retains this reservation for manual diagnosis.
   let reservation = @fs.tmpdir(prefix="mooncmd-oracle")
   let mut retain_reservation = false
-  defer (if !retain_reservation {
-    @async.protect_from_cancel(() => @fs.rmdir(reservation, recursive=true))
-  })
+  defer (if !retain_reservation { @fs.remove(reservation, recursive=true) })
   let token = @path.Path(reservation).basename().to_owned()
   @fs.mkdir(evidence_dir)
   let owner = { token, evidence: evidence_dir, reservation, }
@@ -388,7 +386,7 @@ async fn run_oracle_with_deadline_using(
     oracle_owner_label + "=" + owner.token,
     ..args[1:],
   ]
-  @fs.write_file(
+  @fs.write_text(
     evidence_dir + "/run.args.json",
     canonical_json(ToJson::to_json(owned_args)) + "\n",
   )
@@ -416,7 +414,7 @@ async fn run_oracle_with_deadline_using(
           record_oracle_file(
             owner,
             "invocation-error.txt",
-            detail + "\n",
+            @utf8.encode(detail + "\n"),
             errors,
           )
         }
@@ -449,7 +447,7 @@ async fn run_oracle_with_deadline_using(
     record_oracle_file(
       owner,
       "run.result.json",
-      oracle_result_json(result),
+      @utf8.encode(oracle_result_json(result)),
       errors,
     )
     if oracle_control_succeeded(result) {

@@ -15,7 +15,7 @@ priv struct CookieCorpusCase {
 ///|
 async fn cookie_corpus(name : String, count : Int32) -> Array[CookieCorpusCase] {
   let source = @json.parse(
-    @fs.read_file("internal/download/fixtures/" + name + ".json").text(),
+    @fs.read_text("internal/download/fixtures/" + name + ".json"),
   )
   guard source is { "schema": 1, "cases": Array(rows), .. } else {
     fail("invalid cookie corpus: " + name)

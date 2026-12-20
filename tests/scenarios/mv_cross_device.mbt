@@ -12,10 +12,10 @@ async fn cross_device_stat(path : String) -> String {
 async fn mv_cross_device_scenario(root : String, work : String) -> Unit {
   // The real CI workspace and Linux tmpfs must be different mount devices.
   let unique = @fs.tmpdir(prefix="cmd-mv-cross-")
-  defer @fs.rmdir(unique)
+  defer @fs.remove(unique)
   let target_root = "/dev/shm/" + @path.Path(unique).basename().to_owned()
   @fs.mkdir(target_root, permission=0o700)
-  defer @fs.rmdir(target_root, recursive=true)
+  defer @fs.remove(target_root, recursive=true)
   let source_device = cross_device_stat(work)
     .split(":")
     .next()
@@ -37,9 +37,9 @@ async fn mv_cross_device_scenario(root : String, work : String) -> Unit {
       let source = work + "/" + label
       let alias_path = work + "/" + label + "-alias"
       let dest = target_root + "/" + label
-      @fs.write_file(source, b"source\x00\xff", permission=0o640)
+      @fs.write_binary(source, b"source\x00\xff", permission=0o640)
       assert_eq(@harness.run("/usr/bin/ln", [source, alias_path]).status, 0)
-      @fs.write_file(dest, b"previous\n", permission=0o600)
+      @fs.write_binary(dest, b"previous\n", permission=0o600)
       let source_before = cross_device_stat(source)
       let dest_before = cross_device_stat(dest)
       let flags = if backup { ["--no-copy", "-b"] } else { ["--no-copy"] }
@@ -57,16 +57,16 @@ async fn mv_cross_device_scenario(root : String, work : String) -> Unit {
         "source": Json(source_before),
         "destination": Json(dest_before),
       })
-      @fs.write_file(work + "/receipts.json", Json(records).stringify())
+      @fs.write_text(work + "/receipts.json", Json(records).stringify())
       assert_eq(result.status, 1)
       assert_eq(result.stdout, b"")
       assert_true(message.contains("Invalid cross-device link"))
       assert_eq(cross_device_stat(source), source_before)
       assert_eq(cross_device_stat(alias_path), source_before)
-      assert_eq(@fs.read_file(alias_path).binary(), b"source\x00\xff")
+      assert_eq(@fs.read_binary(alias_path), b"source\x00\xff")
       let saved = if backup { dest + "~" } else { dest }
       assert_eq(cross_device_stat(saved), dest_before)
-      assert_eq(@fs.read_file(saved).binary(), b"previous\n")
+      assert_eq(@fs.read_binary(saved), b"previous\n")
       assert_false(@fs.exists(if backup { dest } else { dest + "~" }))
     }
   }

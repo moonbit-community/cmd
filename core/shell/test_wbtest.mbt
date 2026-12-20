@@ -2,8 +2,8 @@
 async test "POSIX trailing separators require directories for every file predicate" {
   guard !(@async.platform is Windows) else { return }
   let root = @fs.tmpdir(prefix="cmd-sh-test-directory-suffix-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/known", "data")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/known", "data")
   @fs.mkdir(root + "/directory")
   @fs.symlink(root + "/file-link", target="known")
   @fs.symlink(root + "/directory-link", target="directory")
@@ -72,8 +72,8 @@ async test "POSIX trailing separators require directories for every file predica
 ///|
 async test "test file predicates preserve empty paths missing components and not-directory errors" {
   let root = @fs.tmpdir(prefix="cmd-sh-test-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/known", "data")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/known", "data")
   @fs.mkdir(root + "/directory")
   let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
@@ -116,8 +116,8 @@ async test "test file predicates preserve empty paths missing components and not
 async test "Windows file predicates retain the host normalized parent-component profile" {
   guard @async.platform is Windows else { return }
   let root = @fs.tmpdir(prefix="cmd-sh-windows-path-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/known", "data")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/known", "data")
   // cmd checks the native path contract without starting a PowerShell runtime.
   let output = @async.with_timeout(10000, () => {
     @async_process.run(

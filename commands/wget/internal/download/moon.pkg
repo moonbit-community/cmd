@@ -1,8 +1,9 @@
 import {
+  "cli/core/stream",
   "cli/core/netops",
   "cli/core/fsops",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/utf8",
@@ -13,23 +14,24 @@ import {
 supported_targets = "wasm"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "moonbitlang/core/json",
 } for "wbtest"
 
 import {
-  "moonbitlang/async/http",
-  "moonbitlang/async/socket",
-  "moonbitlang/async/cond_var",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/cond_var",
 } for "wbtest"
 
 import {
-  "moonbitlang/async/process",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
 } for "wbtest"
 
 import {
-  "moonbitlang/async/os_error",
+  "moonbitlang/core/async/os_error",
   "cli/core/platform",
 }
 

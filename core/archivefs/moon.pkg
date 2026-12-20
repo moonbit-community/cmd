@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/archive/zip",
   "moonbitlang/core/buffer",
+  "cli/core/fsops",
   "cli/core/platform",
   "cli/core/tempio",
   "moonbitlang/x/fs" @xfs,

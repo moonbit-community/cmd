@@ -66,7 +66,7 @@ async test "a descriptor missing from a cached table refreshes the mount snapsho
   guard @async.platform is Linux else { return }
   let table = Table::new()
   ignore(table.parse("0 0 1:2 / / rw - old old rw\n"))
-  let entry = numbers("/proc", Directory)
+  let entry = file_numbers("/proc", Directory)
   let mount = table.lookup(entry.mount_id)
   assert_eq(mount.kind, "proc")
   assert_true(table.classify("old") is Absent)

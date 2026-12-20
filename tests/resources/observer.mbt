@@ -92,18 +92,27 @@ async fn observe(
   let (status, elapsed_us, kernel_peak_rss_bytes) = if kernel {
     let started = @bench.monotonic_clock_start()
     // Known completed profiles only: the CI step owns the overall deadline.
-    let status = @shell.Cmd(
-      "/usr/bin/time",
-      ["-q", "-f", "%M", "-o", directory + "/rusage.txt", "--", program, ..args],
-      cwd=effects,
-      env=environment,
-      stdin=FromFile(input),
-      stdout=ToFile(directory + "/stdout"),
-      stderr=ToFile(directory + "/stderr"),
-    ).status()
+    let status = @process.run(
+        "/usr/bin/time",
+        [
+          "-q",
+          "-f",
+          "%M",
+          "-o",
+          directory + "/rusage.txt",
+          "--",
+          program,
+          ..args,
+        ],
+        cwd=effects,
+        extra_env=environment,
+        stdin=FromFile(input),
+        stdout=ToFile(directory + "/stdout"),
+        stderr=ToFile(directory + "/stderr"),
+      ).exit_code
     let elapsed_us = @bench.monotonic_clock_end(started)
     let rss = @string.parse_int64(
-      @fs.read_file(directory + "/rusage.txt").text().trim(),
+      @fs.read_text(directory + "/rusage.txt").trim(),
     )
     (Some(status), elapsed_us, Some(rss * 1024L))
   } else {
@@ -112,24 +121,25 @@ async fn observe(
     let errors = @process.redirect_to_file(directory + "/stderr")
     defer errors.close()
     let stdin = @process.redirect_from_file(input)
-    let (reader, output) = @process.read_from_process()
-    defer reader.close()
+    defer stdin.close()
     let started = @bench.monotonic_clock_start()
     let completed = @async.with_timeout_opt(timeout, () => {
-      @async.with_task_group() <| group => {
+      let mut result = None
+      @async.with_task_group(group => {
         let child = @process.spawn(
           group,
           program,
           args,
-          stdin~,
-          stdout=output,
-          stderr=errors,
+          stdin=Shared(stdin),
+          stdout=Collect,
+          stderr=Shared(errors),
           cwd=effects[:],
           extra_env=environment,
           cancel_handler=@process.hard_cancel(),
         )
+        group.add_defer(() => child.stdout.close())
         let consume = group.spawn(() => {
-          while reader.read_some(max_len=65536) is Some(bytes) {
+          while child.stdout.read() is Some(bytes) {
             if samples.first is None {
               samples.first = Some(@bench.monotonic_clock_end(started))
             }
@@ -140,24 +150,30 @@ async fn observe(
         // poll here would add up to a whole interval to the child deadline.
         group.spawn_bg(no_wait=true, () => {
           for ;; {
-            let rss = @shell.Cmd("/bin/ps", [
-              "-o",
-              "rss=",
-              "-p",
-              child.pid.to_string(),
-            ]).output()
-            if rss.exit_code() == 0 && first_number(rss.stdout()) is Some(value) {
+            let rss = @process.run(
+              "/bin/ps",
+              ["-o", "rss=", "-p", child.pid.to_string()],
+              stdout=Collect,
+              stderr=Discard,
+            )
+            if rss.exit_code == 0 &&
+              first_number(rss.stdout_text()) is Some(value) {
               samples.rss = samples.rss.max(value * 1024)
             }
             let sizes = tree_size(temporary) catch {
-              @os_error.OSError(2, ..) => (0L, 0) // A temporary file disappeared during the walk.
+              @os_error.OsError(NotFound, ..) => (0L, 0) // A temporary file disappeared during the walk.
               error => raise error
             }
             samples.temp = samples.temp.max(sizes.0)
             samples.files = samples.files.max(sizes.1)
-            let allocated = @shell.Cmd("/usr/bin/du", ["-sk", temporary]).output()
-            if allocated.exit_code() == 0 &&
-              first_number(allocated.stdout()) is Some(value) {
+            let allocated = @process.run(
+              "/usr/bin/du",
+              ["-sk", temporary],
+              stdout=Collect,
+              stderr=Discard,
+            )
+            if allocated.exit_code == 0 &&
+              first_number(allocated.stdout_text()) is Some(value) {
               samples.allocated = samples.allocated.max(value * 1024)
             }
             if tree_size(effects).0 > 0L && samples.first is None {
@@ -168,8 +184,9 @@ async fn observe(
         })
         let status = child.wait()
         consume.wait()
-        (status, @bench.monotonic_clock_end(started))
-      }
+        result = Some((status, @bench.monotonic_clock_end(started)))
+      })
+      result.unwrap()
     })
     match completed {
       Some((status, elapsed)) => (Some(status), elapsed, None)

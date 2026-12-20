@@ -55,7 +55,9 @@ async fn lookup_variable(
           Some((file, line)) => "\{file}:\{line}: "
           None => "make: "
         }
-        @stdio.stderr.write("\{prefix}warning: undefined variable '\{name}'\n")
+        @stdio.stderr.text.write(
+          "\{prefix}warning: undefined variable '\{name}'\n",
+        )
       }
       ""
     }

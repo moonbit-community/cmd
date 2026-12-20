@@ -292,10 +292,10 @@ fn test_page(width : Double) -> @layout.Page {
 
 ///|
 async test "watch retries failed page writes and reuses only unchanged existing outputs" {
-  let dir = @test_fs.tmpdir(prefix="cmd-typst-watch-")
-  defer @test_fs.rmdir(dir, recursive=true)
+  let dir = @fs.tmpdir(prefix="cmd-typst-watch-")
+  defer @fs.remove(dir, recursive=true)
   let output = dir + "/page-2.svg"
-  @test_fs.write_file(output, "stale")
+  @fs.write_text(output, "stale")
   guard watch_config(["doc.typ", dir + "/page-{p}.svg", "--pages", "2"])
     is Ok(config) else {
     fail("invalid watch config")
@@ -321,7 +321,7 @@ async test "watch retries failed page writes and reuses only unchanged existing 
     _ => fail("ignored export failure")
   }
   export_pages()
-  assert_eq(@test_fs.read_file(output).text(), "updated")
+  assert_eq(@fs.read_text(output), "updated")
   export_pages()
   assert_eq(writes, 2)
   pages[1] = { ..pages[1], number: 2UL, }
@@ -329,8 +329,8 @@ async test "watch retries failed page writes and reuses only unchanged existing 
   pages[1] = { ..pages[1], fill: Custom(None), }
   export_pages()
   assert_eq(writes, 4)
-  @test_fs.remove(output)
+  @fs.remove(output)
   export_pages()
-  assert_eq(@test_fs.read_file(output).text(), "updated")
+  assert_eq(@fs.read_text(output), "updated")
   assert_eq(writes, 5)
 }

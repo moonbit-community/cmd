@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Report selected Linux mount fields for paths or visible mounts."
 
 import {
-  "cli/core@0.11.90",
+  "cli/core@0.11.93",
 }

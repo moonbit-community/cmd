@@ -24,8 +24,8 @@ import {
   "moonbitlang/core/env",
   "moonbitlang/core/debug",
   "moonbitlang/pdflite" @pdf_read,
-  "moonbitlang/async",
-  "moonbitlang/async/fs" @test_fs,
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
 } for "wbtest"
 
 rule(

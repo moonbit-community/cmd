@@ -11,6 +11,7 @@ temporary workspace. Relative grants are scoped to that workspace. Policy tests
 use pre-built Wasm artifacts or the selected published coordinates.
 Public-network endpoints are not valid fixtures.
 
-[`rg/`](rg/README.md) owns the imported regex corpus and ignore-file fixtures.
+The rg packages own the [regex corpus](../../commands/rg/internal/regex/internal/testdata/fixtures/README.md)
+and [ignore-file fixtures](../../commands/rg/internal/ignore/fixtures/).
 CLI-level printer regressions live in the ordinary per-command case collection;
 engine-specific drivers continue to run as Wasm package tests.

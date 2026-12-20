@@ -1,7 +1,7 @@
 ///|
 async test "CommandReader stops a command early without error" {
   let root = @fs.tmpdir(prefix="rg-command-reader-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let rdr = @cli.CommandReader::new("moon", [
     "run",
     "--quiet",

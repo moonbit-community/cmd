@@ -48,7 +48,7 @@ pub async fn write_reports(
   reports : ArrayView[CaseReport],
 ) -> Unit {
   guard !reports.is_empty() else { fail("required suite produced no results") }
-  @fs.mkdir(directory, recursive=true, allow_exist=true)
+  @fs.mkdir(directory, recursive=true, allow_existing=true)
   let results = StringBuilder()
   let mut passed = 0
   let mut skipped = 0
@@ -63,7 +63,7 @@ pub async fn write_reports(
     }
   }
   let bytes = @utf8.encode(results.to_string())
-  @fs.write_file(directory + "/summary.jsonl", bytes, create_mode=CreateNew)
+  @fs.write_binary(directory + "/summary.jsonl", bytes, create_mode=CreateNew)
   let summary : Json = {
     "schema": 2,
     "platform": host_platform(),
@@ -99,13 +99,13 @@ pub async fn write_reports(
       "| \{row.id} | \{row.result} | \{row.verification} | \{row.duration_ms} | \{detail} |\n",
     )
   }
-  @fs.write_file(
+  @fs.write_text(
     directory + "/summary.md",
     lines.to_string(),
     create_mode=CreateNew,
   )
   // Readers use run.json as the completion marker for this set of files.
-  @fs.write_file(
+  @fs.write_text(
     directory + "/run.json",
     summary.stringify(indent=2) + "\n",
     create_mode=CreateNew,
@@ -565,7 +565,7 @@ pub async fn compare_expected_files(
     if file.tar_records is Some(records) &&
       (
         actual.kind != "file" ||
-        tar_records(@fs.read_file(root + "/" + file.path).binary()) != records
+        tar_records(@fs.read_binary(root + "/" + file.path)) != records
       ) {
       errors.push(file.path + ": tar records differ")
     }

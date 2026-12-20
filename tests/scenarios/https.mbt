@@ -1,7 +1,7 @@
 ///|
 async fn run_https_cases(bin_root : String, failures : Array[String]) -> Unit {
   let output = @fs.tmpdir(prefix="mooncmd-https-")
-  defer cleanup_compat_fixture(output)
+  defer @dir.remove(output, recursive=true)
   @async.with_task_group <| group => {
     let (_, base) = @harness.spawn_https_fixture_process(
       group,
