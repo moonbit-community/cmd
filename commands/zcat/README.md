@@ -41,6 +41,8 @@ Use `--help` for the complete option list.
 
 ## Notes
 
+Across multiple inputs, an error (status 1) takes precedence over a warning (status 2). A later successful input does not clear either status.
+
 Each gzip member has its own compression history and checksum. With both `-l` and `-t`, the command validates the stream and prints the listing in either option order.
 
 `GZIP=--synchronous` enables synchronous output. Decompression and listing modes are selected on the command line.

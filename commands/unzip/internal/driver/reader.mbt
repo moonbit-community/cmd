@@ -90,3 +90,13 @@ fn special_entry(entry : @zip.DirectoryEntry) -> Bool {
   (unix && kind != 0 && kind != 4 && kind != 8) ||
   (entry.is_directory() && entry.uncompressed_size() != 0UL)
 }
+
+///|
+async fn Source::details(
+  self : Source,
+  directory : @zip.Directory,
+) -> Array[@listing.Detail] {
+  @listing.directory_details(self.size().to_int(), directory, (offset, n) => {
+    self.read_at(offset, n)
+  })
+}

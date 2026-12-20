@@ -1,4 +1,21 @@
 ///|
+priv enum Outcome {
+  Success
+  Warning
+  Failed
+}
+
+///|
+// The exit code for a warning is higher than the one for an error.
+fn Outcome::combine(self : Outcome, next : Outcome) -> Outcome {
+  match (self, next) {
+    (Failed, _) | (_, Failed) => Failed
+    (Warning, _) | (_, Warning) => Warning
+    _ => Success
+  }
+}
+
+///|
 pub async fn run(
   command : String,
   args : ArrayView[String],
@@ -89,7 +106,7 @@ pub async fn run(
   } else {
     operands.rev_iter().map(name => Operand(name)).collect()
   }
-  let mut status = 0
+  let mut status = Success
   // GNU gzip labels later stdin members "stdin" after saving a named member.
   let mut stdin_name : Bytes? = None
   while paths.pop() is Some(next) {
@@ -117,9 +134,7 @@ pub async fn run(
               "gzip: \{label} is a directory -- ignored\n",
             )
           }
-          if status == 0 {
-            status = 2
-          }
+          status = status.combine(Warning)
         }
         continue
       }
@@ -136,9 +151,7 @@ pub async fn run(
               @stdio.stderr.text.write(
                 "gzip: \{label}: unknown suffix -- ignored\n",
               )
-              if status == 0 {
-                status = 2
-              }
+              status = status.combine(Warning)
             } else if ending is Some(s) {
               let original = label[label.length() - s.length():]
               @stdio.stderr.text.write(
@@ -157,8 +170,8 @@ pub async fn run(
         Some(f) => (f : &@io.BinaryReader)
         None => (@stdio.stdin : &@io.BinaryReader)
       }
-      if decompress {
-        let result = decode_input(
+      let outcome = if decompress {
+        decode_input(
           input,
           output,
           file,
@@ -168,85 +181,16 @@ pub async fn run(
           options,
           windows~,
         )
-        if result == 1 || status == 0 {
-          status = result
-        }
-        continue
-      }
-      let (original_name, seconds) = match file {
-        _ if metadata is Omit => (None, None)
-        Some(f) => {
-          stdin_name = Some(b"stdin")
-          let time = if f.kind() is Regular {
-            Some(f.mtime().sec())
-          } else {
-            None
-          }
-          (Some(@utf8.encode(@fsops.basename(path))), time)
-        }
-        None if windows => {
-          if metadata is Preserve {
-            @stdio.stderr.text.write(
-              "\{command}: cannot inspect the modification time of standard input on Windows; use -n\n",
-            )
-            if status == 0 {
-              status = 2
-            }
-            continue
-          }
-          (stdin_name, None)
-        }
-        None => (stdin_name, @terminal.regular_stdin_mtime())
-      }
-      if verbosity is Verbose && file is Some(_) {
-        @stdio.stderr.text.write("\{label}:\t")
-      }
-      let mtime = match seconds {
-        None => 0U
-        Some(sec) if sec > 0L && sec <= 4294967295L => sec.to_uint()
-        Some(_) => {
-          if !quiet {
-            @stdio.stderr.text.write(
-              "gzip: \{label}: warning: file timestamp out of range for gzip format\n",
-            )
-          }
-          if status == 0 {
-            status = 2
-          }
-          0U
-        }
-      }
-      let translated = if windows && ascii {
-        Some(@io.MemoryReader(writer => read_windows_text(input, writer)))
       } else {
-        None
+        if file is Some(_) && !(metadata is Omit) {
+          stdin_name = Some(b"stdin")
+        }
+        encode_input(input, file, label, stdin_name, options, windows~)
       }
-      defer (if translated is Some(reader) { reader.close() })
-      @gzipops.encode(
-        match translated {
-          Some(reader) => (reader : &@io.BinaryReader)
-          None => input
-        },
-        @stdio.stdout,
-        level=options.level,
-        rsyncable=options.rsyncable,
-        original_name?,
-        mtime~,
-        os_code=if windows { b'\x0b' } else { b'\x03' },
-        on_sizes=sizes => {
-          if verbosity is Verbose {
-            let ending = if file is Some(_) {
-              stdout_action(kept)
-            } else {
-              "\n"
-            }
-            @stdio.stderr.text.write(ratio(sizes) + ending)
-          }
-        },
-      )
+      status = status.combine(outcome)
     } catch {
       err => {
-        status = 1
+        status = Failed
         match @stream.transport_cause(err) {
           RejectedHeader => return 1
           InputError(message) => @stdio.stderr.text.write("gzip: \{message}\n")
@@ -255,8 +199,7 @@ pub async fn run(
               @stdio.stderr.text.write("\ngzip: \{label}: \{line}\n")
             }
             let trailer_error = reason.has_prefix("invalid compressed data--")
-            if reason == "unexpected end of file" ||
-              reason == "corrupted input -- file name too large" ||
+            if stops_stream(reason) ||
               (if trailer_error { !test_only } else { next is Operand("-") }) {
               return 1
             }
@@ -280,5 +223,9 @@ pub async fn run(
       }
     }
   }
-  status
+  match status {
+    Success => 0
+    Warning => 2
+    Failed => 1
+  }
 }

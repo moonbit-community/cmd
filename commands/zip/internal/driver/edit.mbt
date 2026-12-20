@@ -8,21 +8,28 @@ fn zip_file(path : String) -> String {
 }
 
 ///|
-fn edit_mode(parsed : @args.ParsedArgs) -> String? raise {
-  let mut mode = None
+#derive(Eq)
+priv enum EditMode {
+  Create
+  Grow
+  Freshen
+  Update
+  Difference
+  Copy
+  Delete
+}
+
+///|
+fn edit_mode(parsed : @args.ParsedArgs, preview~ : Bool) -> EditMode raise {
+  let mut mode = Create
   for key in parsed.order {
-    match key {
-      "delete"
-      | "copy-entries"
-      | "freshen"
-      | "update"
-      | "grow"
-      | "difference-archive" => {
-        if mode is Some(old) && old != key {
-          raise @archivefs.ArchiveError("conflicting archive operations")
-        }
-        mode = Some(key)
-      }
+    let next = match key {
+      "delete" => Delete
+      "copy-entries" => Copy
+      "freshen" => Freshen
+      "update" => Update
+      "grow" => Grow
+      "difference-archive" => Difference
       "encrypt"
       | "password"
       | "split"
@@ -36,8 +43,12 @@ fn edit_mode(parsed : @args.ParsedArgs) -> String? raise {
       | "filesync"
       | "temp-path" =>
         raise @archivefs.ArchiveError("unsupported archive option: " + key)
-      _ => ()
+      _ => continue
     }
+    if mode != Create && mode != next {
+      raise @archivefs.ArchiveError("conflicting archive operations")
+    }
+    mode = next
   }
   if parsed.last_value("split-size") is Some(value) && value != "0" {
     raise @archivefs.ArchiveError("split archives are unavailable")
@@ -46,7 +57,7 @@ fn edit_mode(parsed : @args.ParsedArgs) -> String? raise {
     !(value.to_lower() is ("utf8" | "utf-8" | "u" | "y")) {
     raise @archivefs.ArchiveError("only UTF-8 member names are available")
   }
-  if mode is Some("copy-entries" | "difference-archive") &&
+  if (mode == Difference || (mode == Copy && !preview)) &&
     !parsed.contains("output-file") {
     raise @archivefs.ArchiveError("a separate output archive is required")
   }
@@ -68,13 +79,10 @@ async fn save_archive(
 }
 
 ///|
-async fn select_archive(
-  old : @zip.Archive,
+fn archive_filter(
   paths : ArrayView[String],
   parsed : @args.ParsedArgs,
-  deleting~ : Bool,
-  quiet~ : Bool,
-) -> Bytes {
+) -> (String) -> Bool {
   fn patterns(names : ArrayView[String]) -> @zip_glob.Patterns {
     @inputs.patterns(
       names,
@@ -85,16 +93,32 @@ async fn select_archive(
   let names = patterns(paths)
   let includes = patterns(parsed.values("include"))
   let excludes = patterns(parsed.values("exclude"))
+  let all = paths.is_empty()
+  let filtered = parsed.contains("include")
+  name => {
+    let bytes = @utf8.encode(name)
+    (all || names.matches(bytes)) &&
+    (!filtered || includes.matches(bytes)) &&
+    !excludes.matches(bytes)
+  }
+}
+
+///|
+async fn select_archive(
+  old : @zip.Archive,
+  paths : ArrayView[String],
+  parsed : @args.ParsedArgs,
+  deleting~ : Bool,
+  quiet~ : Bool,
+) -> Bytes {
+  let selected_member = archive_filter(paths, parsed)
   guard !deleting || !paths.is_empty() || parsed.contains("include") else {
     raise @archivefs.ArchiveError("missing members to delete")
   }
   let remove = []
   let mut matched = false
   for entry in old.entries() {
-    let bytes = @utf8.encode(entry.name())
-    let selected = (paths.is_empty() || names.matches(bytes)) &&
-      (!parsed.contains("include") || includes.matches(bytes)) &&
-      !excludes.matches(bytes)
+    let selected = selected_member(entry.name())
     if selected {
       matched = true
       if !quiet {
@@ -118,47 +142,61 @@ async fn select_archive(
 }
 
 ///|
+priv struct Previous {
+  date : Int32
+  time : Int32
+  size : UInt64
+}
+
+///|
+async fn changed(
+  mode : EditMode,
+  item : @inputs.Entry,
+  previous : Previous?,
+  zone : @time_zone.Zone?,
+) -> Bool {
+  guard previous is Some(old) else { return mode != Freshen }
+  guard mode is (Update | Difference | Freshen) && zone is Some(zone) else {
+    return true
+  }
+  let (day, clock) = @inputs.dos_timestamp(zone, @fs.mtime(item.source).sec())
+  if mode == Difference {
+    old.date != day || old.time != clock || old.size != item.size()
+  } else {
+    old.date < day || (old.date == day && old.time < clock)
+  }
+}
+
+///|
 async fn changed_entries(
   old : @zip.Archive,
   items : ArrayView[@inputs.Entry],
-  mode : String,
+  mode : EditMode,
+  zone : @time_zone.Zone?,
 ) -> Array[@inputs.Entry] {
-  let dates : Map[String, (Int32, Int32)] = Map([])
+  let previous : Map[String, Previous] = Map([])
   for entry in old.entries() {
-    guard !dates.contains(entry.name()) else {
-      raise @archivefs.ArchiveError("duplicate archive member: " + entry.name())
+    let name = entry.name()
+    guard !previous.contains(name) else {
+      raise @archivefs.ArchiveError("duplicate archive member: " + name)
     }
-    dates[entry.name()] = (entry.dos_date(), entry.dos_time())
+    previous[name] = {
+      date: entry.dos_date(),
+      time: entry.dos_time(),
+      size: entry.data().length().to_uint64(),
+    }
   }
-  let zone = @time_zone.load(fallback_utc=true)
-  let changed = []
+  let selected = []
   for item in items {
-    match dates.get(item.name) {
-      None if mode == "freshen" => continue
-      None => ()
-      Some((date, time)) => {
-        if mode != "grow" {
-          let (day, clock) = @inputs.dos_timestamp(
-            zone,
-            @fs.mtime(item.source).sec(),
-          )
-          if mode == "difference-archive" {
-            if date == day &&
-              clock == time &&
-              old.get(item.name) is Some(data) &&
-              data.length().to_uint64() == item.size() {
-              continue
-            }
-          } else if date > day || (date == day && time >= clock) {
-            continue
-          }
-        }
+    let existing = previous.get(item.name)
+    if changed(mode, item, existing, zone) {
+      if mode != Difference && existing is Some(_) {
         ignore(old.remove(item.name))
       }
+      selected.push(item)
     }
-    changed.push(item)
   }
-  changed
+  selected
 }
 
 ///|

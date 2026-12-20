@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-20
 
+- Development keeps `zip -sf` read-only during archive edits and preserves the index when `tar` append or update fails on input. It simplifies gzip exit handling and reduces copying during ZIP extraction and tar updates.
+
 - Development fixes decimal `nproc --ignore` values, GNU option diagnostics for `whoami` and `groups`, relative command lookup after `env -C`, and conditional and touch-mode recipes in `make`. It simplifies system and terminal queries, process execution, `xargs` batching and `sh` input selection.
 
 - Development fixes `mkdir -p` with trailing dot components, `cp -RHu` with nested links and `date` with fractional epoch seconds and clustered ISO options. It simplifies file operations, directory listings and `find` traversal and batching.

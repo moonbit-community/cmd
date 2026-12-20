@@ -205,7 +205,7 @@
         "version"
       ],
       "source_version": "workspace cli/gunzip@0.1.20 metadata contract",
-      "expected_stdout_text": "gunzip 0.1.20\n",
+      "expected_stdout_text": "gunzip 0.1.21\n",
       "expected_stderr_text": ""
     },
     {
@@ -467,7 +467,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "gunzip 0.1.20\n",
+      "expected_stdout_text": "gunzip 0.1.21\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,

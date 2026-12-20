@@ -63,6 +63,8 @@ The `cksum` adapter reports these software backends on stderr with `--debug`.
 algorithms allow positive whole-byte lengths up to their default width.
 BLAKE2b uses the requested size during hashing. Shorter fixed digests return
 the corresponding prefix. Invalid widths raise `Failure` before input is consumed.
+`gzipops/cli` shares stream handling and exit status across `gzip`, `gunzip` and `zcat`. The command name selects the default operation and output destination.
+
 The gzip encoder accepts an original filename, a 32-bit modification time and the gzip operating-system byte for each member. Its optional callback receives the final byte counts. `gzipops.decode_report` validates concatenated members, counts compressed and uncompressed bytes, and reports the last CRC-32 and trailing data. Callers can inspect headers and bound the raw filename they request. The terminal package can read a regular stdin timestamp on Linux and macOS.
 
 The gzip decoder reuses its output buffer and fixed Huffman tables within one stream. Each member starts with an empty history and its own checksum and size. The encoder reports sizes only after the writer accepts the complete trailer.

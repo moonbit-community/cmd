@@ -347,11 +347,11 @@
         "--show-files"
       ],
       "value": "none",
-      "description": "List selected names and total size without writing an archive.",
+      "description": "Preview selected additions, updates, copies or deletions without writing.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -sf, --show-files  List selected names and total size without writing an archive."
+        "  -sf, --show-files  Preview selected additions, updates, copies or deletions without writing."
       ]
     },
     {

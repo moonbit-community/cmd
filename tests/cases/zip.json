@@ -2,6 +2,137 @@
   "schema": 2,
   "cases": [
     {
+      "id": "zip-preview-copy-without-output-or-operands",
+      "command": "zip",
+      "args": [
+        "-U",
+        "-sf",
+        "a.zip"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a.zip",
+          "content_hex": "504b03040a00000000006142945d8316dc8c010000000100000003000000666f6f78504b03040a00000000006142945df9efbe7101000000010000000300000062617262504b01021e030a00000000006142945d8316dc8c0100000001000000030000000000000000000000a48100000000666f6f504b01021e030a00000000006142945df9efbe710100000001000000030000000000000000000000a48122000000626172504b0506000000000200020062000000440000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Archive contains:\n  foo\n  bar\nTotal 2 entries (2 bytes)\n",
+      "expected_files": [
+        {
+          "path": "a.zip",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "zip-preview-delete-filtered-members",
+      "command": "zip",
+      "args": [
+        "-d",
+        "-sf",
+        "a.zip",
+        "*",
+        "-x",
+        "bar"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a.zip",
+          "content_hex": "504b03040a00000000006142945d8316dc8c010000000100000003000000666f6f78504b03040a00000000006142945df9efbe7101000000010000000300000062617262504b01021e030a00000000006142945d8316dc8c0100000001000000030000000000000000000000a48100000000666f6f504b01021e030a00000000006142945df9efbe710100000001000000030000000000000000000000a48122000000626172504b0506000000000200020062000000440000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Would Delete:\n  foo\nTotal 1 entries (1 bytes)\n",
+      "expected_files": [
+        {
+          "path": "a.zip",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "zip-preview-copy-does-not-create-output",
+      "command": "zip",
+      "args": [
+        "-U",
+        "-sf",
+        "a.zip",
+        "bar",
+        "-O",
+        "copy.zip"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a.zip",
+          "content_hex": "504b03040a00000000006142945d8316dc8c010000000100000003000000666f6f78504b03040a00000000006142945df9efbe7101000000010000000300000062617262504b01021e030a00000000006142945d8316dc8c0100000001000000030000000000000000000000a48100000000666f6f504b01021e030a00000000006142945df9efbe710100000001000000030000000000000000000000a48122000000626172504b0506000000000200020062000000440000000000"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Would Copy:\n  bar\nTotal 1 entries (1 bytes)\n",
+      "expected_files": [
+        {
+          "path": "a.zip",
+          "unchanged": true
+        },
+        {
+          "path": "copy.zip",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "zip-preview-freshen-omits-new-path",
+      "command": "zip",
+      "args": [
+        "-sf",
+        "-f",
+        "a.zip",
+        "extra"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "a.zip",
+          "content_hex": "504b03040a00000000006142945d8316dc8c010000000100000003000000666f6f78504b03040a00000000006142945df9efbe7101000000010000000300000062617262504b01021e030a00000000006142945d8316dc8c0100000001000000030000000000000000000000a48100000000666f6f504b01021e030a00000000006142945df9efbe710100000001000000030000000000000000000000a48122000000626172504b0506000000000200020062000000440000000000"
+        },
+        {
+          "path": "extra",
+          "content_text": "text\n"
+        }
+      ],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "",
+      "expected_stdout_text": "Would Freshen:\nTotal 0 entries (0 bytes)\n",
+      "expected_files": [
+        {
+          "path": "a.zip",
+          "unchanged": true
+        }
+      ]
+    },
+    {
       "id": "archive-zip-version",
       "command": "zip",
       "args": [
@@ -15,7 +146,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "zip 0.1.8\n",
+      "expected_stdout_text": "zip 0.1.9\n",
       "expected_stderr_text": ""
     },
     {
@@ -386,7 +517,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
+      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  Preview selected additions, updates, copies or deletions without writing.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6477,7 +6608,7 @@
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
-      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
+      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  Preview selected additions, updates, copies or deletions without writing.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6491,7 +6622,7 @@
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
-      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  List selected names and total size without writing an archive.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n\nDates use yyyy-mm-dd or mmddyyyy in local time. The -t date is inclusive\nand the -tt date is exclusive. Use -sf to preview the selected paths.\n\nUse -l to insert CR before every LF in text input. Use -ll to reverse\nCRLF and remove a final control-Z. The last conversion option wins.\n\nWith -c, supply one line per member. With -z, finish the archive comment\nwith a line containing only a period. Supply entry comments first.\n",
+      "expected_stdout_text": "Usage: zip [OPTIONS] ARCHIVE [FILE...] [-i PATTERN...] [-x PATTERN...]\n  -r, --recurse-paths  Include directory contents recursively.\n  -q, --quiet  Suppress progress messages.\n  -0, --store  Store entries without compression.\n  -1, --compress-1  Use Deflate compression level 1.\n  -2, --compress-2  Use Deflate compression level 2.\n  -3, --compress-3  Use Deflate compression level 3.\n  -4, --compress-4  Use Deflate compression level 4.\n  -5, --compress-5  Use Deflate compression level 5.\n  -6, --compress-6  Use Deflate compression level 6.\n  -7, --compress-7  Use Deflate compression level 7.\n  -8, --compress-8  Use Deflate compression level 8.\n  -9, --compress-9  Use Deflate compression level 9.\n  -j, --junk-paths  Store basenames and omit directory entries.\n  -D, --no-dir-entries  Omit directory entries while descending with -r.\n  -@, --names-stdin  Read input paths from standard input, one per line.\n  -sf, --show-files  Preview selected additions, updates, copies or deletions without writing.\n  -MM, --must-match  Fail when a named input is missing.\n  -i, --include VALUE  Include input paths matching the member patterns.\n  -x, --exclude VALUE  Exclude input paths matching the member patterns.\n  -Z, --compression-method VALUE  Select Store or Deflate compression.\n  -n, --suffixes VALUE  Store files whose names end in a listed suffix.\n  -X, --strip-extra  Omit the extended modification time field.\n  -p, --paths  Keep directory paths by default. Does not cancel -j.\n  -t, --from-date DATE  Include files modified on or after DATE.\n  -tt, --before-date DATE  Include files modified before DATE.\n  -l, --to-crlf  Expand LF to CRLF in text files.\n  -ll, --from-crlf  Convert CRLF to LF and remove a trailing control-Z in text files.\n  -c, --entry-comments  Read one comment per entry from standard input.\n  -z, --archive-comment  Read the archive comment until a line with just a period.\n  -fd, --force-descriptors  Write a data descriptor after each member.\n  -v, --verbose  Show input and compressed sizes and total savings.\n  -db, --display-bytes  Show bytes processed and remaining.\n  -dc, --display-counts  Show member counts processed and remaining.\n  -du, --display-usize  Show the original size of each input.\n  -dv, --display-volume  Show input and output volume numbers.\n  -h2, --more-help  Explain dates, text conversion and comments.\n  -T, --test  Verify the archive.\n  -TT COMMAND, --unzip-command COMMAND  Verify the temporary archive with COMMAND.\n  -h, -H, -?, --help  Show help.\n  --version  Show the package version.\n\nCreate new archives of regular files and directories, up to 64 MiB. Use -T to test an existing archive.\n  -u, -f, -g, -d  Update, freshen, grow or delete members in a local archive.\n  -U, --copy-entries, -DF, --difference-archive, -O, --output-file FILE  Write a separate archive.\n  -R, --recurse-patterns  Match names recursively.\n  -nw, --no-wild  Treat stars and brackets literally. ? still matches one byte.\n  -ws, --wild-stop-dirs  Stop * and ? at /. Use ** to cross directories.\n  -k, --DOS-names  Use DOS names. -su and -sU select Unicode listings.\n  -lf FILE, -la, -li  Write or append an entry log. -dd, -dg and -ds SIZE control dots.\n  -L, -sc, -so, -sd  Show license, command, options or selected entries.\n  Encryption, repair, split volumes, forced Zip64, source deletion and stored symlinks are unavailable.\n\nDates use yyyy-mm-dd or mmddyyyy in local time. The -t date is inclusive\nand the -tt date is exclusive. Use -sf to preview the selected paths.\n\nUse -l to insert CR before every LF in text input. Use -ll to reverse\nCRLF and remove a final control-Z. The last conversion option wins.\n\nWith -c, supply one line per member. With -z, finish the archive comment\nwith a line containing only a period. Supply entry comments first.\n",
       "expected_stderr_text": ""
     },
     {
@@ -6505,7 +6636,7 @@
       "expected_status": 0,
       "comparison": "contract",
       "normalizations": [],
-      "expected_stdout_text": "zip 0.1.8\n",
+      "expected_stdout_text": "zip 0.1.9\n",
       "expected_stderr_text": ""
     },
     {

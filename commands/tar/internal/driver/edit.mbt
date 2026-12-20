@@ -1,11 +1,16 @@
 ///|
 /// Keep original headers, extensions and payloads byte-for-byte. Refuse
 /// trailing archives instead of discarding data after an end marker.
-fn archive_body(bytes : BytesView) -> BytesView raise {
+fn archive_body(
+  bytes : BytesView,
+  entries? : Array[@ustar.Entry],
+) -> BytesView raise {
   let mut end = 0
   @ustar.scan(bytes, block_numbers=true, record => {
     if record is ZeroBlock(block) {
       end = block * 512
+    } else if entries is Some(items) && record is Selected(entry, _) {
+      items.push(entry)
     }
   })
   guard bytes[end:].iter().all(b => b == 0) else {
@@ -16,27 +21,21 @@ fn archive_body(bytes : BytesView) -> BytesView raise {
 
 ///|
 fn finish_archive(body : @buffer.Buffer, record_size : Int32) -> Bytes raise {
-  let size = (body.length() + 1024 + record_size - 1) /
-    record_size *
-    record_size
-  guard size <= @archivefs.MAX_BYTES else {
-    raise @archivefs.ArchiveError("archive size limit exceeded")
-  }
-  body.write_bytesview(Bytes::make(size - body.length(), b'\x00'))
-  let result = body.to_bytes()
-  ignore(@ustar.read(result))
+  let result = @ustar.finish(body, record_size)
+  @ustar.scan(result, _ => ())
   result
 }
 
 ///|
-async fn write_image(
+async fn Operation::write_image(
+  self : Operation,
   path : String,
   image : BytesView,
   parsed : @args.ParsedArgs,
-  editing~ : Bool,
+  backup : String?,
 ) -> Unit {
-  if editing {
-    @archivefs.replace_regular(path, image, backup?=backup_suffix(parsed))
+  if self != Create {
+    @archivefs.replace_regular(path, image, backup?)
   } else {
     @archivefs.write_archive(path, image)
   }
@@ -115,4 +114,48 @@ async fn report_records(
     let verb = if writing { "written" } else { "read" }
     @stdio.stderr.text.write("Total bytes \{verb}: \{size}\n")
   }
+}
+
+///|
+async fn concatenate(
+  path : String,
+  parsed : @args.ParsedArgs,
+  record_size : Int32,
+) -> Bytes {
+  guard !parsed.operands.is_empty() &&
+    !parsed.contains("directory") &&
+    !parsed.contains("files-from") else {
+    raise TarUsage("Concatenation needs archive file operands")
+  }
+  let body = @buffer.Buffer()
+  for file in [path, ..parsed.operands] {
+    guard file != "-" else {
+      raise TarUsage("Concatenation requires local archive files")
+    }
+    let input = archive_body(@archivefs.read_archive(file))
+    guard body.length() + input.length() <= @archivefs.MAX_BYTES else {
+      raise TarUsage("Archive size limit exceeded")
+    }
+    body.write_bytesview(input)
+  }
+  finish_archive(body, record_size)
+}
+
+///|
+fn delete_members(
+  data : BytesView,
+  records : ArrayView[@ustar.Record],
+  record_size : Int32,
+) -> Bytes raise {
+  let data = archive_body(data)
+  let body = @buffer.Buffer()
+  let mut pos = 0
+  for record in records {
+    if record is Selected(entry, _) {
+      body.write_bytesview(data[pos:entry.first_block * 512])
+      pos = entry.end_block * 512
+    }
+  }
+  body.write_bytesview(data[pos:])
+  finish_archive(body, record_size)
 }

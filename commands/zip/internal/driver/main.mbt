@@ -54,7 +54,11 @@ async fn zip(args : ArrayView[String]) -> Unit {
   }
   let name = zip_file(archive)
   let output = parsed.last_value("output-file").map(zip_file).unwrap_or(name)
-  let mode = edit_mode(parsed)
+  let preview = parsed.contains("show-files") ||
+    parsed.contains("show-debug") ||
+    parsed.contains("show-unicode") ||
+    parsed.contains("show-just-unicode")
+  let mode = edit_mode(parsed, preview~)
   let dots = dot_interval(parsed)
   if parsed.last_value("logfile-path") is Some(path) {
     guard path != output && path != name else {
@@ -64,7 +68,7 @@ async fn zip(args : ArrayView[String]) -> Unit {
   if parsed.contains("output-file") && output == name {
     raise @archivefs.ArchiveError("output archive must differ from input")
   }
-  if mode is Some(_) && name == "-" {
+  if mode != Create && name == "-" {
     raise @archivefs.ArchiveError("editing requires a local archive")
   }
   let kind = parsed
@@ -99,31 +103,33 @@ async fn zip(args : ArrayView[String]) -> Unit {
     max_entry_uncompressed_bytes=@archivefs.MAX_BYTES,
     max_total_uncompressed_bytes=@archivefs.MAX_BYTES,
   )
-  let existing = if mode is Some(_) || parsed.contains("output-file") {
+  if preview && (mode is (Copy | Delete) || paths.is_empty()) {
+    preview_archive(name, paths, parsed, mode, quiet~)
+    return
+  }
+  let existing = if !preview &&
+    (mode != Create || parsed.contains("output-file")) {
     Some(@zip.read_all(@archivefs.read_archive(name), limits~)) catch {
-      @os_error.OsError(NotFound, ..) if mode
-        is (None | Some("update" | "grow")) => None
+      @os_error.OsError(NotFound, ..) if mode is (Create | Update | Grow) =>
+        None
       error => raise error
     }
   } else {
     None
   }
-  if mode is Some("copy-entries" | "delete") && existing is Some(old) {
+  if mode is (Copy | Delete) && existing is Some(old) {
     let packed = select_archive(
       old,
       paths,
       parsed,
-      deleting=mode == Some("delete"),
+      deleting=mode == Delete,
       quiet~,
     )
     ignore(@zip.read_all(packed, limits~))
     save_archive(name, output, packed, replace=true)
     return
   }
-  if paths.is_empty() &&
-    testing &&
-    !parsed.contains("show-files") &&
-    mode is None {
+  if paths.is_empty() && testing && mode == Create {
     let packed = @archivefs.read_archive(name)
     ignore(@zip.read_all(packed, limits~))
     if parsed.last_value("unzip-command") is Some(command) {
@@ -199,27 +205,26 @@ async fn zip(args : ArrayView[String]) -> Unit {
       e.name.iter().any(c => c.to_int() > 127)
     )
   })
-  if parsed.contains("show-files") ||
-    parsed.contains("show-debug") ||
-    parsed.contains("show-unicode") ||
-    parsed.contains("show-just-unicode") {
-    if paths.is_empty() && (!includes.is_empty() || !excludes.is_empty()) {
-      raise ZipFailure(
-        16, "\nzip error: Invalid command arguments (nothing to select from)\n",
-      )
-    }
-    show_files(name, entries, only_archive=paths.is_empty(), quiet~)
+  let zone = if dates is Some(range) {
+    Some(range.zone)
+  } else if mode is (Freshen | Update | Difference) {
+    Some(@time_zone.load(fallback_utc=true))
+  } else {
+    None
+  }
+  if preview {
+    show_files(name, entries, mode, zone, quiet~)
     return
   }
   let entries = if existing is Some(old) {
-    changed_entries(old, entries, mode.unwrap_or("grow"))
+    changed_entries(old, entries, mode, zone)
   } else {
     entries
   }
   if entries.is_empty() &&
     existing is Some(_) &&
     !paths.is_empty() &&
-    mode is Some("update" | "freshen") {
+    mode is (Update | Freshen) {
     return
   }
   if entries.is_empty() {
@@ -257,7 +262,7 @@ async fn zip(args : ArrayView[String]) -> Unit {
     parsed.contains("archive-comment")
   let (packed, written) = @encoding.create(
     entries,
-    retained?=if existing is Some(old) && mode != Some("difference-archive") {
+    retained?=if existing is Some(old) && mode != Difference {
       Some(
         (
           @zip.write(old, preserve=true, max_output_bytes=@archivefs.MAX_BYTES),
@@ -271,7 +276,7 @@ async fn zip(args : ArrayView[String]) -> Unit {
     level~,
     suffixes=stored_suffixes(parsed.last_value("suffixes"), level),
     extra_times=!parsed.contains("no-extra"),
-    zone?=dates.map(range => range.zone),
+    zone?,
     endings~,
     descriptors=parsed.contains("force-descriptors"),
     comments?=if commenting {

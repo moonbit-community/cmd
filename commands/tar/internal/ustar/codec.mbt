@@ -435,13 +435,12 @@ pub fn write(
   options~ : HeaderOptions = defaults,
   label? : (String, Int64),
   clamp? : ArrayView[Int64],
+  prefix~ : BytesView = b"",
 ) -> Encoded raise {
-  guard record_size > 0 &&
-    record_size % BLOCK == 0 &&
-    record_size <= @archivefs.MAX_BYTES else {
-    raise @archivefs.ArchiveError("invalid ustar record size")
-  }
   let output = @buffer.Buffer()
+  if !prefix.is_empty() {
+    output.write_bytesview(prefix)
+  }
   if label is Some((name, seconds)) {
     append_volume(output, options, name, seconds)
   }
@@ -489,14 +488,27 @@ pub fn write(
     }
     append_record(output, header, options.format, payload)
   }
+  let body_length = output.length()
+  let bytes = finish(output, record_size)
   // GNU flushes a full record when it requests the next block. A fatal
   // positional option leaves the current record unwritten.
-  let flushed_length = (output.length() - 1).max(0) / record_size * record_size
+  let flushed_length = (body_length - 1).max(0) / record_size * record_size
+  { bytes, flushed_length, }
+}
+
+///|
+/// Append the two zero blocks and round the image up to a whole record.
+pub fn finish(output : @buffer.Buffer, record_size : Int32) -> Bytes raise {
+  guard record_size > 0 &&
+    record_size % BLOCK == 0 &&
+    record_size <= @archivefs.MAX_BYTES else {
+    raise @archivefs.ArchiveError("invalid ustar record size")
+  }
   let after_end = output.length() + 2 * BLOCK
   let padding = (record_size - after_end % record_size) % record_size
   guard after_end + padding <= @archivefs.MAX_BYTES else {
     raise @archivefs.ArchiveError("archive size limit exceeded")
   }
   output.write_bytesview(Bytes::make(2 * BLOCK + padding, 0))
-  { bytes: output.to_bytes(), flushed_length, }
+  output.to_bytes()
 }

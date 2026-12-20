@@ -31,7 +31,7 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `-j`, `--junk-paths` | Store basenames and omit directory entries. |
 | `-D`, `--no-dir-entries` | Omit directory entries while descending with -r. |
 | `-@`, `--names-stdin` | Read input paths from standard input, one per line. |
-| `-sf`, `--show-files` | List selected names and total size without writing an archive. |
+| `-sf`, `--show-files` | Preview selected additions, updates, copies or deletions without writing. |
 | `-MM`, `--must-match` | Fail when a named input is missing. |
 | `-i VALUE`, `--include VALUE` | Include input paths matching the member patterns. |
 | `-x VALUE`, `--exclude VALUE` | Exclude input paths matching the member patterns. |
@@ -80,8 +80,9 @@ filesystem order. Quote `-i` and `-x` patterns. They match full paths.
 `-j` strips directory prefixes from patterns and stored names. `-p` leaves
 the default paths in place and does not cancel `-j`.
 
-`-sf` previews names and sizes without reading file contents. With no inputs
-it lists the existing archive. Use `-t` and `-tt` with `yyyy-mm-dd` or `mmddyyyy`
+`-sf` previews names and sizes without reading file contents. With `-d` or `-U`
+it lists the members that would be deleted or copied and leaves both archive
+paths untouched. With no inputs it lists the existing archive. Use `-t` and `-tt` with `yyyy-mm-dd` or `mmddyyyy`
 to select local modification dates. The start date is inclusive and the end
 date exclusive. DOS timestamps round up to even seconds. They use `TZ` or
 the system timezone file and fall back to UTC. `-X` omits extended Unix time.

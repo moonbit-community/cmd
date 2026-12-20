@@ -60,6 +60,42 @@ async fn progress(
 }
 
 ///|
+fn select_entries(
+  entries : ArrayView[@zip.DirectoryEntry],
+  invocation : Invocation,
+  includes : @zip_glob.Patterns,
+  excludes : @zip_glob.Patterns,
+  action : Action,
+) -> Array[Int32] raise {
+  if action is Comment {
+    return []
+  }
+  let read_data = action is (Test | Extract | Pipe)
+  let selected : Array[Int32] = []
+  let mut remaining = @archivefs.MAX_BYTES.to_uint64()
+  for index, entry in entries {
+    if !invocation.includes.is_empty() || !invocation.excludes.is_empty() {
+      let bytes = @utf8.encode(invocation.names.name(entry))
+      if !invocation.includes.is_empty() && !includes.credit(bytes) {
+        continue
+      }
+      if !invocation.excludes.is_empty() && excludes.credit(bytes) {
+        continue
+      }
+    }
+    if read_data {
+      let size = entry.uncompressed_size()
+      guard size <= remaining else {
+        raise @archivefs.ArchiveError("uncompressed size limit exceeded")
+      }
+      remaining -= size
+    }
+    selected.push(index)
+  }
+  selected
+}
+
+///|
 async fn unzip(args : ArrayView[String]) -> Int32 {
   let invocation = parse_args(args)
   let parsed = invocation.options
@@ -124,91 +160,70 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
   } else if action is Comment {
     @listing.print_comment(directory.comment())
   }
-  if action is Comment {
-    return 0
-  }
-  if directory.entries().is_empty() && !(action is Info(_)) {
+  if directory.entries().is_empty() && !(action is (Info(_) | Comment)) {
     action.warning("warning [" + archive + "]:  zipfile is empty\n")
     return 1
   }
+
   let insensitive = match action {
     Info(info) => info.insensitive
     _ => parsed.contains("ignore-case")
   }
   let includes = @zip_glob.Patterns::new(invocation.includes, insensitive~)
   let excludes = @zip_glob.Patterns::new(invocation.excludes, insensitive~)
-  let selected : Array[Int32] = []
   let entries = directory.entries()
-  let mut remaining = @archivefs.MAX_BYTES.to_uint64()
-  for index, entry in entries {
-    if !invocation.includes.is_empty() || !invocation.excludes.is_empty() {
-      let bytes = @utf8.encode(invocation.names.name(entry))
-      if !invocation.includes.is_empty() && !includes.credit(bytes) {
-        continue
+  let selected = select_entries(entries, invocation, includes, excludes, action)
+  match action {
+    Info(info) => {
+      info.print(archive, directory, selected, source.size().to_int(), (
+        offset,
+        n,
+      ) => source.read_at(offset, n))
+      if entries.is_empty() {
+        return 1
       }
-      if !invocation.excludes.is_empty() && excludes.credit(bytes) {
-        continue
+      ignore(report_unmatched(includes, excludes, action))
+      return if selected.is_empty() { 11 } else { 0 }
+    }
+    List => {
+      @listing.table(
+        directory,
+        selected,
+        source.size().to_int(),
+        (offset, n) => source.read_at(offset, n),
+        names=invocation.names,
+        verbose=parsed.contains("verbose") ||
+          parsed.order.filter(name => name == "list").length() > 1,
+        quiet~,
+      )
+      return if selected.is_empty() { 11 } else { 0 }
+    }
+    Extract => source.extract(archive, directory, selected, invocation, quiet~)
+    Test => {
+      let scratch = FixedArray::make(65536, b'\x00')
+      for index in selected {
+        source.read_entry(directory, index, scratch, _ => ())
+        if quiet == 0 {
+          let name = @listing.display_name(
+            invocation.names.name(entries[index]),
+          )
+          let padding = " ".repeat((22 - @utf8.encode(name).length()).max(0))
+          @stdio.stdout.text.write("    testing: " + name + padding + "   OK\n")
+        }
       }
     }
-    if !(action is (Info(_) | List)) {
-      let size = entry.uncompressed_size()
-      guard size <= remaining else {
-        raise @archivefs.ArchiveError("uncompressed size limit exceeded")
+    Pipe => {
+      let scratch = FixedArray::make(65536, b'\x00')
+      let details = if invocation.conversion is Auto {
+        source.details(directory)
+      } else {
+        []
       }
-      remaining -= size
-    }
-    selected.push(index)
-  }
-  if action is Info(info) {
-    info.print(archive, directory, selected, source.size().to_int(), (offset, n) => {
-      source.read_at(offset, n)
-    })
-    if entries.is_empty() {
-      return 1
-    }
-    ignore(report_unmatched(includes, excludes, action))
-    return if selected.is_empty() { 11 } else { 0 }
-  }
-  if action is List {
-    @listing.table(
-      directory,
-      selected,
-      source.size().to_int(),
-      (offset, n) => source.read_at(offset, n),
-      names=invocation.names,
-      verbose=parsed.contains("verbose") ||
-        parsed.order.filter(name => name == "list").length() > 1,
-      quiet~,
-    )
-    return if selected.is_empty() { 11 } else { 0 }
-  }
-  let members : Array[@archivefs.Member] = []
-  let scratch = FixedArray::make(65536, b'\x00')
-  let freshen = parsed.contains("freshen")
-  let check_time = action is Extract && (freshen || parsed.contains("update"))
-  let replace = check_time ||
-    parsed.contains("overwrite") ||
-    parsed.contains("backup")
-  let details = if check_time ||
-    (invocation.conversion is Auto && action is (Pipe | Extract)) {
-    @listing.directory_details(source.size().to_int(), directory, (offset, n) => {
-      source.read_at(offset, n)
-    })
-  } else {
-    []
-  }
-  for index in selected {
-    let entry = entries[index]
-    let name = invocation.names.name(entry)
-    let marked_text = if invocation.conversion is Auto {
-      details.get(index).map(detail => detail.text)
-    } else {
-      None
-    }
-    let text = invocation.conversion is Text || marked_text == Some(true)
-    match action {
-      Comment | List | Info(_) => ()
-      Pipe => {
+      for index in selected {
+        let entry = entries[index]
+        let name = invocation.names.name(entry)
+        let marked_text = details.get(index).map(detail => detail.text)
+        let text = invocation.conversion is Text || marked_text == Some(true)
         if special_entry(entry) {
           raise @archivefs.ArchiveError("unsupported archive member: " + name)
         }
@@ -226,107 +241,8 @@ async fn unzip(args : ArrayView[String]) -> Int32 {
           @stdio.stdout.text.write("\n")
         }
       }
-      Test => {
-        source.read_entry(directory, index, scratch, _ => ())
-        if quiet == 0 {
-          let name = @listing.display_name(name)
-          let padding = " ".repeat((22 - @utf8.encode(name).length()).max(0))
-          @stdio.stdout.text.write("    testing: " + name + padding + "   OK\n")
-        }
-      }
-      Extract => {
-        let data = @buffer.Buffer()
-        source.read_entry(
-          directory,
-          index,
-          scratch,
-          bytes => data.write_bytesview(bytes),
-          text~,
-        )
-        let content : @archivefs.Content = if special_entry(entry) {
-          Special
-        } else if entry.is_directory() {
-          Directory
-        } else {
-          Regular(data.to_bytes())
-        }
-        members.push({ name, content, })
-      }
     }
-  }
-  if action is Extract {
-    let times : Array[Int64] = []
-    if check_time {
-      let zone = @time_zone.load(fallback_utc=true)
-      for index in selected {
-        let entry = entries[index]
-        if entry.is_directory() {
-          times.push(0L)
-          continue
-        }
-        let seconds = match details[index].modified {
-          Some(t) => t
-          None => {
-            let day = entry.dos_date()
-            let time = entry.dos_time()
-            let clock = @time.PlainDateTime::of(
-              1980 + (day >> 9),
-              (day >> 5) & 15,
-              day & 31,
-              hour=time >> 11,
-              minute=(time >> 5) & 63,
-              second=2 * (time & 31),
-            )
-            zone.at_local(clock).to_unix_second()
-          }
-        }
-        times.push(seconds)
-      }
-    }
-    @archivefs.extract(
-      members,
-      invocation.directory.unwrap_or("."),
-      skip_existing=parsed.contains("never-overwrite"),
-      junk_paths=parsed.contains("junk-paths"),
-      replacement?=if replace {
-        Some(i => {
-          archive,
-          backup: if parsed.contains("backup") {
-            Some("~")
-          } else {
-            None
-          },
-          newer_than: times.get(i),
-          freshen,
-        })
-      } else {
-        None
-      },
-      on_create=(i, raw_path) => {
-        if quiet > 0 {
-          return
-        }
-        let path = if invocation.directory is None && raw_path.has_prefix("./") {
-          raw_path[2:].to_owned()
-        } else {
-          raw_path
-        }
-        let entry = entries[selected[i]]
-        if entry.is_directory() {
-          @stdio.stdout.text.write("   creating: " + path + "\n")
-        } else {
-          progress(
-            entry,
-            path,
-            if invocation.conversion is Auto {
-              details.get(selected[i]).map(detail => detail.text)
-            } else {
-              None
-            },
-          )
-        }
-      },
-    )
+    Comment => return 0
   }
   let missing = report_unmatched(includes, excludes, action)
   if action is Test && quiet < 2 {
