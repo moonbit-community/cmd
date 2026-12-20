@@ -383,6 +383,7 @@ async fn run_scenario(
     "rg-type-listing" => type_listing_scenario(root, work)
     "sort-live-spill" => sort_spill_scenario(root, work)
     "rm-root-guard" => removal_guard_scenario(root, work)
+    "rm-replaced-file" => rm_replacement_scenario(root, work)
     id if id.has_prefix("upstream-chmod-protect-root-") =>
       chmod_root_guard(fixture, root, work, oracle_image?)
     id if id.has_prefix("upstream-chmod-links-edge-") =>

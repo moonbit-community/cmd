@@ -37,7 +37,7 @@ Use `--help` for the complete option list.
 
 `-I` asks once for recursive removal or more than three operands. `-i` prompts before entering a nonempty directory and again before removing it.
 
-Recursive removal resolves intermediate symbolic links and `..` in operand order. A final symbolic link is removed as an entry.
+Recursive removal resolves intermediate symbolic links and `..` in operand order. A final symbolic link is removed as an entry. If a directory replaces a file while `-i` waits for confirmation, removal fails and the directory remains. Another file at the same name can still be removed.
 
 - `--one-file-system` supports individual files, links, empty directories and recursive operands containing only files or links. A nested directory needs comparable filesystem device IDs. In that case the command preserves the nested directory, reports the missing device ID and exits 1. Other files and operands are processed normally.
 - Terminal-sensitive write-protection prompts are unavailable. Use an explicit interactive mode when confirmation is needed.
