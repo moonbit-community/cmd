@@ -234,7 +234,7 @@ fn parse_statuses(value : String) -> Array[Int32] raise UsageError {
 }
 
 ///|
-fn option_specs() -> Array[@args.OptionSpec] {
+let option_specs : Array[@args.OptionSpec] = {
   let specs = transfer_option_specs()
   specs.append(restricted_option_specs())
   specs.append(negative_option_specs())
@@ -277,8 +277,7 @@ priv suberror InvocationError {
 
 ///|
 fn parse_options(args : ArrayView[String]) -> Options raise {
-  let specs = option_specs()
-  let parsed = @args.parse(args, specs) catch {
+  let parsed = @args.parse(args, option_specs) catch {
     CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }

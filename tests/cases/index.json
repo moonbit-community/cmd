@@ -2,6 +2,28 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:curl-fail-early-preserves-first-error-before-url-expansion",
+      "command": "curl",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/curl.json",
+      "case_id": "curl-fail-early-preserves-first-error-before-url-expansion",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": "pinned-oracle-v1"
+    },
+    {
+      "behavior_id": "case:curl-parallel-fail-early-skips-waiting-output",
+      "command": "curl",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/curl.json",
+      "case_id": "curl-parallel-fail-early-skips-waiting-output",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "case:zip-preview-copy-without-output-or-operands",
       "command": "zip",
       "status": "supported",

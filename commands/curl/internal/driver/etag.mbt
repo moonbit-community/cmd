@@ -83,7 +83,7 @@ async fn EntityTagOutput::open(
     Some(directory) => directory.close()
     None => ()
   }
-  if !options.silent {
+  if !options.global.silent {
     config_diagnostic(
       "Failed creating file for saving etags: \"" +
       path +

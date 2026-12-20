@@ -21,7 +21,7 @@ async test "conditional requests and response ETags preserve opaque field octets
         })
       })
       let options = default_options()
-      options.silent = true
+      options.global.silent = true
       options.no_proxy = Some("*")
       options.etag_compare = Some(dir + "/in")
       options.etag_save = Some(dir + "/out")

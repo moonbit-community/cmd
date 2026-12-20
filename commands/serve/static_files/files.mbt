@@ -9,10 +9,11 @@ fn hex(byte : Byte) -> Int32 {
 }
 
 ///|
-fn request_path(target : String) -> String? {
-  guard target.has_prefix("/") else { return None }
-  let raw = @utf8.encode(target.split("?").next().unwrap())
-  let bytes : Array[Byte] = []
+fn decoded_path(path : StringView) -> StringView? {
+  guard path.contains("%") else { return Some(path) }
+  let raw = @utf8.encode(path)
+  let bytes = FixedArray::make(raw.length(), b'\x00')
+  let mut used = 0
   let mut i = 0
   while i < raw.length() {
     if raw[i] == b'%' {
@@ -20,42 +21,72 @@ fn request_path(target : String) -> String? {
       let high = hex(raw[i + 1])
       let low = hex(raw[i + 2])
       guard high >= 0 && low >= 0 else { return None }
-      bytes.push((high * 16 + low).to_byte())
+      bytes[used] = ((high << 4) | low).to_byte()
       i += 3
     } else {
-      bytes.push(raw[i])
+      bytes[used] = raw[i]
       i += 1
     }
+    used += 1
   }
-  let path = @utf8.decode(Bytes::from_array(bytes), ignore_bom=false) catch {
+  let path = @utf8.decode(
+    bytes.unsafe_reinterpret_as_bytes()[:used],
+    ignore_bom=false,
+  ) catch {
     _ => return None
+  }
+  Some(path[:])
+}
+
+///|
+fn request_path(target : String) -> String? {
+  guard target.has_prefix("/") else { return None }
+  guard decoded_path(target.before("?").unwrap_or(target[:])) is Some(path) else {
+    return None
   }
   for c in path {
     if c < ' ' || c == '\u{7f}' || c == '\\' || c == ':' {
       return None
     }
   }
-  let parts : Array[String] = []
+  let relative = StringBuilder()
   for part in path.split("/") {
-    if part == "" {
+    if part.is_empty() {
       continue
     }
-    // Windows aliases and device names must not bypass regular-file checks.
-    let stem = part.split(".").next().unwrap().to_lower().to_owned()
-    if part == "." ||
-      part == ".." ||
-      part.has_suffix(".") ||
-      part.has_suffix(" ") ||
-      [
-        "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6",
-        "com7", "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7",
-        "lpt8", "lpt9",
-      ].contains(stem) {
-      return None
+    // Reject trailing aliases and device names consistently across platforms.
+    guard !part.has_suffix(".") && !part.has_suffix(" ") else { return None }
+    match part.before(".").unwrap_or(part).to_lower() {
+      "con"
+      | "prn"
+      | "aux"
+      | "nul"
+      | "com1"
+      | "com2"
+      | "com3"
+      | "com4"
+      | "com5"
+      | "com6"
+      | "com7"
+      | "com8"
+      | "com9"
+      | "lpt1"
+      | "lpt2"
+      | "lpt3"
+      | "lpt4"
+      | "lpt5"
+      | "lpt6"
+      | "lpt7"
+      | "lpt8"
+      | "lpt9" => return None
+      _ => ()
     }
-    parts.push(part.to_owned())
+    if !relative.is_empty() {
+      relative.write_char('/')
+    }
+    relative.write_view(part)
   }
-  Some(parts.join("/"))
+  Some(relative.to_string())
 }
 
 ///|
@@ -67,7 +98,11 @@ fn inside_root(root : String, path : String) -> Bool {
 
 ///|
 fn mime_type(path : String) -> String {
-  match path.split(".").last().unwrap_or("").to_lower() {
+  let suffix = match path.rev_split_once(".") {
+    Some((_, ext)) => ext
+    None => path[:]
+  }
+  match suffix.to_lower() {
     "html" | "htm" => "text/html"
     "css" => "text/css"
     "js" | "mjs" => "text/javascript"
@@ -108,6 +143,23 @@ async fn empty_response(
 }
 
 ///|
+async fn open_file(root : String, relative : String) -> (@fs.File, Bool)? {
+  let path = @fs.realpath(root + "/" + relative)
+  guard inside_root(root, path) else { return None }
+  match @fs.kind(path) {
+    Regular => Some((@fs.open(path, mode=ReadOnly), false))
+    Directory => {
+      let index = @fs.realpath(path + "/index.html")
+      guard inside_root(root, index) && @fs.kind(index) is Regular else {
+        return None
+      }
+      Some((@fs.open(index, mode=ReadOnly), true))
+    }
+    _ => None
+  }
+}
+
+///|
 /// Respond to one request under this directory's root.
 /// The caller owns the listener, routing, access policy and cancellation.
 /// For a mounted route, `path` is the slash-prefixed URL path after removing
@@ -135,25 +187,13 @@ pub async fn Directory::serve(
   }
   // Resolve and check the actual target, including index.html symlinks.
   // Path-based public APIs cannot close concurrent replacement races.
-  let opened = try {
-    let mut path = @fs.realpath(root + "/" + relative)
-    guard inside_root(root, path) else { fail("outside root") }
-    let index = @fs.kind(path) is Directory
-    if index {
-      path = @fs.realpath(path + "/index.html")
-      guard inside_root(root, path) else { fail("outside root") }
-    }
-    guard @fs.kind(path) is Regular else { fail("not a regular file") }
-    Some((@fs.open(path, mode=ReadOnly), index))
-  } catch {
-    _ => None
-  }
+  let opened = open_file(root, relative) catch { _ => None }
   guard opened is Some((file, index)) else {
     empty_response(connection, 404, "Not Found")
     return
   }
   defer file.close()
-  let raw_path = request.path.split("?").next().unwrap()
+  let raw_path = request.path.before("?").unwrap_or(request.path[:])
   if index && !raw_path.has_suffix("/") {
     connection.send_response(301, "Moved Permanently", extra_headers={
       "Content-Length": "0",
@@ -175,10 +215,10 @@ pub async fn Directory::serve(
     "Content-Type": mime,
     "X-Content-Type-Options": "nosniff",
   })
-  if request.meth is Head {
+  if request.meth is Head || size == 0 {
     return
   }
-  let buffer : FixedArray[Byte] = FixedArray::make(65536, 0)
+  let buffer : FixedArray[Byte] = FixedArray::make(size.min(65536L).to_int(), 0)
   let bytes = buffer.unsafe_reinterpret_as_bytes()
   let mut remaining = size
   while remaining > 0 {
