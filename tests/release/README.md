@@ -11,6 +11,12 @@ Release selection and startup use separate inputs.
   exact package versions for all probes and child commands, including when using
   historical expectations. See `resolved-coordinates.json` for the actual targets.
 
+To reproduce an earlier acceptance run, check out its full Git revision.
+The selection freezes case data. Stateful scenario implementations, shared
+compatibility checks, policy checks and metadata probes come from the checkout.
+Pairing historical coordinates with today's driver tests those commands against
+today's checks. It cannot reproduce the historical verdict.
+
 ## Prepare a candidate
 
 ```sh

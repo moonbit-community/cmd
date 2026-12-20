@@ -68,11 +68,18 @@ async fn confirm(message : String) -> Bool {
 }
 
 ///|
-fn remove_error(error : Error) -> String {
+fn remove_error(path : String, error : Error) -> String {
   match error {
     @os_error.OsError(NotFound, ..) => "No such file or directory"
     @os_error.OsError(NotDirectory, ..) => "Not a directory"
     @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @xfs.IOError(message) => {
+      guard message.strip_prefix("Failed to remove file \{path}: ")
+        is Some(reason) else {
+        return message
+      }
+      reason.before(" (os error ").unwrap_or(reason).to_owned()
+    }
     _ => error.to_string()
   }
 }
@@ -97,10 +104,10 @@ async fn report_error(
     if nonempty {
       "Directory not empty"
     } else {
-      remove_error(error)
+      remove_error(path, error)
     }
   } else {
-    remove_error(error)
+    remove_error(path, error)
   }
   @stdio.stderr.text.write(
     "rm: cannot remove \{@quoting.shell_name(label, force=true)}: \{message}\n",
@@ -263,7 +270,14 @@ async fn remove_operand(operand : String, options : RmOptions) -> Bool {
       if kind is Directory {
         @dir.remove(path)
       } else {
-        @fs.remove(path)
+        // A file can become a directory while rm waits for confirmation.
+        @xfs.remove_file(path) catch {
+          @xfs.IOError(_) as error => {
+            // Recheck only after failure to recover typed path errors for -f.
+            ignore(@fs.kind(path, follow_symlink=false))
+            raise error
+          }
+        }
       }
     } catch {
       @os_error.OsError(NotFound, ..) if options.interaction is Force =>

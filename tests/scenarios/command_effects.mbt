@@ -141,6 +141,38 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
 }
 
 ///|
+async fn rm_replacement_scenario(root : String, work : String) -> Unit {
+  let path = work + "/item"
+  @fs.write_text(path, "file")
+  @async.with_task_group(group => {
+    let (stdin, writer) = @process.write_to_process()
+    defer writer.close()
+    let (stderr, error) = @process.read_from_process()
+    defer stderr.close()
+    let child = @harness.spawn(
+      group,
+      @harness.command_program(),
+      @harness.command_args(root, "rm", ["-i", "item"]),
+      cwd=work,
+      stdin~,
+      stderr=error,
+      cancel_handler=@process.hard_cancel(),
+    )
+    // The prompt establishes that rm has already classified the file.
+    assert_eq(stderr.read_until(b"? "), Some(b"rm: remove regular file 'item'"))
+    @fs.rename(path, work + "/original")
+    @fs.mkdir(path)
+    writer.text.write("y\n")
+    let diagnostic = stderr.read_all()
+    assert_eq(child.wait(), 1)
+    assert_true(
+      @harness.contains_bytes(diagnostic, "rm: cannot remove 'item': "),
+    )
+    assert_true(@fs.kind(path, follow_symlink=false) is Directory)
+  })
+}
+
+///|
 async fn removal_guard_scenario(root : String, work : String) -> Unit {
   let policy = work + "/deny-all.json"
   @fs.write_text(policy, "{}\n")

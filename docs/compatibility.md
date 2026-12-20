@@ -87,9 +87,11 @@ handler uses `moonbitlang/core/async/http`.
 
 `cli/core/dir` keeps the directory-only `rmdir` operation from
 `moonbitlang/async` 0.22.11. Generic removal also accepts regular files.
-File-only removal protects directories during `unlink`, link replacement,
+File-only removal protects directories during `rm` of a non-directory operand,
+`unlink`, link replacement,
 sort run disposal and incomplete download, split or archive cleanup.
-The name can still be replaced by another file before removal.
+For `rm -i`, a directory that replaces the prompted file survives confirmation.
+Another file at the same name can still be removed.
 
 Filesystem commands append child names to the supplied directory without collapsing `..`. On POSIX a preceding symbolic link determines which parent is reached. New `tee`, `curl` and `wget` data files request mode `0666` before the process umask is applied. Existing files keep their mode.
 

@@ -1037,7 +1037,7 @@
     {
       "name": "rm",
       "package_name": "cli/rm",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

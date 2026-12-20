@@ -34783,6 +34783,28 @@
       "oracle_profile": ""
     },
     {
+      "behavior_id": "case:rm-replaced-file",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/rm.json",
+      "case_id": "rm-replaced-file",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "scenario:rm-replaced-file",
+      "command": "rm",
+      "status": "supported",
+      "implementation": "stateful-scenario",
+      "source": "tests/scenarios/dispatch.mbt::rm-replaced-file",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "case:xargs-verbose-argv",
       "command": "xargs",
       "status": "supported",

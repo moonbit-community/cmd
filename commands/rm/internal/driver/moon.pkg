@@ -10,6 +10,7 @@ import {
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/x/fs" @xfs,
 }
 
 supported_targets = "wasm"

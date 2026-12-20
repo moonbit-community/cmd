@@ -366,7 +366,7 @@
         "version"
       ],
       "source_version": "workspace cli/rm@0.2.5 metadata contract",
-      "expected_stdout_text": "rm 0.2.13\n",
+      "expected_stdout_text": "rm 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -1690,6 +1690,20 @@
       "command": "rm",
       "comparison": "scenario",
       "timeout_ms": 60000,
+      "args": [],
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "stdin_text": "",
+      "expected_stdout_text": ""
+    },
+    {
+      "id": "rm-replaced-file",
+      "command": "rm",
+      "comparison": "scenario",
+      "timeout_ms": 15000,
       "args": [],
       "files": [],
       "environment": {},

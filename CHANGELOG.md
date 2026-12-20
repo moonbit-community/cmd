@@ -12,6 +12,10 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-21
+
+- Development fixes `rm` 0.2.14 so a directory that replaces a file during confirmation survives removal.
+
 ## 2026-12-20
 
 - Development moves command, library and test I/O to `core/async`. `cli/core` 0.11.93 drops legacy stream adapters, separates file and directory cleanup and encodes Punycode directly into the label buffer.
