@@ -1,7 +1,5 @@
 # Architecture Decisions
 
-Updated: 2026-11-01
-
 ADRs summarize current decisions, their reasons, consequences and conditions for
 reconsideration. Update the existing decision when it changes.
 

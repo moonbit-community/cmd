@@ -1,16 +1,20 @@
 # serve
 
-Serve a local directory over HTTP through MoonX.
+Serve files from a local directory over HTTP.
 
 ## Usage
 
 ```sh
+# Serve a directory on the default port
 moonx cli/serve public
 
+# Choose a loopback address and port
 moonx cli/serve --host 127.0.0.1 --port 8080 public
 ```
 
-Default to the current directory on 127.0.0.1:8000. Serve regular files with GET/HEAD and directory index.html files; print the bound address to stderr.
+The default root is the current directory. The server binds to `127.0.0.1:8000`
+and prints its address to standard error. GET and HEAD can serve files and
+directory indexes named `index.html`.
 
 ## Common options
 
@@ -25,19 +29,12 @@ Default to the current directory on 127.0.0.1:8000. Serve regular files with GET
 | `-p VALUE`, `--port VALUE` | Listen port. Use 0 to choose an available port. Default: `8000`. |
 <!-- END GENERATED OPTIONS -->
 
-## Library
-
-The `cli/serve` module includes the Wasm library `cli/serve/static_files`.
-Construct a `Directory::Directory(path)` for each site, then call its `serve`
-method from a `moonbitlang/core/async/http` request handler. Instances may share a listener or use separate
-listeners; routing, access policy and cancellation belong to the caller.
-See the [library example](static_files/README.md).
-
 ## Notes
 
-- `HEAD` sends the same headers as `GET` without reading a response body. Empty files have a content length of zero.
-- Every readable file under the selected root, including hidden files, can be served. Use a trusted, stable directory; path checks do not guarantee confinement against concurrent filesystem replacement.
-- There is no directory listing, SPA fallback, upload, range, compression or TLS support. Paths and symlink targets must stay under the selected root.
-- Use numeric IP addresses; port 0 selects an available port. Launcher policy must allow reading the directory and binding the address.
+- Use a trusted, stable root. Every readable file beneath it, including hidden
+  files, can be served. Concurrent filesystem changes can invalidate path
+  checks.
+- Directory listings, uploads, byte ranges and TLS are unavailable.
+- For a custom Wasm server, see the [static files library](static_files/README.md).
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#network-and-serving).

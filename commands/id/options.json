@@ -12,6 +12,16 @@
     "context",
     "compatibility"
   ],
+  "readme_options": [
+    "user",
+    "group",
+    "groups",
+    "real",
+    "name",
+    "zero",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "compatibility",

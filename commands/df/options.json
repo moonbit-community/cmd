@@ -7,6 +7,16 @@
     "help",
     "version"
   ],
+  "readme_options": [
+    "output",
+    "all",
+    "local",
+    "type",
+    "exclude-type",
+    "total",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "output",

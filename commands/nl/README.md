@@ -1,16 +1,19 @@
 # nl
 
-Number lines with page and section rules through MoonX.
+Number input lines using separate rules for page headers, bodies and footers.
 
 ## Usage
 
 ```sh
+# Number nonempty lines
 moonx cli/nl input.txt
 
+# Number every body line with a custom width and separator
 moonx cli/nl -ba -w 4 -s ': ' input.txt
 ```
 
-Number nonempty body lines by default. Header, body and footer styles can select all, nonempty, matching or no lines.
+By default, number nonempty body lines. With no files, read standard input.
+Numbering and section state continue across file operands.
 
 ## Common options
 
@@ -28,12 +31,9 @@ Number nonempty body lines by default. Header, body and footer styles can select
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Numbering, section style and blank-line grouping continue across file operands.
-- Use `pBRE` with `-h`, `-b` or `-f` to number matching lines in the header, body or footer. For example, `-bp'^$'` numbers empty body lines.
-- Section delimiters and matching use the command's byte-oriented text profile.
+- Use `pBRE` with `-h`, `-b` or `-f` to select lines using a byte-oriented
+  basic regular expression.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

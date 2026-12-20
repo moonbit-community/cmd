@@ -17,15 +17,13 @@
     "date",
     "iso",
     "rfc-email",
-    "help",
-    "version",
     "iso-8601",
     "reference",
     "rfc-3339",
     "file",
     "resolution",
-    "debug",
-    "set"
+    "help",
+    "version"
   ],
   "options": [
     {

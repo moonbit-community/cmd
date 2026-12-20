@@ -1,16 +1,19 @@
 # touch
 
-Create missing empty files through MoonX.
+Create missing files as empty files.
 
 ## Usage
 
 ```sh
+# Create a new empty file
 moonx cli/touch new-file.txt
 
-moonx cli/touch -c missing-file.txt
+# Create a file whose name begins with a dash
+moonx cli/touch -- -notes
 ```
 
-Create missing files in operand order. With -c, missing files are skipped without creation. `-f` is accepted for GNU compatibility. `-h` checks the link itself. A missing `-h` operand reports an error unless `-c` is also present.
+Files are processed in operand order. Use `-c` to skip missing paths. Use `--`
+before a name that starts with a dash.
 
 ## Common options
 
@@ -25,12 +28,11 @@ Create missing files in operand order. With -c, missing files are skipped withou
 | `-h`, `--no-dereference` | Address the link itself. A missing name stays absent. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Use `--` before a filename that starts with `-`. The historical `-f` flag is accepted and has no effect.
-- `-c` skips missing files. Existing files fail because the host API cannot update their timestamps.
-- `-a`, `-m`, `-d`, `-r`, `-t` and `--time` are recognized but rejected before mutation. Earlier successful creates remain after later failures.
+- Existing files require a timestamp setter unavailable on this host interface,
+  even with `-c`. Timestamp selection options are rejected.
+- `-h` selects the link itself and leaves missing paths absent. Earlier
+  creations remain after a later error.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

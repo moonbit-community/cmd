@@ -1,16 +1,23 @@
 # du
 
-Summarize apparent bytes or inode counts in filesystem trees.
+Report apparent sizes or count entries in a directory tree.
 
 ## Usage
 
 ```sh
+# Show the length of a regular file
 moonx cli/du -b archive.bin
-moonx cli/du -b -d 2 .
-moonx cli/du --inodes -s src
+
+# Report directory totals through two levels, counting each link
+moonx cli/du -b -l -d 2 src
+
+# Count entries under one directory
+moonx cli/du --inodes -l -s src
 ```
 
-To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`. A unit without a leading number adds a label, as in `-B KiB`. Block sizes accept positive unsigned 64-bit values and GNU base prefixes. Thresholds accept signed 64-bit values.
+Use `-b` for logical bytes or `--inodes` for entry counts. The starting path is
+at depth zero. A depth limit hides deeper rows while keeping their contribution
+to totals.
 
 ## Common options
 
@@ -22,51 +29,25 @@ To show apparent sizes in 1024-byte units down to depth two, use `-A -B 1K -d 2`
 | `-b`, `--bytes` | Show apparent sizes in bytes. |
 | `-A`, `--apparent-size` | Measure logical bytes with the specified block size. |
 | `-B VALUE` | Round output up to this positive byte unit. |
-| `--block-size VALUE` | Round output up to this positive byte unit. |
-| `-k`, `--kilobytes` | Use units of 1024 bytes. |
 | `-a`, `--all` | Show files as well as directories. |
 | `-s`, `--summarize` | Print one total for each operand. |
 | `--inodes` | Count filesystem entries. |
 | `-c`, `--total` | Print a final total. |
 | `-l`, `--count-links` | Count each operand, including hard-link aliases. |
-| `-L`, `--dereference` | Follow symbolic links. |
-| `-0`, `--null` | Terminate each record with NUL. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-d VALUE`, `--max-depth VALUE` | Print entries at most N levels below each starting path. |
 | `-h`, `--human-readable` | Scale totals by powers of 1024. |
-| `--si` | Scale totals by powers of 1000. |
-| `-m` | Use units of 1048576 bytes. |
-| `-S`, `--separate-dirs` | Exclude nested directory totals from their parent's displayed size. |
-| `-D`, `--dereference-args` | Follow symbolic links supplied as operands. |
-| `-H` | Follow symbolic links supplied as operands. |
-| `-P`, `--no-dereference` | Measure symbolic links themselves. |
-| `-t VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
-| `--threshold VALUE` | Only print totals at least SIZE, or at most &#124;SIZE&#124; for negative SIZE. |
 | `--exclude VALUE` | Skip matching entries and their descendants. |
-| `-X VALUE`, `--exclude-from VALUE` | Read one exclude pattern per line, trimming trailing whitespace. Use - for stdin. |
-| `--files0-from VALUE` | Read NUL-delimited UTF-8 paths from FILE or standard input (-). |
-| `--time[=VALUE]` | Print the newest modification, access or status-change time. |
-| `--time-style VALUE` | Choose full-iso, long-iso, iso or a custom +FORMAT. |
 | `-x`, `--one-file-system` | Skip entries on other devices. Linux procfs supplies device IDs. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-By default, repeated names for the same file share one count. With `-l`, each name counts separately. Following links with `-L` still stops at an ancestor cycle.
+- The default disk usage report needs unavailable allocation counts. In
+  apparent-size mode a directory contributes the sum of its children, with
+  no extra bytes for the directory itself.
+- Repeated file identities normally count once. On Windows use `-l` for
+  multiple operands or recursion and avoid following links during traversal.
 
-When an exclusion-file path passes through a regular file, `du` reports `Not a directory`. A missing parent produces `No such file or directory`.
-
-Each starting path has depth zero. `-d 2` prints through the second level and includes deeper entries in their ancestors' totals. Use `-b` for logical bytes or `--inodes` for entry counts. Directory entries contribute zero logical bytes. The MoonX filesystem does not expose allocated block counts, which GNU `du` uses by default.
-
-`-t SIZE` filters displayed totals. `--exclude` and `-X` omit matching subtrees from the counts. `--files0-from` reads NUL-separated roots, including names with spaces or newlines. `--time` reports the latest selected timestamp among entries contributing to each total.
-
-For example, `--exclude='tmp[\-_.]*'` omits `tmp-old` and `tmp.cache` while keeping `tmp2`.
-
-An unreadable directory is counted and reported before traversal continues. POSIX file identities suppress duplicates. On Windows, pass `-l` for multiple operands or recursive traversal, and use physical traversal for directory trees.
-
-An exclusion file (`-X FILE` or `-X -` for stdin) takes one shell pattern per line. Blank lines and trailing ASCII whitespace are ignored. An empty file-list or exclusion-list filename reports a missing file. `--files0-from=FILE` accepts NUL-delimited UTF-8 paths and reports the record number of each unrepresentable filename.
-
-`-x` compares each included entry with its starting filesystem on Linux with procfs. It skips mounted files and directories on other devices. `-L` compares link targets. Each operand starts a new comparison. Without device IDs, `-x` can count files and directories with no included children. A new mount ID on the same device does not exclude an entry.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

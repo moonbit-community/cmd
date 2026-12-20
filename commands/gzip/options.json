@@ -32,25 +32,18 @@
   ],
   "readme_options": [
     "stdout",
-    "rsyncable",
-    "synchronous",
-    "force",
     "decompress",
-    "ascii",
-    "keep",
+    "force",
     "list",
-    "license",
-    "verbose",
-    "test",
     "no-name",
+    "name",
+    "test",
+    "verbose",
     "fast",
     "best",
-    "bits",
+    "rsyncable",
     "help",
-    "version",
-    "name",
-    "suffix",
-    "recursive"
+    "version"
   ],
   "options": [
     {
@@ -320,7 +313,7 @@
         "--fast"
       ],
       "value": "none",
-      "description": "Same as -1.",
+      "description": "Use compression level 1 for faster encoding.",
       "repeatable": true,
       "allow_attached": false,
       "short": "1",
@@ -336,7 +329,7 @@
         "--best"
       ],
       "value": "none",
-      "description": "Same as -9.",
+      "description": "Use compression level 9 for maximum compression effort.",
       "repeatable": true,
       "allow_attached": false,
       "short": "9",

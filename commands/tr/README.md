@@ -1,16 +1,22 @@
 # tr
 
-Translate, delete or squeeze input bytes through MoonX.
+Translate, delete or squeeze bytes from standard input.
 
 ## Usage
 
 ```sh
+# Convert ASCII lowercase letters to uppercase
 printf 'hello\n' | moonx cli/tr 'a-z' 'A-Z'
 
+# Collapse consecutive spaces
 printf 'a  b\n' | moonx cli/tr -s ' '
+
+# Remove carriage returns
+printf 'a\r\n' | moonx cli/tr -d '\r'
 ```
 
-Read stdin and write stdout. Sets support ranges, byte escapes and byte character classes. In C and C.UTF-8, [:lower:] and [:upper:] translate ASCII letters and retain non-ASCII bytes.
+Supply one or two sets and read the result on standard output. Sets accept
+ranges, byte escapes and character classes.
 
 ## Common options
 
@@ -30,6 +36,8 @@ Read stdin and write stdout. Sets support ranges, byte escapes and byte characte
 
 ## Notes
 
-- Operations are byte-oriented, without Unicode case conversion or multibyte character classes.
+- In `C` and `C.UTF-8` the letter classes use ASCII. Multibyte case conversion
+  is unavailable.
+- With `-t`, an empty second set leaves the input unchanged.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

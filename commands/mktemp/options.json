@@ -17,7 +17,7 @@
         "--directory"
       ],
       "value": "none",
-      "description": "create a directory",
+      "description": "Create a directory.",
       "short": "d",
       "repeatable": true,
       "allow_attached": false,
@@ -32,7 +32,7 @@
         "--quiet"
       ],
       "value": "none",
-      "description": "suppress creation and output errors",
+      "description": "Suppress creation and output errors.",
       "short": "q",
       "repeatable": true,
       "allow_attached": false,
@@ -51,7 +51,7 @@
       "value": "required",
       "repeatable": true,
       "allow_attached": true,
-      "description": "use DIR for temporary files"
+      "description": "Use DIR for temporary files."
     },
     {
       "name": "tmpdir",
@@ -59,7 +59,7 @@
         "--tmpdir"
       ],
       "value": "optional",
-      "description": "use DIR, then TMPDIR, then /tmp",
+      "description": "Use DIR, then TMPDIR, then /tmp.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -72,7 +72,7 @@
         "--suffix"
       ],
       "value": "required",
-      "description": "append SUFFIX to a template ending in X",
+      "description": "Append SUFFIX to a template ending in X.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -111,7 +111,7 @@
         "-t"
       ],
       "value": "none",
-      "description": "use DIR, then TMPDIR, then /tmp",
+      "description": "Prefer `TMPDIR` over a supplied directory. Reject directory separators in the template.",
       "short": "t",
       "repeatable": true,
       "allow_attached": false,

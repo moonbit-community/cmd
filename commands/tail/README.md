@@ -1,20 +1,22 @@
 # tail
 
-Print the end of files or standard input through MoonX.
+Print the end of files or standard input and optionally follow a growing file.
 
 ## Usage
 
 ```sh
+# Show the last 20 lines
 moonx cli/tail -n 20 app.log
 
+# Skip the first line
 moonx cli/tail -n +2 input.txt
 
-moonx cli/tail -f app.log
-
-moonx cli/tail --follow=name --retry --max-unchanged-stats=1 app.log
+# Watch a file across renames and replacements until interrupted
+moonx cli/tail -F app.log
 ```
 
-Print ten lines by default. Use `-n +2` to start at line two or `-c 4KiB` to print the last 4096 bytes.
+The default is the last ten lines. Use a leading `+` on a count to start at a
+one-based line or byte position.
 
 ## Common options
 
@@ -29,9 +31,7 @@ Print ten lines by default. Use `-n +2` to start at line two or `-c 4KiB` to pri
 | `--follow[=VALUE]` | Follow by descriptor (default) or name. |
 | `-F`, `--follow-name` | Follow by name and retry missing files. |
 | `--retry` | Retry inaccessible names or the initial descriptor open. |
-| `--max-unchanged-stats VALUE` | Recheck names after N unchanged polls. Default: `5`. |
 | `--pid VALUE` | On Linux, stop following after all specified processes exit. |
-| `--debug` | Report the active follow implementation. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `-n VALUE`, `--lines VALUE` | Select records; +K starts at record K. Default: `10`. |
 | `-c VALUE`, `--bytes VALUE` | Select bytes; +K starts at byte K. |
@@ -42,10 +42,9 @@ Print ten lines by default. Use `-n +2` to start at line two or `-c 4KiB` to pri
 
 ## Notes
 
-- When a followed file shrinks, reading resumes at the beginning.
-- `-f` and `--follow=descriptor` keep reading the original file across renames. With `--retry`, they retry the initial open. Following standard input ends at EOF.
-- On Linux and macOS, `--follow=name` checks the file identity after five unchanged polls by default. Use `-F` for `--follow=name --retry` to wait for a missing name and read replacements from the beginning. Windows lacks comparable identities for this operation.
-- `--debug` reports polling when the follow loop starts. A file can appear and disappear between checks.
-- On Linux with visible procfs entries, repeat `--pid=PID` to stop after all named processes exit. The final poll reads any remaining data. Without following, `--pid` and `--retry` issue warnings.
+- `-f` follows the open file across renames. `-F` follows the name and retries
+  missing files. Following standard input ends at EOF.
+- Name following uses polling and requires comparable file identities. `--pid`
+  requires Linux procfs.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -17,6 +17,21 @@
     "bytes",
     "sleep-interval"
   ],
+  "readme_options": [
+    "quiet",
+    "verbose",
+    "follow-descriptor",
+    "follow",
+    "follow-name",
+    "retry",
+    "pid",
+    "zero-terminated",
+    "lines",
+    "bytes",
+    "sleep-interval",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "quiet",

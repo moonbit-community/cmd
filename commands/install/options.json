@@ -26,6 +26,20 @@
     "help",
     "version"
   ],
+  "readme_options": [
+    "backup",
+    "backup-control",
+    "suffix",
+    "directory",
+    "leading",
+    "compare",
+    "mode",
+    "target-directory",
+    "no-target-directory",
+    "verbose",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "backup",

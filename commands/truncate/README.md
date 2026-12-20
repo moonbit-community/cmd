@@ -1,14 +1,22 @@
 # truncate
 
-Set the length of regular files using supported filesystem operations.
+Create, empty or extend regular files to a specified size.
 
 ## Usage
 
 ```sh
-moonx cli/truncate -s 0 notes.txt
-moonx cli/truncate -c -s 1M data.bin
-moonx cli/truncate -o -s 0 data.bin
+# Create a new one-MiB file
+moonx cli/truncate -s 1M new.bin
+
+# Add 512 bytes to an existing file
+moonx cli/truncate -c -s +512 data.bin
+
+# Set a file's length to zero, discarding its contents
+moonx cli/truncate -s 0 scratch.bin
 ```
+
+Use `-s` for a size in bytes or with a size suffix. A signed value adjusts the
+current length. Missing files are created unless `-c` is set.
 
 ## Common options
 
@@ -22,17 +30,13 @@ moonx cli/truncate -o -s 0 data.bin
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-r VALUE`, `--reference VALUE` | Use the length of a regular reference file. |
-| `-o`, `--io-blocks` | Use the target’s preferred I/O block size. Zero units and skipped files are supported. |
+| `-o`, `--io-blocks` | Count I/O blocks. Only zero units and skipped targets are supported. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-For a file of 10 bytes, `-s '%8'` rounds up to 16 bytes. A length already divisible by eight stays unchanged.
+- Shrinking an existing file to a nonzero length is unsupported. The host
+  cannot report the preferred block size needed for nonzero `-o` counts.
+- Extending a file assumes exclusive access while it is being resized.
 
-Size operands accept GNU decimal, binary and single-letter suffixes, signed adjustments, upper and lower bounds, and rounding. A relative size with `-r` starts at the reference file’s length.
-
-`-o` and `--io-blocks` select the target file’s preferred I/O block size. Zero units work for exact sizes, bounds and signed adjustments. `-c` skips missing targets. Nonzero block counts on other targets require a public file metadata API and are rejected before modifying the target.
-
-Zeroing and creation use filesystem open modes. Positive sizes can create or extend a regular file by writing its last byte. Shrinking an existing file to a nonzero size requires handle truncation. Growth requires exclusive access to the file while adjusting its length.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

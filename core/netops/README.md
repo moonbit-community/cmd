@@ -4,10 +4,15 @@ Perform one scoped HTTP exchange using public MoonBit TCP/TLS APIs.
 
 ## Usage
 
-Build a `Request` with its target, method, headers and body, then call
-`with_response(request, transport, callback)`. Read the response inside the
-callback with `ResponseScope::read`; the connection closes on return, error
-or cancellation. The optional `http_version` argument selects HTTP/1.0 or HTTP/1.1. HTTP/1.1 is the default. An HTTP/1.0 upload needs a known body length.
+Import `cli/core/netops`. Build a `Request` with its target, method, headers
+and body, then call `with_response(request, transport, callback)`. Read the
+response inside the callback with `ResponseScope::read`. The connection closes
+on return, error or cancellation.
+
+The `http_version` argument defaults to HTTP/1.1. Select HTTP/1.0 only when
+an upload has a known body length.
+
+## Public API
 
 | API | Purpose |
 | --- | --- |
@@ -28,11 +33,14 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - TCP, TLS and upload streams use `moonbitlang/core/async`. HTTPS accepts
   peer closure for close-delimited responses. Fixed lengths and chunk framing
   are still checked by the HTTP reader.
-- HTTP/1.0 and HTTP/1.1 support fixed-length, chunked, close-delimited and
-  bodyless responses. The scope returns encoded bytes. The optional `receive_framing` callback receives validated chunk size lines, separators and trailer lines in wire order. Pass a content coding
-  to `ResponseBodyReader` for optional streaming decoding. Earlier body bytes can
-  be delivered before a later framing failure. A framing callback error propagates
-  as a failure. Only a premature end of the input yields `Incomplete`.
+- The reader handles fixed-length, chunked, close-delimited and bodyless
+  responses. The scope returns encoded bytes. Pass a content coding to
+  `ResponseBodyReader` for streaming decoding.
+- `receive_framing` receives validated chunk size lines, separators and
+  trailers in wire order. `receive_trailer` observes each validated trailer
+  including its CRLF. Earlier body bytes can reach the caller before a later
+  framing failure. Callback errors propagate. Only premature EOF yields
+  `Incomplete`.
 - Empty chunks leave the decoder unchanged, including after a complete gzip member.
   A rate-limited reader checks its deadline before delivering each input block,
   even if that block requires no delay.
@@ -44,22 +52,26 @@ See [the generated interface](pkg.generated.mbti) for signatures and
 - A header reader can supply its admitted body length through `response_length`.
   Returning `None` permits reading until close. Chunked and bodyless framing
   keep their HTTP precedence. The original fields remain available in the scope.
-- A command can select which final status codes have a body through `status_has_body`.
-  HEAD, interim responses and successful CONNECT exchanges always finish at the headers.
+- `status_has_body` selects which final status codes have a body.
+  `head_response` controls HEAD framing independently of the method token.
+  HEAD framing, interim responses and successful CONNECT exchanges always
+  finish at the headers.
 - Upload chunk sizes use lowercase hexadecimal byte counts. Public-suffix
   lookup follows the generated table's lexical order. IDNA lookup includes
   both endpoints of each Unicode range.
 - Callers supply the complete request header list, including User-Agent.
   Raw response bytes remain available alongside readable header values.
   Response lines, cumulative headers, field counts and interim responses have
-  explicit size/count limits. A response reader can observe each validated chunked trailer, including its CRLF. The `head_response` option controls HEAD framing independently of the method token.
-- Redirects, retries, credential and cookie policies, resume decisions and output commitment
-  belong to the curl/wget download packages. This API performs one request.
+  explicit size and count limits.
+- The [curl](../../commands/curl/README.md) and [wget](../../commands/wget/README.md)
+  download packages handle redirects, retries, credential and cookie policies,
+  resume decisions and output commitment.
 - A response scope must not escape its callback for later reads.
-  Transfer errors retain phase, framing and byte progress; a failed output
+  Transfer errors retain phase, framing and byte progress. A failed output
   write can have effects that the public writer API cannot count exactly.
+- URL adapters can remove RFC 3986 dot segments while preserving repeated
+  slashes. The `encoded_dots` option also recognizes `%2e` and `%2E` in
+  complete dot segments. Other escapes stay intact.
 
-URL adapters can remove RFC 3986 dot segments while preserving repeated slashes. The `encoded_dots` option also recognizes `%2e` and `%2E` in complete dot segments. Other escapes stay intact.
-
-See the [compatibility guide](../../docs/compatibility.md) and
+See the [compatibility guide](../../docs/compatibility.md#http-transfers) and
 [HTTP decisions](../../docs/adr/0005-transfer.md) for the supported profile.

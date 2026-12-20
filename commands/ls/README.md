@@ -1,18 +1,22 @@
 # ls
 
-List directory entries through MoonX.
+List files and directory contents.
 
 ## Usage
 
 ```sh
-moonx cli/ls
+# Show hidden entries except dot and dot-dot, one per line
+moonx cli/ls -A -1 .
 
-moonx cli/ls -A -1 source-dir
+# List subdirectories recursively, skipping build directories
+moonx cli/ls -R -I '_build' src
 
-moonx cli/ls -R source-dir
+# Sort numbered names by version
+moonx cli/ls -v releases
 ```
 
-Select hidden entries, layout, quoting and sorting explicitly. Paths are listed using the supported byte-oriented naming profile.
+With no operands, list the current directory. Names starting with a dot are
+hidden by default. In the `C` locale, names sort by their UTF-8 bytes.
 
 ## Common options
 
@@ -24,43 +28,23 @@ Select hidden entries, layout, quoting and sorting explicitly. Paths are listed 
 | `-a`, `--all` | Include hidden entries, including dot and dot-dot. |
 | `-A`, `--almost-all` | Include hidden entries except dot and dot-dot. |
 | `-d`, `--directory` | List directory operands themselves. |
-| `-F` | Append file-type indicators. |
-| `--classify[=VALUE]` | Append file-type indicators according to WHEN. |
-| `--hyperlink[=VALUE]` | Wrap names in file hyperlinks. WHEN accepts always, never or auto and their GNU aliases. |
 | `-R`, `--recursive` | List subdirectories recursively. |
 | `-1`, `--one` | Print one entry per line. |
 | `--color[=VALUE]` | Enable color always, never or on a verified terminal. The bare option selects always. |
-| `-Z`, `--context` | Show the security context. The pinned build displays ? for each entry. |
-| `-h`, `--human-readable` | Select base-1024 units for size columns. |
-| `--time-style VALUE` | Set the timestamp style used by long listings. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-I VALUE`, `--ignore VALUE` | Exclude directory entries matching this shell pattern. |
+| `-v` | Sort by GNU filename version. |
 | `--sort VALUE` | Sort by name, none, size, time, version, extension or display width. |
-| `-p` | Append a slash to directory names. |
-| `-l` | Long listings require file modes, link counts and numeric ownership. |
-| `--format VALUE` | Select a layout. Verbose and long need additional filesystem metadata. |
+| `--zero` | End output lines with NUL. Select literal, single-column output. |
+| `--group-directories-first` | List directories before other entries when sorting. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-In the C locale, names and extension ties sort by UTF-8 byte order. During `-RL` traversal, a link to an active ancestor reports a cycle. Separate paths to a completed directory can both be listed.
+- Long listings such as `-l` require unavailable modes, link counts and
+  ownership. `-i` and `-s` also require additional metadata.
+- Use `--color=always` to request color explicitly. Automatic decoration
+  depends on terminal detection.
 
-GNU `LS_COLORS` accepts caret and backslash escapes in indicator values and filename suffixes. `^?` produces a DEL byte followed by a literal question mark. `\?` produces a single DEL byte.
-
-`-I PATTERN` filters directory entries, including during recursion. `--hide=PATTERN` is overridden by `-a` or `-A`. An explicit operand is always listed. `-B` removes backup names ending in `~`.
-
-For example, `-I 'old[\-_.]*'` hides `old-1` and `old.bak` while keeping `older`.
-
-The pinned GNU build prints `? ` before each name with `-Z` or `--context`. Column, comma and NUL-terminated layouts include the context field. `-h`, `-k`, `--si` and `--block-size=SIZE` select units for size columns. `--block-size` validates its argument in command-line order, including when the layout has no size column. Name-only layouts retain their normal output.
-
-`-v` orders filenames by version, `-X` groups extensions and `-U` preserves directory order. `--group-directories-first` groups directories and links to directories before sorting. `--zero` writes NUL-terminated names for scripts, including names containing newlines. `-p` marks directories with `/`. `--file-type` also marks links, pipes and sockets.
-
-- `-l`, `-g`, `-o`, `-n` and `--format=long` need file modes, link counts and numeric ownership. `-i` needs a numeric inode and `-s` needs allocated blocks. Each request reports the missing metadata. `--format` also accepts single-column, vertical, horizontal and comma-separated listings.
-- `--dired` requests a long listing. A later column or comma layout overrides it. An active Dired listing rejects `--zero`. `--time-style` validates the chosen style when timestamps would be shown.
-- `--hyperlink` and `--hyperlink=always` link filenames and directory headers to canonical file URLs. Linux supplies the node name through procfs. Other hosts use an empty URL authority. A link whose target cannot be resolved requires a public readlink operation.
-- `--color`, `--hyperlink` and `--classify` accept GNU WHEN values and unambiguous abbreviations. Automatic decoration requires verified terminal output. Use `always` to request it explicitly. `-P` is a project extension.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

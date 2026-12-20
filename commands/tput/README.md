@@ -1,13 +1,22 @@
 # tput
 
-Query or expand a compiled terminal capability.
+Query a terminal capability or write its control sequence.
 
 ## Usage
 
 ```sh
+# Query the column count from an xterm description
+moonx cli/tput -T xterm cols
+
+# Move the cursor to row 2, column 3
 moonx cli/tput -T xterm cup 2 3
-printf 'cols\ncup 2 3\n' | moonx cli/tput -S -T xterm
+
+# Read several capability names from standard input
+printf 'cols\nlines\n' | moonx cli/tput -S -T xterm
 ```
+
+The terminal type comes from `TERM` unless `-T` supplies it. Numeric queries
+print values and string capabilities write their control bytes directly.
 
 ## Common options
 
@@ -27,12 +36,9 @@ printf 'cols\ncup 2 3\n' | moonx cli/tput -S -T xterm
 
 ## Notes
 
-With `-S`, a line longer than 8191 bytes is processed in separate chunks, following ncurses.
+- A compiled terminfo directory is required. Without `-T`, positive `COLUMNS`
+  and `LINES` override the corresponding dimensions.
+- Live terminal dimensions, initialization and timed padding require additional
+  host support.
 
-Several capability names can follow one another. `dl 3` deletes three lines and `dl1` deletes one. Numeric arguments and the standard ncurses string parameters for program keys, labels, `Cs` and `Ms` are supported. With `-v`, a string capability reports missing or extra parameters. `-x clear` preserves scrollback. `-V` prints the pinned ncurses compatibility version unless it is the value of `-T`. `--version` prints the command package version.
-
-`-S` reads ASCII-whitespace-separated capabilities from stdin. Blank lines are ignored. An absent boolean or string increments the failure count and execution continues. If any are absent, the final exit status is four plus that count, modulo 256. An unknown capability exits immediately with status 4.
-
-With no `-T`, a positive `COLUMNS` or `LINES` overrides the corresponding dimension. With all three standard streams redirected on POSIX, the command uses the database size, then defaults to 80 columns or 24 lines. Use `-T` to query the database directly. Live terminal dimensions, terminal reinitialization and timed padding require additional terminal support.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#terminal-and-signal-queries).

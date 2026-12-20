@@ -1,26 +1,25 @@
 # find
 
-Select filesystem entries and run a supported action through MoonX.
+Search a directory tree and act on entries that match an expression.
 
 ## Usage
 
 ```sh
-moonx cli/find . -name '*.mbt' -print
+# Find MoonBit source files
+moonx cli/find . -type f -name '*.mbt' -print
 
-moonx cli/find -O2 source-dir -type f -print0
-moonx cli/find -D search,stat src -name '*.mbt' -size +0c
-moonx cli/find -D tree,rates -O2 src -name '*.mbt' -type f
-moonx cli/find source-dir -iname '*.md' -print -quit
-moonx cli/find -files0-from roots.list -type f -fprint0 matches.list
-moonx cli/find src -regextype posix-extended -iregex '.*\.(mbt|md)'
-moonx cli/find src -samefile src/config -print
-moonx cli/find -H linked-src -type f -print
-moonx cli/find -P src -lname '*' -print
-moonx cli/find -L src -type l -printf '%p %Y\n'
-moonx cli/find -P src -type f -fprint0 files.list , -type d -fprint0 dirs.list
+# Stop after the first Markdown file
+moonx cli/find src -type f -iname '*.md' -print -quit
+
+# Save paths with NUL separators, including names with newlines
+moonx cli/find src -type f -print0 > names.nul
+
+# Follow links given as starting paths and limit the depth
+moonx cli/find -H linked-src -maxdepth 2 -type d -print
 ```
 
-Traverse supplied roots and evaluate supported name, path, type, size, time and access predicates.
+With no starting path, search the current directory. By default, visit symbolic
+links as entries. Quote patterns so the shell passes them through unchanged.
 
 ## Common options
 
@@ -30,10 +29,11 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | Option | Description |
 | --- | --- |
 | `-name VALUE` | Match entry names with a shell pattern. |
+| `-path VALUE`, `-wholename VALUE` | Match the entire displayed path against a shell pattern. |
 | `-type VALUE` | Match any listed entry type (b,c,d,f,l,p,s). |
-| `-xtype VALUE` | Test the target type of a physical link or the link type when following it. |
-| `-samefile VALUE` | Match the filesystem identity of the reference file, including hard links. |
-| `-maxdepth VALUE` | Control traversal. |
+| `-size VALUE` | Compare size rounded up to whole units. The default unit is 512 bytes. Use `c` for bytes. |
+| `-maxdepth VALUE` | Visit entries down to the specified depth. Starting paths have depth zero. |
+| `-prune` | Skip the contents of a matching directory during preorder traversal. |
 | `-print` | Print paths followed by a newline. |
 | `-print0` | Print paths followed by a NUL byte. |
 | `--help`, `-help` | Show help. |
@@ -41,99 +41,16 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | `-iname VALUE` | Match the entry name without regard to case. |
 | `-printf VALUE` | Write path, type, size, depth, file times and byte escapes without adding a newline. |
 | `-quit` | End traversal and run pending command batches. |
-| `-files0-from VALUE` | Read NUL-separated starting points from FILE or standard input (-). |
-| `-fprint VALUE` | Write matched paths and newlines to FILE. |
-| `-fprint0 VALUE` | Write matched paths and NUL bytes to FILE. |
-| `-fprintf` | Write the same formatted fields as -printf to FILE. |
-| `-P` | Use physical traversal, treating symbolic links as entries (default). |
-| `-H` | Follow symbolic links used as starting points. |
 | `-L` | Follow symbolic links throughout traversal. |
-| `-follow` | Follow links during traversal and in subsequent reference operands. |
-| `-noleaf` | Traverse directories without relying on link counts. |
-| `-ignore_readdir_race` | Ignore missing entries during deferred stat and treat a missing deletion as successful. |
-| `-noignore_readdir_race` | Report entries that disappear before stat or deletion (default). |
-| `-warn` | Enable warnings for following arguments. |
-| `-nowarn` | Silence subsequent optional warnings. |
-| `-daystart` | Measure subsequent file ages from the current local day. |
-| `-execdir` | Run a command in the containing directory, individually or in batches. |
-| `-okdir` | Ask before running each command in the containing directory. |
-| `-ok` | Prompt for confirmation before running a command for each match. |
-| `-regex VALUE` | Match the complete path with a regular expression. |
-| `-iregex VALUE` | Match the complete path with a case-insensitive regular expression. |
-| `-regextype VALUE` | Select the GNU regular expression syntax for subsequent tests. |
-| `-O` | Set the optimization level with -OLEVEL before any starting paths. |
-| `-context VALUE` | Report that SELinux label matching is unavailable in the MoonX profile. |
-| `-lname VALUE` | Match remaining symbolic links with '*'. Other patterns can require unavailable link text. |
-| `-ilname VALUE` | Accept the same limited target patterns as -lname for case-insensitive matching. |
-| `-inum VALUE` | Match the inode of a readable file or directory on Linux with procfs. |
-| `-fstype VALUE` | Match a filesystem type by name on Linux with procfs. |
-| `-xdev`, `-mount` | Stay on each starting device during descent on Linux with procfs. |
-| `-D VALUE` | Trace expressions, optimization, success rates, traversal, metadata, time or child processes. |
-| `-user`, `-group`, `-uid`, `-gid`, `-nouser`, `-nogroup` | Ownership predicates require file owner and group IDs. |
-| `-perm` | Mode comparisons require permission metadata. |
-| `-links` | Link counts require filesystem metadata. |
-| `-ls`, `-fls` | Long listings require raw modes, owners, link counts and allocation. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`-prune` evaluates as true and stops descent into the current directory. Negating its result changes the expression value while the traversal still skips that directory.
+- `-name` tests the basename. `-path` and `-regex` test the displayed path,
+  which uses `/` on all platforms.
+- File actions run in expression order. Named outputs such as `-fprint` open
+  during parsing, even if nothing matches.
+- Some metadata tests require Linux procfs. Owner, permission and link-count
+  queries are unavailable. Launching commands requires permission.
 
-Ownership predicates, `-perm`, `-links`, `-ls` and `-fls` check the expression syntax before reporting unavailable file metadata. Use `-printf` with supported fields for custom listings.
-
-Put `-D FLAGS` before the paths. Combine flags with commas or repeat `-D`. `search` shows visits including skipped directories, `stat` shows reference and deferred lookups, `time` prints the initial day boundary and `exec` shows child arguments and exit status. Diagnostics go to standard error. `-D help` lists the flags on standard output. `-D all` enables every trace.
-
-`-D tree` displays the parsed and optimized expression. `-D opt` adds promotion, sorting and ordering decisions. `-D rates` counts visits and successes for each predicate, including implicit operators and default printing. A skipped branch shows `0/0=_`. An evaluated `-quit` ends the walk without a final rate report. Nested expressions can differ from GNU in the order of intermediate optimizer messages.
-
-Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
-
-In a `-name` or `-path` bracket expression, a backslash quotes the next character. For example, `-name 'part[a\-z]'` matches `parta`, `part-` and `partz`.
-
-`-P` visits symbolic links as links. `-H` follows links supplied as starting points. `-L` follows links at every depth. Put these flags before the paths. The last flag takes precedence. `-follow` in an expression enables `-L` traversal and applies to reference operands to its right, including the reference file for `-newer`.
-
-`-type f,d` selects regular files and directories under the chosen link mode. For a physical link, `-xtype` tests the target. For a followed link, `-xtype l` matches the link itself. `%y` prints the type used for traversal. `%Y` prints the target type, `N` for a missing target, or `L` for a cyclic link chain. Directory traversal reports links back to an ancestor and visits separate paths to the same directory.
-
-Under `-L`, `-delete` can remove children through a link to a directory. Removing the directory link itself then reports a filesystem error on POSIX. Use `-P` to delete just the link.
-
-`-lname '*'` and `-ilname '*'` match entries still classified as symbolic links. Under `-L`, this includes dangling links. An empty pattern never matches. Any pattern returns false on a non-link. A pattern needing the stored target on a symbolic link reports an error and skips the rest of that entry's expression, including actions after `!` or `-o`. The walk continues and exits with status 1.
-
-`-context PATTERN` reports that SELinux is disabled in the MoonX profile. An evaluated `%Z` in `-printf` or `-fprintf` writes an empty string with the requested field width and diagnoses the entry. Formatting continues and the final exit status is 1.
-
-On Linux with procfs, `-xdev` and `-mount` visit mount points but stop before descending to another device. Each starting path sets its own device. Use `-fstype proc` to select procfs entries or `-printf '%F %D %i %p\n'` to print filesystem type, device number, inode and path. `-inum N` accepts `+N` for greater and `-N` for less. The lookup requires a readable file or directory. Physical links and special files use the containing directory for mount data. Their own inodes are unavailable. Use `-L` to query a link's target. Failed inode or mount queries diagnose the entry and skip the rest of its expression. Later entries can still write to the same `-fprintf` file. A mount ID missing from the cached table triggers a fresh lookup.
-
-`-samefile FILE` matches the reference and its hard links. The link mode in effect at `FILE` determines whether the reference identifies a symbolic link or its target. Filesystems must expose comparable file identities. On Windows this comparison is supported on NTFS.
-
-Under `-L`, a child whose link target contains a non-directory component can still match a name test. A later `-type`, `%y` or metadata test retries the lookup, so it can observe a replacement made by an earlier action. Repeated lookup failures produce one diagnostic per visit and set the exit status to 1.
-
-`-ignore_readdir_race` allows a file to disappear between directory enumeration and a metadata test. The test then returns false. A `-delete` on an already removed entry succeeds. Missing starting points and failures to open a directory still produce errors. `-noignore_readdir_race` restores the default error handling. The last setting applies to the whole traversal.
-
-`-regex` and `-iregex` match the entire displayed path, including the starting path. `-regextype` selects a syntax for subsequent regular expressions. The initial Emacs syntax excludes newline from `.`. Explicit `findutils-default` includes it. C locales match bytes and UTF-8 locales match characters.
-
-`-warn` and `-nowarn` take effect from left to right. `-warn` reports global options placed after an expression, `-d`, and name patterns containing a slash. MoonX defaults to quiet output for those warnings. A path pattern ending in `/` warns unless its glob matches a command-line starting point. This check also runs under `-nowarn` and when roots come from `-files0-from`. Setting `POSIXLY_CORRECT` suppresses these warnings for the whole invocation.
-
-Put `-OLEVEL` before the starting paths. Level 0 promotes name, path and regex tests. The default level 1 also promotes other tests that need no filesystem access. Level 2 prioritizes file type checks. Level 3 and higher also order tests by metadata cost and estimated success. The last level supplied wins. Actions and `-prune` keep their relative positions. A short-circuited metadata test can suppress a diagnostic when another process has removed an entry.
-
-A comma evaluates both expressions and returns the result of the last one evaluated. At level 2 or higher GNU can exchange pure comma operands of different costs. It binds more loosely than `-o`. `-quit` stops immediately when evaluated and permits default printing on branches where it is skipped.
-
-`-files0-from` reads UTF-8 paths separated by NUL bytes. Pass `-` to read standard input. An empty list visits no paths, and `-quit` stops consuming the list. An empty record reports the list name and record number. A list and starting paths on the command line are mutually exclusive.
-
-`-execdir` and `-okdir` run in the directory containing each match. For example, `find src -type f -execdir cat {} \;` passes `./main.mbt` for `src/main.mbt`. The `{} +` form of `-execdir` groups consecutive siblings. Descending, returning to a parent or switching starting points finishes the current batch. A failed batch sets exit status 1. Both directory actions reset an earlier `-ignore_readdir_race`.
-
-Use only absolute directories in `PATH` on POSIX. Windows requires an absolute program path. Both actions reject `{}` in the program name. MoonX starts children by directory path. A queued batch fails if its directory has been replaced before launch. Use these actions only in trees where parent directories are trusted.
-
-`-ok … \;` and `-okdir … \;` prompt on standard error and read one line from standard input. In the C locale, an initial `y` or `Y` accepts. An accepted child reads EOF from the null device. GNU findutils 4.10.0 closes the child’s input descriptor, which programs that inspect it directly can detect. `-files0-from -` conflicts with both confirmation actions.
-
-`-newerat`, `-newerct` and `-newermt` select entries whose access, status-change or modification timestamp is strictly later than the given time. For example, `-newermt '2000-01-01T00:00:00Z'` excludes a file stamped exactly at that instant. Use signed `@SECONDS` for epoch time with nanosecond precision. Dates accept ISO spelling, `YYYY/MM/DD`, `MM/DD/YY`, `MM/DD/YYYY` and English months such as `31 Dec 1999` or `January 1, 2000`. Clock times accept 24-hour or AM/PM spelling. Use `TZ` for local dates, a numeric offset for a repeated clock hour or a fixed abbreviation such as `UTC` or `EST`. Birth-time selectors require additional filesystem metadata.
-
-Relative expressions include `now`, `yesterday 12:00`, `last month` and combinations of whole years, months, fortnights, weeks, days, hours, minutes and seconds. Each `ago` or `hence` applies to the unit just before it. For example, `1 day 2 hours ago` adds a calendar day and subtracts two hours.
-
-`-printf` and `-fprintf` print access (`%a`), status-change (`%c`) and modification (`%t`) times. Use `%A`, `%C` or `%T` with `@` for epoch seconds, `+` for a local date and time, or a `strftime` selector such as `Y` or `z`. Seconds in `%T+`, `%TS`, `%TT`, `%TX` and `%T@` include nine nanosecond digits and a trailing zero. The same rules apply to `%A` and `%C`. Month and weekday names use the C locale. `TZ` selects the time zone. The pinned GNU build has no birth time. `%B@` prints its sentinel `-1.-000000010` and other `%B` selectors print an empty field. `%l` prints an empty field for ordinary files and followed links. An entry still classified as a symbolic link needs stored link text, so `%l` reports the path and sets exit status 1. Both fields honor width and precision.
-
-`-fprint`, `-fprint0` and `-fprintf` open their output files while parsing the expression, even if no entry matches. A filename of `-` names a literal file. Use `/dev/stdout` or `/dev/stderr` to select a standard stream.
-
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-exec … {} +` requires one standalone `{}` immediately before `+` and budgets each argument by its UTF-8 byte length plus a terminating NUL. `-quit` ends traversal and runs pending `-exec … {} +` batches. A failed `-delete` names the entry and reports the filesystem error. Traversal continues with later entries. Owner, group, link count and permission predicates and `-ls`/`-fls` require additional filesystem metadata. Missing arguments and malformed numbers are diagnosed before the capability error.
-- `-daystart` changes later access, modification and status-change age tests. Day zero covers timestamps after local midnight through the following 24-hour endpoint, inclusive. Minute counts use that endpoint. On days when clocks change, the offset at startup determines the boundary. Earlier predicates keep their original reference. Set `TZ` to select a time zone. UTC applies when the local zone is unavailable.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#find-expressions).

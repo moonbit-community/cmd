@@ -7,6 +7,19 @@
     "stdin-script",
     "interactive"
   ],
+  "readme_options": [
+    "c",
+    "s",
+    "errexit",
+    "nounset",
+    "noglob",
+    "noclobber",
+    "noexec",
+    "xtrace",
+    "option",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "c",

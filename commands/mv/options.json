@@ -24,16 +24,14 @@
     "force",
     "no-clobber",
     "interactive",
-    "update-mode",
+    "update",
     "backup-control",
+    "suffix",
     "no-target-directory",
     "verbose",
-    "help",
-    "version",
     "target-directory",
-    "context",
-    "debug",
-    "exchange"
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -88,7 +86,7 @@
         "-u"
       ],
       "value": "none",
-      "description": "Select older (bare -u/--update), all, none or none-fail.",
+      "description": "Skip a destination that is as new as or newer than the source.",
       "short": "u",
       "repeatable": true,
       "allow_attached": false,
@@ -135,7 +133,7 @@
         "--suffix"
       ],
       "value": "required",
-      "description": "Set simple backup suffix; default ~.",
+      "description": "Enable backups and set the simple backup suffix.",
       "short": "S",
       "repeatable": true,
       "allow_attached": true,

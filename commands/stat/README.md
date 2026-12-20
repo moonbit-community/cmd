@@ -1,15 +1,23 @@
 # stat
 
-Print selected GNU stat fields for filesystem entries.
+Print selected file metadata using format directives.
 
 ## Usage
 
 ```sh
+# Print each name and size in bytes
 moonx cli/stat -c '%n %s' notes.txt
-moonx cli/stat -Lc '%F %Y' current
-moonx cli/stat -c '%n %i %d %D %Hd:%Ld' notes.txt
+
+# Print the modification time and name
 moonx cli/stat -c '%y %n' notes.txt
+
+# Follow a link and print the target type and epoch time
+moonx cli/stat -Lc '%F %Y' current
 ```
+
+Use `-c` to select fields and add a newline for each operand. With `--printf`,
+supply the line ending yourself. A link is inspected directly unless `-L`
+follows it.
 
 ## Common options
 
@@ -23,19 +31,13 @@ moonx cli/stat -c '%y %n' notes.txt
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `--printf VALUE` | Interpret byte escapes and use the supplied record terminator. |
-| `--cached VALUE` | Use the default file-attribute cache policy; forcing refresh or caching needs host support. |
-| `-f`, `--file-system` | Filesystem capacity and identity require a host filesystem-statistics operation. |
-| `-t`, `--terse` | The default terse record requires raw mode, identity and block counts. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-The numeric and formatted fields for one timestamp, such as `%Y` and `%y`, share a single read per operand.
+- The full default report needs unavailable metadata. File modes, allocated
+  block counts and filesystem capacity cannot be reported.
+- Inode and device fields require Linux procfs. Directory size is unavailable
+  on macOS.
 
-Field widths count bytes. For example, `%08s` pads a size with zeroes and `%-12n` aligns a filename to the left. Longer values are printed in full.
-
-`%x`, `%y` and `%z` print access, modification and status-change times with nanoseconds and a numeric timezone. Uppercase `%X`, `%Y` and `%Z` print epoch seconds. `%B` is the 512-byte unit of a GNU block count. On Linux with procfs, `%i` prints the inode of a readable file or directory. `%d` and `%D` print its filesystem device number in decimal and hexadecimal. `%Hd` and `%Ld` print the major and minor parts. Use `-L` for the target of a symbolic link. Device fields use the mount's major and minor numbers. An unknown mount ID triggers a fresh table read.
-
-`%r`, `%R`, `%Hr`, `%Lr`, `%t` and `%T` describe the device represented by a special file. They are zero for ordinary files. Raw special-file device numbers, permission bits, ownership and allocated block counts need additional metadata.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

@@ -1,20 +1,22 @@
 # xxd
 
-Create and reverse hexadecimal dumps through MoonX.
+Create a hexadecimal dump or convert a dump back to bytes.
 
 ## Usage
 
 ```sh
-moonx cli/xxd input.bin
-moonx cli/xxd -i -C input.bin
-moonx cli/xxd -R always -c 8 input.bin
+# Inspect the first 32 bytes
+moonx cli/xxd -l 32 input.bin
 
+# Save a plain hexadecimal dump
 moonx cli/xxd -p input.bin > hex.txt
 
+# Reconstruct the original bytes
 moonx cli/xxd -r -p hex.txt > restored.bin
 ```
 
-Read files or stdin and write a formatted dump. Reverse mode accepts supported dumps and can reconstruct output offsets.
+Read a file or standard input. Output goes to standard output unless a second
+filename is given. Plain mode omits addresses and the character column.
 
 ## Common options
 
@@ -23,25 +25,22 @@ Read files or stdin and write a formatted dump. Reverse mode accepts supported d
 
 | Option | Description |
 | --- | --- |
-| `-p`, `--plain`, `-ps`, `-postscript`, `-plain`, `--postscript` | plain hexadecimal display |
-| `-r`, `--reverse`, `-revert`, `--revert` | reverse a dump |
-| `-g VALUE`, `--group VALUE`, `-groupsize VALUE`, `-group VALUE` | bytes per group |
-| `-c VALUE`, `--cols VALUE`, `-cols VALUE` | bytes per line |
-| `-l VALUE`, `--len VALUE`, `-len VALUE` | maximum input bytes |
-| `-s VALUE`, `--seek VALUE`, `-skip VALUE`, `-seek VALUE`, `--skip VALUE` | input seek or reverse address adjustment |
+| `-p`, `--plain`, `-ps`, `-postscript`, `-plain`, `--postscript` | Print hexadecimal bytes without addresses or a character column. |
+| `-r`, `--reverse`, `-revert`, `--revert` | Reverse a dump. |
+| `-g VALUE`, `--group VALUE`, `-groupsize VALUE`, `-group VALUE` | Set the number of bytes per group. |
+| `-c VALUE`, `--cols VALUE`, `-cols VALUE` | Set the number of bytes per line. |
+| `-l VALUE`, `--len VALUE`, `-len VALUE` | Limit the number of input bytes. |
+| `-s VALUE`, `--seek VALUE`, `-skip VALUE`, `-seek VALUE`, `--skip VALUE` | Skip input bytes or adjust output addresses in reverse mode. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-R VALUE` | Color bytes by character class using always, auto or never. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- `-a` collapses runs of zero rows. The final zero row stays visible at end of input.
-- `-R always` colors individual bytes in an addressed dump. Binary dumps color the character column. `-R never` and redirected `-R auto` produce plain output. The MoonX host cannot detect a terminal on stdout, so automatic color also stays off in a terminal. A 256-column forced-color row retains all 256 bytes and characters. The fixed Vim 9.1.0000 reference truncated this wide row.
-- Backward seeks on stdin are unsupported. Existing output-file identity and mode guarantees are limited; use a new output path when possible.
+- Backward seeks on standard input are unavailable. Prefer a new output path
+  when reversing a dump.
+- `-R always` forces color in an addressed dump. Automatic color stays off when
+  terminal detection is unavailable.
 
-The generated `-R` parser uses the option spelling API in the `cli/core` dependency declared by this module.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

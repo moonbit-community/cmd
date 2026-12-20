@@ -1,14 +1,16 @@
 # timeout
 
-Run a child command with a time limit using the local Wasm build.
+Run a child process with a time limit using the local Wasm build.
 
 ## Usage
 
 ```sh
+# Give a short command one second to finish
 MOON_HOME="$HOME/.moon-accounts/cli" moon run --target wasm --release commands/timeout -- 1s printf ok
 ```
 
-Return the child's status on normal completion, 124 on a normal timeout, 137 on POSIX forced termination, 125 on setup failure and 126/127 on launch failure.
+Run from the workspace root. This command is local-only. A normal completion
+returns the child's status. A timeout normally returns `124`.
 
 ## Common options
 
@@ -28,9 +30,11 @@ Return the child's status on normal completion, 124 on a normal timeout, 137 on 
 
 ## Notes
 
-- A zero duration disables the deadline. Positive fractions of a millisecond round up.
-- This command is local-only and is not available as moonx cli/timeout. Run the example from the repository root.
-- The deadline applies to the direct child. `-f` uses the inherited process group. `-s` selects TERM, INT, HUP or KILL on POSIX. `-k` sets the grace interval before forced cancellation. `-p` preserves the child's result and `-v` reports the first signal. Durations round up to milliseconds and must fit 0 through 2147483647 ms.
-- Windows terminates the child at the deadline by default. With TERM and a positive `-k`, it first requests a console break and forces termination if the child is still running after the grace interval. Windows rejects HUP and INT.
+- A zero duration disables the deadline. Positive fractions of a millisecond
+  round up. Durations must fit in 2,147,483,647 milliseconds.
+- The deadline covers the direct child. Forced termination on POSIX returns
+  `137`. Setup and launch errors use `125`, `126` or `127`.
+- Windows terminates the child at the deadline by default. TERM with a positive
+  `-k` first requests a console break. Windows rejects HUP and INT.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

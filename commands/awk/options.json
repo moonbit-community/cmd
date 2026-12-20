@@ -26,11 +26,7 @@
     "sandbox",
     "csv",
     "help",
-    "version",
-    "traditional",
-    "posix",
-    "copyright",
-    "lint"
+    "version"
   ],
   "options": [
     {

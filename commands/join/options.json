@@ -38,7 +38,7 @@
         "--field1"
       ],
       "value": "required",
-      "description": "Choose each file's join field.",
+      "description": "Use this field from the first file as the join key.",
       "short": "1",
       "repeatable": true,
       "allow_attached": true,
@@ -53,7 +53,7 @@
         "--field2"
       ],
       "value": "required",
-      "description": "Choose each file's join field.",
+      "description": "Use this field from the second file as the join key.",
       "short": "2",
       "repeatable": true,
       "allow_attached": true,

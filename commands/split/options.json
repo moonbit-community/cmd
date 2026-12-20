@@ -57,7 +57,7 @@
         "--bytes"
       ],
       "value": "required",
-      "description": "put SIZE bytes in each piece",
+      "description": "Put SIZE bytes in each piece.",
       "short": "b",
       "repeatable": true,
       "allow_attached": true,
@@ -72,7 +72,7 @@
         "--line-bytes"
       ],
       "value": "required",
-      "description": "put at most SIZE bytes of records in each piece",
+      "description": "Put at most SIZE bytes of records in each piece.",
       "short": "C",
       "repeatable": true,
       "allow_attached": true,
@@ -87,7 +87,7 @@
         "--number"
       ],
       "value": "required",
-      "description": "N, K/N, l/N, l/K/N, r/N or r/K/N",
+      "description": "Choose the number of pieces or a single piece to extract.",
       "short": "n",
       "repeatable": true,
       "allow_attached": true,
@@ -102,7 +102,7 @@
         "--suffix-length"
       ],
       "value": "required",
-      "description": "fixed suffix width; zero selects automatic width",
+      "description": "Set the suffix width. Zero selects automatic width.",
       "short": "a",
       "repeatable": true,
       "allow_attached": true,
@@ -116,7 +116,7 @@
         "--additional-suffix"
       ],
       "value": "required",
-      "description": "append SUFFIX to generated names",
+      "description": "Append SUFFIX to generated names.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [

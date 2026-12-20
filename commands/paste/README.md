@@ -1,16 +1,19 @@
 # paste
 
-Merge corresponding lines from files through MoonX.
+Join corresponding lines from several files.
 
 ## Usage
 
 ```sh
+# Combine names and values into two columns
 moonx cli/paste names.txt values.txt
 
+# Join lines with commas
 moonx cli/paste -s -d , input.txt
 ```
 
-Join parallel records with tabs by default. -s processes each file serially; supplied delimiters cycle between fields.
+By default, separate columns with tabs. With `-s`, join each file's lines into
+one output row. A list of delimiters cycles between fields.
 
 ## Common options
 
@@ -28,6 +31,6 @@ Join parallel records with tabs by default. -s processes each file serially; sup
 
 ## Notes
 
-Serial mode closes each file before opening the next. Parallel mode reads a row from the open inputs, sharing one cursor for repeated `-` operands.
+- Each `-` reads from the same standard input stream. Delimiters are bytes.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

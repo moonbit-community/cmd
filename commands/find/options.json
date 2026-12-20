@@ -53,49 +53,19 @@
   ],
   "readme_options": [
     "name",
+    "path",
     "type",
-    "xtype",
-    "samefile",
+    "size",
     "maxdepth",
+    "prune",
     "print",
     "print0",
-    "help",
-    "version",
     "iname",
     "printf",
     "quit",
-    "files0-from",
-    "fprint",
-    "fprint0",
-    "fprintf",
-    "physical",
-    "arguments",
     "logical",
-    "follow",
-    "noleaf",
-    "ignore-readdir-race",
-    "noignore-readdir-race",
-    "warn",
-    "nowarn",
-    "daystart",
-    "ok",
-    "execdir",
-    "okdir",
-    "regex",
-    "iregex",
-    "regextype",
-    "optimization",
-    "context",
-    "debug",
-    "lname",
-    "ilname",
-    "inum",
-    "fstype",
-    "xdev",
-    "owners",
-    "permissions",
-    "links",
-    "listing"
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -115,7 +85,7 @@
         "-wholename"
       ],
       "value": "required",
-      "description": "Match names / paths with shell patterns.",
+      "description": "Match the entire displayed path against a shell pattern.",
       "repeatable": true,
       "allow_attached": true
     },
@@ -164,7 +134,7 @@
         "-empty"
       ],
       "value": "none",
-      "description": "Test entry type, emptiness or size.",
+      "description": "Match empty regular files and empty directories.",
       "repeatable": true,
       "allow_attached": false
     },
@@ -174,7 +144,7 @@
         "-size"
       ],
       "value": "required",
-      "description": "Test entry type, emptiness or size.",
+      "description": "Compare size rounded up to whole units. The default unit is 512 bytes. Use `c` for bytes.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -337,7 +307,7 @@
         "-maxdepth"
       ],
       "value": "required",
-      "description": "Control traversal.",
+      "description": "Visit entries down to the specified depth. Starting paths have depth zero.",
       "repeatable": true,
       "allow_attached": false
     },
@@ -358,7 +328,7 @@
         "-prune"
       ],
       "value": "none",
-      "description": "Control traversal.",
+      "description": "Skip the contents of a matching directory during preorder traversal.",
       "repeatable": true,
       "allow_attached": false
     },

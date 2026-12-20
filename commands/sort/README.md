@@ -1,20 +1,25 @@
 # sort
 
-Sort, merge or check text records through MoonX.
+Sort, merge or check lines from files or standard input.
 
 ## Usage
 
 ```sh
-moonx cli/sort input.txt
-moonx cli/sort --files0-from=paths.nul
-
+# Sort numbers by value
 moonx cli/sort -n numbers.txt
+
+# Sort version names such as v2 and v10
 moonx cli/sort -V releases.txt
 
-moonx cli/sort -t : -k 2,2 -s records.txt
+# Sort by the second field and keep ties in input order
+moonx cli/sort -s -t : -k 2,2 records.txt
+
+# Check a file and report the first out-of-order line
+moonx cli/sort -c sorted.txt
 ```
 
-Use C-locale byte ordering by default. Numeric, general numeric, human, month, version and random orders are available.
+The default comparison uses the whole line. `C` and `C.UTF-8` compare unsigned
+bytes. Sorted lines go to standard output unless `-o` selects a file.
 
 ## Common options
 
@@ -25,36 +30,27 @@ Use C-locale byte ordering by default. Numeric, general numeric, human, month, v
 | --- | --- |
 | `-r`, `--reverse` | Reverse the comparison order. |
 | `-n`, `--numeric-sort` | Compare numeric values. |
+| `-h`, `--human-numeric-sort` | Compare unit ranks, then exact decimal values. |
+| `-V`, `--version-sort` | Compare version components. |
 | `-s`, `--stable` | Retain input order for equal selected keys. |
+| `-m`, `--merge` | Merge inputs already in order. |
 | `-o VALUE`, `--output VALUE` | Write named output; - is a literal filename. |
 | `-S VALUE`, `--buffer-size VALUE` | Sorting budget; default 64 MiB; bare numbers use KiB. |
 | `-u`, `--unique` | Keep one record per equal comparison key. |
+| `-c`, `--check` | Check order and report the first out-of-order record. |
 | `-k VALUE`, `--key VALUE` | Select a key range. Local ordering modifiers override global ones. |
 | `-t VALUE`, `--field-separator VALUE` | Use this byte as the field separator. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
-| `--debug` | Underline the selected keys and report the ordering on stderr. |
-| `--parallel VALUE` | Validate the worker limit. This build uses one worker. |
-| `--compress-program VALUE` | External compression of temporary files is unavailable. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-After a merge, `sort` removes the consumed run files. A directory under a run name makes cleanup fail.
+- Ordering modifiers on a key override global ordering options for that key.
+  `-h` compares unit ranks and decimal values.
+- Large sorts use temporary files. The default 64 MiB buffer budget covers
+  sorting data only. Sorting uses a single worker.
+- Use a new output path when merging if the host cannot identify input and
+  output files reliably.
 
-`--debug` marks key spans on stdout and reports ordering on stderr. `--parallel=N` validates a positive worker limit. Sorting uses one worker. External compression programs are unavailable.
-
-C and C.UTF-8 order records by unsigned bytes. -f folds ASCII and -d uses the GNU byte dictionary classes in both locales.
-Version sorting compares numeric runs by value, places a tilde before the end of a name, and compares filename stems before their extensions. For example, `pkg2` sorts before `pkg-1`.
-`--files0-from` accepts filenames containing spaces. POSIX filesystems also permit embedded newlines in these names. Temporary runs use binary I/O and are closed before cleanup.
-
-Version sorting uses the comparator in the `cli/core` dependency declared by this module.
-
-- `-k` character positions can extend past a field boundary. A key with its own ordering modifiers ignores global ordering options. `-h` compares unit ranks and exact decimal values.
-- `-c` reports the input name, record number and original bytes of the first disorder. `-C` checks silently.
-- Sorting uses a default 64 MiB accounted buffer and temporary runs; this is not an RSS limit. Nonzero percentage budgets are unsupported.
-- Merge-only output over existing files can be refused when source/output identity cannot be established. Use a new output path.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

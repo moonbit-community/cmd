@@ -80,7 +80,8 @@ Owned children/containers must be cancelled, waited for and cleaned up;
 missing cleanup remains an infrastructure failure. Host programs observe tests
 or provide references and never implement product commands.
 
-[latest.json](../../tests/release/latest.json) records the last accepted versions.
+[latest.json](../../tests/release/latest.json) preserves the November 28, 2026
+acceptance coordinates. The [changelog](../../CHANGELOG.md) records later releases.
 [Acceptance](../../tests/release/README.md) launches the checked-out modules’ exact
 versions and executes that revision’s scenario code. Publish only through `moon publish`, then exercise real
 MoonX resolution and three-platform acceptance. Record releases briefly in the

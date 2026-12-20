@@ -17,10 +17,9 @@
     "null",
     "chdir",
     "split-string",
-    "help",
-    "version",
     "debug",
-    "argv0"
+    "help",
+    "version"
   ],
   "options": [
     {

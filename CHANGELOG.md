@@ -14,6 +14,10 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-21
 
+- Development refreshes all 105 command READMEs and the compatibility guide.
+  The release candidate includes documentation updates for `true`, `false` and
+  `sleep` at 0.2.7.
+
 - Development fixes `rm` 0.2.14 so a directory that replaces a file during confirmation survives removal.
 
 ## 2026-12-20

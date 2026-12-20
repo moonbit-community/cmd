@@ -34,6 +34,22 @@
     "block-size-short",
     "threshold-short"
   ],
+  "readme_options": [
+    "bytes",
+    "apparent-size",
+    "block-size-short",
+    "all",
+    "summarize",
+    "inodes",
+    "total",
+    "count-links",
+    "max-depth",
+    "human-readable",
+    "exclude",
+    "one-file-system",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "bytes",

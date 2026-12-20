@@ -1,15 +1,22 @@
 # awk
 
-Run pattern-action programs over UTF-8 text or byte streams on Linux, macOS and Windows.
+Run Awk programs on records from files or standard input.
 
 ## Usage
 
 ```sh
+# Print the login and user ID from colon-separated records
 moonx cli/awk -F : '{ print $1, $3 }' accounts.txt
-moonx cli/awk '{ sum[$1] += $2 } END { for (k in sum) print k, sum[k] }' data.txt
-moonx cli/awk -i helpers -E report.awk data.txt
-moonx cli/awk -b '{ print length($0) }' data.bin
+
+# Sum the second field across all records
+printf 'tea 3\ncoffee 5\n' | moonx cli/awk '{ total += $2 } END { print total }'
+
+# Read a program from a file and pass it a variable
+moonx cli/awk -v limit=10 -f report.awk data.txt
 ```
+
+By default, each line is a record and whitespace separates fields. `$0` holds
+the whole record. Field numbers start at `1`.
 
 ## Common options
 
@@ -29,38 +36,15 @@ moonx cli/awk -b '{ print length($0) }' data.bin
 | `-k`, `--csv` | Read quoted CSV records and fields. |
 | `-h`, `--help` | Show help. |
 | `-V`, `--version` | Show the version. |
-| `-c`, `--traditional` | Use the traditional language profile for ordinary scripts. |
-| `-P`, `--posix` | Select POSIX language restrictions. |
-| `-C`, `--copyright` | Display licensing information. |
-| `-L[VALUE]`, `--lint[=VALUE]` | Check common script issues, optionally treating warnings as fatal. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-`-P` and `-c` restrict CSV, included libraries and file hooks. Lint covers empty programs and leading file hooks. `-o` emits validated source and `-p` adds evaluator step counts. Neither produces a GNU instruction profile. Native extensions, interactive debugging and arbitrary-precision arithmetic are unavailable.
+- Use `-` or `/dev/stdin` for standard input. CSV, custom record separators and
+  some `getline` operations can buffer it in memory.
+- Input defaults to UTF-8. Use `-b` for byte records. File names still require
+  UTF-8.
+- Local file redirection is available outside sandbox mode. Process pipes and
+  `system()` are unavailable.
 
-Programs run `BEGIN` before input and `END` after normal completion or an explicit exit.
-`-e`, `-f` and `-i` add sources in order. For an unqualified file name,
-the search checks each directory on `AWKPATH` before trying the `.awk` suffix.
-The default search directory is the current directory. `-i` and standalone
-`@include "file"` directives share one set of included files.
-
-An assignment operand applies when the reader reaches it in `ARGV`.
-`-E` ends option processing and treats remaining operands as file names.
-For a file named `x=7`, use `./x=7` with `-E` and CSV, custom record
-separators or main-input `getline`. The interpreter handles assignments
-internally in these modes, so the bare name is rejected.
-
-- Both `-` and `/dev/stdin` read standard input, including with a custom `RS`.
-- Ordinary LF input streams one record at a time. CSV, custom record separators
-  and main or dynamic `getline` use a reader that buffers standard input.
-- UTF-8 is the default. `-b` processes program text, arguments and data as
-  bytes, including invalid UTF-8 in records. File names must be valid UTF-8.
-- `-S` checks named inputs against the supplied operands when opened. It blocks
-  file redirection, pipes and `system()`. The interpreter sends redirects to
-  `-` and `/dev/stdout` directly to standard output. Script includes still load.
-- Outside sandbox mode, redirection supports local files. Process pipes and
-  `system()` report status 2. Interval expressions are always enabled.
-- The default field separator treats carriage returns as whitespace. Repeated
-  reads of an unset array element print empty strings. See the
-  [compatibility guide](../../docs/compatibility.md) for differences from GNU Awk.
+See the [compatibility guide](../../docs/compatibility.md#awk-limits).

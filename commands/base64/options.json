@@ -39,7 +39,7 @@
         "--wrap"
       ],
       "value": "required",
-      "description": "Set output width; 0 disables wrapping and the final newline.",
+      "description": "Wrap encoded lines at this width. Use 0 to disable wrapping and the final newline.",
       "short": "w",
       "repeatable": true,
       "allow_attached": true,

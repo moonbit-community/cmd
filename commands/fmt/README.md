@@ -1,16 +1,19 @@
 # fmt
 
-Reflow text paragraphs through MoonX.
+Reflow text paragraphs to a chosen line width.
 
 ## Usage
 
 ```sh
+# Reflow a document to 60 columns
 moonx cli/fmt -w 60 input.txt
 
+# Split long lines while keeping short lines separate
 moonx cli/fmt -s -w 60 input.txt
 ```
 
-Read files or stdin and reflow paragraphs using the selected maximum width and goal width.
+Read files or standard input and write to standard output. The default maximum
+width is 75. Compatible input lines can join into a single paragraph.
 
 ## Common options
 
@@ -28,11 +31,8 @@ Read files or stdin and reflow paragraphs using the selected maximum width and g
 | `--version` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- `-s` keeps source lines separate. Without it, compatible lines can form a single paragraph.
-- Spacing, prefixes and indentation use C-locale byte rules; this is not Unicode-aware typesetting.
+- Widths, indentation and spacing use C-locale byte rules.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

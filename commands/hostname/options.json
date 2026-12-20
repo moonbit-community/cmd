@@ -5,6 +5,16 @@
   "catalog_options": [
     "short"
   ],
+  "readme_options": [
+    "short",
+    "fqdn",
+    "domain",
+    "alias",
+    "ip-address",
+    "yp",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "short",

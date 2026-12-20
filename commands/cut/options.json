@@ -16,6 +16,20 @@
     "whitespace-delimited",
     "blank-runs"
   ],
+  "readme_options": [
+    "only-delimited",
+    "delimiter",
+    "fields",
+    "bytes",
+    "characters",
+    "complement",
+    "output-delimiter",
+    "zero-terminated",
+    "no-partial",
+    "blank-runs",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "only-delimited",

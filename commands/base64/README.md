@@ -1,18 +1,22 @@
 # base64
 
-Encode and decode Base64 data through MoonX.
+Encode and decode files or standard input as Base64 through MoonX.
 
 ## Usage
 
 ```sh
-moonx cli/base64 input.txt
+# Encode a file
+moonx cli/base64 input.txt > encoded.txt
 
+# Decode the saved text
 moonx cli/base64 --decode encoded.txt > decoded.txt
 
+# Encode without line breaks or a final newline
 printf 'hello' | moonx cli/base64 -w 0
 ```
 
-Read one file or stdin and write stdout. Encoding wraps at 76 characters by default; -w 0 also removes the trailing newline.
+With no file, or with `-` as the filename, read from standard input. Write
+results to standard output.
 
 ## Common options
 
@@ -23,7 +27,7 @@ Read one file or stdin and write stdout. Encoding wraps at 76 characters by defa
 | --- | --- |
 | `-d`, `--decode` | Decode input; embedded newlines are accepted. |
 | `-i`, `--ignore-garbage` | Discard non-alphabet bytes while decoding. |
-| `-w VALUE`, `--wrap VALUE` | Set output width; 0 disables wrapping and the final newline. Default: `76`. |
+| `-w VALUE`, `--wrap VALUE` | Wrap encoded lines at this width. Use 0 to disable wrapping and the final newline. Default: `76`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-D` | Decode input; embedded newlines are accepted. |
@@ -31,8 +35,9 @@ Read one file or stdin and write stdout. Encoding wraps at 76 characters by defa
 
 ## Notes
 
-- An unpadded last group is accepted when its unused bits are zero. Incomplete explicit padding fails.
-- Decoding streams input and may emit a valid prefix before reporting invalid data. Ignoring garbage does not make invalid padding valid.
-- -D is a project alias for --decode.
+- An unpadded final group is valid when its unused bits are zero. Incomplete
+  padding fails even with `-i`.
+- Both directions stream data. Invalid input can leave a decoded prefix on
+  standard output.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

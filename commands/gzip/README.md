@@ -1,18 +1,22 @@
 # gzip
 
-Compress data into gzip streams through MoonX.
+Compress data into gzip streams or decompress existing members.
 
 ## Usage
 
 ```sh
+# Compress a file
 moonx cli/gzip -c input.txt > input.txt.gz
 
-moonx cli/gzip -dc input.txt.gz > restored.txt
+# Verify the compressed stream
+moonx cli/gzip -t input.txt.gz
 
-moonx cli/gzip -lv input.txt.gz
+# Restore the original bytes
+moonx cli/gzip -dc input.txt.gz > restored.txt
 ```
 
-Stream compression or decompression with levels 1 through 9. Use -c to keep file operands and write stdout.
+With no file, read standard input and write standard output. For a named file,
+use `-c` and redirect the output to keep the source intact.
 
 ## Common options
 
@@ -21,60 +25,28 @@ Stream compression or decompression with levels 1 through 9. Use -c to keep file
 
 | Option | Description |
 | --- | --- |
-| `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-c`, `--stdout`, `--to-stdout` | Write to stdout and keep input files. |
 | `-d`, `--decompress`, `--uncompress` | Decompress (default for gunzip and zcat). |
 | `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
 | `--help`, `-h`, `-H` | Show help. |
-| `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
-| `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
 | `-n`, `--no-name` | Omit name/time metadata when compressing. |
 | `-N`, `--name` | Save the original name and modification time. |
-| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
-| `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
-| `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
 | `--version`, `-V` | Show the version. |
-| `-1`, `--fast` | Same as -1. |
-| `-9`, `--best` | Same as -9. |
-| `-b VALUE`, `--bits VALUE` | Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level. |
+| `-1`, `--fast` | Use compression level 1 for faster encoding. |
+| `-9`, `--best` | Use compression level 9 for maximum compression effort. |
 | `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-Across multiple inputs, an error (status 1) takes precedence over a warning (status 2). A later successful input does not clear either status.
+- Levels range from `-1` for speed to `-9` for compression. `-n` omits the
+  original name and timestamp.
+- Automatic replacement of named inputs requires unavailable metadata
+  operations.
+- Decompression checks each member's checksum and size. A trailer error can
+  occur after output has been written.
 
-Each gzip member has its own compression history and checksum. With both `-l` and `-t`, the command validates the stream and prints the listing in either option order.
-
-`GZIP='--rsyncable -9'` sets compression defaults. An explicit level such as `gzip -1` takes precedence. The variable also accepts `--synchronous`.
-
-`gzip -cn --rsyncable FILE` creates a gzip stream whose compressed blocks can be reused by rsync after localized edits. Any gzip reader can decompress it.
-
-`--synchronous` flushes a redirected regular output file on Linux and macOS after processing. Pipes need no file synchronization. On Windows, the command reports the unavailable inherited-output operation before writing any data.
-
-`-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
-
-`gzip -dcf` copies plain input and trailing raw bytes to standard output. `-tf` accepts plain input without writing it. `-ff` continues past reserved gzip flags or a header checksum mismatch and returns status 1. ZIP, pack, Unix compress and LZH inputs report their unsupported format. Named output still requires the filesystem metadata operations described below.
-
-On Windows, `--ascii` compresses CRLF as LF and stops reading at the first Ctrl-Z. It expands LF to CRLF when decompressing. On POSIX it prints a warning unless quiet mode is active.
-
-`-kvc FILE` keeps the input and reports `created stdout`. Writing a named sibling with `-k FILE` requires filesystem metadata operations. Use `-kc FILE > FILE.gz` to choose the destination yourself.
-
-`-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
-
-`-l` validates each stream and lists its compressed and uncompressed sizes, ratio and output name. For joined members, `-lv` counts the whole stream and displays the final member's CRC-32. `-N` selects the first stored basename and the last nonzero stored time. The default verbose listing uses the input file's modification time.
-
-When decompressing, testing or listing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
-
-Compression uses the standard incremental DEFLATE encoder. The gzip header records the fast and best levels. Each trailer records the IEEE CRC-32 and the uncompressed byte count modulo 2³².
-
-- With `-c`, each file becomes a separate member with its basename and regular-file modification time in whole seconds. The last of `-n` and `-N` controls both fields. A timestamp outside 1 through 4,294,967,295 produces a warning and is stored as zero.
-- Linux and macOS also save the time of a regular file redirected to stdin. A pipe has no timestamp. On Windows, stdin uses a zero timestamp by default and an explicit `-N` requires a filename. Named-file replacement requires filesystem metadata operations.
-- Decompression checks the optional header CRC and each member's trailer. A corrupt trailer stops output after bytes already decoded. With `-t`, later named files are still checked. The decoder recognizes current and historical gzip member headers.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#gzip-streams).

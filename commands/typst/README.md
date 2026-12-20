@@ -1,18 +1,22 @@
 # typst
 
-Compile and inspect Typst documents through MoonX.
+Compile Typst documents, evaluate expressions and inspect document content.
 
 ## Usage
 
 ```sh
+# Create a PDF
 moonx cli/typst compile input.typ output.pdf
 
+# Export the first page as SVG
 moonx cli/typst compile --pages=1 input.typ output.svg
 
+# Evaluate an expression
 moonx cli/typst eval '1 + 2'
 ```
 
-Compile PDF, PNG, SVG, HTML or bundles; watch inputs, evaluate expressions, query elements and inspect fonts/configuration. Use help COMMAND for subcommand options.
+Use `compile` to export a document. The output extension selects the format by
+default. Use `help COMMAND` for subcommand options.
 
 ## Common options
 
@@ -32,13 +36,14 @@ Compile PDF, PNG, SVG, HTML or bundles; watch inputs, evaluate expressions, quer
 | `--version`, `-V` | Show the version. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Packages and templates must already be installed locally. Network downloads, self-update, viewer opening, completion generation and timing traces are unsupported.
-- HTML needs --features html; HTML watch also needs --no-serve. Compilation is single-threaded and watch performs full recompilation.
-- Watch mode skips unchanged image pages only after a successful write to the same path. Missing pages are recreated on the next compilation.
-- Inputs, fonts and output may remain in memory. Canonicalization is lexical, local time defaults to UTC and full Rust Typst parity is not claimed. See LICENSE and NOTICE for upstream attribution.
+- Packages and templates must be installed locally. Network downloads,
+  self-update and opening a viewer are unavailable.
+- HTML output requires `--features html`. HTML watch mode also needs
+  `--no-serve`. Watch recompiles the document and retries missing or failed
+  image outputs.
+- Compilation uses one thread and can retain inputs, fonts and output in
+  memory. See [NOTICE](NOTICE) for attribution.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#typesetting).

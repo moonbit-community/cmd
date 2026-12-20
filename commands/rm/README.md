@@ -1,18 +1,20 @@
 # rm
 
-Remove files and directory trees through MoonX.
+Remove files, symbolic links or directory trees.
 
 ## Usage
 
 ```sh
-moonx cli/rm temporary.txt
-
+# Ask before removing a file
 moonx cli/rm --interactive=always unwanted.txt
 
-moonx cli/rm -r old-output
+# Ask once before removing a directory tree
+moonx cli/rm -rI old-output
 ```
 
-Process operands without following symbolic links. Recursive removal protects filesystem roots by default; explicit confirmation reads stdin.
+A final symbolic link is removed as an entry. Directories require `-d` for an
+empty directory or `-r` for a tree. Recursive removal protects filesystem roots
+by default.
 
 ## Common options
 
@@ -31,16 +33,12 @@ Process operands without following symbolic links. Recursive removal protects fi
 | `--one-file-system` | Restrict recursive removal to the operand filesystem. Nested directories require device IDs. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-`-I` asks once for recursive removal or more than three operands. `-i` prompts before entering a nonempty directory and again before removing it.
+- Explicit prompts read standard input. If a directory replaces a file during
+  confirmation, removal fails and leaves the directory in place. A replacement
+  file at the same name can still be removed.
+- `--one-file-system` cannot descend into nested directories without device
+  IDs. Earlier removals remain in effect after a later error.
 
-Recursive removal resolves intermediate symbolic links and `..` in operand order. A final symbolic link is removed as an entry. If a directory replaces a file while `-i` waits for confirmation, removal fails and the directory remains. Another file at the same name can still be removed.
-
-- `--one-file-system` supports individual files, links, empty directories and recursive operands containing only files or links. A nested directory needs comparable filesystem device IDs. In that case the command preserves the nested directory, reports the missing device ID and exits 1. Other files and operands are processed normally.
-- Terminal-sensitive write-protection prompts are unavailable. Use an explicit interactive mode when confirmation is needed.
-- Final dot/dot-dot operands and symbolic-link operands ending in a separator are refused. Earlier successful removals are not rolled back.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

@@ -40,16 +40,11 @@
     "raw-input",
     "exit-status",
     "from-file",
-    "help",
-    "version",
-    "raw-output0",
-    "ascii-output",
     "args",
     "seq",
-    "run-tests",
-    "build-configuration",
-    "debug-trace",
-    "debug-dump-disasm"
+    "logs",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -59,7 +54,7 @@
         "--compact-output"
       ],
       "value": "none",
-      "description": "print compact JSON",
+      "description": "Print compact JSON.",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
@@ -89,7 +84,7 @@
         "--logs"
       ],
       "value": "none",
-      "description": "skip non-JSON lines (project extension)",
+      "description": "Skip non-JSON lines (project extension).",
       "short": "l",
       "repeatable": true,
       "allow_attached": false,
@@ -130,7 +125,7 @@
         "--null-input"
       ],
       "value": "none",
-      "description": "evaluate once with null; `input`/`inputs` can still read",
+      "description": "Evaluate once with null. `input` and `inputs` can still read values.",
       "short": "n",
       "repeatable": true,
       "allow_attached": false,
@@ -145,7 +140,7 @@
         "--slurp"
       ],
       "value": "none",
-      "description": "collect input values in an array",
+      "description": "Collect input values in an array.",
       "short": "s",
       "repeatable": true,
       "allow_attached": false,
@@ -160,7 +155,7 @@
         "--raw-output"
       ],
       "value": "none",
-      "description": "print strings without JSON quotes",
+      "description": "Print strings without JSON quotes.",
       "short": "r",
       "repeatable": true,
       "allow_attached": false,
@@ -175,7 +170,7 @@
         "--raw-input"
       ],
       "value": "none",
-      "description": "read text lines; -Rs reads all text",
+      "description": "Read lines as strings. Combine with `-s` for one string.",
       "short": "R",
       "repeatable": true,
       "allow_attached": false,
@@ -205,7 +200,7 @@
         "--exit-status"
       ],
       "value": "none",
-      "description": "return 1 for false/null, 4 for no result",
+      "description": "Return 1 for a final false or null result and 4 for no result.",
       "short": "e",
       "repeatable": true,
       "allow_attached": false,
@@ -250,7 +245,7 @@
         "--from-file"
       ],
       "value": "none",
-      "description": "read the first positional argument as a filter file",
+      "description": "Read the first positional argument as a filter file.",
       "short": "f",
       "repeatable": true,
       "allow_attached": false,
@@ -470,7 +465,7 @@
         "--seq"
       ],
       "value": "none",
-      "description": "read and write JSON text sequences separated by ASCII RS",
+      "description": "Read and write JSON text sequences separated by ASCII RS.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [

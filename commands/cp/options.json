@@ -37,30 +37,18 @@
     "reflink"
   ],
   "readme_options": [
-    "no-preserve",
-    "remove-destination",
     "recursive",
     "no-clobber",
-    "update-mode",
     "dereference",
     "no-target-directory",
+    "no-preserve",
     "verbose",
-    "help",
-    "version",
+    "remove-destination",
     "target-directory",
-    "default-context",
-    "context",
-    "attributes-only",
-    "copy-contents",
-    "debug",
-    "keep-directory-symlink",
-    "one-file-system",
     "parents",
     "symbolic-link",
-    "sparse",
-    "reflink",
-    "link",
-    "preserve-links"
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -188,7 +176,7 @@
         "--dereference"
       ],
       "value": "none",
-      "description": "Select source-link traversal.",
+      "description": "Follow symbolic links in the source tree.",
       "short": "L",
       "repeatable": true,
       "allow_attached": false

@@ -1,18 +1,22 @@
 # date
 
-Parse and format dates through MoonX.
+Format the current time, a supplied date or a file's modification time.
 
 ## Usage
 
 ```sh
+# Print the current time in UTC
 moonx cli/date -u '+%Y-%m-%dT%H:%M:%SZ'
 
-moonx cli/date -u -d '@0' '+%Y-%m-%d'
+# Format the Unix epoch
+moonx cli/date -u -d '@0' '+%F'
 
+# Read one date per line
 printf '@0\n2000-01-02\n' | moonx cli/date -u -f - '+%F'
 ```
 
-Format the current time or a supplied date. Supports UTC, fractional epoch values and the documented TZ/TZif/POSIX timezone profile.
+Use `+FORMAT` to select the output fields. An explicit input offset fixes the
+instant. `TZ` or `-u` selects the output zone.
 
 ## Common options
 
@@ -32,26 +36,13 @@ Format the current time or a supplied date. Supports UTC, fractional epoch value
 | `--rfc-3339 VALUE` | Print an RFC 3339 date, seconds or nanoseconds. |
 | `-f VALUE`, `--file VALUE` | Read and render one date per input line. A filename of - reads standard input. |
 | `--resolution` | Print the resolution of the runtime clock in seconds. |
-| `--debug` | Describe the parsed timestamp, output zone and format on stderr. |
-| `-s VALUE`, `--set VALUE` | Validate a date for setting the system clock. Clock updates are unavailable. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`@SECONDS` accepts a decimal point or comma. Extra fractional digits round down to the preceding nanosecond, so `@-0.0000000001` is one nanosecond before the Unix epoch.
+- Epoch seconds accept a decimal point or comma. Extra digits round down to the
+  preceding nanosecond. `%3N` prints milliseconds.
+- Ambiguous and nonexistent local times are rejected. Relative date syntax is
+  limited and setting the system clock is unavailable.
 
-An explicit `Z`, `UTC`, `GMT` or numeric offset determines the input instant. `TZ` or `-u` selects the output zone. `%3N` and `%6N` print the first three or six fractional digits without rounding.
-
-`--resolution` reports the millisecond resolution of the runtime clock. `--debug` describes the parsed instant and output format. `--set` validates the input, then fails without changing the system clock.
-
-`-f FILE` or `--file=FILE` formats one date per line. Use `-` for standard input. Invalid records produce a diagnostic and a failing exit status while later valid dates still print.
-
-`-r FILE` formats the file's modification time. `--rfc-3339=seconds` includes the timezone offset. Calendar formats include the ISO week-year (`%G`), week (`%V`), weekday (`%u`), quarter (`%q`) and colon-separated timezone offsets (`%:z`).
-
-- Ambiguous or nonexistent local times are rejected. Full GNU relative-date grammar and setting the system clock are unsupported.
-- Weekdays and week numbers follow the proleptic Gregorian calendar, including year zero. Recurring POSIX daylight rules also apply in years −9999 and 9999 when both the local and UTC dates are representable.
-- Timezone file access and local-zone discovery depend on the host and launcher permissions. Linux uses UTC if its local timezone file is absent. An inline daylight timezone can use the GNU fallback transitions when the host has no zone data.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#numbers-and-time).

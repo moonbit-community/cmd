@@ -1,13 +1,19 @@
 # hostname
 
-Print the current Linux network node name.
+Print the Linux hostname or look up its local aliases and addresses.
 
 ## Usage
 
 ```sh
+# Print the full kernel hostname
 moonx cli/hostname
+
+# Print the short name
 moonx cli/hostname -s
 ```
+
+The default name comes from `/proc/sys/kernel/hostname`. Use `-s` for the part
+before the first dot.
 
 ## Common options
 
@@ -24,16 +30,14 @@ moonx cli/hostname -s
 | `-a`, `--alias` | Print aliases from the local hosts file. |
 | `-i`, `--ip-address` | Print addresses for the local hostname. |
 | `-y`, `--yp`, `--nis` | Print the Linux NIS domain name. |
-| `-A`, `--all-fqdns` | Enumerating interface names is unavailable. |
-| `-I`, `--all-ip-addresses` | Enumerating interface addresses is unavailable. |
-| `-b`, `--boot` | Setting the boot hostname is unavailable. |
-| `-F VALUE`, `--file VALUE` | Setting the hostname from a file is unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Host names match without regard to case. Aliases and domains come from the first match. Address queries return distinct addresses in file order.
+- Address, alias and canonical-name queries use matching entries in
+  `/etc/hosts`. DNS lookup, interface discovery and changing the hostname are
+  unavailable.
+- `-V` alone prints the reference hostname version. `--version` prints the
+  command version.
 
-Linux reads `/proc/sys/kernel/hostname`. `-s` prints the short name. Alias, domain, address and canonical-name queries use matching `/etc/hosts` entries only. `-y` reads the kernel domain name. Network interface discovery, DNS queries and name changes are unavailable.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

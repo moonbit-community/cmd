@@ -1,18 +1,19 @@
 # env
 
-Print or modify the environment for a child command through MoonX.
+Print an environment or run a command with temporary environment changes.
 
 ## Usage
 
 ```sh
-moonx cli/env
+# Print a single assignment in an otherwise empty environment
+moonx cli/env -i DEMO=value
 
+# Set a variable for a child process
 moonx cli/env DEMO=value printenv DEMO
-
-moonx cli/env -u DEMO printenv DEMO
 ```
 
-Without a command, print the resulting environment. Otherwise apply assignments/removals and launch the command.
+Without a command, print the resulting environment. Assignments split at the
+first `=`. Arguments after the program name pass through unchanged.
 
 ## Common options
 
@@ -29,19 +30,12 @@ Without a command, print the resulting environment. Otherwise apply assignments/
 | `--help` | Show help. |
 | `--version` | Show the version. |
 | `-v`, `--debug` | Trace environment edits and command arguments on stderr. |
-| `-a VALUE`, `--argv0 VALUE` | Set the child program name. A distinct argv[0] is unavailable. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Assignments split at the first `=`. After the command name, all arguments pass through unchanged.
+- Launching a child requires permission and an available executable. With `-C`,
+  relative program paths resolve in the child's directory.
+- Environment changes apply only to this invocation and its children.
 
-`-v` reports environment changes and child launch details on stderr. `-a` accepts the program's own name. A different argument zero and signal mask or disposition changes require launcher support.
-
-`-C` resolves directory components in filesystem order, including symbolic links followed by `..`. A missing program relative to that directory exits with status 127.
-
-`-S` splits its argument using the supported quoting and expansion rules without invoking a host shell. Child execution requires launcher permission.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

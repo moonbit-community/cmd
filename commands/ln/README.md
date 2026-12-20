@@ -1,16 +1,19 @@
 # ln
 
-Create symbolic links through MoonX.
+Create symbolic links on POSIX hosts.
 
 ## Usage
 
 ```sh
+# Create a link in the current directory
 moonx cli/ln -s target.txt link.txt
 
-moonx cli/ln -sr target.txt relative-link.txt
+# Link from an existing directory to a file in the current directory
+moonx cli/ln -sr target.txt links/target.txt
 ```
 
-Use -s to create a symbolic link. Relative targets, explicit target directories, replacement and backups are supported on POSIX hosts.
+Use `-s` to store the target as supplied. A relative target is interpreted from
+the new link's directory. Add `-r` to calculate a relative target.
 
 ## Common options
 
@@ -29,25 +32,13 @@ Use -s to create a symbolic link. Relative targets, explicit target directories,
 | `-S VALUE`, `--suffix VALUE` | Enable backups and set the simple backup suffix. Default: `~`. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
-| `-L`, `--logical` | Follow source links in hard-link mode. |
-| `-P`, `--physical` | Link the source entry in hard-link mode. |
-| `-d`, `-F`, `--directory` | Request directory hard links. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Replacing a link never removes an empty directory in its place.
+- Hard links and Windows link creation are unavailable. Resolving a dangling
+  target for `-sr` can require unavailable link text.
+- `-i` asks before replacement. Declining or reaching end of input returns
+  status `1`. `-S` enables backups and sets the suffix.
 
-`-f` and `-i` take effect in argument order. With `-n`, an existing link to a directory is itself the destination.
-
-`-L`, `-P`, `-d` and `-F` apply to hard links and leave `-s` symbolic link creation unchanged.
-
-A directory operand may contain a symbolic link followed by `..`. `-sr` computes the stored target from the physical parent of the new link. If an existing target link cannot be resolved, `-sr` reports the `readlink` limitation before replacing the destination.
-
-- Hard links and Windows link creation are unsupported. Declining a replacement, including EOF, returns status 1.
-- `-b` and `--backup` use `VERSION_CONTROL` unless a backup type is given. `-S` enables backups and overrides `SIMPLE_BACKUP_SUFFIX`. An empty suffix uses `~`.
-- If the simple backup is already a distinct hard link to the old file, it keeps that file. Recovery leaves a newly occupied destination alone and reports both errors and paths.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

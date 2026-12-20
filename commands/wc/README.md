@@ -1,18 +1,22 @@
 # wc
 
-Count lines, words and bytes through MoonX.
+Count newlines, words, bytes, characters or display columns.
 
 ## Usage
 
 ```sh
+# Print the default counts
 moonx cli/wc input.txt
 
+# Count lines across files
 moonx cli/wc -l first.txt second.txt
 
+# Count words from a pipe
 printf 'hello world\n' | moonx cli/wc -w
 ```
 
-Default output gives line, word and byte counts. Multiple inputs include totals; specific flags select individual measurements.
+By default, print newline, word and byte counts in that order. Read standard
+input if no file is given. Multiple files normally add a total row.
 
 ## Common options
 
@@ -32,16 +36,10 @@ Default output gives line, word and byte counts. Multiple inputs include totals;
 | `--debug` | Report the WebAssembly SIMD128 line-counting implementation on standard error. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-`wc --debug -l FILE` identifies the WebAssembly SIMD128 newline counter on standard error and prints the usual counts on standard output. It reports the implementation once when the first input opens. Word counts and display-width counts use a different path.
+- In UTF-8 locales, `-m` counts Unicode scalars. `-c` always counts bytes. `-l`
+  counts newline bytes, so an unterminated final line adds no newline.
+- In the `C` locale, only the six ASCII whitespace bytes separate words.
 
-On Linux and macOS, `wc` uses the file size to set the width of multiple count columns when stdin is a regular file. For pipes, the minimum width is seven.
-
-- In the C locale, `-w` counts byte `0xA0` as part of a word. For the same behavior with GNU `wc`, set `POSIXLY_CORRECT=1`.
-- `-m` counts Unicode characters when the first nonempty `LC_ALL`, `LC_CTYPE` or `LANG` selects UTF-8. For example, `中文` followed by a newline counts as 3 in `zh_CN.UTF-8` and 7 in `C`.
-- Reading regular-file stdin does not claim GNU physical descriptor-position alignment.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -50,18 +50,19 @@
     "color"
   ],
   "readme_options": [
-    "extended-regexp",
     "fixed-strings",
+    "extended-regexp",
+    "only-matching",
     "ignore-case",
     "line-number",
+    "count",
     "recursive",
-    "only-matching",
     "context",
-    "color",
+    "include",
+    "exclude-dir",
+    "max-count",
     "help",
-    "version",
-    "recursive-short-R",
-    "perl-regexp"
+    "version"
   ],
   "options": [
     {

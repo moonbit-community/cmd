@@ -1,21 +1,22 @@
 # tree
 
-Display directories or path lists as text, JSON, XML or HTML through MoonX.
+Display a directory hierarchy or render a tree from a list of paths.
 
 ## Usage
 
 ```sh
-moonx cli/tree -L 2 .
-moonx cli/tree -x --device --inodes src
-moonx cli/tree --gitignore --info src
-moonx cli/tree --timefmt='%F %T' --hyperlink --authority=. .
-moonx cli/tree -J --noreport .
-moonx cli/tree --dirsfirst --sort=version .
-moonx cli/tree --fromfile -X -o inventory.xml paths.txt
+# Show two levels, with directories first
+moonx cli/tree -L 2 --dirsfirst .
+
+# Apply ignore files and write a JSON tree
+moonx cli/tree --gitignore -J --noreport src
+
+# Read a tab-indented hierarchy
 printf 'src\n\tmain.mbt\n' | moonx cli/tree --fromtabfile
 ```
 
-By default, walk the current directory. Use `--fromfile` for one path per line or `--fromtabfile` for tab-indented names. In either mode, `.` reads standard input. Add `--fflinks` to interpret `name -> target` as a link.
+With no path, start at the current directory. Output is text by default. Use
+`-J` for JSON or `-X` for XML.
 
 ## Common options
 
@@ -35,54 +36,18 @@ By default, walk the current directory. Use `--fromfile` for one path per line o
 | `--version` | Show the version. |
 | `--sort VALUE` | Sort by name, version, size, mtime, ctime or none. |
 | `--dirsfirst` | Group directories before files when sorting. |
-| `-i` | Omit branch indentation and compact JSON or XML output. |
 | `-X` | Write XML with entry types, names and a summary. |
 | `-o VALUE` | Write the listing to FILE, replacing its contents. |
-| `--charset VALUE` | Select the branch character set and document encoding label. |
-| `--metafirst` | Print metadata before the branches. |
 | `--fromfile` | Read slash-separated paths from files or standard input (.). |
 | `--fromtabfile` | Read a listing indented by tabs. |
-| `--fflinks` | Read name -> target as a symbolic link in input listings. |
 | `--gitignore` | Apply .gitignore rules when visiting directories. |
-| `--gitfile VALUE` | Load additional ignore rules and enable --gitignore. |
-| `--info` | Show descriptions from .info files. |
-| `--infofile VALUE` | Load additional descriptions and enable --info. |
-| `-D` | Show modification times, or status change times with -c. |
-| `--timefmt VALUE` | Show times using a strftime format. |
-| `--opt-toggle` | Toggle whether repeating a switch turns it off. |
-| `--hyperlink` | Wrap text labels in OSC 8 terminal hyperlinks. |
-| `--scheme VALUE` | Use this link scheme, e.g. https://. |
-| `--authority VALUE` | Set the link authority. Use . for an empty host. |
-| `-x` | Stay on each starting filesystem on Linux with procfs. |
-| `--inodes` | Show inode numbers for readable Linux files and directories. |
-| `--device` | Show filesystem device numbers on Linux with procfs. |
-| `-F` | Append file type indicators in text output. |
-| `-l` | Descend through directory links and stop at ancestor cycles. |
-| `-R` | Request recursive HTML output at the depth limit. |
-| `-p` | Raw permission bits are unavailable. |
-| `-u` | File owner metadata is unavailable. |
-| `-g` | File group metadata is unavailable. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-With `--matchdirs` and `--prune`, a directory that matches `-P` stays visible even if filtering leaves it empty.
+- `--fromfile` accepts slash-separated paths. `--fromtabfile` uses leading tabs
+  for nesting.
+- Device and inode fields and `-x` require Linux procfs. Some ownership and
+  permission fields are unavailable.
 
-`-l` follows directory links until the resolved path repeats an ancestor. It cannot display the stored link text. `-p`, `-u`, `-g` and recursive HTML regeneration with `-R -L` require capabilities outside this build.
-
-- Name and version sorting use byte order. Size sorting starts with the largest entry, and time sorting starts with the oldest whole second. `-r` reverses the order within each group. `-U` preserves the host directory order.
-- `--gitignore` and `--info` read rules in each directory. If the starting directory lacks a file, the nearest ancestor with that file supplies the initial rules. Use `--gitfile FILE` or `--infofile FILE` for additional rules.
-- In `.info`, put each pattern on a separate line, then start each description line with a tab. The first matching group in the closest file supplies the description.
-- `-D` uses the modification time. Add `-c` to use the status change time. `--timefmt` enables dates with the shared time formatter. List entries use the Unix epoch.
-- `--opt-toggle` changes how subsequent switches repeat. For example, `--opt-toggle -aa` leaves hidden entries off. A second `--opt-toggle` restores the default.
-- Input lists use UTF-8. Names in a list are never opened. Sizes are zero and `-U` keeps the first appearance of each name.
-- `-o FILE` creates or truncates FILE before traversal. A file inside the listed directory appears in the results. With `--info --metafirst`, leading spaces for the metadata column on description lines still go to standard output.
-- `--charset` selects branch bytes and the document encoding label. It does not transcode filenames. `-A` selects ANSI graphics and `-S` selects IBM437.
-- In HTML, `--nolinks` omits link addresses. `--hintro FILE` and `--houtro FILE` substitute raw fragments for the default header and footer. An unreadable fragment contributes no bytes.
-- On Linux with procfs, `-x` lists a mount point but skips its children if it has a different device number from the starting directory. Text and HTML show the operand's own numbers. JSON and XML use zero at the root. Names supplied in a list have zero inode and device numbers. A bind mount that shares the starting device remains traversable.
-- `-F` marks directories with `/`, executable files with `*`, pipes with `|`, sockets with `=` and symbolic link operands with `@`. The executable check uses the current user's access. It can differ from checking all three execute bits.
-- Nested filesystem links appear as leaves. JSON and XML use the target's numbers or zero if the link cannot be resolved. An explicit link to a directory lists its contents. Link-target text and mode-based colors need additional host metadata.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#tree-rules-and-metadata).

@@ -70,20 +70,14 @@
     "directory",
     "recursive",
     "one",
-    "classify",
-    "classify-when",
-    "hyperlink",
     "color",
-    "help",
-    "version",
     "ignore",
     "sort",
-    "slash",
-    "format",
-    "long",
-    "context",
-    "human-readable",
-    "time-style"
+    "version-sort",
+    "zero",
+    "group-directories-first",
+    "help",
+    "version"
   ],
   "options": [
     {

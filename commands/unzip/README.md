@@ -1,16 +1,26 @@
 # unzip
 
-List, verify and extract stored or deflated ZIP entries.
+List, verify or extract files from ZIP archives.
 
 ## Usage
 
 ```sh
+# List names without extracting files
 moonx cli/unzip -Z1 bundle.zip
-moonx cli/unzip -ZlT bundle.zip '*.txt'
-moonx cli/unzip -pa bundle.zip notes.txt
-moonx cli/unzip -C -p bundle.zip '*.txt' -x 'drafts/*'
+
+# Check the archive
+moonx cli/unzip -t bundle.zip
+
+# Print one member
+moonx cli/unzip -p bundle.zip documents/notes.txt
+
+# Extract to a directory you control, skipping existing files
 moonx cli/unzip -qn -d unpacked bundle.zip
 ```
+
+By default, extract into the current directory and refuse existing files. Use
+`-d` to select another directory or `-p` to write member data to standard
+output.
 
 ## Common options
 
@@ -19,26 +29,11 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 
 | Option | Description |
 | --- | --- |
-| `-Z` | Use ZipInfo listing options before the archive. |
 | `-Z1` | List member names from the central directory. |
-| `-Z2` | List names with optional headers, totals and archive comment. |
-| `-Zs` | Show attributes, size, method and time. |
-| `-Zm` | Add the compression percentage to each row. |
-| `-Zl` | Show compressed sizes in each row. |
-| `-Zh` | Show the archive size and entry count. |
-| `-Zt` | Show totals for selected members. |
-| `-ZT` | Print sortable timestamps to the second. |
 | `-l` | List member sizes, modification times and names. |
 | `-v` | List compression methods, sizes, ratios and checksums. |
-| `-z` | Print the archive comment. |
 | `-t` | Verify data and checksums for selected entries. |
 | `-p` | Write selected file contents to stdout. |
-| `-c` | Write selected contents to stdout with member headings. |
-| `-a` | Convert line endings of members marked as text. |
-| `-aa` | Convert all selected members as text. |
-| `-b` | Reset text conversion and preserve bytes. |
-| `-L` | Lowercase names from single-case file systems. |
-| `-LL` | Lowercase all member names. |
 | `-C` | Match member patterns without regard to ASCII case. |
 | `-x` | Exclude matching members after the archive and include patterns. |
 | `-j` | Extract files directly into the destination directory. |
@@ -49,45 +44,16 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 | `--version` | Show the version. |
 | `-o` | Overwrite existing regular files without prompting. |
 | `-B` | Back up replaced regular files. |
-| `-u` | Extract new files and replace older files. |
-| `-f` | Replace older files only. |
-| `-D` | Skip directory timestamp restoration. Repeat for files. |
-| `-U` | Escape non-ASCII characters. Repeat to disable Unicode handling. |
-| `-V` | Retain file version suffixes. |
-| `-P VALUE` | Accept a password for unencrypted input only. |
-| `-M` | Stream output directly on redirected stdout. |
-| `-I VALUE`, `-O VALUE` | Select UTF-8 name decoding. |
-| `-K` | Restoring special permission bits is unavailable. |
-| `-X` | Restoring file owners is unavailable. |
-| `-T` | Archive time updates are unavailable. |
-| `-^` | Unsafe control characters remain disabled. |
-| `-:` | Unsafe parent traversal remains disabled. |
-| `-F` | Legacy Acorn extensions are unavailable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-If writing a new member fails, cleanup removes its incomplete file and leaves directories in place.
+- Disk extraction validates paths and checks selected members before writing.
+  Keep the destination tree stable. A write failure can leave earlier files in
+  place.
+- `-p` can emit bytes before a late error. If only some patterns match, it
+  writes those members and exits with `11`.
+- Use unencrypted archives and UTF-8 names. The archive and combined selected
+  data are each limited to 64 MiB, with at most 65,535 members.
 
-`-o` replaces regular files. `-u` extracts new or newer files and `-f` updates existing files only. `-B` streams replaced data to a new `~` name, even when the old file exceeds the archive size limit. An occupied backup name stops replacement. The input archive and its detectable hard links are protected. Comparisons use the archive timestamp but extraction leaves the host creation time. `-U` escapes non-ASCII names. Only UTF-8 input and unencrypted archives are supported.
-
-Quote member patterns in the shell. Wildcards `*` and `?` can cross `/`.
-Ranges and backslash escapes are supported. Use `-x` after the archive to
-exclude matches. `-C` ignores ASCII case when matching. `-L` and `-LL`
-lowercase names before matching and extraction. With `-j`, extraction
-discards directories. `-nj` keeps the first of repeated basenames.
-
-Put `-Z` first for ZipInfo. `-Z1` always prints names alone. Combine `-Z2`
-with `h`, `t` or `z` to add the header, totals or archive comment.
-`-Zh` and `-Zt` alone show summaries. With a member pattern they also show
-matching rows. Listings read the central directory only. Extended timestamps
-use `TZ` or the system timezone file, with UTC as the fallback.
-
-`-c` includes headings and a newline after each member. `-p` writes only
-the selected data and exits 11 if any requested pattern is missing.
-Text conversion maps CRLF and CR to LF and removes control-Z. `-a` follows
-the archive's text flag, `-aa` includes binary data and `-b` resets conversion.
-
-Extraction checks each selected member’s CRC and validates all target paths before creating files. `-p` streams data as it decodes, so bytes already written remain on stdout if a later check fails. By default existing files are refused. `-n` skips them even when overwriting is enabled. The caller must control the destination tree while unpacking. On a write error or cancellation, extraction removes the incomplete new file and keeps earlier completed files. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#zip-extraction).

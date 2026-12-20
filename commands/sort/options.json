@@ -31,19 +31,20 @@
     "files0-from"
   ],
   "readme_options": [
-    "numeric-sort",
     "reverse",
-    "unique",
+    "numeric-sort",
+    "human-numeric-sort",
+    "version-sort",
     "stable",
-    "key",
-    "field-separator",
+    "merge",
     "output",
     "buffer-size",
+    "unique",
+    "check",
+    "key",
+    "field-separator",
     "help",
-    "version",
-    "debug",
-    "parallel",
-    "compress-program"
+    "version"
   ],
   "options": [
     {

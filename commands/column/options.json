@@ -29,7 +29,22 @@
     "upstream-version",
     "version"
   ],
-  "readme_options": ["table","separator","output-separator","output-width","fillrows","json","table-name","table-column","table-columns","table-noheadings","table-columns-limit","table-hide","table-right","table-order","table-truncate","table-noextreme","table-wrap","table-maxout","tree","tree-id","tree-parent","table-header-repeat","keep-empty-lines","help","upstream-version","version"],
+  "readme_options": [
+    "table",
+    "separator",
+    "output-separator",
+    "output-width",
+    "fillrows",
+    "json",
+    "table-name",
+    "table-column",
+    "table-columns",
+    "table-hide",
+    "table-right",
+    "table-order",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "table",
@@ -38,7 +53,7 @@
         "--table"
       ],
       "value": "none",
-      "description": "create a table",
+      "description": "Create a table.",
       "short": "t",
       "repeatable": true,
       "allow_attached": false,
@@ -53,7 +68,7 @@
         "--separator"
       ],
       "value": "required",
-      "description": "table delimiters (default: space and TAB)",
+      "description": "Choose the input delimiters for a table. The defaults are space and tab.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,
@@ -89,7 +104,7 @@
         "--columns"
       ],
       "value": "required",
-      "description": "output width (default: COLUMNS or 80)",
+      "description": "Set the output width in columns. The default comes from COLUMNS or falls back to 80.",
       "short": "c",
       "repeatable": true,
       "allow_attached": true,
@@ -105,7 +120,7 @@
         "--fillrows"
       ],
       "value": "none",
-      "description": "fill rows before columns",
+      "description": "Fill rows before columns.",
       "short": "x",
       "repeatable": true,
       "allow_attached": false,

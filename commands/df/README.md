@@ -1,13 +1,19 @@
 # df
 
-Report selected Linux mount fields for paths or visible mounts.
+Show the Linux mounts that contain a path or list visible mounts.
 
 ## Usage
 
 ```sh
+# Show the filesystem type and mount point for procfs
 moonx cli/df --output=fstype,target /proc
+
+# Show the supplied path alongside its mount source
 moonx cli/df --output=file,source .
 ```
+
+Use `--output` with a comma-separated selection of `source`, `fstype`, `target`
+and `file`. With no path, list the visible mounts.
 
 ## Common options
 
@@ -19,29 +25,18 @@ moonx cli/df --output=file,source .
 | `--output VALUE` | Print source, fstype, target or operand file columns. |
 | `--help` | Show help. |
 | `--version` | Show the version. |
-| `-B VALUE`, `--block-size VALUE` | Select size units for capacity fields. |
-| `-H`, `--si` | Use decimal units. |
-| `-P`, `--portability` | Request portable capacity output. |
-| `-T`, `--print-type` | Request capacity output with filesystem types. |
 | `-a`, `--all` | Include dummy and duplicate mounts in the mount list. |
-| `-h`, `--human-readable` | Use binary units. |
-| `-i`, `--inodes` | Request inode counts. |
-| `-k` | Use 1024-byte units. |
 | `-l`, `--local` | Exclude remote filesystems. |
 | `-t VALUE`, `--type VALUE` | Include filesystems of this type. |
-| `-v` | Accepted for compatibility. |
 | `-x VALUE`, `--exclude-type VALUE` | Exclude filesystems of this type. |
-| `--sync` | Request filesystem synchronization. Global sync is unavailable. |
-| `--no-sync` | Skip filesystem synchronization. |
 | `--total` | Append a total row. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Mount targets match whole path components. For example, a mount at `/data` does not cover `/database`.
+- Requires Linux procfs. The default capacity report, available space and inode
+  counts require filesystem statistics that MoonX cannot read.
+- Mount labels and path columns require printable ASCII. Ambiguous stacked
+  mounts are rejected.
 
-The `file` column preserves the supplied operand. When a pseudo-filesystem has several visible mounts with the same device, the mount label follows GNU selection order. The source column uses GNU's 14-character minimum when another column follows.
-
-Linux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns. Without a path, list visible mounts. Filter by type with `-t` or `-x`, select local filesystems with `-l` or include dummy mounts with `-a`. `--total` adds a label row. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).
