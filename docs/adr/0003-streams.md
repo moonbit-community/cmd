@@ -481,6 +481,7 @@ slowdowns or permission to waive a failed gate. Full measurements remain in the
 
 | Decision | Recorded cost and condition for reconsideration |
 | --- | --- |
+| File-only removal | On 2026-12-21 the macOS `real-rm-tree` windows against `1583b3f7` took 5.03% and 3.40% longer after the async migration. The first window failed. With file-only removal both windows passed at +3.04% and +2.82%, and the 105-pair median increased 2.72%. Keep the directory protection and remeasure when the host exposes typed file-only deletion in core. |
 | Path API migration | On 2026-12-20 local curl downloads took 0.03% and 3.34% longer. The second wget download window exceeded 5%. In a focused repeat curl took 1.4% longer and 1.0% less, and wget took 2.1% and 0.5% less. These stdout workloads do not convert file links. Keep the supported path API and remeasure when changing startup or transfer I/O. |
 | Linux mount snapshots | On 2026-12-19 the two focused small-file cp windows took 3.07% and 0.80% longer. This regular copy runs without `--one-file-system` and skips mount lookup. Keep the consistent snapshot and remeasure when changing cp startup or regular-file copying. |
 | Filesystem backup recovery | On 2026-12-19 local curl downloads took 0.12% less and 3.08% longer in the two windows. The download path uses output creation and bypasses backup selection. Keep non-replacing recovery and remeasure when changing curl startup or output handling. |

@@ -45,6 +45,12 @@ Full performance protection remains failed: two wc padding cases and the fmt
 book case fail exact native comparison; two cat rows and xargs options fail
 stability. None is normalized, excluded or converted into a pass here.
 
+The dependency and async migration from `1583b3f7` to `622fa192` changed 68
+Wasm artifacts. Of these, 47 have 136 registered timing workloads, two have
+correctness checks only and 19 lack timing workloads. The coverage gate failed.
+The [file removal measurements](../adr/0003-streams.md#known-limits-and-tradeoffs)
+cover the subsequent `rm` fix only.
+
 Topic-level observations retain their exact workload, baseline and platform
 scope. Genuine-source timing is startup-inclusive; synthetic resource probes
 establish neither throughput nor a process RSS bound. Ordinary pushes run
