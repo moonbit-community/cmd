@@ -1,6 +1,6 @@
 name = "cli/unlink"
 
-version = "0.1.11"
+version = "0.1.12"
 
 readme = "README.md"
 
@@ -16,5 +16,5 @@ description = "unlink command for MoonX."
 
 import {
   "moonbitlang/x@0.5.10",
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

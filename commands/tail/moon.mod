@@ -1,6 +1,6 @@
 name = "cli/tail"
 
-version = "0.2.14"
+version = "0.2.15"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "tail command for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
   "moonbitlang/x@0.5.10",
 }

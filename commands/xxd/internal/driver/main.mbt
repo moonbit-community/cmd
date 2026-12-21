@@ -59,8 +59,8 @@ pub async fn run_main() -> Unit {
       @env.exit(1)
       return
     }
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("xxd: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("xxd", error))
       @env.exit(1)
       return
     }

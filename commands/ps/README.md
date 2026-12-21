@@ -25,7 +25,7 @@ suppress its heading. `-q` preserves the requested PID order.
 | `-p VALUE`, `--pid VALUE` | Select the processes with the specified PIDs. |
 | `-o VALUE`, `--format VALUE` | Select output fields. Append `=` to a field to suppress its heading. |
 | `--help` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Use `--version` for the package version and `-V` alone for the procps-ng compatibility version. |
 | `-A`, `-e` | Select every process. |
 | `-u VALUE`, `--user VALUE` | Select effective users. |
 | `--ppid VALUE` | Select processes whose parent PID matches the list. |
@@ -41,7 +41,5 @@ suppress its heading. `-q` preserves the requested PID order.
   reported as zero.
 - User names come from local account files. Security labels and custom date
   columns are unavailable.
-- `-V` prints the procps-ng compatibility version. `--version` prints the
-  command version.
 
 See the [compatibility guide](../../docs/compatibility.md#system-information).

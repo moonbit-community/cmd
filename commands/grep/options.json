@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "grep",
-  "help": "Usage: grep [-EFGIaivnclLqHhxwrRbszo] [-A NUM] [-B NUM] [-C NUM] [--include=GLOB] [--exclude=GLOB] [--binary-files=TYPE] [-e PATTERN] [-f FILE] [PATTERN] [FILE...]\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:color:0}}\n{{help:directories:0}}\n{{help:devices:0}}\n{{help:exclude-dir:0}}\n{{help:exclude-from:0}}\n{{help:line-buffered:0}}\n{{help:binary:0}}\n{{help:initial-tab:0}}\n{{help:numeric-context:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:recursive:0}}\n{{help:recursive-short-R:0}}\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n  -P, --perl-regexp  Match one pattern using the supported Perl-style subset.\n",
+  "help": "Usage: grep [OPTION]... PATTERN [FILE...]\n       grep [OPTION]... -e PATTERN ... [FILE...]\n       grep [OPTION]... -f FILE ... [FILE...]\nPrint matching lines. Read stdin by default for a nonrecursive search.\n\n{{help:basic-regexp:0}}\n{{help:extended-regexp:0}}\n{{help:fixed-strings:0}}\n{{help:perl-regexp:0}}\n{{help:regexp:0}}\n{{help:file:0}}\n{{help:ignore-case:0}}\n{{help:invert-match:0}}\n{{help:word-regexp:0}}\n{{help:line-regexp:0}}\n{{help:line-number:0}}\n{{help:byte-offset:0}}\n{{help:no-filename:0}}\n{{help:with-filename:0}}\n{{help:count:0}}\n{{help:only-matching:0}}\n{{help:files-with-matches:0}}\n{{help:files-without-match:0}}\n{{help:context:0}}\n{{help:after-context:0}}\n{{help:before-context:0}}\n{{help:include:0}}\n{{help:exclude:0}}\n{{help:binary-files:0}}\n{{help:text:0}}\n{{help:without-match:0}}\n{{help:no-messages:0}}\n{{help:null-data:0}}\n{{help:max-count:0}}\n{{help:label:0}}\n{{help:null:0}}\n{{help:group-separator:0}}\n{{help:no-group-separator:0}}\n{{help:no-ignore-case:0}}\n{{help:quiet:0}}\n{{help:color:0}}\n{{help:directories:0}}\n{{help:devices:0}}\n{{help:exclude-dir:0}}\n{{help:exclude-from:0}}\n{{help:line-buffered:0}}\n{{help:binary:0}}\n{{help:initial-tab:0}}\n{{help:numeric-context:0}}\n{{help:recursive:0}}\n{{help:recursive-short-R:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nChoose only one matcher (-G, -E, -F or -P).\nC.UTF-8 matches UTF-8 characters, Unicode classes and simple case equivalents.\n",
   "catalog_options": [
     "after-context",
     "before-context",
@@ -75,7 +75,10 @@
       "description": "Match literal strings.",
       "short": "F",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -F, --fixed-strings        Match literal strings."
+      ]
     },
     {
       "name": "extended-regexp",
@@ -87,7 +90,10 @@
       "description": "Use extended regular expressions.",
       "short": "E",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -E, --extended-regexp      Use extended regular expressions."
+      ]
     },
     {
       "name": "basic-regexp",
@@ -99,7 +105,10 @@
       "description": "Use basic regular expressions.",
       "short": "G",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -G, --basic-regexp         Use basic regular expressions (default)."
+      ]
     },
     {
       "name": "only-matching",
@@ -111,7 +120,10 @@
       "description": "Print each nonempty matched part separately.",
       "short": "o",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -o, --only-matching        Print each nonempty match separately."
+      ]
     },
     {
       "name": "ignore-case",
@@ -123,7 +135,10 @@
       "description": "Ignore case in the selected character profile.",
       "short": "i",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --ignore-case          Ignore case."
+      ]
     },
     {
       "name": "invert-match",
@@ -135,7 +150,10 @@
       "description": "Select case-insensitive, inverted, whole-record or whole-word matches.",
       "short": "v",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --invert-match         Select nonmatching records."
+      ]
     },
     {
       "name": "line-number",
@@ -147,7 +165,10 @@
       "description": "Print record numbers.",
       "short": "n",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -n, --line-number          Print the record number with each match."
+      ]
     },
     {
       "name": "byte-offset",
@@ -159,7 +180,10 @@
       "description": "Show record numbers / byte offsets / nonempty matches.",
       "short": "b",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -b, --byte-offset          Print the byte offset of each selected record."
+      ]
     },
     {
       "name": "count",
@@ -168,10 +192,13 @@
         "--count"
       ],
       "value": "none",
-      "description": "Counts / matching filenames / nonmatching filenames / status only.",
+      "description": "Count selected records per file.",
       "short": "c",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, --count                Count selected records per file."
+      ]
     },
     {
       "name": "files-with-matches",
@@ -183,7 +210,10 @@
       "description": "Counts / matching filenames / nonmatching filenames / status only.",
       "short": "l",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --files-with-matches   Print names of files with selected records."
+      ]
     },
     {
       "name": "files-without-match",
@@ -195,7 +225,10 @@
       "description": "Counts / matching filenames / nonmatching filenames / status only.",
       "short": "L",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -L, --files-without-match  Print names of files without selected records."
+      ]
     },
     {
       "name": "quiet",
@@ -224,7 +257,10 @@
       "description": "Always / never show filenames.",
       "short": "H",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -H, --with-filename        Always show filename prefixes."
+      ]
     },
     {
       "name": "no-filename",
@@ -236,7 +272,10 @@
       "description": "Suppress filename prefixes.",
       "short": "h",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, --no-filename          Suppress filename prefixes."
+      ]
     },
     {
       "name": "line-regexp",
@@ -248,7 +287,10 @@
       "description": "Select case-insensitive, inverted, whole-record or whole-word matches.",
       "short": "x",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -x, --line-regexp          Match whole lines."
+      ]
     },
     {
       "name": "word-regexp",
@@ -260,7 +302,10 @@
       "description": "Require word boundaries around a match.",
       "short": "w",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -w, --word-regexp          Match whole words."
+      ]
     },
     {
       "name": "recursive",
@@ -287,7 +332,10 @@
       "description": "Suppress file-open diagnostics.",
       "short": "s",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --no-messages          Suppress diagnostics about missing or unreadable files."
+      ]
     },
     {
       "name": "null-data",
@@ -299,7 +347,10 @@
       "description": "Use NUL-delimited input records.",
       "short": "z",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --null-data            Read and write NUL-delimited records."
+      ]
     },
     {
       "name": "without-match",
@@ -310,7 +361,10 @@
       "description": "Suppress binary input as for --binary-files=without-match.",
       "short": "I",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -I                         Treat binary files as having no matches."
+      ]
     },
     {
       "name": "text",
@@ -322,7 +376,10 @@
       "description": "Binary policy: binary, text or without-match.",
       "short": "a",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -a, --text                 Treat binary files as text."
+      ]
     },
     {
       "name": "after-context",
@@ -339,7 +396,10 @@
       "default_binding": {
         "name": "DEFAULT_AFTER_CONTEXT",
         "type_": "Int32"
-      }
+      },
+      "help_lines": [
+        "  -A, --after-context N      Show N lines after matches."
+      ]
     },
     {
       "name": "before-context",
@@ -356,7 +416,10 @@
       "default_binding": {
         "name": "DEFAULT_BEFORE_CONTEXT",
         "type_": "Int32"
-      }
+      },
+      "help_lines": [
+        "  -B, --before-context N     Show N lines before matches."
+      ]
     },
     {
       "name": "context",
@@ -368,7 +431,10 @@
       "description": "Print this many records before and after a match.",
       "short": "C",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -C, --context N            Show N lines before and after matches."
+      ]
     },
     {
       "name": "include",
@@ -378,7 +444,10 @@
       "value": "required",
       "description": "Filter recursive basenames using * and ?.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  --include GLOB             Search files matching GLOB."
+      ]
     },
     {
       "name": "exclude",
@@ -388,7 +457,10 @@
       "value": "required",
       "description": "Filter recursive basenames using * and ?.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  --exclude GLOB             Skip files matching GLOB."
+      ]
     },
     {
       "name": "binary-files",
@@ -398,7 +470,10 @@
       "value": "required",
       "description": "Binary policy: binary, text or without-match.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  --binary-files TYPE        Use binary, text or without-match."
+      ]
     },
     {
       "name": "regexp",
@@ -410,7 +485,10 @@
       "description": "Add patterns directly / from a file.",
       "short": "e",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -e, --regexp PATTERN       Add a pattern, including one starting with a dash."
+      ]
     },
     {
       "name": "file",
@@ -422,7 +500,10 @@
       "description": "Add patterns directly / from a file.",
       "short": "f",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -f, --file FILE            Read one pattern per line from FILE."
+      ]
     },
     {
       "name": "help",
@@ -479,7 +560,7 @@
       "allow_attached": true,
       "short": "m",
       "help_lines": [
-        "  -m --max-count  Stop after NUM selected lines per input."
+        "  -m, --max-count NUM       Stop after NUM selected lines per input."
       ]
     },
     {
@@ -492,7 +573,7 @@
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  --label  Use LABEL as the name for standard input."
+        "      --label=LABEL          Use LABEL as the name for standard input."
       ]
     },
     {
@@ -507,7 +588,7 @@
       "allow_attached": false,
       "short": "Z",
       "help_lines": [
-        "  -Z --null  Write NUL after each printed filename."
+        "  -Z, --null                 Write NUL after each printed filename."
       ]
     },
     {
@@ -520,7 +601,7 @@
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  --group-separator  Use TEXT between context groups."
+        "      --group-separator=TEXT Use TEXT between context groups."
       ]
     },
     {
@@ -686,7 +767,10 @@
       "description": "Match the supported Perl-style subset, including ASCII digit, space and word classes.",
       "repeatable": true,
       "allow_attached": false,
-      "short": "P"
+      "short": "P",
+      "help_lines": [
+        "  -P, --perl-regexp          Match one pattern using the supported Perl-style subset."
+      ]
     }
   ],
   "tables": [

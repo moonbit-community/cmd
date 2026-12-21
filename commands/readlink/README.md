@@ -29,7 +29,7 @@ or `-m` to allow missing parents as well.
 | `-n`, `--no-newline` | Omit the newline for a single operand. |
 | `-v`, `--verbose` | Report lookup errors. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-q`, `--quiet`, `-s`, `--silent` | Suppress lookup diagnostics. |
 <!-- END GENERATED OPTIONS -->
 

@@ -154,7 +154,9 @@ pub async fn run_main() -> Unit {
       @core_env.exit(125)
       return
     } else if arg.has_prefix("-") && options {
-      @stdio.stderr.text.write("env: unsupported option: \{arg}\n")
+      @stdio.stderr.text.write(
+        @args.with_help_hint("env", "env: unsupported option: \{arg}") + "\n",
+      )
       @core_env.exit(125)
       return
     } else {

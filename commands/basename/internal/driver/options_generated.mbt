@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: basename [-a] [-s SUFFIX] [-z] NAME [SUFFIX]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: basename [-a] [-s SUFFIX] [-z] NAME [SUFFIX]\nPrint the final component of NAME, removing a matching SUFFIX if supplied.\n\n  -a, --multiple       Treat every operand as a name.\n  -s, --suffix SUFFIX  Remove SUFFIX from each name. Implies -a.\n  -z, --zero           End each result with NUL instead of newline.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

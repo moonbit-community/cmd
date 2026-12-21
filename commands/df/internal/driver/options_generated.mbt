@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: df [OPTION]... --output=FIELDS [FILE...]\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns or omit paths to list mounts. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n  -a, --all  Include dummy and duplicate mounts. -l, --local excludes remote mounts.\n  -t, --type=TYPE  Include TYPE. -x, --exclude-type=TYPE excludes TYPE.\n  --total  Append a summary row. --no-sync is the default. --sync is unavailable.\n  -B, -H, -h and -k select capacity units. -P, -T and -i conflict with --output.\n"
+  "Usage: df [OPTION]... --output=FIELDS [FILE...]\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more\nunique columns or omit paths to list mounts. Capacity, allocation and non-Linux mounts\nrequire a filesystem-statistics API.\n  -a, --all  Include dummy and duplicate mounts. -l, --local excludes remote mounts.\n  -t, --type=TYPE  Include TYPE. -x, --exclude-type=TYPE excludes TYPE.\n  --total  Append a summary row. --no-sync is the default. --sync is unavailable.\n  -B, -H, -h and -k select capacity units. -P, -T and -i conflict with --output.\n"
 }
 
 ///|

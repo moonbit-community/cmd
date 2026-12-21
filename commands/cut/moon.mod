@@ -1,6 +1,6 @@
 name = "cli/cut"
 
-version = "0.2.13"
+version = "0.2.14"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "cut command for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

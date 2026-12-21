@@ -30,11 +30,11 @@ pub async fn run_main() -> Unit {
     ["--", .. rest] => rest
     _ => raw_args
   }
-  if args.length() > 0 && (args[0] == "-h" || args[0] == "--help") {
+  if args.length() > 0 && metadata_option_matches("help", args[0]) {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if args is ["--version"] {
+  if args is [arg] && metadata_option_matches("version", arg) {
     @stdio.stdout.text.write("sleep \{MODULE_VERSION}\n")
     return
   }
@@ -46,7 +46,14 @@ pub async fn run_main() -> Unit {
   let mut seconds = 0.0
   for arg in args {
     guard parse_duration(arg) is Some(duration) else {
-      @stdio.stderr.text.write("sleep: invalid time interval: '\{arg}'\n")
+      let hint = if arg.has_prefix("--") && !(raw_args is ["--", ..]) {
+        "Try 'sleep --help' for more information.\n"
+      } else {
+        ""
+      }
+      @stdio.stderr.text.write(
+        "sleep: invalid time interval: '\{arg}'\n" + hint,
+      )
       @env.exit(1)
       return
     }

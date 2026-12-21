@@ -14,6 +14,13 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-21
 
+- Development expands and wraps command help, distinguishes package and
+  compatibility versions, lists `sleep -h`, adds help hints for unrecognized
+  options and explains missing size information in `tree`.
+
+- Published `cli/core` 0.11.93 and 104 command packages from `47b466c6`.
+  `timeout` remains workspace-only.
+
 - Development refreshes all 105 command READMEs and the compatibility guide.
   The release candidate includes documentation updates for `true`, `false` and
   `sleep` at 0.2.7.

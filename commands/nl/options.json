@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "nl",
-  "help": "Usage: nl [-b STYLE] [-h STYLE] [-f STYLE] [-v NUMBER] [-i NUMBER] [-l NUMBER] [-n FORMAT] [-w NUMBER] [-s STRING] [-d STRING] [-p] [FILE...]\nSTYLE is a (all), t (nonempty), n (none) or pBRE (matching lines).\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: nl [OPTION]... [FILE]...\nNumber input lines. By default only nonempty body lines receive a number.\n\n{{help:body-numbering:0}}\n{{help:header-numbering:0}}\n{{help:footer-numbering:0}}\n{{help:number-width:0}}\n{{help:number-separator:0}}\n{{help:starting-line-number:0}}\n{{help:line-increment:0}}\n{{help:number-format:0}}\n{{help:join-blank-lines:0}}\n{{help:section-delimiter:0}}\n{{help:no-renumber:0}}\nSTYLE is a (all), t (nonempty), n (none) or pBRE (matching lines).\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "body-numbering",
     "footer-numbering",
@@ -32,7 +32,10 @@
       "default_binding": {
         "name": "DEFAULT_BODY_NUMBERING",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -b, --body-numbering STYLE    Set the body numbering rule."
+      ]
     },
     {
       "name": "header-numbering",
@@ -49,7 +52,10 @@
       "default_binding": {
         "name": "DEFAULT_HEADER_NUMBERING",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -h, --header-numbering STYLE  Set the page header rule."
+      ]
     },
     {
       "name": "footer-numbering",
@@ -66,7 +72,10 @@
       "default_binding": {
         "name": "DEFAULT_FOOTER_NUMBERING",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -f, --footer-numbering STYLE  Set the page footer rule."
+      ]
     },
     {
       "name": "number-width",
@@ -83,7 +92,10 @@
       "default_binding": {
         "name": "DEFAULT_NUMBER_WIDTH",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -w, --number-width N          Use a minimum of N columns for each number (default 6)."
+      ]
     },
     {
       "name": "number-separator",
@@ -100,7 +112,10 @@
       "default_binding": {
         "name": "DEFAULT_NUMBER_SEPARATOR",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -s, --number-separator TEXT   Separate each number and line with TEXT (default tab)."
+      ]
     },
     {
       "name": "starting-line-number",
@@ -117,7 +132,10 @@
       "default_binding": {
         "name": "DEFAULT_STARTING_LINE_NUMBER",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -v, --starting-line-number N  Start at N (default 1)."
+      ]
     },
     {
       "name": "line-increment",
@@ -134,7 +152,10 @@
       "default_binding": {
         "name": "DEFAULT_LINE_INCREMENT",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -i, --line-increment N        Increase the number by N (default 1)."
+      ]
     },
     {
       "name": "join-blank-lines",
@@ -151,7 +172,10 @@
       "default_binding": {
         "name": "DEFAULT_JOIN_BLANK_LINES",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -l, --join-blank-lines N      Count N consecutive blank lines as one for style a."
+      ]
     },
     {
       "name": "number-format",
@@ -168,7 +192,10 @@
       "default_binding": {
         "name": "DEFAULT_NUMBER_FORMAT",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -n, --number-format FORMAT    Use ln, rn or rz for left, right or zero-padded numbers."
+      ]
     },
     {
       "name": "section-delimiter",
@@ -180,7 +207,10 @@
       "description": "Set section delimiter; default \\:; empty disables markers.",
       "short": "d",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -d, --section-delimiter TEXT  Set the page section delimiter."
+      ]
     },
     {
       "name": "no-renumber",
@@ -192,7 +222,10 @@
       "description": "Continue line numbering across logical pages.",
       "short": "p",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -p, --no-renumber             Continue numbering across logical pages."
+      ]
     },
     {
       "name": "help",

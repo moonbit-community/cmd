@@ -250,8 +250,8 @@ fn pad_left(text : String, width : Int32) -> String {
 pub async fn run_main() -> Unit {
   let args = @env.args()[1:]
   let parsed = @args.parse(args, option_specs()) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("cmp: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("cmp", error))
       @env.exit(2)
       return
     }

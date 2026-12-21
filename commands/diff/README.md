@@ -32,7 +32,7 @@ equal inputs, `1` for differences and `2` for errors.
 | `-w`, `--ignore-all-space` | Ignore whitespace differences. |
 | `-r`, `--recursive` | Compare directories recursively. |
 | `--help` | Show help. |
-| `--version`, `-v` | Show the version. |
+| `--version`, `-v` | Show the package version. |
 | `-x VALUE`, `--exclude VALUE` | Exclude matching entry names from directory comparisons. |
 | `-X VALUE`, `--exclude-from VALUE` | Read directory exclusion patterns from a file or standard input. |
 | `-y`, `--side-by-side` | Display both inputs in parallel columns. |

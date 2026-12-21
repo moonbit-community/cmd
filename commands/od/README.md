@@ -28,7 +28,7 @@ Skips and length limits apply across file boundaries.
 | `-t VALUE`, `--format VALUE` | Choose character, integer or floating-point output. Append z for a printable byte column. |
 | `-w[VALUE]`, `--width[=VALUE]` | Set bytes per line; a bare option selects 32. Default: `16`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

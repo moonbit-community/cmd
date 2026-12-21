@@ -31,7 +31,7 @@ print values and string capabilities write their control bytes directly.
 | `-v` | Warn about missing or extra capability parameters. |
 | `-x` | Clear the screen while keeping scrollback. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

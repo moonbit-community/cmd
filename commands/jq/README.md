@@ -34,7 +34,7 @@ shell expansion from changing them. Each filter can emit zero or more results.
 | `-e`, `--exit-status` | Return 1 for a final false or null result and 4 for no result. |
 | `-f`, `--from-file` | Read the first positional argument as a filter file. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `--args` | Collect subsequent positional arguments as strings. |
 | `--seq` | Read and write JSON text sequences separated by ASCII RS. |
 <!-- END GENERATED OPTIONS -->

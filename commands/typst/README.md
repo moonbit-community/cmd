@@ -33,7 +33,7 @@ default. Use `help COMMAND` for subcommand options.
 | `--format FORMAT`, `-f FORMAT` | The format of the output file, inferred from the extension by default |
 | `--pages PAGES` | Which pages to export. When unspecified, all pages are exported |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

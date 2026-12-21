@@ -29,7 +29,7 @@ follows it.
 | `-c VALUE`, `--format VALUE` | Print the selected fields and a newline. |
 | `-L`, `--dereference` | Follow symbolic links. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--printf VALUE` | Interpret byte escapes and use the supplied record terminator. |
 <!-- END GENERATED OPTIONS -->
 

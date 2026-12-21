@@ -32,8 +32,8 @@ pub async fn run_main() -> Unit {
       @env.exit(1)
       return
     }
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("realpath: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("realpath", error))
       @env.exit(1)
       return
     }

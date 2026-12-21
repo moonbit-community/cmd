@@ -32,7 +32,7 @@ By default, report the first difference. Exit status is `0` for equal inputs,
 | `-n VALUE`, `--bytes VALUE` | Compare at most LIMIT bytes. |
 | `-i VALUE`, `--ignore-initial VALUE` | Skip initial bytes independently. |
 | `--help` | Show help. |
-| `--version`, `-v` | Show the version. |
+| `--version`, `-v` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

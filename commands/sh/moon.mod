@@ -1,6 +1,6 @@
 name = "cli/sh"
 
-version = "0.2.17"
+version = "0.2.18"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "sh command for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

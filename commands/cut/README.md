@@ -35,7 +35,7 @@ delimiter unless `-s` is set.
 | `--output-delimiter VALUE`, `-O VALUE` | Join selected fields/ranges; empty means NUL. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-n`, `--no-partial` | With -b, avoid splitting multibyte characters. |
 | `-w` | Use each run of blank characters as one field delimiter. |
 <!-- END GENERATED OPTIONS -->

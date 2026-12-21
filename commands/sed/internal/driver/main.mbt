@@ -237,6 +237,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
+    @args.CliError::CliError(kind=UnknownOption, message~, ..) => {
+      @stdio.stderr.text.write(
+        "sed: " + @args.with_help_hint("sed", message) + "\n",
+      )
+      1
+    }
     @args.CliError::CliError(message~, ..) => {
       @stdio.stderr.text.write("sed: \{message}\n")
       1

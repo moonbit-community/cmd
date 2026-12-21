@@ -38,7 +38,8 @@ one row per input line. Supply column names for JSON output.
 | `-R VALUE`, `--table-right VALUE` | Right-align selected columns. |
 | `-O VALUE`, `--table-order VALUE` | Move the listed columns to the front. |
 | `-h`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `-V` | Show the util-linux compatibility version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

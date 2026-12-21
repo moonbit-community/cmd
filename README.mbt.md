@@ -17,6 +17,10 @@ moonx cli/rg --help
 moonx cli/rg --version
 ```
 
+Use `--help` and `--version` on their own for any command. Short options
+depend on the tool. For example, `grep -h` hides filenames and `sort -V`
+sorts by version.
+
 Use `moonx cli/<command>@<version>` to pin a release. The READMEs describe
 this checkout, which can include changes beyond the published packages.
 To run the checkout directly, start at the workspace root.

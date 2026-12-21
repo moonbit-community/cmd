@@ -24,7 +24,7 @@ When both are supplied, `-s` wins.
 | --- | --- |
 | `-p`, `--pretty` | Show elapsed uptime in words. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `-s`, `--since` | Print the Linux boot time in the selected timezone. |
 <!-- END GENERATED OPTIONS -->
 

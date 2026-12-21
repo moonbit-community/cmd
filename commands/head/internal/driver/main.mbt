@@ -293,8 +293,8 @@ pub async fn run_main() -> Unit {
   }
   let args = legacy_count_args(argv)
   let parsed = @args.parse(args, option_specs()) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("head: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("head", error))
       @env.exit(1)
       return
     }

@@ -20,7 +20,7 @@ requested information and exit with status `0`.
 | Option | Description |
 | --- | --- |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

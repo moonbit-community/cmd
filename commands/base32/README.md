@@ -29,7 +29,7 @@ results to standard output.
 | `-i`, `--ignore-garbage` | Ignore non-alphabet bytes when decoding. |
 | `-w VALUE`, `--wrap VALUE` | Wrap encoded lines at this width. Use 0 to disable wrapping and the final newline. Default: `76`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

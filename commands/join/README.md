@@ -33,7 +33,7 @@ selected key. Repeated keys produce every matching pair.
 | `-o VALUE`, `--output VALUE` | Choose output fields. |
 | `-i`, `--ignore-case` | Compare keys ignoring ASCII case. |
 | `-h`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-j VALUE` | Join both files on the same field. |
 <!-- END GENERATED OPTIONS -->
 

@@ -726,7 +726,7 @@
         "version"
       ],
       "source_version": "workspace cli/ln@0.2.5 metadata contract",
-      "expected_stdout_text": "ln 0.2.14\n",
+      "expected_stdout_text": "ln 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -1128,7 +1128,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "ln: unknown option: 'issue22-unknown'\nTry 'ln --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -1184,7 +1184,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: '--backup-control'\n",
+      "expected_stderr_text": "ln: unknown option: '--backup-control'\nTry 'ln --help' for more information.\n",
       "oracle": false,
       "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
       "expected_files": [
@@ -1228,7 +1228,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: '--backup-control=always'\n",
+      "expected_stderr_text": "ln: unknown option: '--backup-control=always'\nTry 'ln --help' for more information.\n",
       "oracle": false,
       "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
       "expected_files": [
@@ -1459,7 +1459,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: 'no-dereference-target'\n",
+      "expected_stderr_text": "ln: unknown option: 'no-dereference-target'\nTry 'ln --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

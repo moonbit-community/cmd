@@ -41,7 +41,7 @@ output.
 | `-n` | Skip existing output files. |
 | `-d VALUE` | Choose the extraction directory. |
 | `-h`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-o` | Overwrite existing regular files without prompting. |
 | `-B` | Back up replaced regular files. |
 <!-- END GENERATED OPTIONS -->

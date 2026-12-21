@@ -31,18 +31,19 @@ no match and `2` for an error.
 | `-o`, `--only-matching` | Print each nonempty matched part separately. |
 | `-i`, `--ignore-case` | Ignore case in the selected character profile. |
 | `-n`, `--line-number` | Print record numbers. |
-| `-c`, `--count` | Counts / matching filenames / nonmatching filenames / status only. |
+| `-c`, `--count` | Count selected records per file. |
 | `-r`, `--recursive` | Recurse, following symbolic links supplied as operands. |
 | `-C VALUE`, `--context VALUE` | Print this many records before and after a match. |
 | `--include VALUE` | Filter recursive basenames using * and ?. |
 | `--help` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `-m VALUE`, `--max-count VALUE` | Stop after NUM selected lines per input. |
 | `--exclude-dir VALUE` | Skip directories whose names match the shell pattern. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
+- Use `--help` to display usage. `-h` suppresses filenames in the output.
 - Choose one of `-G`, `-E`, `-F` and `-P`. Combining different matchers is an
   error. The Perl-style subset excludes alternation, lookaround and
   backreferences.

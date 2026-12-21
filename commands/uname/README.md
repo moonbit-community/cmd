@@ -28,7 +28,7 @@ With no options, print the kernel name. Linux reads kernel fields from procfs.
 | `-v`, `--kernel-version` | Print the kernel version on Linux. |
 | `-o`, `--operating-system` | Print the GNU operating-system label. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-a`, `--all` | Print all available GNU fields in order. |
 | `-m`, `--machine` | Print the native Linux machine type from the running executable. |
 <!-- END GENERATED OPTIONS -->

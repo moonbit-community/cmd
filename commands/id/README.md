@@ -32,7 +32,7 @@ or `-G` to select a user ID, group ID or group list. Add `-n` for names.
 | `-n`, `--name` | Print names from the local account database. |
 | `-z`, `--zero` | Terminate entries with NUL. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

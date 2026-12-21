@@ -24,7 +24,7 @@ before the first dot.
 | --- | --- |
 | `-s`, `--short` | Print the part before the first dot. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Use `--version` for the package version and `-V` alone for the hostname compatibility version. |
 | `-f`, `--fqdn`, `--long` | Resolve the canonical name using the local hosts file. |
 | `-d`, `--domain` | Print the DNS suffix of the canonical name. |
 | `-a`, `--alias` | Print aliases from the local hosts file. |
@@ -37,7 +37,5 @@ before the first dot.
 - Address, alias and canonical-name queries use matching entries in
   `/etc/hosts`. DNS lookup, interface discovery and changing the hostname are
   unavailable.
-- `-V` alone prints the reference hostname version. `--version` prints the
-  command version.
 
 See the [compatibility guide](../../docs/compatibility.md#system-information).

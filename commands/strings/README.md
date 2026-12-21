@@ -32,7 +32,7 @@ read standard input. Offsets always count input bytes.
 | `-U VALUE`, `--unicode VALUE` | Select default, locale, invalid, hex, escape or highlight for UTF-8 sequences. |
 | `-w`, `--include-all-whitespace` | Include newlines and other ASCII whitespace in printable runs. |
 | `-h`, `-H`, `--help` | Show help. |
-| `-v`, `-V`, `--version` | Show the version. |
+| `-v`, `-V`, `--version` | Show the package version. |
 | `-d`, `--data` | Scan initialized, loadable object sections. |
 | `-T VALUE`, `--target VALUE` | Select the input object format for --data. |
 <!-- END GENERATED OPTIONS -->

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: printenv [-0] [NAME...]\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: printenv [-0] [NAME...]\nPrint the value of each NAME, or all NAME=VALUE pairs when no names are given.\n\n  -0, --null  End each entry with NUL instead of newline.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

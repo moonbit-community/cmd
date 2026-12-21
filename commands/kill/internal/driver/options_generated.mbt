@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: kill [-l [SIGNAL] | -L]\nTranslate signals on Linux and macOS.\n  -l, --list  List signals or translate a name or number.\n      --help      display this help and exit\n      --version   display version and exit\n  -L, --table  Display numbered Linux signals.\n  -s, --signal and -q, --queue require arbitrary PID signal delivery.\n  -h, -V  Show help or version.\n"
+  "Usage: kill [-l [SIGNAL] | -L]\nTranslate signals on Linux and macOS.\n  -l, --list  List signals or translate a name or number.\n  -h, --help      Show this help.\n      --version   Show the kill package version.\n  -V              Show the procps-ng compatibility version when used alone.\n  -L, --table  Display numbered Linux signals.\n  -s, --signal and -q, --queue require arbitrary PID signal delivery.\n"
 }
 
 ///|

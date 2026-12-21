@@ -289,7 +289,9 @@ async fn run(args : ArrayView[String]) -> Int32 {
       @stdio.stdout.text.write(metadata_help())
       return 0
     } else {
-      raise XargsError("unsupported option: \{arg}")
+      raise XargsError(
+        @args.with_help_hint("xargs", "unsupported option: \{arg}"),
+      )
     }
     i += 1
   }

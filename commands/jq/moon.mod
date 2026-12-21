@@ -1,6 +1,6 @@
 name = "cli/jq"
 
-version = "0.2.20"
+version = "0.2.21"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "jq command for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

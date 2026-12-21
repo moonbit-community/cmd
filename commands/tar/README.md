@@ -36,7 +36,7 @@ gzip, including when reading compressed standard input.
 | `-z`, `--gzip`, `--gunzip`, `--ungzip` | Use gzip compression. |
 | `-O`, `--to-stdout` | Extract file contents to stdout. |
 | `--help`, `-?` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-C VALUE`, `--directory VALUE` | Change directory for the member names that follow. |
 | `-v`, `--verbose` | List processed members; repeat for stored metadata. |
 | `--strip-components VALUE` | Remove NUMBER leading path components when extracting members. |

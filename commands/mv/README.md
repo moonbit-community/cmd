@@ -35,7 +35,7 @@ before a prompt.
 | `-T`, `--no-target-directory` | Treat target as a complete path; one source only. |
 | `-v`, `--verbose` | Show moves. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
 <!-- END GENERATED OPTIONS -->
 

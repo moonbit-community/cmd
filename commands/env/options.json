@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "env",
-  "help": "Usage: env [-i] [-0] [-u NAME] [-C DIR] [-S STRING] [NAME=VALUE]... [COMMAND [ARG]...]\n{{help:split-string:0}}\n{{help:help:0}}\n{{help:version:0}}\nDirectory paths retain filesystem traversal before child launch.\nWindows Native: child launches require a nonempty environment.\n  -v, --debug  Trace environment edits and command arguments.\n  -a, --argv0=NAME  The runtime requires NAME to match COMMAND.\n  --block-signal, --ignore-signal, --default-signal and --list-signal-handling require signal mask and disposition access.\n",
+  "help": "Usage: env [-i] [-0] [-u NAME] [-C DIR] [-S STRING] [NAME=VALUE]... [COMMAND [ARG]...]\nRun COMMAND with the modified environment, or print it if COMMAND is omitted.\n\n{{help:ignore-environment:0}}\n{{help:unset:0}}\n{{help:null:0}}\n{{help:chdir:0}}\n{{help:split-string:0}}\n{{help:help:0}}\n{{help:version:0}}\nDirectory paths retain filesystem traversal before child launch.\nWindows Native: child launches require a nonempty environment.\n  -v, --debug  Trace environment edits and command arguments.\n  -a, --argv0=NAME  The runtime requires NAME to match COMMAND.\n  --block-signal, --ignore-signal, --default-signal and --list-signal-handling require\n    signal mask and disposition access.\n",
   "catalog_options": [
     "chdir",
     "ignore-environment",
@@ -32,7 +32,10 @@
       "description": "Start with an empty environment; bare - is equivalent.",
       "short": "i",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --ignore-environment  Start with an empty environment."
+      ]
     },
     {
       "name": "unset",
@@ -44,7 +47,10 @@
       "description": "Remove a variable.",
       "short": "u",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -u, --unset NAME          Remove NAME from the environment."
+      ]
     },
     {
       "name": "null",
@@ -56,7 +62,10 @@
       "description": "Separate printed entries with NUL.",
       "short": "0",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -0, --null                End printed entries with NUL instead of newline."
+      ]
     },
     {
       "name": "chdir",
@@ -68,7 +77,10 @@
       "description": "Set the child working directory.",
       "short": "C",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -C, --chdir DIR           Change to DIR before running COMMAND."
+      ]
     },
     {
       "name": "split-string",

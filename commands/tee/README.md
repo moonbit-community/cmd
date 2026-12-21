@@ -25,7 +25,7 @@ to other destinations when a pipe closes.
 | `-a`, `--append` | Append instead of truncating files. |
 | `--output-error[=VALUE]` | Choose warn, warn-nopipe, exit or exit-nopipe. With no mode, use warn-nopipe. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-p` | Ignore broken pipes and continue writing to other outputs. |
 | `-i`, `--ignore-interrupts` | Keep copying on interrupt. |
 <!-- END GENERATED OPTIONS -->

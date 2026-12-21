@@ -197,7 +197,7 @@ async fn run(args : ArrayView[String]) -> Unit {
     } else if arg.has_prefix("-") &&
       arg.length() > 1 &&
       !(arg[1] is ('0'..<='9' | '.')) {
-      raise SeqError("invalid option: '\{arg}'")
+      raise SeqError(@args.with_help_hint("seq", "invalid option: '\{arg}'"))
     } else {
       break
     }

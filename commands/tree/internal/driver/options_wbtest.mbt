@@ -174,7 +174,10 @@ async test "tree uses available public size and rejects unavailable mode predica
   match observed {
     None =>
       try collect_node(root, "root", 0, options) catch {
-        TreeError(message) => assert_true(message.contains("cannot read size"))
+        TreeError(message) => {
+          assert_true(message.contains("cannot read size"))
+          assert_false(message.contains("@fs."))
+        }
       } noraise {
         _ => fail("an unavailable directory size must not be invented")
       }

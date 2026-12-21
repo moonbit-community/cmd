@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: pwd [-L|-P]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: pwd [-L|-P]\nPrint the absolute path of the current working directory.\n\n  -L, --logical   Use PWD if it identifies the working directory.\n  -P, --physical  Resolve symbolic links. Default unless POSIXLY_CORRECT is set.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

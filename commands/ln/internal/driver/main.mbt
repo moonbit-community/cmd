@@ -154,8 +154,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = @args.parse(normalized_args(metadata_args), option_specs()) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("ln: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("ln", error))
       @env.exit(1)
       return
     }

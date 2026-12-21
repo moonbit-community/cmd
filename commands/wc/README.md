@@ -32,7 +32,7 @@ input if no file is given. Multiple files normally add a total row.
 | `-L`, `--max-line-length` | Report maximum line display width. |
 | `--help` | Show help. |
 | `--files0-from VALUE` | Read NUL-delimited filenames; - selects stdin. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--debug` | Report the WebAssembly SIMD128 line-counting implementation on standard error. |
 <!-- END GENERATED OPTIONS -->
 

@@ -28,7 +28,7 @@ first `=`. Arguments after the program name pass through unchanged.
 | `-C VALUE`, `--chdir VALUE` | Set the child working directory. |
 | `-S VALUE`, `--split-string VALUE` | Split quotes, escapes and original-environment substitutions. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-v`, `--debug` | Trace environment edits and command arguments on stderr. |
 <!-- END GENERATED OPTIONS -->
 

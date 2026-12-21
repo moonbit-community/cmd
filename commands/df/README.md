@@ -24,7 +24,7 @@ and `file`. With no path, list the visible mounts.
 | --- | --- |
 | `--output VALUE` | Print source, fstype, target or operand file columns. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-a`, `--all` | Include dummy and duplicate mounts in the mount list. |
 | `-l`, `--local` | Exclude remote filesystems. |
 | `-t VALUE`, `--type VALUE` | Include filesystems of this type. |

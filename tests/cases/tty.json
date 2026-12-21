@@ -681,7 +681,7 @@
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "tty 0.1.3\n",
+      "expected_stdout_text": "tty 0.1.4\n",
       "expected_stderr_text": ""
     },
     {

@@ -30,7 +30,7 @@ output. Use `-L` to follow redirects and `-o` to choose a file.
 | `-H VALUE`, `--header VALUE` | Send a request header. Repeated headers keep their order. |
 | `-d VALUE`, `--data VALUE` | Send data in an HTTP POST request. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `--json VALUE` | Send JSON bytes from text or @FILE and default the Accept and Content-Type headers to application/json. |
 | `--url-query VALUE` | Append a URL query field. Encode its value or prefix it with + to send it unchanged. |
 | `--fail-with-body` | Return status 22 for HTTP errors and keep the response body. |

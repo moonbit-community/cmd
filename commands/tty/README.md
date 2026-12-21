@@ -24,7 +24,7 @@ Silent mode suppresses normal output and retains the status.
 | --- | --- |
 | `-s`, `--silent`, `--quiet` | Report status without writing a name. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

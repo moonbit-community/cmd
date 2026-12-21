@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: base64 [-d|-D] [-i] [-w COLS] [FILE]\n      --help      display this help and exit\n      --version   display version and exit\nProject alias: -D selects -d/--decode; -D is not a GNU coreutils option.\nDecoding retains determined bytes before invalid input, checks canonical tail bits,\nand accepts missing final padding or concatenated padded groups (GNU 9.11).\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: base64 [-d|-D] [-i] [-w COLS] [FILE]\nEncode input as Base64. Read stdin for - or no file.\n\n  -d, --decode          Decode input instead of encoding it.\n  -i, --ignore-garbage  Skip non-alphabet bytes while decoding.\n  -w, --wrap COLS       Wrap at 76 columns by default. Use 0 for no line breaks.\n      --help      display this help and exit\n      --version   display version and exit\nProject alias: -D selects -d/--decode; -D is not a GNU coreutils option.\nDecoding retains determined bytes before invalid input, checks canonical tail bits,\nand accepts missing final padding or concatenated padded groups (GNU 9.11).\n"
 }
 
 ///|

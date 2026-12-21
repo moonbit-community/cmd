@@ -11,8 +11,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = @args.parse(argv, option_specs()) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("pwd: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("pwd", error))
       @env.exit(1)
       return
     }

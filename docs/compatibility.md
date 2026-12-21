@@ -11,10 +11,9 @@ Run a published command with `moonx cli/<command>`. Check its version with
 examples use the local registry index. Refresh it with `moon update`.
 [timeout](../commands/timeout/README.md) runs only from the workspace.
 
-The [changelog](../CHANGELOG.md#2026-12-14) records the December 14 publication
-of 74 command updates and the shared core. The other 30 published commands
-kept their previous versions. Later development changes can appear in the
-workspace before a release.
+The [December 21 release](../CHANGELOG.md#2026-12-21) includes `cli/core`
+0.11.93 and 104 command packages. The workspace also includes subsequent
+changes to help text, option diagnostics and `tree` size errors.
 
 The [frozen manifest](../tests/release/latest.json) records the November 28
 versions and direct dependencies. [Release acceptance](../tests/release/README.md)
@@ -339,6 +338,11 @@ Failed inode and mount queries skip the remaining expression for that entry and 
 `-ls` and `-fls` require the missing ownership and mode fields.
 
 ## Tree rules and metadata
+
+`tree -h` displays sizes in human-readable units. On macOS the Wasm host
+cannot supply directory sizes. For a directory listing, omit `-s`, `-h`,
+`--si`, `--du` and `--sort=size`. A failed size query identifies the affected
+path without exposing the filesystem API.
 
 `--gitignore` follows tree 2.2.1 pattern rules. A matching `!` exception in
 any active file keeps an entry even if another rule excludes it. Directory
@@ -720,7 +724,17 @@ diagnostic requesting an explicit input. [Implicit input tracking](https://githu
 Standalone `--version` prints `<command> <package-version>` and a newline.
 Standalone `--help` starts with `Usage: <command>`, includes both metadata
 options and ends with a newline. Both use stdout, leave stdin unread and exit 0.
-Other diagnostics and statuses remain command-specific: for example diff/cmp
+
+Single-dash spellings depend on the command. `grep -help` parses as `-h -e lp`,
+`sleep -h` shows help and `rg -h` prints a shorter option index. Use the
+double-dash forms for portable scripts. With `clear`, `column`, `free`,
+`hostname`, `kill`, `ps` and `tput`, standalone `-V` reports the upstream
+compatibility version. `sort -V` selects version ordering.
+
+An unrecognized option such as `--hepl` now includes a usage summary or a
+help hint when the command rejects it as an option. `echo`, `expr`, `printf`,
+`test`, `true` and `false` keep their usual operand or exit-status behavior.
+Other diagnostics and statuses remain command-specific. For example, diff/cmp
 use 0/1/2 for equal/different/error, grep/rg use 0/1/2 for
 match/no-match/error, and false normally exits 1.
 

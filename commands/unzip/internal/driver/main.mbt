@@ -277,6 +277,8 @@ pub async fn run_main() -> Unit {
       (10, None)
     }
     @archivefs.ArchiveError(msg) => (1, Some(msg))
+    @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+      (1, Some(@args.with_help_hint("unzip", "\{message}: \{option}")))
     @args.CliError::CliError(option~, message~, ..) =>
       (1, Some(message + ": " + option))
     error => (1, Some(error.to_string()))

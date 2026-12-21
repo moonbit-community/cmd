@@ -24,7 +24,7 @@ Use `-l` with a number or name. Names are case-insensitive and can include the
 | --- | --- |
 | `-l`, `--list` | Translate a supported POSIX signal name or number. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Use `--version` for the package version and `-V` alone for the procps-ng compatibility version. |
 | `-L`, `--table` | Display standard Linux signal numbers and names. |
 <!-- END GENERATED OPTIONS -->
 
@@ -32,8 +32,6 @@ Use `-l` with a number or name. Names are case-insensitive and can include the
 
 - Linux supports the 31 standard signals and the `-L` table. macOS supports
   HUP, INT and TERM.
-- `-V` alone reports the procps-ng compatibility version. `--version` reports the
-  command version.
 - Sending or queuing signals to arbitrary process IDs is unavailable.
 
 See the [compatibility guide](../../docs/compatibility.md#terminal-and-signal-queries).

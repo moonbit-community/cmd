@@ -1,4 +1,32 @@
 ///|
+test "unknown options point to command help without changing value errors" {
+  let specs = [@args.option("output", short='o')]
+  for
+    (arg, expected) in [
+      ("--hepl", "unknown option: 'hepl'"),
+      ("-Q", "unknown short option: 'Q'"),
+    ] {
+    try @args.parse([arg], specs) catch {
+      error =>
+        assert_eq(
+          @args.option_diagnostic("sample", error),
+          "sample: " +
+          expected +
+          "\nTry 'sample --help' for more information.\n",
+        )
+    } noraise {
+      _ => fail("accepted unknown option")
+    }
+  }
+  try @args.parse(["-o"], specs) catch {
+    error =>
+      assert_false(@args.option_diagnostic("sample", error).contains("--help"))
+  } noraise {
+    _ => fail("missing value was accepted")
+  }
+}
+
+///|
 test "declared spellings share option precedence and keep literal operands" {
   let spec = @args.flag("quiet", short='q').with_spellings([
     "-q", "-s", "--quiet", "--silent",

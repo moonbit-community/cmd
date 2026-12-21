@@ -32,7 +32,7 @@ source permission bits. Multiple sources require an existing target directory.
 | `--no-preserve VALUE` | Use --no-preserve=mode for new regular files and directories. |
 | `-v`, `--verbose` | Show copied paths. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--remove-destination` | Unlink an existing POSIX destination before copying a regular source. |
 | `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
 | `--parents` | Recreate the source path under an existing destination directory. |

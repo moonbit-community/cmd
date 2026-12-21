@@ -1,6 +1,6 @@
 name = "cli/truncate"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Set the length of regular files using supported filesystem operations."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

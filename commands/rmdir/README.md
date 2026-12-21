@@ -26,7 +26,7 @@ stopping at the first failure or a protected root or working directory.
 | `-I`, `--ignore-fail-on-non-empty` | Ignore failures caused only by nonempty directories. |
 | `-v`, `--verbose` | Show removals. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

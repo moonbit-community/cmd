@@ -24,8 +24,8 @@ pub async fn run(
     return 0
   }
   let parsed = @args.parse(args, specs) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic(command, error))
       return 1
     }
   }

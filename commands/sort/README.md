@@ -41,7 +41,7 @@ bytes. Sorted lines go to standard output unless `-o` selects a file.
 | `-k VALUE`, `--key VALUE` | Select a key range. Local ordering modifiers override global ones. |
 | `-t VALUE`, `--field-separator VALUE` | Use this byte as the field separator. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

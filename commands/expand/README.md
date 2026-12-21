@@ -25,7 +25,7 @@ every eight columns. A line can continue across files.
 | `-i`, `--initial` | Convert only leading blanks. |
 | `-t VALUE`, `--tabs VALUE` | Select ascending tab stops. Default: `8`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

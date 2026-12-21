@@ -21,8 +21,8 @@ async fn run_command(
   let command = fixed.map(a => a.label().to_lower() + "sum").unwrap_or("cksum")
   let (parsed, algorithm, length) = if fixed is Some(fixed) {
     let parsed = @args.parse(args, common_options()) catch {
-      CliError(option~, message~, ..) => {
-        @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
+      CliError(..) as error => {
+        @stdio.stderr.text.write(@args.option_diagnostic(command, error))
         return 1
       }
     }

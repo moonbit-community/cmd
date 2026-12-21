@@ -9,7 +9,8 @@ with the behavior of the command being documented.
 - Use unversioned `moonx cli/<command>` examples for published commands.
   For [timeout](../commands/timeout/README.md), show the local Wasm invocation
   from the workspace root. Keep versions in `moon.mod` and expose them through
-  `--version`.
+  `--version`. Use `--help` for the full usage summary. If a short option
+  prints an upstream compatibility version, distinguish it in the option table.
 - Explain input, output and defaults where they help users run the command.
   Include limits that affect usage, such as unsupported input, partial output
   or memory requirements. Omit the Notes section when there is nothing to add.
@@ -57,7 +58,7 @@ results to standard output.
 | `-i`, `--ignore-garbage` | Ignore non-alphabet bytes when decoding. |
 | `-w VALUE`, `--wrap VALUE` | Wrap encoded lines at this width. Use 0 to disable wrapping and the final newline. Default: `76`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

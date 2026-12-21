@@ -29,7 +29,7 @@ attaches the separator to the following record.
 | `-s VALUE`, `--separator VALUE` | Set a separator; empty fixed separator means NUL. Default: `"\n"`. |
 | `-r`, `--regex` | Interpret the separator using GNU Emacs byte regex syntax. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

@@ -20,7 +20,7 @@ returns the child's status. A timeout normally returns `124`.
 | Option | Description |
 | --- | --- |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-f`, `--foreground` | Monitor the direct child in the inherited process group. |
 | `-k VALUE`, `--kill-after VALUE` | Force termination after an additional interval. |
 | `-p`, `--preserve-status` | Return the child's status after a timeout. |

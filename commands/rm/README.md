@@ -29,7 +29,7 @@ by default.
 | `-v`, `--verbose` | Show removals. |
 | `--interactive[=VALUE]` | Select always, once or never; a bare flag selects always. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--one-file-system` | Restrict recursive removal to the operand filesystem. Nested directories require device IDs. |
 <!-- END GENERATED OPTIONS -->
 

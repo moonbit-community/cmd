@@ -34,7 +34,7 @@ successive members is concatenated without separators.
 | `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

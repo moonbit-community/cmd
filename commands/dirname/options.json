@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "dirname",
-  "help": "Usage: dirname [-z] NAME...\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: dirname [-z] NAME...\nPrint each parent path. A name without a directory component gives a dot.\n\n{{help:zero:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "zero"
   ],
@@ -16,7 +16,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --zero  End each result with NUL instead of newline."
+      ]
     },
     {
       "name": "help",

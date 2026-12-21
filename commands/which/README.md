@@ -25,7 +25,7 @@ bypass `PATH`. Windows also uses `PATHEXT`.
 | `-a`, `--all` | Print every match instead of the first. |
 | `-s`, `--silent` | Suppress output and missing-command diagnostics. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

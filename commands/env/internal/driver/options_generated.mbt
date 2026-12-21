@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: env [-i] [-0] [-u NAME] [-C DIR] [-S STRING] [NAME=VALUE]... [COMMAND [ARG]...]\n  -S, --split-string=STRING  split quotes, escapes and original environment variables\n      --help      display this help and exit\n      --version   display version and exit\nDirectory paths retain filesystem traversal before child launch.\nWindows Native: child launches require a nonempty environment.\n  -v, --debug  Trace environment edits and command arguments.\n  -a, --argv0=NAME  The runtime requires NAME to match COMMAND.\n  --block-signal, --ignore-signal, --default-signal and --list-signal-handling require signal mask and disposition access.\n"
+  "Usage: env [-i] [-0] [-u NAME] [-C DIR] [-S STRING] [NAME=VALUE]... [COMMAND [ARG]...]\nRun COMMAND with the modified environment, or print it if COMMAND is omitted.\n\n  -i, --ignore-environment  Start with an empty environment.\n  -u, --unset NAME          Remove NAME from the environment.\n  -0, --null                End printed entries with NUL instead of newline.\n  -C, --chdir DIR           Change to DIR before running COMMAND.\n  -S, --split-string=STRING  split quotes, escapes and original environment variables\n      --help      display this help and exit\n      --version   display version and exit\nDirectory paths retain filesystem traversal before child launch.\nWindows Native: child launches require a nonempty environment.\n  -v, --debug  Trace environment edits and command arguments.\n  -a, --argv0=NAME  The runtime requires NAME to match COMMAND.\n  --block-signal, --ignore-signal, --default-signal and --list-signal-handling require\n    signal mask and disposition access.\n"
 }
 
 ///|

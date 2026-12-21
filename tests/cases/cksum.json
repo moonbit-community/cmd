@@ -167,7 +167,7 @@
         "version"
       ],
       "source_version": "workspace cli/cksum@0.1.5 metadata contract",
-      "expected_stdout_text": "cksum 0.1.13\n",
+      "expected_stdout_text": "cksum 0.1.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -5753,7 +5753,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "cksum 0.1.13\n",
+      "expected_stdout_text": "cksum 0.1.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -5775,7 +5775,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "cksum 0.1.13\n",
+      "expected_stdout_text": "cksum 0.1.14\n",
       "expected_stderr_text": ""
     },
     {

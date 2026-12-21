@@ -170,8 +170,8 @@ async fn process_spool(
 ///|
 pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
-    CliError(message~, option~, ..) => {
-      @stdio.stderr.text.write("csplit: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("csplit", error))
       @env.exit(1)
       return
     }

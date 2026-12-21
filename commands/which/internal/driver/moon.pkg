@@ -1,4 +1,5 @@
 import {
+  "cli/core/args",
   "moonbitlang/core/argparse",
   "cli/core/platform",
   "moonbitlang/core/async/fs",

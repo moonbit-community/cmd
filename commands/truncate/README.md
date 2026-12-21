@@ -28,7 +28,7 @@ current length. Missing files are created unless `-c` is set.
 | `-s VALUE`, `--size VALUE` | Set a size or apply a signed adjustment. |
 | `-c`, `--no-create` | Skip a missing file. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-r VALUE`, `--reference VALUE` | Use the length of a regular reference file. |
 | `-o`, `--io-blocks` | Count I/O blocks. Only zero units and skipped targets are supported. |
 <!-- END GENERATED OPTIONS -->

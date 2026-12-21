@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "sort",
-  "help": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n{{help:files0-from:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n{{help:numeric-sort:0}}\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n  --debug  Underline keys in the sorted output.\n  --parallel=N  Accept a positive worker limit (single worker).\n  --compress-program=PROG  External compression is unavailable.\n",
+  "help": "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random]\n       [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR]\n       [--batch-size=N] [FILE...]\nSort lines from the named files or standard input.\n\n{{help:numeric-sort:0}}\n{{help:general-numeric-sort:0}}\n{{help:month-sort:0}}\n{{help:random-sort:0}}\n{{help:ignore-case:0}}\n{{help:ignore-leading-blanks:0}}\n{{help:dictionary-order:0}}\n{{help:ignore-nonprinting:0}}\n{{help:check:0}}\n{{help:check-quiet:0}}\n{{help:human-numeric-sort:0}}\n{{help:version-sort:0}}\n{{help:reverse:0}}\n{{help:unique:0}}\n{{help:key:0}}\n{{help:field-separator:0}}\n{{help:stable:0}}\n{{help:output:0}}\n{{help:merge:0}}\n{{help:zero-terminated:0}}\n{{help:files0-from:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nUse -- before filenames that start with a dash.\n  --debug  Underline keys in the sorted output.\n  --parallel=N  Accept a positive worker limit (single worker).\n  --compress-program=PROG  External compression is unavailable.\n",
   "catalog_options": [
     "batch-size",
     "buffer-size",
@@ -57,7 +57,10 @@
       "description": "Reverse the comparison order.",
       "short": "r",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -r, --reverse               Reverse the ordering."
+      ]
     },
     {
       "name": "numeric-sort",
@@ -71,7 +74,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "-n compares decimal prefixes exactly; -g uses general floating-point order."
+        "  -n, --numeric-sort          Compare decimal prefixes exactly."
       ]
     },
     {
@@ -84,7 +87,10 @@
       "description": "Numeric / general numeric / human numeric / month / version order.",
       "short": "g",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -g, --general-numeric-sort  Use floating-point order."
+      ]
     },
     {
       "name": "human-numeric-sort",
@@ -96,7 +102,10 @@
       "description": "Compare unit ranks, then exact decimal values.",
       "short": "h",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -h, --human-numeric-sort    Compare numbers with size suffixes."
+      ]
     },
     {
       "name": "month-sort",
@@ -108,7 +117,10 @@
       "description": "Numeric / general numeric / human numeric / month / version order.",
       "short": "M",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -M, --month-sort            Compare abbreviated month names."
+      ]
     },
     {
       "name": "version-sort",
@@ -120,7 +132,10 @@
       "description": "Compare version components.",
       "short": "V",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -V, --version-sort          Order embedded numbers as version components."
+      ]
     },
     {
       "name": "random-sort",
@@ -132,7 +147,10 @@
       "description": "Random key order / select seed source.",
       "short": "R",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -R, --random-sort           Shuffle distinct keys while grouping equal keys."
+      ]
     },
     {
       "name": "sort",
@@ -164,7 +182,10 @@
       "description": "Retain input order for equal selected keys.",
       "short": "s",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --stable                Keep input order for equal keys."
+      ]
     },
     {
       "name": "merge",
@@ -176,7 +197,10 @@
       "description": "Merge inputs already in order.",
       "short": "m",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -m, --merge                 Merge previously sorted inputs."
+      ]
     },
     {
       "name": "output",
@@ -188,7 +212,10 @@
       "description": "Write named output; - is a literal filename.",
       "short": "o",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -o, --output FILE           Write the result to FILE."
+      ]
     },
     {
       "name": "buffer-size",
@@ -234,7 +261,10 @@
       "description": "Keep one record per equal comparison key.",
       "short": "u",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -u, --unique                Keep one record per equal sort key."
+      ]
     },
     {
       "name": "ignore-case",
@@ -246,7 +276,10 @@
       "description": "Ignore leading blanks / dictionary order / ASCII fold / ignore nonprinting bytes.",
       "short": "f",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -f, --ignore-case           Fold lowercase letters to uppercase."
+      ]
     },
     {
       "name": "ignore-leading-blanks",
@@ -258,7 +291,10 @@
       "description": "Ignore leading blanks / dictionary order / ASCII fold / ignore nonprinting bytes.",
       "short": "b",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -b, --ignore-leading-blanks  Ignore leading blanks."
+      ]
     },
     {
       "name": "dictionary-order",
@@ -270,7 +306,10 @@
       "description": "Ignore leading blanks / dictionary order / ASCII fold / ignore nonprinting bytes.",
       "short": "d",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --dictionary-order      Compare only blanks, letters and digits."
+      ]
     },
     {
       "name": "ignore-nonprinting",
@@ -282,7 +321,10 @@
       "description": "Ignore nonprinting bytes in comparison keys.",
       "short": "i",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --ignore-nonprinting    Ignore nonprinting characters."
+      ]
     },
     {
       "name": "zero-terminated",
@@ -294,7 +336,10 @@
       "description": "Read and write NUL-delimited records.",
       "short": "z",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --zero-terminated       Read and write NUL-delimited records."
+      ]
     },
     {
       "name": "check",
@@ -306,7 +351,10 @@
       "description": "Check order and report the first out-of-order record.",
       "short": "c",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, --check                 Check input order and report the first disorder."
+      ]
     },
     {
       "name": "check-quiet",
@@ -318,7 +366,10 @@
       "description": "Check ordering and report the result through exit status.",
       "short": "C",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -C                          Check order without reporting the first disorder."
+      ]
     },
     {
       "name": "key",
@@ -330,7 +381,10 @@
       "description": "Select a key range. Local ordering modifiers override global ones.",
       "short": "k",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -k, --key KEY               Sort by a field range such as 2,2n."
+      ]
     },
     {
       "name": "field-separator",
@@ -342,7 +396,10 @@
       "description": "Use this byte as the field separator.",
       "short": "t",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -t, --field-separator CHAR  Use CHAR between fields."
+      ]
     },
     {
       "name": "help",

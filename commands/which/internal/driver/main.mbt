@@ -92,26 +92,24 @@ pub async fn run_main() -> Unit {
         Some(end) => text[:end + 7]
         None => text.split("\n").next().unwrap_or(text[:])
       }
-      let (message, option) = match line {
+      let diagnostic = match line {
         [.. "error: unexpected argument '--", .. rest] => {
           let spelling = rest.strip_suffix("' found").unwrap_or(rest)
           let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
+          if spelling.contains("=") &&
             ["all", "silent", "help", "version"].contains(name) {
-            "flag does not accept a value"
+            "flag does not accept a value: '\{name}'"
           } else {
-            "unknown option"
+            @args.with_help_hint("which", "unknown option: '\{name}'")
           }
-          (message, name)
         }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        _ => (text, "")
+        [.. "error: unexpected argument '-", .. rest] => {
+          let option = rest.strip_suffix("' found").unwrap_or(rest)
+          @args.with_help_hint("which", "unknown short option: '\{option}'")
+        }
+        _ => text
       }
-      @stdio.stderr.text.write("which: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("which: \{diagnostic}\n")
       @env.exit(2)
       return
     }

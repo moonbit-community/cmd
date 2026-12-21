@@ -109,7 +109,10 @@ fn parse_into(rawargs : Array[String], args : LowArgs) -> Unit raise RgError {
       Short(ch) =>
         match parser.find_short(ch) {
           Some(m) => m
-          None => raise RgError("unrecognized flag -\{ch}")
+          None =>
+            raise RgError(
+              @args.with_help_hint("rg", "unrecognized flag -\{ch}"),
+            )
         }
       Long("help") => {
         args.special = Some(HelpLong)
@@ -127,7 +130,7 @@ fn parse_into(rawargs : Array[String], args : LowArgs) -> Unit raise RgError {
             if suggest(name) is Some(s) {
               msg = "\{msg}\n\n\{s}"
             }
-            raise RgError(msg)
+            raise RgError(@args.with_help_hint("rg", msg))
           }
         }
     }

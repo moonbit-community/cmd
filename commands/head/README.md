@@ -31,7 +31,7 @@ lines or bytes from the end.
 | `-n VALUE`, `--lines VALUE` | Select N records. Default: `10`. |
 | `-c VALUE`, `--bytes VALUE` | Select N bytes. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

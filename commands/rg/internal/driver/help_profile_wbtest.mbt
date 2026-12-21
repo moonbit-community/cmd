@@ -1,6 +1,7 @@
 ///|
 test "help describes the MoonX implementation rather than upstream capabilities" {
   for help in [generate_help_short(), generate_help_long()] {
+    assert_true(help.split("\n").all(line => line.length() <= 100))
     let help = help
       .split("\n")
       .map(line => line.trim().to_owned())

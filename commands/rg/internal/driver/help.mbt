@@ -72,10 +72,11 @@ fn generate_help_short() -> String {
     cats[key].0.push(col1)
     cats[key].1.push(col2)
   }
-  let mut out = template_short_help.replace_all(
+  let mut out = tw_fill(template_short_help, 80, "", "").replace_all(
     old="!!VERSION!!",
     new=generate_version_digits(),
   )
+  let indent = String::make(maxcol1 + 4, ' ')
   for cat in all_categories {
     guard cats.get(cat.as_str()) is Some((col1, col2)) else { continue }
     let key = "!!\{cat.as_str()}!!"
@@ -87,13 +88,8 @@ fn generate_help_short() -> String {
         if i > 0 {
           val.write_char('\n')
         }
-        let pad = maxcol1 - utf8_byte_len(c1) + 2
-        val.write_string("  ")
-        val.write_string(c1)
-        for _ in 0..<pad {
-          val.write_char(' ')
-        }
-        val.write_string(col2[i])
+        let label = "  " + c1.pad_end(maxcol1 + 2, ' ')
+        val.write_string(tw_fill(col2[i], 100, label, indent))
       }
       out = out.replace_all(old=key, new=val.to_string())
     }
@@ -248,7 +244,7 @@ fn generate_help_long() -> String {
     }
     generate_long_flag(flag, cat)
   }
-  let mut out = template_long_help.replace_all(
+  let mut out = tw_fill(template_long_help, 80, "", "").replace_all(
     old="!!VERSION!!",
     new=generate_version_digits(),
   )

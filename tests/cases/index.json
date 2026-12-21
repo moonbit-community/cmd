@@ -2,6 +2,50 @@
   "schema": 3,
   "entries": [
     {
+      "behavior_id": "case:grep-unknown-option-suggests-help",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-unknown-option-suggests-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:find-unknown-long-predicate-suggests-help",
+      "command": "find",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/find.json",
+      "case_id": "find-unknown-long-predicate-suggests-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sleep-short-help-lists-both-spellings",
+      "command": "sleep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sleep.json",
+      "case_id": "sleep-short-help-lists-both-spellings",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:sleep-misspelled-version-suggests-help",
+      "command": "sleep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/sleep.json",
+      "case_id": "sleep-misspelled-version-suggests-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "case:curl-fail-early-preserves-first-error-before-url-expansion",
       "command": "curl",
       "status": "supported",
