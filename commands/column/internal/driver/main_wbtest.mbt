@@ -1,4 +1,9 @@
 ///|
+async fn Snapshot::line(self : Snapshot, record : Int64) -> String {
+  @utf8.decode(self.record_bytes(record))
+}
+
+///|
 async fn table(
   lines : Array[String],
   separator : String?,
@@ -10,7 +15,7 @@ async fn table(
         snapshot.append(line, separator~)
       }
       snapshot.finish()
-      snapshot.render_table(writer, output_separator)
+      snapshot.render_table(writer, output_separator) |> ignore
       false
     })
   })
@@ -153,7 +158,7 @@ async test "column formats the consumed snapshot after source mutation" {
       }
       snapshot.finish()
       @fs.write_text(path, "changed after the first pass\n")
-      snapshot.render_table(writer, "  ")
+      snapshot.render_table(writer, "  ") |> ignore
       false
     })
   })
@@ -184,8 +189,7 @@ test "column disk index arithmetic crosses 2 GiB and 4 GiB" {
   let entry = Buffer()
   entry.write_int64_le(4294967297L)
   entry.write_int64_le(2147483648L)
-  assert_eq(index_number(entry.contents(), 0), 4294967297L)
-  assert_eq(index_number(entry.contents(), 8), 2147483648L)
+  assert_eq(index_entry(entry.contents(), 0L), (4294967297L, 2147483648L))
 }
 
 ///|

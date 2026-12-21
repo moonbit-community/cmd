@@ -1,5 +1,5 @@
 ///|
-async fn execute(parsed : @cli.ParsedArgs, opts : Options) -> Unit {
+async fn execute(parsed : @args.ParsedArgs, opts : Options) -> Unit {
   let path = parsed.operands.get(0).unwrap_or("-")
   let destination = parsed.operands.get(1).unwrap_or("-")
   let input = if path == "-" {
@@ -11,54 +11,39 @@ async fn execute(parsed : @cli.ParsedArgs, opts : Options) -> Unit {
   let target = if destination == "-" {
     None
   } else {
-    if @fs.exists(destination) {
-      raise CliError(
-        3, "xxd: existing output requires a public file-identity API",
-      )
-    }
     Some(@fs.create(destination, allow_existing=false, permission=438)) catch {
+      @os_error.OsError(AlreadyExists, ..) =>
+        raise CliError(
+          3, "xxd: existing output requires a public file-identity API",
+        )
       error => raise CliError(3, "xxd: \{destination}: \{error}")
     }
   }
   defer (if target is Some(file) { file.close() })
   let output : Output = { file: target, position: 0L, }
+  let reader : &@io.BinaryReader = match input {
+    Some(file) => (file : &@io.BinaryReader)
+    None => (@stdio.stdin : &@io.BinaryReader)
+  }
   if opts.reverse {
-    match input {
-      Some(file) => reverse_stream(file, output, opts)
-      None => reverse_stream(@stdio.stdin, output, opts)
-    }
+    return reverse_stream(reader, output, opts)
+  }
+  let positioned = input.filter(file => file.kind() is (Regular | BlockDevice))
+  let start = input_offset(positioned, opts.seek)
+  if positioned is Some(file) {
+    dump_stream(file.at(start), output, opts, start, path)
   } else {
-    let start = input_offset(input, opts.seek)
-    match input {
-      Some(file) =>
-        if file.kind() == @fs.Regular || file.kind() == @fs.BlockDevice {
-          dump_stream(
-            file,
-            output,
-            opts,
-            start,
-            path,
-            positioned_file=Some(file),
-          )
-        } else {
-          if opts.seek is Some(seek) && seek.negative {
-            raise CliError(4, "xxd: Sorry, cannot seek.")
-          }
-          skip_bytes(file, start)
-          dump_stream(file, output, opts, start, path)
-        }
-      None => {
-        skip_bytes(@stdio.stdin, start)
-        dump_stream(@stdio.stdin, output, opts, start, path)
-      }
-    }
+    skip_bytes(reader, start)
+    dump_stream(reader, output, opts, start, path)
   }
 }
 
 ///|
-fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise @cli.CliError {
+fn parse_args(
+  args : ArrayView[String],
+) -> @args.ParsedArgs raise @args.CliError {
   let args = normalized_args(args)
-  @cli.parse(args[:], option_specs())
+  @args.parse(args[:], option_specs())
 }
 
 ///|
@@ -69,13 +54,13 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(args) catch {
-    @cli.CliError(kind=MissingOptionValue, option="color", ..) => {
+    CliError(kind=MissingOptionValue, option="color", ..) => {
       @stdio.stderr.text.write(metadata_help())
       @env.exit(1)
       return
     }
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("xxd: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("xxd", error))
       @env.exit(1)
       return
     }

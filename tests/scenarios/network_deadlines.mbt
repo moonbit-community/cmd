@@ -17,30 +17,36 @@ async fn network_deadlines_scenario(root : String, work : String) -> Unit {
       let finished = Ref(false)
       let requests = Ref(0)
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
+        server.run_forever(connection => {
           requests.val += 1
           if phase == "connect" {
             // Real TLS ClientHello must precede the held handshake.
-            guard connection.read_some(max_len=1) is Some(bytes) else {
-              fail("missing TLS handshake")
-            }
-            assert_eq(bytes, b"\x16")
+            assert_eq(connection.read_exactly(1), b"\x16")
           } else {
-            guard connection.read_until("\r\n") is Some(line) else {
+            let input = @io.Utf8Reader(connection)
+            guard input.read_until("\r\n") is Some(line) else {
               fail("missing request")
             }
             assert_eq(line, "GET /deadline HTTP/1.1")
-            while connection.read_until("\r\n") is Some(header) && header != "" {
+            while input.read_until("\r\n") is Some(header) && header != "" {
               ()
             }
-            connection.write("HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n")
-            connection.write(if phase == "stream" { "a" } else { "abc" })
+            @io.Utf8Writer(connection).write(
+              "HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n",
+            )
+            @io.Utf8Writer(connection).write(
+              if phase == "stream" {
+                "a"
+              } else {
+                "abc"
+              },
+            )
           }
           started.val = Some(@async.now())
           if phase == "stream" {
             for _ in 0..<99 {
               @async.sleep(40)
-              connection.write("a") catch {
+              @io.Utf8Writer(connection).write("a") catch {
                 _ => return
               }
             }
@@ -68,7 +74,7 @@ async fn network_deadlines_scenario(root : String, work : String) -> Unit {
         ["-q", "--no-check-certificate", "-t1", "-O", "-", flag + "=0.4"]
       }
       let url = (if phase == "connect" { "https" } else { "http" }) +
-        "://127.0.0.1:\{server.addr.port()}/deadline"
+        "://127.0.0.1:\{server.local_addr().port}/deadline"
       let result = scenario_run(work, root, command, [..args, url], cwd=work, extra_env={
         "NO_PROXY": "*",
         "no_proxy": "*",
@@ -105,7 +111,7 @@ async fn network_deadlines_scenario(root : String, work : String) -> Unit {
         "requests": 1,
         "expired_while_held": true,
       }
-      @fs.write_file(
+      @fs.write_text(
         work + "/../" + command + "-" + label + ".timing.json",
         (
           {

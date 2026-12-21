@@ -1,16 +1,19 @@
 # echo
 
-Print argument text through MoonX.
+Print arguments separated by spaces.
 
 ## Usage
 
 ```sh
+# Print a line
 moonx cli/echo hello world
 
+# Print two lines from a single argument
 moonx cli/echo -e 'one\ntwo'
 ```
 
-Join arguments with spaces and append a newline by default. -n omits the newline; -e and -E control backslash escapes.
+Output ends with a newline by default. Use `-n` to omit it and `-e` to
+interpret backslash escapes.
 
 ## Common options
 
@@ -23,14 +26,14 @@ Join arguments with spaces and append a newline by default. -n omits the newline
 | `-e` | Enable backslash escapes. |
 | `-E` | Disable backslash escapes. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- POSIXLY_CORRECT enables escapes; only an initial -n permits option parsing in that mode.
-- -- is printed literally. --help and --version are metadata only when used alone; use printf for unambiguous option-like text.
+- `--` is printed literally. `--help` and `--version` are special only when
+  used alone.
+- `POSIXLY_CORRECT` enables escapes and permits option parsing only when the
+  first argument is `-n`.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

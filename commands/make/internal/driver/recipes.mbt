@@ -1,10 +1,26 @@
 ///|
 priv suberror ExpansionFailure {
   ExpansionFailure(String)
+  RecursiveDefinition(String, Int32, String)
+}
+
+///|
+priv struct Recipe {
+  text : String
+  source : String
+  line_number : Int32
+}
+
+///|
+fn Recipe::is_recursive(self : Recipe) -> Bool {
+  self.text.trim_start(chars=" \t@-").has_prefix("+") ||
+  self.text.contains("$(MAKE)") ||
+  self.text.contains("${MAKE}")
 }
 
 ///|
 priv struct PreparedRecipe {
+  origin : Recipe
   command : String
   silent : Bool
   ignore_error : Bool
@@ -35,41 +51,36 @@ async fn prepare_recipes(
   )
   let commands : Array[PreparedRecipe] = []
   for recipe in rule.recipes {
-    let mut command = expand(
-      recipe,
+    let expanded = expand(
+      recipe.text,
       database.variables,
       automatic,
       0,
       cwd=settings.cwd,
       exported=database.exported,
-      state=database.expansion(),
+      state=database.expansion(
+        location=Some((recipe.source, recipe.line_number)),
+      ),
     ) catch {
       MakeError(message) => raise ExpansionFailure(message)
       error => raise error
     }
     let mut silent = settings.silent
-    let mut ignore_error = false
-    let mut recursive = recipe.contains("$(MAKE)") || recipe.contains("${MAKE}")
-    let mut scanning = true
-    while scanning && command != "" {
-      match command[0] {
-        '@' => {
-          silent = true
-          command = command[1:].to_owned()
-        }
-        '-' => {
-          ignore_error = true
-          command = command[1:].to_owned()
-        }
-        '+' => {
-          recursive = true
-          command = command[1:].to_owned()
-        }
-        ' ' | '\t' => command = command[1:].to_owned()
-        _ => scanning = false
+    let mut ignore_error = settings.ignore_errors
+    let mut recursive = recipe.is_recursive()
+    let mut start = 0
+    while start < expanded.length() {
+      match expanded[start] {
+        '@' => silent = true
+        '-' => ignore_error = true
+        '+' => recursive = true
+        ' ' | '\t' => ()
+        _ => break
       }
+      start += 1
     }
-    commands.push({ command, silent, ignore_error, recursive, })
+    let command = expanded[start:].to_owned()
+    commands.push({ origin: recipe, command, silent, ignore_error, recursive, })
   }
   { commands, automatic, environment: None, }
 }
@@ -84,11 +95,9 @@ async fn run_recipe(
   settings.expansion_lock.acquire()
   let mut expanding = true
   defer (if expanding { settings.expansion_lock.release() })
-  if recipe.command.trim().is_empty() {
-    return 0
-  }
-  if !recipe.silent || settings.dry_run {
-    @stdio.stdout.write(recipe.command + "\n")
+  settings.output.enter()
+  if !recipe.silent || settings.dry_run || settings.trace {
+    @stdio.stdout.text.write(recipe.command + "\n")
   }
   // GNU avoids constructing a target environment for a pure colon no-op,
   // empty recipes, and dry-run lines that do not actually execute.
@@ -111,13 +120,8 @@ async fn run_recipe(
   }
   expanding = false
   settings.expansion_lock.release()
-  let status = execute_shell(
+  execute_shell(
     @shell.Session::new(name="make", env=environment, cwd=settings.cwd),
     recipe.command,
   )
-  if status != 0 && !recipe.ignore_error {
-    status
-  } else {
-    0
-  }
 }

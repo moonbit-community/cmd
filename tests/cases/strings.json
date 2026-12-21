@@ -76,14 +76,14 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.11\n",
+      "expected_stdout_text": "strings 0.1.15\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "aliases": [
         "release-metadata-strings-version"
       ]
@@ -507,8 +507,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUse @FILE to read additional arguments.\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2764,13 +2764,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUse @FILE to read additional arguments.\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2785,13 +2785,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUse @FILE to read additional arguments.\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2806,13 +2806,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.11\n",
+      "expected_stdout_text": "strings 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2827,13 +2827,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.11\n",
+      "expected_stdout_text": "strings 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2849,13 +2849,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.11\n",
+      "expected_stdout_text": "strings 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2871,13 +2871,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.11\n",
+      "expected_stdout_text": "strings 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2892,13 +2892,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "version"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "strings 0.1.11\n",
+      "expected_stdout_text": "strings 0.1.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2913,13 +2913,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUse @FILE to read additional arguments.\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -2935,13 +2935,13 @@
       },
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/strings@0.1.11 metadata contract",
+      "source_version": "workspace cli/strings@0.1.12 metadata contract",
       "normalizations": [],
       "coverage": [
         "help"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
+      "expected_stdout_text": "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUse @FILE to read additional arguments.\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n",
       "expected_stderr_text": ""
     },
     {
@@ -8148,6 +8148,671 @@
       "expected_status": 0,
       "expected_stderr_text": "",
       "expected_stdout_text": "unicode-end:       0 HEAD\nunicode-end:       6 ASCII-END\nunicode-end:      16 \\u00e9tail\n"
+    },
+    {
+      "id": "upstream-strings-response-operands-in-order",
+      "command": "strings",
+      "args": [
+        "before",
+        "@args",
+        "after"
+      ],
+      "files": [
+        {
+          "path": "before",
+          "content_text": "BEFORE"
+        },
+        {
+          "path": "after",
+          "content_text": "AFTER"
+        },
+        {
+          "path": "part one",
+          "content_text": "MID"
+        },
+        {
+          "path": "args",
+          "content_text": "-f -n3 'part one'"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "bytes",
+        "print-file-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "before: BEFORE\npart one: MID\nafter: AFTER\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-nested-from-working-directory",
+      "command": "strings",
+      "args": [
+        "@lists/outer"
+      ],
+      "files": [
+        {
+          "path": "lists/outer",
+          "content_text": "-f @inner tail"
+        },
+        {
+          "path": "lists/inner",
+          "content_text": "wrong"
+        },
+        {
+          "path": "inner",
+          "content_text": "\"first name\""
+        },
+        {
+          "path": "first name",
+          "content_text": "FIRST"
+        },
+        {
+          "path": "tail",
+          "content_text": "LAST"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "print-file-name"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first name: FIRST\ntail: LAST\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-same-list-twice",
+      "command": "strings",
+      "args": [
+        "@list",
+        "@list"
+      ],
+      "files": [
+        {
+          "path": "list",
+          "content_text": "-n2 item"
+        },
+        {
+          "path": "item",
+          "content_text": "OK"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "bytes"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "OK\nOK\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-literal-after-double-dash",
+      "command": "strings",
+      "args": [
+        "--",
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "\"-n2\""
+        },
+        {
+          "path": "-n2",
+          "content_text": "literal option"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "literal option\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-unreadable-name-stays-literal",
+      "command": "strings",
+      "args": [
+        "@absent"
+      ],
+      "files": [
+        {
+          "path": "@absent",
+          "content_text": "LITERAL"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "LITERAL\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-missing-and-later-file",
+      "command": "strings",
+      "args": [
+        "@missing",
+        "later"
+      ],
+      "files": [
+        {
+          "path": "later",
+          "content_text": "FOUND"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "FOUND\n",
+      "expected_stderr_text": "strings: '@missing': No such file\n"
+    },
+    {
+      "id": "upstream-strings-response-bare-at-and-doubled-at",
+      "command": "strings",
+      "args": [
+        "@",
+        "@@list"
+      ],
+      "files": [
+        {
+          "path": "@",
+          "content_text": "BARE"
+        },
+        {
+          "path": "@list",
+          "content_text": "named"
+        },
+        {
+          "path": "named",
+          "content_text": "NESTED"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "BARE\nNESTED\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-ascii-whitespace",
+      "command": "strings",
+      "args": [
+        "@words"
+      ],
+      "files": [
+        {
+          "path": "words",
+          "content_text": " \t-n\u000b1\f-s \t' + '\r\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "bytes",
+        "output-separator"
+      ],
+      "stdin_hex": "41004200",
+      "expected_status": 0,
+      "expected_stdout_text": "A + B + ",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-empty-and-white-lists",
+      "command": "strings",
+      "args": [
+        "@empty",
+        "@white"
+      ],
+      "files": [
+        {
+          "path": "empty",
+          "content_text": ""
+        },
+        {
+          "path": "white",
+          "content_text": " \t\n\r\f\u000b"
+        }
+      ],
+      "stdin_text": "FROM STDIN\n",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "FROM STDIN\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-joined-quoted-fragments",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n1 -s ab' c'\"d\"\\ e"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "Aab cd eBab cd e",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-empty-quoted-value",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n1 -s ''"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "AB",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-single-quoted-backslash",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n1 -s 'a\\q\\$'"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "Aa\\q\\$Ba\\q\\$",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-double-quoted-escapes",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n1 -s \"a\\q\\$\\`\\\"\\\\z\""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "Aa\\q$`\"\\zBa\\q$`\"\\z",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-line-continuations",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n\\\n1 -s \"left\\\nright\""
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "bytes",
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "AleftrightBleftright",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-unmatched-quote",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n1 -s \"open end"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "Aopen endBopen end",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-trailing-backslash",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-n1 -s trail\\"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "AtrailBtrail",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-nul-terminates-arguments",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_hex": "2d6e31202d73207c00ff2040626164"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "bytes",
+        "output-separator"
+      ],
+      "stdin_hex": "410042",
+      "expected_status": 0,
+      "expected_stdout_text": "A|B|",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-utf8-and-bom-name",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "﻿猫"
+        },
+        {
+          "path": "﻿猫",
+          "content_text": "BOM NAME"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "BOM NAME\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-directory-before-version",
+      "command": "strings",
+      "args": [
+        "--version",
+        "@dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: error: @-file refers to a directory\n"
+    },
+    {
+      "id": "upstream-strings-response-indirect-cycle-before-version",
+      "command": "strings",
+      "args": [
+        "--version",
+        "@a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "@b"
+        },
+        {
+          "path": "b",
+          "content_text": "@a"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "version"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: error: too many @-files encountered\n"
+    },
+    {
+      "id": "upstream-strings-response-numeric-length-from-list",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_text": "-3 -t d"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Binutils 2.44",
+      "normalizations": [],
+      "coverage": [
+        "bytes",
+        "radix"
+      ],
+      "stdin_hex": "41420078797a00",
+      "expected_status": 0,
+      "expected_stdout_text": "      3 xyz\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-strings-response-invalid-utf8-path",
+      "command": "strings",
+      "args": [
+        "@args"
+      ],
+      "files": [
+        {
+          "path": "args",
+          "content_hex": "66696c65ff"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "comparison": "boundary",
+      "oracle": false,
+      "expected_rejection": "@-file arguments require UTF-8",
+      "source_version": "workspace UTF-8 argument contract",
+      "normalizations": [],
+      "coverage": [
+        "all"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "strings: error: @-file arguments require UTF-8\n"
     }
   ]
 }

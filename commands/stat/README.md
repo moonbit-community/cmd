@@ -1,14 +1,23 @@
 # stat
 
-Print selected GNU stat fields for filesystem entries.
+Print selected file metadata using format directives.
 
 ## Usage
 
 ```sh
+# Print each name and size in bytes
 moonx cli/stat -c '%n %s' notes.txt
-moonx cli/stat -Lc '%F %Y' current
+
+# Print the modification time and name
 moonx cli/stat -c '%y %n' notes.txt
+
+# Follow a link and print the target type and epoch time
+moonx cli/stat -Lc '%F %Y' current
 ```
+
+Use `-c` to select fields and add a newline for each operand. With `--printf`,
+supply the line ending yourself. A link is inspected directly unless `-L`
+follows it.
 
 ## Common options
 
@@ -20,15 +29,15 @@ moonx cli/stat -c '%y %n' notes.txt
 | `-c VALUE`, `--format VALUE` | Print the selected fields and a newline. |
 | `-L`, `--dereference` | Follow symbolic links. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--printf VALUE` | Interpret byte escapes and use the supplied record terminator. |
-| `--cached VALUE` | Use the default file-attribute cache policy; forcing refresh or caching needs host support. |
-| `-f`, `--file-system` | Filesystem capacity and identity require a host filesystem-statistics operation. |
-| `-t`, `--terse` | The default terse record requires raw mode, identity and block counts. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-`%x`, `%y` and `%z` print access, modification and status-change times with nanoseconds and a numeric timezone. Uppercase `%X`, `%Y` and `%Z` print epoch seconds. `%B` is the 512-byte unit of a GNU block count. Device-number fields are zero for ordinary files. Raw device numbers for special files, permission bits, ownership, inode numbers and allocated block counts need additional metadata.
+- The full default report needs unavailable metadata. File modes, allocated
+  block counts and filesystem capacity cannot be reported.
+- Inode and device fields require Linux procfs. Directory size is unavailable
+  on macOS.
 
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

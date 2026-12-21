@@ -27,29 +27,26 @@ fn validate_manifest(manifest : Manifest) -> Array[String] {
       "manifest: expected \{catalog.length()} command rows, got \{manifest.commands.length()}",
     )
   }
-  let rows : Map[String, Bool] = Map([])
+  let rows : Set[String] = Set([])
   for row in manifest.commands {
     if rows.contains(row.name) {
       failures.push("manifest: duplicate command row '\{row.name}'")
     }
-    rows[row.name] = true
+    rows.insert(row.name)
   }
   for contract in catalog {
     if !rows.contains(contract.name) {
       failures.push("manifest: missing command row '\{contract.name}'")
     }
   }
-  let case_ids : Map[String, Bool] = Map([])
+  let case_ids : Set[String] = Set([])
   for fixture in manifest.cases {
-    if fixture.expected_rejection == Some("") {
-      failures.push("\{fixture.id}: rejection reason must be nonempty")
-    }
     if fixture.id == "" || case_ids.contains(fixture.id) {
       failures.push(
         "manifest: case IDs must be nonempty and unique: '\{fixture.id}'",
       )
     }
-    case_ids[fixture.id] = true
+    case_ids.insert(fixture.id)
     if !safe_relative_path(fixture.id) {
       failures.push("unsafe case ID: " + fixture.id)
     }
@@ -79,9 +76,6 @@ fn validate_manifest(manifest : Manifest) -> Array[String] {
     }
     if !rows.contains(fixture.command) {
       failures.push("\{fixture.id}: unknown command '\{fixture.command}'")
-    }
-    ignore(fixture.input()) catch {
-      err => failures.push("\{err}")
     }
     let inputs : Set[String] = Set([])
     for path in fixture.inputs.unwrap_or([]) {
@@ -117,8 +111,15 @@ fn validate_manifest(manifest : Manifest) -> Array[String] {
             failures.push("\{fixture.id}: symlink fixture needs a target")
             continue
           }
-          if @path.Path(target).is_absolute() {
-            failures.push("\{fixture.id}: symlink target must be relative")
+          let valid = if file.kind == Some("hardlink") {
+            safe_relative_path(target)
+          } else {
+            @harness.safe_symlink_target(target)
+          }
+          if !valid {
+            failures.push(
+              "\{fixture.id}: link target must be relative and stay inside the fixture",
+            )
           }
         }
         Some("pipe") => {

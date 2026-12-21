@@ -1,16 +1,19 @@
 # fold
 
-Wrap long input lines through MoonX.
+Wrap long lines at a chosen width.
 
 ## Usage
 
 ```sh
+# Wrap at 40 columns
 moonx cli/fold -w 40 input.txt
 
+# Prefer word boundaries
 moonx cli/fold -s -w 40 input.txt
 ```
 
-Wrap at 80 columns by default. -s prefers whitespace breaks; -b counts raw bytes.
+Read files or standard input and write to standard output. The default width is
+80 columns. Use `-s` to prefer breaks at whitespace.
 
 ## Common options
 
@@ -19,18 +22,17 @@ Wrap at 80 columns by default. -s prefers whitespace breaks; -b counts raw bytes
 
 | Option | Description |
 | --- | --- |
-| `-b`, `--bytes` | count bytes rather than columns |
-| `-c`, `--characters` | count characters in the selected locale profile |
-| `-s`, `--spaces` | break after the last available blank |
+| `-b`, `--bytes` | Measure line width in bytes. |
+| `-c`, `--characters` | Count characters in the selected locale. |
+| `-s`, `--spaces` | Break after the last available blank. |
 | `-w VALUE`, `--width VALUE` | Set the output width. Default: `80`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- In UTF-8 locales, fold measures scalar display widths and preserves UTF-8 character boundaries in all counting modes.
+- `-b` counts bytes and `-c` counts characters. The last count mode wins.
+- In UTF-8 locales, wrapping preserves character boundaries even in byte mode.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

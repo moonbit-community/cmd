@@ -1,5 +1,42 @@
 ///|
 priv struct Options {
+  mut ca_file : String?
+  mut filename_os : FilenameOS
+  mut filename_case : FilenameCase
+  mut ascii_names : Bool
+  mut escape_controls : Bool
+  mut progress_dot : Bool
+  mut report_bits : Bool
+  mut version : Bool
+  mut protocol : @netops.IpProtocolPreference?
+  mut compressed : Bool
+  mut start_pos : Int64?
+  mut limit_rate : Int64
+  mut quota : Int64
+  mut wait_ms : Int32
+  mut random_wait : Bool
+  mut prefix : String?
+  mut directories : Bool
+  mut hosts : Bool
+  mut protocol_dirs : Bool
+  mut cut : Int32
+  mut page : String
+  mut no_clobber : Bool
+  mut adjust : Bool
+  mut trust_names : Bool
+  mut save_headers : Bool
+  mut server_response : Bool
+  mut verbose : Bool
+  mut progress : Bool?
+  mut delete_after : Bool
+  mut if_modified : Bool
+  mut retry_host : Bool
+  mut backups : Int32
+  mut unlink : Bool
+  mut base : String?
+  mut html_input : Bool
+  mut links : LinkPolicy?
+  mut convert : LinkConversion?
   urls : Array[String]
   input_files : Array[String]
   mut help : Bool
@@ -22,12 +59,11 @@ priv struct Options {
   mut ignore_length : Bool
   headers : Array[@netops.HttpHeader]
   mut request_method : @netops.HttpMethod
-  mut method_explicit : Bool
   mut body : @netops.RequestBody
-  mut body_options_conflict : Bool
   mut no_check_certificate : Bool
   mut no_proxy : Bool
   mut utf8_hosts : Bool
+  mut decode_iri : Bool
   mut connect_timeout_ms : Int32
   mut read_timeout_ms : Int32
   mut user : String?
@@ -47,6 +83,47 @@ priv suberror UsageError {
 ///|
 fn default_options() -> Options {
   {
+    ca_file: None,
+    filename_os: if @async.platform is Windows {
+      Windows
+    } else {
+      Unix
+    },
+    filename_case: Preserve,
+    ascii_names: false,
+    escape_controls: true,
+    progress_dot: false,
+    report_bits: false,
+    version: false,
+    protocol: None,
+    compressed: false,
+    start_pos: None,
+    limit_rate: 0L,
+    quota: 0L,
+    wait_ms: 0,
+    random_wait: false,
+    prefix: None,
+    directories: false,
+    hosts: true,
+    protocol_dirs: false,
+    cut: 0,
+    page: "index.html",
+    no_clobber: false,
+    adjust: false,
+    trust_names: false,
+    save_headers: false,
+    server_response: false,
+    verbose: true,
+    progress: None,
+    delete_after: false,
+    if_modified: true,
+    retry_host: false,
+    backups: 0,
+    unlink: false,
+    base: None,
+    html_input: false,
+    links: None,
+    convert: None,
     urls: [],
     input_files: [],
     help: false,
@@ -69,12 +146,11 @@ fn default_options() -> Options {
     ignore_length: false,
     headers: [],
     request_method: @netops.Get,
-    method_explicit: false,
     body: @netops.EmptyBody,
-    body_options_conflict: false,
     no_check_certificate: DEFAULT_NO_CHECK_CERTIFICATE,
     no_proxy: DEFAULT_NO_PROXY,
     utf8_hosts: false,
+    decode_iri: true,
     connect_timeout_ms: DEFAULT_CONNECT_TIMEOUT_MS,
     read_timeout_ms: DEFAULT_READ_TIMEOUT_MS,
     user: None,
@@ -100,13 +176,16 @@ fn parse_nonnegative(value : String, option : String) -> Int32 raise UsageError 
 
 ///|
 fn parse_seconds(value : String, option : String) -> Int32 raise UsageError {
-  @cli.parse_idle_timeout(value) catch {
+  @args.parse_idle_timeout(value) catch {
     _ => raise UsageError("\{option}: invalid time period '\{value}'")
   }
 }
 
 ///|
-fn retry_interval(value : String) -> Int32 raise UsageError {
+fn retry_interval(
+  value : String,
+  option~ : String = "--waitretry",
+) -> Int32 raise UsageError {
   let (number, unit) = match value {
     [.. rest, 's'] => (rest, 1.0)
     [.. rest, 'm'] => (rest, 60.0)
@@ -115,14 +194,14 @@ fn retry_interval(value : String) -> Int32 raise UsageError {
     _ => (value[:], 1.0)
   }
   let magnitude = @string.parse_double(number) catch {
-    _ => raise UsageError("--waitretry: Invalid time period '" + value + "'")
+    _ => raise UsageError(option + ": Invalid time period '" + value + "'")
   }
   let seconds = magnitude * unit
   if seconds < 0.0 {
-    raise UsageError("--waitretry: Negative time period '" + value + "'")
+    raise UsageError(option + ": Negative time period '" + value + "'")
   }
   if seconds.is_nan() || seconds.is_inf() || seconds > 2147483.647 {
-    raise UsageError("--waitretry: Invalid time period '" + value + "'")
+    raise UsageError(option + ": Invalid time period '" + value + "'")
   }
   (seconds * 1000.0).ceil().to_int()
 }
@@ -155,15 +234,16 @@ fn parse_statuses(value : String) -> Array[Int32] raise UsageError {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+let option_specs : Array[@args.OptionSpec] = {
   let specs = transfer_option_specs()
+  specs.append(restricted_option_specs())
   specs.append(negative_option_specs())
   specs.append(enabled_option_specs())
   specs
 }
 
 ///|
-fn enabled(parsed : @cli.ParsedArgs, name : String) -> Bool {
+fn enabled(parsed : @args.ParsedArgs, name : String) -> Bool {
   parsed.last_occurrence([name, "no-" + name]) == Some(name)
 }
 
@@ -181,17 +261,171 @@ fn boolean_value(name : String, value : String) -> Bool raise UsageError {
 
 ///|
 fn attached_boolean(name : String) -> Bool {
-  name is ("--ignore-length" | "--content-on-error" | "--auth-no-challenge")
+  name
+  is ("--report-speed"
+  | "--restrict-file-names"
+  | "--backups"
+  | "--ignore-length"
+  | "--content-on-error"
+  | "--auth-no-challenge")
 }
 
 ///|
-fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
-  let specs = option_specs()
-  let parsed = @cli.parse(args, specs) catch {
-    @cli.CliError(option~, message~, ..) =>
+priv suberror InvocationError {
+  InvocationError(String)
+}
+
+///|
+fn parse_options(args : ArrayView[String]) -> Options raise {
+  let parsed = @args.parse(args, option_specs) catch {
+    CliError(kind=UnknownOption, option~, message~) =>
+      raise UsageError(@args.with_help_hint("wget", "\{message}: '\{option}'"))
+    CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }
+  for spec in restricted_option_specs() {
+    if parsed.contains(spec.name) && enabled(parsed, spec.name) {
+      raise UsageError(
+        "--" + spec.name + ": unavailable in this transfer profile",
+      )
+    }
+  }
   let options = default_options()
+  options.version = parsed.contains("version")
+  options.ca_file = parsed.last_value("ca-certificate")
+  if parsed.last_value("remote-encoding") is Some(value) &&
+    !["utf8", "utf-8", "ascii", "us-ascii"].contains(value.to_lower()) {
+    raise UsageError("--remote-encoding: expected UTF-8 or ASCII")
+  }
+  for value in parsed.values("restrict-file-names") {
+    let mut rest = value[:]
+    for ;; {
+      let (rule, tail) = rest.split_once(",").unwrap_or((rest, ""[:]))
+      match rule {
+        "unix" => options.filename_os = Unix
+        "windows" => options.filename_os = Windows
+        "vms" => options.filename_os = Vms
+        "lowercase" => options.filename_case = Lower
+        "uppercase" => options.filename_case = Upper
+        "nocontrol" => options.escape_controls = false
+        "ascii" => options.ascii_names = true
+        _ =>
+          raise UsageError(
+            "--restrict-file-names: Invalid restriction '\{rest}',\n    use [unix|vms|windows],[lowercase|uppercase],[nocontrol],[ascii].",
+          )
+      }
+      if tail.is_empty() {
+        break
+      }
+      rest = tail
+    }
+  }
+  if parsed.last_value("progress") is Some(value) {
+    options.progress_dot = match value.split(":").next().unwrap() {
+      "dot" => true
+      "bar" => false
+      _ => raise UsageError("--progress: expected dot or bar")
+    }
+  }
+  if parsed.contains("report-speed") {
+    options.report_bits = match parsed.last_value("report-speed") {
+      Some("bits") => true
+      Some("bytes") => false
+      _ => raise UsageError("--report-speed: expected bits or bytes")
+    }
+  }
+  options.prefix = parsed.last_value("directory-prefix")
+  options.page = parsed.last_value("default-page").unwrap_or("index.html")
+  if !@download.safe_component(options.page) {
+    raise UsageError("--default-page: invalid file name")
+  }
+  options.cut = parse_nonnegative(
+    parsed.last_value("cut-dirs").unwrap_or("0"),
+    "--cut-dirs",
+  )
+  options.base = parsed.last_value("base")
+  options.html_input = enabled(parsed, "force-html")
+  options.links = link_policy(parsed)
+  if enabled(parsed, "convert-links") || enabled(parsed, "convert-file-only") {
+    options.convert = Some({
+      file_only: enabled(parsed, "convert-file-only"),
+      backup: enabled(parsed, "backup-converted"),
+    })
+  }
+  options.directories = match
+    parsed.last_occurrence([
+      "directories", "force-directories", "no-directories", "no-force-directories",
+    ]) {
+    Some("directories" | "force-directories") => true
+    Some(_) => false
+    None => options.links is Some(_)
+  }
+  options.hosts = parsed.last_occurrence([
+      "host-directories", "no-host-directories",
+    ]) !=
+    Some("no-host-directories")
+  options.protocol_dirs = enabled(parsed, "protocol-directories")
+  options.no_clobber = parsed.last_occurrence(["clobber", "no-clobber"]) ==
+    Some("no-clobber")
+  options.adjust = enabled(parsed, "adjust-extension")
+  options.trust_names = enabled(parsed, "trust-server-names")
+  options.delete_after = enabled(parsed, "delete-after")
+  options.unlink = enabled(parsed, "unlink")
+  if parsed.last_occurrence(["backups", "no-backups"]) == Some("backups") {
+    options.backups = parse_nonnegative(
+      parsed.last_value("backups").unwrap_or("1"),
+      "--backups",
+    )
+  }
+  options.retry_host = enabled(parsed, "retry-on-host-error")
+  options.server_response = enabled(parsed, "server-response") ||
+    enabled(parsed, "debug")
+  options.save_headers = enabled(parsed, "save-headers")
+  options.verbose = parsed.last_occurrence(["verbose", "no-verbose"]) !=
+    Some("no-verbose")
+  options.if_modified = parsed.last_occurrence([
+      "if-modified-since", "no-if-modified-since",
+    ]) !=
+    Some("no-if-modified-since")
+  options.progress = parsed
+    .last_occurrence(["show-progress", "no-show-progress"])
+    .map(s => s == "show-progress")
+  options.random_wait = enabled(parsed, "random-wait")
+  if parsed.last_value("wait") is Some(value) {
+    options.wait_ms = retry_interval(value, option="--wait")
+  }
+  if parsed.last_value("limit-rate") is Some(value) {
+    options.limit_rate = byte_count(value, "--limit-rate")
+  }
+  if parsed.last_value("quota") is Some(value) {
+    options.quota = byte_count(value, "--quota")
+  }
+  if parsed.last_value("start-pos") is Some(value) {
+    options.start_pos = Some(byte_count(value, "--start-pos"))
+  }
+  if enabled(parsed, "inet4-only") && enabled(parsed, "inet6-only") {
+    raise UsageError("--inet4-only and --inet6-only are mutually exclusive")
+  }
+  options.protocol = if enabled(parsed, "inet4-only") {
+    Some(OnlyV4)
+  } else if enabled(parsed, "inet6-only") {
+    Some(OnlyV6)
+  } else {
+    match parsed.last_value("prefer-family").map(value => value.to_lower()) {
+      Some("ipv4") => Some(FavorV4)
+      Some("ipv6") => Some(FavorV6)
+      None | Some("none") => None
+      _ => raise UsageError("--prefer-family: expected IPv4, IPv6 or none")
+    }
+  }
+  if parsed.last_occurrence(["cache", "no-cache"]) == Some("no-cache") {
+    options.headers.push(@netops.http_header("Cache-Control", "no-cache"))
+    options.headers.push(@netops.http_header("Pragma", "no-cache"))
+  }
+  if parsed.last_occurrence(["http-keep-alive", "no-http-keep-alive"]) ==
+    Some("no-http-keep-alive") {
+    options.headers.push(@netops.http_header("Connection", "Close"))
+  }
   options.urls.append(parsed.operands)
   options.input_files.append(parsed.values("input-file"))
   options.help = parsed.contains("help")
@@ -203,12 +437,39 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
   options.spider = enabled(parsed, "spider")
   options.output_document = parsed.last_value("output-document")
   options.continue_download = enabled(parsed, "continue")
-  options.timestamping = enabled(parsed, "timestamping")
+  options.timestamping = enabled(parsed, "timestamping") ||
+    enabled(parsed, "mirror")
+  let usage = "\nUsage: wget [OPTION]... [URL]..."
+  if options.quiet && enabled(parsed, "verbose") {
+    raise InvocationError(
+      "Can't be verbose and quiet at the same time." + usage,
+    )
+  }
+  if options.no_clobber && options.timestamping {
+    raise InvocationError(
+      "Can't timestamp and not clobber old files at the same time." + usage,
+    )
+  }
+  let partial = options.start_pos is Some(_) || options.continue_download
+  options.compressed = match parsed.last_value("compression") {
+    None | Some("none") => false
+    Some("auto") => !partial
+    Some("gzip") if !partial => true
+    Some("gzip") =>
+      raise UsageError(
+        "--compression=gzip cannot be combined with partial downloads",
+      )
+    _ => raise UsageError("--compression: expected auto, gzip or none")
+  }
+  if options.compressed {
+    options.headers.push(@netops.http_header("Accept-Encoding", "gzip"))
+  }
   options.retry_connection_refused = enabled(parsed, "retry-connrefused")
   options.content_disposition = enabled(parsed, "content-disposition")
   let positive_index : Map[String, Int32] = Map([])
   for name in parsed.order {
     match name {
+      "no-auth-no-challenge" => options.auth_no_challenge = false
       "no-content-on-error" => options.content_on_error = false
       "no-ignore-length" => options.ignore_length = false
       "content-on-error" | "ignore-length" | "auth-no-challenge" => {
@@ -242,6 +503,11 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
           "--local-encoding: unsupported encoding '" + value + "'",
         )
     }
+  }
+  options.decode_iri = !options.utf8_hosts &&
+    parsed.last_occurrence(["iri", "no-iri"]) != Some("no-iri")
+  if parsed.contains("iri") || parsed.contains("no-iri") {
+    options.utf8_hosts = enabled(parsed, "iri")
   }
   options.user = match parsed.last_value("http-user") {
     Some(value) => Some(value)
@@ -290,24 +556,45 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     options.request_method = @netops.parse_http_method(value) catch {
       _ => raise UsageError("--method: unsupported HTTP method '\{value}'")
     }
-    options.method_explicit = true
   }
-  options.body_options_conflict = parsed.contains("body-data") &&
-    parsed.contains("body-file")
-  match parsed.last_occurrence(["body-data", "body-file"]) {
-    Some("body-data") => {
-      let value = parsed.last_value("body-data").unwrap()
-      options.body = @netops.BytesBody(@utf8.encode(value))
+  let post = parsed.last_occurrence(["post-data", "post-file"])
+  let body = parsed.last_occurrence(["body-data", "body-file"])
+  if parsed.contains("post-data") && parsed.contains("post-file") {
+    raise InvocationError(
+      "You cannot specify both --post-data and --post-file.",
+    )
+  }
+  if post is Some(_) && parsed.contains("method") {
+    raise InvocationError(
+      "You cannot use --post-data or --post-file along with --method. --method expects data through --body-data and --body-file options",
+    )
+  }
+  if body is Some(_) && !parsed.contains("method") {
+    raise InvocationError(
+      "You must specify a method through --method=HTTPMethod to use with --body-data or --body-file.",
+    )
+  }
+  if parsed.contains("body-data") && parsed.contains("body-file") {
+    raise InvocationError(
+      "You cannot specify both --body-data and --body-file.",
+    )
+  }
+  if post is Some(_) {
+    options.request_method = @netops.Post
+    if !@netops.has_header(options.headers, "Content-Type") {
+      options.headers.push(
+        @netops.http_header("Content-Type", "application/x-www-form-urlencoded"),
+      )
     }
-    Some("body-file") => {
-      let value = parsed.last_value("body-file").unwrap()
-      options.body = if value == "-" {
-        @netops.StdinBody
-      } else {
-        @netops.FileBody(value)
-      }
+  }
+  let source = if post is Some(_) { post } else { body }
+  if source is Some(name) {
+    let value = parsed.last_value(name).unwrap()
+    options.body = match name {
+      "body-file" if value == "-" => @netops.StdinBody
+      "body-file" | "post-file" => @netops.FileBody(value)
+      _ => @netops.BytesBody(@utf8.encode(value))
     }
-    _ => ()
   }
   if parsed.last_occurrence(["timeout", "connect-timeout"]) is Some(name) {
     options.connect_timeout_ms = parse_seconds(
@@ -323,4 +610,23 @@ fn parse_options(args : ArrayView[String]) -> Options raise UsageError {
     None => ()
   }
   options
+}
+
+///|
+fn byte_count(value : String, option : String) -> Int64 raise UsageError {
+  if value.to_lower() == "inf" && option == "--quota" {
+    return 0L
+  }
+  let (number, scale) = match value {
+    [.. n, 'k' | 'K'] => (n, 1024.0)
+    [.. n, 'm' | 'M'] => (n, 1048576.0)
+    [.. n, 'g' | 'G'] => (n, 1073741824.0)
+    [.. n, 't' | 'T'] => (n, 1099511627776.0)
+    _ => (value[:], 1.0)
+  }
+  let result = (@string.parse_double(number) catch { _ => -1.0 }) * scale
+  guard result >= 0.0 && result < 9223372036854775808.0 else {
+    raise UsageError(option + ": invalid byte count '" + value + "'")
+  }
+  result.to_int64()
 }

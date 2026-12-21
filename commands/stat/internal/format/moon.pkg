@@ -1,4 +1,7 @@
 import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async",
+  "cli/core/mountinfo",
   "moonbitlang/core/async/fs",
   "cli/core/fsops",
   "moonbitlang/core/buffer",
@@ -7,3 +10,7 @@ import {
 }
 
 supported_targets = "wasm"
+
+import {
+  "moonbitlang/core/encoding/utf8",
+} for "test"

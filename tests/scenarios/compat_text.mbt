@@ -15,7 +15,7 @@ async fn run_text_process_composition_cases(
   failures : Array[String],
 ) -> Unit {
   let root = @fs.tmpdir(prefix="mooncmd-text-composition")
-  defer cleanup_compat_fixture(root)
+  defer @dir.remove(root, recursive=true)
   let find = @harness.run_command(
     bin_root,
     "find",
@@ -123,7 +123,8 @@ async fn observe_sleep_cancellation(
   program : String,
   args : Array[String],
 ) -> Bool {
-  @async.with_task_group <| group => {
+  let mut cancelled = false
+  @async.with_task_group(group => {
     let child = @harness.spawn(
       group,
       program,
@@ -133,20 +134,9 @@ async fn observe_sleep_cancellation(
       no_wait=true,
     )
     @async.sleep(100)
-    let pending_before_cancel = child.try_wait() is None
-    child.cancel()
-    let terminal : Ref[Int32?] = Ref(None)
-    wait_for_direct_child("sleep cancellation", () => {
-      let status = child.wait()
-      terminal.val = Some(status)
-      status
-    })
-    guard pending_before_cancel && terminal.val is Some(status) else {
-      return false
-    }
-    child.try_wait() == Some(status) &&
-    (if @async.platform is Windows { status != 0 } else { status == -9 })
-  }
+    cancelled = cancel_pending_child(child, "sleep cancellation")
+  })
+  cancelled
 }
 
 ///|

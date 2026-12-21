@@ -2,19 +2,19 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cmp [-b] [-s|-l] [-n LIMIT] [-i SKIP[:SKIP2]] FILE1 [FILE2]\n  -b, --print-bytes  print differing octal and visible byte values\n  -s, --silent      report status only; stop at the first difference\n      --help      display this help and exit\n  -v, --version   display version information and exit\n"
+  "Usage: cmp [-b] [-s|-l] [-n LIMIT] [-i SKIP[:SKIP2]] FILE1 [FILE2]\nCompare two inputs byte by byte. Exit 0 if equal, 1 if different, or 2 on error.\n\n  -l, --verbose               List each differing byte position and both byte values.\n  -n, --bytes LIMIT           Compare at most LIMIT bytes.\n  -i, --ignore-initial N[:M]  Skip N bytes of FILE1 and M of FILE2. M defaults to N.\n  --quiet                     Report only the exit status, like -s.\n  -b, --print-bytes  print differing octal and visible byte values\n  -s, --silent      report status only; stop at the first difference\n      --help      display this help and exit\n  -v, --version   display version information and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("silent", short='s'),
-    @cli.flag("quiet"),
-    @cli.flag("verbose", short='l'),
-    @cli.flag("print-bytes", short='b'),
-    @cli.option("bytes", short='n'),
-    @cli.option("ignore-initial", short='i'),
-    @cli.flag("help"),
-    @cli.flag("version", short='v', repeatable=false),
+    @args.flag("silent", short='s'),
+    @args.flag("quiet"),
+    @args.flag("verbose", short='l'),
+    @args.flag("print-bytes", short='b'),
+    @args.option("bytes", short='n'),
+    @args.option("ignore-initial", short='i'),
+    @args.flag("help"),
+    @args.flag("version", short='v', repeatable=false),
   ]
 }

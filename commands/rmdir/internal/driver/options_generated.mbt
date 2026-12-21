@@ -6,11 +6,12 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @argparse.FlagArg("parents", short='p'),
-    @argparse.FlagArg("ignore-fail-on-non-empty", short='I'),
-    @argparse.FlagArg("verbose", short='v'),
-    @argparse.FlagArg("help"),
+    @args.flag("parents", short='p'),
+    @args.flag("ignore-fail-on-non-empty", short='I'),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }

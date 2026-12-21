@@ -6,8 +6,6 @@ priv struct LiteralShift {
   minimum : Int32
   shifts : FixedArray[Int32]
   buckets : Map[Int32, Array[Bytes]]
-  patterns : Array[Bytes]
-  can_switch : Bool
 }
 
 ///|
@@ -42,14 +40,7 @@ fn pair_hash(first : Byte, second : Byte) -> Int32 {
 }
 
 ///|
-fn LiteralShift::new(patterns : Array[Bytes]) -> LiteralShift? {
-  let mut minimum = patterns[0].length()
-  for pattern in patterns {
-    minimum = minimum.min(pattern.length())
-  }
-  if minimum < 3 {
-    return None
-  }
+fn LiteralPlan::shift(patterns : Array[Bytes], minimum : Int32) -> LiteralPlan {
   let shifts = FixedArray::make(4096, minimum - 1)
   let buckets : Map[Int32, Array[Bytes]] = Map([])
   for pattern in patterns {
@@ -63,11 +54,15 @@ fn LiteralShift::new(patterns : Array[Bytes]) -> LiteralShift? {
       None => buckets[key] = [pattern]
     }
   }
-  let mut can_switch = false
-  for (_, group) in buckets {
-    can_switch = can_switch || group.length() > 4
+  let shift = LiteralShift::{ minimum, shifts, buckets, }
+  // Only dense buckets can justify switching. Retain a snapshot until the
+  // first construction attempt, independent of later caller mutations.
+  let fallback = if buckets.values().any(group => group.length() > 4) {
+    LiteralFallback::Pending(patterns.copy())
+  } else {
+    Disabled
   }
-  Some({ minimum, shifts, buckets, patterns: patterns.copy(), can_switch, })
+  Shift(shift, fallback)
 }
 
 ///|
@@ -84,7 +79,6 @@ fn LiteralShift::find(
   let mut position = start + self.minimum - 1
   let mut window_start = position
   let mut checks = 0
-  let adaptive = allow_switch && self.can_switch
   while position < value.length() {
     let key = pair_hash(value[position - 1], value[position])
     let shift = self.shifts[key]
@@ -98,7 +92,7 @@ fn LiteralShift::find(
     let left = position - self.minimum + 1
     let mut length = 0
     if self.buckets.get(key) is Some(group) {
-      if adaptive {
+      if allow_switch {
         if position - window_start >= LITERAL_SHIFT_DENSITY_WINDOW_BYTES {
           window_start = position
           checks = 0
@@ -125,7 +119,7 @@ fn LiteralShift::find(
     }
     // All candidate starts through `left` are resolved. The counter only
     // chooses an engine; it never establishes a match or skips an unchecked start.
-    if adaptive &&
+    if allow_switch &&
       checks >= LITERAL_SHIFT_MINIMUM_CHECKS &&
       checks > (position - window_start + 1) * 4 {
       return { outcome: Resume, start: left + 1, end: 0, }

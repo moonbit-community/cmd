@@ -1,20 +1,23 @@
 # mv
 
-Move or rename files and directories through MoonX.
+Move or rename files and directories.
 
 ## Usage
 
 ```sh
+# Rename a file
 moonx cli/mv old.txt new.txt
 
+# Keep an existing file in the target directory
 moonx cli/mv -n report.txt archive/
 
-moonx cli/mv --backup=simple report.txt archive/
+# Keep numbered backups when replacing a file
+moonx cli/mv --backup=numbered report.txt archive/
 ```
 
-Move a source to a destination, or multiple sources into a directory. Select overwrite, update and backup behavior explicitly.
-
-`-t DIR` moves one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
+With multiple sources, the destination must be an existing directory. The last
+of `-f`, `-i` and `-n` controls replacement. An update rule can skip the move
+before a prompt.
 
 ## Common options
 
@@ -26,32 +29,22 @@ Move a source to a destination, or multiple sources into a directory. Select ove
 | `-f`, `--force` | Replace without asking. |
 | `-n`, `--no-clobber` | Skip existing targets successfully. |
 | `-i`, `--interactive` | Ask before replacing; refusal or EOF returns 1. |
-| `--update[=VALUE]` | Copy or move older sources by default. An attached MODE selects all, none, none-fail or older. |
+| `-u` | Skip a destination that is as new as or newer than the source. |
 | `--backup[=VALUE]` | Select a backup method. A bare option uses VERSION_CONTROL or existing. |
+| `-S VALUE`, `--suffix VALUE` | Enable backups and set the simple backup suffix. Default: `~`. |
 | `-T`, `--no-target-directory` | Treat target as a complete path; one source only. |
 | `-v`, `--verbose` | Show moves. |
-| `-Z`, `--context` | Use the default destination labeling behavior. |
-| `--debug` | Explain each same-filesystem rename. |
-| `--exchange` | Apply exchange operand and overwrite rules. Swapping two entries requires atomic filesystem exchange support. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-For a directory destination, the source basename is appended after the filesystem resolves the supplied directory. With `--strip-trailing-slashes`, a regular source ending in `/` can move into a directory or to an explicit `-T` destination. A two-operand rename to an absent destination still checks the original trailing slash.
+- Moves rely on rename. Cross-filesystem copying and atomic exchange are
+  unavailable.
+- When sources share a basename, use numbered backups to retain successive
+  versions. If `--no-copy` fails after saving a backup, the previous contents
+  remain at the backup path.
 
-- `--no-copy` moves by rename. If the rename fails after `-b` saved the destination, its previous contents remain at the backup name. The default move restores that backup on failure. Cross-filesystem copying remains unsupported. Windows rejects moving symlinks/junctions and backing up destination links.
-- On POSIX, `-u` skips distinct files with equal timestamps and `-i` prompts before replacing them. Without backups, both detect hard-link aliases before moving. Windows retains the equal-time refusal because the filesystem type cannot be verified.
-- If both a move and backup restoration fail, inspect the destination and backup paths named in the diagnostic before retrying.
-
-`--exchange` applies target-directory, interactive, no-clobber and update rules before an exchange. Backup requests conflict with `--exchange`. A move that needs to swap two entries reports the missing atomic exchange operation and preserves both entries.
-
-Default labeling accepts `-Z` or `--context` without a value. `--debug` reports the renamed path, its backup when present, and skipped targets. A bare `--backup` honors `VERSION_CONTROL`. `-S` enables backups and overrides `SIMPLE_BACKUP_SUFFIX`.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

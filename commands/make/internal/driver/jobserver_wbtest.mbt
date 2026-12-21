@@ -1,50 +1,45 @@
 ///|
-priv struct FailedTokenReturn {
-  mut attempts : Int32
-  bytes : Array[Byte]
-}
-
-///|
-impl @io.Writer for FailedTokenReturn with fn write_once(
-  self,
-  bytes,
-  offset~,
-  len~,
-) {
-  self.attempts += 1
-  self.bytes.append(bytes[offset:offset + len].to_array())
-  raise MakeError("injected token return failure")
-}
-
-///|
 async test "jobserver token return failures propagate and are never retried" {
   let (server, reader, writer) = test_jobserver()
   defer server.close()
-  let failed : FailedTokenReturn = { attempts: 0, bytes: [], }
+  let mut attempts = 0
+  let bytes = @buffer.Buffer()
+  let failed = @stream.sink("jobserver", data => {
+    attempts += 1
+    bytes.write_bytesview(data)
+    raise MakeError("injected token return failure")
+  })
   let server = { ..server, writer: failed, }
   server.implicit.acquire()
   defer server.implicit.release()
   writer.write(b"Q")
   try server.with_slot(() => ()) catch {
-    MakeError(message) => assert_eq(message, "injected token return failure")
+    @io.WriterError::TransportError(MakeError(message), ..) =>
+      assert_eq(message, "injected token return failure")
     err => raise err
   } noraise {
     _ => fail("token return failure disappeared")
   }
-  assert_eq(failed.attempts, 1)
-  assert_eq(Bytes::from_array(failed.bytes), b"Q")
+  assert_eq(attempts, 1)
+  assert_eq(bytes.to_bytes(), b"Q")
   assert_eq(@async.with_timeout_opt(30, () => reader.read_exactly(1)), None)
 }
 
 ///|
-fn test_jobserver() -> (Jobserver, @pipe.PipeRead, @pipe.PipeWrite) raise {
-  let (reader, writer) = @pipe.pipe()
+fn test_jobserver() -> (Jobserver, @io.MemoryReader, &@io.BinaryWriter) {
+  let tokens : @async.Queue[Bytes] = @async.Queue(kind=Unbounded)
+  let reader = @io.MemoryReader(out => {
+    for ;; {
+      out.write(tokens.get())
+    }
+  })
+  let writer = @stream.sink("jobserver", data => tokens.put(data.to_owned()))
   let server : Jobserver = {
     reader,
     writer,
     close_handles: () => {
       reader.close()
-      writer.close()
+      tokens.close()
     },
     implicit: @semaphore.Semaphore(1),
     acquiring: @async.Mutex(),
@@ -118,27 +113,24 @@ async test "jobserver wakes on its implicit slot without waiting for a FIFO byte
 
 ///|
 test "MAKEFLAGS authentication takes the last entry and preserves escaped paths" {
-  let words = makeflag_words(
+  let flags = parse_makeflags(
     "ks -j3 --jobserver-auth=3,4 --jobserver-auth=fifo:/tmp/two\\ words -- VALUE=a\\ b",
   )
-  assert_eq(inherited_jobserver(words), Some("fifo:/tmp/two words"))
-  assert_eq(inherited_make_arguments(words), ["-k", "-s", "-j3", "VALUE=a b"])
+  assert_eq(flags.authentication, Some("fifo:/tmp/two words"))
+  assert_eq(flags.options, ["-k", "-s", "-j3"])
+  assert_eq(flags.assignments, [("VALUE", "=", "a b")])
   assert_eq(makeflag_words(escape_makeflag("x\\y z\tw")), ["x\\y z\tw"])
-  assert_eq(
-    inherited_jobserver(makeflag_words("-- --jobserver-auth=wrong")),
-    None,
-  )
+  assert_eq(parse_makeflags("-- --jobserver-auth=wrong").authentication, None)
 }
 
 ///|
 test "MAKEFLAGS option values remain distinct from assignments" {
-  let words = makeflag_words(
+  let flags = parse_makeflags(
     "--jobs 2 --jobserver-auth fifo:/tmp/token=value -- -X=two\\ words",
   )
-  assert_eq(inherited_jobserver(words), Some("fifo:/tmp/token=value"))
-  assert_eq(inherited_make_arguments(words, include_assignments=false), ["-j2"])
-  assert_eq(inherited_make_assignments(words), [("-X", "=", "two words")])
-  assert_eq(inherited_make_arguments(words), ["-j2", "-X=two words"])
+  assert_eq(flags.authentication, Some("fifo:/tmp/token=value"))
+  assert_eq(flags.options, ["-j2"])
+  assert_eq(flags.assignments, [("-X", "=", "two words")])
   assert_eq(
     serial_child_flags("--jobs 2 -- -X=two\\ words"),
     "-j1 -- -X=two\\ words",

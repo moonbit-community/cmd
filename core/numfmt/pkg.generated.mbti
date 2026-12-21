@@ -34,6 +34,7 @@ pub(all) enum Value {
   NaN(Bool)
 }
 pub fn Value::is_negative(Self) -> Bool
+pub fn Value::round(Self, Profile) -> Self
 
 // Type aliases
 

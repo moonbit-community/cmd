@@ -29,7 +29,9 @@ async fn filesystem_windows_observer(
     completed.cleanup_error is None &&
     completed.output.status == 0 &&
     completed.output.stderr == b"" else {
-    fail("required Windows observer infrastructure failed: " + phase)
+    raise @harness.ScenarioInfrastructure(
+      "required Windows observer infrastructure failed: " + phase,
+    )
   }
   stdout
 }
@@ -61,21 +63,6 @@ async fn filesystem_windows_id(
 }
 
 ///|
-fn filesystem_native_unix_time(value : (Int64, Int32)) -> (Int64, Int32) {
-  // async 0.22.9 Native returns Windows FILETIME seconds since 1601. The
-  // pinned Wasm host already returns Unix time; this is an observer-only fix.
-  let (seconds, nanos) = value
-  (
-    if @async.platform is Windows {
-      seconds - 11644473600L
-    } else {
-      seconds
-    },
-    nanos,
-  )
-}
-
-///|
 async fn filesystem_windows_set_time(
   path : String,
   accessed : Int64,
@@ -104,12 +91,9 @@ async fn filesystem_windows_set_time(
     m == modified.to_string() else {
     fail("Windows timestamp setup did not produce the requested values")
   }
-  let actual_a = @fs.atime(path)
-  let actual_m = @fs.mtime(path)
-  let actual_c = @fs.ctime(path)
-  let unix_a = filesystem_native_unix_time(actual_a)
-  let unix_m = filesystem_native_unix_time(actual_m)
-  let unix_c = filesystem_native_unix_time(actual_c)
+  let actual_a = observed_time(@fs.atime(path))
+  let actual_m = observed_time(@fs.mtime(path))
+  let actual_c = observed_time(@fs.ctime(path))
   let clock_after = @env.now().reinterpret_as_int64()
   filesystem_record(observation_path, observations, {
     "phase": "timestamp-native-precondition",
@@ -117,21 +101,18 @@ async fn filesystem_windows_set_time(
     "atime": actual_a,
     "mtime": actual_m,
     "ctime": actual_c,
-    "native_epoch": "1601-01-01 UTC; seconds and nanoseconds",
-    "unix_atime": unix_a,
-    "unix_mtime": unix_m,
-    "unix_ctime": unix_c,
+    "native_epoch": "1970-01-01 UTC; seconds and nanoseconds",
     "clock_before_ms": clock_before.to_string(),
     "clock_after_ms": clock_after.to_string(),
     "ctime_source": "released public fs.ctime reads status ChangeTime; CreationTime is not substituted",
   })
-  assert_eq(unix_a, (accessed, 0))
-  assert_eq(unix_m, (modified, 0))
-  assert_true(unix_c.1 >= 0 && unix_c.1 < 1000000000)
+  assert_eq(actual_a, (accessed, 0))
+  assert_eq(actual_m, (modified, 0))
+  assert_true(actual_c.1 >= 0 && actual_c.1 < 1000000000)
   assert_true(
     clock_after >= clock_before &&
-    unix_c.0 >= clock_before / 1000L &&
-    unix_c.0 <= clock_after / 1000L,
+    actual_c.0 >= clock_before / 1000L &&
+    actual_c.0 <= clock_after / 1000L,
   )
   if births is Some(values) {
     guard @json.parse(raw) is { "creation_ticks": String(ticks), .. } else {
@@ -214,7 +195,7 @@ async fn filesystem_windows_scenario(
   )
   guard @json.parse(volume)
     is { "filesystem": String("NTFS"), "ready": True, .. } else {
-    fail(
+    raise @harness.ScenarioInfrastructure(
       "Windows identity infrastructure requires the observed NTFS fixture volume",
     )
   }
@@ -223,8 +204,8 @@ async fn filesystem_windows_scenario(
   metadata_selector_matrix(root, work, observation_path, observations)
   @fs.mkdir(work + "/identity")
   let identity = work + "/identity"
-  @fs.write_file(identity + "/source", "retained")
-  @fs.write_file(identity + "/independent", "retained")
+  @fs.write_text(identity + "/source", "retained")
+  @fs.write_text(identity + "/independent", "retained")
   ignore(
     filesystem_windows_observer(
       observation_path,
@@ -333,7 +314,7 @@ async fn filesystem_windows_scenario(
   )
   assert_eq(links_after, links_before)
   for name in ["source", "alias", "independent"] {
-    assert_eq(@fs.read_file(identity + "/" + name).text(), "retained")
+    assert_eq(@fs.read_text(identity + "/" + name), "retained")
   }
   @fs.mkdir(work + "/times")
   let times = work + "/times"
@@ -345,7 +326,7 @@ async fn filesystem_windows_scenario(
       ("access-future", 4070908800L, 1577836800L),
       ("future", 4070908800L, 4070908800L),
     ] {
-    @fs.write_file(times + "/" + name, name)
+    @fs.write_text(times + "/" + name, name)
     filesystem_windows_set_time(
       times + "/" + name,
       access,
@@ -362,7 +343,7 @@ async fn filesystem_windows_scenario(
   assert_true(@fs.kind(times + "/link", follow_symlink=false) is SymLink)
   assert_eq(@fs.realpath(times + "/link"), @fs.realpath(times + "/new"))
   @fs.mkdir(times + "/directory")
-  @fs.write_file(times + "/directory/sentinel", "directory retained")
+  @fs.write_text(times + "/directory/sentinel", "directory retained")
   for (name, symbolic) in [("directory-link", true), ("junction", false)] {
     @fs.symlink(
       times + "/" + name,
@@ -408,14 +389,12 @@ async fn filesystem_windows_scenario(
     assert_eq(@fs.realpath(observed_target), @fs.realpath(times + "/" + target))
   }
   let fresh_start = @env.now().reinterpret_as_int64()
-  @fs.write_file(times + "/fresh", "fresh")
-  let fresh_raw = @fs.ctime(times + "/fresh")
-  let fresh_ctime = filesystem_native_unix_time(fresh_raw)
+  @fs.write_text(times + "/fresh", "fresh")
+  let fresh_ctime = observed_time(@fs.ctime(times + "/fresh"))
   let fresh_end = @env.now().reinterpret_as_int64()
   filesystem_record(observation_path, observations, {
     "phase": "windows-age-precondition",
-    "raw_ctime": fresh_raw,
-    "native_epoch": "1601-01-01 UTC; seconds and nanoseconds",
+    "native_epoch": "1970-01-01 UTC; seconds and nanoseconds",
     "unix_ctime": fresh_ctime,
     "clock_before_ms": fresh_start.to_string(),
     "clock_after_ms": fresh_end.to_string(),
@@ -601,7 +580,7 @@ async fn filesystem_windows_scenario(
   )
   filesystem_record(observation_path, observations, {
     "phase": "time-preserved",
-    "native_epoch": "1601-01-01 UTC; seconds and nanoseconds",
+    "native_epoch": "1970-01-01 UTC; seconds and nanoseconds",
     "before": time_before.map(entry => {
       (
         { "path": entry.path, "kind": entry.kind, "metadata": entry.metadata } :
@@ -615,12 +594,9 @@ async fn filesystem_windows_scenario(
   })
   assert_true(@harness.snapshots_equal(time_before, time_after))
   for name in ["old", "new", "equal", "access-future", "future", "fresh"] {
-    assert_eq(@fs.read_file(times + "/" + name).text(), name)
+    assert_eq(@fs.read_text(times + "/" + name), name)
   }
-  assert_eq(
-    @fs.read_file(times + "/directory/sentinel").text(),
-    "directory retained",
-  )
+  assert_eq(@fs.read_text(times + "/directory/sentinel"), "directory retained")
 
   @harness.assert_observation(
     "find/windows-age-controls",

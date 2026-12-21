@@ -142,7 +142,7 @@ async fn stop_oracle_worker(worker : OracleWorker) -> Unit {
     is Some(error) {
     fail(error)
   }
-  @fs.rmdir(worker.owner.reservation, recursive=true)
+  @fs.remove(worker.owner.reservation, recursive=true)
 }
 
 ///|
@@ -154,60 +154,61 @@ async fn start_oracle_worker(
   let token = @path.Path(reservation).basename().to_owned()
   let evidence = pool.root + "/oracle-workers/" + token
   {
-    errdefer @fs.rmdir(reservation, recursive=true)
+    errdefer @fs.remove(reservation, recursive=true)
     @fs.mkdir(evidence, recursive=true)
   }
-  let owner = { name: token, token, evidence, reservation, }
-  let started = Ref(false)
-  defer (if !started.val {
-    @async.protect_from_cancel(() => {
-      if cleanup_oracle_container(
-          owner,
-          "worker-start-failed",
-          pool.execute,
-          interrupted=true,
-        )
-        is Some(error) {
-        fail(error)
-      }
-      @fs.rmdir(reservation, recursive=true)
-    })
-  })
+  let owner = { token, evidence, reservation, }
   let errors : Array[String] = []
-  let result = oracle_control(
-    owner,
-    "start",
-    [
-      "run",
-      "-d",
-      "--name",
-      token,
-      "--label",
-      oracle_owner_label + "=" + token,
-      ..configuration,
-      pool.image,
-      "/bin/sleep",
-      "infinity",
-    ],
-    pool.execute,
-    errors,
-  )
-  let output = oracle_control_output(result, "worker start")
-  let id = @utf8.decode(output.stdout).trim().to_owned()
-  guard valid_sha256(id) else { fail("invalid oracle worker identity") }
-  let inspected = oracle_control_output(
-    oracle_control(
+  errdefer @async.protect_from_cancel(() => {
+    if cleanup_oracle_container(
+        owner,
+        "worker-start-failed",
+        pool.execute,
+        interrupted=true,
+      )
+      is Some(error) {
+      errors.push(error)
+      fail(errors.join("; "))
+    }
+    @fs.remove(reservation, recursive=true)
+  })
+  try {
+    let result = oracle_control(
       owner,
-      "inspect-start",
-      ["container", "inspect", id],
+      "start",
+      [
+        "run",
+        "-d",
+        "--name",
+        token,
+        "--label",
+        oracle_owner_label + "=" + token,
+        ..configuration,
+        pool.image,
+        "/bin/sleep",
+        "infinity",
+      ],
       pool.execute,
       errors,
-    ),
-    "worker identity",
-  )
-  verify_owned_oracle_container(owner, id, inspected.stdout)
+    )
+    let output = oracle_control_output(result, "worker start")
+    let id = @utf8.decode(output.stdout).trim().to_owned()
+    guard valid_sha256(id) else { fail("invalid oracle worker identity") }
+    let inspected = oracle_control_output(
+      oracle_control(
+        owner,
+        "inspect-start",
+        ["container", "inspect", id],
+        pool.execute,
+        errors,
+      ),
+      "worker identity",
+    )
+    verify_owned_oracle_container(owner, id, inspected.stdout)
+  } catch {
+    error => errors.push(error.to_string())
+  }
   guard errors.is_empty() else { fail(errors.join("; ")) }
-  started.val = true
   container_starts.val += 1
   {
     owner,
@@ -216,6 +217,23 @@ async fn start_oracle_worker(
     invocations: 0,
     execute: pool.execute,
   }
+}
+
+///|
+// Keep the slot occupied until the old worker has stopped. A failed cleanup
+// blocks new work and leaves the reservation available for diagnosis.
+async fn retire_oracle_worker(pool : OraclePool, worker : OracleWorker) -> Unit {
+  worker.busy = true
+  defer {
+    pool.workers = pool.workers.filter(item => {
+      item.owner.token != worker.owner.token
+    })
+    pool.available.broadcast()
+  }
+  errdefer {
+    pool.failure = Some("worker cleanup failed")
+  }
+  stop_oracle_worker(worker)
 }
 
 ///|
@@ -250,18 +268,7 @@ async fn borrow_oracle_worker(
       return worker
     }
     if pool.workers.iter().find_first(worker => !worker.busy) is Some(worker) {
-      worker.busy = true
-      {
-        errdefer {
-          pool.failure = Some("worker replacement cleanup failed")
-          pool.available.broadcast()
-        }
-        stop_oracle_worker(worker)
-      }
-      pool.workers = pool.workers.filter(item => {
-        item.owner.token != worker.owner.token
-      })
-      pool.available.broadcast()
+      @async.protect_from_cancel(() => retire_oracle_worker(pool, worker))
       continue
     }
     pool.available.wait()
@@ -272,9 +279,9 @@ async fn borrow_oracle_worker(
 fn oracle_worker_is_idle(output : Bytes) -> Bool {
   let text = @utf8.decode(output) catch { _ => return false }
   let rows = text.split("\n").filter(row => !row.trim().is_empty()).collect()
-  rows.length() == 2 &&
-  rows[0].trim() == "PID" &&
-  rows[1].trim().iter().all(ch => ch >= '0' && ch <= '9')
+  guard rows is [header, value] && header.trim() == "PID" else { return false }
+  let pid = value.trim()
+  !pid.has_prefix("0") && pid.iter().all(ch => ch is ('0'..<='9'))
 }
 
 ///|
@@ -286,28 +293,16 @@ async fn run_in_oracle_worker(
   stdin : Bytes,
 ) -> TimedRun {
   let worker = borrow_oracle_worker(pool, plan.configuration)
-  let reusable = Ref(false)
   worker.invocations += 1
   let temporary = worker.owner.evidence +
     "/tmp-" +
     worker.invocations.to_string()
-  defer (if reusable.val { @fs.rmdir(temporary, recursive=true) })
-  defer @async.protect_from_cancel(() => {
-    if reusable.val {
-      worker.busy = false
-    } else {
-      {
-        errdefer {
-          pool.failure = Some("worker cleanup failed")
-          pool.available.broadcast()
-        }
-        stop_oracle_worker(worker)
-      }
-      pool.workers = pool.workers.filter(item => {
-        item.owner.token != worker.owner.token
-      })
-    }
+  let mut reusable = false
+  defer (if reusable {
+    worker.busy = false
     pool.available.broadcast()
+  } else {
+    @async.protect_from_cancel(() => retire_oracle_worker(pool, worker))
   })
   @fs.mkdir(temporary)
   @fs.mkdir(evidence_dir)
@@ -318,34 +313,28 @@ async fn run_in_oracle_worker(
   if plan.directory is Some(path) {
     args.append(["-w", path])
   }
-  args.append([worker.owner.name, ..plan.command])
-  @fs.write_file(
+  args.append([worker.owner.token, ..plan.command])
+  @fs.write_text(
     evidence_dir + "/exec.json",
-    canonical_json({ "worker": worker.owner.name, "args": Json(args) }),
+    canonical_json({ "worker": worker.owner.token, "args": Json(args) }),
   )
   let result = (pool.execute)({ args, timeout_ms, stdin, })
-  @fs.write_file(
-    evidence_dir + "/result.json",
-    canonical_json({
-      "status": result.output.status,
-      "timed_out": result.timed_out,
-      "cleanup_error": @json.to_json(result.cleanup_error),
-    }),
-  )
+  @fs.write_text(evidence_dir + "/result.json", oracle_result_json(result))
   if result.timed_out || result.cleanup_error is Some(_) {
     return result
   }
   let state = (pool.execute)({
-    args: ["top", worker.owner.name, "-eo", "pid"],
+    args: ["top", worker.owner.token, "-eo", "pid"],
     timeout_ms: 15000,
     stdin: b"",
   })
-  @fs.write_file(evidence_dir + "/processes.txt", state.output.stdout)
+  @fs.write_binary(evidence_dir + "/processes.txt", state.output.stdout)
   guard oracle_control_succeeded(state) &&
     oracle_worker_is_idle(state.output.stdout) else {
     fail("oracle worker retained a process or could not observe cleanup")
   }
-  reusable.val = true
+  @fs.remove(temporary, recursive=true)
+  reusable = true
   result
 }
 

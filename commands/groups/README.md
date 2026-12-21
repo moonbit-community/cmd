@@ -1,13 +1,19 @@
 # groups
 
-Print the current process group names on Linux.
+Show Linux group memberships for the current process or named users.
 
 ## Usage
 
 ```sh
+# Show the current groups
 moonx cli/groups
-moonx cli/groups root daemon
+
+# Look up a local account
+moonx cli/groups root
 ```
+
+With no operands, print the process's groups. With login names, print one line
+per user, prefixed by that name and a colon.
 
 ## Common options
 
@@ -17,11 +23,12 @@ moonx cli/groups root daemon
 | Option | Description |
 | --- | --- |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-With no operands, group names come from the process credentials. Named operands use login names from the Linux account database. Each line starts with the requested name and ` : `. Supplementary membership must be provided by local files. An account error preserves the output for other operands.
+- Process credentials come from procfs. Named lookups need local account files
+  that provide the full membership list.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

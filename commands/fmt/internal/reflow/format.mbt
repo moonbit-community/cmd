@@ -1,21 +1,16 @@
 ///|
 priv struct Word {
-  value : String
+  value : StringView
   space : Int32
   period : Bool
   sentence_end : Bool
 }
 
 ///|
-fn words(line : String, indent : Int32, uniform : Bool) -> Array[Word] {
+fn words(line : StringView, indent : Int32, uniform : Bool) -> Array[Word] {
   let result : Array[Word] = []
   let mut i = 0
-  let mut col = 0
-  while i < line.length() && line[i] is (' ' | '\t') {
-    col = if line[i] == '\t' { (col / 8 + 1) * 8 } else { col + 1 }
-    i += 1
-  }
-  col = indent
+  let mut col = indent
   while i < line.length() {
     let start = i
     i += 1
@@ -23,7 +18,7 @@ fn words(line : String, indent : Int32, uniform : Bool) -> Array[Word] {
           !(line[i] is (' ' | '\t' | '\u000b' | '\u000c' | '\r')) {
       i += 1
     }
-    let value = line[start:i].to_owned()
+    let value = line[start:i]
     col += value.length()
     let before_space = col
     while i < line.length() && line[i] is (' ' | '\t') {
@@ -67,12 +62,13 @@ fn paragraph(
   width : Int32,
   goal : Int32,
   tabs : Bool,
-  other_indent~ : Int32? = None,
-  prefix~ : String = "",
-  prefix_indent~ : Int32 = 0,
-) -> String {
+  other_indent~ : Int32,
+  prefix~ : String,
+  prefix_indent~ : Int32,
+  output~ : StringBuilder,
+) -> Unit {
   if items.is_empty() {
-    return ""
+    return
   }
   let n = items.length()
   items[n - 1] = { ..items[n - 1], period: true, sentence_end: true, }
@@ -81,7 +77,7 @@ fn paragraph(
   let lengths = Array::make(n, 0)
   for i = n - 1; i >= 0; i = i - 1 {
     let mut end = i + 1
-    let mut len = (if i == 0 { indent } else { other_indent.unwrap_or(indent) }) +
+    let mut len = (if i == 0 { indent } else { other_indent }) +
       items[i].value.length()
     let mut best = 9223372036854775807L
     while end <= n {
@@ -124,7 +120,6 @@ fn paragraph(
     }
     costs[i] = best + penalty
   }
-  let output = StringBuilder()
   let mut i = 0
   while i < n {
     let mut column = 0
@@ -133,22 +128,20 @@ fn paragraph(
       put_spaces(output, column, spaces, tabs)
       column = prefix_indent + prefix.length()
       output.write_string(prefix)
-      spaces = (if i == 0 { indent } else { other_indent.unwrap_or(indent) }) -
-        column
+      spaces = (if i == 0 { indent } else { other_indent }) - column
     } else {
-      spaces = if i == 0 { indent } else { other_indent.unwrap_or(indent) }
+      spaces = if i == 0 { indent } else { other_indent }
     }
     for j in i..<breaks[i] {
       spaces = @cmp.maximum(0, spaces)
       put_spaces(output, column, spaces, tabs)
       column += spaces + items[j].value.length()
-      output.write_string(items[j].value)
+      output.write_stringview(items[j].value)
       spaces = items[j].space
     }
     output.write_char('\n')
     i = breaks[i]
   }
-  output.to_string()
 }
 
 ///|
@@ -163,10 +156,6 @@ pub fn format(
   prefix~ : String = "",
 ) -> Bytes {
   let text = @bytere.text(data)
-  let lines = text.split("\n").map(v => v.to_owned()).collect()
-  if text.has_suffix("\n") || text == "" {
-    ignore(lines.pop())
-  }
   let output = StringBuilder()
   let mut lead = 0
   while lead < prefix.length() && prefix[lead] == ' ' {
@@ -178,15 +167,16 @@ pub fn format(
     finish -= 1
   }
   let literal = prefix[lead:finish].to_owned()
-  let parsed = Array::makei(lines.length(), index => {
-    parse_line(
-      lines[index],
-      literal,
-      lead,
-      full,
-      index < lines.length() - 1 || text.has_suffix("\n"),
-    )
-  })
+  let parsed : Array[InputLine] = []
+  let mut offset = 0
+  for line in text.split("\n") {
+    if offset == text.length() {
+      break
+    }
+    offset += line.length()
+    parsed.push(parse_line(line, literal, lead, full, offset < text.length()))
+    offset += 1
+  }
   let mut other_indent = 0
   let mut tabs = false
   let mut index = 0
@@ -196,13 +186,13 @@ pub fn format(
     if !first.eligible {
       if first.indent > first.prefix_indent || !first.body.is_empty() {
         put_spaces(output, 0, first.prefix_indent, tabs)
-        output.write_string(first.copy_prefix)
+        output.write_stringview(first.copy_prefix)
         if !first.body.is_empty() {
           let column = first.prefix_indent + first.copy_prefix.length()
           put_spaces(output, column, first.indent - column, tabs)
         }
       }
-      output.write_string(first.body)
+      output.write_stringview(first.body)
       if first.copy_newline {
         output.write_char('\n')
       }
@@ -246,17 +236,16 @@ pub fn format(
       pending.append(words(next.body, next.indent, uniform))
       index += 1
     }
-    output.write_string(
-      paragraph(
-        pending,
-        first.indent,
-        width,
-        goal,
-        tabs,
-        other_indent=Some(other_indent),
-        prefix=literal,
-        prefix_indent=first.prefix_indent,
-      ),
+    paragraph(
+      pending,
+      first.indent,
+      width,
+      goal,
+      tabs,
+      other_indent~,
+      prefix=literal,
+      prefix_indent=first.prefix_indent,
+      output~,
     )
   }
   @bytere.bytes(output.to_string())
@@ -264,18 +253,18 @@ pub fn format(
 
 ///|
 priv struct InputLine {
-  body : String
+  body : StringView
   indent : Int32
   prefix_indent : Int32
   prefix_tabs : Bool
   eligible : Bool
-  copy_prefix : String
+  copy_prefix : StringView
   copy_newline : Bool
 }
 
 ///|
 fn parse_line(
-  line : String,
+  line : StringView,
   prefix : String,
   lead : Int32,
   full : Int32,
@@ -323,12 +312,12 @@ fn parse_line(
     column >= prefix_indent + full &&
     index < line.length()
   {
-    body: line[index:].to_owned(),
+    body: line[index:],
     indent: column,
     prefix_indent,
     prefix_tabs: tabs,
     eligible,
-    copy_prefix: prefix[:matched].to_owned(),
+    copy_prefix: prefix[:matched],
     copy_newline: terminated ||
     (index == line.length() && column >= prefix_indent + prefix.length()),
   }

@@ -1,20 +1,22 @@
 # realpath
 
-Resolve and normalize paths through MoonX.
-
-Readlink also uses this command's physical and lexical resolver for its canonicalization modes.
+Print normalized paths, resolving symbolic links by default.
 
 ## Usage
 
 ```sh
-moonx cli/realpath existing.txt
+# Resolve an existing path
+moonx cli/realpath -e .
 
+# Resolve a path before creating it
 moonx cli/realpath -m missing/path
 
-moonx cli/realpath --relative-to=. existing.txt
+# Print a path relative to the current directory
+moonx cli/realpath --relative-to=. src/main.mbt
 ```
 
-With `-L`, `link/../file` removes `link/..` before expanding links. With `-P`, a link to `dir/child` makes the same operand resolve to `dir/file`. The last of `-L`, `-P` and `-s` applies to operands and relative bases.
+The default `-E` allows a missing last component. Use `-e` to require the
+entire path or `-m` to allow missing parents.
 
 ## Common options
 
@@ -23,22 +25,20 @@ With `-L`, `link/../file` removes `link/..` before expanding links. With `-P`, a
 
 | Option | Description |
 | --- | --- |
-| `-e`, `--canonicalize-existing` | require every component to exist |
-| `-m`, `--canonicalize-missing` | allow missing or non-directory components |
-| `-s`, `--strip` | do not expand symbolic links |
-| `-z`, `--zero` | terminate output with NUL |
-| `--relative-to VALUE` | print relative to DIR |
+| `-e`, `--canonicalize-existing` | Require every component to exist. |
+| `-m`, `--canonicalize-missing` | Allow missing or non-directory components. |
+| `-s`, `--strip` | Do not expand symbolic links. |
+| `-z`, `--zero` | Terminate output with NUL. |
+| `--relative-to VALUE` | Print relative to DIR. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-L`, `--logical` | Fold .. before resolving symbolic links. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Physical resolution requires readable link targets. Lexical mode does not establish physical containment.
+- `-P` resolves links before processing `..`, `-L` handles `..` first and `-s`
+  skips link resolution. The last mode wins.
+- Lexical normalization alone cannot establish physical containment.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

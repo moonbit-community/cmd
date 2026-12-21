@@ -29,14 +29,42 @@ priv enum Tree {
 priv struct Parser {
   scalar_sets : Array[ScalarSet]?
   source : String
-  extended : Bool
-  emacs : Bool
-  grep_syntax : Bool
+  grammar : Grammar
   ignore_case : Bool
   mut index : Int32
-  closed : Array[Bool]
+  mut groups : Int32
+  mut available : Int32
   mut backreferences : Bool
   mut depth : Int32
+}
+
+///|
+fn Parser::new(
+  source : String,
+  grammar : Grammar,
+  ignore_case : Bool,
+  scalar_sets? : Array[ScalarSet],
+) -> Parser {
+  {
+    source,
+    scalar_sets,
+    grammar,
+    ignore_case,
+    index: 0,
+    groups: 0,
+    available: 0,
+    backreferences: false,
+    depth: 0,
+  }
+}
+
+///|
+fn Parser::parse(self : Parser) -> Tree raise PatternError {
+  let tree = self.expression()
+  guard self.index == self.source.length() else {
+    raise PatternError("unmatched closing parenthesis")
+  }
+  tree
 }
 
 ///|
@@ -45,41 +73,53 @@ fn Parser::code(self : Parser, index : Int32) -> Int32 {
 }
 
 ///|
-fn Parser::operator(self : Parser, code : Int32) -> Bool {
-  if self.emacs && (code == 123 || code == 125) {
-    return false
+fn Parser::operator_width(self : Parser, code : Int32) -> Int32 {
+  guard self.index < self.source.length() else { return 0 }
+  let c = self.code(self.index)
+  if code == 124 && c == 10 && self.grammar.newline_alt {
+    return 1
   }
-  self.index < self.source.length() &&
-  (if self.extended || code == 42 || (self.emacs && (code == 43 || code == 63)) {
-    self.code(self.index) == code
-  } else {
-    self.code(self.index) == 92 &&
-    self.index + 1 < self.source.length() &&
-    self.code(self.index + 1) == code
-  })
+  let spelling = match code {
+    40 | 41 => self.grammar.groups
+    123 | 125 => self.grammar.intervals
+    124 => self.grammar.alternation
+    43 | 63 => self.grammar.plus_question
+    _ => Plain
+  }
+  match spelling {
+    Plain if c == code => 1
+    Escaped if c == 92 &&
+      self.index + 1 < self.source.length() &&
+      self.code(self.index + 1) == code => 2
+    _ => 0
+  }
+}
+
+///|
+fn Parser::operator(self : Parser, code : Int32) -> Bool {
+  self.operator_width(code) != 0
 }
 
 ///|
 fn Parser::take(self : Parser, code : Int32) -> Bool {
-  if !self.operator(code) {
-    return false
-  }
-  self.index += if self.extended ||
-    code == 42 ||
-    (self.emacs && (code == 43 || code == 63)) {
-    1
-  } else {
-    2
-  }
-  true
+  let width = self.operator_width(code)
+  self.index += width
+  width != 0
 }
 
 ///|
 fn Parser::expression(self : Parser) -> Tree raise PatternError {
+  let before = self.available
   let branches = [self.sequence()]
+  let mut completed = self.available
   while self.take(124) {
+    if self.grammar.gnu_compile {
+      self.available = before
+    }
     branches.push(self.sequence())
+    completed = completed | self.available
   }
+  self.available = completed
   if branches.length() == 1 {
     branches[0]
   } else {
@@ -92,9 +132,40 @@ fn Parser::sequence(self : Parser) -> Tree raise PatternError {
   let parts : Array[Tree] = []
   while self.index < self.source.length() &&
         !self.operator(124) &&
-        !(self.operator(41) &&
-        (!self.extended || !self.grep_syntax || self.depth > 0)) {
-    let mut item = self.atom(parts.is_empty())
+        !(self.operator(41) && (!self.grammar.ordinary_close || self.depth > 0)) {
+    let mut item = if self.operator(42) ||
+      self.operator(43) ||
+      self.operator(63) ||
+      self.operator(123) {
+      let code = if self.code(self.index) == 92 {
+        self.code(self.index + 1)
+      } else {
+        self.code(self.index)
+      }
+      let rule = match code {
+        42 => self.grammar.leading_star
+        123 => self.grammar.leading_interval
+        _ => self.grammar.leading_plus
+      }
+      ignore(self.take(code))
+      match rule {
+        Reject =>
+          raise PatternError("repetition operator has no preceding expression")
+        Ignore => {
+          // GNU egrep resumes inside the same atom after a leading repeat.
+          // A closing parenthesis there is an ordinary character.
+          guard self.take(41) else { continue }
+          self.literal(41)
+        }
+        Literal => self.literal(code)
+      }
+    } else {
+      self.atom(parts.is_empty())
+    }
+    if self.grammar.gnu_compile && item is Assert(_) {
+      parts.push(item)
+      continue
+    }
     while true {
       if self.take(42) {
         item = Repeat(item, 0, None)
@@ -103,18 +174,26 @@ fn Parser::sequence(self : Parser) -> Tree raise PatternError {
       } else if self.take(63) {
         item = Repeat(item, 0, Some(1))
       } else if self.operator(123) {
-        let saved = self.index
         ignore(self.take(123))
+        let after_open = self.index
         if self.interval() is Some((minimum, maximum)) {
           item = Repeat(item, minimum, maximum)
-        } else if self.grep_syntax && self.extended {
-          self.index = saved
-          break
+        } else if self.grammar.literal_bad_interval {
+          self.index = after_open
+          parts.push(item)
+          item = self.literal(123)
+          continue
+        } else if self.grammar.gnu_compile && self.index == self.source.length() {
+          raise PatternError("unmatched interval opening")
         } else {
           raise PatternError("invalid repetition interval")
         }
       } else {
         break
+      }
+      if self.grammar.strict_basic_dup &&
+        (self.operator(42) || self.operator(123)) {
+        raise PatternError("repetition operator has no preceding expression")
       }
     }
     parts.push(item)
@@ -149,7 +228,77 @@ fn Parser::number(self : Parser) -> Int32? raise PatternError {
 }
 
 ///|
+priv enum IntervalBound {
+  Valid(Int32?)
+  Malformed
+}
+
+///|
+/// GNU scans to the next comma or closing brace before deciding whether an
+/// invalid interval is literal. End of input has a distinct diagnostic.
+fn Parser::interval_bound(self : Parser) -> IntervalBound {
+  let mut result : IntervalBound = Valid(None)
+  while self.index < self.source.length() && !self.operator(125) {
+    let before = self.index
+    let mut c = self.next_code()
+    let escaped = c == 92 && self.index < self.source.length()
+    if escaped {
+      c = self.next_code()
+    }
+    if c == 44 {
+      self.index = before
+      break
+    }
+    result = match result {
+      Valid(value) if c >= 48 &&
+        c <= 57 &&
+        (!escaped || c == 48 || !self.grammar.backrefs) =>
+        Valid(Some((value.unwrap_or(0) * 10 + c - 48).min(32768)))
+      _ => Malformed
+    }
+  }
+  if self.index == self.source.length() {
+    Malformed
+  } else {
+    result
+  }
+}
+
+///|
+fn Parser::gnu_interval(self : Parser) -> (Int32, Int32?)? raise PatternError {
+  guard self.interval_bound() is Valid(first) else { return None }
+  let maximum = if self.take(125) {
+    guard first is Some(_) else {
+      raise PatternError("empty repetition interval")
+    }
+    first
+  } else {
+    // interval_bound stopped at a comma, possibly escaped.
+    if self.code(self.index) == 92 {
+      self.index += 1
+    }
+    self.index += 1
+    guard self.interval_bound() is Valid(last) else { return None }
+    guard self.take(125) else {
+      raise PatternError("invalid repetition interval")
+    }
+    last
+  }
+  let minimum = first.unwrap_or(0)
+  if maximum is Some(limit) && limit < minimum {
+    raise PatternError("reversed repetition interval")
+  }
+  if maximum.unwrap_or(minimum) > 32767 {
+    raise PatternError("repetition interval exceeds 32767")
+  }
+  Some((minimum, maximum))
+}
+
+///|
 fn Parser::interval(self : Parser) -> (Int32, Int32?)? raise PatternError {
+  if self.grammar.gnu_compile {
+    return self.gnu_interval()
+  }
   let first = self.number()
   let comma = self.index < self.source.length() && self.code(self.index) == 44
   if first is None && !comma {
@@ -177,76 +326,76 @@ fn Parser::interval(self : Parser) -> (Int32, Int32?)? raise PatternError {
 ///|
 fn Parser::atom(self : Parser, first : Bool) -> Tree raise PatternError {
   if self.take(40) {
-    let group = self.closed.length()
-    self.closed.push(false)
+    let group = self.groups
+    self.groups += 1
     self.depth += 1
     let inner = self.expression()
     guard self.take(41) else {
       raise PatternError("unmatched opening parenthesis")
     }
     self.depth -= 1
-    self.closed[group] = true
+    if group < 9 {
+      self.available = self.available | (1 << group)
+    }
     return Capture(group, inner)
   }
   let c = self.next_code()
   match c {
-    46 => if self.emacs { Class(Array::makei(256, c => c != 10)) } else { Any }
+    46 =>
+      match self.grammar.dot {
+        AnyChar => Any
+        ExceptNewline => self.make_class([Range('\n', '\n')], true)
+        ExceptNul => self.make_class([Range('\u0000', '\u0000')], true)
+      }
     91 => self.bracket()
-    94 if self.extended || first =>
-      Assert(if self.emacs { LineBegin } else { Begin })
-    36 if self.extended ||
+    94 if self.grammar.independent_anchors || first =>
+      Assert(if self.grammar.line_anchors { LineBegin } else { Begin })
+    36 if self.grammar.independent_anchors ||
       self.index == self.source.length() ||
       self.operator(124) ||
-      self.operator(41) => Assert(if self.emacs { LineEnd } else { End })
+      self.operator(41) =>
+      Assert(if self.grammar.line_anchors { LineEnd } else { End })
     92 => {
       guard self.index < self.source.length() else {
         raise PatternError("trailing backslash in regular expression")
       }
       let escaped = self.next_code()
       match escaped {
-        49..<=57 => {
+        49..<=57 if self.grammar.backrefs => {
           let group = escaped - 49
-          guard group < self.closed.length() && self.closed[group] else {
+          guard (self.available & (1 << group)) != 0 else {
             raise PatternError("invalid backreference")
           }
           self.backreferences = true
           Reference(group)
         }
+        _ if !self.grammar.gnu_escapes => self.literal(escaped)
         60 => Assert(WordBegin)
         62 => Assert(WordEnd)
         98 => Assert(WordBoundary)
         66 => Assert(NotWordBoundary)
         96 => Assert(Begin)
         39 => Assert(End)
-        119 => self.make_class([Named("word")], false)
-        87 => self.make_class([Named("word")], true)
-        115 => self.make_class([Named("space")], false)
-        83 => self.make_class([Named("space")], true)
-        43 | 63 | 123 if !self.extended && !self.emacs =>
-          raise PatternError("repetition operator has no preceding expression")
+        119 => self.make_class([Named(Word)], false)
+        87 => self.make_class([Named(Word)], true)
+        115 => self.make_class([Named(Space)], false)
+        83 => self.make_class([Named(Space)], true)
         _ => self.literal(escaped)
       }
     }
-    42 if !self.extended && first => self.literal(c)
-    42 | 43 | 63 if self.extended =>
-      raise PatternError("repetition operator has no preceding expression")
-    123 if self.extended && !self.grep_syntax =>
-      raise PatternError("repetition operator has no preceding expression")
-    _ => {
-      guard self.scalar_sets is Some(_) || c <= 255 else {
-        raise PatternError("regular expression requires a byte string")
-      }
-      self.literal(c)
-    }
+    _ => self.literal(c)
   }
 }
 
 ///|
-fn Parser::literal(self : Parser, code : Int32) -> Tree {
+fn Parser::literal(self : Parser, code : Int32) -> Tree raise PatternError {
   if self.scalar_sets is Some(sets) {
     let c = code.unsafe_to_char()
     sets.push(ScalarSet::new([Range(c, c)], self.ignore_case, false))
     return Literal(sets.length() - 1)
+  }
+  guard code <= 255 else {
+    raise PatternError("regular expression requires a byte string")
   }
   if self.ignore_case &&
     ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) {
@@ -267,42 +416,64 @@ fn ascii_fold(code : Int32) -> Int32 {
 }
 
 ///|
-fn byte_class(name : String) -> Array[Bool] raise PatternError {
-  guard name
-    is ("alnum"
-    | "alpha"
-    | "blank"
-    | "cntrl"
-    | "digit"
-    | "graph"
-    | "lower"
-    | "print"
-    | "punct"
-    | "space"
-    | "upper"
-    | "xdigit"
-    | "word") else {
-    raise PatternError("invalid character class name")
+priv enum CharacterClass {
+  Alnum
+  Alpha
+  Blank
+  Cntrl
+  Digit
+  Graph
+  Lower
+  Print
+  Punct
+  Space
+  Upper
+  Xdigit
+  Word
+}
+
+///|
+fn CharacterClass::parse(
+  name : StringView,
+  gnu : Bool,
+) -> CharacterClass raise PatternError {
+  match name {
+    "alnum" => Alnum
+    "alpha" => Alpha
+    "blank" => Blank
+    "cntrl" => Cntrl
+    "digit" => Digit
+    "graph" => Graph
+    "lower" => Lower
+    "print" => Print
+    "punct" => Punct
+    "space" => Space
+    "upper" => Upper
+    "xdigit" => Xdigit
+    "word" if !gnu => Word
+    _ => raise PatternError("invalid character class name")
   }
-  Array::makei(256, c => {
-    let alpha = (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
-    let digit = c >= 48 && c <= 57
-    match name {
-      "alnum" => alpha || digit
-      "alpha" => alpha
-      "blank" => c == 9 || c == 32
-      "cntrl" => c < 32 || c == 127
-      "digit" => digit
-      "graph" => c >= 33 && c <= 126
-      "lower" => c >= 97 && c <= 122
-      "print" => c >= 32 && c <= 126
-      "punct" => c >= 33 && c <= 126 && !alpha && !digit
-      "space" => c == 32 || (c >= 9 && c <= 13)
-      "upper" => c >= 65 && c <= 90
-      "xdigit" => digit || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
-      _ => alpha || digit || c == 95
-    }
-  })
+}
+
+///|
+fn CharacterClass::matches_byte(self : CharacterClass, c : Int32) -> Bool {
+  let alpha = (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+  let digit = c >= 48 && c <= 57
+  match self {
+    Alnum => alpha || digit
+    Alpha => alpha
+    Blank => c == 9 || c == 32
+    Cntrl => c < 32 || c == 127
+    Digit => digit
+    Graph => c >= 33 && c <= 126
+    Lower => c >= 97 && c <= 122
+    Print => c >= 32 && c <= 126
+    Punct => c >= 33 && c <= 126 && !alpha && !digit
+    Space => c == 32 || (c >= 9 && c <= 13)
+    Upper => c >= 65 && c <= 90
+    Xdigit => digit || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
+    Word => alpha || digit || c == 95
+  }
 }
 
 ///|
@@ -314,11 +485,17 @@ fn Parser::next_code(self : Parser) -> Int32 {
 
 ///|
 fn Parser::bracket_item(self : Parser) -> ScalarTerm raise PatternError {
-  let c = self.next_code()
-  if !self.emacs &&
-    c == 91 &&
+  let mut c = self.next_code()
+  if c == 92 &&
+    self.grammar.bracket_escapes &&
+    self.index < self.source.length() {
+    c = self.next_code()
+  } else if c == 91 &&
     self.index < self.source.length() &&
-    self.code(self.index) is (58 | 46 | 61) {
+    (
+      (self.code(self.index) == 58 && self.grammar.named_classes) ||
+      (self.code(self.index) is (46 | 61) && self.grammar.collating_elements)
+    ) {
     let marker = self.next_code()
     let begin = self.index
     while self.index + 1 < self.source.length() &&
@@ -331,23 +508,7 @@ fn Parser::bracket_item(self : Parser) -> ScalarTerm raise PatternError {
     let name = self.source[begin:self.index]
     self.index += 2
     if marker == 58 {
-      guard name
-        is ("alnum"
-        | "alpha"
-        | "blank"
-        | "cntrl"
-        | "digit"
-        | "graph"
-        | "lower"
-        | "print"
-        | "punct"
-        | "space"
-        | "upper"
-        | "xdigit"
-        | "word") else {
-        raise PatternError("invalid character class name")
-      }
-      return Named(name.to_owned())
+      return Named(CharacterClass::parse(name, self.grammar.gnu_compile))
     }
     guard name.iter().next() is Some(ch) &&
       name.length() == ch.utf16_len() &&
@@ -371,7 +532,7 @@ fn Parser::make_class(
   self : Parser,
   terms : Array[ScalarTerm],
   negated : Bool,
-) -> Tree raise PatternError {
+) -> Tree {
   if self.scalar_sets is Some(sets) {
     sets.push(ScalarSet::new(terms, self.ignore_case, negated))
     return Literal(sets.length() - 1)
@@ -383,12 +544,12 @@ fn Parser::make_class(
         for c in a.to_int()..<=b.to_int() {
           members[c] = true
         }
-      Named(name) => {
-        let class = byte_class(name)
+      Named(kind) =>
         for i in 0..<256 {
-          members[i] = members[i] || class[i]
+          if kind.matches_byte(i) {
+            members[i] = true
+          }
         }
-      }
     }
   }
   if self.ignore_case {
@@ -407,11 +568,21 @@ fn Parser::bracket(self : Parser) -> Tree raise PatternError {
   if negated {
     self.index += 1
   }
+  if self.grammar.gnu_compile && self.index == self.source.length() {
+    raise PatternError("invalid regular expression")
+  }
   let terms = []
   while self.index < self.source.length() {
     if self.code(self.index) == 93 && !terms.is_empty() {
       self.index += 1
       return self.make_class(terms, negated)
+    }
+    if self.grammar.gnu_compile &&
+      self.code(self.index) == 45 &&
+      !terms.is_empty() &&
+      self.index + 1 < self.source.length() &&
+      self.code(self.index + 1) != 93 {
+      raise PatternError("invalid bracket range")
     }
     let item = self.bracket_item()
     if self.index + 1 < self.source.length() &&
@@ -421,7 +592,7 @@ fn Parser::bracket(self : Parser) -> Tree raise PatternError {
       let right = self.bracket_item()
       guard item is Range(a, _) &&
         right is Range(b, _) &&
-        (a <= b || self.emacs) else {
+        (a <= b || self.grammar.empty_ranges) else {
         raise PatternError("invalid bracket range")
       }
       if self.scalar_sets is Some(_) && (!a.is_ascii() || !b.is_ascii()) {

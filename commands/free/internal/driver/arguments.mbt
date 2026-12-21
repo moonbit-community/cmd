@@ -90,7 +90,7 @@ fn arguments(args : ArrayView[String], posix~ : Bool) -> Request {
   let mut interval = None
   let mut count = None
   let mut action = None
-  let operands = @cli.scan_gnu_options(args, option_specs(), posix~, (
+  let operands = @args.scan_gnu_options(args, option_specs(), posix~, (
     name,
     value,
   ) => {
@@ -134,7 +134,7 @@ fn arguments(args : ArrayView[String], posix~ : Bool) -> Request {
     }
     action is Some(_)
   }) catch {
-    @cli.CliError(message~, ..) => return Usage(Some(message))
+    CliError(message~, ..) => return Usage(Some(message))
   }
   if action is Some(request) {
     return request

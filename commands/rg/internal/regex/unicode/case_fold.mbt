@@ -40,21 +40,10 @@ fn fold_table() -> FoldTable {
 }
 
 ///|
-fn fold_index(t : FoldTable, c : Int32) -> Int32? {
-  let mut lo = 0
-  let mut hi = t.keys.length()
-  while lo < hi {
-    let mid = lo + (hi - lo) / 2
-    let k = t.keys[mid]
-    if k == c {
-      return Some(mid)
-    } else if k < c {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
+fn FoldTable::lower_bound(self : FoldTable, start : Int32) -> Int32 {
+  match self.keys.binary_search(start) {
+    Ok(i) | Err(i) => i
   }
-  None
 }
 
 ///|
@@ -62,9 +51,9 @@ fn fold_index(t : FoldTable, c : Int32) -> Int32? {
 /// (excluding `c` itself).
 pub fn simple_fold(c : Int32) -> Array[Int32] {
   let t = fold_table()
-  match fold_index(t, c) {
-    None => []
-    Some(i) => t.values[t.starts[i]:t.starts[i + 1]].to_owned()
+  match t.keys.binary_search(c) {
+    Err(_) => []
+    Ok(i) => t.values[t.starts[i]:t.starts[i + 1]].to_owned()
   }
 }
 
@@ -73,20 +62,8 @@ pub fn simple_fold(c : Int32) -> Array[Int32] {
 /// folding mapping.
 pub fn fold_overlaps(start : Int32, end : Int32) -> Bool {
   let t = fold_table()
-  let mut lo = 0
-  let mut hi = t.keys.length()
-  while lo < hi {
-    let mid = lo + (hi - lo) / 2
-    let k = t.keys[mid]
-    if k >= start && k <= end {
-      return true
-    } else if k > end {
-      hi = mid
-    } else {
-      lo = mid + 1
-    }
-  }
-  false
+  let i = t.lower_bound(start)
+  i < t.keys.length() && t.keys[i] <= end
 }
 
 ///|
@@ -98,17 +75,7 @@ pub fn each_fold_in_range(
   f : (Int32, ArrayView[Int32]) -> Unit,
 ) -> Unit {
   let t = fold_table()
-  // find first key >= start
-  let mut lo = 0
-  let mut hi = t.keys.length()
-  while lo < hi {
-    let mid = lo + (hi - lo) / 2
-    if t.keys[mid] < start {
-      lo = mid + 1
-    } else {
-      hi = mid
-    }
-  }
+  let lo = t.lower_bound(start)
   for i = lo; i < t.keys.length() && t.keys[i] <= end; i = i + 1 {
     f(t.keys[i], t.values[t.starts[i]:t.starts[i + 1]])
   }

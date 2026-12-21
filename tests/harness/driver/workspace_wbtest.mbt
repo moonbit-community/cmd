@@ -1,7 +1,7 @@
 ///|
 async test "workspace discovery resolves nested module and runner working directories" {
   let temporary = @fs.tmpdir(prefix="mooncmd-workspace-root")
-  defer (@fs.rmdir(temporary, recursive=true) catch { _ => () })
+  defer (@fs.remove(temporary, recursive=true) catch { _ => () })
   let root = @fs.realpath(temporary)
   for
     directory in [
@@ -9,8 +9,8 @@ async test "workspace discovery resolves nested module and runner working direct
     ] {
     @fs.mkdir(root + "/" + directory, recursive=true)
   }
-  @fs.write_file(root + "/moon.work", "members = []")
-  @fs.write_file(root + "/tests/moon.mod", "name = \"test/workspace\"")
+  @fs.write_text(root + "/moon.work", "members = []")
+  @fs.write_text(root + "/tests/moon.mod", "name = \"test/workspace\"")
   for
     directory in [
       root,
@@ -33,13 +33,13 @@ async test "workspace discovery resolves nested module and runner working direct
 ///|
 async test "workspace inputs preserve caller paths and default outputs stay explicit" {
   let temporary = @fs.tmpdir(prefix="mooncmd-workspace-paths")
-  defer (@fs.rmdir(temporary, recursive=true) catch { _ => () })
+  defer (@fs.remove(temporary, recursive=true) catch { _ => () })
   let root = @fs.realpath(temporary)
   let caller = root + "/tests/harness/driver"
   @fs.mkdir(caller, recursive=true)
   @fs.mkdir(root + "/_build/native", recursive=true)
-  @fs.write_file(root + "/tests/cases.json", "{}")
-  @fs.write_file(caller + "/local.json", "{}")
+  @fs.write_text(root + "/tests/cases.json", "{}")
+  @fs.write_text(caller + "/local.json", "{}")
   let cases_path = @fs.realpath(root + "/tests/cases.json")
   let local_path = @fs.realpath(caller + "/local.json")
   let native_path = @fs.realpath(root + "/_build/native")
@@ -65,24 +65,30 @@ async test "workspace inputs preserve caller paths and default outputs stay expl
 async test "cohort selection requires its unique typed registry owner" {
   let root = workspace_root()
   let registry = @catalog.load(workspace_path(root, "tests/cases/index.json"))
-  let fixtures = registered_cohort_cases(registry)
+  let owners = @catalog.validate(registry)
+  let fixtures = registered_cohort_cases(owners)
   assert_eq(fixtures.length(), @scenarios.cohort_cases().length())
-  for fixture in fixtures {
-    let reports = []
-    append_scenario_reports(reports, fixture, {
-      ..@harness.suite_report("cohort:" + fixture.id, "wasm", 0L, []),
-      command: fixture.command,
-    })
-    assert_eq(@harness.result_integrity_errors([fixture], reports), [])
-  }
-  let removed = {
-    ..registry,
-    entries: registry.entries.filter(entry => {
-      entry.source != "tests/scenarios/cohorts.mbt::compat-catalog"
-    }),
-  }
+  let https = fixtures
+    .iter()
+    .find_first(item => item.id == "compat-https")
+    .unwrap()
+  assert_eq(https.host_platforms, Some(["posix"]))
+  let catalog = owners["cohort:compat-catalog"]
+  owners["cohort:compat-catalog"] = { ..catalog, platforms: ["excluded"], }
+  let excluded = registered_cohort_cases(owners)
+    .iter()
+    .find_first(item => item.id == "compat-catalog")
+    .unwrap()
+  let skipped = @scenarios.execute_cohort(
+    excluded, "missing", "wasm", root, "missing",
+  )
+  assert_eq(skipped.result, "skip")
+  assert_eq(skipped.stage, "platform")
+  assert_eq(skipped.observations, [])
+  assert_eq(@harness.result_integrity_errors([excluded], [skipped]), [])
+  owners.remove("cohort:compat-catalog")
   let refused = try {
-    ignore(registered_cohort_cases(removed))
+    ignore(registered_cohort_cases(owners))
     false
   } catch {
     error => error.to_string().contains("registered typed binding")
@@ -97,21 +103,13 @@ async test "declared differential cases require oracle bindings on every host" {
   let fixtures = @harness.load_cases(
     workspace_path(root, "tests/cases/manifest.json"),
   )
-  require_oracle_bindings(fixtures, registry)
+  let owners = @catalog.validate(registry, workspace_cases=fixtures)
+  assert_false(oracle_profiles(fixtures, owners).is_empty())
   let differential = fixtures.filter(fixture => fixture.oracle == Some(true))
   assert_false(differential.is_empty())
   let fixture = differential[0]
-  let missing = {
-    ..registry,
-    entries: registry.entries.map(entry => {
-      if entry.case_id == fixture.id || entry.aliases.contains(fixture.id) {
-        { ..entry, oracle_profile: "", }
-      } else {
-        entry
-      }
-    }),
-  }
-  try require_oracle_bindings([fixture], missing) catch {
+  owners[fixture.id] = { ..owners[fixture.id], oracle_profile: "", }
+  try oracle_profiles([fixture], owners) catch {
     Failure(message) =>
       assert_true(message.contains("registered oracle profile"))
   } noraise {

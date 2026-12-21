@@ -12,8 +12,7 @@ pub(all) enum Prefilter {
   ByteSet(@memchr.ByteSetFinder)
   /// A single literal of length >= 2.
   Substr(@memchr.Finder)
-  /// Several literals (at most `@memchr.teddy_max_literals`), found with
-  /// the Teddy SIMD algorithm.
+  /// Several literals found with the Teddy SIMD algorithm.
   Teddy(@memchr.Teddy)
   /// Several literals, bucketed by their first byte in priority order.
   /// Candidates are found with a SIMD pair-set filter when possible, else
@@ -74,7 +73,7 @@ pub fn Prefilter::new(lits : Array[Bytes]) -> Prefilter? {
       },
     )
   }
-  if @memchr.Teddy::new(lits.map(l => l.to_fixedarray())) is Some(t) {
+  if @memchr.Teddy::from_bytes(lits) is Some(t) {
     return Some(Teddy(t))
   }
   let buckets : Array[Array[FixedArray[Byte]]] = Array::makei(256, _ => [])
@@ -282,7 +281,7 @@ pub fn span_end(sp : Int64) -> Int32 {
 
 ///|
 /// Returns the start of the next candidate in `hay[start:end]`, or `-1`.
-fn Prefilter::find_start(
+pub fn Prefilter::find_start(
   self : Prefilter,
   hay : FixedArray[Byte],
   start : Int32,

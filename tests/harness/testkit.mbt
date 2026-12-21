@@ -71,39 +71,12 @@ pub async fn run(
 
 ///|
 pub fn bytes_equal(left : Bytes, right : Bytes) -> Bool {
-  if left.length() != right.length() {
-    return false
-  }
-  for index, byte in left {
-    if byte != right[index] {
-      return false
-    }
-  }
-  true
+  left == right
 }
 
 ///|
 pub fn contains_bytes(haystack : Bytes, needle : String) -> Bool {
-  let needle = @utf8.encode(needle)
-  if needle.length() == 0 {
-    return true
-  }
-  if needle.length() > haystack.length() {
-    return false
-  }
-  for start = 0; start <= haystack.length() - needle.length(); start = start + 1 {
-    let mut matches = true
-    for offset = 0; offset < needle.length(); offset = offset + 1 {
-      if haystack[start + offset] != needle[offset] {
-        matches = false
-        break
-      }
-    }
-    if matches {
-      return true
-    }
-  }
-  false
+  haystack.find(@utf8.encode(needle)) is Some(_)
 }
 
 ///|

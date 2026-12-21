@@ -1,20 +1,22 @@
 # make
 
-Build targets from makefiles through MoonX.
+Build targets by evaluating makefile rules and running recipes.
 
 ## Usage
 
 ```sh
+# Build the default goal
 moonx cli/make
 
-moonx cli/make -f Buildfile -j 2 all
-
+# Show the recipes for a target
 moonx cli/make -n all
 
-moonx cli/make -f defaults.mk --makefile=Buildfile all
+# Build independent targets with two job slots
+moonx cli/make -f Buildfile -j 2 all
 ```
 
-Evaluate supported rules and variables, check dependencies and execute recipes through the owned shell. -j schedules ready recipe chains.
+With no target, build the default goal. Use `-f` for a specific makefile or `-f -`
+for standard input. Jobs run serially unless `-j` selects parallel execution.
 
 ## Common options
 
@@ -24,22 +26,28 @@ Evaluate supported rules and variables, check dependencies and execute recipes t
 | Option | Description |
 | --- | --- |
 | `-f VALUE`, `--file VALUE`, `--makefile VALUE` | Select a makefile. |
-| `-C VALUE` | Change working directory. |
+| `-C VALUE`, `--directory VALUE` | Change working directory. |
 | `-n`, `--just-print`, `--dry-run`, `--recon` | Print recipes; recursive and `+` recipes still execute. |
 | `-B`, `--always-make` | Force rebuilding. |
 | `-j[VALUE]`, `--jobs[=VALUE]` | Run up to N recipe chains; bare -j allows all ready targets. Default: `1`. |
 | `-k`, `--keep-going` | Continue independent targets after failures. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-v` | Show the version. |
+| `--version`, `-v` | Show the package version. |
+| `-I VALUE`, `--include-dir VALUE` | Search DIR for included makefiles. Use -I- to reset the search path. |
+| `-E VALUE`, `--eval VALUE` | Read TEXT as makefile syntax before the makefiles. |
+| `-q`, `--question` | Return 1 if a recipe needs to run. Recursive and + lines still run. |
+| `--trace` | Report why a recipe runs. |
+| `-t`, `--touch` | Run recursive lines and create missing targets for skipped ordinary recipes. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Repeated `-f` options read makefiles into the same build in argument order. `-f -` reads standard input. `--no-silent` restores recipe echoing after `-s`, and `-S` turns off `-k`.
+- `-q` exits with `0` when up to date, `1` for pending work and `2` for an
+  error. Recursive recipes and lines marked `+` can still run with `-n` or
+  `-q`.
+- `-C` changes directories before reading makefiles. Relative includes search
+  the working directory and explicit include paths.
+- External commands need launcher permission. Automatic makefile rebuilding and
+  the full GNU built-in rule database are unavailable.
 
-- Recipes, prerequisites and variable assignments accept GNU text and filename functions such as `$(sort $(SOURCES))`, `$(patsubst %.c,%.o,$(SOURCES))` and `$(wordlist 1,3,$(SOURCES))`. `if`, `and`, `or` and `foreach` expand only the arguments required by the operation.
-- -n can still execute recursive and plus-prefixed recipes. External commands require launcher permission; unsupported submake jobserver inheritance falls back to serial execution.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

@@ -1,6 +1,6 @@
 name = "cli/readlink"
 
-version = "0.1.1"
+version = "0.1.4"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Resolve paths using GNU readlink canonicalization modes."
 
 import {
-  "cli/core@0.11.60",
+  "cli/core@0.11.94",
 }

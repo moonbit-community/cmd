@@ -11,7 +11,7 @@ async test "vector counters agree with scalar counting for all bytes and boundar
       if byte == b'\n' {
         lines += 1L
       }
-      if is_space_byte(byte) {
+      if byte is (b' ' | b'\t' | b'\n' | b'\r' | b'\x0b' | b'\x0c') {
         in_word = false
       } else if !in_word {
         words += 1L

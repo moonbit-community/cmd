@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/shell",
-  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/env",
 }
 ----
@@ -12,15 +12,15 @@ import {
 async fn main {
   // Refresh the tool before any timed invocation; this prevents a stale
   // executable from silently ignoring changed workload declarations.
-  @shell.Cmd(
+  @process.run(
     "moon",
     [
       "build", "--target", "native", "--release", "--deny-warn", "tests/benchmark",
       "tests/harness/driver",
     ],
-    stdout=Inherit,
-    stderr=Inherit,
-  ).run()
+    accepted_exit_code=code => code == 0,
+  )
+  |> ignore
   let forwarded = @env.args()[1:].to_owned()
   let driver = @fs.realpath(
     "_build/native/release/build/mooxCLI/cmd-tests/harness/driver/driver.exe",
@@ -38,11 +38,9 @@ async fn main {
   if !forwarded.contains("--correctness-driver") {
     forwarded.append(["--correctness-driver", driver])
   }
-  let status = @shell.Cmd(
-    "./_build/native/release/build/mooxCLI/cmd-tests/benchmark/benchmark.exe",
-    forwarded,
-    stdout=Inherit,
-    stderr=Inherit,
-  ).status()
+  let status = @process.run(
+      "./_build/native/release/build/mooxCLI/cmd-tests/benchmark/benchmark.exe",
+      forwarded,
+    ).exit_code
   @env.exit(status)
 }

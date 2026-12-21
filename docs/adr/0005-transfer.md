@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-14
+Updated: 2026-12-16
 
 ## Decision
 
@@ -35,8 +35,10 @@ authentication, framing and failure effects before that transport gap closes.
   Request chunking is explicit, independent of Content-Length omission: Curl
   can suppress the field for a known-length body without changing its bytes.
   Keep the separate semantic framing map and its existing validation.
-- Default Accept-Encoding to identity and preserve content-coded bytes.
-  Lengths and Range offsets describe those bytes; no implicit decompression.
+- Preserve content-coded bytes by default. Lengths, rate limits and Range
+  offsets describe those bytes. With decoding enabled, a per-response reader
+  streams gzip members or zlib-wrapped deflate through a bounded output buffer.
+  A truncated stream fails at completion. Decoded size is tracked separately.
 - Preserve delivered prefixes. A failed Writer call has unknown partial extent,
   so completed writes are only a lower bound. Keep the primary error if flush
   or cleanup also fails.
@@ -82,6 +84,14 @@ cannot pass. Local fixture replay is separate from required Linux differential,
 three-platform development CI and exact-coordinate publication acceptance.
 
 ## Command profiles
+
+The HTTP/1 exchange accepts a direct TCP destination separately from the URL.
+This lets curl change where it connects while retaining the Host field,
+certificate identity and redirect origin. Both clients can select IP family
+and a PEM trust file. The current transport does not implement HTTP/2, HTTP/3,
+FTP, SOCKS or WARC. The public TLS interface used here lacks the full set of
+upstream client identity and cipher controls. Revisit those switches when the
+transport can enforce them. An unavailable selection produces an option error.
 
 | Concern | Curl | Wget |
 | --- | --- | --- |
@@ -368,8 +378,10 @@ The core 0.10.0 converter pins Unicode 15.0.0 mapping, derived IDNA categories,
 canonical combining classes, general categories, bidi and joining properties
 to the complete original inputs in `tests/fixtures/idna`. The pure MoonBit
 generator verifies every input hash and full mapping coverage. The published
-normalization and Punycode primitives remain implementation dependencies;
-the complete original 19,074-record Unicode NFC corpus supplies independent
+normalization and Punycode primitives remain implementation dependencies.
+Decode the ACE suffix as a view. Encode directly after the prefix in a local
+builder so a failed encode cannot expose a partial label.
+The complete original 19,074-record Unicode NFC corpus supplies independent
 expectations. The adapter preserves libidn2 2.3.7's U+19DA override, per-label
 bidi rules, known-CONTEXTO-rule policy, ContextJ checks, ACE round-trip and
 length limits, and retries the entire original host transitionally after a
@@ -429,12 +441,25 @@ Curl -O -J exclusively creates eligible 2xx/3xx server-selected names and keeps
 the first name across retries. Existing names fail unchanged. Selected 404/500
 responses use ordinary URL-derived output. With `-f`, included headers can open the destination before the status rejects the body. When waiting for a server-selected name, curl keeps included headers until the name or the first body bytes arrive.
 
+For a positive resume offset, both commands validate the 206 byte range before
+appending. [RFC 9110 §14](https://www.rfc-editor.org/rfc/rfc9110.html#section-14)
+defines case-insensitive range units and decimal positions. The transport
+checks the span against the admitted length. The command checks the body
+actually received, including chunked and close-delimited responses.
+
 Wget resumes from the actual selected file. A 206 must match Content-Range
 before writing and finish with the declared span. A 200 skips retained prefix
 bytes; a shorter complete known-length response preserves them. A 416 does not
 open transfer output; explicit -O initialization is an earlier separate effect.
 With -c --content-disposition and no -O, HEAD selects the file before GET derives
 its offset. Preserve that order and filename across retries.
+
+Wget resolves response-selected names before opening an output. Recursive
+downloads check each remote directory component and replace only regular
+files. Exclusive creation protects the selected name after a backup or
+unlink. A continued transfer cannot switch to a different response path.
+The filesystem API used by this profile cannot restore the remote modification
+time, so mirror mode uses local timestamps for subsequent conditional requests.
 
 Owned sinks close on success, failure and observable cancellation. Path-based
 retry reset does not prove inode/descriptor continuity under replacement.
@@ -452,7 +477,7 @@ remains separate from local parser and wire tests.
 
 Implementation: [wire](../../core/netops/http_wire.mbt),
 [exchange scope](../../core/netops/exchange.mbt),
-[serialization](../../core/netops/exchange_request.mbt),
+[serialization](../../core/netops/http_wire_request.mbt),
 [curl transfer](../../commands/curl/internal/download/transfer.mbt),
 [wget transfer](../../commands/wget/internal/download/transfer.mbt),
 [curl output](../../commands/curl/internal/download/transfer_sink.mbt),

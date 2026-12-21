@@ -19,7 +19,7 @@ fn kind_name(kind : @fs.FileKind) -> String {
 
 ///|
 priv enum JsonJob {
-  Node(TreeNode, Int32, Bool)
+  Node(TreeNode, Int32)
   Text(String)
   End(Int32)
 }
@@ -37,13 +37,14 @@ async fn render_json(
   let pending : Array[JsonJob] = []
   for index = roots.length() - 1; index >= 0; index = index - 1 {
     pending.push(Text(if index + 1 < roots.length() { "," + nl } else { nl }))
-    pending.push(Node(roots[index], 0, true))
+    pending.push(Node(roots[index], 0))
   }
   while pending.pop() is Some(job) {
     match job {
       Text(text) => output.write(text)
       End(depth) => output.write(pad.repeat(depth + 1) + "]}")
-      Node(node, depth, root) => {
+      Node(node, depth) => {
+        let root = depth == 0
         let indent = pad.repeat(depth + 1)
         let out = StringBuilder()
         out.write_string(
@@ -53,17 +54,32 @@ async fn render_json(
           ",\"name\":" +
           json_string(node_label(node, options, root)),
         )
-        if node.size is Some(size) {
+        if node.info is Some(lines) {
+          out.write_string(",\"info\":" + json_string(lines.join("\n")))
+        }
+        if node.detail is Target(target) {
+          out.write_string(",\"target\":" + json_string(target))
+        }
+        if node.numbers.inode is Some(inode) {
+          out.write_string(",\"inode\":\{inode}")
+        }
+        if node.numbers.device is Some(device) {
+          out.write_string(",\"dev\":\{device.to_int()}")
+        }
+        if options.show_size && node.size is Some(size) {
           out.write_string(
             ",\"size\":" +
-            (if options.size is (HumanSize | SiSize) {
-              json_string(size_text(size, options.size).trim().to_owned())
+            (if options.size_style is (HumanSize | SiSize) {
+              json_string(size_text(size, options.size_style).trim().to_owned())
             } else {
               size.to_string()
             }),
           )
         }
-        if !node.children.is_empty() {
+        if node.date_text(options) is Some(date) {
+          out.write_string(",\"time\":" + json_string(date))
+        }
+        if !node.children.is_empty() || node.detail is ListedContents {
           out.write_string(",\"contents\":[" + nl)
           pending.push(End(depth))
           for index = node.children.length() - 1; index >= 0; index = index - 1 {
@@ -76,15 +92,14 @@ async fn render_json(
                 },
               ),
             )
-            pending.push(Node(node.children[index], depth + 1, false))
+            pending.push(Node(node.children[index], depth + 1))
           }
         } else if node_note(node, options, root) is Some(note) {
           out.write_string(
             ",\"contents\":[{\"error\": " +
             json_string(note) +
             "}" +
-            nl +
-            indent +
+            (if root { nl + indent } else { pad }) +
             "]}",
           )
         } else {
@@ -128,11 +143,32 @@ fn html_escape(value : String) -> String {
 }
 
 ///|
-fn url_path(value : String) -> String {
+fn url_path(value : String, terminal~ : Bool = false) -> String {
   let out = StringBuilder()
   let hex = b"0123456789ABCDEF"
   for byte in @utf8.encode(value) {
-    if byte
+    let verbatim = if terminal {
+      byte is (b' '..<=b'~') &&
+      !(byte
+      is (b'!'
+      | b'#'
+      | b'$'
+      | b'&'
+      | b'\''
+      | b'('
+      | b')'
+      | b'*'
+      | b'+'
+      | b','
+      | b':'
+      | b';'
+      | b'='
+      | b'?'
+      | b'@'
+      | b'['
+      | b']'))
+    } else {
+      byte
       is (b'A'..<=b'Z'
       | b'a'..<=b'z'
       | b'0'..<=b'9'
@@ -140,7 +176,9 @@ fn url_path(value : String) -> String {
       | b'.'
       | b'_'
       | b'~'
-      | b'/') {
+      | b'/')
+    }
+    if verbatim {
       out.write_char(byte.to_int().unsafe_to_char())
     } else {
       out.write_char('%')
@@ -152,8 +190,10 @@ fn url_path(value : String) -> String {
 }
 
 ///|
-fn html_intro(title : String) -> String {
-  "<!DOCTYPE html>\n<html>\n<head>\n <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">\n <meta name=\"Author\" content=\"Made by 'tree'\">\n <meta name=\"GENERATOR\" content=\"cli/tree " +
+fn html_intro(title : String, charset : String) -> String {
+  "<!DOCTYPE html>\n<html>\n<head>\n <meta http-equiv=\"Content-Type\" content=\"text/html; charset=" +
+  html_escape(charset) +
+  "\">\n <meta name=\"Author\" content=\"Made by 'tree'\">\n <meta name=\"GENERATOR\" content=\"cli/tree " +
   MODULE_VERSION +
   "\">\n <title>" +
   html_escape(title) +
@@ -169,33 +209,9 @@ fn html_node_line(
   options : TreeOptions,
   base : String,
   root_path : String,
-  prefix : String,
-  last : Bool,
   root : Bool,
 ) -> String {
   let out = StringBuilder()
-  out.write_char('\t')
-  if !root && !options.no_indent {
-    out.write_string(prefix + (if last { "`-- " } else { "|-- " }))
-  }
-  if node.size is Some(size) {
-    out.write_string(
-      ("[" + size_text(size, options.size)[1:].to_owned() + "]    ").replace_all(
-        old=" ",
-        new="&nbsp;",
-      ),
-    )
-  }
-  let offset = base.has_prefix("-")
-  let host = if offset { base[1:].to_owned() } else { base }
-  let path = if offset && node.path.has_prefix(root_path) {
-    node.path[root_path.length():].to_owned()
-  } else {
-    node.path
-  }
-  let href = host +
-    url_path(path) +
-    (if node.kind == Directory { "/" } else { "" })
   out.write_string("<a")
   if options.html_colors {
     let class_name = match node.kind {
@@ -209,13 +225,23 @@ fn html_node_line(
     }
     out.write_string(" class=\"" + class_name + "\"")
   }
-  out.write_string(
-    " href=\"" +
-    html_escape(href) +
-    "\">" +
-    html_escape(node_label(node, options, root)) +
-    "</a>",
-  )
+  if node.info is Some(lines) {
+    out.write_string(" title=\"" + html_escape(lines.join("\n")) + "\"")
+  }
+  if !options.no_links {
+    let offset = base.has_prefix("-")
+    let host = if offset { base[1:].to_owned() } else { base }
+    let path = if offset && node.path.has_prefix(root_path) {
+      node.path[root_path.length():].to_owned()
+    } else {
+      node.path
+    }
+    let href = host +
+      url_path(path) +
+      (if node.kind == Directory { "/" } else { "" })
+    out.write_string(" href=\"" + html_escape(href) + "\"")
+  }
+  out.write_string(">" + html_escape(node_label(node, options, root)) + "</a>")
   if node_note(node, options, root) is Some(note) {
     out.write_string("  [" + html_escape(note) + "]")
   }
@@ -224,44 +250,55 @@ fn html_node_line(
 }
 
 ///|
+async fn copy_template(path : String, output : TreeOutput) -> Unit {
+  // tree treats a header or footer it cannot open as an empty fragment.
+  let file = @fs.open(path, mode=ReadOnly) catch { _ => return }
+  defer file.close()
+  // Bound regular-file reads even if the fragment aliases the output.
+  let mut remaining = match file.kind() {
+    Directory => return
+    Regular => file.size()
+    _ => @int64.MAX_VALUE
+  }
+  output.flush()
+  let chunks = @stream.ChunkReader::new(file)
+  while remaining > 0 {
+    guard chunks.read(
+        max_len=remaining.min(@stream.chunk_size.to_int64()).to_int(),
+      )
+      is Some(bytes) else {
+      break
+    }
+    (output.send)(bytes)
+    remaining -= bytes.length().to_int64()
+  }
+}
+
+///|
 async fn render_html(
   roots : Array[TreeNode],
   options : TreeOptions,
-  base : String,
   counts : TreeCounts,
   output : TreeOutput,
 ) -> Unit {
-  output.write(html_intro(options.title))
-  let pending : Array[(TreeNode, String, Bool, Bool, String)] = []
-  for index = roots.length() - 1; index >= 0; index = index - 1 {
-    pending.push((roots[index], "", true, true, roots[index].path))
+  if options.html_intro is Some(path) {
+    copy_template(path, output)
+  } else {
+    output.write(html_intro(options.title, options.charset.unwrap_or("UTF-8")))
   }
-  while pending.pop() is Some((node, prefix, last, root, root_path)) {
-    output.write(
-      html_node_line(node, options, base, root_path, prefix, last, root),
-    )
-    let child_prefix = if root || options.no_indent {
-      ""
-    } else {
-      prefix + (if last { "&nbsp;&nbsp;&nbsp; " } else { "|   " })
-    }
-    for index = node.children.length() - 1; index >= 0; index = index - 1 {
-      pending.push(
-        (
-          node.children[index],
-          child_prefix,
-          index + 1 == node.children.length(),
-          false,
-          root_path,
-        ),
-      )
-    }
+  for root in roots {
+    render_lines(root, options, output)
   }
   let out = StringBuilder()
   if !options.no_report {
     out.write_string("<br><br><p>\n\n")
     write_report(counts, out, options)
     out.write_string("\n</p>\n")
+  }
+  if options.html_outro is Some(path) {
+    output.write(out.to_string())
+    copy_template(path, output)
+    return
   }
   out.write_string(
     "\t<hr>\n\t<p class=\"VERSION\">cli/tree " +

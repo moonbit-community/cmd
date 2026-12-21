@@ -2,14 +2,14 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: pwd [-L|-P]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: pwd [-L|-P]\nPrint the absolute path of the current working directory.\n\n  -L, --logical   Use PWD if it identifies the working directory.\n  -P, --physical  Resolve symbolic links. Default unless POSIXLY_CORRECT is set.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("logical", short='L'),
-    @cli.flag("physical", short='P'),
-    @cli.flag("help"),
+    @args.flag("logical", short='L'),
+    @args.flag("physical", short='P'),
+    @args.flag("help"),
   ]
 }

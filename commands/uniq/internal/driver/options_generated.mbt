@@ -2,24 +2,24 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: uniq [-cduDiz] [--all-repeated[=METHOD]] [--group[=METHOD]] [-f FIELDS] [-s CHARS] [-w CHARS] [FILE]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: uniq [OPTION]... [FILE]\nPrint one copy of each group of adjacent equal records. Read stdin by default.\n\n  -c, --count                  Prefix each output record with the group size.\n  -d, --repeated               Print one copy of each repeated record.\n  -D, --all-repeated[=METHOD]  Print every duplicate. Use none, prepend or separate.\n  -u, --unique                 Print records that occur only once in their group.\n  --group[=METHOD]             Show all groups. Use separate, prepend, append or both.\n  -i, --ignore-case            Ignore ASCII case when comparing records.\n  -f, --skip-fields N          Skip the first N fields before comparing.\n  -s, --skip-chars N           Skip N bytes after any skipped fields.\n  -w, --check-chars N          Compare at most N remaining bytes.\n  -z, --zero-terminated        Read and write NUL-delimited records.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("count", short='c'),
-    @cli.flag("repeated", short='d'),
-    @cli.option("all-repeated"),
-    @cli.flag("all-repeated", short='D'),
-    @cli.option("group"),
-    @cli.flag("unique", short='u'),
-    @cli.flag("ignore-case", short='i'),
-    @cli.option("skip-fields", short='f'),
-    @cli.option("skip-chars", short='s'),
-    @cli.option("check-chars", short='w'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.flag("help"),
+    @args.flag("count", short='c'),
+    @args.flag("repeated", short='d'),
+    @args.option("all-repeated"),
+    @args.flag("all-repeated", short='D'),
+    @args.option("group"),
+    @args.flag("unique", short='u'),
+    @args.flag("ignore-case", short='i'),
+    @args.option("skip-fields", short='f'),
+    @args.option("skip-chars", short='s'),
+    @args.option("check-chars", short='w'),
+    @args.flag("zero-terminated", short='z'),
+    @args.flag("help"),
   ]
 }
 

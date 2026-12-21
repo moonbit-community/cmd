@@ -6,12 +6,12 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("all", short='a'),
-    @cli.flag("first-only"),
-    @cli.option("tabs", short='t'),
-    @cli.flag("help"),
+    @args.flag("all", short='a'),
+    @args.flag("first-only"),
+    @args.option("tabs", short='t'),
+    @args.flag("help"),
   ]
 }
 

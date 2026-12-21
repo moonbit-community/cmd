@@ -1,19 +1,7 @@
 ///|
-#warnings("-deprecated")
-async test "legacy record readers retain the final unterminated record" {
-  let input = @io.MemoryReader(writer => writer.write("tail"))
-  defer input.close()
-  let reader = @stream.RecordReader::new(input)
-  let record = reader.next_batch().unwrap().next().unwrap()
-  assert_eq(record.data.to_owned(), b"tail")
-  assert_false(record.terminated)
-  assert_eq(reader.next_batch() is None, true)
-}
-
-///|
 async test "binary chunks retain their full and short reads after reuse" {
   let full = Bytes::make(@stream.chunk_size, b'x')
-  let source = @binary.MemoryReader(writer => {
+  let source = @io.MemoryReader(writer => {
     writer.write(full)
     writer.write(b"tail")
     writer.write(b"next")
@@ -32,7 +20,7 @@ async test "binary chunks retain their full and short reads after reuse" {
 async test "record batches preserve bytes and view ownership across arbitrary fragments" {
   let input = b"\x00ab\x00\x00" + Bytes::make(131079, b'x') + b"\x00tail"
   for size in [1, 7, 16, 65535, 65536, 65537] {
-    let reader = @binary.MemoryReader(writer => {
+    let reader = @io.MemoryReader(writer => {
       let mut offset = 0
       while offset < input.length() {
         let end = (offset + size).min(input.length())
@@ -60,7 +48,7 @@ async test "record batches preserve bytes and view ownership across arbitrary fr
 
 ///|
 async test "a complete record is returned while the producer remains open" {
-  let reader = @binary.MemoryReader(writer => {
+  let reader = @io.MemoryReader(writer => {
     writer.write(b"ready\npartial")
     @async.sleep(10000)
   })
@@ -72,33 +60,13 @@ async test "a complete record is returned while the producer remains open" {
 }
 
 ///|
-priv struct PartialWriter {
-  bytes : Array[Byte]
-  mut calls : Int32
-}
-
-///|
-impl @io.Writer for PartialWriter with fn write_once(self, bytes, offset~, len~) {
-  self.calls += 1
-  if self.calls > 1 {
-    fail("injected output failure")
-  }
-  let count = len.min(2)
-  for index in offset..<(offset + count) {
-    self.bytes.push(bytes[index])
-  }
-  count
-}
-
-///|
-#warnings("-deprecated")
-async test "legacy flush consumes partial writes once even when cleanup runs" {
-  let writer = PartialWriter::{ bytes: [], calls: 0, }
+async test "binary flush consumes partial writes once even when cleanup runs" {
+  let writer = OutputProbe(2, 1)
   let output = @buffer.Buffer()
   output.write_bytesview(b"abcdef")
   let failed = try {
-    defer @async.protect_from_cancel(() => @stream.flush_buffer(writer, output))
-    @stream.flush_buffer(writer, output)
+    defer @async.protect_from_cancel(() => @stream.flush_binary(writer, output))
+    @stream.flush_binary(writer, output)
     false
   } catch {
     _ => true
@@ -111,7 +79,7 @@ async test "legacy flush consumes partial writes once even when cleanup runs" {
 
 ///|
 async test "read failures do not turn an incomplete record into EOF" {
-  let reader = @binary.MemoryReader(writer => {
+  let reader = @io.MemoryReader(writer => {
     writer.write(b"complete\nfragment")
     fail("injected input failure")
   })

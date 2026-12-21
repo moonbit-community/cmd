@@ -145,6 +145,7 @@ async test "color suffix precedence preserves bytes and exact case exceptions" {
   let palette = parsed.unwrap()
   let entry = name => Entry::{
     name,
+    sort_name: @utf8.encode(name),
     path: name,
     kind: Some(Regular),
     directory_for_sort: false,
@@ -188,8 +189,8 @@ async test "type and target color uses public file kind without executable guess
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-ls-color")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/plain", "")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/plain", "")
   @fs.symlink(target="plain", root + "/link.txt")
   @fs.symlink(target="missing", root + "/orphan")
   let palette = parse_colors(
@@ -197,6 +198,7 @@ async test "type and target color uses public file kind without executable guess
   ).0.unwrap()
   let entry = name => Entry::{
     name,
+    sort_name: @utf8.encode(name),
     path: root + "/" + name,
     kind: Some(SymLink),
     directory_for_sort: false,

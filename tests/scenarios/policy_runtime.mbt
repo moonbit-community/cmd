@@ -1,6 +1,6 @@
 ///|
 async fn expect_denied(
-  root : String,
+  run : PolicyRun,
   policy : String,
   command : String,
   args : Array[String],
@@ -10,18 +10,13 @@ async fn expect_denied(
   if !@harness.command_available(command) {
     return
   }
-  let result = moon_run(root, policy, command, args, stdin?) catch {
-    err => {
-      failures.push("\{command}: policy invocation failed: \{err}")
-      return
-    }
-  }
-  record(
-    denied(result),
+  let result = run.invoke(policy, command, args, stdin?)
+  record_result(
+    result.status != 0 && !result.stderr.is_empty(),
     "\{command}: policy must deny operation (status=\{result.status}, stderr=\{result.stderr})",
     failures,
   )
-  record(
+  record_result(
     !@harness.contains_bytes(result.stdout, "policy-fixture"),
     "\{command}: denied operation leaked fixture contents",
     failures,
@@ -30,19 +25,14 @@ async fn expect_denied(
 
 ///|
 async fn expect_allowed(
-  root : String,
+  run : PolicyRun,
   command : String,
   args : Array[String],
   expected : Bytes,
   failures : Array[String],
 ) -> Unit {
-  let result = moon_run(root, "read-workspace.json", command, args) catch {
-    err => {
-      failures.push("\{command}: allowed read failed: \{err}")
-      return
-    }
-  }
-  record(
+  let result = run.invoke("read-workspace.json", command, args)
+  record_result(
     stdout_is(result, expected),
     "\{command}: allowed read output mismatch",
     failures,
@@ -51,20 +41,15 @@ async fn expect_allowed(
 
 ///|
 async fn expect_allowed_contains(
-  root : String,
+  run : PolicyRun,
   command : String,
   args : Array[String],
   needle : String,
   failures : Array[String],
 ) -> Unit {
-  let result = moon_run(root, "read-workspace.json", command, args) catch {
-    err => {
-      failures.push("\{command}: allowed read failed: \{err}")
-      return
-    }
-  }
-  record(result.status == 0, "\{command}: allowed read failed", failures)
-  record(
+  let result = run.invoke("read-workspace.json", command, args)
+  record_result(result.status == 0, "\{command}: allowed read failed", failures)
+  record_result(
     @harness.contains_bytes(result.stdout, needle),
     "\{command}: allowed read output missing '\{needle}': \{result.stdout}",
     failures,
@@ -72,165 +57,117 @@ async fn expect_allowed_contains(
 }
 
 ///|
-async fn check_runtime_policy(root : String, failures : Array[String]) -> Unit {
-  let input_rel = "tests/fixtures/policy/runtime-input"
-  let input = root_path(root, input_rel)
-  @fs.write_file(input, b"policy-fixture\n")
-  defer (@fs.remove(input) catch { _ => () })
-  let zero_rel = "tests/fixtures/policy/runtime-zero"
-  let zero = root_path(root, zero_rel)
-  @fs.write_file(zero, b"second\x00first\x00first\x00")
-  defer (@fs.remove(zero) catch { _ => () })
-  let list_rel = "tests/fixtures/policy/runtime-list"
-  let list = root_path(root, list_rel)
-  @fs.write_file(list, @utf8.encode(input_rel + "\u0000"))
-  defer (@fs.remove(list) catch { _ => () })
-  let denied = moon_run(root, "deny-all.json", "cat", [input_rel]) catch {
-    err => {
-      failures.push("deny-all cat could not run: \{err}")
-      return
-    }
-  }
-  record(denied.status != 0, "deny-all must reject cat file read", failures)
-  record(
-    !@harness.contains_bytes(denied.stdout, "policy-fixture"),
-    "deny-all leaked file contents",
-    failures,
-  )
-  let allowed = moon_run(root, "read-workspace.json", "cat", [input_rel]) catch {
-    err => {
-      failures.push("allowed cat could not run: \{err}")
-      return
-    }
-  }
-  record(allowed.status == 0, "read-workspace must allow cat", failures)
-  record(
-    @harness.bytes_equal(allowed.stdout, b"policy-fixture\n"),
-    "allowed cat output mismatch",
-    failures,
-  )
+async fn check_runtime_policy(
+  run : PolicyRun,
+  failures : Array[String],
+) -> Unit {
+  let input = root_path(run.work, "policy/runtime-input")
+  @fs.write_binary(input, b"policy-fixture\n")
+  let zero = root_path(run.work, "policy/runtime-zero")
+  @fs.write_binary(zero, b"second\x00first\x00first\x00")
+  let list = root_path(run.work, "policy/runtime-list")
+  @fs.write_binary(list, @utf8.encode("policy/runtime-input\u0000"))
+  expect_denied(run, "deny-all.json", "cat", [input], None, failures)
+  expect_allowed(run, "cat", [input], b"policy-fixture\n", failures)
   expect_denied(
-    root,
+    run,
     "deny-all.json",
     "jqlog",
-    ["-f", "tests/fixtures/policy/input.jsonl", ".message"],
+    ["-f", root_path(run.work, "policy/input.jsonl"), ".message"],
     None,
     failures,
   )
-  let jqlog = moon_run(root, "read-workspace.json", "jqlog", [
-    "-f", "tests/fixtures/policy/input.jsonl", ".message",
-  ]) catch {
-    err => {
-      failures.push("allowed jqlog could not run: \{err}")
-      return
-    }
-  }
-  record(
+  let jqlog = run.invoke("read-workspace.json", "jqlog", [
+    "-f",
+    root_path(run.work, "policy/input.jsonl"),
+    ".message",
+  ])
+  record_result(
     stdout_is(jqlog, b"\"policy-fixture\"\n"),
     "allowed jqlog output mismatch",
     failures,
   )
+  expect_denied(run, "deny-all.json", "cmp", [input, input], None, failures)
   expect_denied(
-    root,
-    "deny-all.json",
-    "cmp",
-    [input_rel, input_rel],
-    None,
-    failures,
-  )
-  expect_denied(
-    root,
+    run,
     "deny-all.json",
     "grep",
-    ["policy-fixture", input_rel],
+    ["policy-fixture", input],
     None,
     failures,
   )
   expect_denied(
-    root,
+    run,
     "deny-all.json",
     "ls",
-    ["tests/fixtures/policy"],
+    [root_path(run.work, "policy")],
     None,
     failures,
   )
   expect_denied(
-    root,
+    run,
     "deny-all.json",
     "find",
-    ["tests/fixtures/policy", "-maxdepth", "0"],
+    [root_path(run.work, "policy"), "-maxdepth", "0"],
     None,
     failures,
   )
-  expect_denied(root, "deny-all.json", "sha256sum", [input_rel], None, failures)
-  expect_denied(root, "deny-all.json", "head", ["-z", zero_rel], None, failures)
-  expect_denied(root, "deny-all.json", "sort", ["-z", zero_rel], None, failures)
-  expect_denied(root, "deny-all.json", "uniq", ["-z", zero_rel], None, failures)
-  expect_denied(root, "deny-all.json", "wc", ["-L", input_rel], None, failures)
+  expect_denied(run, "deny-all.json", "sha256sum", [input], None, failures)
+  expect_denied(run, "deny-all.json", "head", ["-z", zero], None, failures)
+  expect_denied(run, "deny-all.json", "sort", ["-z", zero], None, failures)
+  expect_denied(run, "deny-all.json", "uniq", ["-z", zero], None, failures)
+  expect_denied(run, "deny-all.json", "wc", ["-L", input], None, failures)
   expect_allowed(
-    root,
+    run,
     "grep",
-    ["policy-fixture", input_rel],
+    ["policy-fixture", input],
     b"policy-fixture\n",
     failures,
   )
   expect_allowed(
-    root,
+    run,
     "find",
-    ["tests/fixtures/policy", "-maxdepth", "0"],
-    @utf8.encode(root_path(root, "tests/fixtures/policy") + "\n"),
+    [root_path(run.work, "policy"), "-maxdepth", "0"],
+    @utf8.encode(root_path(run.work, "policy") + "\n"),
     failures,
   )
   expect_allowed_contains(
-    root,
+    run,
     "ls",
-    ["tests/fixtures/policy"],
+    [root_path(run.work, "policy")],
     "runtime-input",
     failures,
   )
-  expect_allowed_contains(
-    root,
-    "sha256sum",
-    [input_rel],
-    "runtime-input",
+  expect_allowed_contains(run, "sha256sum", [input], "runtime-input", failures)
+  let cmp = run.invoke("read-workspace.json", "cmp", [input, input])
+  record_result(
+    cmp.status == 0,
+    "cmp: allowed identical inputs failed",
     failures,
   )
-  let cmp = moon_run(root, "read-workspace.json", "cmp", [input_rel, input_rel]) catch {
-    err => {
-      failures.push("cmp: allowed read failed: \{err}")
-      return
-    }
-  }
-  record(cmp.status == 0, "cmp: allowed identical inputs failed", failures)
   expect_allowed(
-    root,
+    run,
     "head",
-    ["-z", zero_rel],
+    ["-z", zero],
     b"second\x00first\x00first\x00",
     failures,
   )
   expect_allowed(
-    root,
+    run,
     "sort",
-    ["-z", zero_rel],
+    ["-z", zero],
     b"first\x00first\x00second\x00",
     failures,
   )
   // Windows needs an explicitly provisioned temporary environment to reach
   // the filesystem write check instead of aborting during path lookup.
-  let sort_spill = moon_run(
-    root,
+  let sort_spill = run.invoke(
     "read-workspace-temp-env.json",
     "sort",
     [],
     stdin=@utf8.encode("a\n".repeat(524288)),
-  ) catch {
-    err => {
-      failures.push("sort spill policy invocation failed: \{err}")
-      return
-    }
-  }
-  record(
+  )
+  record_result(
     sort_spill.status == 2 &&
     sort_spill.stdout.is_empty() &&
     @harness.contains_bytes(sort_spill.stderr, "blocked file write"),
@@ -238,28 +175,20 @@ async fn check_runtime_policy(root : String, failures : Array[String]) -> Unit {
     failures,
   )
   let fragments = @fs.tmpdir(prefix="cli-resource-policy-")
-  defer @fs.rmdir(fragments, recursive=true)
+  defer @dir.remove(fragments, recursive=true)
   for
     (command, args) in [
       ("column", ["-t"]),
       ("csplit", ["-s", "-f", fragments + "/part-", "-", "2"]),
       ("tac", []),
     ] {
-    let spool = moon_run(
-      root,
+    let spool = run.invoke(
       "read-workspace-temp-env.json",
       command,
       args,
       stdin=b"first\nsecond\n",
-    ) catch {
-      error => {
-        failures.push(
-          "\{command} temporary-write policy invocation failed: \{error}",
-        )
-        continue
-      }
-    }
-    record(
+    )
+    record_result(
       spool.status != 0 &&
       spool.stdout.is_empty() &&
       @harness.contains_bytes(spool.stderr, "blocked file write"),
@@ -267,35 +196,30 @@ async fn check_runtime_policy(root : String, failures : Array[String]) -> Unit {
       failures,
     )
   }
-  record(
+  record_result(
     @fs.readdir(fragments).is_empty(),
     "temporary-write denial must not create csplit fragments",
     failures,
   )
   expect_allowed(
-    root,
+    run,
     "uniq",
-    ["-z", "-s1", "-w1", zero_rel],
+    ["-z", "-s1", "-w1", zero],
     b"second\x00first\x00",
     failures,
   )
   expect_allowed(
-    root,
+    run,
     "wc",
-    ["-L", input_rel],
-    @utf8.encode("14 " + root_path(root, input_rel) + "\n"),
+    ["-L", input],
+    @utf8.encode("14 " + input + "\n"),
     failures,
   )
-  let listed = moon_run(root, "read-workspace.json", "wc", [
-    "-l", "--files0-from", list_rel,
-  ]) catch {
-    err => {
-      failures.push("wc: allowed NUL file list failed: \{err}")
-      return
-    }
-  }
-  record(
-    stdout_is(listed, @utf8.encode("1 " + input_rel + "\n")),
+  let listed = run.invoke("read-workspace.json", "wc", [
+    "-l", "--files0-from", list,
+  ])
+  record_result(
+    stdout_is(listed, @utf8.encode("1 policy/runtime-input\n")),
     "wc: policy-visible --files0-from output mismatch",
     failures,
   )

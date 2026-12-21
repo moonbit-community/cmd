@@ -1,16 +1,19 @@
 # basename
 
-Print the final component of a path through MoonX.
+Print the last component of a path, optionally removing a suffix.
 
 ## Usage
 
 ```sh
-moonx cli/basename /home/user/report.txt
+# Print report.txt
+moonx cli/basename reports/report.txt
 
+# Strip the same literal suffix from two names
 moonx cli/basename -s .txt reports/first.txt reports/second.txt
 ```
 
-A second operand removes a literal suffix. Use -a for multiple names; -s also enables multiple-name mode.
+Trailing slashes are ignored. Paths need not exist. Use `-a` or `-s` to process
+multiple paths.
 
 ## Common options
 
@@ -23,13 +26,11 @@ A second operand removes a literal suffix. Use -a for multiple names; -s also en
 | `-s VALUE`, `--suffix VALUE` | Remove a matching suffix; implies multiple operands. |
 | `-z`, `--zero` | End each result with NUL. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- Paths are handled lexically; files do not need to exist.
+- A suffix equal to the entire last component leaves the name intact.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

@@ -1,11 +1,38 @@
 ///|
+#derive(Eq, Hash)
+pub(all) enum OptionFlag {
+  Errexit
+  Nounset
+  Noexec
+  Noglob
+  Noclobber
+  Allexport
+  Verbose
+  Xtrace
+}
+
+///|
+pub fn OptionFlag::parse(name : String) -> OptionFlag? {
+  match name {
+    "e" | "errexit" => Some(Errexit)
+    "u" | "nounset" => Some(Nounset)
+    "n" | "noexec" => Some(Noexec)
+    "f" | "noglob" => Some(Noglob)
+    "C" | "noclobber" => Some(Noclobber)
+    "a" | "allexport" => Some(Allexport)
+    "v" | "verbose" => Some(Verbose)
+    "x" | "xtrace" => Some(Xtrace)
+    _ => None
+  }
+}
+
+///|
 /// A persistent shell session. Each feed owns exactly the supplied source;
 /// the session never reads command source from its command-input reader.
 struct Session {
   context : Context
-  pending : StringBuilder
+  mut pending : String
   interactive : Bool
-  mut finished : Bool
 }
 
 ///|
@@ -22,15 +49,16 @@ pub fn Session::new(
   args~ : Array[String] = [],
   env~ : Map[String, String] = @child_process.default_environment(),
   cwd? : String,
-  input? : &@io.Reader,
-  output? : &@io.Writer,
-  error? : &@io.Writer,
+  input? : &@io.BinaryReader,
+  output? : &@io.BinaryWriter,
+  error? : &@io.BinaryWriter,
   interactive~ : Bool = false,
+  options~ : Array[OptionFlag] = [],
 ) -> Session {
   let cwd = cwd.unwrap_or(@env.current_dir().unwrap_or("."))
-  let variables = Map(env.to_array())
+  let variables = env.copy()
   variables["PWD"] = cwd
-  let exported = Set(env.keys().collect())
+  let exported = Set::from_iter(env.keys())
   exported.insert("PWD")
   let context : Context = {
     env: variables,
@@ -40,26 +68,18 @@ pub fn Session::new(
     cwd,
     last_status: 0,
     last_signal: None,
-    exited: false,
-    exit_status: 0,
-    capture: None,
+    flow: Running,
+    tested: false,
     input,
-    output,
-    error,
-    output_channel: 1,
-    error_channel: 2,
+    outputs: Separate(output, error),
     output_buffer_allocated: false,
     functions: Map([]),
-    errexit: false,
-    nounset: false,
-    return_status: None,
-    loop_control: None,
+    options: Set(options),
     loop_depth: 0,
     call_depth: 0,
     substitution_status: None,
-    expansion_failed: false,
   }
-  { context, pending: StringBuilder(), interactive, finished: false, }
+  { context, pending: "", interactive, }
 }
 
 ///|
@@ -69,92 +89,77 @@ pub fn Session::last_signal(self : Session) -> Int32? {
 }
 
 ///|
+async fn Session::evaluate(
+  self : Session,
+  source : String,
+  eof~ : Bool,
+) -> Unit {
+  let context = self.context
+  guard context.flow is Running else { return }
+  if source.is_empty() && self.pending.is_empty() {
+    return
+  }
+  errdefer {
+    context.last_status = 2
+    context.last_signal = None
+  }
+  if context.options.contains(Verbose) && !source.is_empty() {
+    write_output(context, source, error=true)
+  }
+  let text = if self.pending.is_empty() {
+    source
+  } else {
+    self.pending + source
+  }
+  self.pending = ""
+  let jobs = parse_input(text, eof~) catch {
+    IncompleteSyntax(_) if !eof => {
+      self.pending = text
+      return
+    }
+    IncompleteSyntax(message) =>
+      raise ShellError("unexpected end of input: " + message)
+    InvalidSyntax(message) => raise ShellError(message)
+  }
+  if context.options.contains(Noexec) {
+    context.last_status = 0
+    context.last_signal = None
+  } else {
+    ignore(run_jobs(jobs, context))
+  }
+}
+
+///|
 pub async fn Session::feed(self : Session, source : String) -> SessionResult {
-  if self.finished {
-    return Exit(
-      if self.context.exited {
-        self.context.exit_status
-      } else {
-        self.context.last_status
-      },
-    )
-  }
-  if self.context.exited {
-    return Exit(self.context.exit_status)
-  }
-  self.context.expansion_failed = false
-  self.pending.write_string(source)
-  let text = self.pending.to_string()
-  if text.has_suffix("\\\n") {
+  self.evaluate(source, eof=false)
+  if !self.pending.is_empty() {
     return NeedMoreInput
   }
-  let jobs = parse_input(text) catch {
-    IncompleteSyntax(_) => return NeedMoreInput
-    InvalidSyntax(message) => {
-      self.pending.reset()
-      self.context.last_status = 2
-      raise ShellError(message)
-    }
+  let context = self.context
+  if self.interactive && context.flow is ExpansionFailure {
+    context.flow = Running
   }
-  self.pending.reset()
-  errdefer {
-    self.context.last_status = 2
+  if context.flow is Running {
+    Completed(context.last_status)
+  } else {
+    Exit(context.last_status)
   }
-  let status = run_jobs(jobs, self.context)
-  if self.context.exited {
-    if self.interactive && self.context.expansion_failed {
-      self.context.exited = false
-    } else {
-      return Exit(self.context.exit_status)
-    }
+}
+
+///|
+/// Evaluate the remaining script through EOF and return its final status.
+/// Use feed instead when more source may follow.
+pub async fn Session::run(self : Session, source : String) -> Int32 {
+  defer {
+    self.context.flow = ExitShell
   }
-  Completed(status)
+  self.evaluate(source, eof=true)
+  self.context.last_status
 }
 
 ///|
 pub async fn Session::finish(self : Session) -> SessionResult {
-  if self.finished {
-    return Exit(
-      if self.context.exited {
-        self.context.exit_status
-      } else {
-        self.context.last_status
-      },
-    )
-  }
-  self.finished = true
-  if !self.pending.is_empty() {
-    let text = self.pending.to_string()
-    self.pending.reset()
-    let jobs = parse_input(text) catch {
-      IncompleteSyntax(message) => {
-        self.context.last_status = 2
-        raise ShellError("unexpected end of input: " + message)
-      }
-      InvalidSyntax(message) => {
-        self.context.last_status = 2
-        raise ShellError(message)
-      }
-    }
-    errdefer {
-      self.context.last_status = 2
-    }
-    let status = run_jobs(jobs, self.context)
-    return Exit(
-      if self.context.exited {
-        self.context.exit_status
-      } else {
-        status
-      },
-    )
-  }
-  Exit(
-    if self.context.exited {
-      self.context.exit_status
-    } else {
-      self.context.last_status
-    },
-  )
+  Exit(self.run(""))
 }
 
 ///|
@@ -174,7 +179,7 @@ pub async fn Session::load_startup(self : Session) -> Unit {
   if self.context.env.get("ENV") is Some(value) && value != "" {
     let filename = expand_startup_path(value, self.context)
     if filename != "" {
-      let source = @fs.read_file(resolve_path(self.context, filename)).text()
+      let source = @fs.read_text(resolve_path(self.context, filename))
       ignore(run_jobs(parse(source), self.context))
     }
   }
@@ -183,20 +188,20 @@ pub async fn Session::load_startup(self : Session) -> Unit {
 ///|
 /// Read one physical line without prefetching bytes from a foreground child's
 /// input. A partial final line is returned before EOF.
-pub async fn read_line(input : &@io.Reader) -> String? {
-  let bytes : Array[Byte] = []
+pub async fn read_line(input : &@io.BinaryReader) -> String? {
+  let bytes = @buffer.Buffer()
   let buffer : FixedArray[Byte] = FixedArray::make(1, 0)
   for ;; {
-    if input.read(buffer, max_len=1) == 0 {
+    if input.read_into(buffer.mut_view()) == 0 {
       return if bytes.is_empty() {
         None
       } else {
-        Some(@utf8.decode(Bytes::from_array(bytes)))
+        Some(@utf8.decode(bytes.to_bytes()))
       }
     }
-    bytes.push(buffer[0])
+    bytes.write_byte(buffer[0])
     if buffer[0] == b'\n' {
-      return Some(@utf8.decode(Bytes::from_array(bytes)))
+      return Some(@utf8.decode(bytes.to_bytes()))
     }
   }
 }

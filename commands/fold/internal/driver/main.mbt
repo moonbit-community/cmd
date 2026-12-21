@@ -1,10 +1,5 @@
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("fold \{MODULE_VERSION}\n")
-    return
-  }
   let args : Array[String] = []
   let mut operands_only = false
   for arg in @env.args()[1:] {
@@ -20,9 +15,9 @@ pub async fn run_main() -> Unit {
       args.push(arg)
     }
   }
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("fold: \{message}: '\{option}'\n")
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("fold", error))
       @env.exit(1)
       return
     }
@@ -46,17 +41,16 @@ pub async fn run_main() -> Unit {
     return
   }
   let sources = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
-  let mode = parsed.last_occurrence(["bytes", "characters"])
+  let mode : CountMode = match parsed.last_occurrence(["bytes", "characters"]) {
+    Some("bytes") => Bytes
+    Some("characters") => Characters
+    _ => Columns
+  }
+  let spaces = parsed.contains("spaces")
   let profile = @textwidth.current()
   let mut failed = false
   for path in sources {
-    let state = FoldState::new(
-      width,
-      mode == Some("bytes"),
-      mode == Some("characters"),
-      parsed.contains("spaces"),
-      profile~,
-    )
+    let state = FoldState::new(width, mode, spaces, profile~)
     try {
       if path == "-" {
         fold_stream(@stdio.stdin, state)

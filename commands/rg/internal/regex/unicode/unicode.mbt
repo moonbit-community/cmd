@@ -369,21 +369,21 @@ pub fn is_word_character(c : Int32) -> Bool {
       (c >= '0' && c <= '9') ||
       c == '_'
   }
-  let table = perl_word()
-  let mut lo = 0
-  let mut hi = table.length()
-  while lo < hi {
-    let mid = lo + (hi - lo) / 2
-    let (s, e) = table[mid]
-    if c < s {
-      hi = mid
-    } else if c > e {
-      lo = mid + 1
+  contains_scalar(perl_word(), c)
+}
+
+///|
+fn contains_scalar(table : Array[(Int32, Int32)], c : Int32) -> Bool {
+  table.binary_search_by(range => {
+    if range.1 < c {
+      -1
+    } else if range.0 > c {
+      1
     } else {
-      return true
+      0
     }
-  }
-  false
+  })
+  is Ok(_)
 }
 
 ///|
@@ -404,18 +404,5 @@ pub fn is_uppercase(c : Int32) -> Bool {
       t
     }
   }
-  let mut lo = 0
-  let mut hi = table.length()
-  while lo < hi {
-    let mid = lo + (hi - lo) / 2
-    let (s, e) = table[mid]
-    if c < s {
-      hi = mid
-    } else if c > e {
-      lo = mid + 1
-    } else {
-      return true
-    }
-  }
-  false
+  contains_scalar(table, c)
 }

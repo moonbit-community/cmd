@@ -345,8 +345,6 @@ priv struct StandardImpl {
   sunk : Sunk
   /// Set to true if and only if we are writing a match with color.
   mut in_color_match : Bool
-  /// The prelude writer, reused for every line.
-  mut prelude : PreludeWriter?
   mut plain_prelude : @termcolor.ByteVec?
 }
 
@@ -381,7 +379,6 @@ fn StandardImpl::reuse(
         sink,
         sunk: Sunk::empty(),
         in_color_match: false,
-        prelude: None,
         plain_prelude: None,
       }
       sink.cache = Some(imp)
@@ -726,13 +723,51 @@ async fn StandardImpl::write_prelude(
     self.write(bytes.storage(), 0, bytes.length())
     return
   }
-  let prelude = PreludeWriter::new(self)
-  prelude.start(line_number, column)
-  prelude.write_path()
-  prelude.write_line_number(line_number)
-  prelude.write_column_number(column)
-  prelude.write_byte_offset(absolute_byte_offset)
-  prelude.end()
+  self.write_styled_prelude(absolute_byte_offset, line_number, column)
+}
+
+///|
+async fn StandardImpl::write_styled_prelude(
+  self : StandardImpl,
+  absolute_byte_offset : Int64,
+  line_number : Int64?,
+  column : Int64?,
+) -> Unit {
+  let config = self.config()
+  let separator = self.separator_field()
+  let mut linked = false
+  let mut pending : Bytes? = None
+  if self.path() is Some(path) {
+    if !config.heading || config.hyperlink.format.is_line_dependent() {
+      linked = self.start_hyperlink(path, line_number, column)
+    }
+    if !config.heading {
+      self.write_path(path)
+      pending = Some(
+        match config.path_terminator {
+          Some(term) => [term]
+          None => separator
+        },
+      )
+    }
+  }
+  if line_number is Some(line) {
+    self.write_field(pending, config.colors.line(), line)
+    pending = Some(separator)
+  }
+  if config.column && column is Some(number) {
+    self.write_field(pending, config.colors.column(), number)
+    pending = Some(separator)
+  }
+  if config.byte_offset {
+    self.write_field(pending, config.colors.column(), absolute_byte_offset)
+    pending = Some(separator)
+  }
+  // The last separator is outside the hyperlink.
+  self.sink.interpolator.finish(linked, self.wtr())
+  if pending is Some(bytes) {
+    self.write_bytes(bytes)
+  }
 }
 
 ///|
@@ -976,17 +1011,20 @@ async fn StandardImpl::write_spec(
 ) -> Unit {
   let wtr = self.wtr()
   wtr.set_color(spec)
-  wtr.write_slice(buf, start, end)
+  self.write(buf, start, end)
   wtr.reset()
 }
 
 ///|
-/// Writes `n` in decimal with the given color.
-async fn StandardImpl::write_spec_decimal(
+async fn StandardImpl::write_field(
   self : StandardImpl,
+  separator : Bytes?,
   spec : @termcolor.ColorSpec,
   n : Int64,
 ) -> Unit {
+  if separator is Some(bytes) {
+    self.write_bytes(bytes)
+  }
   let start = format_decimal(n)
   self.write_spec(spec, decimal_scratch, start, decimal_scratch.length())
 }
@@ -1009,7 +1047,7 @@ async fn StandardImpl::write_path_hyperlink(
 ) -> Unit {
   let status = self.start_hyperlink(path, None, None)
   self.write_path(path)
-  self.end_hyperlink(status)
+  self.sink.interpolator.finish(status, self.wtr())
 }
 
 ///|
@@ -1030,14 +1068,6 @@ async fn StandardImpl::start_hyperlink(
   }
   let values = { path: hyperpath, line: line_number, column, }
   self.sink.interpolator.begin(values, self.wtr())
-}
-
-///|
-async fn StandardImpl::end_hyperlink(
-  self : StandardImpl,
-  status : Bool,
-) -> Unit {
-  self.sink.interpolator.finish(status, self.wtr())
 }
 
 ///|
@@ -1088,7 +1118,10 @@ async fn StandardImpl::write(
   start : Int32,
   end : Int32,
 ) -> Unit {
-  self.wtr().write_slice(buf, start, end)
+  let wtr = self.wtr()
+  if !@termcolor.Write::try_write_slice(wtr, buf, start, end) {
+    wtr.write_slice(buf, start, end)
+  }
 }
 
 ///|
@@ -1176,144 +1209,6 @@ fn StandardImpl::trim_ascii_prefix(
   }
   let lineterm = self.searcher.line_terminator()
   trim_ascii_prefix(lineterm, buf, base, range)
-}
-
-///|
-priv enum PreludeSeparator {
-  NoSeparator
-  FieldSeparator
-  PathTerminator
-}
-
-///|
-/// A writer for the prelude (the beginning part of a matching line).
-priv struct PreludeWriter {
-  std : StandardImpl
-  mut next_separator : PreludeSeparator
-  mut field_separator : Bytes
-  mut interp_status : Bool
-}
-
-///|
-/// Returns the (reused) prelude writer of `std`, reset for a new line.
-fn PreludeWriter::new(std : StandardImpl) -> PreludeWriter {
-  match std.prelude {
-    Some(p) => {
-      p.next_separator = NoSeparator
-      p.field_separator = std.separator_field()
-      p.interp_status = false
-      p
-    }
-    None => {
-      let p = {
-        std,
-        next_separator: NoSeparator,
-        field_separator: std.separator_field(),
-        interp_status: false,
-      }
-      std.prelude = Some(p)
-      p
-    }
-  }
-}
-
-///|
-/// Starts the prelude with a hyperlink when applicable.
-async fn PreludeWriter::start(
-  self : PreludeWriter,
-  line_number : Int64?,
-  column : Int64?,
-) -> Unit {
-  guard self.std.path() is Some(path) else { return }
-  if self.config().hyperlink.format.is_empty() {
-    return
-  }
-  if self.config().hyperlink.format.is_line_dependent() ||
-    !self.config().heading {
-    self.interp_status = self.std.start_hyperlink(path, line_number, column)
-  }
-}
-
-///|
-/// Ends the prelude and writes the remaining output.
-async fn PreludeWriter::end(self : PreludeWriter) -> Unit {
-  let status = self.interp_status
-  self.interp_status = false
-  self.std.end_hyperlink(status)
-  self.write_separator()
-}
-
-///|
-async fn PreludeWriter::write_path(self : PreludeWriter) -> Unit {
-  // The prelude doesn't handle headings, only what comes before a match on
-  // the same line.
-  if self.config().heading {
-    return
-  }
-  guard self.std.path() is Some(path) else { return }
-  self.write_separator()
-  self.std.write_path(path)
-  self.next_separator = if self.config().path_terminator is Some(_) {
-    PathTerminator
-  } else {
-    FieldSeparator
-  }
-}
-
-///|
-async fn PreludeWriter::write_line_number(
-  self : PreludeWriter,
-  line : Int64?,
-) -> Unit {
-  guard line is Some(line_number) else { return }
-  self.write_separator()
-  self.std.write_spec_decimal(self.config().colors.line(), line_number)
-  self.next_separator = FieldSeparator
-}
-
-///|
-async fn PreludeWriter::write_column_number(
-  self : PreludeWriter,
-  column : Int64?,
-) -> Unit {
-  if !self.config().column {
-    return
-  }
-  guard column is Some(column_number) else { return }
-  self.write_separator()
-  self.std.write_spec_decimal(self.config().colors.column(), column_number)
-  self.next_separator = FieldSeparator
-}
-
-///|
-async fn PreludeWriter::write_byte_offset(
-  self : PreludeWriter,
-  offset : Int64,
-) -> Unit {
-  if !self.config().byte_offset {
-    return
-  }
-  self.write_separator()
-  self.std.write_spec_decimal(self.config().colors.column(), offset)
-  self.next_separator = FieldSeparator
-}
-
-///|
-async fn PreludeWriter::write_separator(self : PreludeWriter) -> Unit {
-  match self.next_separator {
-    NoSeparator => ()
-    FieldSeparator => self.std.write_bytes(self.field_separator)
-    PathTerminator =>
-      if self.config().path_terminator is Some(term) {
-        self.std.write_bytes([term])
-      }
-  }
-  self.next_separator = NoSeparator
-}
-
-///|
-fn PreludeWriter::config(self : PreludeWriter) -> StandardConfig {
-  self.std.config()
 }
 
 ///|

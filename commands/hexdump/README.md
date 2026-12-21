@@ -1,16 +1,19 @@
 # hexdump
 
-Inspect binary data as formatted text through MoonX.
+Display binary input as formatted numbers and characters.
 
 ## Usage
 
 ```sh
-moonx cli/hexdump -C input.bin
+# Inspect the start of a file
+moonx cli/hexdump -C -n 32 input.bin
 
-moonx cli/hexdump -n 32 input.bin
+# Skip the first 16 bytes and show duplicate rows
+moonx cli/hexdump -C -s 16 -v input.bin
 ```
 
-Read files or stdin. Use canonical hex/ASCII output or the supported custom format strings.
+Read files in order as one stream, or read standard input when no file is
+given. Use `-C` for hexadecimal bytes alongside printable characters.
 
 ## Common options
 
@@ -19,21 +22,20 @@ Read files or stdin. Use canonical hex/ASCII output or the supported custom form
 
 | Option | Description |
 | --- | --- |
-| `-C`, `--canonical` | hexadecimal bytes with ASCII |
-| `-e VALUE`, `--format VALUE` | add a custom format |
-| `-n VALUE`, `--length VALUE` | display at most N input bytes |
-| `-s VALUE`, `--skip VALUE` | skip N input bytes Default: `0`. |
-| `-v`, `--no-squeezing` | display duplicate blocks |
+| `-C`, `--canonical` | Hexadecimal bytes with ASCII. |
+| `-e VALUE`, `--format VALUE` | Add a custom format. |
+| `-n VALUE`, `--length VALUE` | Display at most N input bytes. |
+| `-s VALUE`, `--skip VALUE` | Skip N input bytes. Default: `0`. |
+| `-v`, `--no-squeezing` | Display duplicate blocks. |
 | `-h`, `--help` | Show help. |
-| `-V`, `--version` | Show the version. |
+| `-V`, `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+- By default, repeated full rows collapse to a single `*` line. A partial final
+  row is always shown.
+- Forward skips on a pipe discard bytes. Numeric formats use the Linux numeric
+  profile and C locale.
 
-- Numeric formats use the fixed Linux profile and C locale. Forward offsets on non-seekable stdin are a project extension.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

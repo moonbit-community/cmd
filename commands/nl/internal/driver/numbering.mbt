@@ -1,21 +1,64 @@
 ///|
-// Strategy: nl-record-output
+priv enum Style {
+  All
+  Nonempty
+  Never
+  Matching(@bytere.RecordMatcher)
+}
+
+///|
 priv struct Numbering {
-  header_style : String
-  body_style : String
-  footer_style : String
+  mut style : Style
+  markers : Array[(Bytes, Style)]
   width : Int32
   separator : String
-  number : Ref[Int32]
+  mut number : Int32
   starting_number : Int32
   increment : Int32
   number_format : String
   join_blank_lines : Int32
   no_renumber : Bool
-  section : Ref[Int32]
-  blank_run : Ref[Int32]
-  markers : Array[Bytes]
+  mut blank_run : Int32
   mut blank_prefix : Bytes?
+}
+
+///|
+fn Numbering::new(
+  header : Style,
+  body : Style,
+  footer : Style,
+  delimiter : String,
+  width~ : Int32,
+  separator~ : String,
+  starting_number~ : Int32,
+  increment~ : Int32,
+  number_format~ : String,
+  join_blank_lines~ : Int32,
+  no_renumber~ : Bool,
+) -> Numbering {
+  let markers = if delimiter.is_empty() {
+    []
+  } else {
+    [
+      (@utf8.encode(delimiter.repeat(3)), header),
+      (@utf8.encode(delimiter.repeat(2)), body),
+      (@utf8.encode(delimiter), footer),
+    ]
+  }
+  {
+    style: body,
+    markers,
+    width,
+    separator,
+    number: starting_number,
+    starting_number,
+    increment,
+    number_format,
+    join_blank_lines,
+    no_renumber,
+    blank_run: 0,
+    blank_prefix: None,
+  }
 }
 
 ///|
@@ -23,38 +66,37 @@ fn Numbering::record(
   self : Numbering,
   data : BytesView,
 ) -> (FixedArray[Byte], Bool) {
-  if !self.markers[2].is_empty() {
-    for index, marker in self.markers {
-      if data.equal(marker[:]) {
-        self.section.val = index
-        self.blank_run.val = 0
-        if !self.no_renumber {
-          self.number.val = self.starting_number
-        }
-        return (FixedArray::make(1, b'\n'), false)
+  for (marker, style) in self.markers {
+    if data.equal(marker[:]) {
+      self.style = style
+      self.blank_run = 0
+      if !self.no_renumber {
+        self.number = self.starting_number
+      }
+      return (FixedArray::make(1, b'\n'), false)
+    }
+  }
+  let numbered = match self.style {
+    All if data.is_empty() => {
+      self.blank_run += 1
+      if self.blank_run == self.join_blank_lines {
+        self.blank_run = 0
+        true
+      } else {
+        false
       }
     }
-  }
-  let style = match self.section.val {
-    0 => self.header_style
-    2 => self.footer_style
-    _ => self.body_style
-  }
-  let numbered = if data.is_empty() {
-    self.blank_run.val += 1
-    if style == "a" && self.blank_run.val == self.join_blank_lines {
-      self.blank_run.val = 0
+    All => {
+      self.blank_run = 0
       true
-    } else {
-      false
     }
-  } else {
-    self.blank_run.val = 0
-    style == "a" || style == "t"
+    Nonempty => !data.is_empty()
+    Never => false
+    Matching(pattern) => pattern.matches(data)
   }
   let prefix = if numbered {
     @utf8.encode(
-      format_number(self.number.val, self.width, self.number_format) +
+      format_number(self.number, self.width, self.number_format) +
       self.separator,
     )
   } else {
@@ -62,7 +104,7 @@ fn Numbering::record(
       Some(prefix) => prefix
       None => {
         let prefix = @utf8.encode(
-          spaces(self.width + @utf8.encode(self.separator).length()),
+          " ".repeat(self.width + @utf8.encode(self.separator).length()),
         )
         self.blank_prefix = Some(prefix)
         prefix
@@ -89,7 +131,7 @@ fn Numbering::buffer_batch(
       return Some((record, numbered))
     }
     if numbered {
-      self.number.val += self.increment
+      self.number += self.increment
     }
   }
   None

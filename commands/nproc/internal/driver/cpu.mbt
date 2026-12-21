@@ -1,16 +1,23 @@
 ///|
-fn omp(key : String) -> UInt64? {
-  guard @env.get_env_var(key) is Some(raw) else { return None }
-  let value = raw.split(",").next().unwrap().trim()
-  guard !value.is_empty() && value.iter().all(ch => ch >= '0' && ch <= '9') else {
+fn decimal(value : StringView) -> UInt64? {
+  guard !value.is_empty() && value.iter().all(c => c.is_ascii_digit()) else {
     return None
   }
-  let count = @string.parse_uint64(value) catch { _ => 0xffffffffffffffffUL }
-  if count == 0UL {
-    None
-  } else {
-    Some(count)
+  // A syntactically valid count larger than UInt64 saturates.
+  Some(
+    @string.parse_uint64(value, radix=10) catch {
+      _ => 0xffffffffffffffffUL
+    },
+  )
+}
+
+///|
+fn omp(key : String) -> UInt64? {
+  guard @env.get_env_var(key) is Some(raw) else { return None }
+  guard decimal(raw.before(",").unwrap_or(raw[:]).trim()) is Some(n) && n > 0UL else {
+    return None
   }
+  Some(n)
 }
 
 ///|

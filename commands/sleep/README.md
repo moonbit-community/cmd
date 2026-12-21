@@ -1,16 +1,19 @@
 # sleep
 
-Pause for a duration through MoonX.
+Pause for the sum of one or more durations.
 
 ## Usage
 
 ```sh
+# Wait half a second
 moonx cli/sleep 0.5
 
-moonx cli/sleep 1m 5s
+# Add two durations
+moonx cli/sleep 1s 0.5s
 ```
 
-Add supplied durations, accepting fractional values and s, m, h or d suffixes.
+A bare number means seconds. Fractions are accepted. Use `s`, `m`, `h` or `d`
+for seconds, minutes, hours or days.
 
 ## Common options
 
@@ -19,14 +22,8 @@ Add supplied durations, accepting fractional values and s, m, h or d suffixes.
 
 | Option | Description |
 | --- | --- |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-h`, `--help` | Show help. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
-## Notes
-
-- Exact host signal and interruption parity is not claimed.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#numbers-and-time).

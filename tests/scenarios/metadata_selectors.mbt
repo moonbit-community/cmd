@@ -24,7 +24,7 @@ async fn save_metadata_observations(
         Json)
     }),
   })
-  @fs.write_file(destination, Json(observations).stringify(indent=2) + "\n")
+  @fs.write_text(destination, Json(observations).stringify(indent=2) + "\n")
   snapshot
 }
 
@@ -87,7 +87,7 @@ async fn metadata_selector_matrix(
   // subsequent A/B/C/D ChangeTime order. A birth-time substitution must fail.
   for i = fixtures.length() - 1; i >= 0; i = i - 1 {
     let (name, _, _, _, _, _) = fixtures[i]
-    @fs.write_file(work + "/" + name, name)
+    @fs.write_text(work + "/" + name, name)
     @async.sleep(20)
   }
   for
@@ -117,7 +117,7 @@ async fn metadata_selector_matrix(
           "stdout": @harness.scenario_text(result.stdout),
           "stderr": @harness.scenario_text(result.stderr),
         })
-        @fs.write_file(
+        @fs.write_text(
           observation_path,
           Json(observations).stringify(indent=2) + "\n",
         )
@@ -125,31 +125,20 @@ async fn metadata_selector_matrix(
         assert_eq(result.stderr, b"")
       }
     }
-    let raw_accessed = @fs.atime(work + "/" + name)
-    let raw_modified = @fs.mtime(work + "/" + name)
-    let raw_changed = @fs.ctime(work + "/" + name)
-    let accessed = filesystem_native_unix_time(raw_accessed)
-    let modified = filesystem_native_unix_time(raw_modified)
-    let changed = filesystem_native_unix_time(raw_changed)
+    let accessed = observed_time(@fs.atime(work + "/" + name))
+    let modified = observed_time(@fs.mtime(work + "/" + name))
+    let changed = observed_time(@fs.ctime(work + "/" + name))
     observations.push({
       "phase": "selector-precondition",
       "path": name,
       "atime": accessed,
       "mtime": modified,
       "ctime": changed,
-      "raw_native_atime": raw_accessed,
-      "raw_native_mtime": raw_modified,
-      "raw_native_ctime": raw_changed,
-      "native_epoch": if @async.platform is Windows {
-        "1601-01-01 UTC"
-      } else {
-        "1970-01-01 UTC"
-      },
-      "normalized_epoch": "1970-01-01 UTC",
+      "native_epoch": "1970-01-01 UTC",
       "expected_atime": (access_seconds, 0),
       "expected_mtime": (modified_seconds, 0),
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
@@ -254,12 +243,11 @@ async fn metadata_selector_matrix(
               "cleanup_error": observed.cleanup_error,
               "expected_stdout": expected_output,
             })
-            @fs.write_file(
+            @fs.write_text(
               observation_path,
               Json(observations).stringify(indent=2) + "\n",
             )
-            assert_false(observed.timed_out)
-            assert_eq(observed.cleanup_error, None)
+            observed.require_completion(reference=true)
             assert_eq(observed.output.status, 0)
             assert_eq(observed.output.stderr, b"")
             assert_eq(observed.output.stdout, @utf8.encode(expected_output))
@@ -285,7 +273,7 @@ async fn metadata_selector_matrix(
         "actual": actual,
         "expected": expected,
       })
-      @fs.write_file(
+      @fs.write_text(
         observation_path,
         Json(observations).stringify(indent=2) + "\n",
       )
@@ -308,7 +296,7 @@ async fn metadata_selector_matrix(
     "metadata_unchanged": preserved,
     "entry_count": after.length(),
   })
-  @fs.write_file(
+  @fs.write_text(
     observation_path,
     Json(observations).stringify(indent=2) + "\n",
   )
@@ -318,7 +306,7 @@ async fn metadata_selector_matrix(
   )
   // Content is read only after the final timestamp observation.
   for (name, _, _, _, _, _) in fixtures {
-    assert_eq(@fs.read_file(work + "/" + name).text(), name)
+    assert_eq(@fs.read_text(work + "/" + name), name)
   }
 
   @harness.assert_observation(

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "patch",
-  "help": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified or context patches with offsets, fuzz and rejected hunks.\n{{help:strip:0}}\n{{help:input:0}}\n{{help:output:0}}\n{{help:reject-file:0}}\n{{help:directory:0}}\n{{help:reverse:0}}\n{{help:dry-run:0}}\n{{help:quiet:0}}\n{{help:unified:0}}\n{{help:context:0}}\n{{help:batch:0}}\n{{help:fuzz:0}}\n{{help:no-backup-if-mismatch:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n{{help:strip:0}}\n{{help:input:0}}\n{{help:output:0}}\n{{help:reject-file:0}}\n{{help:reject-format:0}}\n{{help:directory:0}}\n{{help:reverse:0}}\n{{help:dry-run:0}}\n{{help:quiet:0}}\n{{help:unified:0}}\n{{help:context:0}}\n{{help:normal:0}}\n{{help:binary:0}}\n{{help:ignore-whitespace:0}}\n{{help:ifdef:0}}\n{{help:batch:0}}\n{{help:forward:0}}\n{{help:force:0}}\n{{help:remove-empty-files:0}}\n{{help:fuzz:0}}\n{{help:no-backup-if-mismatch:0}}\n{{help:help:0}}\n{{help:version:0}}\n  -b, --backup, --backup-if-mismatch, -V, --version-control=METHOD  Select backups.\n  -B PREFIX, -Y PREFIX, -z SUFFIX  Set backup naming.\n  --verbose  Report each hunk. --posix keeps empty files and disables implicit backups.\n  --quoting-style=STYLE, --read-only=POLICY, -g0  Select diagnostics and disable retrieval.\n  -e, --merge, -T, -Z require an editor, conflict merging or timestamp updates.\n",
   "catalog_options": [
     "strip",
     "input",
@@ -12,13 +12,34 @@
     "quiet",
     "unified",
     "context",
+    "normal",
+    "binary",
+    "ignore-whitespace",
+    "ifdef",
     "batch",
+    "forward",
+    "force",
+    "remove-empty-files",
     "fuzz",
     "reject-file",
+    "reject-format",
     "no-backup-if-mismatch",
     "version"
   ],
-  "readme_options": ["strip","input","output","reverse","dry-run","fuzz","reject-file","help","version"],
+  "readme_options": [
+    "strip",
+    "input",
+    "output",
+    "reject-file",
+    "reverse",
+    "dry-run",
+    "ignore-whitespace",
+    "forward",
+    "fuzz",
+    "backup",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "strip",
@@ -27,7 +48,7 @@
         "--strip"
       ],
       "value": "required",
-      "description": "remove N leading file-name components",
+      "description": "Remove N leading file-name components.",
       "short": "p",
       "repeatable": true,
       "allow_attached": true,
@@ -42,7 +63,7 @@
         "--input"
       ],
       "value": "required",
-      "description": "read the patch from FILE instead of stdin",
+      "description": "Read the patch from FILE instead of stdin.",
       "short": "i",
       "repeatable": true,
       "allow_attached": true,
@@ -57,7 +78,7 @@
         "--output"
       ],
       "value": "required",
-      "description": "write patched files to stdout",
+      "description": "Use `-o -` to write patched content to standard output.",
       "short": "o",
       "repeatable": true,
       "allow_attached": true,
@@ -72,12 +93,25 @@
         "--reject-file"
       ],
       "value": "required",
-      "description": "write rejected hunks to a new FILE; - discards",
+      "description": "Save rejected hunks in a new file. Use `-` to discard them.",
       "short": "r",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
         "  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards"
+      ]
+    },
+    {
+      "name": "reject-format",
+      "aliases": [
+        "--reject-format"
+      ],
+      "value": "required",
+      "description": "write unified or context rejects",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --reject-format=FORMAT write unified or context rejects"
       ]
     },
     {
@@ -107,7 +141,7 @@
         "--reverse"
       ],
       "value": "none",
-      "description": "apply additions as removals and vice versa",
+      "description": "Apply additions as removals and vice versa.",
       "short": "R",
       "repeatable": true,
       "allow_attached": false,
@@ -121,7 +155,7 @@
         "--dry-run"
       ],
       "value": "none",
-      "description": "check without writing or deleting files",
+      "description": "Check without writing or deleting files.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -132,15 +166,17 @@
       "name": "quiet",
       "aliases": [
         "-s",
-        "--quiet"
+        "--quiet",
+        "--silent"
       ],
       "value": "none",
       "description": "suppress routine file messages",
       "short": "s",
+      "parser_spellings": true,
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -s, --quiet         suppress routine file messages"
+        "  -s, --quiet, --silent  suppress routine file messages"
       ]
     },
     {
@@ -174,6 +210,64 @@
       ]
     },
     {
+      "name": "normal",
+      "aliases": [
+        "-n",
+        "--normal"
+      ],
+      "value": "none",
+      "description": "require normal diff input",
+      "short": "n",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -n, --normal        require normal diff input"
+      ]
+    },
+    {
+      "name": "binary",
+      "aliases": [
+        "--binary"
+      ],
+      "value": "none",
+      "description": "preserve CRs in patch lines",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --binary        preserve CRs in patch lines"
+      ]
+    },
+    {
+      "name": "ignore-whitespace",
+      "aliases": [
+        "-l",
+        "--ignore-whitespace"
+      ],
+      "value": "none",
+      "description": "Match runs of spaces and tabs loosely.",
+      "short": "l",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --ignore-whitespace match runs of spaces and tabs loosely"
+      ]
+    },
+    {
+      "name": "ifdef",
+      "aliases": [
+        "-D",
+        "--ifdef"
+      ],
+      "value": "required",
+      "description": "wrap changes in preprocessor conditionals",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  -D, --ifdef=NAME    wrap changes in preprocessor conditionals"
+      ]
+    },
+    {
       "name": "batch",
       "aliases": [
         "-t",
@@ -186,6 +280,51 @@
       "allow_attached": false,
       "help_lines": [
         "  -t, --batch         select a detected reverse without prompting"
+      ]
+    },
+    {
+      "name": "forward",
+      "aliases": [
+        "-N",
+        "--forward"
+      ],
+      "value": "none",
+      "description": "Skip patches that appear reversed.",
+      "short": "N",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -N, --forward       skip patches that appear reversed"
+      ]
+    },
+    {
+      "name": "force",
+      "aliases": [
+        "-f",
+        "--force"
+      ],
+      "value": "none",
+      "description": "keep the requested direction without prompting",
+      "short": "f",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -f, --force         keep the requested direction without prompting"
+      ]
+    },
+    {
+      "name": "remove-empty-files",
+      "aliases": [
+        "-E",
+        "--remove-empty-files"
+      ],
+      "value": "none",
+      "description": "remove files left empty by a successful patch",
+      "short": "E",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -E, --remove-empty-files remove files left empty by a successful patch"
       ]
     },
     {
@@ -214,11 +353,11 @@
         "--no-backup-if-mismatch"
       ],
       "value": "none",
-      "description": "accept the no-backup strict profile",
+      "description": "do not back up mismatched files",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --no-backup-if-mismatch  accept the no-backup strict profile"
+        "      --no-backup-if-mismatch  do not back up mismatched files"
       ]
     },
     {
@@ -237,6 +376,7 @@
     {
       "name": "version",
       "aliases": [
+        "-v",
         "--version"
       ],
       "value": "none",
@@ -244,30 +384,221 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --version       display version and exit"
-      ]
+        "  -v, --version       display version and exit"
+      ],
+      "short": "v"
+    },
+    {
+      "name": "backup",
+      "aliases": [
+        "-b",
+        "--backup"
+      ],
+      "value": "none",
+      "description": "Always save the original file before a supported write.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "b"
+    },
+    {
+      "name": "backup-if-mismatch",
+      "aliases": [
+        "--backup-if-mismatch"
+      ],
+      "value": "none",
+      "description": "Retain originals on offsets, fuzz or failures.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "version-control",
+      "aliases": [
+        "-V",
+        "--version-control"
+      ],
+      "value": "required",
+      "description": "Choose simple, numbered or existing backups.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "V"
+    },
+    {
+      "name": "suffix",
+      "aliases": [
+        "-z",
+        "--suffix"
+      ],
+      "value": "required",
+      "description": "Set the simple backup suffix.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "z"
+    },
+    {
+      "name": "prefix",
+      "aliases": [
+        "-B",
+        "--prefix"
+      ],
+      "value": "required",
+      "description": "Set the backup path prefix.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "B"
+    },
+    {
+      "name": "basename-prefix",
+      "aliases": [
+        "-Y",
+        "--basename-prefix"
+      ],
+      "value": "required",
+      "description": "Prefix the final component of backup names.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "Y"
+    },
+    {
+      "name": "posix",
+      "aliases": [
+        "--posix"
+      ],
+      "value": "none",
+      "description": "Disable automatic mismatch backups and retain empty files.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "--verbose"
+      ],
+      "value": "none",
+      "description": "Report successful hunks even without offsets.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "read-only",
+      "aliases": [
+        "--read-only"
+      ],
+      "value": "required",
+      "description": "Choose ignore, warn or fail for read-only inputs.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "quoting-style",
+      "aliases": [
+        "--quoting-style"
+      ],
+      "value": "required",
+      "description": "Choose literal or shell quoting in file diagnostics.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "get",
+      "aliases": [
+        "-g",
+        "--get"
+      ],
+      "value": "required",
+      "description": "Set version control retrieval policy. Only disabled retrieval is supported.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "g"
+    },
+    {
+      "name": "ed",
+      "aliases": [
+        "-e",
+        "--ed"
+      ],
+      "value": "none",
+      "description": "External ed scripts are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "e"
+    },
+    {
+      "name": "merge",
+      "aliases": [
+        "--merge"
+      ],
+      "value": "optional",
+      "description": "Conflict marker merging is unavailable.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "set-utc",
+      "aliases": [
+        "-Z",
+        "--set-utc"
+      ],
+      "value": "none",
+      "description": "Setting UTC timestamps is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "Z"
+    },
+    {
+      "name": "set-time",
+      "aliases": [
+        "-T",
+        "--set-time"
+      ],
+      "value": "none",
+      "description": "Setting local timestamps is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "T"
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "strip",
         "input",
         "output",
         "reject-file",
+        "reject-format",
         "directory",
         "reverse",
         "dry-run",
         "quiet",
         "unified",
         "context",
+        "normal",
+        "binary",
+        "ignore-whitespace",
+        "ifdef",
         "batch",
+        "forward",
+        "force",
+        "remove-empty-files",
         "fuzz",
         "no-backup-if-mismatch",
         "help",
-        "version"
+        "version",
+        "backup",
+        "backup-if-mismatch",
+        "version-control",
+        "suffix",
+        "prefix",
+        "basename-prefix",
+        "posix",
+        "verbose",
+        "read-only",
+        "quoting-style",
+        "get",
+        "ed",
+        "merge",
+        "set-utc",
+        "set-time"
       ]
     }
   ]

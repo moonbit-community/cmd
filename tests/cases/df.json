@@ -82,7 +82,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n",
+      "expected_stdout_text": "Usage: df [OPTION]... --output=FIELDS [FILE...]\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more\nunique columns or omit paths to list mounts. Capacity, allocation and non-Linux mounts\nrequire a filesystem-statistics API.\n  -a, --all  Include dummy and duplicate mounts. -l, --local excludes remote mounts.\n  -t, --type=TYPE  Include TYPE. -x, --exclude-type=TYPE excludes TYPE.\n  --total  Append a summary row. --no-sync is the default. --sync is unavailable.\n  -B, -H, -h and -k select capacity units. -P, -T and -i conflict with --output.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -102,7 +102,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "df 0.1.1\n",
+      "expected_stdout_text": "df 0.1.5\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -176,6 +176,45 @@
       ],
       "coverage": [
         "output"
+      ]
+    },
+    {
+      "id": "df-rejects-conflicting-type-filters",
+      "command": "df",
+      "args": [
+        "-t",
+        "proc",
+        "-x",
+        "proc",
+        "--output=fstype"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "df: file system type 'proc' both selected and excluded\n"
+    },
+    {
+      "id": "df-linux-filter-and-total",
+      "command": "df",
+      "args": [
+        "--output=fstype,target",
+        "-t",
+        "proc",
+        "--total",
+        "/proc"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "Type Mounted on\nproc /proc\n-    total\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
       ]
     }
   ]

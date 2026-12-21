@@ -702,7 +702,7 @@
         "help"
       ],
       "source_version": "workspace cli/ln@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n      --help      display this help and exit\n      --version   display version and exit\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n",
+      "expected_stdout_text": "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n      --help      display this help and exit\n      --version   display version and exit\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n-S enables backups and overrides SIMPLE_BACKUP_SUFFIX. An empty suffix uses ~.\n-b and --backup use VERSION_CONTROL unless a type is specified.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n  -L, -P, -d, -F, --logical, --physical, --directory  Hard-link options have no effect with -s.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-134"
@@ -726,7 +726,7 @@
         "version"
       ],
       "source_version": "workspace cli/ln@0.2.5 metadata contract",
-      "expected_stdout_text": "ln 0.2.9\n",
+      "expected_stdout_text": "ln 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -1128,7 +1128,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "ln: unknown option: 'issue22-unknown'\nTry 'ln --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -1184,7 +1184,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: '--backup-control'\n",
+      "expected_stderr_text": "ln: unknown option: '--backup-control'\nTry 'ln --help' for more information.\n",
       "oracle": false,
       "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
       "expected_files": [
@@ -1228,7 +1228,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: '--backup-control=always'\n",
+      "expected_stderr_text": "ln: unknown option: '--backup-control=always'\nTry 'ln --help' for more information.\n",
       "oracle": false,
       "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
       "expected_files": [
@@ -1459,7 +1459,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "ln: unknown option: 'no-dereference-target'\n",
+      "expected_stderr_text": "ln: unknown option: 'no-dereference-target'\nTry 'ln --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -1471,6 +1471,207 @@
       ],
       "expected_stderr_contains": "option",
       "diagnostic_reason": "Local diagnostic bytes are exact. The pinned upstream comparison asserts the error category, status, empty stdout and unchanged sentinel; getopt punctuation/help trailers are not claimed identical."
+    },
+    {
+      "id": "ln-empty-suffix-enables-backup",
+      "command": "ln",
+      "args": [
+        "-s",
+        "-S",
+        "",
+        "src",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "new"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "kind": "symlink",
+          "target": "src"
+        },
+        {
+          "path": "out~",
+          "kind": "file",
+          "content_text": "old"
+        }
+      ],
+      "environment": {},
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "ln-backup-env-hardlink",
+      "command": "ln",
+      "args": [
+        "-s",
+        "--backup",
+        "src",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "new"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        },
+        {
+          "path": "out.old",
+          "kind": "hardlink",
+          "target": "out"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "kind": "symlink",
+          "target": "src"
+        },
+        {
+          "path": "out.old",
+          "kind": "file",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "VERSION_CONTROL": "simple",
+        "SIMPLE_BACKUP_SUFFIX": ".old"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "ln-backup-env-numbered",
+      "command": "ln",
+      "args": [
+        "-sb",
+        "src",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "new"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "kind": "symlink",
+          "target": "src"
+        },
+        {
+          "path": "out.~1~",
+          "kind": "file",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "VERSION_CONTROL": "numbered"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
+    },
+    {
+      "id": "ln-backup-explicit-before-bare",
+      "command": "ln",
+      "args": [
+        "-s",
+        "--backup=nu",
+        "-b",
+        "src",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "new"
+        },
+        {
+          "path": "out",
+          "content_text": "old"
+        }
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "out",
+          "kind": "symlink",
+          "target": "src"
+        },
+        {
+          "path": "out.~1~",
+          "kind": "file",
+          "content_text": "old"
+        }
+      ],
+      "environment": {
+        "VERSION_CONTROL": "simple"
+      },
+      "stdin_text": "",
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ]
     },
     {
       "id": "ln-backup-number-gap",
@@ -1552,6 +1753,34 @@
       "host_platforms": [
         "posix"
       ]
+    },
+    {
+      "id": "ln-physical-hard-link-boundary",
+      "command": "ln",
+      "args": [
+        "-P",
+        "source",
+        "target"
+      ],
+      "files": [
+        {
+          "path": "source",
+          "content_text": "v"
+        }
+      ],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "boundary",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "ln: hard links are unavailable in the portable filesystem API; use -s\n",
+      "expected_files": [
+        {
+          "path": "target",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "hard links are unavailable"
     }
   ]
 }

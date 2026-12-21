@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "head",
-  "help": "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\nPrint the first 10 lines of each file by default. Read stdin for - or no files.\n\n{{help:lines:0}}\n{{help:bytes:0}}\n{{help:verbose:0}}\n{{help:zero-terminated:0}}\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\nRepeated - operands continue reading stdin at the previous position.\n",
   "catalog_options": [
     "bytes",
     "lines",
@@ -37,7 +37,10 @@
       "description": "Always show file headers.",
       "short": "v",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --verbose          Always print file headers."
+      ]
     },
     {
       "name": "zero-terminated",
@@ -49,7 +52,10 @@
       "description": "Use NUL-delimited records.",
       "short": "z",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --zero-terminated  End records with NUL instead of newline."
+      ]
     },
     {
       "name": "lines",
@@ -67,7 +73,10 @@
         "name": "DEFAULT_LINES",
         "type_": "Int32",
         "scale": 1
-      }
+      },
+      "help_lines": [
+        "  -n, --lines N          Print the first N lines. Use -n -3 to omit the last three."
+      ]
     },
     {
       "name": "bytes",
@@ -79,7 +88,10 @@
       "description": "Select N bytes.",
       "short": "c",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -c, --bytes N          Count bytes instead of lines. A negative N omits the last N bytes."
+      ]
     },
     {
       "name": "help",
@@ -111,7 +123,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "quiet",
         "verbose",

@@ -2,27 +2,50 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified or context patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet         suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -t, --batch         select a detected reverse without prompting\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  accept the no-backup strict profile\n      --help          display this help and exit\n      --version       display version and exit\n"
+  "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  do not back up mismatched files\n      --help          display this help and exit\n  -v, --version       display version and exit\n  -b, --backup, --backup-if-mismatch, -V, --version-control=METHOD  Select backups.\n  -B PREFIX, -Y PREFIX, -z SUFFIX  Set backup naming.\n  --verbose  Report each hunk. --posix keeps empty files and disables implicit backups.\n  --quoting-style=STYLE, --read-only=POLICY, -g0  Select diagnostics and disable retrieval.\n  -e, --merge, -T, -Z require an editor, conflict merging or timestamp updates.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("strip", short='p'),
-    @cli.option("input", short='i'),
-    @cli.option("output", short='o'),
-    @cli.option("reject-file", short='r'),
-    @cli.option("directory", short='d'),
-    @cli.flag("reverse", short='R'),
-    @cli.flag("dry-run"),
-    @cli.flag("quiet", short='s'),
-    @cli.flag("unified", short='u'),
-    @cli.flag("context", short='c'),
-    @cli.flag("batch", short='t'),
-    @cli.option("fuzz", short='F'),
-    @cli.flag("no-backup-if-mismatch"),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.option("strip", short='p'),
+    @args.option("input", short='i'),
+    @args.option("output", short='o'),
+    @args.option("reject-file", short='r'),
+    @args.option("reject-format", allow_attached=false),
+    @args.option("directory", short='d'),
+    @args.flag("reverse", short='R'),
+    @args.flag("dry-run"),
+    @args.flag("quiet", short='s').with_spellings(["-s", "--quiet", "--silent"]),
+    @args.flag("unified", short='u'),
+    @args.flag("context", short='c'),
+    @args.flag("normal", short='n'),
+    @args.flag("binary"),
+    @args.flag("ignore-whitespace", short='l'),
+    @args.option("ifdef", short='D'),
+    @args.flag("batch", short='t'),
+    @args.flag("forward", short='N'),
+    @args.flag("force", short='f'),
+    @args.flag("remove-empty-files", short='E'),
+    @args.option("fuzz", short='F'),
+    @args.flag("no-backup-if-mismatch"),
+    @args.flag("help"),
+    @args.flag("version", short='v'),
+    @args.flag("backup", short='b'),
+    @args.flag("backup-if-mismatch"),
+    @args.option("version-control", short='V'),
+    @args.option("suffix", short='z'),
+    @args.option("prefix", short='B'),
+    @args.option("basename-prefix", short='Y'),
+    @args.flag("posix"),
+    @args.flag("verbose"),
+    @args.option("read-only"),
+    @args.option("quoting-style"),
+    @args.option("get", short='g'),
+    @args.flag("ed", short='e'),
+    @args.optional("merge"),
+    @args.flag("set-utc", short='Z'),
+    @args.flag("set-time", short='T'),
   ]
 }
 

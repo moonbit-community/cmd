@@ -1,6 +1,6 @@
 name = "cli/df"
 
-version = "0.1.1"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -12,8 +12,8 @@ keywords = [ "command-line", "moonx", "wasm" ]
 
 preferred_target = "wasm"
 
-description = "Report selected Linux mount fields for existing paths."
+description = "Report selected Linux mount fields for paths or visible mounts."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.94",
 }

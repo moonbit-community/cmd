@@ -1,22 +1,12 @@
 ///|
-priv enum ConnectionKind {
+priv enum Connection {
   Plain(@socket.Tcp)
   Secure(@tls.Tls, Connection)
 }
 
 ///|
-priv struct Connection {
-  kind : ConnectionKind
-}
-
-///|
-fn Connection::new(kind : ConnectionKind) -> Connection {
-  { kind, }
-}
-
-///|
 fn Connection::close(self : Connection) -> Unit {
-  match self.kind {
+  match self {
     Plain(socket) => socket.close()
     Secure(tls, inner) => {
       tls.close()
@@ -27,7 +17,7 @@ fn Connection::close(self : Connection) -> Unit {
 
 ///|
 fn Connection::reader(self : Connection) -> &@io.BinaryReader {
-  match self.kind {
+  match self {
     Plain(socket) => socket as &@io.BinaryReader
     Secure(tls, _) => tls as &@io.BinaryReader
   }
@@ -35,7 +25,7 @@ fn Connection::reader(self : Connection) -> &@io.BinaryReader {
 
 ///|
 async fn Connection::write(self : Connection, bytes : BytesView) -> Unit {
-  match self.kind {
+  match self {
     Plain(socket) => socket.write(bytes)
     Secure(tls, _) => tls.write(bytes)
   }
@@ -48,13 +38,13 @@ async fn Connection::secure(
   trust : @tls.TrustedRoot,
 ) -> Connection {
   // Close-delimited HTTPS bodies also accept peers that close the TCP stream.
-  let tls = match self.kind {
+  let tls = match self {
     Plain(socket) =>
       @tls.Tls::client(socket, host~, trust~, require_shutdown=false)
     Secure(tls, _) =>
       @tls.Tls::client(tls, host~, trust~, require_shutdown=false)
   }
-  Connection::new(Secure(tls, self))
+  Secure(tls, self)
 }
 
 ///|
@@ -80,6 +70,9 @@ async fn connect_endpoint(
   parsed : ParsedUrl,
   proxy : ParsedUrl?,
   trust : @tls.TrustedRoot,
+  protocol? : @socket.IpProtocolPreference,
+  dial? : DialTarget,
+  keepalive? : KeepAlive,
 ) -> Connection {
   let hostname = parsed.socket_host()
   let port = parsed.socket_port()
@@ -87,17 +80,39 @@ async fn connect_endpoint(
     raise transfer_error(ConnectionFailure, "invalid URL port")
   }
   let base = match proxy {
-    None =>
-      Connection::new(
-        Plain(@socket.Tcp::connect_to_host(hostname, port=port.to_uint16())),
+    None => {
+      let destination = dial.unwrap_or({
+        host: hostname,
+        port: port.to_uint16(),
+      })
+      let socket = @socket.Tcp::connect_to_host(
+        destination.host,
+        port=destination.port,
+        protocol?,
       )
+      errdefer socket.close()
+      if keepalive is Some(config) {
+        socket.enable_keepalive(
+          idle_before_keep_alive=config.seconds,
+          keep_alive_interval=config.seconds,
+          keep_alive_count=config.probes,
+        )
+      }
+      Plain(socket)
+    }
     Some(proxy) => {
-      let connection = connect_endpoint(proxy, None, trust)
+      let connection = connect_endpoint(
+        proxy,
+        None,
+        trust,
+        protocol?,
+        keepalive?,
+      )
       errdefer connection.close()
       // Read only the CONNECT headers here. Extra tunnel bytes must remain
       // in the underlying public TCP/TLS reader for the origin connection.
       let wire = HttpWire::new(connection, read_limit=1)
-      let target = parsed.host + ":" + parsed.socket_port().to_string()
+      let target = parsed.host + ":" + port.to_string()
       connection.write(
         @utf8.encode(
           "CONNECT " +
@@ -119,5 +134,52 @@ async fn connect_endpoint(
     base.secure(hostname, trust)
   } else {
     base
+  }
+}
+
+///|
+async fn open_transport(
+  target : ParsedUrl,
+  transport : Transport,
+  protocol? : @socket.IpProtocolPreference,
+  ca_file? : String,
+  dial? : DialTarget,
+  keepalive? : KeepAlive,
+) -> HttpWire {
+  let timeout = transport.timeout(
+    transport.connect_timeout_ms,
+    "connection setup",
+  )
+  let result = @async.with_timeout_opt(timeout, () => {
+    let connection = connect_endpoint(
+      target,
+      transport.proxy,
+      if transport.verify_tls {
+        if ca_file is Some(path) {
+          @tls.CustomPemFile(path)
+        } else {
+          @tls.SystemRoot
+        }
+      } else {
+        @tls.NoVerification
+      },
+      protocol?,
+      dial?,
+      keepalive?,
+    )
+    HttpWire::new(connection)
+  }) catch {
+    @tls.TlsError::_ as error =>
+      raise transfer_error(TlsFailure, error.to_string())
+    TransferError(..) as error => raise error
+    error =>
+      raise transfer_error(
+        ConnectionFailure,
+        "connection to \{target.origin()} failed: \{error}",
+      )
+  }
+  match result {
+    Some(wire) => wire
+    None => raise timeout_error("connection setup", timeout)
   }
 }

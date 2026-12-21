@@ -20,19 +20,16 @@ async fn run() -> Unit {
     @stdio.stderr.text.write(USAGE)
     @env.exit(1)
   }
-  let selected = parsed.last_value("terminal")
-  let entry = @terminal.lookup(selected) catch {
-    @terminal.TerminalError(code, reason) as err => {
-      if code == 2 || reason.has_prefix("unknown terminal '") {
-        let term = selected.unwrap_or_else(() => {
-          @env.get_env_var("TERM").unwrap_or("")
-        })
-        @stdio.stderr.text.write("'" + term + "': unknown terminal type.\n")
-        @env.exit(1)
-      }
-      raise err
+  let name = parsed
+    .last_value("terminal")
+    .unwrap_or_else(() => @env.get_env_var("TERM").unwrap_or(""))
+  let entry = @terminal.lookup(Some(name)) catch {
+    @terminal.TerminalError(code, reason) if code == 2 ||
+      reason.has_prefix("unknown terminal '") => {
+      @stdio.stderr.text.write("'" + name + "': unknown terminal type.\n")
+      @env.exit(1)
     }
-    error => raise error
+    err => raise err
   }
   @stdio.stdout.write(
     @terminal.clear(entry, parsed.contains("keep-scrollback")),
@@ -48,7 +45,7 @@ pub async fn run_main() -> Unit {
       }
       @env.exit(code)
     }
-    @cli.CliError(kind~, option~, ..) => {
+    @args.CliError::CliError(kind~, option~, ..) => {
       let diagnostic = @terminal.option_diagnostic(kind, option)
       @stdio.stderr.text.write("clear: " + diagnostic + "\n" + USAGE)
       @env.exit(1)

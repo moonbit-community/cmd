@@ -3,7 +3,7 @@ import {
 }
 
 import {
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/platform",
   "cli/core/terminal",
   "cli/core/fswalk",

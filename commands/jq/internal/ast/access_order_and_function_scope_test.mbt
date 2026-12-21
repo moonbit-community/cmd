@@ -14,8 +14,9 @@ test "index on non-array yields nulls" {
 }
 
 ///|
-test "slice on non-array yields null" {
-  json_inspect(coverage_eval(".[1:2]", "1"), content=[null])
+test "slices reject numbers unless the error is caught" {
+  assert_coverage_eval_error(".[1:3]", "42")
+  assert_eq(coverage_eval(".[1:3]?", "42"), [])
 }
 
 ///|

@@ -2,11 +2,11 @@
 async test "mv cancellation after rename preserves the moved file and backup" {
   @async.with_timeout(5000, () => {
     let root = @fs.tmpdir(prefix="mooncmd-mv-committed-cancel-")
-    defer @fs.rmdir(root, recursive=true)
+    defer @fs.remove(root, recursive=true)
     let source = @fsops.join(root, "source")
     let target = @fsops.join(root, "target")
-    @fs.write_file(source, b"new")
-    @fs.write_file(target, b"original")
+    @fs.write_binary(source, b"new")
+    @fs.write_binary(target, b"original")
     @async.with_task_group(group => {
       let ready : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
       let release : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
@@ -34,7 +34,7 @@ async test "mv cancellation after rename preserves the moved file and backup" {
       assert_true(cancelled)
     })
     assert_false(@fs.exists(source))
-    assert_eq(@fs.read_file(target).binary(), b"new")
-    assert_eq(@fs.read_file(target + "~").binary(), b"original")
+    assert_eq(@fs.read_binary(target), b"new")
+    assert_eq(@fs.read_binary(target + "~"), b"original")
   })
 }

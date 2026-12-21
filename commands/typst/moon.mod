@@ -1,6 +1,6 @@
 name = "cli/typst"
 
-version = "0.1.6"
+version = "0.1.8"
 
 readme = "README.md"
 
@@ -12,9 +12,10 @@ preferred_target = "wasm"
 
 description = "Typst typesetting command for MoonX."
 
+// Override the older pptx and ooxml versions selected by Typst 0.1.18.
 import {
-  "moonbitlang/typst@0.1.10",
-  "moonbitlang/pdflite@0.4.2",
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
+  "moonbitlang/typst@0.1.18",
+  "moonbitlang/pptx@0.4.2",
+  "moonbitlang/pdflite@0.4.11",
+  "moonbitlang/x@0.5.10",
 }

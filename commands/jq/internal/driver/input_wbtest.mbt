@@ -26,7 +26,7 @@ async test "jq chunk scanning preserves every JSON framing boundary" {
     assert_eq(actual, expected)
   }
   for text in ["{\"a\":", "[1,", "\"unterminated", "tru", "[}"] {
-    let reader = @io.MemoryReader(writer => writer.write(text))
+    let reader = @io.MemoryReader(writer => writer.write(@utf8.encode(text)))
     defer reader.close()
     let input = JsonInput::new(reader)
     assert_true(
@@ -43,8 +43,8 @@ async test "jq chunk scanning preserves every JSON framing boundary" {
 ///|
 async test "jq completed frame is returned before later input is requested" {
   let reader = @io.MemoryReader(writer => {
-    writer.write("[1]")
-    writer.write("unread")
+    writer.write(b"[1]")
+    writer.write(b"unread")
     fail("later input failure")
   })
   defer reader.close()

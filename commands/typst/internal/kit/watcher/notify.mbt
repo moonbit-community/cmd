@@ -1,5 +1,5 @@
 // The slice of the `notify` crate (8.0.0, with `notify-types` 2.0.0) that
-// `typst_kit::watcher` uses, on top of `moonbitlang/async`'s `@fs.Watcher`:
+// `typst_kit::watcher` uses, on top of `moonbitlang/core/async`'s `@fs.Watcher`:
 // the event kinds, `RecommendedWatcher` (`watch`, `unwatch`) and the
 // channel it sends its events to.
 //
@@ -91,9 +91,10 @@ impl Show for NotifyError with fn output(self, logger) {
 /// (notify-8.0.0/src/inotify.rs:448).
 fn NotifyError::io(err : Error, path : String?) -> NotifyError {
   let error = match err {
-    @os_error.OSError(28, ..) if @platform.os() == Linux =>
+    @os_error.OsError(_, raw_code=28, ..) if @platform.os() == Linux =>
       "OS file watch limit reached."
-    @os_error.OSError(errno, ..) => @platform.os_error(errno).to_string()
+    @os_error.OsError(_, raw_code=errno, ..) =>
+      @platform.os_error(errno).to_string()
     err => err.to_string()
   }
   NotifyError(error, path~)
@@ -150,7 +151,7 @@ priv struct RecommendedWatcher {
   tx : @aqueue.Queue[Result[Event, NotifyError]]
   /// The tasks that forward the events of the directories' watchers belong
   /// to this group (notify has a thread of its own).
-  group : @async.TaskGroup[Unit]
+  group : @async.TaskGroup
   /// The watched paths.
   paths : Map[String, Watch]
   /// The paths that were unwatched since the last `commit`. Their events
@@ -175,7 +176,7 @@ const LINGER : Int32 = 1000
 /// Creates the watcher and the channel it sends its events to
 /// (`std::sync::mpsc::channel` and `RecommendedWatcher::new`).
 fn RecommendedWatcher::new(
-  group : @async.TaskGroup[Unit],
+  group : @async.TaskGroup,
 ) -> (RecommendedWatcher, Receiver) {
   let tx = @aqueue.Queue(kind=Unbounded)
   let watcher = {

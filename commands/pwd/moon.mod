@@ -1,6 +1,6 @@
 name = "cli/pwd"
 
-version = "0.2.7"
+version = "0.2.9"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "pwd command for MoonX."
 
 import {
-  "cli/core@0.11.3",
+  "cli/core@0.11.94",
 }

@@ -1,6 +1,9 @@
 ///|
 fn sed_test_runtime(writer : &@io.BinaryWriter) -> Runtime {
   {
+    trace: None,
+    posix_eof: false,
+    list_width: 70,
     previous: None,
     missing_newline: false,
     quit_status: None,
@@ -13,7 +16,7 @@ fn sed_test_runtime(writer : &@io.BinaryWriter) -> Runtime {
 fn sed_test_input(reader : &@io.BinaryReader, runtime : Runtime) -> Input {
   {
     ..sed_address_input(0),
-    reader: Some(@stream.ChunkReader::new(reader)),
+    source: Some({ reader: @stream.ChunkReader::new(reader), file: None, }),
     output: runtime.output,
   }
 }
@@ -148,7 +151,7 @@ async test "sed delivers completed output before waiting for another input chunk
   defer reader.close()
   let input = sed_test_input(reader, runtime)
   @async.with_timeout(2000, () => {
-    execute(@program.compile("", false), input, false, runtime)
+    execute(@program.compile(""), input, false, runtime)
   })
   assert_eq(Bytes::from_array(output.bytes), b"one\ntwo\n")
 }
@@ -167,7 +170,7 @@ async test "sed buffered output failure precedes a later script error without re
     defer reader.close()
     try
       execute(
-        @program.compile("p;s//X/", false),
+        @program.compile("p;s//X/"),
         sed_test_input(reader, runtime),
         true,
         runtime,
@@ -215,7 +218,7 @@ async test "sed buffered output failure precedes a failing input read" {
   })
   defer reader.close()
   let input = sed_test_input(reader, runtime)
-  try execute(@program.compile("", false), input, false, runtime) catch {
+  try execute(@program.compile(""), input, false, runtime) catch {
     @program.SedError(message) =>
       assert_eq(message, "injected sed output failure")
     error => fail("unexpected error: \{error}")
@@ -246,7 +249,7 @@ async test "sed buffered output retains n N append and unterminated boundaries" 
     let reader = @io.MemoryReader(writer => writer.write(bytes))
     defer reader.close()
     execute(
-      @program.compile(script, false),
+      @program.compile(script),
       sed_test_input(reader, runtime),
       quiet,
       runtime,
@@ -277,7 +280,7 @@ async test "sed record scanning preserves all bytes and fragmented final records
     }
     let runtime = sed_test_runtime(output)
     let input = sed_test_input(reader, runtime)
-    execute(@program.compile("", false), input, false, runtime)
+    execute(@program.compile(""), input, false, runtime)
     assert_eq(Bytes::from_array(output.bytes), input_bytes)
     assert_eq(input.number, 4)
   }
@@ -294,8 +297,10 @@ async test "sed raw spaces preserve bytes without decoding and retain independen
     budget: 1000,
   }
   let runtime = sed_test_runtime(output)
+  let command = @program.compile("2p")[0]
   assert_true(
-    @program.compile("2p", false)[0].selected(
+    command.selected(
+      command.first.unwrap(),
       sed_address_input(2),
       space,
       runtime,
@@ -303,12 +308,10 @@ async test "sed raw spaces preserve bytes without decoding and retain independen
   )
   runtime.emit_space(space)
   runtime.output.flush()
-  assert_true(space.decoded is None)
   assert_eq(Bytes::from_array(output.bytes), data)
   assert_eq(@bytere.bytes(space.text()), data)
-  assert_true(space.decoded is Some(_))
   let appended = space.append(Space::from_text("tail", true))
-  assert_eq(@bytere.bytes(appended.text()), data + b"\ntail")
+  assert_eq(appended.bytes(), (data + b"\ntail")[:])
   assert_eq(@bytere.bytes(space.text()), data)
   assert_false(space.terminated)
 }
@@ -345,7 +348,7 @@ async test "sed raw spaces survive refills substitutions hold exchange and multi
       }
       let runtime = sed_test_runtime(output)
       execute(
-        @program.compile(script, false),
+        @program.compile(script),
         sed_test_input(reader, runtime),
         quiet,
         runtime,

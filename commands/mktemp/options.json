@@ -17,7 +17,7 @@
         "--directory"
       ],
       "value": "none",
-      "description": "create a directory",
+      "description": "Create a directory.",
       "short": "d",
       "repeatable": true,
       "allow_attached": false,
@@ -32,7 +32,7 @@
         "--quiet"
       ],
       "value": "none",
-      "description": "suppress creation and output errors",
+      "description": "Suppress creation and output errors.",
       "short": "q",
       "repeatable": true,
       "allow_attached": false,
@@ -41,14 +41,25 @@
       ]
     },
     {
+      "name": "tmpdir-short-p",
+      "parser_name": "tmpdir",
+      "parser_spellings": true,
+      "aliases": [
+        "-p"
+      ],
+      "short": "p",
+      "value": "required",
+      "repeatable": true,
+      "allow_attached": true,
+      "description": "Use DIR for temporary files."
+    },
+    {
       "name": "tmpdir",
       "aliases": [
-        "-p",
         "--tmpdir"
       ],
-      "value": "required",
-      "description": "use DIR, then TMPDIR, then /tmp",
-      "short": "p",
+      "value": "optional",
+      "description": "Use DIR, then TMPDIR, then /tmp.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -61,7 +72,7 @@
         "--suffix"
       ],
       "value": "required",
-      "description": "append SUFFIX to a template ending in X",
+      "description": "Append SUFFIX to a template ending in X.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -96,18 +107,18 @@
     },
     {
       "name": "tmpdir-short-t",
-      "parser_name": "tmpdir",
       "aliases": [
         "-t"
       ],
       "value": "none",
-      "description": "use DIR, then TMPDIR, then /tmp",
+      "description": "Prefer `TMPDIR` over a supplied directory. Reject directory separators in the template.",
       "short": "t",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -t                    prefer TMPDIR; reject template directories"
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "dry-run",
@@ -128,10 +139,10 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "directory",
         "quiet",
+        "tmpdir-short-p",
         "tmpdir",
         "tmpdir-short-t",
         "suffix",
@@ -140,5 +151,16 @@
         "dry-run"
       ]
     }
+  ],
+  "readme_options": [
+    "directory",
+    "quiet",
+    "tmpdir-short-p",
+    "tmpdir",
+    "tmpdir-short-t",
+    "suffix",
+    "dry-run",
+    "help",
+    "version"
   ]
 }

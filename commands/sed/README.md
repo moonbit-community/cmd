@@ -1,22 +1,26 @@
 # sed
 
-Transform a text stream with editing commands through MoonX.
+Edit streams of text using a sed script.
 
 ## Usage
 
 ```sh
+# Replace every occurrence on a line
 moonx cli/sed 's/old/new/g' input.txt
 
+# Print only lines 2 through 4
 moonx cli/sed -n '2,4p' input.txt
-moonx cli/sed -n -l 40 'l' input.txt
-moonx cli/sed -s -n '$p' first.txt second.txt
-moonx cli/sed -z 's/old/new/' records.nul
-moonx cli/sed 'y/abc/ABC/' input.txt
 
+# Wrap runs of digits in brackets
 moonx cli/sed -E 's/([0-9]+)/[\1]/g' input.txt
+
+# Print the last line of each file
+moonx cli/sed -s -n '$p' first.txt second.txt
 ```
 
-Read a script operand, -e expressions or -f files. Print pattern space by default; -n enables explicit-print mode.
+Read files or standard input and write each processed line to standard output
+unless `-n` suppresses automatic printing. Multiple `-e` and `-f` scripts run
+in argument order.
 
 ## Common options
 
@@ -26,37 +30,25 @@ Read a script operand, -e expressions or -f files. Print pattern space by defaul
 | Option | Description |
 | --- | --- |
 | `-n`, `--quiet` | Suppress automatic output. |
-| `--silent` | Suppress automatic output. |
 | `-E`, `--regexp-extended` | Use extended regular expressions. |
-| `-r`, `--extended` | Use extended regular expressions. |
 | `-e VALUE`, `--expression VALUE` | Append a script; may repeat. |
 | `-f VALUE`, `--file VALUE` | Read a script file; may repeat. |
-| `-i[VALUE]`, `--in-place[=VALUE]` | In-place replacement requires preserving file ownership and mode. |
-| `--follow-symlinks` | Follow symlinks when editing in place. |
 | `-u`, `--unbuffered` | Read as little input as possible and flush output between records. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-s`, `--separate` | Restart line numbers, ranges and hold space for each input file. |
 | `-z`, `--null-data` | Use NUL to delimit records, including multiline pattern and hold spaces. |
 | `-l VALUE`, `--line-length VALUE` | Set the default line width of the l command. Zero disables wrapping. |
+| `--posix` | Apply POSIX script and regular expression rules to subsequent scripts. |
+| `--debug` | Print the compiled program and trace execution on standard output. |
 | `--sandbox` | Reject commands that read or write other files or execute commands. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Use `--sandbox` to reject `e`, `r`, `R`, `w`, `W` and the `e` and `w` substitution flags while compiling a script. A rejection names the expression and byte position, or the script file and line. It exits with status 1 before processing input or creating a script-requested output file. Named input files and `-f` script files remain available.
+- Matching operates on bytes. `-z` uses NUL records. Scripts that accumulate
+  records can use substantial memory.
+- Use a separate output file to save changes. In-place editing, shell execution
+  and script commands that access other files are unavailable.
 
-`-u` reads one byte at a time and flushes output before reading more input. With `q`, a second program sharing the same input can read the remaining records. `--follow-symlinks` applies to in-place editing. `-i[SUFFIX]` and `--in-place[=SUFFIX]` report the missing ownership and mode operations before opening a file.
-
-`q N` ends the script after automatic printing and pending appends. `Q N` exits immediately. Both accept an optional exit status. `F` prints the current input filename and `z` empties the pattern space.
-
-`l` displays control bytes and marks each record end with `$`. It wraps at 70 columns by default. Use `-l N` or `--line-length=N` for the whole script, or `l N` for one command. Zero disables wrapping. With `-z`, wrapped and completed records end in NUL. `-f -` reads the script from standard input.
-
-When a write fails after partial output, `sed` reports the error and leaves the delivered prefix intact.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-- `y/source/dest/` replaces corresponding bytes in the C locale and characters in UTF-8 locales. Pattern and hold spaces can include embedded newlines. In-place editing requires preserving the mode of the replaced file.
-- Memory can grow with script-controlled pattern and hold spaces.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

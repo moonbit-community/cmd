@@ -27,10 +27,10 @@ fn NamePattern::matches(self : NamePattern, name : String) -> Bool {
 }
 
 ///|
-fn extension(name : String) -> String {
-  match name.rev_find(".") {
-    Some(offset) => name[offset:].to_owned()
-    None => ""
+fn extension(name : Bytes) -> BytesView {
+  match name.rev_find(b".") {
+    Some(offset) => name[offset:]
+    None => b""[:]
   }
 }
 
@@ -40,7 +40,7 @@ let format_names : Array[String] = [
 ]
 
 ///|
-fn selected_layout(parsed : @cli.ParsedArgs) -> Layout? {
+fn selected_layout(parsed : @args.ParsedArgs) -> Layout? {
   let mut layout : Layout? = Some(Lines)
   let formats = parsed.values("format")
   let mut index = 0
@@ -94,7 +94,7 @@ fn choice(value : String, names : Array[String]) -> String? {
 }
 
 ///|
-fn selected_sort(parsed : @cli.ParsedArgs) -> SortMode {
+fn selected_sort(parsed : @args.ParsedArgs) -> SortMode {
   match
     parsed.last_occurrence([
       "sort-time", "sort-size", "sort-extension", "version-sort", "unsorted", "unsorted-all",
@@ -126,7 +126,7 @@ fn selected_sort(parsed : @cli.ParsedArgs) -> SortMode {
 }
 
 ///|
-fn selected_indicator(parsed : @cli.ParsedArgs) -> IndicatorStyle {
+fn selected_indicator(parsed : @args.ParsedArgs) -> IndicatorStyle {
   match
     parsed.last_occurrence(["classify", "slash", "file-type", "indicator-style"]) {
     Some("classify") => Classify

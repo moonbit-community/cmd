@@ -31,6 +31,7 @@ pub fn Style::parse(name : String) -> Style? {
 }
 
 ///|
+#inline
 fn printable_unit(
   profile : @textwidth.Profile,
   name : BytesView,
@@ -81,133 +82,31 @@ fn escaped_name(
     capacity=name.length() + opening.length() + closing.length(),
   )
   out.write_bytesview(opening)
-  for i = 0; i < name.length(); {
-    let byte = name[i]
-    let (printable, length) = printable_unit(profile, name, i)
-    let unit = name[i:i + length]
-    if !printable {
-      for b in unit {
-        escape_byte(out, b, pad_null=name.get(i + 1) is Some(b'0'..<=b'9'))
-      }
-    } else {
-      if unit == closing ||
-        (length == 1 && (byte == b'\\' || extra.contains(byte))) {
-        out.write_byte(b'\\')
-      }
-      out.write_bytesview(unit)
-    }
-    continue i + length
-  }
-  out.write_bytesview(closing)
-  out.to_bytes()
-}
-
-///|
-fn shell_bytes(
-  name : BytesView,
-  profile : @textwidth.Profile,
-  extra : Set[Byte],
-  always~ : Bool,
-  escape~ : Bool,
-  pad_null~ : Bool = false,
-) -> Bytes {
-  let mut required = always || name.is_empty()
-  let mut apostrophe = false
-  let mut double_compatible = true
-  for i = 0; i < name.length(); {
-    let byte = name[i]
-    let (printable, length) = printable_unit(profile, name, i)
-    if !printable {
-      required = required || escape || byte is (b'\t' | b'\n' | b'\r')
-      double_compatible = false
-    } else {
-      match byte {
-        b'\'' => {
-          required = true
-          apostrophe = true
-        }
-        b' ' => required = true
-        b'#' | b'~' =>
-          if i == 0 {
-            required = true
-          } else {
-            double_compatible = false
-          }
-        b'{' | b'}' =>
-          if name.length() == 1 {
-            required = true
-          } else {
-            double_compatible = false
-          }
-        b'!'
-        | b'"'
-        | b'$'
-        | b'&'
-        | b'('
-        | b')'
-        | b'*'
-        | b';'
-        | b'<'
-        | b'='
-        | b'>'
-        | b'['
-        | b'^'
-        | b'\x60'
-        | b'|'
-        | b'?'
-        | b'\\' => {
-          required = true
-          double_compatible = false
-        }
-        _ => ()
-      }
-    }
-    if length == 1 && extra.contains(byte) {
-      required = true
-    }
-    continue i + length
-  }
-  guard required else { return name.to_owned() }
-  if apostrophe && double_compatible {
-    return escaped_name(
-      name,
-      profile,
-      if always {
-        extra
-      } else {
-        Set([])
-      },
-      b"\"",
-      b"\"",
-    )
-  }
-  let out = @buffer.Buffer(capacity=name.length() + 2)
-  out.write_byte(b'\'')
-  let mut escaped = false
+  let has_extra = !extra.is_empty()
+  let mut start = 0
   for i = 0; i < name.length(); {
     let (printable, length) = printable_unit(profile, name, i)
     let unit = name[i:i + length]
-    if escape && !printable {
-      if !escaped {
-        out.write_bytesview(b"'$'")
-        escaped = true
-      }
+    if !printable {
+      out.write_bytesview(name[start:i])
+      let pad_null = name[i] == 0 && name.get(i + 1) is Some(b'0'..<=b'9')
       for byte in unit {
         escape_byte(out, byte, pad_null~)
       }
-    } else if name[i] == b'\'' {
-      out.write_bytesview(b"'\\''")
-      escaped = false
-    } else {
-      if escaped {
-        out.write_bytesview(b"''")
-        escaped = false
-      }
-      out.write_bytesview(unit)
+      start = i + length
+    } else if unit == closing ||
+      (
+        length == 1 &&
+        (name[i] == b'\\' || (has_extra && extra.contains(name[i])))
+      ) {
+      out.write_bytesview(name[start:i])
+      out.write_byte(b'\\')
+      start = i
     }
     continue i + length
   }
-  out.write_byte(b'\'')
+  out.write_bytesview(name[start:])
+  out.write_bytesview(closing)
   out.to_bytes()
 }
 
@@ -221,21 +120,26 @@ pub fn Style::quote(
 ) -> Bytes {
   match self {
     Literal => name.to_owned()
-    Shell | ShellAlways | ShellEscape | ShellEscapeAlways =>
-      shell_bytes(
-        name,
-        profile,
-        extra,
-        always=self is (ShellAlways | ShellEscapeAlways),
-        escape=self is (ShellEscape | ShellEscapeAlways),
-      )
+    Shell | ShellAlways | ShellEscape | ShellEscapeAlways => {
+      let always = self is (ShellAlways | ShellEscapeAlways)
+      let mode : ShellMode = if self is (Shell | ShellAlways) {
+        Plain
+      } else {
+        Escaped
+      }
+      match render_shell(name, profile, extra, mode, always~) {
+        Some(quoted) => quoted
+        None => name.to_owned()
+      }
+    }
     CMaybe => {
+      let has_extra = !extra.is_empty()
       for i = 0; i < name.length(); {
         let (printable, length) = printable_unit(profile, name, i)
         let byte = name[i]
         if !printable ||
           byte == b'"' ||
-          (length == 1 && byte != b'\\' && extra.contains(byte)) {
+          (has_extra && length == 1 && byte != b'\\' && extra.contains(byte)) {
           return escaped_name(name, profile, Set([]), b"\"", b"\"")
         }
         continue i + length
@@ -248,4 +152,35 @@ pub fn Style::quote(
     Locale => escaped_name(name, profile, extra, b"'", b"'")
     CQuote | CLocale => escaped_name(name, profile, extra, b"\"", b"\"")
   }
+}
+
+///|
+pub fn c_name(
+  value : String,
+  profile~ : @textwidth.Profile = @textwidth.current(),
+) -> String {
+  let bytes = @utf8.encode(value)
+  if !bytes.is_empty() {
+    for i = 0; i < bytes.length(); {
+      let (printable, length) = printable_unit(profile, bytes, i)
+      if !printable || bytes[i] is (b' ' | b'\\' | b'"') {
+        break
+      }
+      continue i + length
+    } nobreak {
+      return value
+    }
+  }
+  @utf8.decode_lossy(Style::CQuote.quote(bytes, profile~))
+}
+
+///|
+/// GNU locale quoting under the fixed C byte profile.
+pub fn locale_quote(bytes : BytesView) -> String {
+  @utf8.decode_lossy(Style::Locale.quote(bytes, profile=CBytes))
+}
+
+///|
+pub fn locale_word(raw : String) -> String {
+  @utf8.decode_lossy(Style::Locale.quote(@utf8.encode(raw)))
 }

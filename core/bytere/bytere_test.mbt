@@ -17,6 +17,29 @@ test "byte regex is leftmost longest and captures BRE groups" {
 }
 
 ///|
+test "capture ranges distinguish repeated, absent and empty groups" {
+  let re = @bytere.compile("(a)(a)(b)?()", extended=true)
+  let hit = re.find_spans("aa aa", start=1).unwrap()
+  assert_eq(hit.group(0), Some((3, 5)))
+  assert_eq(hit.group(1), Some((3, 4)))
+  assert_eq(hit.group(2), Some((4, 5)))
+  assert_eq(hit.group(3), None)
+  assert_eq(hit.group(4), Some((5, 5)))
+  assert_eq(hit.group(5), None)
+  assert_eq(hit.group(-1), None)
+}
+
+///|
+test "POSIX byte records distinguish basic operators and GNU escapes" {
+  assert_true(@bytere.compile_posix("a\\|b").is_match("a|b"))
+  assert_false(@bytere.compile_posix("a\\|b").is_match("a"))
+  assert_true(@bytere.compile_posix("a|b", extended=true).is_match("a"))
+  assert_false(@bytere.compile_posix("\\w", extended=true).is_match("a"))
+  assert_true(@bytere.compile_posix("\\w", gnu_extensions=true).is_match("a"))
+  assert_true(@bytere.compile_posix("^..$").is_match("\n\u0000"))
+}
+
+///|
 test "byte regex captures follow GNU sed 4.9 alternative order" {
   assert_eq(
     @bytere.compile("\\(foo\\|bar\\)[0-9]*").find("foo12").unwrap().groups[1],
@@ -412,6 +435,30 @@ test "GNU predicates do not request output capture registers" {
 }
 
 ///|
+test "byte patterns reject out-of-range literals even when escaped" {
+  for source in ["Ā", "\\Ā", "\\😀", "[Ā]"] {
+    try @bytere.compile_posix(source) catch {
+      @bytere.PatternError::PatternError(reason) =>
+        assert_eq(reason, "regular expression requires a byte string")
+    } noraise {
+      _ => fail("accepted non-byte pattern " + source)
+    }
+  }
+  let encoded = @bytere.argument("Ā")
+  assert_eq(@bytere.compile(encoded).find_span(encoded), Some((0, 2)))
+  let scalar = @bytere.compile_utf8(
+    ["\\Ā"],
+    fixed=false,
+    extended=false,
+    ignore_case=false,
+  )
+  assert_eq(
+    scalar.find_span(@bytere.Utf8Record::new(b"\xc4\x80")),
+    Some((0, 2)),
+  )
+}
+
+///|
 test "byte regex invalid syntax fails at compilation" {
   for
     source in [
@@ -457,4 +504,16 @@ test "ASCII case folding preserves assertion grammar and negated classes" {
   let hit = pattern.find("Aa").unwrap()
   assert_eq(hit.groups, [Some("Aa"), Some("A")])
   assert_true(@bytere.compile("A").find("a") is None)
+}
+
+///|
+test "backreference jumps keep capture and word offsets in the full record" {
+  let pattern = @bytere.compile("([a-z]+)-\\1!", extended=true)
+  let input = "xabc-abc! abc-abc!"
+  assert_eq(pattern.find_span(input, start=1, word=true), Some((10, 18)))
+  let hit = pattern.find(input, start=2).unwrap()
+  assert_eq((hit.start, hit.end), (10, 18))
+  assert_eq(hit.groups, [Some("abc-abc!"), Some("abc")])
+  assert_eq(pattern.find_span(input, start=1), Some((1, 9)))
+  assert_eq(pattern.find_span("----abc-abd!", start=4), None)
 }

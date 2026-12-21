@@ -70,18 +70,29 @@ fn eval_index_access(indices : Array[Int32], input : Json) -> Iter[Json] {
 }
 
 ///|
-/// Evaluate array slicing
-fn eval_slice_access(start : Int32?, end : Int32?, input : Json) -> Iter[Json] {
-  guard input is Array(arr) else { return Iter::singleton(null) }
-  let len = arr.length()
-  let s = start.map(fn(n) { normalize_index(n, len) }).unwrap_or(0)
-  let e = end.map(fn(n) { normalize_index(n, len) }).unwrap_or(len)
-  let s_clamped = clamp_index(s, len)
-  let e_clamped = clamp_index(e, len)
-  let sliced = if s_clamped >= e_clamped {
-    []
-  } else {
-    arr[s_clamped:e_clamped].to_owned()
+fn eval_slice_access(
+  start : Int32?,
+  end : Int32?,
+  input : Json,
+) -> Iter[Json] raise InterpreterError {
+  match input {
+    Null => Iter::singleton(null)
+    Array(items) => {
+      let len = items.length()
+      let lo = clamp_index(normalize_index(start.unwrap_or(0), len), len)
+      let hi = clamp_index(normalize_index(end.unwrap_or(len), len), len)
+      Iter::singleton(Json::array(items[lo:hi.max(lo)].to_owned()))
+    }
+    String(text) => {
+      fn offset(index : Int32) -> Int32 {
+        text
+        .offset_of_nth_char(index)
+        .unwrap_or(if index < 0 { 0 } else { text.length() })
+      }
+      let lo = start.map(offset).unwrap_or(0)
+      let hi = end.map(offset).unwrap_or(text.length())
+      Iter::singleton(Json::string(text[lo:hi.max(lo)].to_owned()))
+    }
+    _ => raise TypeMismatch("string", json_type_name(input))
   }
-  Iter::singleton(Json::array(sliced))
 }

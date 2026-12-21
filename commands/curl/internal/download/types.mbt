@@ -45,6 +45,18 @@ pub(all) enum TransferOutput {
 
 ///|
 pub(all) struct Options {
+  ca_file : String?
+  keepalive : @netops.KeepAlive?
+  destinations : Array[Destination]
+  protocol : @netops.IpProtocolPreference?
+  raw : Bool
+  compressed : Bool
+  limit_rate : Int64
+  unbuffered : Bool
+  request_target : String?
+  redirect_protocols : Set[String]?
+  disallow_user : Bool
+  strict_resume : Bool
   utf8_hosts : Bool
   path_as_is : Bool
   show_headers : Bool
@@ -77,6 +89,18 @@ pub(all) struct Options {
 
 ///|
 pub fn options(
+  ca_file? : String,
+  keepalive? : @netops.KeepAlive,
+  destinations~ : Array[Destination] = [],
+  protocol? : @netops.IpProtocolPreference,
+  raw~ : Bool = false,
+  compressed~ : Bool = false,
+  limit_rate~ : Int64 = 0L,
+  unbuffered~ : Bool = false,
+  request_target? : String,
+  redirect_protocols? : Set[String],
+  disallow_user~ : Bool = false,
+  strict_resume~ : Bool = false,
   utf8_hosts~ : Bool = true,
   path_as_is~ : Bool = false,
   show_headers~ : Bool = false,
@@ -107,6 +131,18 @@ pub fn options(
   basic_password? : String,
 ) -> Options {
   {
+    ca_file,
+    keepalive,
+    destinations,
+    protocol,
+    raw,
+    compressed,
+    limit_rate,
+    unbuffered,
+    request_target,
+    redirect_protocols,
+    disallow_user,
+    strict_resume,
     utf8_hosts,
     path_as_is,
     show_headers,

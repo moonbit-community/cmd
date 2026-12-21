@@ -86,7 +86,7 @@ async fn FontConfig::merge_config(
     return true
   }
   self.config_files.insert(canonical)
-  let data = @fs.read_file(config_path).binary() catch { _ => return false }
+  let data = @fs.read_binary(config_path) catch { _ => return false }
   let text = @utf8.decode(data) catch { _ => return false }
   let doc = @xml.Document::parse_with_options(text, {
     ..@xml.ParsingOptions::default(),

@@ -1,16 +1,19 @@
 # expand
 
-Replace tabs with spaces through MoonX.
+Replace tabs with spaces up to the next tab stop.
 
 ## Usage
 
 ```sh
+# Expand all tabs
 moonx cli/expand input.txt
 
-moonx cli/expand -t 4 input.txt
+# Use stops every four columns
+printf 'a\tb\n' | moonx cli/expand -t 4
 ```
 
-Read files or stdin and expand tabs to the next tab stop. The default interval is eight columns.
+Read files or standard input and write to standard output. Tab stops default to
+every eight columns. A line can continue across files.
 
 ## Common options
 
@@ -22,14 +25,13 @@ Read files or stdin and expand tabs to the next tab stop. The default interval i
 | `-i`, `--initial` | Convert only leading blanks. |
 | `-t VALUE`, `--tabs VALUE` | Select ascending tab stops. Default: `8`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- With `-t '4,10,/8'` the first stop after column 10 is 16. With `-t '4,10,+8'` it is 18.
-- UTF-8 locales use Unicode display cells to locate tab stops. The C locale uses byte-oriented column positions.
+- UTF-8 locales count display cells. The `C` locale counts bytes.
+- After column 10, `-t '4,10,/8'` selects column 16 and `-t '4,10,+8'` selects
+  column 18.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

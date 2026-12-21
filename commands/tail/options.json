@@ -1,16 +1,36 @@
 {
   "schema": 1,
   "command": "tail",
-  "help": "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n{{help:follow-name:0}}\n{{help:zero-terminated:0}}\nStreamed last-N selection retains selected records, including an unfinished final record.\n{{help:quiet:0}}\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: tail [OPTION]... [FILE]...\n{{help:bytes:0}}\n{{help:debug:0}}\n{{help:follow:0}}\n{{help:follow-name:0}}\n{{help:lines:0}}\n{{help:max-unchanged-stats:0}}\n{{help:pid:0}}\n{{help:quiet:0}}\n{{help:retry:0}}\n{{help:sleep-interval:0}}\n{{help:verbose:0}}\n{{help:zero-terminated:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse +NUM to start at record or byte NUM. Counts accept b, kB, K, KiB and larger units.\nName following polls regular files on Linux and macOS. Standard input ends at EOF.\n",
   "catalog_options": [
-    "bytes",
+    "quiet",
+    "verbose",
+    "follow-descriptor",
     "follow",
     "follow-name",
+    "retry",
+    "max-unchanged-stats",
+    "pid",
+    "debug",
+    "zero-terminated",
     "lines",
+    "bytes",
+    "sleep-interval"
+  ],
+  "readme_options": [
     "quiet",
-    "sleep-interval",
     "verbose",
-    "zero-terminated"
+    "follow-descriptor",
+    "follow",
+    "follow-name",
+    "retry",
+    "pid",
+    "zero-terminated",
+    "lines",
+    "bytes",
+    "sleep-interval",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -27,7 +47,7 @@
       "allow_attached": false,
       "parser_spellings": true,
       "help_lines": [
-        "  -q, --quiet, --silent  Suppress file headers."
+        "  -q, --quiet, --silent     Suppress file headers."
       ]
     },
     {
@@ -40,19 +60,35 @@
       "description": "Always print file headers.",
       "short": "v",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --verbose             Always print file headers."
+      ]
+    },
+    {
+      "name": "follow-descriptor",
+      "aliases": [
+        "-f"
+      ],
+      "value": "none",
+      "description": "Follow an open file descriptor.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "f",
+      "parser_spellings": true
     },
     {
       "name": "follow",
       "aliases": [
-        "-f",
         "--follow"
       ],
-      "value": "none",
-      "description": "Follow an open regular file.",
-      "short": "f",
+      "value": "optional",
+      "description": "Follow by descriptor (default) or name.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": true,
+      "help_lines": [
+        "  -f, --follow[=MODE]       Follow by descriptor (default) or name."
+      ]
     },
     {
       "name": "follow-name",
@@ -61,12 +97,70 @@
         "--follow-name"
       ],
       "value": "none",
-      "description": "Follow regular files by name and retry on Linux and macOS.",
+      "description": "Follow by name and retry missing files.",
+      "repeatable": true,
+      "allow_attached": false,
       "short": "F",
+      "help_lines": [
+        "  -F                        Follow by name and retry missing files."
+      ]
+    },
+    {
+      "name": "retry",
+      "aliases": [
+        "--retry"
+      ],
+      "value": "none",
+      "description": "Retry inaccessible names or the initial descriptor open.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -F  follow regular files by name and retry on Linux and macOS"
+        "      --retry               Retry inaccessible files when following."
+      ]
+    },
+    {
+      "name": "max-unchanged-stats",
+      "aliases": [
+        "--max-unchanged-stats"
+      ],
+      "value": "required",
+      "description": "Recheck names after N unchanged polls.",
+      "repeatable": true,
+      "allow_attached": true,
+      "default_value": "5",
+      "default_binding": {
+        "name": "DEFAULT_MAX_UNCHANGED",
+        "type_": "Int32",
+        "scale": 1
+      },
+      "help_lines": [
+        "      --max-unchanged-stats=N  Recheck a name after N unchanged polls (default 5)."
+      ]
+    },
+    {
+      "name": "pid",
+      "aliases": [
+        "--pid"
+      ],
+      "value": "required",
+      "description": "On Linux, stop following after all specified processes exit.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "      --pid=PID             Stop after all specified writers exit (Linux procfs)."
+      ]
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Report the active follow implementation.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "      --debug               Report the active follow implementation."
       ]
     },
     {
@@ -81,7 +175,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -z, --zero-terminated  use NUL as the record delimiter"
+        "  -z, --zero-terminated     Use NUL as the record delimiter."
       ]
     },
     {
@@ -100,7 +194,10 @@
         "name": "DEFAULT_LINES",
         "type_": "Int32",
         "scale": 1
-      }
+      },
+      "help_lines": [
+        "  -n, --lines=NUM           Select the last NUM records (default 10)."
+      ]
     },
     {
       "name": "bytes",
@@ -112,7 +209,10 @@
       "description": "Select bytes; +K starts at byte K.",
       "short": "c",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -c, --bytes=NUM           Select the last NUM bytes."
+      ]
     },
     {
       "name": "sleep-interval",
@@ -121,7 +221,7 @@
         "--sleep-interval"
       ],
       "value": "required",
-      "description": "Set follow polling interval; default 1.",
+      "description": "Set the polling interval in seconds.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,
@@ -130,7 +230,10 @@
         "name": "DEFAULT_SLEEP_INTERVAL",
         "type_": "Int32",
         "scale": 1000
-      }
+      },
+      "help_lines": [
+        "  -s, --sleep-interval=SEC  Wait SEC between polls (default 1)."
+      ]
     },
     {
       "name": "help",
@@ -142,7 +245,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
+        "      --help                Display this help and exit."
       ]
     },
     {
@@ -155,24 +258,29 @@
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "      --version             Display the package version."
       ]
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "quiet",
         "verbose",
+        "follow-descriptor",
         "follow",
         "follow-name",
+        "retry",
+        "max-unchanged-stats",
+        "pid",
+        "debug",
         "zero-terminated",
         "lines",
         "bytes",
         "sleep-interval",
-        "help"
+        "help",
+        "version"
       ]
     }
   ]

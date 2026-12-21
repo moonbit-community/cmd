@@ -58,18 +58,17 @@ async fn test_file(
       _ => false
     }
   } catch {
-    @os_error.OSError(code, ..) if operator == "-s" &&
-      code == @os_error.errno_ENOTSUP =>
+    @os_error.OsError(OperationNotSupported, ..) if operator == "-s" =>
       raise ShellError(
         "test: '-s' target size is unavailable through the public filesystem API: '\{value}'",
       )
-    @os_error.OSError(_) => false
+    @os_error.OsError(_, ..) => false
     err => raise err
   }
 }
 
 ///|
-async fn test_mtime(value : String, context : Context) -> (Int64, Int32)? {
+async fn test_mtime(value : String, context : Context) -> @fs.Timestamp? {
   if value == "" {
     return None
   }
@@ -79,7 +78,27 @@ async fn test_mtime(value : String, context : Context) -> (Int64, Int32)? {
     }
     Some(@fs.mtime(path))
   } catch {
-    @os_error.OSError(_) => None
+    @os_error.OsError(_, ..) => None
+    err => raise err
+  }
+}
+
+///|
+async fn test_identity(
+  value : String,
+  context : Context,
+) -> @identity.FileIdentity? {
+  guard value != "" else { return None }
+  try {
+    guard test_lookup_path(test_path(value, context)) is Some(path) else {
+      return None
+    }
+    guard @identity.identity(path) is Some(id) else {
+      raise ShellError("test: file identity unavailable for '\{value}'")
+    }
+    Some(id)
+  } catch {
+    @identity.IOError(_) | @os_error.OsError(_, ..) => None
     err => raise err
   }
 }

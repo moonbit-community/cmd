@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "test",
-  "help": "Usage: test EXPRESSION\n{{help:help:0}}\n{{help:version:0}}\nSupports string, integer, portable file-kind, access, size, and timestamp expressions.\nOne through four arguments have standalone test precedence; a lone nonempty operator-looking string is true.\nInteger operands are signed 64-bit decimal with optional sign and surrounding ASCII whitespace.\n{{help:t:0}}\n{{help:ef:0}}\n{{help:s:0}}\nUnary -a is a project alias for -e. Exit 0 for true, 1 for false, and 2 for errors.\n",
+  "help": "Usage: test EXPRESSION\n{{help:help:0}}\n{{help:version:0}}\nSupports string, integer, portable file-kind, access, size, and timestamp expressions.\nOne through four arguments have standalone test precedence; a lone nonempty operator-looking string is true.\nInteger operands are signed 64-bit decimal with optional sign and surrounding ASCII whitespace.\n{{help:t:0}}\n{{help:ef:0}}\n{{help:s:0}}\nUnary -a is a project alias for -e. Exit 0 for true, 1 for false, and 2 for errors.\n  -O, -G, -g, -k, -u  Missing paths are false. Existing entries require owner or mode metadata.\n",
   "catalog_options": [
     "expression-language",
     "file-kinds",
@@ -16,6 +16,7 @@
     "e",
     "f",
     "d",
+    "ef",
     "eq",
     "lt",
     "help",
@@ -65,7 +66,7 @@
         "-a"
       ],
       "value": "required",
-      "description": "Test existence or file type.",
+      "description": "True when the path exists.",
       "short": "e",
       "repeatable": true,
       "allow_attached": false
@@ -76,7 +77,7 @@
         "-f"
       ],
       "value": "required",
-      "description": "Test existence or file type.",
+      "description": "True for a regular file.",
       "short": "f",
       "repeatable": true,
       "allow_attached": false
@@ -87,7 +88,7 @@
         "-d"
       ],
       "value": "required",
-      "description": "Test existence or file type.",
+      "description": "True for a directory.",
       "short": "d",
       "repeatable": true,
       "allow_attached": false
@@ -342,6 +343,29 @@
       ],
       "value": "adapter",
       "description": "Combine expressions using logical OR.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "ownership",
+      "aliases": [
+        "-O",
+        "-G"
+      ],
+      "value": "none",
+      "description": "Test effective user or group ownership. Requires file ownership metadata.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "mode",
+      "aliases": [
+        "-g",
+        "-k",
+        "-u"
+      ],
+      "value": "none",
+      "description": "Test special mode bits. Requires file mode metadata.",
       "repeatable": true,
       "allow_attached": false
     }

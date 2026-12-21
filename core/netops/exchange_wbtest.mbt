@@ -97,9 +97,7 @@ async test "incomplete headers expose only complete fields without command accep
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       for
-        wire in [
-          "HTTP/1.1 200 OK\r\nContent-Length: 1", "HTTP/1.1 200 OK\r\nContent-Length: 9",
-        ] {
+        wire in ["HTTP/1.1 200 OK\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 9"] {
         let server = serve_raw_response(group, wire)
         with_response(
           exchange_test_request(server.local_addr().port.to_int()),
@@ -278,12 +276,19 @@ async test "body read errors retain framing and delivered byte counts" {
 }
 
 ///|
+priv enum ConsumerExit {
+  Return
+  Close
+  Fail
+  CancelRead
+}
+
+///|
 async test "response scope closes the connection on return error and cancellation" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
-      for mode in [0, 1, 2] {
+      for mode in [ConsumerExit::Return, Close, Fail, CancelRead] {
         let changed = @cond_var.Cond()
-        let entered = Ref(false)
         let closed = Ref(false)
         let escaped : Ref[ResponseScope?] = Ref(None)
         let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
@@ -294,7 +299,7 @@ async test "response scope closes the connection on return error and cancellatio
             while text.read_until("\r\n") is Some(line) && line != "" {
               ()
             }
-            connection.write(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+            connection.write(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\n")
             assert_true(connection.read() is None)
             closed.val = true
             changed.signal()
@@ -307,13 +312,15 @@ async test "response scope closes the connection on return error and cancellatio
               exchange_test_transport(),
               scope => {
                 escaped.val = Some(scope)
-                entered.val = true
                 changed.signal()
-                if mode == 1 {
-                  raise ExchangeConsumerFailure
-                }
-                if mode == 2 {
-                  @async.sleep(10000)
+                match mode {
+                  Return => ()
+                  Close => scope.close()
+                  Fail => raise ExchangeConsumerFailure
+                  CancelRead => {
+                    ignore(scope.read())
+                    fail("cancelled read returned normally")
+                  }
                 }
               },
             ) catch {
@@ -322,10 +329,10 @@ async test "response scope closes the connection on return error and cancellatio
             }
           })
         })
-        while !entered.val {
+        while escaped.val is None {
           changed.wait()
         }
-        if mode == 2 {
+        if mode is CancelRead {
           task.cancel()
         }
         ignore(task.wait())
@@ -338,6 +345,46 @@ async test "response scope closes the connection on return error and cancellatio
         } noraise {
           _ => fail("an escaped response scope must already be closed")
         }
+      }
+    })
+  })
+}
+
+///|
+async test "resumed ranges require decimal byte positions and a consistent span" {
+  @async.with_timeout(10000, () => {
+    @async.with_task_group(group => {
+      for
+        (value, valid) in [
+          ("bytes 003-005/006", true),
+          ("bytes +3-5/6", false),
+          ("Bytes 3-5/*", true),
+          ("bytes 3-0x5/6", false),
+          ("bytes 3-5/1_0", false),
+          ("bytes 3-5/9223372036854775808", false),
+          ("bytes 3-6/7", false),
+        ] {
+        let server = serve_raw_response(
+          group,
+          "HTTP/1.1 206 Partial Content\r\nContent-Range: \{value}\r\nContent-Length: 3\r\n\r\nabc",
+        )
+        with_response(
+          exchange_test_request(server.local_addr().port.to_int()),
+          exchange_test_transport(),
+          scope => {
+            try scope.resumed_range(Some(3L)) catch {
+              TransferError(kind~, ..) => {
+                assert_false(valid, msg=value)
+                assert_eq(kind, ProtocolFailure)
+              }
+            } noraise {
+              result => {
+                assert_true(valid, msg=value)
+                assert_eq(result, (3L, Some(3L)))
+              }
+            }
+          },
+        )
       }
     })
   })

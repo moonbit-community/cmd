@@ -6,7 +6,9 @@ async fn prepare_subsecond_fixture(
   timeout_ms~ : Int32 = 10000,
 ) -> ((Int64, Int32), (Int64, Int32)) {
   guard attempt_limit > 0 && timeout_ms > 0 else {
-    fail("subsecond fixture infrastructure: invalid preparation budget")
+    raise @harness.ScenarioInfrastructure(
+      "subsecond fixture infrastructure: invalid preparation budget",
+    )
   }
   @async.with_timeout(
     timeout_ms,
@@ -38,13 +40,13 @@ async fn prepare_subsecond_fixture(
           return (early, late)
         }
       }
-      fail(
+      raise @harness.ScenarioInfrastructure(
         "subsecond fixture infrastructure: no valid pair after " +
         attempt_limit.to_string() +
         " preparations",
       )
     },
-    error=Failure(
+    error=@harness.ScenarioInfrastructure(
       "subsecond fixture infrastructure: preparation deadline expired",
     ),
   )
@@ -66,11 +68,11 @@ async fn filesystem_precision_scenario(
   // product/oracle calls remain after actual metadata admits one valid pair.
   let (early, late) = prepare_subsecond_fixture(
     () => {
-      @fs.write_file(work + "/early", "early")
-      let early = @fs.mtime(work + "/early")
+      @fs.write_text(work + "/early", "early")
+      let early = observed_time(@fs.mtime(work + "/early"))
       @async.sleep(20)
-      @fs.write_file(work + "/late", "late")
-      let late = @fs.mtime(work + "/late")
+      @fs.write_text(work + "/late", "late")
+      let late = observed_time(@fs.mtime(work + "/late"))
       (early, late)
     },
     event => filesystem_record(observation_path, observations, event),
@@ -85,7 +87,7 @@ async fn filesystem_precision_scenario(
     early.1 >= 0 &&
     early.1 < late.1 &&
     late.1 < 1000000000 else {
-    fail(
+    raise @harness.ScenarioInfrastructure(
       "subsecond fixture infrastructure: distinct same-second timestamps required",
     )
   }
@@ -158,8 +160,8 @@ async fn filesystem_precision_scenario(
     }),
   })
   assert_true(@harness.snapshots_equal(before, after))
-  assert_eq(@fs.read_file(work + "/early").text(), "early")
-  assert_eq(@fs.read_file(work + "/late").text(), "late")
+  assert_eq(@fs.read_text(work + "/early"), "early")
+  assert_eq(@fs.read_text(work + "/late"), "late")
 
   @harness.assert_observation(
     "find/subsecond-order",
@@ -219,7 +221,7 @@ async fn filesystem_directory_size_scenario(
     @fs.realpath(work + "/directory"),
   )
   let available = try @fs.file_size(work + "/directory") catch {
-    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP => None
+    @os_error.OsError(OperationNotSupported, ..) => None
     error => raise error
   } noraise {
     size => Some(size)

@@ -47,6 +47,8 @@ priv struct Options {
 ///|
 priv struct Entry {
   name : String
+  // The C locale orders UTF-8 bytes, not UTF-16 code units.
+  sort_name : Bytes
   path : String
   kind : @fs.FileKind?
   timestamp : @fsops.FileTimestamp?
@@ -65,25 +67,9 @@ fn join_path(parent : String, name : String) -> String {
 }
 
 ///|
-fn c_locale_compare(left : String, right : String) -> Int32 {
-  let left = @utf8.encode(left)
-  let right = @utf8.encode(right)
-  let shared = left.length().min(right.length())
-  for index = 0; index < shared; index = index + 1 {
-    if left[index] < right[index] {
-      return -1
-    }
-    if left[index] > right[index] {
-      return 1
-    }
-  }
-  if left.length() < right.length() {
-    -1
-  } else if left.length() > right.length() {
-    1
-  } else {
-    0
-  }
+priv enum DirectoryJob {
+  Enter(String)
+  Leave(String)
 }
 
 ///|
@@ -101,7 +87,7 @@ async fn displayed_kind(
     }
     if links == FollowCommandLineDirectories && command_line {
       let target = @fs.kind(path, follow_symlink=true) catch {
-        @os_error.OSError(_) as error if error.is_ENOENT() ||
+        @os_error.OsError(kind, ..) as error if kind is NotFound ||
           is_symlink_loop(error) => SymLink
         error => raise error
       }
@@ -112,10 +98,10 @@ async fn displayed_kind(
 }
 
 ///|
-fn is_symlink_loop(error : @os_error.OSError) -> Bool {
+fn is_symlink_loop(error : @os_error.OsError) -> Bool {
   match (@async.platform, error) {
-    (Linux, @os_error.OSError(40, ..)) | (MacOS, @os_error.OSError(62, ..)) =>
-      true
+    (Linux, @os_error.OsError(_, raw_code=40, ..))
+    | (MacOS, @os_error.OsError(_, raw_code=62, ..)) => true
     _ => false
   }
 }
@@ -186,8 +172,7 @@ async fn read_entry(
   }
   let directory_for_sort = if kind == SymLink && options.group_directories {
     (@fs.kind(path) == Directory) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() ||
-        error.is_ENOTDIR() ||
+      @os_error.OsError(kind, ..) as error if kind is (NotFound | NotDirectory) ||
         is_symlink_loop(error) => false
       error => raise error
     }
@@ -196,6 +181,11 @@ async fn read_entry(
   }
   {
     name,
+    sort_name: if options.sort == DirectoryOrder {
+      b""
+    } else {
+      @utf8.encode(name)
+    },
     path,
     kind: Some(kind),
     timestamp,
@@ -212,11 +202,10 @@ fn compare_entries(left : Entry, right : Entry, options : Options) -> Int32 {
     return if left.directory_for_sort { -1 } else { 1 }
   }
   let primary = match options.sort {
-    SortByName => c_locale_compare(left.name, right.name)
+    SortByName => 0
     SortByExtension =>
-      c_locale_compare(extension(left.name), extension(right.name))
-    SortByVersion =>
-      @filevercmp.compare(@utf8.encode(left.name), @utf8.encode(right.name))
+      extension(left.sort_name).lexical_compare(extension(right.sort_name))
+    SortByVersion => @filevercmp.compare(left.sort_name, right.sort_name)
     SortByWidth => left.display_width.compare(right.display_width)
     DirectoryOrder => return 0
     SortByTime =>
@@ -226,17 +215,10 @@ fn compare_entries(left : Entry, right : Entry, options : Options) -> Int32 {
         (None, Some(_)) => 1
         (None, None) => 0
       }
-    SortBySize =>
-      if left.size.unwrap_or(-1L) > right.size.unwrap_or(-1L) {
-        -1
-      } else if left.size.unwrap_or(-1L) < right.size.unwrap_or(-1L) {
-        1
-      } else {
-        0
-      }
+    SortBySize => right.size.unwrap_or(-1L).compare(left.size.unwrap_or(-1L))
   }
   let compared = if primary == 0 {
-    c_locale_compare(left.name, right.name)
+    left.sort_name.lexical_compare(right.sort_name)
   } else {
     primary
   }
@@ -277,7 +259,7 @@ async fn sorted_entries(
     let entry = read_entry(name, full_path, options, false) catch {
       @fsops.FsOpError(_) as error => raise error
       error => {
-        @stdio.stderr.write("ls: cannot access '\{full_path}': \{error}\n")
+        @stdio.stderr.text.write("ls: cannot access '\{full_path}': \{error}\n")
         status.val = status.val.max(1)
         let fallback_kind = try
           @fs.kind(full_path, follow_symlink=false)
@@ -288,6 +270,7 @@ async fn sorted_entries(
         }
         {
           name,
+          sort_name: @utf8.encode(name),
           path: full_path,
           kind: fallback_kind,
           timestamp: None,
@@ -375,10 +358,11 @@ async fn print_directory(
   status : Ref[Int32],
   palette : Palette?,
   used : Ref[Bool],
-) -> Array[String] {
+  pending : Array[DirectoryJob],
+) -> Unit {
   if show_header {
     if printed_section.val {
-      @stdio.stdout.write("\n")
+      @stdio.stdout.text.write("\n")
     }
     let (header, _, _) = quote_name(
       path,
@@ -390,31 +374,31 @@ async fn print_directory(
       Some(host) => linked_text(header, hyperlink(path, host))
       None => header
     }
-    @stdio.stdout.write(label + ":\n")
+    @stdio.stdout.text.write(label + ":\n")
   }
   printed_section.val = true
   let entries = sorted_entries(path, options, status)
   print_entries(entries, options, palette, used)
-  let child_dirs : Array[String] = []
-  for entry in entries {
-    if options.recursive &&
-      entry.kind == Some(Directory) &&
-      entry.name != "." &&
-      entry.name != ".." {
-      child_dirs.push(entry.path)
+  if options.recursive {
+    for i = entries.length() - 1; i >= 0; i = i - 1 {
+      let entry = entries[i]
+      if entry.kind == Some(Directory) &&
+        entry.name != "." &&
+        entry.name != ".." {
+        pending.push(Enter(entry.path))
+      }
     }
   }
-  child_dirs
 }
 
 ///|
-fn parse_time(value : String) -> @fsops.TimestampKind raise @cli.CliError {
+fn parse_time(value : String) -> @fsops.TimestampKind raise @args.CliError {
   match value {
     "atime" | "access" | "use" => AccessTime
     "ctime" | "status" => StatusChangeTime
     "mtime" | "modification" => ModificationTime
     _ =>
-      raise @cli.CliError(
+      raise CliError(
         kind=InvalidValue,
         option="time",
         message="invalid time selector",
@@ -423,23 +407,26 @@ fn parse_time(value : String) -> @fsops.TimestampKind raise @cli.CliError {
 }
 
 ///|
-fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
+fn ls_options(
+  parsed : @args.ParsedArgs,
+  warnings~ : Array[String] = [],
+) -> Options raise @args.CliError {
   guard selected_layout(parsed) is Some(layout) else {
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="-l",
       message="long format requires file modes, link counts and numeric owner and group IDs",
     )
   }
   if parsed.contains("inode") {
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="--inode",
       message="numeric inode numbers are unavailable",
     )
   }
   if parsed.contains("size") {
-    raise @cli.CliError(
+    raise CliError(
       kind=InvalidValue,
       option="--size",
       message="allocated block counts are unavailable",
@@ -453,7 +440,7 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
     Some("quoting-style") => {
       let value = parsed.last_value("quoting-style").unwrap()
       guard quote_style(value) is Some(style) else {
-        raise @cli.CliError(
+        raise CliError(
           kind=InvalidValue,
           option=value,
           message="invalid quoting style",
@@ -467,20 +454,26 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
       )
   }
   let color = parsed.last_value("color") == Some("always")
-  let (width, _) = dimension(
+  let (width, width_warning) = dimension(
     parsed,
     "width",
     "COLUMNS",
     80UL,
     layout != Lines || color,
   )
-  let (tabsize, _) = dimension(
+  let (tabsize, tab_warning) = dimension(
     parsed,
     "tabsize",
     "TABSIZE",
     8UL,
     layout != Lines,
   )
+  if width_warning is Some(warning) {
+    warnings.push(warning)
+  }
+  if tab_warning is Some(warning) {
+    warnings.push(warning)
+  }
   let selected_time = match
     parsed.last_occurrence(["access-time", "change-time", "time"]) {
     Some("access-time") => @fsops.TimestampKind::AccessTime
@@ -548,17 +541,17 @@ fn ls_options(parsed : @cli.ParsedArgs) -> Options raise @cli.CliError {
 pub async fn run_main() -> Unit {
   let parsed = parse_arguments(@env.args()[1:]) catch {
     ArgumentError(message, status) => {
-      @stdio.stderr.write(message)
+      @stdio.stderr.text.write(message)
       @env.exit(status)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("ls \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("ls \{MODULE_VERSION}\n")
     return
   }
   let links_enabled = parsed.last_occurrence(["dired", "hyperlink"]) ==
@@ -566,7 +559,7 @@ pub async fn run_main() -> Unit {
     parsed.last_value("hyperlink") == Some("always")
   if selected_layout(parsed) is None {
     if parsed.contains("dired") && !links_enabled && parsed.contains("zero") {
-      @stdio.stderr.write("ls: --dired and --zero are incompatible\n")
+      @stdio.stderr.text.write("ls: --dired and --zero are incompatible\n")
       @env.exit(2)
       return
     }
@@ -576,14 +569,15 @@ pub async fn run_main() -> Unit {
       None => @env.get_env_var("TIME_STYLE")
     }
     if style is Some(value) && invalid_time_style(value) is Some(message) {
-      @stdio.stderr.write(message)
+      @stdio.stderr.text.write(message)
       @env.exit(2)
       return
     }
   }
-  let mut options = ls_options(parsed) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("ls: \{message}: '\{option}'\n")
+  let warnings = []
+  let mut options = ls_options(parsed, warnings~) catch {
+    CliError(option~, message~, ..) => {
+      @stdio.stderr.text.write("ls: \{message}: '\{option}'\n")
       @env.exit(2)
       return
     }
@@ -596,30 +590,21 @@ pub async fn run_main() -> Unit {
       hyperlink_host: Some(uri_component(host, path=false)),
     }
   }
-  for
-    (option, env, default, needed) in [
-      ("width", "COLUMNS", 80UL, options.layout != Lines || options.color),
-      ("tabsize", "TABSIZE", 8UL, options.layout != Lines),
-    ] {
-    let (_, warning) = dimension(parsed, option, env, default, needed) catch {
-      _ => (default, None)
-    }
-    if warning is Some(warning) {
-      @stdio.stderr.write(warning)
-    }
+  for warning in warnings {
+    @stdio.stderr.text.write(warning)
   }
   if parsed.last_occurrence(["escape", "literal", "quote", "quoting-style"])
     is None &&
     @env.get_env_var("QUOTING_STYLE") is Some(value) &&
     quote_style(value) is None {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ls: ignoring invalid value of environment variable QUOTING_STYLE: " +
       @quoting.locale_quote(@utf8.encode(value)[:]) +
       "\n",
     )
   }
   let (palette, color_warning) = color_palette(options.color)
-  @stdio.stderr.write(color_warning)
+  @stdio.stderr.text.write(color_warning)
   if palette is Some(_) {
     options = { ..options, tabsize: 0UL, }
   }
@@ -632,7 +617,7 @@ pub async fn run_main() -> Unit {
   for path in paths {
     let entry = read_entry(path, path, options, true) catch {
       err => {
-        @stdio.stderr.write("ls: cannot access '\{path}': \{err}\n")
+        @stdio.stderr.text.write("ls: cannot access '\{path}': \{err}\n")
         status.val = 2
         continue
       }
@@ -647,7 +632,7 @@ pub async fn run_main() -> Unit {
     files.sort_by((left, right) => compare_entries(left, right, options))
   }
   if options.sort == SortBySize && directories.length() > 1 {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ls: -S cannot sort multiple directory operands without directory size metadata\n",
     )
     @env.exit(2)
@@ -658,12 +643,12 @@ pub async fn run_main() -> Unit {
   }
   print_entries(files, options, palette, used_color) catch {
     @fsops.FsOpError(message) => {
-      @stdio.stderr.write("ls: \{message}\n")
+      @stdio.stderr.text.write("ls: \{message}\n")
       @env.exit(2)
       return
     }
     err => {
-      @stdio.stderr.write("ls: \{err}\n")
+      @stdio.stderr.text.write("ls: \{err}\n")
       @env.exit(2)
       return
     }
@@ -671,53 +656,46 @@ pub async fn run_main() -> Unit {
   let printed_section = Ref(!files.is_empty())
   let show_top_header = paths.length() > 1 || options.recursive
   for directory in directories {
-    let pending : Array[(String, Array[String])] = [(directory.path, [])]
-    let mut first = true
-    while pending.pop() is Some((path, ancestors)) {
-      let real = @fs.realpath(path) catch {
-        err => {
-          @stdio.stderr.write("ls: cannot resolve '\{path}': \{err}\n")
+    let pending : Array[DirectoryJob] = [Enter(directory.path)]
+    let ancestors : Set[String] = Set([])
+    while pending.pop() is Some(job) {
+      let path = match job {
+        Leave(real) => {
+          ancestors.remove(real)
+          continue
+        }
+        Enter(path) => path
+      }
+      if options.recursive {
+        let real = @fs.realpath(path) catch {
+          err => {
+            @stdio.stderr.text.write("ls: cannot resolve '\{path}': \{err}\n")
+            status.val = 2
+            continue
+          }
+        }
+        if ancestors.contains(real) {
+          @stdio.stderr.text.write(
+            "ls: recursive symbolic-link cycle at '\{path}'\n",
+          )
           status.val = 2
           continue
         }
+        ancestors.insert(real)
+        pending.push(Leave(real))
       }
-      if ancestors.contains(real) {
-        @stdio.stderr.write("ls: recursive symbolic-link cycle at '\{path}'\n")
-        status.val = 2
-        continue
-      }
-      let next_ancestors = ancestors.copy()
-      next_ancestors.push(real)
-      let children = print_directory(
-        path,
-        options,
-        show_top_header || !first,
-        printed_section,
-        status,
-        palette,
-        used_color,
+      print_directory(
+        path, options, show_top_header, printed_section, status, palette, used_color,
+        pending,
       ) catch {
         @fsops.FsOpError(message) => {
-          @stdio.stderr.write("ls: \{message}\n")
+          @stdio.stderr.text.write("ls: \{message}\n")
           status.val = 2
-          first = false
-          continue
         }
         err => {
-          @stdio.stderr.write("ls: cannot open '\{path}': \{err}\n")
+          @stdio.stderr.text.write("ls: cannot open '\{path}': \{err}\n")
           status.val = 2
-          first = false
-          continue
         }
-      }
-      let mut index = children.length()
-      while index > 0 {
-        index -= 1
-        pending.push((children[index], next_ancestors.copy()))
-      }
-      first = false
-      if !options.recursive {
-        pending.clear()
       }
     }
   }

@@ -1,6 +1,6 @@
 name = "cli/join"
 
-version = "0.2.11"
+version = "0.2.14"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "join command for MoonX."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.94",
 }

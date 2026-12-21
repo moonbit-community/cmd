@@ -1,6 +1,6 @@
 name = "cli/mktemp"
 
-version = "0.1.9"
+version = "0.1.12"
 
 readme = "README.md"
 
@@ -15,7 +15,5 @@ preferred_target = "wasm"
 description = "mktemp command for MoonX."
 
 import {
-  "cli/core@0.11.60",
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
+  "cli/core@0.11.94",
 }

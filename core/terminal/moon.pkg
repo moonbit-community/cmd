@@ -1,10 +1,11 @@
 import {
   "moonbitlang/x/fs" @file,
   "cstoooo/terminfo",
-  "cli/core/cli",
+  "cli/core/args",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
+  "moonbitlang/core/buffer",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",

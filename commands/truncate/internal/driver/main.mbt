@@ -10,7 +10,9 @@ async fn report(path : String, error : Error) -> Unit {
   }
   let message = match error {
     Failure(reason) => reason
-    @cli.CliError(option~, message~, ..) => message + ": " + option
+    @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+      @args.with_help_hint("truncate", "\{message}: \{option}")
+    @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     other => other.to_string()
   }
   @stdio.stderr.text.write(
@@ -20,7 +22,7 @@ async fn report(path : String, error : Error) -> Unit {
 
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0
@@ -59,15 +61,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
     None => None
   }
   let size = requested.unwrap_or(Add(0L))
+  let no_create = parsed.contains("no-create")
   let mut status = 0
   for path in parsed.operands {
-    @resize.apply(
-      size,
-      path,
-      no_create=parsed.contains("no-create"),
-      io_blocks=blocks,
-      reference?=base,
-    ) catch {
+    @resize.apply(size, path, no_create~, io_blocks=blocks, reference?=base) catch {
       error => {
         report(path, error)
         status = 1

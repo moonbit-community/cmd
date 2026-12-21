@@ -3,9 +3,7 @@ async test "transfer sink scope closes real files on cancellation and repeated c
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-sink-cancel-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
 
       let path = directory + "/body"
       let sink = TransferSink::new(
@@ -15,7 +13,6 @@ async test "transfer sink scope closes real files on cancellation and repeated c
           content_disposition=false,
           remove_on_error=false,
         ),
-        None,
       )
       let ready = Ref(false)
       let changed = @cond_var.Cond()
@@ -50,7 +47,7 @@ async test "transfer sink scope closes real files on cancellation and repeated c
       sink.close()
       assert_true(file.fd() == closed_descriptor)
       other.write(b"still open")
-      assert_eq(@fs.read_file(other_path).binary(), b"still open")
+      assert_eq(@fs.read_binary(other_path), b"still open")
     })
   })
 }

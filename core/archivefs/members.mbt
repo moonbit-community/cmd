@@ -49,13 +49,27 @@ pub async fn read_archive(path : String) -> Bytes {
 pub async fn write_archive(path : String, bytes : BytesView) -> Unit {
   if path == "-" {
     @stdio.stdout.write(bytes)
-  } else {
-    @fs.write_binary(path, bytes, create_mode=CreateNew) catch {
-      @os_error.OsError(AlreadyExists, ..) =>
-        raise ArchiveError("archive already exists: " + path)
-      error => raise error
-    }
+  } else if !create_new(path, sync=Data, file => file.write(bytes)) {
+    raise ArchiveError("archive already exists: " + path)
   }
+}
+
+///|
+/// Only the writer owns an incomplete file. Close before removing on error
+/// or cancellation, and leave completed files to the caller.
+async fn create_new(
+  path : String,
+  sync~ : @fs.SyncMode = NoSync,
+  write : async (@fs.File) -> Unit,
+) -> Bool {
+  let file = @fs.open(path, mode=WriteOnly, create_mode=CreateNew, sync~) catch {
+    @os_error.OsError(AlreadyExists, ..) => return false
+    error => raise error
+  }
+  errdefer @fsops.remove_file_if_exists(path)
+  defer file.close()
+  write(file)
+  true
 }
 
 ///|
@@ -92,7 +106,9 @@ fn components(
       raise ArchiveError("invalid archive member: " + name)
     }
     for ch in part {
-      guard ch >= ' ' && ch != '\u007f' && !":<>\"|?*".contains(ch.to_string()) else {
+      guard ch >= ' ' &&
+        ch != '\u007f' &&
+        !(ch is (':' | '<' | '>' | '"' | '|' | '?' | '*')) else {
         raise ArchiveError("invalid archive member: " + name)
       }
     }
@@ -230,6 +246,7 @@ pub async fn walk(
 ///|
 async fn walk_inputs(
   paths : ArrayView[String],
+  dereference~ : Bool = false,
   recursive~ : Bool,
   order_children~ : (Array[String]) -> Unit raise,
   for_operand? : (Int32) -> WalkOptions,
@@ -268,6 +285,15 @@ async fn walk_inputs(
     while pending.pop() is Some((source, name)) {
       let operand = if source == root { path } else { name }
       guard input_kind(source, operand, missing) is Some(kind) else { continue }
+      let kind = if dereference && kind is SymLink {
+        let target = @fs.kind(source)
+        guard target is Regular else {
+          raise ArchiveError("cannot follow non-file link: " + source)
+        }
+        target
+      } else {
+        kind
+      }
       if source == root && require_directory && !(kind is Directory) {
         if kind is Regular && missing is Some(report) {
           report(path, NotDirectory)
@@ -320,12 +346,32 @@ async fn walk_inputs(
                 exclude(path) {
                 continue
               }
-              guard !components(child, host_names=preserve_names).is_empty() else {
-                raise ArchiveError("invalid archive member: " + child)
+              let child_source = if children is OnlyChild(_) &&
+                child.contains("/") {
+                // A named tag may be nested. Check its intermediate directories
+                // exactly as for an explicit input operand.
+                guard input_root(
+                    child,
+                    None,
+                    host_names=preserve_names,
+                    base=source,
+                  )
+                  is Some(nested) &&
+                  nested != source else {
+                  raise ArchiveError("invalid archive member: " + child)
+                }
+                nested
+              } else {
+                guard !components(child, host_names=preserve_names).is_empty() else {
+                  raise ArchiveError("invalid archive member: " + child)
+                }
+                if source == "." {
+                  child
+                } else {
+                  source + "/" + child
+                }
               }
-              pending.push(
-                (if source == "." { child } else { source + "/" + child }, path),
-              )
+              pending.push((child_source, path))
             }
           }
         }
@@ -349,17 +395,27 @@ pub async fn open_regular(name : String) -> @fs.File {
 pub async fn collect(
   paths : ArrayView[String],
   recursive~ : Bool,
+  check_source? : (String) -> Unit raise,
+  include_file? : async (String, String) -> Bool,
+  on_mtime? : (Int64) -> Unit,
   for_operand? : (Int32) -> WalkOptions,
   directory_for_operand? : (Int32) -> String,
   on_operand? : (Int32, Int32) -> Unit,
   inspect_directory? : async (Int32, String, String, Int32) -> DirectoryEntries,
   preserve_names~ : Bool = false,
+  hard_dereference~ : Bool = false,
+  dereference~ : Bool = false,
   order_children~ : (Array[String]) -> Unit raise = children => children.sort(),
   missing? : async (Int32, String, @os_error.Kind) -> Unit,
 ) -> Array[Member] {
   let members = []
   let mut remaining = MAX_BYTES
-  let first_names : Map[String, String] = Map([])
+  let first_names : Map[String, String]? = if preserve_names &&
+    !hard_dereference {
+    Some(Map([]))
+  } else {
+    None
+  }
   let report : (async (String, @os_error.Kind) -> Unit)? = match missing {
     Some(on_missing) =>
       Some((path, kind) => on_missing(members.length(), path, kind))
@@ -367,6 +423,7 @@ pub async fn collect(
   }
   walk_inputs(
     paths,
+    dereference~,
     recursive~,
     order_children~,
     for_operand?,
@@ -377,6 +434,9 @@ pub async fn collect(
     missing=report,
     (source, name, kind) => {
       if kind is Directory {
+        if on_mtime is Some(emit) {
+          emit(@fs.mtime(source, follow_symlink=false).sec())
+        }
         members.push({
           name: if name.has_suffix("/") {
             name
@@ -386,211 +446,32 @@ pub async fn collect(
           content: Directory,
         })
       } else {
-        if preserve_names && first_names.get(source) is Some(first) {
+        if include_file is Some(accept) && !accept(source, name) {
+          return
+        }
+        if check_source is Some(check) {
+          check(source)
+        }
+        if first_names is Some(names) && names.get(source) is Some(first) {
+          if on_mtime is Some(emit) {
+            emit(@fs.mtime(source, follow_symlink=false).sec())
+          }
           members.push({ name, content: HardLink(first), })
           return
         }
         let file = open_regular(source)
         defer file.close()
+        if on_mtime is Some(emit) {
+          emit(file.mtime().sec())
+        }
         let data = read_bounded(file, remaining)
         remaining -= data.length()
-        if preserve_names {
-          first_names[source] = name
+        if first_names is Some(names) {
+          names[source] = name
         }
         members.push({ name, content: Regular(data[:]), })
       }
     },
   )
   members
-}
-
-///|
-async fn ensure_directory(path : String) -> Bool {
-  @fs.mkdir(path) catch {
-    @os_error.OsError(AlreadyExists, ..) => {
-      guard @fs.kind(path, follow_symlink=false) is Directory else {
-        raise ArchiveError("not a directory: " + path)
-      }
-      return false
-    }
-    error => raise error
-  }
-  true
-}
-
-///|
-priv enum Target {
-  File
-  Folder(Map[String, Target])
-}
-
-///|
-pub struct ExtractionPlan {
-  priv destinations : Map[String, Target]
-  priv roots : Map[String, Map[String, Target]]
-  priv kept_names : Set[String]
-  priv skip_existing : Bool
-  priv junk_paths : Bool
-}
-
-///|
-pub struct ExtractionTarget {
-  priv entry : Member
-  priv parts : ArrayView[String]
-  priv skip_existing : Bool
-}
-
-///|
-pub fn ExtractionPlan::new(
-  skip_existing~ : Bool = false,
-  junk_paths~ : Bool = false,
-) -> ExtractionPlan {
-  {
-    destinations: Map([]),
-    roots: Map([]),
-    kept_names: Set([]),
-    skip_existing,
-    junk_paths,
-  }
-}
-
-///|
-fn target_folder(
-  parent : Map[String, Target],
-  component : StringView,
-  name : String,
-) -> Map[String, Target] raise ArchiveError {
-  let key = component.to_lower().to_owned()
-  match parent.get(key) {
-    Some(Folder(children)) => children
-    Some(File) => raise ArchiveError("conflicting member: " + name)
-    None => {
-      let children = Map([])
-      parent[key] = Folder(children)
-      children
-    }
-  }
-}
-
-///|
-/// Register a member before writing any output. A caller that selects multiple
-/// roots supplies their normalized, slash-separated destination prefixes.
-pub fn ExtractionPlan::add(
-  self : ExtractionPlan,
-  entry : Member,
-  directory~ : String = "",
-) -> ExtractionTarget? raise ArchiveError {
-  let full = components(entry.name)
-  match entry.content {
-    HardLink(_) | Special =>
-      raise ArchiveError("unsupported archive member type: " + entry.name)
-    Regular(_) if full.is_empty() => raise ArchiveError("empty file name")
-    _ => ()
-  }
-  let parts = if self.junk_paths {
-    if entry.content is Directory {
-      return None
-    }
-    let name = full.last().unwrap()
-    if self.skip_existing {
-      let key = if directory.is_empty() { name } else { directory + "/" + name }
-      if self.kept_names.contains(key) {
-        return None
-      }
-      self.kept_names.insert(key)
-    }
-    full[full.length() - 1:]
-  } else {
-    full[:]
-  }
-  let mut parent = self.destinations
-  if self.roots.get(directory) is Some(root) {
-    parent = root
-  } else if !directory.is_empty() && directory != "." {
-    for part in directory.split("/") {
-      if part != "" && part != "." {
-        parent = target_folder(parent, part, entry.name)
-      }
-    }
-    self.roots[directory] = parent
-  }
-  for i, part in parts {
-    if i + 1 == parts.length() && entry.content is Regular(_) {
-      let key = part.to_lower()
-      guard !parent.contains(key) else {
-        raise ArchiveError("conflicting member: " + entry.name)
-      }
-      parent[key] = File
-    } else {
-      parent = target_folder(parent, part, entry.name)
-    }
-  }
-  Some({ entry, parts, skip_existing: self.skip_existing, })
-}
-
-///|
-pub async fn ExtractionTarget::write(
-  self : ExtractionTarget,
-  root : String,
-  on_create~ : async (String) -> Unit = _ => (),
-) -> Unit {
-  let { entry, parts, skip_existing, } = self
-  let mut path = root
-  for
-    i, component in parts[:if entry.content is Directory {
-      parts.length()
-    } else {
-      parts.length() - 1
-    }] {
-    path = path + "/" + component
-    if ensure_directory(path) &&
-      entry.content is Directory &&
-      i + 1 == parts.length() {
-      on_create(path + "/")
-    }
-  }
-  if entry.content is Regular(data) {
-    path = path + "/" + parts.last().unwrap()
-    let file = @fs.open(path, mode=WriteOnly, create_mode=CreateNew) catch {
-      @os_error.OsError(AlreadyExists, ..) if skip_existing => return
-      @os_error.OsError(AlreadyExists, ..) =>
-        raise ArchiveError("destination already exists: " + path)
-      error => raise error
-    }
-    defer file.close()
-    file.write(data)
-    on_create(path)
-  }
-}
-
-///|
-/// Extract regular files and directories in a caller-controlled tree. Directory
-/// checks and subsequent opens use separate path operations. The caller must
-/// prevent other processes from replacing paths during extraction. An I/O
-/// error can leave files already created in the destination.
-pub async fn extract(
-  members : ArrayView[Member],
-  root : String,
-  skip_existing~ : Bool = false,
-  create_root~ : Bool = true,
-  junk_paths~ : Bool = false,
-  on_create~ : async (Int32, String) -> Unit = (_, _) => (),
-) -> Unit {
-  let plan = ExtractionPlan::new(skip_existing~, junk_paths~)
-  let targets = []
-  for index, entry in members {
-    if plan.add(entry) is Some(target) {
-      targets.push((index, target))
-    }
-  }
-  if create_root {
-    ignore(ensure_directory(root))
-  } else {
-    guard @fs.kind(root, follow_symlink=false) is Directory else {
-      raise ArchiveError("not a directory: " + root)
-    }
-  }
-  for (index, target) in targets {
-    target.write(root, on_create=path => on_create(index, path))
-  }
 }

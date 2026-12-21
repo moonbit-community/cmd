@@ -2,8 +2,16 @@
 // Strategy: seq-integer-batches
 
 ///|
+const BUFFER_SIZE = 65536
+
+///|
+// Maximum decimal length of an Int64, including the sign.
+const INTEGER_WIDTH = 20
+
+///|
 fn Decimal::bounded_integer(self : Decimal) -> Int64? {
   if self.scale != 0 ||
+    self.negative_zero ||
     self.coefficient.compare_int64(-9223372036854775808L) < 0 ||
     self.coefficient.compare_int64(9223372036854775807L) > 0 {
     None
@@ -38,7 +46,7 @@ fn IntegerSequence::new(
     last,
     separator,
     width,
-    scratch: FixedArray::make(20, b'0'),
+    scratch: FixedArray::make(INTEGER_WIDTH, b'0'),
     emitted: false,
     done: false,
   }
@@ -62,7 +70,7 @@ fn IntegerSequence::fill(
       break
     }
     // Reserve the complete next record and its eventual terminal newline.
-    if output.length() - used < self.separator.length() + 21 {
+    if output.length() - used < self.separator.length() + INTEGER_WIDTH + 1 {
       break
     }
     if self.emitted {
@@ -77,7 +85,7 @@ fn IntegerSequence::fill(
     } else {
       value.reinterpret_as_uint64()
     }
-    let mut start = 20
+    let mut start = INTEGER_WIDTH
     for ;; {
       start -= 1
       self.scratch[start] = (magnitude % 10UL).to_byte() + b'0'
@@ -90,12 +98,12 @@ fn IntegerSequence::fill(
       output[used] = b'-'
       used += 1
     }
-    let digits = 20 - start + (if negative { 1 } else { 0 })
+    let digits = INTEGER_WIDTH - start + (if negative { 1 } else { 0 })
     for _ in digits..<self.width {
       output[used] = b'0'
       used += 1
     }
-    for i in start..<20 {
+    for i in start..<INTEGER_WIDTH {
       output[used] = self.scratch[i]
       used += 1
     }
@@ -117,7 +125,7 @@ async fn print_integers(
   sequence : IntegerSequence,
   writer : &@io.BinaryWriter,
 ) -> Unit {
-  let buffer = FixedArray::make(65536, b'\x00')
+  let buffer = FixedArray::make(BUFFER_SIZE, b'\x00')
   while !sequence.done {
     let count = sequence.fill(buffer)
     if count > 0 {

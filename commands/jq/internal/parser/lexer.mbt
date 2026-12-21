@@ -5,56 +5,33 @@
 ///|
 /// Main lexing function
 pub fn lex(input : String) -> Array[Token] raise LexError {
-  lex_positions(input).0
+  tokenize(input).tokens
 }
 
 ///|
-fn lex_positions(
-  input : String,
-) -> (Array[Token], Array[Int32], Map[Int32, Array[Int32]]) raise LexError {
-  let lexer = Lexer::new(input)
+fn tokenize(input : String, origin~ : Int32 = 0) -> Lexer raise LexError {
+  let lexer = Lexer::new(input, origin~)
   while true {
     lexer.skip_whitespace()
     lexer.start = lexer.pos
     match lexer.current() {
       None => break
-      Some('#') => {
-        lexer.skip_comment()
-        continue
-      }
-      Some('"') => {
-        lexer.lex_string()
-        continue
-      }
-      Some('$') => {
-        lexer.lex_variable()
-        continue
-      }
-      Some('@') => {
-        lexer.lex_format()
-        continue
-      }
+      Some('#') => lexer.skip_comment()
+      Some('"') => lexer.lex_string()
+      Some('$') => lexer.lex_variable()
+      Some('@') => lexer.lex_format()
       Some(c) if is_digit(c) ||
         (
           c == '-' &&
           lexer.peek().map(is_digit).unwrap_or(false) &&
           lexer.starts_operand()
-        ) => {
-        lexer.lex_number()
-        continue
-      }
-      Some(c) if is_alpha(c) => {
-        lexer.lex_identifier()
-        continue
-      }
-      Some(c) => {
-        lexer.lex_symbol(c)
-        continue
-      }
+        ) => lexer.lex_number()
+      Some(c) if is_alpha(c) => lexer.lex_identifier()
+      Some(c) => lexer.lex_symbol(c)
     }
   }
   lexer.add_token(TEof)
-  (lexer.tokens, lexer.positions, lexer.interpolations)
+  lexer
 }
 
 ///|

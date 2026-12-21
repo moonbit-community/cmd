@@ -1,12 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.9/path",
-  "moonbitlang/x@0.5.9/crypto",
+  "moonbitlang/core/path",
+  "moonbitlang/x@0.5.10/crypto",
 }
 ----
 
@@ -14,8 +14,20 @@ import {
 let driver = "_build/native/debug/build/mooxCLI/cmd-tests/harness/driver/driver.exe"
 
 ///|
+let selection_file = "oracle-selection.json"
+
+///|
+fn local_input(path : String, report : String) -> String {
+  if path == selection_file {
+    report + "/" + path
+  } else {
+    path
+  }
+}
+
+///|
 async fn run(args : Array[String]) -> Unit {
-  @shell.Cmd(driver, args, stdout=Inherit, stderr=Inherit).run()
+  @process.run(driver, args, accepted_exit_code=code => code == 0) |> ignore
 }
 
 ///|
@@ -27,12 +39,22 @@ fn required(name : String) -> String raise {
 }
 
 ///|
+async fn step_output(key : String, value : String) -> Unit {
+  @fs.write_text(
+    required("GITHUB_OUTPUT"),
+    key + "=" + value + "\n",
+    create_mode=OpenOrCreate,
+    append=true,
+  )
+}
+
+///|
 async fn build_paths() -> Array[String] {
-  let source = @json.parse(@fs.read_file("tests/cases/manifest.json").text())
+  let source = @json.parse(@fs.read_text("tests/cases/manifest.json"))
   guard source is { "commands": Array(commands), .. } && !commands.is_empty() else {
     fail("missing commands")
   }
-  let paths = [driver]
+  let paths = [selection_file, driver]
   for command in commands {
     guard command is { "name": String(name), .. } else {
       fail("invalid command")
@@ -65,10 +87,17 @@ fn selection_required(selection : Json, commit : String) -> Bool raise {
     }
     seen.insert(id)
   }
-  guard scope != "none" ||
-    reason == "no functional changes" ||
-    reason.has_prefix("explicit registered upstream boundaries: ") else {
-    fail("undeclared differential omission")
+  if scope == "none" {
+    guard selection is { "commands": Array(commands), .. } else {
+      fail("missing oracle command selection")
+    }
+    let names : Array[String] = @json.from_json(Json::array(commands))
+    let expected = if names.is_empty() {
+      "no functional changes"
+    } else {
+      "explicit registered upstream boundaries: " + names.join(", ")
+    }
+    guard reason == expected else { fail("undeclared differential omission") }
   }
   scope != "none"
 }
@@ -115,7 +144,7 @@ fn checked_inventory(
 
 ///|
 async fn checked_artifact(path : String, digest : String) -> Bytes {
-  let bytes = @fs.read_file(path).binary()
+  let bytes = @fs.read_binary(path)
   guard !bytes.is_empty() else { fail("empty build artifact: " + path) }
   assert_eq(
     @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
@@ -136,32 +165,201 @@ fn inputs_ready(artifacts : Json, name : String) -> Bool raise {
 }
 
 ///|
-fn producer_completed(jobs : Json, attempt_start : String) -> Bool? raise {
+#derive(Eq, Debug)
+priv enum InputAction {
+  Wait
+  Previous
+  Download(String)
+  Rebuild
+}
+
+///|
+async fn input_action(
+  jobs : Json,
+  attempt_start : String,
+  producer : Int32,
+  attempt : Int32,
+  artifacts : async () -> Json,
+) -> InputAction {
   guard jobs is { "jobs": Array(items), .. } else {
     fail("invalid Actions jobs response")
   }
   for job in items {
-    if job is { "name": "linux-correctness", "status": String(status), .. } {
-      // The attempt endpoint includes successful jobs copied from earlier
-      // attempts, with new job IDs but their original execution timestamps.
-      if status == "completed" &&
-        job is { "completed_at": String(ended), .. } &&
-        ended < attempt_start {
-        return None
-      }
-      return Some(status == "completed")
+    guard job is { "name": "linux-correctness", "status": String(status), .. } else {
+      continue
     }
+    // Only a copied job proves that this attempt reused an earlier producer.
+    if status == "completed" {
+      guard job is { "completed_at": String(ended), .. } else {
+        fail("missing Linux producer completion time")
+      }
+      if ended < attempt_start {
+        return Previous
+      }
+    }
+    let name = "cmd-linux-build-" + producer.to_string()
+    if inputs_ready(artifacts(), name) {
+      return Download(name)
+    }
+    if status != "completed" {
+      return Wait
+    }
+    guard producer < attempt else {
+      fail("Linux producer completed without the prepared build artifact")
+    }
+    return Rebuild
   }
-  None
+  Wait
 }
 
 ///|
-async fn actions_json(endpoint : String) -> Json {
+async fn actions_json(endpoint : String, fields~ : Array[String] = []) -> Json {
+  let args = ["api", "--method", "GET", endpoint]
+  for field in fields {
+    args.append(["-f", field])
+  }
   let response = @async.with_timeout(30000, () => {
-    @shell.Cmd("gh", ["api", endpoint]).output()
+    @process.run("gh", args, stdout=Collect, accepted_exit_code=code => {
+      code == 0
+    })
   })
-  response.check()
-  @json.parse(response.stdout())
+  @json.parse(response.stdout_text())
+}
+
+///|
+async fn git_value(args : Array[String], cwd? : String) -> String {
+  let result = @process.run(
+    "git",
+    args,
+    cwd?=cwd.map(path => path[:]),
+    stdout=Collect,
+    accepted_exit_code=code => code == 0,
+  )
+  result.stdout_text().trim().to_owned()
+}
+
+///|
+async fn pull_request_baseline(
+  base : String,
+  merge : String,
+  report : String,
+) -> String {
+  if @env.get_env_var("GITHUB_EVENT_NAME") != Some("pull_request") {
+    return base
+  }
+  let event = @json.parse(@fs.read_text(required("GITHUB_EVENT_PATH")))
+  guard event
+    is {
+      "number": Number(number, ..),
+      "action": String(action),
+      "pull_request": {
+        "head": {
+          "sha": String(head),
+          "ref": String(branch),
+          "repo": { "id": Number(head_repo, ..), .. },
+          ..
+        },
+        ..
+      },
+      ..
+    } &&
+    git_value(["show", "-s", "--format=%P", merge]) == base + " " + head else {
+    return base
+  }
+  let toolchain = @crypto.bytes_to_hex_string(
+    @crypto.sha256(@fs.read_binary(report + "/toolchain.log")),
+  )
+  let prefix = "cmd-oracle-pr-" +
+    number.to_int().to_string() +
+    "-" +
+    base +
+    "-" +
+    toolchain +
+    "-"
+  let tree = git_value(["rev-parse", merge + "^{tree}"])
+  step_output("baseline_artifact", prefix + tree)
+  if action != "synchronize" {
+    return base
+  }
+
+  // A previous successful workflow attests to the actual tested merge tree.
+  // Failed or cancelled pushes between that run and HEAD remain in the diff.
+  let repo = "repos/" + required("GITHUB_REPOSITORY") + "/actions/"
+  let response = actions_json(repo + "workflows/check.yml/runs", fields=[
+    "branch=" + branch,
+    "event=pull_request",
+    "status=success",
+    "per_page=5",
+  ])
+  verified_pr_baseline(base, head, number, head_repo, prefix, response, run_id => {
+    actions_json(repo + "runs/" + run_id + "/artifacts?per_page=100")
+  })
+}
+
+///|
+async fn verified_pr_baseline(
+  base : String,
+  head : String,
+  number : Double,
+  head_repo : Double,
+  prefix : String,
+  response : Json,
+  artifacts_for_run : async (String) -> Json,
+  cwd? : String,
+) -> String {
+  guard response is { "workflow_runs": Array(runs), .. } else { return base }
+  for run in runs {
+    guard run
+      is {
+        "id": Number(id, ..),
+        "head_sha": String(previous),
+        "head_repository": { "id": Number(repo, ..), .. },
+        "event": "pull_request",
+        "conclusion": "success",
+        "status": "completed",
+        "pull_requests": Array(prs),
+        ..
+      } &&
+      previous != head &&
+      repo == head_repo &&
+      (
+        prs.is_empty() ||
+        prs.any(pr => pr is { "number": Number(n, ..), .. } && n == number)
+      ) else {
+      continue
+    }
+    guard @process.run(
+        "git",
+        ["merge-base", "--is-ancestor", previous, head],
+        cwd?=cwd.map(path => path[:]),
+        stdout=Discard,
+        stderr=Discard,
+      ).exit_code ==
+      0 else {
+      continue
+    }
+    let merged = @process.run(
+      "git",
+      ["merge-tree", "--write-tree", base, previous],
+      cwd?=cwd.map(path => path[:]),
+      stdout=Collect,
+    )
+    guard merged.exit_code == 0 else { continue }
+    let previous_tree = merged.stdout_text().trim().to_owned()
+    let run_id = id.to_int64().to_string()
+    let artifacts = artifacts_for_run(run_id)
+    if inputs_ready(artifacts, prefix + previous_tree) {
+      println(
+        "Comparing against the tested merge tree from successful PR run " +
+        run_id +
+        " (" +
+        previous +
+        ")",
+      )
+      return previous_tree
+    }
+  }
+  base
 }
 
 ///|
@@ -189,37 +387,123 @@ async fn wait_for_inputs() -> Unit {
       let jobs = actions_json(
         run + "/attempts/" + producer.to_string() + "/jobs?per_page=100",
       )
-      if producer_completed(jobs, attempt_starts[producer]) is Some(completed) {
-        let name = "cmd-linux-build-" + producer.to_string()
-        if inputs_ready(actions_json(run + "/artifacts?per_page=100"), name) {
-          @fs.write_file(
-            required("GITHUB_OUTPUT"),
-            "artifact=" + name + "\n",
-            append=true,
-          )
+      match
+        input_action(jobs, attempt_starts[producer], producer, attempt, () => {
+          actions_json(run + "/artifacts?per_page=100")
+        }) {
+        Wait => break
+        Previous => continue
+        Download(name) => {
+          step_output("artifact", name)
           println("Prepared Linux inputs available: " + name)
           return
         }
-        if completed && producer < attempt {
-          @fs.write_file(
-            required("GITHUB_OUTPUT"),
-            "rebuild=true\n",
-            append=true,
-          )
+        Rebuild => {
+          step_output("rebuild", "true")
           println(
             "The prior producer artifact is unavailable; preparing this revision locally",
           )
           return
         }
-        guard !completed else {
-          fail("Linux producer completed without the prepared build artifact")
-        }
-        break
       }
     }
     @async.sleep(5000)
   }
   fail("timed out waiting for prepared Linux inputs")
+}
+
+///|
+async fn test_pr_baseline(root : String) -> Unit {
+  ignore(git_value(["init", "-q"], cwd=root))
+  // Git creates read-only objects on Windows. Clear their attributes before
+  // the owner removes this temporary repository.
+  defer @async.protect_from_cancel(() => {
+    if @async.platform is Windows {
+      @process.run("attrib.exe", ["-R", "*", "/S", "/D"], cwd=root + "/.git", accepted_exit_code=code => {
+        code == 0
+      })
+      |> ignore
+    }
+  })
+  let commits = []
+  for name in ["base", "initial", "interrupted", "latest"] {
+    @fs.write_text(root + "/" + name, name)
+    ignore(git_value(["add", name], cwd=root))
+    ignore(
+      git_value(
+        [
+          "-c", "user.name=CI", "-c", "user.email=ci@example.invalid", "-c", "commit.gpgsign=false",
+          "commit", "-qm", name,
+        ],
+        cwd=root,
+      ),
+    )
+    commits.push(git_value(["rev-parse", "HEAD"], cwd=root))
+  }
+  let tree = git_value(["rev-parse", commits[1] + "^{tree}"], cwd=root)
+  let prefix = "cmd-oracle-pr-42-base-toolchain-"
+  let run = fn(previous : String, conclusion : String, number : Int32) -> Json {
+    {
+      "id": 1,
+      "head_sha": previous,
+      "head_repository": { "id": 99 },
+      "status": "completed",
+      "conclusion": conclusion,
+      "event": "pull_request",
+      "pull_requests": if number == 0 {
+        []
+      } else {
+        [Json({ "number": number })]
+      },
+    }
+  }
+  let runs : Json = {
+    "workflow_runs": [
+      run(commits[3], "success", 42),
+      run(commits[2], "cancelled", 42),
+      run(commits[2], "failure", 42),
+      run(commits[2], "success", 43),
+      run(commits[1], "success", 0),
+    ],
+  }
+  let artifacts = fn(name : String) -> Json {
+    { "artifacts": [{ "name": name, "expired": false }] }
+  }
+  let mut lookups = 0
+  let selected = verified_pr_baseline(
+    commits[0],
+    commits[3],
+    42,
+    99,
+    prefix,
+    runs,
+    _ => {
+      lookups += 1
+      artifacts(prefix + tree)
+    },
+    cwd=root,
+  )
+  assert_eq(lookups, 1)
+  assert_eq(selected, tree)
+  assert_eq(
+    git_value(["diff", "--name-only", selected, commits[3]], cwd=root),
+    "interrupted\nlatest",
+  )
+  for stale in ["other-base-or-toolchain-" + tree, prefix + commits[1]] {
+    assert_eq(
+      verified_pr_baseline(
+        commits[0],
+        commits[3],
+        42,
+        99,
+        prefix,
+        runs,
+        _ => artifacts(stale),
+        cwd=root,
+      ),
+      commits[0],
+    )
+  }
 }
 
 ///|
@@ -232,6 +516,32 @@ async fn self_test() -> Unit {
     "case_ids": ["cat-value"],
   }
   assert_true(selection_required(valid, "sha"))
+  assert_false(
+    selection_required(
+      {
+        "schema": 1,
+        "commit": "sha",
+        "scope": "none",
+        "commands": [],
+        "reason": "no functional changes",
+        "case_ids": [],
+      },
+      "sha",
+    ),
+  )
+  assert_false(
+    selection_required(
+      {
+        "schema": 1,
+        "commit": "sha",
+        "scope": "none",
+        "commands": ["serve"],
+        "reason": "explicit registered upstream boundaries: serve",
+        "case_ids": [],
+      },
+      "sha",
+    ),
+  )
   for
     invalid in [
       Json::null(),
@@ -246,7 +556,8 @@ async fn self_test() -> Unit {
         "schema": 1,
         "commit": "sha",
         "scope": "none",
-        "reason": "unexpected skip",
+        "commands": ["cat"],
+        "reason": "no functional changes",
         "case_ids": [],
       },
       {
@@ -268,56 +579,45 @@ async fn self_test() -> Unit {
   } noraise {
     _ => fail("wrong selection source passed")
   }
-  let artifacts : Json = {
+  let start = "2026-12-05T08:57:00Z"
+  let running : Json = {
+    "jobs": [{ "name": "linux-correctness", "status": "in_progress" }],
+  }
+  let completed : Json = {
+    "jobs": [
+      {
+        "name": "linux-correctness",
+        "status": "completed",
+        "completed_at": start,
+      },
+    ],
+  }
+  let available : Json = {
     "artifacts": [{ "name": "cmd-linux-build-2", "expired": false }],
   }
-  assert_true(inputs_ready(artifacts, "cmd-linux-build-2"))
-  assert_false(inputs_ready(artifacts, "cmd-linux-build-3"))
-  assert_false(
-    inputs_ready(
-      { "artifacts": [{ "name": "cmd-linux-build-2", "expired": true }] },
-      "cmd-linux-build-2",
-    ),
-  )
-  let start = "2026-12-05T08:57:00Z"
-  assert_eq(producer_completed({ "jobs": [] }, start), None)
+  let expired : Json = {
+    "artifacts": [{ "name": "cmd-linux-build-2", "expired": true }],
+  }
+  assert_eq(input_action({ "jobs": [] }, start, 3, 3, () => available), Wait)
+  assert_eq(input_action(running, start, 3, 3, () => available), Wait)
   assert_eq(
-    producer_completed(
-      { "jobs": [{ "name": "linux-correctness", "status": "in_progress" }] },
-      start,
-    ),
-    Some(false),
+    input_action(running, start, 2, 2, () => available),
+    Download("cmd-linux-build-2"),
   )
   assert_eq(
-    producer_completed(
-      {
-        "jobs": [
-          {
-            "name": "linux-correctness",
-            "status": "completed",
-            "completed_at": "2026-12-05T08:57:40Z",
-          },
-        ],
-      },
-      start,
-    ),
-    Some(true),
+    input_action(completed, "2026-12-05T08:58:00Z", 3, 3, () => available),
+    Previous,
   )
   assert_eq(
-    producer_completed(
-      {
-        "jobs": [
-          {
-            "name": "linux-correctness",
-            "status": "completed",
-            "completed_at": "2026-12-05T08:47:51Z",
-          },
-        ],
-      },
-      start,
-    ),
-    None,
+    input_action(completed, start, 2, 3, () => available),
+    Download("cmd-linux-build-2"),
   )
+  assert_eq(input_action(completed, start, 2, 3, () => expired), Rebuild)
+  try input_action(completed, start, 2, 2, () => expired) catch {
+    _ => ()
+  } noraise {
+    _ => fail("missing current build artifact passed")
+  }
   let digest = @crypto.bytes_to_hex_string(@crypto.sha256(b"artifact"))
   let manifest : Json = {
     "schema": 1,
@@ -343,13 +643,14 @@ async fn self_test() -> Unit {
     }
   }
   let root = @fs.tmpdir(prefix="cmd-ci-integrity-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
+  test_pr_baseline(root)
   try checked_artifact(root + "/missing", digest) catch {
     _ => ()
   } noraise {
     _ => fail("missing artifact passed")
   }
-  @fs.write_file(root + "/changed", b"changed")
+  @fs.write_binary(root + "/changed", b"changed")
   try checked_artifact(root + "/changed", digest) catch {
     _ => ()
   } noraise {
@@ -394,7 +695,7 @@ async fn main {
     ["wait"] => wait_for_inputs()
     ["metrics"] => {
       let (files, bytes) = report_size(report)
-      @fs.write_file(
+      @fs.write_text(
         report + "/footprint.json",
         (
           {
@@ -406,8 +707,19 @@ async fn main {
       )
     }
     ["select", base, head] => {
-      @fs.mkdir(report, recursive=true, allow_exist=true)
-      run(["--select-oracle", base, head, report + "/oracle-selection.json"])
+      @fs.mkdir(report, recursive=true, allow_existing=true)
+      let comparison_base = pull_request_baseline(base, head, report) catch {
+        error => {
+          println("Using the event comparison base: " + error.to_string())
+          base
+        }
+      }
+      run([
+        "--select-oracle",
+        comparison_base,
+        head,
+        report + "/" + selection_file,
+      ])
     }
     ["export"] => {
       guard @async.platform is Linux else {
@@ -417,25 +729,21 @@ async fn main {
       let paths = build_paths()
       let files : Array[Json] = []
       for path in paths {
-        let bytes = @fs.read_file(path).binary()
+        let bytes = @fs.read_binary(local_input(path, report))
         guard !bytes.is_empty() else { fail("empty build artifact: " + path) }
         let destination = bundle + "/" + path
         @fs.mkdir(
           @path.Path(destination).dirname().to_string(),
           recursive=true,
-          allow_exist=true,
+          allow_existing=true,
         )
-        @fs.write_file(destination, bytes)
+        @fs.write_binary(destination, bytes)
         files.push({
           "path": path,
           "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
         })
       }
-      @fs.write_file(
-        bundle + "/oracle-selection.json",
-        @fs.read_file(report + "/oracle-selection.json").binary(),
-      )
-      @fs.write_file(
+      @fs.write_text(
         bundle + "/build.json",
         (
           {
@@ -443,7 +751,7 @@ async fn main {
             "commit": required("GITHUB_SHA"),
             "platform": "linux",
             "profile": "wasm-release-tools-debug",
-            "toolchain": @fs.read_file(report + "/toolchain.log").text(),
+            "toolchain": @fs.read_text(report + "/toolchain.log"),
             "files": Json(files),
           } : Json).stringify(indent=2) +
         "\n",
@@ -453,53 +761,40 @@ async fn main {
       guard @async.platform is Linux else {
         fail("CI build import requires Linux")
       }
-      let manifest = @json.parse(@fs.read_file(bundle + "/build.json").text())
+      let manifest = @json.parse(@fs.read_text(bundle + "/build.json"))
       let commit = required("GITHUB_SHA")
       for
         (path, digest) in checked_inventory(
           manifest,
           commit,
-          @fs.read_file(report + "/toolchain.log").text(),
+          @fs.read_text(report + "/toolchain.log"),
           build_paths(),
         ) {
         let bytes = checked_artifact(bundle + "/" + path, digest)
+        let destination = local_input(path, report)
         @fs.mkdir(
-          @path.Path(path).dirname().to_string(),
+          @path.Path(destination).dirname().to_string(),
           recursive=true,
-          allow_exist=true,
+          allow_existing=true,
         )
-        @fs.write_file(path, bytes)
+        @fs.write_binary(destination, bytes)
       }
       @fs.chmod(driver, 0o755)
-      let selection = @json.parse(
-        @fs.read_file(bundle + "/oracle-selection.json").text(),
-      )
-      let needed = selection_required(selection, commit)
-      @fs.write_file(
-        report + "/oracle-selection.json",
-        selection.stringify(indent=2) + "\n",
-      )
-      @fs.write_file(
-        required("GITHUB_OUTPUT"),
-        "required=" + needed.to_string() + "\n",
-        append=true,
-      )
+      let selection = @json.parse(@fs.read_text(report + "/" + selection_file))
+      step_output("required", selection_required(selection, commit).to_string())
     }
     ["differential"] => {
-      let image = @fs.read_file(report + "/oracle-image.txt")
-        .text()
-        .trim()
-        .to_owned()
+      let image = @fs.read_text(report + "/oracle-image.txt").trim().to_owned()
       run([
         "--run-oracle-selection",
-        report + "/oracle-selection.json",
+        report + "/" + selection_file,
         report + "/differential",
         "--oracle-image",
         image,
         "--oracle-profile",
         report + "/oracle-profile/profile.json",
       ])
-      @fs.write_file(required("GITHUB_OUTPUT"), "executed=true\n", append=true)
+      step_output("executed", "true")
     }
     _ =>
       fail(

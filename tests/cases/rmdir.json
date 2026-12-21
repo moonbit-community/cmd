@@ -114,7 +114,7 @@
         "version"
       ],
       "source_version": "workspace cli/rmdir@0.2.4 metadata contract",
-      "expected_stdout_text": "rmdir 0.2.8\n",
+      "expected_stdout_text": "rmdir 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -203,7 +203,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "rmdir: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "rmdir: unknown option: 'issue22-unknown'\nTry 'rmdir --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -789,7 +789,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "rmdir: unknown option: 'unknown\noption'\n",
+      "expected_stderr_text": "rmdir: unknown option: 'unknown\noption'\nTry 'rmdir --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -807,7 +807,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "rmdir: unknown option: 'unknown-option'\n",
+      "expected_stderr_text": "rmdir: unknown option: 'unknown-option'\nTry 'rmdir --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     }
   ]

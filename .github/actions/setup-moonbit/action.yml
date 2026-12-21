@@ -40,7 +40,3 @@ runs:
         $PSNativeCommandUseErrorActionPreference = $true
         & $installer
         Join-Path $HOME '.moon/bin' | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-
-    - name: Verify MoonBit installation
-      shell: bash
-      run: moon version --all

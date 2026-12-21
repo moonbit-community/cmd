@@ -1,5 +1,5 @@
 ///|
-fn config_arguments(text : String) -> Array[String] raise UsageError {
+fn config_arguments(text : String) -> Array[String] raise {
   let args : Array[String] = []
   for raw in text.split("\n") {
     args.append(config_setting(raw.to_owned()))
@@ -27,6 +27,7 @@ test "wget config uses unquoted values and canonical setting names" {
   for text in ["", "# comment"] {
     try execute_arguments(text) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("empty execute command accepted")
     }
@@ -34,6 +35,7 @@ test "wget config uses unquoted values and canonical setting names" {
   for text in ["quiet yes", "quiet=maybe", "no_cookies=on", "missing=value"] {
     try config_arguments(text) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("invalid config accepted")
     }
@@ -79,6 +81,7 @@ test "FTP startup policy accepts booleans without changing HTTP options" {
           message,
           "passive_ftp: Invalid boolean '" + value + "'; use `on' or `off'.",
         )
+      error => raise error
     } noraise {
       _ => fail("invalid FTP configuration boolean accepted")
     }
@@ -86,6 +89,7 @@ test "FTP startup policy accepts booleans without changing HTTP options" {
   for value in [" \t", "\u0000passive_ftp=on", "  # passive_ftp=on"] {
     try execute_arguments(value) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("blank execute command accepted")
     }
@@ -95,20 +99,20 @@ test "FTP startup policy accepts booleans without changing HTTP options" {
 ///|
 async test "system configuration falls back only when the override cannot be read" {
   let root = @fs.tmpdir(prefix="wget-system-config-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+  defer @fs.remove(root, recursive=true)
   let default_path = root + "/system-wgetrc"
   let override_path = root + "/override-wgetrc"
-  @fs.write_file(default_path, "quiet=on\npassive_ftp=on\n")
+  @fs.write_text(default_path, "quiet=on\npassive_ftp=on\n")
   for path in [None, Some(""), Some(root + "/missing"), Some(root)] {
     assert_eq(system_config_arguments(default_path, path), ["--quiet"])
   }
-  @fs.write_file(override_path, "quiet=off\n")
+  @fs.write_text(override_path, "quiet=off\n")
   assert_eq(system_config_arguments(default_path, Some(override_path)), [
     "--no-quiet",
   ])
-  @fs.write_file(override_path, "")
+  @fs.write_text(override_path, "")
   assert_eq(system_config_arguments(default_path, Some(override_path)), [])
-  @fs.write_file(override_path, "passive_ftp=maybe\n")
+  @fs.write_text(override_path, "passive_ftp=maybe\n")
   try system_config_arguments(default_path, Some(override_path)) catch {
     ConfigError(code, message) => {
       assert_eq(code, 2)
@@ -118,7 +122,7 @@ async test "system configuration falls back only when the override cannot be rea
   } noraise {
     _ => fail("invalid readable override fell back to default configuration")
   }
-  @fs.write_file(default_path, "passive_ftp=maybe\n")
+  @fs.write_text(default_path, "passive_ftp=maybe\n")
   try system_config_arguments(default_path, Some(root + "/missing")) catch {
     ConfigError(code, message) => {
       assert_eq(code, 2)

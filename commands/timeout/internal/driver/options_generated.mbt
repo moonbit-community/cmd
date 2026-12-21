@@ -2,5 +2,18 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: timeout DURATION COMMAND [ARG...]\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: timeout [OPTION]... DURATION COMMAND [ARG...]\n      --help      display this help and exit\n      --version   display version and exit\n  -f, --foreground  Monitor the direct child (the only supported process scope).\n  -k, --kill-after=DURATION  Force termination after an additional interval.\n  -p, --preserve-status  Return the child's status even on timeout.\n  -s, --signal=SIGNAL  Select TERM, INT, HUP or KILL on POSIX.\n  -v, --verbose  Report the timeout signal on stderr.\n"
+}
+
+///|
+fn option_specs() -> Array[@args.OptionSpec] {
+  [
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("foreground", short='f'),
+    @args.option("kill-after", short='k'),
+    @args.flag("preserve-status", short='p'),
+    @args.option("signal", short='s'),
+    @args.flag("verbose", short='v'),
+  ]
 }

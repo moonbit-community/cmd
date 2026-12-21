@@ -9,18 +9,18 @@ priv struct ReferenceLimit {
 
 ///|
 priv struct Sift {
-  pattern : Pattern
+  pattern : ReferenceProgram
   value : CaptureInput
-  original : Array[Map[Int32, Bool]]
+  original : NodeLog
   cache : CandidateCache
-  states : Array[Map[Int32, Bool]]
-  limited : Array[Map[Int32, Bool]]
-  active : Map[(Int32, Int32, Array[ReferenceLimit]), Bool]
+  states : NodeLog
+  limited : NodeLog
+  active : Set[(Int32, Int32, Array[ReferenceLimit])]
 }
 
 ///|
-fn Sift::epsilon(self : Sift, pc : Int32, position : Int32) -> Map[Int32, Bool] {
-  let nodes : Map[Int32, Bool] = Map([])
+fn Sift::epsilon(self : Sift, pc : Int32, position : Int32) -> Set[Int32] {
+  let nodes : Set[Int32] = Set([])
   self.pattern.epsilon_nodes(self.value, position, pc, nodes)
   nodes
 }
@@ -95,16 +95,16 @@ fn Sift::remove_sources(
   self : Sift,
   node : Int32,
   position : Int32,
-  nodes : Map[Int32, Bool],
+  nodes : Set[Int32],
 ) -> Unit {
-  let inverse : Map[Int32, Bool] = Map([])
-  for candidate in self.original[position].keys() {
+  let inverse : Set[Int32] = Set([])
+  for candidate in self.original[position].iter() {
     if self.epsilon(candidate, position).contains(node) {
-      inverse[candidate] = true
+      inverse.insert(candidate)
     }
   }
-  let except : Map[Int32, Bool] = Map([])
-  for candidate in inverse.keys() {
+  let except : Set[Int32] = Set([])
+  for candidate in inverse.iter() {
     if candidate == node {
       continue
     }
@@ -114,14 +114,14 @@ fn Sift::remove_sources(
       _ => []
     }
     if destinations.any(next => !inverse.contains(next) && nodes.contains(next)) {
-      for ancestor in self.original[position].keys() {
+      for ancestor in self.original[position].iter() {
         if self.epsilon(ancestor, position).contains(candidate) {
-          except[ancestor] = true
+          except.insert(ancestor)
         }
       }
     }
   }
-  for candidate in inverse.keys() {
+  for candidate in inverse.iter() {
     if !except.contains(candidate) {
       nodes.remove(candidate)
     }
@@ -132,7 +132,7 @@ fn Sift::remove_sources(
 fn Sift::constrain(
   self : Sift,
   position : Int32,
-  nodes : Map[Int32, Bool],
+  nodes : Set[Int32],
   limits : Array[ReferenceLimit],
 ) -> Unit {
   for limit in limits {
@@ -150,8 +150,7 @@ fn Sift::constrain(
       for pc in ordered {
         match self.pattern.program[pc] {
           Save(slot, _) if slot == group * 2 => opening = pc
-          Save(slot, _) if slot == group * 2 + 1 => closing = pc
-          SaveOptional(capture, _) if capture == group => closing = pc
+          instruction if instruction.closes(group) => closing = pc
           _ => ()
         }
       }
@@ -159,15 +158,16 @@ fn Sift::constrain(
         self.remove_sources(opening, position, nodes)
       }
       if closing >= 0 {
-        for candidate in nodes.keys().to_array() {
+        let reachable = self.epsilon(closing, position)
+        for candidate in nodes.iter().to_array() {
           if !self.epsilon(candidate, position).contains(closing) &&
-            !self.epsilon(closing, position).contains(candidate) {
+            !reachable.contains(candidate) {
             self.remove_sources(candidate, position, nodes)
           }
         }
       }
     } else {
-      for candidate in nodes.keys().to_array() {
+      for candidate in nodes.iter().to_array() {
         let removes = match self.pattern.program[candidate] {
           Save(slot, _) => slot / 2 == group
           SaveOptional(capture, _) => capture == group
@@ -192,30 +192,28 @@ fn Sift::backward(
   limits : Array[ReferenceLimit],
 ) -> Unit {
   let key = (last_node, end, limits)
-  if self.active.contains(key) {
+  if !self.active.insert_and_check(key) {
     return
   }
-  self.active[key] = true
-  for position = end; position >= 0; position = position - 1 {
-    let nodes : Map[Int32, Bool] = Map([])
+  for position = end; position >= self.original.start; position = position - 1 {
+    let nodes : Set[Int32] = Set([])
     if position == end {
-      nodes[last_node] = true
+      nodes.insert(last_node)
     } else {
-      for pc in self.original[position].keys() {
+      for pc in self.original[position].iter() {
         if self.pattern.byte_next(self.value, pc, position) is Some(next) &&
           self.states[position + 1].contains(next) &&
           self.permits((pc, position), (next, position + 1), limits) {
-          nodes[pc] = true
+          nodes.insert(pc)
         }
       }
     }
     if !nodes.is_empty() {
-      let destinations = nodes.keys().to_array()
-      for pc in self.original[position].keys() {
-        if destinations.any(destination => {
-            self.epsilon(pc, position).contains(destination)
-          }) {
-          nodes[pc] = true
+      let destinations = nodes.iter().to_array()
+      for pc in self.original[position].iter() {
+        let reachable = self.epsilon(pc, position)
+        if destinations.any(destination => reachable.contains(destination)) {
+          nodes.insert(pc)
         }
       }
       self.constrain(position, nodes, limits)
@@ -249,9 +247,9 @@ fn Sift::backward(
         }
         let previous = self.states[position]
         self.backward(pc, position, nested)
-        for index in 0..<=position {
-          for candidate in self.states[index].keys() {
-            self.limited[index][candidate] = true
+        for index in self.original.start..<=position {
+          for candidate in self.states[index].iter() {
+            self.limited[index].insert(candidate)
           }
         }
         self.states[position] = previous
@@ -262,16 +260,16 @@ fn Sift::backward(
 }
 
 ///|
-fn Pattern::sift_candidates(
-  self : Pattern,
+fn ReferenceProgram::sift_candidates(
+  self : ReferenceProgram,
   value : CaptureInput,
   start : Int32,
   end : Int32,
   whole : Bool,
   word : Bool,
   cache : CandidateCache,
-  log : Array[Map[Int32, Bool]],
-) -> (Int32, Int32, Array[Map[Int32, Bool]])? {
+  log : NodeLog,
+) -> (Int32, Int32, NodeLog)? {
   for last = end; last >= start; last = last - 1 {
     if !value.accepts(start, last, whole, word) {
       continue
@@ -296,17 +294,17 @@ fn Pattern::sift_candidates(
       value,
       original: log,
       cache,
-      states: Array::makei(last + 1, _ => Map([])),
-      limited: Array::makei(last + 1, _ => Map([])),
-      active: Map([]),
+      states: NodeLog::new(start, last),
+      limited: NodeLog::new(start, last),
+      active: Set([]),
     }
     sift.backward(terminal, last, [])
     if sift.states[start].is_empty() && sift.limited[start].is_empty() {
       continue
     }
-    for index in 0..<=last {
-      for node in sift.limited[index].keys() {
-        sift.states[index][node] = true
+    for index in start..<=last {
+      for node in sift.limited[index].iter() {
+        sift.states[index].insert(node)
       }
     }
     return Some((last, terminal, sift.states))

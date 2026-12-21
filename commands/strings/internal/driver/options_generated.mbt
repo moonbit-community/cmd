@@ -2,25 +2,25 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n"
+  "Usage: strings [OPTION]... [FILE]...\nPrint the sequences of printable characters in each FILE.\n  -a, --all             scan the whole file\n  -d, --data            scan initialized, loadable object sections\n  -T, --target=FORMAT   select the input object format for --data\n  -f, --print-file-name print the file name before each string\n  -n, --bytes=N         print runs of at least N characters (default 4)\n  -o                    display offsets in octal\n  -t, --radix=RADIX     display offsets in d, o, or x radix\n  -e, --encoding=ENC    s/S for bytes, b/l for 16-bit, B/L for 32-bit\n  -U, --unicode=MODE    default, locale, invalid, hex, escape or highlight\n  -w, --include-all-whitespace  include all ASCII whitespace in runs\n  -s, --output-separator=STR  separate accepted strings with STR\n  -h, -H, --help        display this help and exit\n  -v, -V, --version     display version and exit\n\nProject alias: --octal selects -o; it is not a binutils long option.\n\nUse @FILE to read additional arguments.\nA standalone -NUMBER sets the minimum length. Wide encodings count code units and report byte offsets.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("all", short='a'),
-    @cli.flag("print-file-name", short='f'),
-    @cli.option("bytes", short='n'),
-    @cli.flag("octal", short='o'),
-    @cli.option("radix", short='t'),
-    @cli.option("encoding", short='e'),
-    @cli.option("unicode", short='U'),
-    @cli.option("output-separator", short='s'),
-    @cli.flag("help", short='h'),
-    @cli.flag("version", short='v'),
-    @cli.flag("include-all-whitespace", short='w'),
-    @cli.flag("data", short='d'),
-    @cli.option("target", short='T'),
+    @args.flag("all", short='a'),
+    @args.flag("print-file-name", short='f'),
+    @args.option("bytes", short='n'),
+    @args.flag("octal", short='o'),
+    @args.option("radix", short='t'),
+    @args.option("encoding", short='e'),
+    @args.option("unicode", short='U'),
+    @args.option("output-separator", short='s'),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='v'),
+    @args.flag("include-all-whitespace", short='w'),
+    @args.flag("data", short='d'),
+    @args.option("target", short='T'),
   ]
 }
 

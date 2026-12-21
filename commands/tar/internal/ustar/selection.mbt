@@ -264,18 +264,24 @@ fn Selection::accept(self : Selection, name : Bytes, path : StringView) -> Bool 
 }
 
 ///|
-fn Selection::select(self : Selection, entry : Entry) -> Bool {
+pub fn Selection::matches_label(self : Selection, label : String) -> Bool {
+  let name = @utf8.encode(label)
+  self.wanted.any(item => item.matches(name, label))
+}
+
+///|
+fn Selection::select(self : Selection, member_name : String) -> Bool {
   if self.complete {
     return false
   }
   if self.search is All(..) && self.occurrence == 0UL {
-    return !excluded(self.rules[:self.active_rules], entry.name)
+    return !excluded(self.rules[:self.active_rules], member_name)
   }
-  let had_slash = entry.name.has_suffix("/")
+  let had_slash = member_name.has_suffix("/")
   let path = if had_slash {
-    entry.name.trim_end(chars="/")
+    member_name.trim_end(chars="/")
   } else {
-    entry.name[:]
+    member_name[:]
   }
   let name = @utf8.encode(path)
   let matched = self.accept(name, path)
@@ -292,7 +298,7 @@ fn Selection::select(self : Selection, entry : Entry) -> Bool {
       Listed | Starting => self.wanted.all(done)
     }
   }
-  matched && !excluded(self.rules[:self.active_rules], entry.name)
+  matched && !excluded(self.rules[:self.active_rules], member_name)
 }
 
 ///|

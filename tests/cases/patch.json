@@ -78,6 +78,11 @@
           "mode": 489
         },
         {
+          "path": "control",
+          "content_text": "",
+          "mode": 438
+        },
+        {
           "path": "-.rej",
           "kind": "hardlink",
           "target": "old"
@@ -101,14 +106,14 @@
         {
           "path": "old",
           "content_text": "preserved\n",
-          "mode": 489
+          "unchanged": true
         },
         {
           "path": "-.rej",
           "kind": "file",
           "content_text": "--- input\n+++ output\n@@ -1,3 +1,3 @@\n one\n-two\n+TWO\n three\n",
           "different_identity_as": "old",
-          "mode": 420
+          "same_mode_as": "control"
         }
       ],
       "coverage": [
@@ -792,8 +797,8 @@
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/patch@0.2.3 metadata contract",
-      "expected_stdout_text": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified or context patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet         suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -t, --batch         select a detected reverse without prompting\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  accept the no-backup strict profile\n      --help          display this help and exit\n      --version       display version and exit\n",
+      "source_version": "workspace cli/patch metadata contract",
+      "expected_stdout_text": "Usage: patch [OPTION]... [ORIGINALFILE [PATCHFILE]]\nApply unified, context or normal patches with offsets, fuzz and rejected hunks.\n  -p, --strip=N       remove N leading file-name components\n  -i, --input=FILE    read the patch from FILE instead of stdin\n  -o, --output=-      write patched files to stdout\n  -r, --reject-file=FILE  write rejected hunks to a new FILE; - discards\n      --reject-format=FORMAT write unified or context rejects\n  -d, --directory=DIR resolve target paths relative to DIR\n  -R, --reverse       apply additions as removals and vice versa\n      --dry-run       check without writing or deleting files\n  -s, --quiet, --silent  suppress routine file messages\n  -u, --unified       require unified input\n  -c, --context       require context input\n  -n, --normal        require normal diff input\n      --binary        preserve CRs in patch lines\n  -l, --ignore-whitespace match runs of spaces and tabs loosely\n  -D, --ifdef=NAME    wrap changes in preprocessor conditionals\n  -t, --batch         select a detected reverse without prompting\n  -N, --forward       skip patches that appear reversed\n  -f, --force         keep the requested direction without prompting\n  -E, --remove-empty-files remove files left empty by a successful patch\n  -F, --fuzz=N        ignore up to N outer context lines (default 2)\n      --no-backup-if-mismatch  do not back up mismatched files\n      --help          display this help and exit\n  -v, --version       display version and exit\n  -b, --backup, --backup-if-mismatch, -V, --version-control=METHOD  Select backups.\n  -B PREFIX, -Y PREFIX, -z SUFFIX  Set backup naming.\n  --verbose  Report each hunk. --posix keeps empty files and disables implicit backups.\n  --quoting-style=STYLE, --read-only=POLICY, -g0  Select diagnostics and disable retrieval.\n  -e, --merge, -T, -Z require an editor, conflict merging or timestamp updates.\n",
       "expected_stderr_text": ""
     },
     {
@@ -811,8 +816,8 @@
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/patch@0.2.3 metadata contract",
-      "expected_stdout_text": "patch 0.2.9\n",
+      "source_version": "workspace cli/patch metadata contract",
+      "expected_stdout_text": "patch 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -1938,6 +1943,1931 @@
       "environment": {},
       "normalizations": [],
       "comparison": "contract"
+    },
+    {
+      "id": "upstream-patch-normal-mixed",
+      "command": "patch",
+      "args": [
+        "-n",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\nthree\nfour\nfive\n"
+        }
+      ],
+      "stdin_text": "0a1\n> first\n2,3c3,4\n< two\n< three\n---\n> TWO\n> THREE\n5d5\n< five\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\nthree\nfour\nfive\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "first\none\nTWO\nTHREE\nfour\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "normal"
+      ]
+    },
+    {
+      "id": "upstream-patch-normal-reverse",
+      "command": "patch",
+      "args": [
+        "--normal",
+        "-R",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "first\none\nTWO\nTHREE\nfour\n"
+        }
+      ],
+      "stdin_text": "0a1\n> first\n2,3c3,4\n< two\n< three\n---\n> TWO\n> THREE\n5d5\n< five\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "first\none\nTWO\nTHREE\nfour\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "one\ntwo\nthree\nfour\nfive\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "reverse",
+        "normal"
+      ]
+    },
+    {
+      "id": "upstream-patch-normal-index",
+      "command": "patch",
+      "args": [
+        "--silent",
+        "-p1",
+        "-o",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "Index: a/input\n1c1\n< old\n---\n> new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "strip",
+        "output",
+        "quiet"
+      ]
+    },
+    {
+      "id": "upstream-patch-normal-no-newline",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old"
+        }
+      ],
+      "stdin_text": "1c1\n< old\n\\ No newline at end of file\n---\n> new\n\\ No newline at end of file\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-headerless-unified",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "@@ -1 +1 @@\n-old\n+new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-ignore-whitespace",
+      "command": "patch",
+      "args": [
+        "--ignore-whitespace",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "  start\t\none\ttwo   \nend\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1,3 +1,3 @@ section\n \tstart\n-one  two\n+new\n end\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "  start\t\none\ttwo   \nend\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "  start\t\nnew\nend\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "ignore-whitespace"
+      ]
+    },
+    {
+      "id": "upstream-patch-ignore-required-gap",
+      "command": "patch",
+      "args": [
+        "-l",
+        "-r",
+        "-",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "onetwo\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-one two\n+new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "onetwo\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "onetwo\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED\n",
+      "coverage": [
+        "output",
+        "reject-file",
+        "ignore-whitespace"
+      ]
+    },
+    {
+      "id": "upstream-patch-loose-batch-reverse",
+      "command": "patch",
+      "args": [
+        "-lt",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ttwo"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+one two\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "one\ttwo"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "old\n",
+      "expected_stderr_text": "patching file - (read from input)\nReversed (or previously applied) patch detected!  Assuming -R.\n",
+      "coverage": [
+        "output",
+        "ignore-whitespace",
+        "batch"
+      ]
+    },
+    {
+      "id": "upstream-patch-ifdef-mixed",
+      "command": "patch",
+      "args": [
+        "-DFEATURE",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\nthree\nfour\nfive\n"
+        }
+      ],
+      "stdin_text": "0a1\n> first\n2,3c3,4\n< two\n< three\n---\n> TWO\n> THREE\n5d5\n< five\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\nthree\nfour\nfive\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "#ifdef FEATURE\nfirst\n#endif\none\n#ifndef FEATURE\ntwo\nthree\n#else\nTWO\nTHREE\n#endif\nfour\n#ifndef FEATURE\nfive\n#endif\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "ifdef"
+      ]
+    },
+    {
+      "id": "upstream-patch-ifdef-reverse",
+      "command": "patch",
+      "args": [
+        "--ifdef=SWITCH",
+        "-R",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "new\n"
+        }
+      ],
+      "stdin_text": "*** input\n--- input\n***************\n*** 1 ****\n! old\n--- 1 ----\n! new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "new\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "#ifndef SWITCH\nnew\n#else\nold\n#endif\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "reverse",
+        "ifdef"
+      ]
+    },
+    {
+      "id": "upstream-patch-ifdef-multiple",
+      "command": "patch",
+      "args": [
+        "-DYES",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "first\nold\nlast\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1,3 +1,3 @@ section\n-first\n-old\n+new\n last\n+extra\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "first\nold\nlast\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "#ifndef YES\nfirst\nold\n#else\nnew\n#endif\nlast\n#ifdef YES\nextra\n#endif\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "ifdef"
+      ]
+    },
+    {
+      "id": "upstream-patch-forward-skip",
+      "command": "patch",
+      "args": [
+        "-N",
+        "-t",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "new\nmid\nlast\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n@@ -3 +3 @@\n-last\n+LAST\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "new\nmid\nlast\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n@@ -3 +3 @@\n-last\n+LAST\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patching file - (read from input)\nReversed (or previously applied) patch detected!  Skipping patch.\n2 out of 2 hunks ignored -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "batch",
+        "forward"
+      ]
+    },
+    {
+      "id": "upstream-patch-forward-reverse",
+      "command": "patch",
+      "args": [
+        "--forward",
+        "-R",
+        "--dry-run",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "checking file input\nUnreversed patch detected!  Skipping patch.\n1 out of 1 hunk ignored\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "reverse",
+        "dry-run",
+        "forward"
+      ]
+    },
+    {
+      "id": "upstream-patch-forward-create",
+      "command": "patch",
+      "args": [
+        "--forward"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- /dev/null\n+++ input\n@@ -0,0 +1 @@\n+old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "The next patch would create the file input,\nwhich already exists!  Skipping patch.\n1 out of 1 hunk ignored\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "forward"
+      ]
+    },
+    {
+      "id": "upstream-patch-force-batch",
+      "command": "patch",
+      "args": [
+        "-ft",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "new\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "new\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "new\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "batch",
+        "force"
+      ]
+    },
+    {
+      "id": "upstream-patch-force-removal",
+      "command": "patch",
+      "args": [
+        "--force",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "force"
+      ]
+    },
+    {
+      "id": "upstream-patch-default-noninteractive",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "new\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "new\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patching file - (read from input)\nReversed (or previously applied) patch detected!  Assume -R? [n] \nApply anyway? [n] \nSkipping patch.\n1 out of 1 hunk ignored -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-reject-normal",
+      "command": "patch",
+      "args": [
+        "-n",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "1c1\n< old\n---\n> new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "*** /dev/null\n--- /dev/null\n***************\n*** 1\n- old\n--- 1 -----\n+ new\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "normal"
+      ]
+    },
+    {
+      "id": "upstream-patch-reject-unified",
+      "command": "patch",
+      "args": [
+        "--reject-format=unified",
+        "-r",
+        "custom",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "*** input\n--- input\n***************\n*** 1 ****\n! old\n--- 1 ----\n! new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "custom",
+          "content_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n+new\n"
+        },
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file custom\n",
+      "coverage": [
+        "output",
+        "reject-file",
+        "reject-format"
+      ]
+    },
+    {
+      "id": "upstream-patch-reject-context",
+      "command": "patch",
+      "args": [
+        "--reject-format=context",
+        "-F0",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "first\nother\nlast\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1,3 +1,3 @@ section\n first\n-old\n+new\n last\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "first\nother\nlast\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "*** input\n--- input\n*************** section\n*** 1,3 ****\n  first\n! old\n  last\n--- 1,3 ----\n  first\n! new\n  last\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "first\nother\nlast\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "reject-format",
+        "fuzz"
+      ]
+    },
+    {
+      "id": "upstream-patch-strip-cr",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\r\n+++ input\r\n@@ -1 +1 @@\r\n-old\r\n+new\r\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\n",
+      "expected_stderr_text": "(Stripping trailing CRs from patch; use --binary to disable.)\npatching file - (read from input)\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-binary-keep-cr",
+      "command": "patch",
+      "args": [
+        "--binary",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\r\n"
+        }
+      ],
+      "stdin_text": "--- input\r\n+++ input\r\n@@ -1 +1 @@\r\n-old\r\n+new\r\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\r\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\r\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "binary"
+      ]
+    },
+    {
+      "id": "upstream-patch-binary-mismatch",
+      "command": "patch",
+      "args": [
+        "--binary",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\r\n+++ input\r\n@@ -1 +1 @@\r\n-old\r\n+new\r\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\r\n+new\r\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "old\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1 (different line endings).\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "binary"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty",
+      "command": "patch",
+      "args": [
+        "-E"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "exists": false
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        },
+        {
+          "path": "input.orig",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "patching file input\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "remove-empty-files"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-dry-run",
+      "command": "patch",
+      "args": [
+        "--remove-empty-files",
+        "--dry-run",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "1d0\n< old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "checking file input\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "dry-run",
+        "remove-empty-files"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-stdout",
+      "command": "patch",
+      "args": [
+        "-E",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "remove-empty-files"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-failed",
+      "command": "patch",
+      "args": [
+        "-fE",
+        "-r",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        },
+        {
+          "path": "input.orig",
+          "content_text": "other\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "patching file input\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "reject-file",
+        "force",
+        "remove-empty-files"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-failed-no-backup",
+      "command": "patch",
+      "args": [
+        "--no-backup-if-mismatch",
+        "-fE",
+        "-r",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        },
+        {
+          "path": "input.orig",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "patching file input\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "reject-file",
+        "force",
+        "remove-empty-files",
+        "no-backup-if-mismatch"
+      ]
+    },
+    {
+      "id": "upstream-patch-remove-empty-failed-numbered",
+      "command": "patch",
+      "args": [
+        "-fE",
+        "-r",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.~1~",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        },
+        {
+          "path": "input.~1~",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.~2~",
+          "content_text": "other\n"
+        },
+        {
+          "path": "input.orig",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "patching file input\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "reject-file",
+        "force",
+        "remove-empty-files"
+      ]
+    },
+    {
+      "id": "upstream-patch-strip-reject-names",
+      "command": "patch",
+      "args": [
+        "-p1",
+        "-o",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "Index: foo/input\n--- a/input\tstamp\n+++ b/input\tstamp2\n@@ -1 +1 @@\n-old\n+new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\tstamp\n+++ input\tstamp2\n@@ -1 +1 @@\n-old\n+new\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "strip",
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-reject-cr-context",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "*** input\r\n--- input\r\n***************\r\n*** 1 ****\r\n! old\r\n--- 1 ----\r\n! new\r\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "*** input\n--- input\n***************\n*** 1\n! old\n--- 1 -----\n! new\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "(Stripping trailing CRs from patch; use --binary to disable.)\npatching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-binary-reject-section",
+      "command": "patch",
+      "args": [
+        "--binary",
+        "-F0",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "--- input\r\n+++ input\r\n@@ -1,3 +1,3 @@ section\r\n first\r\n-old\r\n+new\r\n last\r\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1,3 +1,3 @@ section\r\n first\r\n-old\r\n+new\r\n last\r\n"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1 (different line endings).\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output",
+        "binary",
+        "fuzz"
+      ]
+    },
+    {
+      "id": "upstream-patch-reject-unterminated",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        }
+      ],
+      "stdin_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "other\n"
+        },
+        {
+          "path": "-.rej",
+          "content_text": "--- input\n+++ input\n@@ -1 +1 @@\n-old+new"
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "other\n",
+      "expected_stderr_text": "patching file - (read from input)\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file -.rej\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-old-context",
+      "command": "patch",
+      "args": [
+        "-c",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "*** input\n--- input\n***************\n*** 1\n! old\n--- 1 -----\n! new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "context"
+      ]
+    },
+    {
+      "id": "upstream-patch-last-format",
+      "command": "patch",
+      "args": [
+        "-u",
+        "-c",
+        "-n",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "1c1\n< old\n---\n> new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output",
+        "unified",
+        "context",
+        "normal"
+      ]
+    },
+    {
+      "id": "upstream-patch-normal-insert-unterminated",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old"
+        }
+      ],
+      "stdin_text": "1a2\n> next\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "old\nnext\n",
+      "expected_stderr_text": "patching file - (read from input)\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-normal-index-multi",
+      "command": "patch",
+      "args": [
+        "-o",
+        "-"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "second",
+          "content_text": "one\n"
+        }
+      ],
+      "stdin_text": "Index: input\n1c1\n< old\n---\n> new\nIndex: second\n1c1\n< one\n---\n> ONE\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "second",
+          "content_text": "one\n"
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "new\nONE\n",
+      "expected_stderr_text": "patching file - (read from input)\npatching file - (read from second)\n",
+      "coverage": [
+        "output"
+      ]
+    },
+    {
+      "id": "upstream-patch-forward-missing-delete",
+      "command": "patch",
+      "args": [
+        "-N",
+        "-o",
+        "-"
+      ],
+      "files": [],
+      "stdin_text": "--- input\n+++ /dev/null\n@@ -1 +0,0 @@\n-old\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "exists": false
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "The next patch would delete the file input,\nwhich does not exist!  Skipping patch.\n1 out of 1 hunk ignored\n",
+      "coverage": [
+        "output",
+        "forward"
+      ]
+    },
+    {
+      "id": "patch-short-version",
+      "command": "patch",
+      "args": [
+        "-v"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "version"
+      ],
+      "source_version": "workspace cli/patch metadata contract",
+      "expected_stdout_text": "patch 0.2.15\n",
+      "expected_stderr_text": "",
+      "oracle": false
+    },
+    {
+      "id": "patch-remove-empty-nonempty-boundary",
+      "command": "patch",
+      "args": [
+        "-E",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\nkeep\n"
+        }
+      ],
+      "stdin_text": "1d0\n< old\n",
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patch: rewriting an existing file requires public source mode metadata; use --dry-run or --output=-\n",
+      "expected_rejection": "rewriting an existing file requires public source mode metadata; use --dry-run or --output=-",
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\nkeep\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "source_version": "Workspace patch input and writeback limits"
+    },
+    {
+      "id": "patch-normal-missing-separator-boundary",
+      "command": "patch",
+      "args": [
+        "-n",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "1c1\n< old\n> new\n",
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patch: missing normal hunk separator\n",
+      "expected_rejection": "missing normal hunk separator",
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "source_version": "Workspace patch input and writeback limits"
+    },
+    {
+      "id": "upstream-patch-normal-no-target",
+      "command": "patch",
+      "args": [
+        "--dry-run",
+        "-n"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "1c1\n< old\n---\n> new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "can't find file to patch at input line 1\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "dry-run",
+        "normal"
+      ]
+    },
+    {
+      "id": "upstream-patch-normal-batch-no-target",
+      "command": "patch",
+      "args": [
+        "--normal",
+        "-t",
+        "-o",
+        "-"
+      ],
+      "files": [],
+      "stdin_text": "diff old new\n1c1\n< old\n---\n> new\n",
+      "environment": {
+        "LC_ALL": "C",
+        "LANG": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU patch 2.8",
+      "expected_files": [
+        {
+          "path": "input",
+          "exists": false
+        },
+        {
+          "path": "-.rej",
+          "exists": false
+        }
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "can't find file to patch at input line 2\nThe text leading up to this was:\n--------------------------\n|diff old new\n--------------------------\nNo file to patch.  Skipping patch.\n1 out of 1 hunk ignored\n",
+      "coverage": [
+        "normal",
+        "batch",
+        "output"
+      ]
+    },
+    {
+      "id": "patch-invalid-reject-format-boundary",
+      "command": "patch",
+      "args": [
+        "--reject-format=wrong",
+        "-o",
+        "-",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "1c1\n< old\n---\n> new\n",
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patch: Try 'patch --help' for more information.\n",
+      "expected_rejection": "Try 'patch --help' for more information.",
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "source_version": "Workspace patch input and writeback limits"
+    },
+    {
+      "id": "patch-normal-unsafe-index-boundary",
+      "command": "patch",
+      "args": [
+        "-p0",
+        "--remove-empty-files"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        }
+      ],
+      "stdin_text": "Index: ../input\n1d0\n< old\n",
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patch: unsafe file name in patch header\n",
+      "expected_rejection": "unsafe file name in patch header",
+      "oracle": false,
+      "expected_files": [
+        {
+          "path": "input",
+          "content_text": "old\n"
+        },
+        {
+          "path": "input.rej",
+          "exists": false
+        }
+      ],
+      "source_version": "Workspace patch input and writeback limits"
+    },
+    {
+      "id": "patch-merge-fails-before-writing",
+      "command": "patch",
+      "args": [
+        "--merge"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 2,
+      "normalizations": [],
+      "comparison": "boundary",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "patch: ed scripts and conflict merging are unavailable\n",
+      "expected_rejection": "conflict merging are unavailable"
     }
   ]
 }

@@ -1,18 +1,6 @@
 ///|
-async fn report(path : String, error : Error) -> Unit {
-  let message = match error {
-    Failure(reason) => reason
-    @cli.CliError(option~, message~, ..) => message + ": " + option
-    other => other.to_string()
-  }
-  @stdio.stderr.text.write(
-    "readlink: " + (if path == "" { "" } else { path + ": " }) + message + "\n",
-  )
-}
-
-///|
 async fn run(args : ArrayView[String]) -> Int32 {
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0
@@ -34,6 +22,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let diagnostics = parsed.last_occurrence(["quiet", "verbose"])
   let verbose = diagnostics == Some("verbose") ||
     (diagnostics is None && @env.get_env_var("POSIXLY_CORRECT") is Some(_))
+  let unavailable = "readlink: stored symbolic-link target unavailable\n"
   let multi = parsed.operands.length() > 1
   if multi && parsed.contains("no-newline") {
     @stdio.stderr.text.write(
@@ -49,60 +38,39 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let mut status = 0
   for path in parsed.operands {
-    match existence {
-      Some(mode) => {
-        let resolved = @pathresolve.resolve_path(path, mode, false) catch {
-          @pathresolve.ReadlinkBoundary(_) => {
-            if diagnostics != Some("quiet") {
-              @stdio.stderr.text.write(
-                "readlink: stored symbolic-link target unavailable\n",
-              )
-            }
-            status = 1
-            continue
+    let resolved = try {
+      match existence {
+        Some(mode) => @pathresolve.resolve_path(path, mode, false)
+        None => {
+          let kind = @fs.kind(path, follow_symlink=false)
+          if kind is SymLink && diagnostics != Some("quiet") {
+            @stdio.stderr.text.write(unavailable)
+          } else if verbose {
+            @stdio.stderr.text.write("readlink: \{path}: Invalid argument\n")
           }
-          error => {
-            if verbose {
-              @stdio.stderr.text.write(
-                "readlink: " +
-                path +
-                ": " +
-                @pathresolve.error_text(error) +
-                "\n",
-              )
-            }
-            status = 1
-            continue
-          }
+          status = 1
+          continue
         }
-        @stdio.stdout.text.write(resolved + end)
       }
-      None => {
-        let kind = @fs.kind(path, follow_symlink=false) catch {
-          error => {
-            if verbose {
-              @stdio.stderr.text.write(
-                "readlink: " +
-                path +
-                ": " +
-                @pathresolve.error_text(error) +
-                "\n",
-              )
-            }
-            status = 1
-            continue
-          }
-        }
-        if kind is SymLink && diagnostics != Some("quiet") {
-          @stdio.stderr.text.write(
-            "readlink: stored symbolic-link target unavailable\n",
-          )
-        } else if verbose {
-          @stdio.stderr.text.write("readlink: " + path + ": Invalid argument\n")
+    } catch {
+      @pathresolve.ReadlinkBoundary(_) => {
+        if diagnostics != Some("quiet") {
+          @stdio.stderr.text.write(unavailable)
         }
         status = 1
+        continue
+      }
+      error => {
+        if verbose {
+          @stdio.stderr.text.write(
+            "readlink: \{path}: \{@pathresolve.error_text(error)}\n",
+          )
+        }
+        status = 1
+        continue
       }
     }
+    @stdio.stdout.text.write(resolved + end)
   }
   status
 }
@@ -111,7 +79,15 @@ async fn run(args : ArrayView[String]) -> Int32 {
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
     error => {
-      report("", error)
+      let message = match error {
+        Failure(reason) => reason
+        @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+          @args.with_help_hint("readlink", "\{message}: \{option}")
+        @args.CliError::CliError(option~, message~, ..) =>
+          message + ": " + option
+        other => other.to_string()
+      }
+      @stdio.stderr.text.write("readlink: \{message}\n")
       1
     }
   }

@@ -1,13 +1,19 @@
 # hostname
 
-Print the current Linux network node name.
+Print the Linux hostname or look up its local aliases and addresses.
 
 ## Usage
 
 ```sh
+# Print the full kernel hostname
 moonx cli/hostname
+
+# Print the short name
 moonx cli/hostname -s
 ```
+
+The default name comes from `/proc/sys/kernel/hostname`. Use `-s` for the part
+before the first dot.
 
 ## Common options
 
@@ -17,12 +23,19 @@ moonx cli/hostname -s
 | Option | Description |
 | --- | --- |
 | `-s`, `--short` | Print the part before the first dot. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Use `--version` for the package version and `-V` alone for the hostname compatibility version. |
+| `-f`, `--fqdn`, `--long` | Resolve the canonical name using the local hosts file. |
+| `-d`, `--domain` | Print the DNS suffix of the canonical name. |
+| `-a`, `--alias` | Print aliases from the local hosts file. |
+| `-i`, `--ip-address` | Print addresses for the local hostname. |
+| `-y`, `--yp`, `--nis` | Print the Linux NIS domain name. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Reads `/proc/sys/kernel/hostname` in the current namespace. Name changes, resolver-derived aliases and other operating systems are unsupported.
+- Address, alias and canonical-name queries use matching entries in
+  `/etc/hosts`. DNS lookup, interface discovery and changing the hostname are
+  unavailable.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

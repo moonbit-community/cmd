@@ -2,24 +2,24 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: nl [-b STYLE] [-h STYLE] [-f STYLE] [-v NUMBER] [-i NUMBER] [-l NUMBER] [-n FORMAT] [-w NUMBER] [-s STRING] [-d STRING] [-p] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: nl [OPTION]... [FILE]...\nNumber input lines. By default only nonempty body lines receive a number.\n\n  -b, --body-numbering STYLE    Set the body numbering rule.\n  -h, --header-numbering STYLE  Set the page header rule.\n  -f, --footer-numbering STYLE  Set the page footer rule.\n  -w, --number-width N          Use a minimum of N columns for each number (default 6).\n  -s, --number-separator TEXT   Separate each number and line with TEXT (default tab).\n  -v, --starting-line-number N  Start at N (default 1).\n  -i, --line-increment N        Increase the number by N (default 1).\n  -n, --number-format FORMAT    Use ln, rn or rz for left, right or zero-padded numbers.\n  -l, --join-blank-lines N      Count N consecutive blank lines as one for style a.\n  -d, --section-delimiter TEXT  Set the page section delimiter.\n  -p, --no-renumber             Continue numbering across logical pages.\nSTYLE is a (all), t (nonempty), n (none) or pBRE (matching lines).\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("body-numbering", short='b'),
-    @cli.option("header-numbering", short='h'),
-    @cli.option("footer-numbering", short='f'),
-    @cli.option("number-width", short='w'),
-    @cli.option("number-separator", short='s'),
-    @cli.option("starting-line-number", short='v'),
-    @cli.option("line-increment", short='i'),
-    @cli.option("join-blank-lines", short='l'),
-    @cli.option("number-format", short='n'),
-    @cli.option("section-delimiter", short='d'),
-    @cli.flag("no-renumber", short='p'),
-    @cli.flag("help"),
+    @args.option("body-numbering", short='b'),
+    @args.option("header-numbering", short='h'),
+    @args.option("footer-numbering", short='f'),
+    @args.option("number-width", short='w'),
+    @args.option("number-separator", short='s'),
+    @args.option("starting-line-number", short='v'),
+    @args.option("line-increment", short='i'),
+    @args.option("join-blank-lines", short='l'),
+    @args.option("number-format", short='n'),
+    @args.option("section-delimiter", short='d'),
+    @args.flag("no-renumber", short='p'),
+    @args.flag("help"),
   ]
 }
 

@@ -27,7 +27,7 @@ async fn report(path : String, error : Error) -> Unit {
 async fn run(args : ArrayView[String]) -> Int32 {
   let events = []
   let mut syntax_error = None
-  let paths = @cli.scan_gnu_options(
+  let paths = @args.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -37,7 +37,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       syntax_error = Some(message)
       []
     }

@@ -1,11 +1,24 @@
 {
   "schema": 1,
   "command": "sh",
-  "help": "Usage: sh [-i] [-c SOURCE [NAME [ARG...]] | -s [ARG...] | FILE [ARG...]]\n{{help:c:0}}\n{{help:s:0}}\n{{help:i:0}}\n{{help:help:0}}\n{{help:version:0}}\nSupports arithmetic assignment, backticks, expanded here-documents, stdout/stderr copies, loop control and printf/test builtins.\nTerminal job control, descriptor import/closure and complete POSIX/Bash grammar remain unavailable.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n",
+  "help": "Usage: sh [-i] [-c SOURCE [NAME [ARG...]] | -s [ARG...] | FILE [ARG...]]\n{{help:c:0}}\n{{help:s:0}}\n{{help:i:0}}\n{{help:help:0}}\n{{help:version:0}}\nSupports arithmetic assignment, backticks, expanded here-documents, stdout/stderr copies,\nloop control and printf/test builtins.\nTerminal job control, descriptor import/closure and complete POSIX/Bash grammar remain unavailable.\nShell test -s follows target metadata; unavailable target sizes are rejected.\nMalformed shell command lists reject before execution; complete EOF continuations execute.\nOn POSIX, every file-test operand ending in a slash must name a directory.\n  -a, -C, -e, -f, -n, -u, -v, -x  Set allexport, noclobber, errexit, noglob, noexec, nounset, verbose or xtrace.\n  -o NAME  Set an option by name. Use + to disable it.\n  -E, -I, -V, -b, -l, -m and -p require interactive, login or privilege support.\n",
   "catalog_options": [
     "command",
     "stdin-script",
     "interactive"
+  ],
+  "readme_options": [
+    "c",
+    "s",
+    "errexit",
+    "nounset",
+    "noglob",
+    "noclobber",
+    "noexec",
+    "xtrace",
+    "option",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -75,8 +88,114 @@
       "help_lines": [
         "  --version   display version and exit"
       ]
+    },
+    {
+      "name": "errexit",
+      "aliases": [
+        "-e"
+      ],
+      "value": "none",
+      "description": "Exit on an untested failure.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "nounset",
+      "aliases": [
+        "-u"
+      ],
+      "value": "none",
+      "description": "Fail on unset parameter expansion.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "noglob",
+      "aliases": [
+        "-f"
+      ],
+      "value": "none",
+      "description": "Disable pathname expansion.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "allexport",
+      "aliases": [
+        "-a"
+      ],
+      "value": "none",
+      "description": "Export assignments.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "noclobber",
+      "aliases": [
+        "-C"
+      ],
+      "value": "none",
+      "description": "Require a new file for output redirection.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "noexec",
+      "aliases": [
+        "-n"
+      ],
+      "value": "none",
+      "description": "Parse without executing.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "xtrace",
+      "aliases": [
+        "-x"
+      ],
+      "value": "none",
+      "description": "Trace expanded commands.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "verbose",
+      "aliases": [
+        "-v"
+      ],
+      "value": "none",
+      "description": "Echo input source on stderr.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "option",
+      "aliases": [
+        "-o"
+      ],
+      "value": "required",
+      "description": "Enable a named option. Use +o to disable it.",
+      "repeatable": true,
+      "allow_attached": true
+    },
+    {
+      "name": "interactive-options",
+      "aliases": [
+        "-E",
+        "-I",
+        "-V",
+        "-b",
+        "-l",
+        "-m",
+        "-p"
+      ],
+      "value": "adapter",
+      "description": "Editing, login, job control and privilege modes are unavailable.",
+      "repeatable": true,
+      "allow_attached": false
     }
   ],
   "tables": [],
-  "adapter_match": true
+  "adapter_match": false
 }

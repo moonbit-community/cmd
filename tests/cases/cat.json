@@ -268,7 +268,7 @@
         "version"
       ],
       "source_version": "workspace cli/cat@0.2.5 metadata contract",
-      "expected_stdout_text": "cat 0.2.9\n",
+      "expected_stdout_text": "cat 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -400,8 +400,8 @@
       "args": [
         "-v"
       ],
-      "stdin_hex": "610a098000",
-      "expected_stdout_text": "a\n\tM-^@^@",
+      "stdin_hex": "610a09800089",
+      "expected_stdout_text": "a\n\tM-^@^@M-^I",
       "files": [],
       "environment": {},
       "normalizations": [],
@@ -428,7 +428,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "cat: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "cat: unknown option: 'issue22-unknown'\nTry 'cat --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -548,7 +548,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "cat: unknown option: 'unknown\noption'\n",
+      "expected_stderr_text": "cat: unknown option: 'unknown\noption'\nTry 'cat --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -566,7 +566,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "cat: unknown option: 'unknown-option'\n",
+      "expected_stderr_text": "cat: unknown option: 'unknown-option'\nTry 'cat --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     }
   ]

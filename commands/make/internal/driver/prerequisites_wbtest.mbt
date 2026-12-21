@@ -1,21 +1,6 @@
 ///|
-fn secondary_database() -> Database {
-  {
-    cwd: ".",
-    variables: Map([]),
-    command_line_variables: Map([]),
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-  }
-}
-
-///|
 async test "secondary prerequisites use late variables nested automatic names and deferred shell" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     ".SECONDEXPANSION:\nLIST = first\nall_DEPS = leaf\nall: $$(LIST) $$($$@_DEPS) $$(shell printf extra)\nLIST = second\n",
     database, ".", 0,
@@ -43,7 +28,7 @@ async test "secondary automatic variables follow GNU make 4.4.1 dependency chain
         "all: a\nall: b\n\tprintf old\nall: c\nall: d\n\tprintf new\n", "d b a c",
       ),
     ] {
-    let database = secondary_database()
+    let database = test_database()
     parse_makefile(source, database, ".", 0)
     assert_eq(
       resolve_prerequisites(database.rules["all"], database).join(" "),
@@ -54,7 +39,7 @@ async test "secondary automatic variables follow GNU make 4.4.1 dependency chain
 
 ///|
 async test "secondary expansion is enabled only for subsequent declarations" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "early: $$(NAME)\n.SECONDEXPANSION:\nlate: $$(NAME)\nNAME = leaf\n", database,
     ".", 0,
@@ -67,7 +52,7 @@ async test "secondary expansion is enabled only for subsequent declarations" {
 
 ///|
 async test "secondary static and implicit pattern rules expose the actual stem" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     ".SECONDEXPANSION:\nfoo.o: %.o: $$*.c\n%.out: $$*.in\n", database, ".", 0,
   )

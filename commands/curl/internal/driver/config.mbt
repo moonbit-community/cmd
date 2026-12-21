@@ -91,7 +91,7 @@ fn config_arguments(text : String) -> Array[String] raise {
         args.push(line[start:end].to_owned())
       }
     }
-    let specs = option_specs()
+    let specs = option_specs
     let flag = specs.any(spec => {
       !spec.takes_value &&
       (
@@ -102,8 +102,8 @@ fn config_arguments(text : String) -> Array[String] raise {
     if flag && args.length() == offset + 2 && args[offset + 1] == "" {
       ignore(args.pop())
     }
-    let parsed = @cli.parse(args[offset:], specs) catch {
-      @cli.CliError(kind~, ..) =>
+    let parsed = @args.parse(args[offset:], specs) catch {
+      CliError(kind~, ..) =>
         raise ConfigLineError(
           name,
           match kind {
@@ -148,9 +148,9 @@ fn config_arguments(text : String) -> Array[String] raise {
 ///|
 async fn config_text(path : String) -> String {
   if path == "-" {
-    @stdio.stdin.read_all().text()
+    @stdio.stdin.text.read_all()
   } else {
-    @fs.read_file(path).text()
+    @fs.read_text(path)
   }
 }
 
@@ -170,16 +170,7 @@ async fn config_file_into(
   for line in text.split("\n") {
     let args = config_arguments(line.to_owned()) catch {
       ConfigLineError(option, reason) => {
-        let parsed = try @cli.parse(output, option_specs()) catch {
-          _ => None
-        } noraise {
-          parsed => Some(parsed)
-        }
-        let silent = parsed
-          .map(parsed => enabled(parsed, "silent"))
-          .unwrap_or(false)
-        if !silent ||
-          parsed.map(parsed => enabled(parsed, "show-error")).unwrap_or(false) {
+        if options.global.report_errors() {
           config_diagnostic(
             (if path == "-" { "<stdin>" } else { path }) +
             ":" +
@@ -216,8 +207,7 @@ async fn config_file_into(
       options~,
     ) catch {
       ConfigOptionError(option, reason) as error => {
-        config_report(
-          output,
+        options.global.report(
           (if path == "-" { "<stdin>" } else { path }) +
           ":" +
           number.to_string() +
@@ -227,7 +217,7 @@ async fn config_file_into(
           reason,
         )
         if reason == "error encountered when reading a file" {
-          config_report(output, "cannot read config from '" + path + "'")
+          options.global.report("cannot read config from '" + path + "'")
         }
         raise error
       }
@@ -237,14 +227,8 @@ async fn config_file_into(
 }
 
 ///|
-async fn config_report(output : Array[String], message : String) -> Unit {
-  let parsed = try @cli.parse(output, option_specs()) catch {
-    _ => None
-  } noraise {
-    parsed => Some(parsed)
-  }
-  if !parsed.map(parsed => enabled(parsed, "silent")).unwrap_or(false) ||
-    parsed.map(parsed => enabled(parsed, "show-error")).unwrap_or(false) {
+async fn GlobalOptions::report(self : GlobalOptions, message : String) -> Unit {
+  if self.report_errors() {
     config_diagnostic(message)
   }
 }
@@ -291,8 +275,8 @@ async fn warn_method_conflict(requested : String, earlier : String) -> Unit {
 }
 
 ///|
-async fn reject_etag_urls(output : Array[String], argument : String) -> Unit {
-  config_report(output, "The etag options only work on a single URL")
+async fn reject_etag_urls(options : Options, argument : String) -> Unit {
+  options.global.report("The etag options only work on a single URL")
   raise ConfigOptionError(argument, "is badly used here")
 }
 
@@ -312,7 +296,7 @@ async fn config_url(
   async fn add(url : String) -> Unit {
     if (options.etag_compare is Some(_) || options.etag_save is Some(_)) &&
       options.url_count > 0 {
-      reject_etag_urls(output, argument)
+      reject_etag_urls(options, argument)
     }
     if source is Some(_) {
       options.urls_from_file.insert(options.url_count)
@@ -333,10 +317,10 @@ async fn config_url(
         read_url_list(file, add)
       }
     } catch {
-      @os_error.OSError(_)
+      @os_error.OsError(_, ..)
       | ConfigOptionError(_, _)
       | BadUrlList
-      | @utf8.Malformed(_) =>
+      | @utf8.Malformed::_ =>
         raise ConfigOptionError(
           argument, "error encountered when reading a file",
         )
@@ -358,7 +342,7 @@ async fn expand_config_into(
   data~ : RequestData = RequestData::new(),
   options~ : Options = default_options(),
 ) -> Unit {
-  let specs = option_specs()
+  let specs = option_specs
   let mut index = 0
   while index < args.length() {
     let arg = args[index]
@@ -424,6 +408,41 @@ async fn expand_config_into(
         }
         raise ConfigOptionError(arg, "is unknown")
       }
+      if spec.name == "next" {
+        if options.url_count == 0 {
+          options.global.report("missing URL before --next")
+          raise OptionConflict(name)
+        }
+        let previous = default_options(global=options.global)
+        previous.url_count = options.url_count
+        previous.max_file_size = options.max_file_size
+        for i in options.urls_from_file {
+          previous.urls_from_file.insert(i)
+        }
+        data.groups.push(
+          parse_options(output, file_headers~, data~, options=previous),
+        )
+        options.urls_from_file.clear()
+        options.url_count = 0
+        options.max_file_size = 0L
+        options.etag_save = None
+        options.etag_compare = None
+        file_headers.clear()
+        data.post = None
+        data.query = None
+        data.range = None
+        output.clear()
+        continue
+      }
+      if spec.name == "help" {
+        if attached is None &&
+          index < args.length() &&
+          !args[index].has_prefix("-") {
+          index += 1
+        }
+        output.push("--help")
+        continue
+      }
       let takes_value = spec.takes_value
       if expand &&
         !takes_value &&
@@ -449,7 +468,7 @@ async fn expand_config_into(
           spec.name == "url-query"
         ) {
         async fn warn(message : String) -> Unit {
-          if !enabled(@cli.parse(output, specs), "silent") {
+          if !options.global.silent {
             config_diagnostic(message, prefix=b"Warning: ")
           }
         }
@@ -473,14 +492,14 @@ async fn expand_config_into(
           Some(variable_text(bytes))
         } catch {
           DataReadError(path) => {
-            config_report(output, "Failed to open " + path)
+            options.global.report("Failed to open " + path)
             raise ConfigOptionError(
               spelling, "error encountered when reading a file",
             )
           }
           VariableRead(detail) => {
             if detail is Some(message) {
-              config_report(output, message)
+              options.global.report(message)
             }
             raise ConfigOptionError(
               spelling, "error encountered when reading a file",
@@ -492,7 +511,7 @@ async fn expand_config_into(
             )
           VariableTooLarge => raise ConfigOptionError(spelling, "out of memory")
           VariableError(message) => {
-            config_report(output, message)
+            options.global.report(message)
             raise ConfigOptionError(spelling, "variable expansion failure")
           }
           err => raise err
@@ -507,7 +526,7 @@ async fn expand_config_into(
       }
       if spec.name is ("etag-save" | "etag-compare") && value is Some(path) {
         if options.url_count > 1 {
-          reject_etag_urls(output, arg)
+          reject_etag_urls(options, arg)
         }
         if path.is_empty() {
           raise ConfigOptionError(
@@ -522,9 +541,13 @@ async fn expand_config_into(
         output.append(current)
         continue
       }
-      ignore(@cli.parse(current, specs)) catch {
-        @cli.CliError(message~, option~, ..) =>
+      ignore(@args.parse(current, specs)) catch {
+        CliError(message~, option~, ..) =>
           raise UsageError("\{message}: '\{option}'")
+      }
+      // Diagnostics must respect flags seen before the next input is read.
+      if spec.name is ("silent" | "no-silent" | "show-error" | "no-show-error") {
+        options.global.set_flag(spec.name)
       }
       if spec.name is ("output" | "output-dir" | "dump-header") &&
         value == Some("") {
@@ -547,31 +570,29 @@ async fn expand_config_into(
         }
         let (range, warning) = @download.ByteRange::parse(value)
         data.range = Some(range)
-        if warning is Some(text) &&
-          !enabled(@cli.parse(output, specs), "silent") {
+        if warning is Some(text) && !options.global.silent {
           config_diagnostic(text, prefix=b"Warning: ")
         }
       }
       if spec.name is ("http1.0" | "http1.1") {
-        let previous = @cli.parse(output, specs)
+        let previous = @args.parse(output, specs)
         if previous.last_occurrence(["http1.0", "http1.1"]) is Some(version) &&
           version != spec.name &&
-          !enabled(previous, "silent") {
-          @stdio.stderr.write(
+          !options.global.silent {
+          @stdio.stderr.text.write(
             "Warning: Overrides previous HTTP version option\n",
           )
         }
       }
       if spec.name is ("fail" | "fail-with-body") {
-        let previous = @cli.parse(output, specs)
-        if !enabled(previous, "silent") {
-          match (spec.name, http_failure(previous)) {
+        if !options.global.silent {
+          match (spec.name, http_failure(@args.parse(output, specs))) {
             ("fail", KeepBody) =>
-              @stdio.stderr.write(
+              @stdio.stderr.text.write(
                 "Warning: --fail deselects --fail-with-body here\n",
               )
             ("fail-with-body", DropBody) =>
-              @stdio.stderr.write(
+              @stdio.stderr.text.write(
                 "Warning: --fail-with-body deselects --fail here\n",
               )
             _ => ()
@@ -579,10 +600,10 @@ async fn expand_config_into(
         }
       }
       if spec.name == "head" || spec.name == "no-head" {
-        let previous = @cli.parse(output, specs)
+        let previous = @args.parse(output, specs)
         let opposite = if spec.name == "head" { "no-head" } else { "head" }
         if previous.contains(opposite) {
-          if !enabled(previous, "silent") {
+          if !options.global.silent {
             let (requested, earlier) = if spec.name == "head" {
               (HEAD_OPTION, GET_OPTION)
             } else {
@@ -598,7 +619,15 @@ async fn expand_config_into(
       if takes_value &&
         spec.name != "config" &&
         !(spec.name == "header" && value.unwrap().has_prefix("@")) {
-        ignore(parse_options(current))
+        ignore(parse_options(current)) catch {
+          InvalidProtocol(protocol) => {
+            if protocol is Some(protocol) {
+              options.global.report("unrecognized protocol '" + protocol + "'")
+            }
+            raise OptionConflict(name)
+          }
+          error => raise error
+        }
       }
       if (name == "--header" || name == "-H") &&
         value is Some(value) &&
@@ -606,12 +635,15 @@ async fn expand_config_into(
         let path = value[1:].to_owned()
         let text = read(path) catch {
           _ => {
-            config_report(output, "Failed to open " + path)
+            options.global.report("Failed to open " + path)
             raise ConfigOptionError(
               name, "error encountered when reading a file",
             )
           }
         }
+        let mut header_index = @args.parse(output, specs)
+          .values("header")
+          .length()
         for raw in text.split("\n") {
           let line = raw.trim_start(chars=" \t").to_owned()
           if line == "" || line.has_prefix("#") {
@@ -622,14 +654,13 @@ async fn expand_config_into(
               name, "error encountered when reading a file",
             )
           }
-          let parsed = @cli.parse(output, option_specs())
-          file_headers.insert(parsed.values("header").length())
+          file_headers.insert(header_index)
+          header_index += 1
           output.append(["--header", line])
         }
       } else if name == "--config" || name == "-K" {
         guard depth < MAX_CONFIG_DEPTH else {
-          config_report(
-            output,
+          options.global.report(
             "Max config file recursion level reached (" +
             MAX_CONFIG_DEPTH.to_string() +
             ")",
@@ -639,7 +670,7 @@ async fn expand_config_into(
         let path = value.unwrap()
         let text = read(path) catch {
           _ => {
-            config_report(output, "cannot read config from '" + path + "'")
+            options.global.report("cannot read config from '" + path + "'")
             raise ConfigOptionError(
               name, "error encountered when reading a file",
             )

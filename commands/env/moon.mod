@@ -1,6 +1,6 @@
 name = "cli/env"
 
-version = "0.2.7"
+version = "0.2.10"
 
 readme = "README.md"
 
@@ -15,6 +15,5 @@ preferred_target = "wasm"
 description = "env command for MoonX."
 
 import {
-  "cli/core@0.11.12",
-  "moonbitlang/x@0.5.9",
+  "cli/core@0.11.94",
 }

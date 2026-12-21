@@ -61,10 +61,6 @@ pub(all) enum FlagValue {
   Value(String)
 }
 
-pub struct Haystack {
-  // private fields
-}
-
 pub enum Printer {
   Standard(@printer.Standard)
   Summary(@printer.Summary)

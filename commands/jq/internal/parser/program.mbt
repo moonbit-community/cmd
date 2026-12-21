@@ -15,10 +15,7 @@ pub(all) struct Program {
 
 ///|
 pub fn parse_program(source : String, library~ : Bool = false) -> Program raise {
-  let (tokens, positions, interpolations) = lex_positions(source)
-  let parser = Parser::new(tokens)
-  parser.positions = positions
-  parser.interpolations = interpolations
+  let parser = Parser::from_source(source, Some(0))
   let mut metadata : Json = Json::object(Map([]))
   if parser.current() == Some(TIdentifier("module")) {
     parser.advance()
@@ -56,26 +53,7 @@ pub fn parse_program(source : String, library~ : Bool = false) -> Program raise 
     parser.expect(TSemicolon)
     dependencies.push({ path, binding, data, metadata, })
   }
-  let definitions : Array[@ast.Expr] = []
-  while parser.current() == Some(TDef) {
-    definitions.push(parser.parse_function_def())
-  }
-  let body = if library {
-    guard parser.current() == Some(TEof) else {
-      raise InvalidSyntax("A module may contain only imports and definitions")
-    }
-    @ast.Expr::Identity
-  } else {
-    parser.parse_pipe()
-  }
-  parser.expect(TEof)
-  {
-    metadata,
-    dependencies,
-    body: definitions
-    .rev()
-    .fold(init=body, (body, definition) => @ast.Expr::Pipe(definition, body)),
-  }
+  { metadata, dependencies, body: parser.parse_definitions(library~), }
 }
 
 ///|

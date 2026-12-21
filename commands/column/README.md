@@ -1,16 +1,22 @@
 # column
 
-Arrange text into columns or a table through MoonX.
+Arrange text in columns or render a table with named fields.
 
 ## Usage
 
 ```sh
+# Align whitespace-separated fields
 moonx cli/column -t input.txt
 
-moonx cli/column -t -s : records.txt
+# Right-align counts in a two-column table
+printf 'tea:3\ncoffee:12\n' | moonx cli/column -t -s : -N Item,Count -R Count
+
+# Export the counts as JSON numbers
+moonx cli/column -J -s : -C name=Item -C name=Count,json=number records.txt
 ```
 
-Read files or stdin. Table mode splits fields; grid mode arranges entries using the selected output width.
+The default layout fills columns from top to bottom. Use `-t` for a table with
+one row per input line. Supply column names for JSON output.
 
 ## Common options
 
@@ -19,22 +25,28 @@ Read files or stdin. Table mode splits fields; grid mode arranges entries using 
 
 | Option | Description |
 | --- | --- |
-| `-t`, `--table` | create a table |
-| `-s VALUE`, `--separator VALUE` | table delimiters (default: space and TAB) |
+| `-t`, `--table` | Create a table. |
+| `-s VALUE`, `--separator VALUE` | Choose the input delimiters for a table. The defaults are space and tab. |
 | `-o VALUE`, `--output-separator VALUE` | Set the table column separator. Default: `"  "`. |
-| `-c VALUE`, `--output-width VALUE` | output width (default: COLUMNS or 80) |
-| `-x`, `--fillrows` | fill rows before columns |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-c VALUE`, `--output-width VALUE`, `--columns VALUE` | Set the output width in columns. The default comes from COLUMNS or falls back to 80. |
+| `-x`, `--fillrows` | Fill rows before columns. |
+| `-J`, `--json` | Write the named columns as a JSON table. |
+| `-n VALUE`, `--table-name VALUE` | Set the JSON table name (default: table). |
+| `-C VALUE`, `--table-column VALUE` | Define one column with a comma-separated list of attributes. |
+| `-N VALUE`, `--table-columns VALUE` | Name the table columns in input order. |
+| `-H VALUE`, `--table-hide VALUE` | Hide selected columns. |
+| `-R VALUE`, `--table-right VALUE` | Right-align selected columns. |
+| `-O VALUE`, `--table-order VALUE` | Move the listed columns to the front. |
+| `-h`, `--help` | Show help. |
+| `-V` | Show the util-linux compatibility version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+- Widths use display cells in UTF-8 locales. If `COLUMNS` is unset, the default
+  width is 80.
+- A table can exceed the requested width when its minimum column widths and
+  separators do not fit.
 
-- UTF-8 locales display Unicode text and accept Unicode separators. Malformed bytes use hexadecimal escapes.
-- Automatic terminal-width detection and the complete util-linux table grammar are unavailable. Large input may use temporary spool files.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -22,27 +22,27 @@ async fn measure_invocation_slow_output(
   let errors = @process.redirect_to_file(stderr_path)
   defer errors.close()
   let input = @process.redirect_from_file(invocation.stdin_path)
+  defer input.close()
   let status : Ref[Int32?] = Ref(None)
   let cleanup_error : Ref[String?] = Ref(None)
   let mut error : String? = None
   let started = @bench.monotonic_clock_start()
   let finished = @async.with_timeout_opt(timeout_ms, () => {
-    let (reader, output) = @process.read_from_process()
-    defer reader.close()
     @async.with_task_group(group => {
       let child = @process.spawn(
         group,
         invocation.program,
         invocation.args,
-        stdin=input,
-        stdout=output,
-        stderr=errors,
+        stdin=Shared(input),
+        stdout=Collect,
+        stderr=Shared(errors),
         cwd=invocation.cwd[:],
         extra_env=invocation.environment,
         no_wait=true,
         no_console_window=true,
         cancel_handler=@process.hard_cancel(),
       )
+      let reader = child.stdout
       group.add_defer(() => {
         reader.close()
         child.cancel()
@@ -56,7 +56,10 @@ async fn measure_invocation_slow_output(
       })
       let consumer = group.spawn(() => {
         let mut copied = 0L
-        while reader.read_some(max_len=chunk_bytes) is Some(bytes) {
+        let buffer = FixedArray::make(chunk_bytes, b'\x00')
+        let data = buffer.unsafe_reinterpret_as_bytes()
+        while reader.read_into(buffer.mut_view()) is count && count > 0 {
+          let bytes = data[:count]
           capture.write(bytes)
           copied += bytes.length().to_int64()
           if fail_after is Some(limit) && copied >= limit {

@@ -3,9 +3,11 @@ import {
 }
 
 import {
-  "cli/core/cli",
+  "cli/core/args",
   "moonbitlang/core/async/io",
-  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/x/fs" @local_fs,
+  "cli/core/platform",
   "moonbitlang/core/async/fs",
   "cli/core/stream",
   "cli/awk/internal/streams",

@@ -2,6 +2,70 @@
   "schema": 2,
   "cases": [
     {
+      "id": "upstream-nl-section-patterns",
+      "command": "nl",
+      "args": [
+        "-w1",
+        "-s:",
+        "-hpX",
+        "-bp^x",
+        "-fpX"
+      ],
+      "files": [],
+      "stdin_text": "\\:\\:\\:\nX\nx\n\\:\\:\nX\nx\n\\:\nX\nx\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "\n1:X\n  x\n\n  X\n1:x\n\n1:X\n  x\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-nl-empty-pattern-match",
+      "command": "nl",
+      "args": [
+        "-w1",
+        "-s:",
+        "-bp^$"
+      ],
+      "files": [],
+      "stdin_text": "X\n\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "  X\n1:\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-nl-invalid-pattern",
+      "command": "nl",
+      "args": [
+        "-bp[",
+        "-ba"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "nl: Invalid regular expression\n"
+    },
+    {
       "id": "p9-nl-number-format",
       "command": "nl",
       "args": [
@@ -98,7 +162,7 @@
         "help"
       ],
       "source_version": "workspace cli/nl@0.2.6 metadata contract",
-      "expected_stdout_text": "Usage: nl [-b STYLE] [-h STYLE] [-f STYLE] [-v NUMBER] [-i NUMBER] [-l NUMBER] [-n FORMAT] [-w NUMBER] [-s STRING] [-d STRING] [-p] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: nl [OPTION]... [FILE]...\nNumber input lines. By default only nonempty body lines receive a number.\n\n  -b, --body-numbering STYLE    Set the body numbering rule.\n  -h, --header-numbering STYLE  Set the page header rule.\n  -f, --footer-numbering STYLE  Set the page footer rule.\n  -w, --number-width N          Use a minimum of N columns for each number (default 6).\n  -s, --number-separator TEXT   Separate each number and line with TEXT (default tab).\n  -v, --starting-line-number N  Start at N (default 1).\n  -i, --line-increment N        Increase the number by N (default 1).\n  -n, --number-format FORMAT    Use ln, rn or rz for left, right or zero-padded numbers.\n  -l, --join-blank-lines N      Count N consecutive blank lines as one for style a.\n  -d, --section-delimiter TEXT  Set the page section delimiter.\n  -p, --no-renumber             Continue numbering across logical pages.\nSTYLE is a (all), t (nonempty), n (none) or pBRE (matching lines).\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": ""
     },
     {
@@ -117,7 +181,7 @@
         "version"
       ],
       "source_version": "workspace cli/nl@0.2.6 metadata contract",
-      "expected_stdout_text": "nl 0.2.9\n",
+      "expected_stdout_text": "nl 0.2.13\n",
       "expected_stderr_text": ""
     },
     {
@@ -340,7 +404,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "nl: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "nl: unknown option: 'issue22-unknown'\nTry 'nl --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

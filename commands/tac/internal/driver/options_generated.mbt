@@ -6,12 +6,12 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("before", short='b'),
-    @cli.option("separator", short='s'),
-    @cli.flag("regex", short='r'),
-    @cli.flag("help"),
+    @args.flag("before", short='b'),
+    @args.option("separator", short='s'),
+    @args.flag("regex", short='r'),
+    @args.flag("help"),
   ]
 }
 

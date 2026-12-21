@@ -212,11 +212,10 @@ fn align_changes(
   keys : Array[Int32],
   flags : Array[Bool],
   other : Array[Bool],
-  first : Int32,
-  last : Int32,
 ) -> Unit {
-  let mut at = first
-  let mut counterpart = first
+  let last = keys.length()
+  let mut at = 0
+  let mut counterpart = 0
   while at < last {
     if !flags[at] {
       while changed(other, counterpart) {
@@ -236,7 +235,7 @@ fn align_changes(
     let mut anchor = last
     for ;; {
       let size = at - begin
-      while begin > first && keys[begin - 1] == keys[at - 1] {
+      while begin > 0 && keys[begin - 1] == keys[at - 1] {
         begin -= 1
         at -= 1
         flags[begin] = true
@@ -320,17 +319,13 @@ pub fn edit_script(
   let suffix = (common_suffix - context).max(0)
   // Keep the requested context in the comparison domain. Identical outer
   // records contribute line numbers without allocating keys, flags or edits.
-  let a = a[prefix:a.length() - suffix].to_owned()
-  let b = b[prefix:b.length() - suffix].to_owned()
-  let first = 0
-  let ends = [a.length(), b.length()]
+  let a = a[prefix:a.length() - suffix]
+  let b = b[prefix:b.length() - suffix]
   let classes : Map[Line, Int32] = Map([])
-  let keys : Array[Array[Int32]] = []
-  for side, input in [a, b] {
-    let values = Array::make(input.length(), -1)
-    for i in first..<ends[side] {
-      let key = comparison_key(input[i], options)
-      let id = match classes.get(key) {
+  fn encode(input : ArrayView[Line]) -> Array[Int32] {
+    input.map(line => {
+      let key = comparison_key(line, options)
+      match classes.get(key) {
         Some(id) => id
         None => {
           let id = classes.length()
@@ -338,10 +333,9 @@ pub fn edit_script(
           id
         }
       }
-      values[i] = id
-    }
-    keys.push(values)
+    })
   }
+  let keys = [encode(a), encode(b)]
   let flags = [Array::make(a.length(), false), Array::make(b.length(), false)]
   let (indexes, retained) = if minimal {
     (keys.map(side => Array::makei(side.length(), i => i)), keys)
@@ -351,8 +345,8 @@ pub fn edit_script(
       Array::make(classes.length(), 0),
     ]
     for side in 0..<2 {
-      for i in first..<ends[side] {
-        counts[side][keys[side][i]] += 1
+      for key in keys[side] {
+        counts[side][key] += 1
       }
     }
     let indexes : Array[Array[Int32]] = []
@@ -360,14 +354,8 @@ pub fn edit_script(
     for side in 0..<2 {
       let index : Array[Int32] = []
       let values : Array[Int32] = []
-      let discarded = discarded_lines(
-        keys[side],
-        first,
-        ends[side],
-        counts[1 - side],
-      )
-      for i in first..<ends[side] {
-        let key = keys[side][i]
+      let discarded = discarded_lines(keys[side], counts[1 - side])
+      for i, key in keys[side] {
         if discarded[i] {
           flags[side][i] = true
         } else {
@@ -431,8 +419,8 @@ pub fn edit_script(
   }
   // Identical edges outside the requested context do not participate in either
   // matching or alignment. Their counts remain in the compact script.
-  align_changes(keys[0], flags[0], flags[1], first, ends[0])
-  align_changes(keys[1], flags[1], flags[0], first, ends[1])
+  align_changes(keys[0], flags[0], flags[1])
+  align_changes(keys[1], flags[1], flags[0])
   let result : Array[Edit] = []
   let mut x = 0
   let mut y = 0

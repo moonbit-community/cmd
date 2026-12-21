@@ -157,20 +157,15 @@ fn basename_start(name : Bytes, windows : Bool) -> Int32 {
   fn separator(byte : Byte) -> Bool {
     byte == b'/' || (windows && byte == b'\\')
   }
-  let mut start = 0
-  let mut previous_separator = false
-  for i, byte in name {
-    if separator(byte) {
-      if start == i {
-        start += 1
-      }
-      previous_separator = true
-    } else {
-      if previous_separator {
-        start = i
-      }
-      previous_separator = false
-    }
+  let mut end = name.length()
+  while end > 0 && separator(name[end - 1]) {
+    end -= 1
   }
-  start
+  if end == 0 {
+    return name.length()
+  }
+  while end > 0 && !separator(name[end - 1]) {
+    end -= 1
+  }
+  end
 }

@@ -4,59 +4,56 @@ fn order_stream(
   key : Expr,
   input : Json,
   env : Env,
-) -> Stream {
-  Stream::delay(() => {
-    guard input is Array(items) else {
-      raise TypeMismatch("array", json_type_name(input))
+) -> Stream raise InterpreterError {
+  guard input is Array(items) else {
+    raise TypeMismatch("array", json_type_name(input))
+  }
+  // Evaluate each full key stream in input order. Requests can suspend here.
+  Stream::values(items)
+  .bind(value => evaluate(key, value, env).gather())
+  .gather()
+  .map(result => {
+    guard result is Array(keys) else { abort("gather produces an array") }
+    if items.is_empty() {
+      return if operation is (MinBy(_) | MaxBy(_)) { null } else { [] }
     }
-    Stream::values(items)
-    .bind(value => {
-      evaluate(key, value, env).gather().map(keys => Json::array([keys, value]))
-    })
-    .gather()
-    .map(pairs => {
-      guard pairs is Array(pairs) else { return null }
-      pairs.sort_by((a, b) => {
-        match (a, b) {
-          (Array([ka, _]), Array([kb, _])) => compare_json(ka, kb)
-          _ => 0
+    if operation is (MinBy(_) | MaxBy(_)) {
+      let minimum = operation is MinBy(_)
+      let mut best = 0
+      for i in 1..<items.length() {
+        let order = compare_json(keys[i], keys[best])
+        // jq keeps the first minimum and the last maximum.
+        if (minimum && order < 0) || (!minimum && order >= 0) {
+          best = i
         }
-      })
-      let values : Array[Json] = []
-      let groups : Array[Json] = []
-      let mut last : Json? = None
-      let mut group : Array[Json] = []
-      for pair in pairs {
-        guard pair is Array([key, value]) else { continue }
-        values.push(value)
-        if last != Some(key) {
-          if !group.is_empty() {
-            groups.push(Json::array(group))
-          }
-          group = []
-        }
-        group.push(value)
-        last = Some(key)
       }
-      if !group.is_empty() {
-        groups.push(Json::array(group))
+      return items[best]
+    }
+    let grouping = operation is GroupBy(_)
+    let order = FixedArray::makei(items.length(), i => i)
+    order.stable_sort_by((a, b) => compare_value(keys[a], keys[b], grouping))
+    if operation is SortBy(_) {
+      return Json::array(order.iter().map(i => items[i]).collect())
+    }
+    let values = []
+    let mut start = 0
+    while start < order.length() {
+      let first = order[start]
+      let mut end = start + 1
+      while end < order.length() &&
+            compare_value(keys[first], keys[order[end]], grouping) == 0 {
+        end += 1
       }
-      match operation {
-        MinBy(_) => values.get(0).unwrap_or(null)
-        MaxBy(_) => values.last().unwrap_or(null)
-        GroupBy(_) => Json::array(groups)
-        UniqueBy(_) =>
-          Json::array(
-            groups.map(group => {
-              match group {
-                Array([head, ..]) => head
-                _ => null
-              }
-            }),
-          )
-        _ => Json::array(values)
+      if grouping {
+        values.push(
+          Json::array(Array::makei(end - start, i => items[order[start + i]])),
+        )
+      } else {
+        values.push(items[first])
       }
-    })
+      start = end
+    }
+    Json::array(values)
   })
 }
 

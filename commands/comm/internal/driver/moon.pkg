@@ -1,9 +1,9 @@
 import {
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/stream",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/async/fs",
+  "cli/core/compare",
   "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
@@ -17,9 +17,6 @@ rule(
 )
 
 dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
-
-import {
-} for "wbtest"
 
 import {
   "moonbitlang/core/async",

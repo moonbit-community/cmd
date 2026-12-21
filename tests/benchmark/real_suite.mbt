@@ -48,19 +48,7 @@ fn real_sources(row : FunctionalWorkload) -> Array[NaturalSource] {
 
 ///|
 fn real_command_scope() -> Set[String] {
-  Set([
-    "awk", "clear", "tput", "tty", "kill", "uname", "hostname", "id", "whoami", "groups",
-    "uptime", "free", "ps", "nproc", "base32", "base64", "basename", "cat", "chmod",
-    "cksum", "cmp", "column", "comm", "cp", "csplit", "curl", "cut", "date", "diff",
-    "dirname", "echo", "env", "expand", "expr", "false", "find", "fmt", "fold", "grep",
-    "gunzip", "gzip", "head", "hexdump", "join", "jq", "jqlog", "ln", "ls", "make",
-    "md5sum", "mkdir", "mktemp", "mv", "nl", "od", "paste", "patch", "printenv",
-    "printf", "pwd", "realpath", "rev", "rg", "rm", "rmdir", "sed", "seq", "serve",
-    "sh", "sha1sum", "sha256sum", "sha512sum", "sleep", "sort", "split", "strings",
-    "tac", "tail", "tee", "test", "timeout", "touch", "tr", "tree", "true", "typst",
-    "unexpand", "uniq", "unlink", "wc", "wget", "which", "xargs", "xxd", "yes", "zcat",
-    "tar", "zip", "unzip", "df", "du", "install", "readlink", "stat", "truncate",
-  ])
+  Set(@catalog.commands().map(command => command.name))
 }
 
 ///|
@@ -400,49 +388,66 @@ fn real_suite_errors(
 }
 
 ///|
-async fn validate_real_suite(
-  path : String,
+fn protection_errors(
+  protection : Json,
+  coverage : Json,
   rows : Array[FunctionalWorkload],
-) -> Unit {
-  let manifest = @json.parse(@fs.read_file(path).text())
-  let source_path = real_registry_path(
-    real_text(real_field(manifest, "source_catalog")),
-  )
-  let coverage_path = real_registry_path(
-    real_text(real_field(manifest, "coverage_registry")),
-  )
-  let coverage = @json.parse(@fs.read_file(coverage_path).text())
-  let errors = real_suite_errors(
-    manifest,
-    @json.parse(@fs.read_file(source_path).text()),
-    coverage,
-    rows,
-  )
-  let protection = @json.parse(
-    @fs.read_file(real_registry_path("tests/benchmark/protection.json")).text(),
-  )
-  guard real_field(protection, "profiles") is Object(profiles) else {
-    fail("missing independently registered real protection routes")
+) -> Array[String] {
+  guard real_field(protection, "schema") == Json(2) &&
+    real_field(protection, "windows") == Json(2) &&
+    real_field(protection, "pairs") == Json(PANEL_PAIRS) &&
+    real_field(protection, "mad_limit") == Json(MAD_LIMIT) &&
+    real_field(protection, "drift_limit") == Json(DRIFT_LIMIT) &&
+    real_field(protection, "slowdown_limit") == Json(SLOWDOWN_LIMIT) &&
+    real_field(protection, "profiles") is Object(profiles) else {
+    return ["protection registry differs from the two-window policy"]
+  }
+  let aliases = real_field(protection, "profile_aliases")
+  guard aliases == Json::null() ||
+    (aliases is Object(items) && items.is_empty()) else {
+    return ["historical aliases cannot qualify timing profiles"]
+  }
+  let required : Map[String, Array[String]] = Map([])
+  for row in rows {
+    required.get_or_init(row.command, () => []).push(row.id)
   }
   for spec in real_array(real_field(coverage, "commands")) {
-    let command = real_text(real_field(spec, "command"))
-    let actual = rows
-      .filter(row => row.command == command)
-      .map(row => Json(row.id))
-    let registered = real_array(profiles.get(command).unwrap_or(Json::null()))
     if real_field(spec, "disposition") == Json("correctness-only") {
-      actual.push(Json("correctness-only:" + command))
-    }
-    if registered.length() != actual.length() ||
-      registered.any(id => !actual.contains(id)) {
-      errors.push(
-        "real suite disagrees with independently registered required protection rows: " +
-        command,
-      )
+      let command = real_text(real_field(spec, "command"))
+      required[command] = ["correctness-only:" + command]
     }
   }
-  let typed : FunctionalManifest = @json.from_json(manifest)
-  let cases = @harness.load_cases(real_registry_path(typed.case_corpus))
+  let errors : Array[String] = []
+  if required.length() != profiles.length() {
+    errors.push("protection profiles must match the reviewed commands")
+  }
+  for command, ids in required {
+    let registered = real_array(profiles.get(command).unwrap_or(Json::null())).map(
+      real_text,
+    )
+    registered.sort()
+    ids.sort()
+    if registered != ids {
+      errors.push("required protection rows differ for " + command)
+    }
+  }
+  errors
+}
+
+///|
+async fn validate_real_suite(
+  manifest : Json,
+  catalog : Json,
+  coverage : Json,
+  rows : Array[FunctionalWorkload],
+  commands : Set[String],
+  cases : Array[@harness.Case],
+) -> Set[String] {
+  let errors = real_suite_errors(manifest, catalog, coverage, rows)
+  let protection = @json.parse(
+    @fs.read_text(real_registry_path("tests/benchmark/protection.json")),
+  )
+  errors.append(protection_errors(protection, coverage, rows))
   let index = @catalog.load(real_registry_path("tests/cases/index.json"))
   for row in rows {
     if !index.entries.any(entry => {
@@ -468,6 +473,7 @@ async fn validate_real_suite(
       .unwrap_or(row.case_id)
     }),
   )
+  let witnesses : Set[String] = Set([])
   for command in real_array(real_field(coverage, "commands")) {
     let name = real_text(real_field(command, "command"))
     for id in real_array(real_field(command, "local_case_ids")) {
@@ -475,12 +481,16 @@ async fn validate_real_suite(
         fixture.id == real_text(id) ||
         fixture.aliases.unwrap_or([]).contains(real_text(id))
       })
-      if !(found is [fixture] &&
+      if found is [fixture] &&
         (
           fixture.command == name ||
           fixture.related_commands.unwrap_or([]).contains(name)
         ) &&
-        @harness.contract_errors(fixture).is_empty()) {
+        @harness.contract_errors(fixture).is_empty() {
+        if commands.contains(name) {
+          witnesses.insert(fixture.id)
+        }
+      } else {
         errors.push(
           "real boundary needs an owned independent exact/typed local contract: " +
           name +
@@ -491,21 +501,15 @@ async fn validate_real_suite(
     }
   }
   guard errors.is_empty() else { fail(errors.join("\n")) }
+  witnesses
 }
 
 ///|
 async fn validate_real_source_sizes(
   options : Map[String, String],
-  rows : Array[FunctionalWorkload],
+  inventory : Inventory,
 ) -> Unit {
-  let path = options.get("--manifest").unwrap_or("tests/benchmark/real.json")
-  let manifest = @json.parse(@fs.read_file(path).text())
-  let catalog = @json.parse(
-    @fs.read_file(
-      real_registry_path(real_text(real_field(manifest, "source_catalog"))),
-    ).text(),
-  )
-  let sources = real_array(real_field(catalog, "files"))
+  let rows = inventory.rows
   let root = options.get("--corpus-root").unwrap_or("")
   guard @path.Path(root).is_absolute() else {
     fail("genuine input requires absolute corpus root")
@@ -517,8 +521,7 @@ async fn validate_real_source_sizes(
       observed[source.path] = actual
     }
   }
-  ignore(sources)
-  let errors = real_actual_source_errors(catalog, rows, observed)
+  let errors = real_actual_source_errors(inventory.catalog, rows, observed)
   guard errors.is_empty() else { fail(errors.join("\n")) }
 }
 
@@ -712,12 +715,9 @@ fn real_observation_errors(
 async fn prepare_real_inputs(
   row : FunctionalWorkload,
   root : String,
-  corpus : PreparedCorpus?,
+  corpus : PreparedCorpus,
 ) -> Unit {
   guard row.inputs is Some(inputs) else { return }
-  guard corpus is Some(corpus) else {
-    fail("real file collection requires a frozen primary source")
-  }
   for input in inputs {
     let source = @path.Path(corpus.source)
       .dirname()
@@ -727,7 +727,7 @@ async fn prepare_real_inputs(
     @fs.mkdir(
       @path.Path(target).dirname().to_string(),
       recursive=true,
-      allow_exist=true,
+      allow_existing=true,
     )
     ignore(freeze_benchmark_file(source, target, expected=input.source.sha256))
   }

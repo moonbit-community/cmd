@@ -1,7 +1,7 @@
 ///|
 // Strategy: grep-span-output
 priv struct GrepInput {
-  reader : @stream.ChunkReader
+  mut reader : @stream.ChunkReader
   delimiter : Bytes
   binary_mode : BinaryMode
   mut bytes : Bytes
@@ -318,6 +318,7 @@ async fn process_reader(
   options : GrepOptions,
   prefix_filename : Bool,
   preserve_offset~ : Bool = false,
+  context? : (@fs.File, Ref[Int64]),
   previous_group~ : Ref[Bool] = Ref(false),
   stdout~ : &@io.BinaryWriter = @stdio.stdout,
   stderr~ : &@io.BinaryWriter = @stdio.stderr,
@@ -385,7 +386,10 @@ async fn process_reader(
     }
   }
   let execution = options.execution(prefix_filename)
-  let emit_records = !(execution is Summary(_))
+  let emit_records = match execution {
+    Summary => false
+    MatchSpans | BatchedRecords | Records => true
+  }
   let unbounded = options.max_count is None
   for ;; {
     let reached = options.max_count is Some(limit) && selected_count >= limit
@@ -414,7 +418,7 @@ async fn process_reader(
         continue
       }
     }
-    if unbounded && execution is Summary(true) {
+    if unbounded && options.output is Count {
       selected_count += input.count_buffered(
         matcher,
         options.ignore_case,
@@ -451,10 +455,10 @@ async fn process_reader(
     let keep = !reached && (if options.invert { !matched } else { matched })
     if keep {
       selected_count += 1UL
-      if options.quiet {
+      if options.output is (Quiet | NonmatchingFiles) {
         return true
       }
-      if !options.count && options.files_with_matches {
+      if options.output is MatchingFiles {
         let entry = @buffer.Buffer()
         options.write_text(entry, Filename, path)
         entry.write_byte(if options.null_filename { 0 } else { b'\n' })
@@ -498,6 +502,33 @@ async fn process_reader(
       }
       emitted_through = record.number
       after = options.after_context
+      if after > 0 &&
+        options.max_count == Some(selected_count) &&
+        context is Some((file, position)) {
+        // The next process must see the first context record again. The
+        // one-byte stdin reader has consumed exactly through this match.
+        if @async.platform is MacOS {
+          // Darwin exposes no inherited offset. Reject a detectable mismatch
+          // before reading context from an unrelated part of the file.
+          let view = file.at(position.val + record.offset)
+          let expected = (input.offset - record.offset).to_int()
+          let data = view.peek_exactly(expected)
+          if data[:record.data.length()] != record.data ||
+            (
+              record.terminated &&
+              data[record.data.length()] != input.delimiter[0]
+            ) {
+            output.flush()
+            raise SelectionError(
+              2, "cannot locate context on pre-positioned standard input",
+            )
+          }
+        }
+        position.val += input.offset
+        // Preserve the binary detection boundary too. A NUL beyond the
+        // requested context must not suppress a preceding text record.
+        input.reader = @stream.ChunkReader::new(file.at(position.val), size=1)
+      }
     } else if after > 0 {
       print_line(record, false)
       emitted_through = record.number
@@ -513,20 +544,21 @@ async fn process_reader(
   if input.binary && options.binary_mode == WithoutMatch {
     selected_count = 0UL
   }
-  if options.count || (options.files_without_match && selected_count == 0UL) {
+  if options.output is Count ||
+    (options.output is NonmatchingFiles && selected_count == 0UL) {
     let summary = @buffer.Buffer()
-    if options.files_without_match || prefix_filename {
+    if options.output is NonmatchingFiles || prefix_filename {
       options.write_text(summary, Filename, path)
       if options.null_filename {
         summary.write_byte(0)
-      } else if options.count {
+      } else if options.output is Count {
         options.write_field(summary, Separator, b":")
       }
     }
-    if options.count {
+    if options.output is Count {
       summary.write_string_utf8(selected_count.to_string())
     }
-    if options.count || !options.null_filename {
+    if options.output is Count || !options.null_filename {
       summary.write_byte(b'\n')
     }
     output.write(summary.to_bytes())

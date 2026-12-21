@@ -1,47 +1,44 @@
 ///|
 // Strategy: base32-byte-encoding
 priv struct Base32Encoder {
-  wrap : Int32
+  wrap : @basenc.Wrap
   pending : FixedArray[Byte]
   mut count : Int32
-  mut column : Int32
 }
 
 ///|
 fn Base32Encoder::new(wrap : Int32) -> Base32Encoder {
-  { wrap, pending: FixedArray::make(5, b'\x00'), count: 0, column: 0, }
+  {
+    wrap: @basenc.Wrap::new(wrap),
+    pending: FixedArray::make(5, b'\x00'),
+    count: 0,
+  }
 }
 
 ///|
-fn Base32Encoder::wrapped(
-  self : Base32Encoder,
-  raw : FixedArray[Byte],
-  ending~ : Bool = false,
-) -> Bytes {
-  if self.wrap == 0 {
-    return raw.unsafe_reinterpret_as_bytes()
+fn encode_groups(
+  input : BytesView,
+  output : FixedArray[Byte],
+  destination : Int32,
+) -> Unit {
+  let alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+  let mut target = destination
+  for index = 0; index + 4 < input.length(); index = index + 5 {
+    let a = input[index].to_int()
+    let b = input[index + 1].to_int()
+    let c = input[index + 2].to_int()
+    let d = input[index + 3].to_int()
+    let e = input[index + 4].to_int()
+    output[target] = alphabet[a >> 3]
+    output[target + 1] = alphabet[((a << 2) | (b >> 6)) & 31]
+    output[target + 2] = alphabet[(b >> 1) & 31]
+    output[target + 3] = alphabet[((b << 4) | (c >> 4)) & 31]
+    output[target + 4] = alphabet[((c << 1) | (d >> 7)) & 31]
+    output[target + 5] = alphabet[(d >> 2) & 31]
+    output[target + 6] = alphabet[((d << 3) | (e >> 5)) & 31]
+    output[target + 7] = alphabet[e & 31]
+    target += 8
   }
-  let total = self.column.to_int64() + raw.length().to_int64()
-  let breaks = total / self.wrap.to_int64()
-  let tail = if ending && total % self.wrap.to_int64() != 0 { 1 } else { 0 }
-  let output = FixedArray::make(raw.length() + breaks.to_int() + tail, b'\n')
-  let mut source = 0
-  let mut destination = 0
-  while source < raw.length() {
-    let count = (self.wrap - self.column).min(raw.length() - source)
-    raw.blit_to(output, src_offset=source, dst_offset=destination, len=count)
-    source += count
-    destination += count
-    self.column += count
-    if self.column == self.wrap {
-      self.column = 0
-      destination += 1
-    }
-  }
-  if ending {
-    self.column = 0
-  }
-  output.unsafe_reinterpret_as_bytes()
 }
 
 ///|
@@ -70,7 +67,7 @@ fn Base32Encoder::encode(self : Base32Encoder, input : BytesView) -> Bytes {
     self.count += 1
     index += 1
   }
-  self.wrapped(output)
+  self.wrap.apply(output.unsafe_reinterpret_as_bytes())
 }
 
 ///|
@@ -87,7 +84,7 @@ fn Base32Encoder::finish(self : Base32Encoder) -> Bytes {
     }
   }
   self.count = 0
-  self.wrapped(output, ending=true)
+  self.wrap.apply(output.unsafe_reinterpret_as_bytes(), ending=true)
 }
 
 ///|

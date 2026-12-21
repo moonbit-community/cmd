@@ -1,16 +1,19 @@
 # dirname
 
-Print the parent component of each path through MoonX.
+Print the directory part of each path.
 
 ## Usage
 
 ```sh
+# Print the parent directory
 moonx cli/dirname /home/user/report.txt
 
+# Process several paths at once
 moonx cli/dirname one/file.txt two/file.txt
 ```
 
-Print one result per operand. A name without a directory component produces a dot.
+Each path produces one line. A name without a directory component gives `.` and
+a path made entirely of slashes gives `/`. Paths need not exist.
 
 ## Common options
 
@@ -21,13 +24,7 @@ Print one result per operand. A name without a directory component produces a do
 | --- | --- |
 | `-z`, `--zero` | End each result with NUL. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
-## Notes
-
-- Paths are handled lexically, without resolving symbolic links or checking existence.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

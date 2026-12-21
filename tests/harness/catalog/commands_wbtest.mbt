@@ -1,10 +1,27 @@
 ///|
-test "catalog contains unique command names" {
+async test "command contracts match metadata probes and reject incomplete release policies" {
   let catalog = commands()
-  let names : Map[String, Bool] = Map([])
-  for item in catalog {
-    assert_false(names.contains(item.name))
-    names[item.name] = true
+  let registry = load("tests/cases/index.json")
+  let policy = registry.release_commands
+  let probes = registry.entries
+    .filter(entry => entry.implementation == "metadata-probe")
+    .map(entry => entry.command)
+  let names = catalog.map(item => item.name)
+  assert_eq(Set(names).length(), names.length())
+  names.sort()
+  probes.sort()
+  assert_eq(names, probes)
+  let first = policy[0]
+  for
+    invalid in [
+      policy[1:].to_owned(),
+      [{ ..first, releasable: !first.releasable, }, ..policy[1:]],
+    ] {
+    try check_release_inventory(invalid) catch {
+      _ => ()
+    } noraise {
+      _ => fail("release policy changed the command inventory")
+    }
   }
   assert_true(find("cat") is Some({ tier: Core, .. }))
   assert_true(find("timeout") is Some({ tier: Restricted, .. }))

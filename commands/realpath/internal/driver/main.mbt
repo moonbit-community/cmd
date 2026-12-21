@@ -23,32 +23,31 @@ async fn resolve(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
-    @cli.CliError(kind=MissingOptionValue, option~, ..) if option ==
-      "relative-to" ||
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(kind=MissingOptionValue, option~, ..) if option == "relative-to" ||
       option == "relative-base" => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "realpath: option '--\{option}' requires an argument\nTry 'realpath --help' for more information.\n",
       )
       @env.exit(1)
       return
     }
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("realpath: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("realpath", error))
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("realpath \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("realpath \{MODULE_VERSION}\n")
     return
   }
   if parsed.operands.is_empty() {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "realpath: missing operand\nTry 'realpath --help' for more information.\n",
     )
     @env.exit(1)
@@ -69,24 +68,21 @@ pub async fn run_main() -> Unit {
     _ => Physical
   }
   let base_arg = parsed.last_value("relative-base")
-  let to_arg = match parsed.last_value("relative-to") {
-    Some(_) as value => value
-    None => base_arg
-  }
+  let to_arg = parsed.last_value("relative-to")
   let mut relative_to : String? = None
   let mut relative_base : String? = None
   for (argument, is_base) in [(to_arg, false), (base_arg, true)] {
     if argument is Some(argument) {
       let value = resolve(argument, existence, mode) catch {
         @pathresolve.ReadlinkBoundary(_) => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: unsupported capability: unresolved symbolic-link target (readlink)\n",
           )
           @env.exit(2)
           return
         }
         error => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: \{argument}: \{@pathresolve.error_text(error)}\n",
           )
           @env.exit(1)
@@ -94,7 +90,7 @@ pub async fn run_main() -> Unit {
         }
       }
       if existence is Existing && !(@fs.kind(value) is Directory) {
-        @stdio.stderr.write("realpath: \{argument}: Not a directory\n")
+        @stdio.stderr.text.write("realpath: \{argument}: Not a directory\n")
         @env.exit(1)
         return
       }
@@ -105,7 +101,9 @@ pub async fn run_main() -> Unit {
       }
     }
   }
-  if relative_base is Some(base) &&
+  if to_arg is None {
+    relative_to = relative_base
+  } else if relative_base is Some(base) &&
     relative_to is Some(to) &&
     !@pathresolve.inside(to, base) {
     relative_to = None
@@ -116,7 +114,7 @@ pub async fn run_main() -> Unit {
     let value = resolve(operand, existence, mode) catch {
       @pathresolve.ReadlinkBoundary(_) => {
         if !parsed.contains("quiet") {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: unsupported capability: unresolved symbolic-link target (readlink)\n",
           )
         }
@@ -125,7 +123,7 @@ pub async fn run_main() -> Unit {
       }
       error => {
         if !parsed.contains("quiet") {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "realpath: \{operand}: \{@pathresolve.error_text(error)}\n",
           )
         }
@@ -133,15 +131,12 @@ pub async fn run_main() -> Unit {
         continue
       }
     }
-    let relative = relative_base
-      .map(base => @pathresolve.inside(value, base))
-      .unwrap_or(true)
-    let output = if relative && relative_to is Some(to) {
-      @pathresolve.relative_path(value, to)
-    } else {
-      value
+    let output = match (relative_to, relative_base) {
+      (None, _) => value
+      (_, Some(base)) if !@pathresolve.inside(value, base) => value
+      (Some(to), _) => @pathresolve.relative_path(value, to)
     }
-    @stdio.stdout.write(output + separator)
+    @stdio.stdout.text.write(output + separator)
   }
   if status != 0 {
     @env.exit(status)

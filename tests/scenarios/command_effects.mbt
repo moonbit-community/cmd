@@ -92,7 +92,7 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
       cancel_handler=@process.hard_cancel(),
     )
     // Hold stdin open until a real disk run is observed, before completion.
-    writer.write("z\na\n".repeat(4096))
+    writer.text.write("z\na\n".repeat(4096))
     let seen = @async.with_timeout(5000, () => {
       for ;; {
         let names = @fs.readdir(temporary)
@@ -104,7 +104,7 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
     })
     assert_true(!seen.is_empty())
     assert_true(@fs.readdir(fallback).is_empty())
-    @fs.write_file(
+    @fs.write_text(
       work + "/../sort-live-files.json",
       Json(seen).stringify(indent=2),
     )
@@ -113,8 +113,8 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
     // Leave headroom within this case's existing 60-second overall deadline;
     // the live-run, exact output and cleanup requirements remain mandatory.
     let status = @async.with_timeout(30000, () => child.wait())
-    let stdout = @fs.read_file(stdout_path).binary()
-    let stderr = @fs.read_file(stderr_path).binary()
+    let stdout = @fs.read_binary(stdout_path)
+    let stderr = @fs.read_binary(stderr_path)
     let actual : Json = {
       "status": status,
       "stdout_exact": stdout ==
@@ -141,10 +141,42 @@ async fn sort_spill_scenario(root : String, work : String) -> Unit {
 }
 
 ///|
+async fn rm_replacement_scenario(root : String, work : String) -> Unit {
+  let path = work + "/item"
+  @fs.write_text(path, "file")
+  @async.with_task_group(group => {
+    let (stdin, writer) = @process.write_to_process()
+    defer writer.close()
+    let (stderr, error) = @process.read_from_process()
+    defer stderr.close()
+    let child = @harness.spawn(
+      group,
+      @harness.command_program(),
+      @harness.command_args(root, "rm", ["-i", "item"]),
+      cwd=work,
+      stdin~,
+      stderr=error,
+      cancel_handler=@process.hard_cancel(),
+    )
+    // The prompt establishes that rm has already classified the file.
+    assert_eq(stderr.read_until(b"? "), Some(b"rm: remove regular file 'item'"))
+    @fs.rename(path, work + "/original")
+    @fs.mkdir(path)
+    writer.text.write("y\n")
+    let diagnostic = stderr.read_all()
+    assert_eq(child.wait(), 1)
+    assert_true(
+      @harness.contains_bytes(diagnostic, "rm: cannot remove 'item': "),
+    )
+    assert_true(@fs.kind(path, follow_symlink=false) is Directory)
+  })
+}
+
+///|
 async fn removal_guard_scenario(root : String, work : String) -> Unit {
   let policy = work + "/deny-all.json"
-  @fs.write_file(policy, "{}\n")
-  @fs.write_file(work + "/sentinel", "retained")
+  @fs.write_text(policy, "{}\n")
+  @fs.write_text(work + "/sentinel", "retained")
   // No filesystem capability is granted even if the product guard regresses.
   let denied = @harness.run_with_deadline(
     @harness.command_program(),
@@ -152,23 +184,21 @@ async fn removal_guard_scenario(root : String, work : String) -> Unit {
     5000,
     cwd=work,
   )
-  assert_false(denied.timed_out)
-  assert_eq(denied.cleanup_error, None)
+  denied.require_completion()
   assert_true(denied.output.status != 0)
-  assert_eq(@fs.read_file(work + "/sentinel").binary(), b"retained")
+  assert_eq(@fs.read_binary(work + "/sentinel"), b"retained")
   let result = @harness.run_with_deadline(
     @harness.command_program(),
     @harness.command_args(root, "rm", ["-rf", "--preserve-root", "/"], policy~),
     5000,
     cwd=work,
   )
-  assert_false(result.timed_out)
-  assert_eq(result.cleanup_error, None)
+  result.require_completion()
   let actual : Json = {
     "status": result.output.status,
     "stdout": @harness.scenario_text(result.output.stdout),
     "stderr": @harness.scenario_text(result.output.stderr),
-    "sentinel": @fs.read_file(work + "/sentinel").text(),
+    "sentinel": @fs.read_text(work + "/sentinel"),
   }
   let expected : Json = {
     "status": 1,
@@ -208,8 +238,7 @@ async fn xargs_tty_scenario(root : String, work : String) -> Unit {
         stdin=b"item\n",
         cwd=work,
       )
-      assert_false(result.timed_out)
-      assert_eq(result.cleanup_error, None)
+      result.require_completion()
       if !option.is_empty() && !has_console {
         assert_eq(result.output.status, 125)
         assert_eq(result.output.stdout, b"")
@@ -226,7 +255,7 @@ async fn xargs_tty_scenario(root : String, work : String) -> Unit {
     }
     return
   }
-  @fs.write_file(work + "/items", "item\n")
+  @fs.write_text(work + "/items", "item\n")
   for
     (option, expected) in [
       ([], "NO_TERMINAL"),
@@ -248,8 +277,7 @@ async fn xargs_tty_scenario(root : String, work : String) -> Unit {
       ["-q", "-e", "-c", command, "/dev/null"]
     }
     let result = @harness.run_with_deadline("script", args, 10000, cwd=work)
-    assert_false(result.timed_out)
-    assert_eq(result.cleanup_error, None)
+    result.require_completion()
     assert_eq(result.output.status, 0)
     // Some script implementations echo the terminal EOF control character.
     assert_true(

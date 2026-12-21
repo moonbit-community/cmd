@@ -51,3 +51,56 @@ fn SortInput::batch(
   |> ignore
   pending
 }
+
+///|
+async fn check_source(
+  path : String,
+  delimiter : Byte,
+  specs : Array[KeySpec],
+  global : Modifiers,
+  separator : Byte?,
+  seed : Bytes,
+  unique~ : Bool,
+  stable~ : Bool,
+  diagnose~ : Bool,
+) -> Int32 {
+  let mut previous : Entry? = None
+  let mut number = 0L
+  let ordered = scan_source(path, delimiter, batch => {
+    while batch.next() is Some(line) {
+      number += 1
+      let entry = @order.make_entry(
+        line.data.to_owned(),
+        number,
+        specs,
+        global,
+        separator,
+        seed~,
+      )
+      if previous is Some(old) {
+        let order = @order.compare_entries(
+          old,
+          entry,
+          specs,
+          global,
+          !unique && !stable,
+        )
+        if order > 0 || (unique && order == 0) {
+          if diagnose {
+            @stdio.stderr.text.write("sort: \{path}:\{number}: disorder: ")
+            @stdio.stderr.write(entry.record)
+            @stdio.stderr.write([delimiter])
+          }
+          return false
+        }
+      }
+      previous = Some(entry)
+    }
+    true
+  })
+  if ordered {
+    0
+  } else {
+    1
+  }
+}

@@ -3,20 +3,12 @@ async fn etag_condition(path : String, silent : Bool) -> @netops.HttpHeader? {
   let file = Some(
     @fs.open(@platform.normalize_input_separators(path), mode=ReadOnly),
   ) catch {
-    @os_error.OSError(code, ..) as error => {
+    @os_error.OsError(_, raw_code=code, ..) as error => {
       if !silent {
-        let reason = if error.is_ENOENT() {
-          "No such file or directory"
-        } else if error.is_EACCES() {
-          "Permission denied"
-        } else if error.is_ENOTDIR() {
-          "Not a directory"
-        } else {
-          match (@async.platform, code) {
-            (Linux, 40) | (MacOS, 62) => "Too many levels of symbolic links"
-            (Linux, 36) | (MacOS, 63) | (Windows, 206) => "File name too long"
-            _ => error.to_string()
-          }
+        let reason = match (@async.platform, code) {
+          (Linux, 40) | (MacOS, 62) => "Too many levels of symbolic links"
+          (Linux, 36) | (MacOS, 63) | (Windows, 206) => "File name too long"
+          _ => @pathresolve.error_text(error)
         }
         config_diagnostic(
           "Failed to open " + path + ": " + reason,
@@ -31,10 +23,10 @@ async fn etag_condition(path : String, silent : Bool) -> @netops.HttpHeader? {
     None => b"\"\""
     Some(file) => {
       defer file.close()
-      let bytes = file.read_all().binary() catch {
-          @os_error.OSError(_) => b""
-          error => raise error
-        }
+      let bytes = file.read_all() catch {
+        @io.ReaderError::TransportError(@os_error.OsError(_), ..) => b""
+        error => raise error
+      }
       if bytes.is_empty() {
         b"\"\""
       } else {
@@ -75,7 +67,7 @@ async fn EntityTagOutput::open(
       permission=0o666,
     ),
   ) catch {
-    @os_error.OSError(_) => None
+    @os_error.OsError(_, ..) => None
     error => raise error
   }
   match file {
@@ -83,7 +75,7 @@ async fn EntityTagOutput::open(
     Some(directory) => directory.close()
     None => ()
   }
-  if !options.silent {
+  if !options.global.silent {
     config_diagnostic(
       "Failed creating file for saving etags: \"" +
       path +
@@ -129,12 +121,13 @@ async fn EntityTagOutput::header(self : EntityTagOutput, raw : Bytes) -> Unit {
             "cannot shorten ETag output: open-file truncation is unavailable",
           )
         }
-        file.write_at(line, position=0L)
+        file.at(0L).write(line)
       }
       NamedFile(file) => file.write(line)
     }
   } catch {
-    @os_error.OSError(_) =>
+    @io.WriterError::TransportError(@os_error.OsError(_), ..)
+    | @os_error.OsError(_) =>
       raise @netops.transfer_error(
         OutputFailure,
         "Failed writing received data to disk/application",

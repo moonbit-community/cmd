@@ -1,4 +1,11 @@
 ///|
+priv enum Reporting {
+  Normal
+  Changes
+  Verbose
+}
+
+///|
 async fn usage_error(message : String) -> Int32 {
   @stdio.stderr.text.write(
     "chmod: " + message + "\nTry 'chmod --help' for more information.\n",
@@ -11,9 +18,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
   let flags : Set[String] = Set([])
   let mut reference : String? = None
   let mut preserve_root = false
+  let mut reporting : Reporting = Normal
   let mut traversal : @permissions.Traversal = Operands
   let mut dereference : @permissions.Dereference = Default
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     args,
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -21,6 +29,8 @@ async fn run(args : ArrayView[String]) -> Int32 {
       flags.insert(name)
       match name {
         "reference" => reference = value
+        "changes" => reporting = Changes
+        "verbose" => reporting = Verbose
         "preserve-root" => preserve_root = true
         "no-preserve-root" => preserve_root = false
         "operand-links" => traversal = Operands
@@ -33,7 +43,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(message~, ..) => return usage_error(message)
+    CliError(message~, ..) => return usage_error(message)
   }
   if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
@@ -86,6 +96,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
       return 1
     }
   }
+  if reporting is Changes {
+    @stdio.stderr.text.write(
+      "chmod: --changes requires reading the original permission bits\n",
+    )
+    return 1
+  }
   if !@platform.permission_mutation_supported() {
     @stdio.stderr.text.write(
       "chmod: unsupported capability: permission mutation\n",
@@ -115,7 +131,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
     dereference,
     recursive,
     guarded_root,
-    verbose: flags.contains("verbose"),
+    verbose: reporting is Verbose,
     silent: flags.contains("silent"),
   }
   let mut status = 0

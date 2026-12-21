@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tree",
-  "help": "Usage: tree [-adfJCnsh] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n{{help:sort:0}}\n{{help:mtime-sort:0}}\n{{help:ctime-sort:0}}\n{{help:version-sort:0}}\n{{help:unsorted:0}}\n{{help:reverse:0}}\n{{help:dirsfirst:0}}\n{{help:filesfirst:0}}\n{{help:no-indent:0}}\n{{help:literal:0}}\n{{help:quote-name:0}}\n{{help:question-marks:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:json:0}}\n{{help:pattern:0}}\n{{help:matchdirs:0}}\n{{help:filelimit:0}}\n{{help:size:0}}\n{{help:color:0}}\n  Nested links are named leaves; -d includes directory links and explicit directory-link operands list their contents.\n  Sizes measure each link itself. Link-target text and mode-based colors require additional filesystem metadata.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n{{help:json:1}}\n{{help:size:1}}\n",
+  "help": "Usage: tree [-adfDJXCnshxFAS] [-o file] [-L level] [-P pattern] [-I pattern] [-H base] [-T title] [directory ...]\n{{help:sort:0}}\n{{help:mtime-sort:0}}\n{{help:ctime-sort:0}}\n{{help:version-sort:0}}\n{{help:unsorted:0}}\n{{help:reverse:0}}\n{{help:dirsfirst:0}}\n{{help:filesfirst:0}}\n{{help:no-indent:0}}\n{{help:literal:0}}\n{{help:quote-name:0}}\n{{help:question-marks:0}}\n{{help:help:0}}\n{{help:version:0}}\n{{help:json:0}}\n{{help:xml:0}}\n{{help:output:0}}\n{{help:fromfile:0}}\n{{help:fromtabfile:0}}\n{{help:fflinks:0}}\n{{help:gitignore:0}}\n{{help:gitfile:0}}\n{{help:info:0}}\n{{help:infofile:0}}\n{{help:one-file-system:0}}\n{{help:inodes:0}}\n{{help:device:0}}\n{{help:classify:0}}\n{{help:date:0}}\n{{help:timefmt:0}}\n{{help:opt-toggle:0}}\n{{help:hyperlink:0}}\n{{help:scheme:0}}\n{{help:authority:0}}\n{{help:ansi-lines:0}}\n{{help:ibm-lines:0}}\n{{help:charset:0}}\n{{help:metafirst:0}}\n{{help:nolinks:0}}\n{{help:hintro:0}}\n{{help:houtro:0}}\n{{help:pattern:0}}\n{{help:matchdirs:0}}\n{{help:filelimit:0}}\n{{help:size:0}}\n{{help:color:0}}\n  Nested links are named leaves; -d includes directory links and explicit directory-link operands list their contents.\n  Sizes measure each link itself. Link-target text and mode-based colors require additional filesystem metadata.\nProject aliases: --all = -a; --dirs-only = -d; --full-path = -f; --level = -L.\n{{help:json:1}}\n{{help:size:1}}\n  -l  Descend through directory links without revisiting ancestors.\n  -p, -u, -g require file mode or ownership. -R with -L requires separate subtree reports.\n",
   "catalog_options": [
     "all",
     "dirs-only",
@@ -34,21 +34,51 @@
     "no-indent",
     "literal",
     "quote-name",
-    "question-marks"
+    "question-marks",
+    "xml",
+    "output",
+    "ansi-lines",
+    "ibm-lines",
+    "charset",
+    "metafirst",
+    "nolinks",
+    "hintro",
+    "houtro",
+    "fromfile",
+    "fromtabfile",
+    "fflinks",
+    "gitignore",
+    "gitfile",
+    "info",
+    "infofile",
+    "date",
+    "timefmt",
+    "opt-toggle",
+    "hyperlink",
+    "scheme",
+    "authority",
+    "one-file-system",
+    "inodes",
+    "device",
+    "classify"
   ],
   "readme_options": [
     "all",
     "dirs-only",
     "level",
     "json",
+    "xml",
+    "output",
+    "fromfile",
+    "fromtabfile",
+    "gitignore",
     "pattern",
     "ignore",
     "prune",
-    "help",
-    "version",
     "sort",
     "dirsfirst",
-    "no-indent"
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -132,7 +162,7 @@
         "--html"
       ],
       "value": "required",
-      "description": "JSON / HTML / HTML title.",
+      "description": "Write HTML with the given base URL.",
       "short": "H",
       "repeatable": true,
       "allow_attached": true
@@ -239,7 +269,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -s, -h, --si and --du use public size metadata; unsupported host metadata reports an error.",
+        "  -s, -h, --si and --du need size information. Omit them if directory sizes are unavailable.",
         "--size = -s; --human-readable = -h; --color = -C; --no-color = -n."
       ]
     },
@@ -451,7 +481,7 @@
         "-i"
       ],
       "value": "none",
-      "description": "Omit branch indentation and compact JSON output.",
+      "description": "Omit branch indentation and compact JSON or XML output.",
       "repeatable": true,
       "allow_attached": false,
       "short": "i",
@@ -504,12 +534,442 @@
         "  -q                   replace unprintable characters with ?"
       ],
       "parser_spellings": true
+    },
+    {
+      "name": "xml",
+      "aliases": [
+        "-X"
+      ],
+      "value": "none",
+      "description": "Write XML with entry types, names and a summary.",
+      "short": "X",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -X                   Write XML with entry types, names and a summary."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "output",
+      "aliases": [
+        "-o"
+      ],
+      "value": "required",
+      "description": "Write the listing to FILE, replacing its contents.",
+      "short": "o",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -o FILE              Write the listing to FILE, replacing its contents."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "ansi-lines",
+      "aliases": [
+        "-A"
+      ],
+      "value": "none",
+      "description": "Draw branches with ANSI line graphics.",
+      "short": "A",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -A                   Draw branches with ANSI line graphics."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "ibm-lines",
+      "aliases": [
+        "-S"
+      ],
+      "value": "none",
+      "description": "Draw branches with IBM437 bytes.",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -S                   Draw branches with IBM437 bytes."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "charset",
+      "aliases": [
+        "--charset"
+      ],
+      "value": "required",
+      "description": "Select the branch character set and document encoding label.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --charset NAME       Select the branch character set and document encoding label."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "metafirst",
+      "aliases": [
+        "--metafirst"
+      ],
+      "value": "none",
+      "description": "Print metadata before the branches.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --metafirst          Print metadata before the branches."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "nolinks",
+      "aliases": [
+        "--nolinks"
+      ],
+      "value": "none",
+      "description": "Omit href attributes from HTML.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --nolinks            Omit href attributes from HTML."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "hintro",
+      "aliases": [
+        "--hintro"
+      ],
+      "value": "required",
+      "description": "Use FILE in place of the HTML header.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --hintro FILE        Use FILE in place of the HTML header."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "houtro",
+      "aliases": [
+        "--houtro"
+      ],
+      "value": "required",
+      "description": "Use FILE in place of the HTML footer.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --houtro FILE        Use FILE in place of the HTML footer."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "fromfile",
+      "aliases": [
+        "--fromfile"
+      ],
+      "value": "none",
+      "description": "Read slash-separated paths from files or standard input (.).",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --fromfile           Read slash-separated paths from files or standard input (.)."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "fromtabfile",
+      "aliases": [
+        "--fromtabfile"
+      ],
+      "value": "none",
+      "description": "Read a listing indented by tabs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --fromtabfile        Read a listing indented by tabs."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "fflinks",
+      "aliases": [
+        "--fflinks"
+      ],
+      "value": "none",
+      "description": "Read name -> target as a symbolic link in input listings.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --fflinks            Read name -> target as a symbolic link in input listings."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "gitignore",
+      "aliases": [
+        "--gitignore"
+      ],
+      "value": "none",
+      "description": "Apply .gitignore rules when visiting directories.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --gitignore          Apply .gitignore rules when visiting directories."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "gitfile",
+      "aliases": [
+        "--gitfile"
+      ],
+      "value": "required",
+      "description": "Load additional ignore rules and enable --gitignore.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --gitfile FILE       Load additional ignore rules and enable --gitignore."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "info",
+      "aliases": [
+        "--info"
+      ],
+      "value": "none",
+      "description": "Show descriptions from .info files.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --info               Show descriptions from .info files."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "infofile",
+      "aliases": [
+        "--infofile"
+      ],
+      "value": "required",
+      "description": "Load additional descriptions and enable --info.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --infofile FILE      Load additional descriptions and enable --info."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "date",
+      "aliases": [
+        "-D"
+      ],
+      "value": "none",
+      "description": "Show modification times, or status change times with -c.",
+      "short": "D",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -D                   Show modification times, or status change times with -c."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "timefmt",
+      "aliases": [
+        "--timefmt"
+      ],
+      "value": "required",
+      "description": "Show times using a strftime format.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --timefmt FORMAT     Show times using a strftime format."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "opt-toggle",
+      "aliases": [
+        "--opt-toggle"
+      ],
+      "value": "none",
+      "description": "Toggle whether repeating a switch turns it off.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --opt-toggle         Toggle whether repeating a switch turns it off."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "hyperlink",
+      "aliases": [
+        "--hyperlink"
+      ],
+      "value": "none",
+      "description": "Wrap text labels in OSC 8 terminal hyperlinks.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --hyperlink          Wrap text labels in OSC 8 terminal hyperlinks."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "scheme",
+      "aliases": [
+        "--scheme"
+      ],
+      "value": "required",
+      "description": "Use this link scheme, e.g. https://.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --scheme SCHEME      Use this link scheme, e.g. https://."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "authority",
+      "aliases": [
+        "--authority"
+      ],
+      "value": "required",
+      "description": "Set the link authority. Use . for an empty host.",
+      "repeatable": true,
+      "allow_attached": true,
+      "help_lines": [
+        "  --authority HOST     Set the link authority. Use . for an empty host."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "one-file-system",
+      "aliases": [
+        "-x"
+      ],
+      "value": "none",
+      "description": "Stay on each starting filesystem on Linux with procfs.",
+      "short": "x",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -x                   Stay on each starting filesystem on Linux with procfs."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "inodes",
+      "aliases": [
+        "--inodes"
+      ],
+      "value": "none",
+      "description": "Show inode numbers for readable Linux files and directories.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --inodes             Show inode numbers for readable Linux files and directories."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "device",
+      "aliases": [
+        "--device"
+      ],
+      "value": "none",
+      "description": "Show filesystem device numbers on Linux with procfs.",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  --device             Show filesystem device numbers on Linux with procfs."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "classify",
+      "aliases": [
+        "-F"
+      ],
+      "value": "none",
+      "description": "Append file type indicators in text output.",
+      "short": "F",
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -F                   Append file type indicators in text output."
+      ],
+      "parser_spellings": true
+    },
+    {
+      "name": "follow",
+      "aliases": [
+        "-l"
+      ],
+      "value": "none",
+      "description": "Descend through directory links and stop at ancestor cycles.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "l",
+      "parser_spellings": true
+    },
+    {
+      "name": "rerun",
+      "aliases": [
+        "-R"
+      ],
+      "value": "none",
+      "description": "Request recursive HTML output at the depth limit.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "R",
+      "parser_spellings": true
+    },
+    {
+      "name": "permissions",
+      "aliases": [
+        "-p"
+      ],
+      "value": "none",
+      "description": "Raw permission bits are unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "p",
+      "parser_spellings": true
+    },
+    {
+      "name": "owner",
+      "aliases": [
+        "-u"
+      ],
+      "value": "none",
+      "description": "File owner metadata is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "u",
+      "parser_spellings": true
+    },
+    {
+      "name": "group",
+      "aliases": [
+        "-g"
+      ],
+      "value": "none",
+      "description": "File group metadata is unavailable.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "g",
+      "parser_spellings": true
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "all",
         "dirs-only",
@@ -544,7 +1004,38 @@
         "no-indent",
         "literal",
         "quote-name",
-        "question-marks"
+        "question-marks",
+        "xml",
+        "output",
+        "ansi-lines",
+        "ibm-lines",
+        "charset",
+        "metafirst",
+        "nolinks",
+        "hintro",
+        "houtro",
+        "fromfile",
+        "fromtabfile",
+        "fflinks",
+        "gitignore",
+        "gitfile",
+        "info",
+        "infofile",
+        "date",
+        "timefmt",
+        "opt-toggle",
+        "hyperlink",
+        "scheme",
+        "authority",
+        "one-file-system",
+        "inodes",
+        "device",
+        "classify",
+        "follow",
+        "rerun",
+        "permissions",
+        "owner",
+        "group"
       ]
     }
   ]

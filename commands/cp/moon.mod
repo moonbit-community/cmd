@@ -1,6 +1,6 @@
 name = "cli/cp"
 
-version = "0.2.13"
+version = "0.2.19"
 
 readme = "README.md"
 
@@ -15,7 +15,6 @@ preferred_target = "wasm"
 description = "cp command for MoonX."
 
 import {
-  "cli/core@0.11.60",
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
+  "cli/core@0.11.94",
+  "moonbitlang/x@0.5.10",
 }

@@ -270,6 +270,21 @@ fn heap_pop(
 }
 
 ///|
+async fn drain_heap(
+  heap : Array[HeapEntry],
+  compare : (Entry, Entry) -> Int32,
+  emit : async (Entry) -> Unit,
+) -> Unit {
+  while !heap.is_empty() {
+    let item = heap_pop(heap, compare)
+    emit(item.entry)
+    if item.reader.next() is Some(entry) {
+      heap_push(heap, { entry, reader: item.reader, }, compare)
+    }
+  }
+}
+
+///|
 async fn merge_runs(
   runs : ArrayView[Run],
   key_count : Int32,
@@ -286,7 +301,7 @@ async fn merge_runs(
     files.push(file)
     let reader : RunReader = {
       file,
-      buffer: FixedArray::make(65536, b'\x00'),
+      buffer: FixedArray::make(RUN_BUFFER_SIZE, b'\x00'),
       position: 0,
       available: 0,
       limit: run.largest_entry.max(12),
@@ -296,13 +311,7 @@ async fn merge_runs(
       heap_push(heap, { entry, reader: RunInput(reader), }, compare)
     }
   }
-  while !heap.is_empty() {
-    let item = heap_pop(heap, compare)
-    emit(item.entry)
-    if item.reader.next() is Some(entry) {
-      heap_push(heap, { entry, reader: item.reader, }, compare)
-    }
-  }
+  drain_heap(heap, compare, emit)
 }
 
 ///|
@@ -348,13 +357,7 @@ async fn merge_input_sources(
       heap_push(heap, { entry, reader, }, compare)
     }
   }
-  while !heap.is_empty() {
-    let item = heap_pop(heap, compare)
-    emit(item.entry)
-    if item.reader.next() is Some(entry) {
-      heap_push(heap, { entry, reader: item.reader, }, compare)
-    }
-  }
+  drain_heap(heap, compare, emit)
 }
 
 ///|
@@ -402,7 +405,7 @@ async fn Spool::write_run(
     permission=0o600,
   )
   defer file.close()
-  let writer = @io.BufferedWriter(file, size=65536)
+  let writer = @io.BufferedWriter(file, size=RUN_BUFFER_SIZE)
   let mut largest_entry : Int64 = 0
   for entry in entries {
     largest_entry = largest_entry.max(entry_cost(entry))
@@ -428,7 +431,7 @@ async fn Spool::merge(
       permission=0o600,
     )
     defer file.close()
-    let writer = @io.BufferedWriter(file, size=65536)
+    let writer = @io.BufferedWriter(file, size=RUN_BUFFER_SIZE)
     merge_runs(runs, key_count, compare, entry => write_entry(writer, entry))
     writer.flush()
   }
@@ -437,7 +440,7 @@ async fn Spool::merge(
   for run in runs {
     largest_entry = largest_entry.max(run.largest_entry)
     level = level.max(run.level)
-    @legacy_fs.remove(run.path)
+    @xfs.remove_file(run.path)
   }
   { path, largest_entry, level: level + 1, }
 }
@@ -462,7 +465,7 @@ async fn Spool::merge_sources(
     permission=0o600,
   )
   defer file.close()
-  let writer = @io.BufferedWriter(file, size=65536)
+  let writer = @io.BufferedWriter(file, size=RUN_BUFFER_SIZE)
   let mut largest_entry : Int64 = 0
   merge_input_sources(
     sources,
@@ -486,7 +489,7 @@ async fn Spool::merge_sources(
 fn merge_count(
   runs : ArrayView[Run],
   budget : Int64,
-  fan_in~ : Int32 = 16,
+  fan_in~ : Int32 = MAX_FAN_IN,
 ) -> Int32 {
   let mut count = 0
   let mut retained : Int64 = 0
@@ -513,30 +516,27 @@ async fn compact_runs(
   key_count : Int32,
   compare : (Entry, Entry) -> Int32,
   budget : Int64,
-  fan_in~ : Int32 = 16,
+  fan_in~ : Int32 = MAX_FAN_IN,
 ) -> Unit {
-  for level in 0..<64 {
-    for ;; {
-      let indices : Array[Int32] = []
-      for index, run in runs {
-        if run.level == level {
-          indices.push(index)
-        }
-        if indices.length() == fan_in {
-          break
-        }
+  // Each call follows one insertion. Only that run's level can overflow.
+  for ;; {
+    let level = runs[runs.length() - 1].level
+    let indices : Array[Int32] = []
+    for index, run in runs {
+      if run.level == level {
+        indices.push(index)
       }
-      if indices.length() < fan_in {
-        break
-      }
-      let group = indices.map(index => runs[index])
-      let count = merge_count(group, budget, fan_in~)
-      let merged = spool.merge(group[:count], key_count, compare)
-      for index = count - 1; index >= 0; index = index - 1 {
-        runs.remove(indices[index]) |> ignore
-      }
-      runs.push(merged)
     }
+    if indices.length() < fan_in {
+      break
+    }
+    let group = indices.map(index => runs[index])
+    let count = merge_count(group, budget, fan_in~)
+    let merged = spool.merge(group[:count], key_count, compare)
+    for index = count - 1; index >= 0; index = index - 1 {
+      runs.remove(indices[index]) |> ignore
+    }
+    runs.push(merged)
   }
 }
 
@@ -556,14 +556,8 @@ async fn scan_source(
     raise @order.CliError("sort: read failed: \{path}: Is a directory")
   }
   let reader : &@io.BinaryReader = match file {
-    Some(file) => {
-      let reader : &@io.BinaryReader = file
-      reader
-    }
-    None => {
-      let reader : &@io.BinaryReader = @stdio.stdin
-      reader
-    }
+    Some(file) => (file : &@io.BinaryReader)
+    None => (@stdio.stdin : &@io.BinaryReader)
   }
   let scanner = @stream.RecordReader::from_binary(reader, delimiter~)
   for ;; {
@@ -593,12 +587,11 @@ async fn sort_sources(
   unique~ : Bool,
   stable~ : Bool = false,
   merge~ : Bool = false,
-  check~ : Bool = false,
-  diagnose~ : Bool = false,
-  budget~ : Int64 = 67108864,
+  debug~ : Bool = false,
+  budget~ : Int64 = DEFAULT_BUDGET,
   seed~ : Bytes = b"",
   output_path~ : String? = None,
-  fan_in~ : Int32 = 16,
+  fan_in~ : Int32 = MAX_FAN_IN,
   temporary_directories~ : Array[String] = [],
 ) -> Int32 {
   let compare = @order.entry_comparator(specs, global, !unique && !stable)
@@ -636,50 +629,23 @@ async fn sort_sources(
     retained: 0,
     entries: [],
   }
-  let mut previous : Entry? = None
-  for source in (if merge && !check { [] } else { sources }) {
-    let complete = scan_source(source, delimiter, batch => {
-      if check {
-        while batch.next() is Some(line) {
-          let entry = input.entry(line.data)
-          if previous is Some(old) &&
-            (
-              @order.compare_entries(old, entry, specs, global, !stable) > 0 ||
-              (
-                unique &&
-                @order.compare_entries(old, entry, specs, global, false) == 0
-              )
-            ) {
-            if diagnose {
-              let record = @utf8.decode(entry.record) catch { _ => "" }
-              @stdio.stderr.text.write(
-                "sort: -:\{input.sequence}: disorder: \{record}\n",
-              )
-            }
-            return false
+  if !merge {
+    for source in sources {
+      ignore(
+        scan_source(source, delimiter, batch => {
+          while input.batch(batch, run_limit) is Some(entry) {
+            runs.push(spool.write_run(input.entries, compare))
+            input.entries = []
+            input.retained = 0
+            // Level carries bound the run directory by O(log records).
+            compact_runs(spool, runs, key_count, compare, run_limit, fan_in~)
+            input.admit(entry)
           }
-          previous = Some(entry)
-        }
-        return true
-      }
-      while input.batch(batch, run_limit) is Some(entry) {
-        runs.push(spool.write_run(input.entries, compare))
-        input.entries = []
-        input.retained = 0
-        // Level carries bound the run directory by O(log records).
-        compact_runs(spool, runs, key_count, compare, run_limit, fan_in~)
-        input.admit(entry)
-      }
-      true
-    })
-    if !complete {
-      return 1
+          true
+        }),
+      )
     }
   }
-  if check {
-    return 0
-  }
-  let mut entries = input.entries
   // Named merge output is not opened for truncation or writing until every
   // source has been consumed into owned runs. Preflight may create it empty.
   if merge && (sources.length() > fan_in || output_path is Some(_)) {
@@ -699,6 +665,24 @@ async fn sort_sources(
       compact_runs(spool, runs, key_count, compare, run_limit, fan_in~)
     }
   }
+  // Finish every temporary write before truncating an existing destination.
+  if !merge && runs.is_empty() {
+    input.entries.sort_by(compare)
+  } else if !input.entries.is_empty() {
+    runs.push(spool.write_run(input.entries, compare))
+    input.entries = []
+  }
+  for ;; {
+    let count = merge_count(runs, run_limit, fan_in~)
+    if count == runs.length() {
+      break
+    }
+    let merged = spool.merge(runs[:count], key_count, compare)
+    let remaining = runs[count:].to_owned()
+    runs.clear()
+    runs.append(remaining)
+    runs.push(merged)
+  }
   let target = match output_path {
     Some(path) =>
       Some(@fs.open(path, mode=WriteOnly, create_mode=TruncateExisting))
@@ -715,6 +699,13 @@ async fn sort_sources(
   let writer = @stream.BlockWriter::from_binary(sink)
   let emitter : SortedOutput = {
     writer,
+    annotate: if debug {
+      Some(line => {
+        @order.annotate(line, specs, global, separator, !unique && !stable)
+      })
+    } else {
+      None
+    },
     delimiter,
     unique,
     specs,
@@ -737,24 +728,10 @@ async fn sort_sources(
     return 0
   }
   if !merge && runs.is_empty() {
-    entries.sort_by(compare)
-    emitter.emit_entries(entries[:])
-    writer.flush()
-    return 0
-  } else if !merge && !entries.is_empty() {
-    runs.push(spool.write_run(entries, compare))
-    entries = []
+    emitter.emit_entries(input.entries[:])
+  } else {
+    merge_runs(runs, key_count, compare, emit)
   }
-  while runs.length() > fan_in ||
-        merge_count(runs, run_limit, fan_in~) < runs.length() {
-    let count = merge_count(runs, run_limit, fan_in~)
-    let merged = spool.merge(runs[:count], key_count, compare)
-    let remaining = runs[count:].to_owned()
-    runs.clear()
-    runs.append(remaining)
-    runs.push(merged)
-  }
-  merge_runs(runs, key_count, compare, emit)
   writer.flush()
   0
 }

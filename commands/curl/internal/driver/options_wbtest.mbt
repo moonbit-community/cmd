@@ -25,8 +25,8 @@ async test "HTTP options preserve repeated data order and HTTP controls" {
     file_headers=headers,
     data~,
   )
-  assert_true(options.silent)
-  assert_true(options.show_error)
+  assert_true(options.global.silent)
+  assert_true(options.global.show_error)
   assert_true(options.location)
   assert_eq(options.max_redirects, 3)
   assert_true(options.request_method is Some(@netops.Patch))
@@ -121,9 +121,9 @@ test "progress formatting separates terminal and redirected stderr" {
 test "retry diagnostics preserve show-error without inventing HTTP failures" {
   let options = default_options()
   assert_true(reports_retry_error(options, @netops.PartialBodyFailure))
-  options.silent = true
+  options.global.silent = true
   assert_false(reports_retry_error(options, @netops.PartialBodyFailure))
-  options.show_error = true
+  options.global.show_error = true
   assert_true(reports_retry_error(options, @netops.PartialBodyFailure))
   assert_false(reports_retry_error(options, @netops.HttpStatusFailure))
   options.fail = DropBody
@@ -224,4 +224,14 @@ test "curl tool1623 sizes retain binary-unit precision at the signed 64-bit boun
     assert_eq(parse_file_size(text), Ok(bytes))
   }
   assert_eq(parse_file_size("8192P"), Err("too large number"))
+}
+
+///|
+test "URL expansion preserves IPv6 hosts and numbered output captures" {
+  let pattern = "http://[::1]/{one,two}/[01-03:2]"
+  let expanded = expand_urls(pattern, false)
+  assert_eq(expanded.length(), 4)
+  assert_eq(expanded[1], ("http://[::1]/one/03", ["one", "03"]))
+  assert_eq(expanded[2], ("http://[::1]/two/01", ["two", "01"]))
+  assert_eq(expand_urls(pattern, true), [(pattern, [])])
 }

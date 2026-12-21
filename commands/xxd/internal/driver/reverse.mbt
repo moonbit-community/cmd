@@ -25,10 +25,7 @@ async fn reverse_stream(
   while chunks.read() is Some(chunk) {
     try {
       for byte in chunk {
-        if (decoder.feed(byte) catch {
-            @codec.DecodeError(message) => raise CliError(5, message)
-          })
-          is Some((target, value)) {
+        if decoder.feed(byte) is Some((target, value)) {
           let current = checked_add(
             output.position,
             pending.length().to_int64(),
@@ -45,11 +42,13 @@ async fn reverse_stream(
         }
       }
     } catch {
-      CliError(status, message) => {
-        if status == 5 {
-          flush_reverse(output, pending)
-        }
-        raise CliError(status, message)
+      @codec.DecodeError(message) => {
+        flush_reverse(output, pending)
+        raise CliError(5, message)
+      }
+      CliError(5, _) as err => {
+        flush_reverse(output, pending)
+        raise err
       }
       error => raise error
     }

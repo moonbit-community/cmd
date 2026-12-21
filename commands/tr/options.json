@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tr",
-  "help": "Usage: tr [-dscCt] SET1 [SET2]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: tr [-dscCt] SET1 [SET2]\nTranslate bytes from SET1 to SET2 on standard input, or delete or squeeze bytes.\n\n{{help:delete:0}}\n{{help:squeeze-repeats:0}}\n{{help:complement:0}}\n{{help:truncate-set1:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "complement",
     "delete",
@@ -18,8 +18,11 @@
         "--delete"
       ],
       "value": "none",
-      "repeatable": false,
-      "allow_attached": false
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --delete           Delete bytes in SET1."
+      ]
     },
     {
       "short": "s",
@@ -30,8 +33,11 @@
         "--squeeze-repeats"
       ],
       "value": "none",
-      "repeatable": false,
-      "allow_attached": false
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --squeeze-repeats  Collapse runs of bytes selected by the last set."
+      ]
     },
     {
       "short": "c",
@@ -42,32 +48,38 @@
         "--complement"
       ],
       "value": "none",
-      "repeatable": false,
-      "allow_attached": false
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, -C, --complement   Use the complement of SET1."
+      ]
     },
     {
       "short": "C",
-      "parser_long": "",
+      "parser_spellings": true,
       "name": "complement-short",
       "description": "Complement the first set.",
       "aliases": [
         "-C"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false
     },
     {
       "short": "t",
       "name": "truncate-set1",
-      "description": "Truncate SET1 to SET2's length.",
+      "description": "Truncate SET1 to SET2's length, including zero.",
       "aliases": [
         "-t",
         "--truncate-set1"
       ],
       "value": "none",
-      "repeatable": false,
-      "allow_attached": false
+      "repeatable": true,
+      "allow_attached": false,
+      "help_lines": [
+        "  -t, --truncate-set1    Limit SET1 to the length of SET2 before translation."
+      ]
     },
     {
       "name": "help",
@@ -76,7 +88,7 @@
         "--help"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
@@ -98,9 +110,7 @@
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
-      "import_alias": "argparse",
+      "function_name": "option_specs",
       "options": [
         "delete",
         "squeeze-repeats",

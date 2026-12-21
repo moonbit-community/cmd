@@ -2,16 +2,16 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: base32 [-d] [-i] [-w COLS] [FILE]\n      --help      display this help and exit\n      --version   display version and exit\nEncoding emits complete groups before EOF; later input errors may leave partial output.\nDecoding checks canonical tail bits and preserves complete-block failure prefixes.\nMissing final padding is accepted; incomplete explicit padding rejects (GNU 9.11).\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: base32 [-d] [-i] [-w COLS] [FILE]\nEncode input as Base32. Read stdin for - or no file.\n\n  -d, --decode          Decode input instead of encoding it.\n  -i, --ignore-garbage  Skip non-alphabet bytes while decoding.\n  -w, --wrap COLS       Wrap at 76 columns by default. Use 0 for no line breaks.\n      --help      display this help and exit\n      --version   display version and exit\nEncoding emits complete groups before EOF; later input errors may leave partial output.\nDecoding checks canonical tail bits and preserves complete-block failure prefixes.\nMissing final padding is accepted; incomplete explicit padding rejects (GNU 9.11).\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("decode", short='d'),
-    @cli.flag("ignore-garbage", short='i'),
-    @cli.option("wrap", short='w'),
-    @cli.flag("help"),
+    @args.flag("decode", short='d'),
+    @args.flag("ignore-garbage", short='i'),
+    @args.option("wrap", short='w'),
+    @args.flag("help"),
   ]
 }
 

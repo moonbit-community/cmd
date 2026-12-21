@@ -35,20 +35,16 @@ async fn metadata_scenario(
   root : String,
   work : String,
   observation_path : String,
-  selectors_only~ : Bool = false,
   oracle_image? : String,
 ) -> Unit {
-  guard !@fs.exists(observation_path) else {
-    fail("metadata infrastructure: preserve previous observations")
-  }
   let observations : Array[Json] = []
-  @fs.write_file(observation_path, "[]\n")
+  @fs.write_text(observation_path, "[]\n", create_mode=CreateNew)
   errdefer @async.protect_from_cancel(() => {
     observations.push({
       "phase": "incomplete",
       "detail": "The case report retains the error; prior raw observations are preserved.",
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
@@ -56,36 +52,26 @@ async fn metadata_scenario(
   // Workspace readers can change atime independently of the command under test.
   let isolated = @fs.tmpdir(prefix="cmd-metadata-")
   defer @async.protect_from_cancel(() => {
-    defer @fs.rmdir(isolated, recursive=true)
+    defer @fs.remove(isolated, recursive=true)
     let streams = isolated + "/streams"
     if @fs.exists(streams) {
       @fs.mkdir(work + "/streams")
       for name in @fs.readdir(streams) {
-        @fs.write_file(
+        @fs.write_binary(
           work + "/streams/" + name,
-          @fs.read_file(streams + "/" + name).binary(),
+          @fs.read_binary(streams + "/" + name),
         )
       }
     }
   })
   @fs.mkdir(isolated + "/work")
-  if selectors_only {
-    metadata_selector_matrix(
-      root,
-      isolated + "/work",
-      observation_path,
-      observations,
-      oracle_image?,
-    )
-  } else {
-    metadata_observations(
-      root,
-      isolated + "/work",
-      observation_path,
-      observations,
-      oracle_image?,
-    )
-  }
+  metadata_observations(
+    root,
+    isolated + "/work",
+    observation_path,
+    observations,
+    oracle_image?,
+  )
 }
 
 ///|
@@ -102,7 +88,7 @@ async fn metadata_observations(
       ("old", "200001010000.00", 946684800L),
       ("future", "209901010000.00", 4070908800L),
     ] {
-    @fs.write_file(work + "/" + name, name)
+    @fs.write_text(work + "/" + name, name)
     let set = @harness.run("touch", ["-t", date, work + "/" + name], extra_env={
       "TZ": "UTC",
     })
@@ -114,14 +100,14 @@ async fn metadata_observations(
       "stdout": @harness.scenario_text(set.stdout),
       "stderr": @harness.scenario_text(set.stderr),
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
     assert_eq(set.status, 0)
     assert_eq(set.stderr, b"")
-    let accessed = @fs.atime(work + "/" + name)
-    let modified = @fs.mtime(work + "/" + name)
+    let accessed = observed_time(@fs.atime(work + "/" + name))
+    let modified = observed_time(@fs.mtime(work + "/" + name))
     observations.push({
       "phase": "time-precondition",
       "path": name,
@@ -129,24 +115,24 @@ async fn metadata_observations(
       "mtime": modified,
       "expected_seconds": seconds.to_string(),
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
     assert_eq(accessed, (seconds, 0))
     assert_eq(modified, (seconds, 0))
   }
-  @fs.write_file(work + "/reference", "reference")
-  let reference_change = @fs.ctime(work + "/reference")
+  @fs.write_text(work + "/reference", "reference")
+  let reference_change = observed_time(@fs.ctime(work + "/reference"))
   @async.sleep(20)
-  @fs.write_file(work + "/fresh", "fresh")
-  let fresh_change = @fs.ctime(work + "/fresh")
+  @fs.write_text(work + "/fresh", "fresh")
+  let fresh_change = observed_time(@fs.ctime(work + "/fresh"))
   observations.push({
     "phase": "ctime-precondition",
     "reference_ctime": reference_change,
     "fresh_ctime": fresh_change,
   })
-  @fs.write_file(
+  @fs.write_text(
     observation_path,
     Json(observations).stringify(indent=2) + "\n",
   )
@@ -249,8 +235,8 @@ async fn metadata_observations(
     ] {
     let allowed = work + "/" + label + "-yes"
     let denied = work + "/" + label + "-no"
-    @fs.write_file(allowed, "permission fixture", permission=mode)
-    @fs.write_file(denied, "permission fixture", permission=0o000)
+    @fs.write_text(allowed, "permission fixture", permission=mode)
+    @fs.write_text(denied, "permission fixture", permission=0o000)
     let observed = match label {
       "readable" => (@fs.can_read(allowed), @fs.can_read(denied))
       "writable" => (@fs.can_write(allowed), @fs.can_write(denied))
@@ -262,7 +248,7 @@ async fn metadata_observations(
       "observed": observed,
       "requested_modes": [mode, 0],
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )

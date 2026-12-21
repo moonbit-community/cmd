@@ -36,7 +36,7 @@ async test "base64 GNU 9.11 decoding preserves prefixes with fragmented producer
         decode_stream(reader, false, writer=output)
         false
       } catch {
-        CliError(message) => {
+        @basenc.DecodeError(message) => {
           assert_eq(message, "base64: invalid input")
           true
         }

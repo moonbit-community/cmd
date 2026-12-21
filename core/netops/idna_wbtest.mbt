@@ -40,3 +40,19 @@ test "pinned IDNA rules retain historical codepoint bidi and underscore behavior
     _ => fail("non-LDH basic text cannot round-trip inside Punycode")
   }
 }
+
+///|
+test "DNS length limits allow one final root dot" {
+  let prefix = ("a".repeat(63) + ".").repeat(3)
+  let host = prefix + "b".repeat(61)
+  for valid in [host, host + "."] {
+    assert_eq(idna_host(valid), valid)
+  }
+  for invalid in [host + "b", host + "b.", "a".repeat(64)] {
+    try idna_host(invalid) catch {
+      InvalidName => ()
+    } noraise {
+      _ => fail("expected an oversized DNS name to fail")
+    }
+  }
+}

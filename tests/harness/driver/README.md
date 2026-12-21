@@ -29,22 +29,35 @@ MOON_HOME="$HOME/.moon-accounts/cli" ./_build/native/debug/build/mooxCLI/cmd-tes
 
 `--wasm-root` changes the prebuilt artifact directory. `--manifest` changes the
 case index. Repeat `--command` and `--case` to select diagnostics; unknown and
-empty selections fail. `--report-dir` must be fresh. Normal independent cases
-use `--jobs 4`; timestamped, delayed, network and stateful fixtures run serially.
-Failures retain bytes and fixture effects. No automatic assertion retries occur.
+empty selections fail. Choose a fresh `--report-dir` for each run. The driver
+creates report files exclusively and writes `run.json` last.
 
-`--published-manifest FILE --moonx PATH` selects exact coordinates and their
-expected case snapshot. Every product child uses the same inventory. The
-driver first resolves each selected coordinate serially with a bounded version
-probe. Publication diagnostics must use `--jobs 1` through the release wrapper.
-The driver never publishes or edits manifests.
+Independent cases run with four jobs by default. Private fixtures with fixed
+input timestamps can overlap. Network cases, delayed cases and cases requesting
+time observations run serially. Only applicable cases start HTTP or HTTPS
+servers. Reviewed isolated scenarios use up to four jobs, or two in upstream
+comparisons. Other scenarios run serially.
+
+`--published-manifest FILE --moonx PATH` selects the expectation set. Each
+command's current module fixes its exact coordinate, including related commands.
+Startup probes run serially before any case starts. A failed probe reports the
+coordinate and stops the run at the `published-resolution` stage. After startup,
+each selected case must produce exactly one result. See [release acceptance](../../release/README.md).
 
 Linux `all` checks a contract and its matching upstream comparison using one
 candidate invocation when both share the same fixture. Stateful comparisons
 retain separate fresh fixtures. `--oracle-image` and `--oracle-profile` must
-identify the fixed reference; unavailable references fail as infrastructure.
+identify the fixed reference. A missing reference or a deadline in the
+reference process is an infrastructure error. A candidate deadline is a test
+failure. The driver records the failing stage independently of diagnostic text.
 
-The process observer records direct-child deadlines, output and cleanup errors.
+Local assertions and differential comparison can use the same file snapshot
+when both need the same bytes and metadata. Separate observations preserve
+archive member comparisons, unreadable inputs and raw file identities.
+
+On an assertion failure the driver keeps the fixture, exit status and both
+output streams. A deadline preserves partial output and waits for the direct
+child to exit. Descendants that inherited handles can outlive that child.
 Container comparisons additionally retain the existing owned-container cleanup
 protocol. Report writing failures remain failures; no audit or source sealing
 is needed to report actual execution.

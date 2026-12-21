@@ -2,6 +2,138 @@
   "schema": 2,
   "cases": [
     {
+      "id": "upstream-seq-wide-padding",
+      "command": "seq",
+      "args": [
+        "-w",
+        "00000000000000000000001",
+        "2"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "00000000000000000000001\n00000000000000000000002\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-seq-descending-precision",
+      "command": "seq",
+      "args": [
+        "-s",
+        ",",
+        "2.50",
+        "-0.250",
+        "1.749"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "2.500,2.250,2.000,1.750\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-seq-width-leading-zero",
+      "command": "seq",
+      "args": [
+        "-w",
+        "01",
+        "003"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "001\n002\n003\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-seq-increment-precision",
+      "command": "seq",
+      "args": [
+        "-s",
+        ",",
+        "0",
+        "0.5",
+        "2"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "0.0,0.5,1.0,1.5,2.0\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-seq-operand-precision",
+      "command": "seq",
+      "args": [
+        "-w",
+        "0.10",
+        "0.05",
+        "0.20"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "0.10\n0.15\n0.20\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-seq-cross-zero",
+      "command": "seq",
+      "args": [
+        "-w",
+        "-0.2",
+        "0.1",
+        "0.3"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "-0.2\n-0.1\n00.0\n00.1\n00.2\n00.3\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "p0-seq-version",
       "command": "seq",
       "args": [
@@ -16,7 +148,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "seq 0.2.9\n",
+      "expected_stdout_text": "seq 0.2.13\n",
       "expected_stderr_text": "",
       "source_version": "workspace cli/seq@0.2.5 metadata contract",
       "aliases": [
@@ -286,7 +418,7 @@
         "help"
       ],
       "source_version": "workspace cli/seq@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: seq [-w] [-f FORMAT] [-s STRING] [FIRST [INCREMENT]] LAST\nPrint a numeric sequence; the default increment is 1.\n  -w, --equal-width       pad numbers with leading zeroes\n  -f, --format=FORMAT     use one e/E/f/F/g/G/a/A floating conversion\n  -s, --separator=STRING  separate numbers with STRING\n      --help              display this help and exit\n      --version           display version and exit\nWithout -f, exact decimal operands are limited to 4096 characters; exponent and decimal scale must be within -4096..4096.\n",
+      "expected_stdout_text": "Usage: seq [-w] [-f FORMAT] [-s STRING] [FIRST [INCREMENT]] LAST\nPrint a numeric sequence; the default increment is 1.\n  -w, --equal-width       keep operand widths and pad with leading zeroes\n  -f, --format=FORMAT     use one e/E/f/F/g/G/a/A floating conversion\n  -s, --separator=STRING  separate numbers with STRING\n      --help              display this help and exit\n      --version           display version and exit\nWithout -f, the first value and increment set the decimal precision.\nExact decimal operands are limited to 4096 characters; exponent and decimal scale must be within -4096..4096.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-218"

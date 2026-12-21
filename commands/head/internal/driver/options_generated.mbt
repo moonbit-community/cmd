@@ -2,18 +2,18 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\n  -q, --quiet, --silent  Suppress file headers.\n      --help      display this help and exit\n      --version   display version and exit\nRepeated - operands continue reading stdin at the previous position.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: head [-qvz] [-n NUM|-c NUM] [FILE...]\nPrint the first 10 lines of each file by default. Read stdin for - or no files.\n\n  -n, --lines N          Print the first N lines. Use -n -3 to omit the last three.\n  -c, --bytes N          Count bytes instead of lines. A negative N omits the last N bytes.\n  -v, --verbose          Always print file headers.\n  -z, --zero-terminated  End records with NUL instead of newline.\n  -q, --quiet, --silent  Suppress file headers.\n      --help      display this help and exit\n      --version   display version and exit\nRepeated - operands continue reading stdin at the previous position.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.option("lines", short='n'),
-    @cli.option("bytes", short='c'),
-    @cli.flag("help"),
+    @args.flag("quiet", short='q').with_spellings(["-q", "--quiet", "--silent"]),
+    @args.flag("verbose", short='v'),
+    @args.flag("zero-terminated", short='z'),
+    @args.option("lines", short='n'),
+    @args.option("bytes", short='c'),
+    @args.flag("help"),
   ]
 }
 

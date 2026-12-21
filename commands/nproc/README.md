@@ -1,12 +1,19 @@
 # nproc
 
-Print the number of Linux processing units.
+Print the number of processing units available to a Linux process.
 
 ## Usage
 
 ```sh
-moonx cli/nproc --all
+# Print the available count
+moonx cli/nproc
+
+# Reserve one processing unit
+moonx cli/nproc --ignore=1
 ```
+
+The default accounts for CPU affinity, OpenMP settings and applicable cgroup v2
+quotas. `--all` counts configured processors from sysfs.
 
 ## Common options
 
@@ -16,13 +23,16 @@ moonx cli/nproc --all
 | Option | Description |
 | --- | --- |
 | `--all` | Count configured CPUs, ignoring quotas and OpenMP. |
-| `--ignore VALUE` | Exclude N processors, retaining at least one. |
+| `--ignore VALUE` | Exclude a decimal count of processors, retaining at least one. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-The default follows the current process affinity, OpenMP thread settings and the CPU quota hierarchy on a standard cgroup v2 mount. Realtime scheduling policies ignore quotas. --all counts configured CPU directories from sysfs. Nonstandard cgroup v2 mounts are rejected.
+- `--ignore` accepts a nonnegative decimal integer. The result is always at
+  least one.
+- Nonstandard cgroup v2 mounts are unsupported. Realtime scheduling policies
+  ignore quotas.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

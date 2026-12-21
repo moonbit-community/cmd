@@ -2,13 +2,13 @@
 async test "POSIX trailing separators require directories for every file predicate" {
   guard !(@async.platform is Windows) else { return }
   let root = @fs.tmpdir(prefix="cmd-sh-test-directory-suffix-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/known", "data")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/known", "data")
   @fs.mkdir(root + "/directory")
   @fs.symlink(root + "/file-link", target="known")
   @fs.symlink(root + "/directory-link", target="directory")
   @fs.symlink(root + "/dangling", target="missing")
-  let errors : ShellTestOutput = { bytes: [], }
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
   for
     value in [
@@ -72,10 +72,10 @@ async test "POSIX trailing separators require directories for every file predica
 ///|
 async test "test file predicates preserve empty paths missing components and not-directory errors" {
   let root = @fs.tmpdir(prefix="cmd-sh-test-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/known", "data")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/known", "data")
   @fs.mkdir(root + "/directory")
-  let errors : ShellTestOutput = { bytes: [], }
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
   let invalid_paths = ["", "missing", "known/child"]
   if !(@async.platform is Windows) {
@@ -116,8 +116,8 @@ async test "test file predicates preserve empty paths missing components and not
 async test "Windows file predicates retain the host normalized parent-component profile" {
   guard @async.platform is Windows else { return }
   let root = @fs.tmpdir(prefix="cmd-sh-windows-path-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/known", "data")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/known", "data")
   // cmd checks the native path contract without starting a PowerShell runtime.
   let output = @async.with_timeout(10000, () => {
     @async_process.run(
@@ -135,7 +135,7 @@ async test "Windows file predicates retain the host normalized parent-component 
   }
   assert_eq(output.exit_code, 0)
   assert_eq(output.stdout_text(), "data")
-  let errors : ShellTestOutput = { bytes: [], }
+  let errors = CaptureBuffer::new()
   let session = Session::new(cwd=root, env={}, error=errors)
   for value in ["missing/../known", "known/../known"] {
     for operator in ["-e", "-f", "-s"] {
@@ -189,7 +189,7 @@ async test "test argument count precedence negation and errors match fixed dash 
       (["x", "-o", "", "-a", ""], 0),
       (["𐀀", "<", "\uE000"], 1),
     ] {
-    let errors : ShellTestOutput = { bytes: [], }
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, error=errors)
     assert_eq(run_builtin(["test"] + args, session.context), Some(status))
     assert_eq(errors.bytes.is_empty(), status != 2)
@@ -215,7 +215,7 @@ async test "test integers are signed decimal with C whitespace and checked range
       ("9223372036854775807", "9223372036854775807", 0),
       ("9223372036854775808", "0", 2),
     ] {
-    let errors : ShellTestOutput = { bytes: [], }
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, error=errors)
     assert_eq(
       run_builtin(["test", left, "-eq", right], session.context),
@@ -227,8 +227,8 @@ async test "test integers are signed decimal with C whitespace and checked range
 
 ///|
 async test "test status and diagnostic do not discard prior output or poison a session" {
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors)
   assert_eq(session.feed("printf before; test bad -eq 1"), Completed(2))
   assert_eq(output.text(), "before")

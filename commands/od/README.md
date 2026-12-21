@@ -1,16 +1,19 @@
 # od
 
-Display file bytes in numeric or character form through MoonX.
+Display binary input in numeric or character form.
 
 ## Usage
 
 ```sh
+# Print hexadecimal bytes without addresses
 moonx cli/od -An -tx1 input.bin
 
+# Display the first 16 bytes as characters
 moonx cli/od -N 16 -c input.bin
 ```
 
-Read files or stdin as a byte stream. Select address radix, output type, offsets and byte limits.
+Read files as one continuous byte stream, or read standard input with no files.
+Skips and length limits apply across file boundaries.
 
 ## Common options
 
@@ -19,21 +22,18 @@ Read files or stdin as a byte stream. Select address radix, output type, offsets
 
 | Option | Description |
 | --- | --- |
-| `-A VALUE`, `--address-radix VALUE` | address base, or no addresses Default: `o`. |
-| `-j VALUE`, `--skip-bytes VALUE` | skip N input bytes Default: `0`. |
-| `-N VALUE`, `--read-bytes VALUE` | print at most N bytes |
-| `-t VALUE`, `--format VALUE` | a, c, integers 1/2/4/8; floats 2/4/8/16; optional z |
-| `-w VALUE`, `--width VALUE` | Set bytes per line; a bare option selects 32. Default: `16`. |
+| `-A VALUE`, `--address-radix VALUE` | Select decimal, octal or hexadecimal addresses, or suppress them with n. Default: `o`. |
+| `-j VALUE`, `--skip-bytes VALUE` | Skip N input bytes. Default: `0`. |
+| `-N VALUE`, `--read-bytes VALUE` | Print at most N bytes. |
+| `-t VALUE`, `--format VALUE` | Choose character, integer or floating-point output. Append z for a printable byte column. |
+| `-w[VALUE]`, `--width[=VALUE]` | Set bytes per line; a bare option selects 32. Default: `16`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+- A bare `-w` requests 32 bytes per row. Numeric interpretation uses the Linux
+  profile and character formatting uses the C locale.
 
-- Numeric interpretation follows a fixed Linux profile, not every host ABI. Locale-dependent character formatting is unsupported.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

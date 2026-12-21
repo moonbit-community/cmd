@@ -20,9 +20,6 @@ type Manifest
 #derive(@json.FromJson)
 type MetadataObservation
 
-#derive(@json.FromJson)
-type PublishedSelection
-
 // Type aliases
 
 // Traits

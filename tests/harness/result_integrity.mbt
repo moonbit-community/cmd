@@ -24,18 +24,33 @@ pub fn result_integrity_errors(
     if !["pass", "fail", "skip", "infra"].contains(report.result) {
       errors.push("unknown result status: " + report.id)
     }
+    if report.platform != host_platform() {
+      errors.push("result platform differs: " + report.id)
+    }
     match expected.get(report.id) {
       Some(fixture) => {
         if report.command != fixture.command {
           errors.push("result command differs: " + report.id)
         }
-        if report.result == "skip" && fixture.platform_applies() {
-          errors.push("undeclared platform skip: " + report.id)
-        }
-        if report.result == "pass" && !report.missing_observations.is_empty() {
-          errors.push(
-            "passing result lacks required observations: " + report.id,
-          )
+        match report.result {
+          "skip" if fixture.platform_applies() =>
+            errors.push("undeclared platform skip: " + report.id)
+          "pass" => {
+            if !fixture.platform_applies() {
+              errors.push("passing result excludes this platform: " + report.id)
+            }
+            if report.local_contract is Some({ passed: false, .. }) {
+              errors.push(
+                "passing result failed its local contract: " + report.id,
+              )
+            }
+            if !report.missing_observations.is_empty() {
+              errors.push(
+                "passing result lacks required observations: " + report.id,
+              )
+            }
+          }
+          _ => ()
         }
       }
       None =>

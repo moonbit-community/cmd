@@ -2,17 +2,17 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tr [-dscCt] SET1 [SET2]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: tr [-dscCt] SET1 [SET2]\nTranslate bytes from SET1 to SET2 on standard input, or delete or squeeze bytes.\n\n  -d, --delete           Delete bytes in SET1.\n  -s, --squeeze-repeats  Collapse runs of bytes selected by the last set.\n  -c, -C, --complement   Use the complement of SET1.\n  -t, --truncate-set1    Limit SET1 to the length of SET2 before translation.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @argparse.FlagArg("delete", short='d'),
-    @argparse.FlagArg("squeeze-repeats", short='s'),
-    @argparse.FlagArg("complement", short='c'),
-    @argparse.FlagArg("complement-short", short='C', long=""),
-    @argparse.FlagArg("truncate-set1", short='t'),
-    @argparse.FlagArg("help"),
+    @args.flag("delete", short='d'),
+    @args.flag("squeeze-repeats", short='s'),
+    @args.flag("complement", short='c'),
+    @args.flag("complement-short", short='C').with_spellings(["-C"]),
+    @args.flag("truncate-set1", short='t'),
+    @args.flag("help"),
   ]
 }

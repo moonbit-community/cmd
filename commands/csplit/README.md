@@ -1,16 +1,20 @@
 # csplit
 
-Split text at line numbers or regular-expression matches through MoonX.
+Split a file into numbered pieces at line numbers or regular expression
+matches.
 
 ## Usage
 
 ```sh
+# Start the second piece at line 3
 moonx cli/csplit -f part- input.txt 3
 
-moonx cli/csplit -s -f section- input.txt '/^SECTION/' '{*}'
+# Start a new piece at every SECTION line and omit empty pieces
+moonx cli/csplit -z -f section- input.txt '/^SECTION/' '{*}'
 ```
 
-Create numbered fragments and print byte counts by default. Repeat patterns, custom suffixes and suppression of boundary records are supported.
+Use `-` for standard input. By default, output names start at `xx00` and each
+fragment's byte count goes to standard output.
 
 ## Common options
 
@@ -26,16 +30,14 @@ Create numbered fragments and print byte counts by default. Repeat patterns, cus
 | `-k`, `--keep-files` | Keep created fragments after a split error. |
 | `-z`, `--elide-empty-files` | Omit empty output fragments. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-- Existing output files are refused; input may be spooled. Windows output names ending in a dot or space are rejected.
-- On errors, created fragments are removed unless -k requests keeping them.
+- Patterns use basic regular expressions over the bytes of a line, excluding
+  its newline.
+- Splitting needs writable temporary storage and new output names. After an
+  error, `-k` keeps fragments that would otherwise be removed.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#comparison-and-splitting).

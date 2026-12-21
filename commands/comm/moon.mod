@@ -1,6 +1,6 @@
 name = "cli/comm"
 
-version = "0.2.10"
+version = "0.2.13"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "comm command for MoonX."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.94",
 }

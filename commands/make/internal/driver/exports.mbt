@@ -90,7 +90,7 @@ fn mark_export(database : Database, name : String, exporting : Bool) -> Unit {
   // Naming an undefined variable creates an empty simple variable. In
   // particular, a later ?= must see it as defined even when unexported.
   if !database.variables.contains(name) {
-    database.variables[name] = { value: "", immediate: true, }
+    database.variables[name] = { value: "", immediate: true, origin: File, }
   }
   if exporting {
     database.exported.add(name)

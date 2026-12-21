@@ -4,20 +4,23 @@ async fn show(settings : Settings) -> Unit {
     raise Failure::Failure("query requires Linux procfs")
   }
   let mut remaining = settings.count
-  let mut second = None
-  let mut sample = ""
+  let mut cached : (UInt64, String)? = None
   while true {
     let now = @env.now() / 1000UL
-    if second != Some(now) {
-      let data = @fs.read_text("/proc/meminfo") catch {
-        @os_error.OsError(NotFound, ..) =>
-          raise Failure::Failure(
-            "Memory information file /proc/meminfo does not exist",
-          )
-        _ => raise Failure::Failure("Unable to create meminfo structure")
+    let sample = match cached {
+      Some((second, text)) if second == now => text
+      _ => {
+        let data = @fs.read_text("/proc/meminfo") catch {
+          @os_error.OsError(NotFound, ..) =>
+            raise Failure::Failure(
+              "Memory information file /proc/meminfo does not exist",
+            )
+          _ => raise Failure::Failure("Unable to create meminfo structure")
+        }
+        let text = @memory.report(data, settings.scale, settings.layout)
+        cached = Some((now, text))
+        text
       }
-      sample = @memory.report(data, settings.scale, settings.layout)
-      second = Some(now)
     }
     if remaining == Some(1) {
       @stdio.stdout.text.write(sample)
@@ -52,9 +55,7 @@ pub async fn run_main() -> Unit {
       if message is Some(text) {
         @stdio.stderr.text.write("free: " + text + "\n")
       }
-      @stdio.stderr.text.write(
-        "\nUsage:\n " + metadata_help()["Usage: ".length():].to_owned(),
-      )
+      @stdio.stderr.text.write(procps_usage())
       @env.exit(1)
     }
     Report(settings) =>

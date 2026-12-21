@@ -1,6 +1,6 @@
 ///|
 async fn run() -> Unit {
-  let (flags, operands) = match
+  match
     arguments(
       @env.args()[1:],
       posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
@@ -13,41 +13,28 @@ async fn run() -> Unit {
       @stdio.stdout.text.write("id \{MODULE_VERSION}\n")
       return
     }
-    Report(flags, operands) => (flags, operands)
+    Report(mode, names~, real~, zero~, operands) =>
+      print_report(mode, names~, real~, zero~, operands)
   }
-  let modes = ["user", "group", "groups"].filter(mode => flags.contains(mode))
-  if modes.length() > 1 {
-    raise Failure::Failure("cannot print \"only\" of more than one choice")
-  }
-  if modes.is_empty() {
-    if flags.contains("real") || flags.contains("name") {
-      raise Failure::Failure(
-        "printing only names or real IDs requires -u, -g, or -G",
-      )
-    }
-    if flags.contains("zero") {
-      raise Failure::Failure("option --zero not permitted in default format")
-    }
-  }
-  let mode : @report.OutputMode = match modes {
-    ["user"] => User
-    ["group"] => Group
-    ["groups"] => Groups
-    _ => Full
-  }
-  let zero = flags.contains("zero")
-  let names = flags.contains("name")
+}
+
+///|
+async fn print_report(
+  mode : @report.OutputMode,
+  names~ : Bool,
+  real~ : Bool,
+  zero~ : Bool,
+  operands : Array[String],
+) -> Unit {
   let separator = if zero { "\u0000" } else { " " }
+  let end = if !zero {
+    "\n"
+  } else if mode is Groups && operands.length() > 1 {
+    "\u0000\u0000"
+  } else {
+    "\u0000"
+  }
   if !operands.is_empty() {
-    let end = if zero {
-      if mode is Groups && operands.length() > 1 {
-        "\u0000\u0000"
-      } else {
-        "\u0000"
-      }
-    } else {
-      "\n"
-    }
     let accounts = @procfs.LocalAccounts::open()
     let mut failed = false
     for operand in operands {
@@ -78,7 +65,6 @@ async fn run() -> Unit {
     return
   }
   let cred = @procfs.credentials()
-  let real = flags.contains("real")
   let numeric = match mode {
     Full => {
       @stdio.stdout.text.write(@report.current(cred) + "\n")
@@ -93,9 +79,7 @@ async fn run() -> Unit {
   } else {
     numeric
   }
-  @stdio.stdout.text.write(
-    result.join(separator) + (if zero { "\u0000" } else { "\n" }),
-  )
+  @stdio.stdout.text.write(result.join(separator) + end)
 }
 
 ///|

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "nproc",
-  "help": "Usage: nproc [--all] [--ignore=N]\nPrint the number of Linux processing units.\n  --all  Count configured CPUs, ignoring quotas and OpenMP.\n  --ignore  Exclude N processors, retaining at least one.\n{{help:help:0}}\n{{help:version:0}}\n",
+  "help": "Usage: nproc [--all] [--ignore=N]\nPrint the number of Linux processing units.\n  --all  Count configured CPUs, ignoring quotas and OpenMP.\n  --ignore  Exclude a decimal count of processors, retaining at least one.\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "all",
     "ignore"
@@ -23,7 +23,7 @@
         "--ignore"
       ],
       "value": "required",
-      "description": "Exclude N processors, retaining at least one.",
+      "description": "Exclude a decimal count of processors, retaining at least one.",
       "repeatable": true,
       "allow_attached": true
     },
@@ -57,7 +57,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "all",
         "ignore",

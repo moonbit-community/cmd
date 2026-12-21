@@ -17,7 +17,7 @@
         "--parents"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -p, --parents                  remove empty parents, stopping at the first failure"
@@ -32,7 +32,7 @@
         "--ignore-fail-on-non-empty"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "      --ignore-fail-on-non-empty  suppress only failures attributable to nonemptiness",
@@ -48,7 +48,7 @@
         "--verbose"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -v, --verbose                  report each removal attempt before it runs"
@@ -61,7 +61,7 @@
         "--help"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "      --help      display this help and exit"
@@ -83,14 +83,13 @@
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
-      "import_alias": "argparse",
+      "function_name": "option_specs",
       "options": [
         "parents",
         "ignore-fail-on-non-empty",
         "verbose",
-        "help"
+        "help",
+        "version"
       ]
     }
   ]

@@ -88,7 +88,7 @@ fn eval_contains(
   input : Json,
   env : Env,
 ) -> Iter[Json] raise InterpreterError {
-  match eval_with_env(expr, input, env).collect() {
+  match eval_with_env(expr, input, env) {
     [] => Iter::singleton(Json::boolean(false))
     [needle, ..] => Iter::singleton(Json::boolean(json_contains(input, needle)))
   }
@@ -101,7 +101,7 @@ fn eval_inside(
   input : Json,
   env : Env,
 ) -> Iter[Json] raise InterpreterError {
-  match eval_with_env(expr, input, env).collect() {
+  match eval_with_env(expr, input, env) {
     [] => Iter::singleton(Json::boolean(false))
     [container, ..] =>
       match (input, container) {

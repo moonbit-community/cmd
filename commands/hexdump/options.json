@@ -65,7 +65,7 @@
         "--canonical"
       ],
       "value": "none",
-      "description": "hexadecimal bytes with ASCII",
+      "description": "Hexadecimal bytes with ASCII.",
       "short": "C",
       "repeatable": true,
       "allow_attached": false,
@@ -140,7 +140,7 @@
         "--format"
       ],
       "value": "required",
-      "description": "add a custom format",
+      "description": "Add a custom format.",
       "short": "e",
       "repeatable": true,
       "allow_attached": true,
@@ -169,7 +169,8 @@
         "--color",
         "-L"
       ],
-      "value": "required",
+      "value": "optional",
+      "short": "L",
       "description": "enable _L colors: always, auto, or never",
       "repeatable": true,
       "allow_attached": true
@@ -181,7 +182,7 @@
         "--length"
       ],
       "value": "required",
-      "description": "display at most N input bytes",
+      "description": "Display at most N input bytes.",
       "short": "n",
       "repeatable": true,
       "allow_attached": true,
@@ -196,7 +197,7 @@
         "--skip"
       ],
       "value": "required",
-      "description": "skip N input bytes",
+      "description": "Skip N input bytes.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,
@@ -216,7 +217,7 @@
         "--no-squeezing"
       ],
       "value": "none",
-      "description": "display duplicate blocks",
+      "description": "Display duplicate blocks.",
       "short": "v",
       "repeatable": true,
       "allow_attached": false,
@@ -258,7 +259,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "one-byte-octal",
         "one-byte-char",

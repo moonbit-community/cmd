@@ -11,29 +11,25 @@ priv struct FailingTransferWriter {
 }
 
 ///|
-impl @io.Writer for FailingTransferWriter with fn write_once(
-  self,
-  data,
-  offset~,
-  len~,
-) {
-  self.calls += 1
-  if len > 0 {
-    self.bytes.push(data[offset])
-  }
-  if self.os_error {
-    raise @os_error.OSError(
-      @os_error.errno_ENOTDIR,
-      context="injected output write",
-    )
-  }
-  raise TransferFailure
+fn FailingTransferWriter::writer(
+  self : FailingTransferWriter,
+) -> &@io.BinaryWriter {
+  @stream.sink("transfer", data => {
+    self.calls += 1
+    if !data.is_empty() {
+      self.bytes.push(data[0])
+    }
+    if self.os_error {
+      raise @os_error.OsError::from_errno(5, context="injected output write")
+    }
+    raise TransferFailure
+  })
 }
 
 ///|
 async test "real external child output failures propagate without replay or later commands" {
   let root = @fs.tmpdir(prefix="cmd-sh-child-io-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   for
     (name, command, failure_channel, os_error) in [
       ("stdout", "moon --version", 1, false),
@@ -42,9 +38,9 @@ async test "real external child output failures propagate without replay or late
       ("typed-os-error", "moon --version", 1, true),
     ] {
     let failure : FailingTransferWriter = { calls: 0, bytes: [], os_error, }
-    let other : CaptureBuffer = { bytes: [], }
-    let failing_writer : &@io.Writer = failure
-    let other_writer : &@io.Writer = other
+    let other = CaptureBuffer::new()
+    let failing_writer = failure.writer()
+    let other_writer : &@io.BinaryWriter = other
     let output = if failure_channel == 1 {
       failing_writer
     } else {
@@ -53,10 +49,14 @@ async test "real external child output failures propagate without replay or late
     let error = if failure_channel == 2 { failing_writer } else { other_writer }
     let session = Session::new(cwd=root, output~, error~)
     try session.feed(command + "; printf wrong > " + name) catch {
-      TransferFailure => assert_false(os_error)
-      @os_error.OSError(code, context~) => {
+      @io.WriterError::TransportError(TransferFailure, ..) =>
+        assert_false(os_error)
+      @io.WriterError::TransportError(
+        @os_error.OsError(_, raw_code=code, context~),
+        ..
+      ) => {
         assert_true(os_error)
-        assert_eq(code, @os_error.errno_ENOTDIR)
+        assert_eq(code, 5)
         assert_eq(context, "injected output write")
       }
       error => raise error
@@ -72,16 +72,16 @@ async test "real external child output failures propagate without replay or late
 ///|
 async test "command substitution preserves a nonlanguage diagnostic write failure" {
   let root = @fs.tmpdir(prefix="cmd-sh-substitution-io-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let failure : FailingTransferWriter = {
     calls: 0,
     bytes: [],
     os_error: false,
   }
-  let output : CaptureBuffer = { bytes: [], }
-  let session = Session::new(cwd=root, output~, error=failure)
+  let output = CaptureBuffer::new()
+  let session = Session::new(cwd=root, output~, error=failure.writer())
   try session.feed("VALUE=$(printf err >&2); printf wrong > marker") catch {
-    TransferFailure => ()
+    @io.WriterError::TransportError(TransferFailure, ..) => ()
     error => raise error
   } noraise {
     _ => fail("substitution relabeled an I/O failure as a shell language error")

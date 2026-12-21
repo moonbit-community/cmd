@@ -26,13 +26,9 @@ pub fn argument(value : String) -> String {
 ///|
 struct Pattern {
   program : Array[Instruction]
-  conditions : Array[Array[Assertion]]
-  empty_next : Array[Int32]
-  original_nodes : Int32
   entry : Int32
   groups : Int32
-  backreferences : Bool
-  ignore_case : Bool
+  references : ReferenceProgram?
   literal : LiteralPattern?
   prefix : String
   required_literal : Bytes
@@ -60,44 +56,35 @@ pub fn compile(
   grep_syntax~ : Bool = false,
   ignore_case~ : Bool = false,
 ) -> Pattern raise {
-  let parser = Parser::{
-    source: pattern,
-    scalar_sets: None,
-    extended,
-    emacs,
-    grep_syntax,
+  compile_bytes(
+    pattern,
+    Grammar::record(extended, emacs, grep_syntax),
     ignore_case,
-    index: 0,
-    closed: [],
-    backreferences: false,
-    depth: 0,
-  }
-  let tree = parser.expression()
-  guard parser.index == pattern.length() else {
-    raise PatternError("unmatched closing parenthesis")
-  }
+  )
+}
+
+///|
+fn compile_bytes(
+  pattern : String,
+  grammar : Grammar,
+  ignore_case : Bool,
+) -> Pattern raise PatternError {
+  let parser = Parser::new(pattern, grammar, ignore_case)
+  let tree = parser.parse()
   let program = [Instruction::Accept]
   let entry = tree.emit(program, 0)
-  let original_nodes = program.length()
-  let (conditions, empty_next) = if parser.backreferences {
-    constrain_program(program)
+  let references = if parser.backreferences {
+    Some(ReferenceProgram::new(parser, program, entry))
   } else {
-    (
-      Array::makei(program.length(), _ => []),
-      Array::makei(program.length(), _ => 0),
-    )
+    None
   }
   let prefix = StringBuilder()
   ignore(tree.literal_prefix(prefix))
   {
     program,
-    conditions,
-    empty_next,
-    original_nodes,
+    references,
     entry,
-    groups: parser.closed.length(),
-    backreferences: parser.backreferences,
-    ignore_case,
+    groups: parser.groups,
     literal: tree.literal_pattern(),
     prefix: prefix.to_string(),
     required_literal: bytes(tree.required_literal()),
@@ -110,6 +97,24 @@ pub fn Pattern::group_count(self : Pattern) -> Int32 {
 }
 
 ///|
+/// Return the positions of the winning match without copying group strings.
+///
+/// ```mbt check
+/// test {
+///   let re = @bytere.compile("(a)(a)", extended=true)
+///   let hit = re.find_spans("xaa").unwrap()
+///   assert_eq(hit.group(2), Some((2, 3)))
+/// }
+/// ```
+pub fn Pattern::find_spans(
+  self : Pattern,
+  value : StringView,
+  start~ : Int32 = 0,
+) -> Spans? {
+  self.search(value, start, false, false, Captures)
+}
+
+///|
 /// Choose the earliest start, then the longest match. Captured strings are
 /// allocated only after the winning byte spans have been selected.
 pub fn Pattern::find(
@@ -118,22 +123,11 @@ pub fn Pattern::find(
   start~ : Int32 = 0,
 ) -> Hit? {
   self
-  .search(value, start, false, false, true)
+  .find_spans(value, start~)
   .map(result => {
-    let groups : Array[String?] = [
-      Some(value[result.start:result.end].to_owned()),
-    ]
-    for group in 0..<self.groups {
-      let left = result.captures[group * 2]
-      let right = result.captures[group * 2 + 1]
-      groups.push(
-        if left >= 0 && right >= left {
-          Some(value[left:right].to_owned())
-        } else {
-          None
-        },
-      )
-    }
+    let groups = Array::makei(self.groups + 1, i => {
+      result.group(i).map(range => value[range.0:range.1].to_owned())
+    })
     { start: result.start, end: result.end, groups, }
   })
 }
@@ -148,7 +142,7 @@ pub fn Pattern::find_span(
   whole~ : Bool = false,
   word~ : Bool = false,
 ) -> (Int32, Int32)? {
-  self.search(value, start, whole, word, false).map(hit => (hit.start, hit.end))
+  self.search(value, start, whole, word, Span).map(hit => (hit.start, hit.end))
 }
 
 ///|
@@ -156,7 +150,7 @@ pub fn Pattern::find_span(
 /// and sed regex addresses do. Ambiguous backreferences can be accepted even
 /// when GNU's separate output-register selection would fail.
 pub fn Pattern::is_match(self : Pattern, value : String) -> Bool {
-  self.search(value, 0, false, false, false, restore_registers=false) is Some(_)
+  self.search(value, 0, false, false, Acceptance) is Some(_)
 }
 
 ///|
@@ -176,16 +170,51 @@ pub fn Pattern::rfind_span(
     if !self.prefix_at(value, start) {
       continue
     }
-    if self.backreferences {
-      match self.reference_result(ByteText(value), start, false, false, true) {
+    if self.references is Some(refs) {
+      match refs.reference_result(ByteText(value), start, false, false, true) {
         Matched(hit) => return Some((hit.start, hit.end))
         InvalidSelection => return None
         Miss => ()
       }
-    } else if self.ordinary(value, start, false, false, false, start_only=true)
-      is Some(hit) {
+    } else if self.span_ordinary(value, start, false, false, true) is Some(hit) {
       return Some((hit.start, hit.end))
     }
   }
   None
+}
+
+///|
+/// Return the GNU C-locale regex diagnostic without a command prefix.
+///
+/// ```mbt check
+/// test {
+///   try @bytere.compile_posix("\\1") catch {
+///     err => assert_eq(err.gnu_message(), "Invalid back reference")
+///   } noraise {
+///     _ => fail("expected an invalid backreference")
+///   }
+/// }
+/// ```
+pub fn PatternError::gnu_message(self : PatternError) -> String {
+  let PatternError(reason) = self
+  match reason {
+    "unmatched opening parenthesis" => "Unmatched ( or \\("
+    "unmatched closing parenthesis" => "Unmatched ) or \\)"
+    "trailing backslash in regular expression" => "Trailing backslash"
+    "invalid backreference" => "Invalid back reference"
+    "invalid bracket range" => "Invalid range end"
+    "invalid character class name" => "Invalid character class name"
+    "invalid C-locale collating element" | "Invalid collation character" =>
+      "Invalid collation character"
+    "unterminated bracket expression" | "unterminated bracket element" =>
+      "Unmatched [, [^, [:, [., or [="
+    "repetition operator has no preceding expression" =>
+      "Invalid preceding regular expression"
+    "invalid repetition interval"
+    | "reversed repetition interval"
+    | "empty repetition interval" => "Invalid content of \\{\\}"
+    "unmatched interval opening" => "Unmatched \\{"
+    "repetition interval exceeds 32767" => "Regular expression too big"
+    _ => "Invalid regular expression"
+  }
 }

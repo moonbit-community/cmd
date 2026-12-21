@@ -33,7 +33,7 @@
         "--canonicalize-existing"
       ],
       "value": "none",
-      "description": "require every component to exist",
+      "description": "Require every component to exist.",
       "short": "e",
       "repeatable": true,
       "allow_attached": false,
@@ -48,7 +48,7 @@
         "--canonicalize-missing"
       ],
       "value": "none",
-      "description": "allow missing or non-directory components",
+      "description": "Allow missing or non-directory components.",
       "short": "m",
       "repeatable": true,
       "allow_attached": false,
@@ -78,7 +78,7 @@
         "--strip"
       ],
       "value": "none",
-      "description": "do not expand symbolic links",
+      "description": "Do not expand symbolic links.",
       "short": "s",
       "repeatable": true,
       "allow_attached": false,
@@ -118,7 +118,7 @@
         "--zero"
       ],
       "value": "none",
-      "description": "terminate output with NUL",
+      "description": "Terminate output with NUL.",
       "short": "z",
       "repeatable": true,
       "allow_attached": false,
@@ -132,7 +132,7 @@
         "--relative-to"
       ],
       "value": "required",
-      "description": "print relative to DIR",
+      "description": "Print relative to DIR.",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -212,7 +212,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "canonicalize-existing",
         "canonicalize-missing",

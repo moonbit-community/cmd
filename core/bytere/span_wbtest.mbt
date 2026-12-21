@@ -31,12 +31,11 @@ test "compact spans agree with tagged matching at resumed starts and filtered en
             (true, true),
           ] {
           for start_only in [false, true] {
-            let expected = pattern.ordinary(
+            let expected = pattern.tagged(
               input,
               start,
               whole,
               word,
-              true,
               start_only~,
             )
             let actual = pattern.span_ordinary(
@@ -112,7 +111,7 @@ test "record DFA budget exhaustion falls back and keeps subsequent searches corr
     })
     assert_eq(matcher.matches(input), pattern.find_span(text(input)) is Some(_))
   }
-  assert_true(matcher.dfa is (Uninitialized | Disabled))
+  assert_true(matcher.dfa is Disabled)
   for input in [b"aaaaaaaaaa", b"bbbbbbbbbb", b"bbbabababababa", b""] {
     assert_eq(matcher.matches(input), pattern.find_span(text(input)) is Some(_))
   }
@@ -124,7 +123,7 @@ test "record DFA budget exhaustion falls back and keeps subsequent searches corr
     ] {
     let pattern = compile(source, extended~)
     let matcher = pattern.record_matcher()
-    assert_true(matcher.dfa is (Uninitialized | Disabled))
+    assert_true(matcher.dfa is Uninitialized)
     for input in [b"aa", b"ba", b""] {
       assert_eq(
         matcher.matches(input),
@@ -132,6 +131,27 @@ test "record DFA budget exhaustion falls back and keeps subsequent searches corr
       )
     }
   }
+}
+
+///|
+test "block exhaustion discards partial counts and disables further attempts" {
+  let matcher = compile("(a|b)*a(a|b){9}", extended=true).record_matcher()
+  let first = b"aaaaaaaaaa\n"
+  assert_eq(matcher.count_records(first, b'\n'), Some((1, 1)))
+  let data = Bytes::makei(512 * 10, index => {
+    let bit = index % 10
+    if bit == 9 {
+      b'\n'
+    } else if ((index / 10) & (1 << bit)) == 0 {
+      b'a'
+    } else {
+      b'b'
+    }
+  })
+  assert_eq(matcher.count_records(first + data, b'\n'), None)
+  assert_true(matcher.dfa is Disabled)
+  assert_eq(matcher.count_records(first, b'\n'), None)
+  assert_true(matcher.matches(b"aaaaaaaaaa"))
 }
 
 ///|
@@ -157,7 +177,7 @@ test "endpoint caches fall back on exhaustion and keep old searches valid" {
       )
     }
   }
-  assert_true(matcher.span_dfa is (Uninitialized | Disabled))
+  assert_true(matcher.span_dfa is Disabled)
   assert_eq(retained.find_span(), Some((0, 10)))
 }
 

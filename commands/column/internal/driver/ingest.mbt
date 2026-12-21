@@ -26,8 +26,8 @@ fn Snapshot::stage_record(
   line : String,
 ) -> Bool raise {
   let bytes = @utf8.encode(line)
-  if self.records == 576460752303423487L ||
-    self.size > 9223372036854775807L - bytes.length().to_int64() {
+  if self.records == @int64.MAX_VALUE / INDEX_ENTRY_BYTES ||
+    self.size > @int64.MAX_VALUE - bytes.length().to_int64() {
     raise LayoutError("temporary snapshot exceeds 64-bit offsets")
   }
   pending.index.write_int64_le(self.size)
@@ -39,9 +39,15 @@ fn Snapshot::stage_record(
   }
   self.records += 1
   self.size += bytes.length().to_int64()
-  if self.table {
+  if self.table && !bytes.is_empty() {
     self.observe_table_fields(bytes[:])
-  } else {
+    if self.required_names is Some(count) && self.widths.length() > count {
+      let line = if count == 0 { self.records } else { self.records + 1 }
+      raise Failure::Failure(
+        "line \{line}: for JSON the name of the column \{count + 1} is required",
+      )
+    }
+  } else if !self.table {
     self.longest = self.longest.max(
       @layout.display_width(line, profile=self.profile),
     )
@@ -58,8 +64,12 @@ fn Snapshot::stage_records(
   pending : SpoolBatch,
 ) -> Bool raise {
   while records.next() is Some(record) {
-    if @layout.input_line(record.data, profile=self.profile) is Some(line) &&
-      !self.stage_record(pending, line) {
+    let line = match @layout.input_line(record.data, profile=self.profile) {
+      Some(line) => line
+      None if self.keep_empty => ""
+      None => continue
+    }
+    if !self.stage_record(pending, line) {
       return false
     }
   }

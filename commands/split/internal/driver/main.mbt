@@ -1,6 +1,6 @@
 ///|
 async fn process(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   options : Options,
   known_size : Int64?,
 ) -> Unit {
@@ -12,7 +12,7 @@ async fn process(
       LinesPer(size) => split_lines(reader, outputs, size)
       LineBytes(size) => {
         let directory = @fs.tmpdir(prefix="split-")
-        defer @fs.rmdir(directory, recursive=true)
+        defer @dir.remove(directory, recursive=true)
         let spool = @fs.open(
           directory + "/record",
           mode=ReadWrite,
@@ -30,7 +30,7 @@ async fn process(
             split_chunks(reader, outputs, size, count, selected, lines)
           None => {
             let directory = @fs.tmpdir(prefix="split-")
-            defer @fs.rmdir(directory, recursive=true)
+            defer @dir.remove(directory, recursive=true)
             let path = directory + "/input"
             let size = {
               let spool = @fs.open(
@@ -41,7 +41,8 @@ async fn process(
               )
               defer spool.close()
               let mut size = 0L
-              while reader.read_some(max_len=65536) is Some(bytes) {
+              let chunks = @stream.ChunkReader::new(reader, size=CHUNK_BYTES)
+              while chunks.read() is Some(bytes) {
                 spool.write(bytes)
                 size = byte_position(size, bytes.length())
               }
@@ -58,24 +59,19 @@ async fn process(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("split \{MODULE_VERSION}\n")
-    return
-  }
-  let parsed = parse_args(@env.args()[1:]) catch {
-    @cli.CliError(message~, option~, ..) => {
-      @stdio.stderr.write("split: \{message}: '\{option}'\n")
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("split", error))
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("split \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("split \{MODULE_VERSION}\n")
     return
   }
   try {
@@ -91,11 +87,11 @@ pub async fn run_main() -> Unit {
     }
   } catch {
     SplitError(status, message) => {
-      @stdio.stderr.write("split: \{message}\n")
+      @stdio.stderr.text.write("split: \{message}\n")
       @env.exit(status)
     }
     error => {
-      @stdio.stderr.write("split: \{error}\n")
+      @stdio.stderr.text.write("split: \{error}\n")
       @env.exit(1)
     }
   }

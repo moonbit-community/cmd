@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "date",
-  "help": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n{{help:utc:0}}\n{{help:date:0}}\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n{{help:rfc-email:0}}\n{{help:reference:0}}\n{{help:rfc-3339:0}}\n{{help:file:0}}\n{{help:help:0}}\n{{help:version:0}}\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n",
+  "help": "Usage: date [OPTION]... [+FORMAT]\nPrint time in TZ or the host local timezone.\n{{help:utc:0}}\n{{help:date:0}}\n  -I[PRECISION], --iso-8601[=PRECISION]\n                      date, hours, minutes, seconds, or ns\n{{help:rfc-email:0}}\n{{help:reference:0}}\n{{help:rfc-3339:0}}\n{{help:file:0}}\n{{help:help:0}}\n{{help:version:0}}\nFormats: %Y %y %m %d %e %H %M %S %j %a %A %b %h %B %F %T %R %s %N %3N %6N %z %:z %Z %G %V %u %U %W %q %I %p %c %%\nRelative date parsing and setting the clock are unsupported.\nOption values and operands after -- remain literal during alias normalization.\n  --resolution  Print the runtime clock resolution.\n  --debug  Describe the timestamp, time zone and output format.\n  -s, --set=DATE  Parse DATE. Setting the clock is unavailable.\n",
   "catalog_options": [
     "utc",
     "date",
@@ -17,12 +17,13 @@
     "date",
     "iso",
     "rfc-email",
-    "help",
-    "version",
     "iso-8601",
     "reference",
     "rfc-3339",
-    "file"
+    "file",
+    "resolution",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -39,7 +40,8 @@
       "allow_attached": false,
       "help_lines": [
         "  -u, --utc, --universal  Use UTC."
-      ]
+      ],
+      "parser_spellings": true
     },
     {
       "name": "date",
@@ -48,12 +50,12 @@
         "--date"
       ],
       "value": "required",
-      "description": "Read an ISO date/time or @SECONDS.",
+      "description": "Read an ISO date/time with an optional zone or @SECONDS.",
       "short": "d",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
-        "  -d, --date=TEXT     ISO date/time or @SECONDS (up to 9 fractional digits)"
+        "  -d, --date=TEXT     ISO date/time with optional Z, UTC or numeric offset, or @SECONDS"
       ]
     },
     {
@@ -61,7 +63,7 @@
       "aliases": [
         "--iso"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "ISO output: date, hours, minutes, seconds or ns.",
       "repeatable": true,
       "allow_attached": true,
@@ -121,7 +123,10 @@
       "value": "optional",
       "description": "Set ISO 8601 precision. The default is date.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": true,
+      "parser_name": "iso",
+      "parser_spellings": true,
+      "short": "I"
     },
     {
       "name": "reference",
@@ -165,22 +170,57 @@
       "help_lines": [
         "  -f FILE, --file=FILE  Format each input date on its own line."
       ]
+    },
+    {
+      "name": "resolution",
+      "aliases": [
+        "--resolution"
+      ],
+      "value": "none",
+      "description": "Print the resolution of the runtime clock in seconds.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "debug",
+      "aliases": [
+        "--debug"
+      ],
+      "value": "none",
+      "description": "Describe the parsed timestamp, output zone and format on stderr.",
+      "repeatable": true,
+      "allow_attached": false
+    },
+    {
+      "name": "set",
+      "aliases": [
+        "-s",
+        "--set"
+      ],
+      "value": "required",
+      "description": "Validate a date for setting the system clock. Clock updates are unavailable.",
+      "repeatable": true,
+      "allow_attached": true,
+      "short": "s"
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "utc",
         "date",
         "iso",
+        "iso-8601",
         "rfc-email",
         "help",
         "version",
         "reference",
         "rfc-3339",
-        "file"
+        "file",
+        "resolution",
+        "debug",
+        "set"
       ]
     }
   ]

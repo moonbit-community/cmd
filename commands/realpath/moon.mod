@@ -1,6 +1,6 @@
 name = "cli/realpath"
 
-version = "0.1.11"
+version = "0.1.15"
 
 readme = "README.md"
 
@@ -15,7 +15,5 @@ preferred_target = "wasm"
 description = "realpath command for MoonX."
 
 import {
-  "cli/core@0.11.12",
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/x@0.5.9",
+  "cli/core@0.11.94",
 }

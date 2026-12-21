@@ -14,8 +14,8 @@ fn admission_has_unsafe_source(
     )
   } else if command == "make" && entry == "main.mbt" {
     source.replace_all(
-      old="variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: true, }",
-      new="variables[\"SHELL\"] = { value: \"<builtin-sh-profile>\", immediate: true, }",
+      old="variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: false, origin: File, }",
+      new="variables[\"SHELL\"] = { value: \"<builtin-sh-profile>\", immediate: false, origin: File, }",
     )
   } else {
     source
@@ -181,9 +181,10 @@ fn admission_production_imports(manifest : String) -> Array[String] raise {
 ///|
 fn admission_has_process_authority(manifest : String) -> Bool raise {
   admission_production_imports(manifest).any(path => {
-    ["moonbitlang/async/process", "cli/core/process", "cli/core/shell"].any(authority => {
-      path == authority || path.has_prefix(authority + "/")
-    })
+    [
+      "moonbitlang/core/async/process", "moonbitlang/core/async/shell", "moonbitlang/async/process",
+      "moonbitlang/async/shell", "cli/core/process", "cli/core/shell",
+    ].any(authority => path == authority || path.has_prefix(authority + "/"))
   })
 }
 
@@ -203,13 +204,13 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       root,
       "commands/" + contract.name + "/internal/driver/moon.pkg",
     )
-    let manifest = @fs.read_file(manifest_path).text() catch {
+    let manifest = @fs.read_text(manifest_path) catch {
       err => {
         failures.push("\{contract.name}: cannot read moon.pkg: \{err}")
         continue
       }
     }
-    record(
+    record_result(
       manifest.contains("supported_targets = \"native+wasm\"") ||
       manifest.contains("supported_targets = \"wasm\""),
       "\{contract.name}: Wasm product target is missing",
@@ -224,7 +225,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
           continue
         }
       }
-      record(
+      record_result(
         !has_process_authority,
         "\{contract.name}: non-restricted command acquired process authority",
         failures,
@@ -242,8 +243,8 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       )
       for entry in entries {
         if entry.has_suffix(".mbt") {
-          let source = @fs.read_file(root_path(command_dir, entry)).text()
-          record(
+          let source = @fs.read_text(root_path(command_dir, entry))
+          record_result(
             !admission_has_unsafe_source(contract.name, entry, source),
             "\{contract.name}: source contains an unsafe direct host path",
             failures,
@@ -252,7 +253,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
       }
     }
   }
-  record(
+  record_result(
     Set(restricted) == Set(expected_restricted),
     "unexpected restricted command set: " + restricted.join(", "),
     failures,
@@ -260,7 +261,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
   for name in ["make", "sh", "xargs"] {
     match @catalog.find(name) {
       Some(contract) =>
-        record(
+        record_result(
           @catalog.releasable(contract),
           "\{name}: direct-child semantics must not require process groups",
           failures,
@@ -270,7 +271,7 @@ async fn check_admission(root : String, failures : Array[String]) -> Unit {
   }
   match @catalog.find("timeout") {
     Some(contract) =>
-      record(
+      record_result(
         !@catalog.releasable(contract),
         "timeout: must remain gated without process-group cancellation",
         failures,

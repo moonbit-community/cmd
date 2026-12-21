@@ -115,10 +115,16 @@ pub fn parse_assignment(line : String) -> (String, String, String)? {
 }
 
 ///|
-pub fn logical_lines(contents : String) -> Array[String] raise ParseError {
-  let result : Array[String] = []
+pub fn logical_lines(
+  contents : String,
+) -> Array[(Int32, String)] raise ParseError {
+  let result : Array[(Int32, String)] = []
   let pending = StringBuilder()
-  for raw_line in contents.split("\n") {
+  let mut first = 0
+  for index, raw_line in contents.split("\n") {
+    if pending.is_empty() {
+      first = index + 1
+    }
     let line = if raw_line.has_suffix("\r") {
       raw_line[:raw_line.length() - 1].to_owned()
     } else {
@@ -128,15 +134,15 @@ pub fn logical_lines(contents : String) -> Array[String] raise ParseError {
       if !pending.is_empty() {
         raise ParseError("recipe encountered during a continued logical line")
       }
-      result.push(line)
+      result.push((first, line))
     } else if line.has_suffix("\\") {
       pending.write_string(line[:line.length() - 1].to_owned())
       pending.write_char(' ')
     } else if pending.is_empty() {
-      result.push(line)
+      result.push((first, line))
     } else {
       pending.write_string(line)
-      result.push(pending.to_string())
+      result.push((first, pending.to_string()))
       pending.reset()
     }
   }

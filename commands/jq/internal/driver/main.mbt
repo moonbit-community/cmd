@@ -12,6 +12,8 @@ priv enum QuerySource {
 
 ///|
 priv struct CliOptions {
+  trace : Bool
+  dump : Bool
   query : QuerySource
   inputs : Array[InputSource]
   logs : Bool
@@ -38,6 +40,8 @@ priv struct CliOptions {
 
 ///|
 priv enum CliParseResult {
+  Configuration
+  Tests(String)
   Help
   Error(String)
   Run(CliOptions)
@@ -72,12 +76,21 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     ArgError(message) => return Error(message)
     error => return Error("jq: \{error}")
   }
-  let parsed = @cli.parse(argv.flags, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) =>
+  let parsed = @args.parse(argv.flags, option_specs()) catch {
+    CliError(option~, message~, ..) =>
       return Error("jq: \{message}: '\{option}'\n\{metadata_help()}")
   }
   if parsed.contains("help") {
     return Help
+  }
+  if parsed.contains("build-configuration") {
+    return Configuration
+  }
+  if parsed.contains("run-tests") {
+    if !argv.inputs.is_empty() {
+      return Error("jq: --run-tests takes at most one file")
+    }
+    return Tests(argv.filter.unwrap_or("-"))
   }
   if parsed.contains("logs") && parsed.contains("null-input") {
     return Error(
@@ -130,8 +143,14 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
     QuerySource::Inline(argv.filter.unwrap_or("."))
   }
   Run({
+    trace: parsed.contains("debug-trace"),
+    dump: parsed.contains("debug-dump-disasm"),
     query,
-    inputs: argv.inputs,
+    inputs: if argv.inputs.is_empty() {
+      [Stdin]
+    } else {
+      argv.inputs
+    },
     logs: parsed.contains("logs"),
     stream: parsed.contains("stream") || parsed.contains("stream-errors"),
     stream_errors: parsed.contains("stream-errors"),
@@ -160,7 +179,7 @@ async fn parse_cli(args : ArrayView[String]) -> CliParseResult {
 async fn read_query(source : QuerySource) -> String {
   match source {
     Inline(text) => text
-    File(path) => @fs.read_file(path).text()
+    File(path) => @fs.read_text(path)
   }
 }
 
@@ -195,52 +214,47 @@ priv suberror RenderError {
 }
 
 ///|
-async fn write_results(
-  results : Iter[Json],
-  raw_output : Bool,
-  compact_output : Bool,
-  join_output : Bool,
-  sort_keys : Bool,
-  indent : Int32?,
-  tab : Bool,
-  colors : Array[String]?,
-  ascii~ : Bool = false,
-  zero~ : Bool = false,
-  sequence~ : Bool = false,
-) -> Json? {
-  let mut last : Json? = None
-  for value in results {
-    if zero && !ascii && value is String(text) && text.contains("\u0000") {
-      raise RenderError(
-        "Cannot dump a string containing NUL with --raw-output0 option",
-      )
-    }
-    let rendered = render_result(
-      value,
-      raw_output && !ascii,
-      compact_output,
-      sort_keys,
-      indent,
-      tab,
-      colors,
+async fn Evaluation::write_result(self : Evaluation, value : Json) -> Unit {
+  let options = self.options
+  let raw = options.raw_output || options.join_output
+  if options.raw_zero &&
+    !options.ascii_output &&
+    value is String(text) &&
+    text.contains("\u0000") {
+    raise RenderError(
+      "Cannot dump a string containing NUL with --raw-output0 option",
     )
-    if sequence && !(raw_output && value is String(_)) {
-      @stdio.stdout.write("\u001e")
-    }
-    @stdio.stdout.write(if ascii { ascii_json(rendered) } else { rendered })
-    if zero {
-      @stdio.stdout.write("\u0000")
-    } else if !join_output {
-      @stdio.stdout.write("\n")
-    }
-    last = Some(value)
   }
-  last
+  let rendered = render_result(
+    value,
+    raw && !options.ascii_output,
+    options.compact_output,
+    options.sort_keys,
+    options.indent,
+    options.tab,
+    self.colors,
+  )
+  if options.sequence && !(raw && value is String(_)) {
+    @stdio.stdout.text.write("\u001e")
+  }
+  @stdio.stdout.text.write(
+    if options.ascii_output {
+      ascii_json(rendered)
+    } else {
+      rendered
+    },
+  )
+  if options.raw_zero {
+    @stdio.stdout.text.write("\u0000")
+  } else if !options.join_output {
+    @stdio.stdout.text.write("\n")
+  }
+  self.last = Some(value)
 }
 
 ///|
-fn status_for_results(values : Array[Json]) -> Int32 {
-  match values.last() {
+fn result_status(last : Json?) -> Int32 {
+  match last {
     None => 4
     Some(False | Null) => 1
     Some(_) => 0
@@ -249,21 +263,33 @@ fn status_for_results(values : Array[Json]) -> Int32 {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args is ["--version" | "-V"] {
-    @stdio.stdout.write("jq \{MODULE_VERSION}\n")
+  let args = @env.args()[1:]
+  if args is ["--version" | "-V"] {
+    @stdio.stdout.text.write("jq \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
   match parse_cli(args) {
+    Configuration =>
+      @stdio.stdout.text.write("MoonBit Wasm, tree-walking jq evaluator\n")
+    Tests(path) => {
+      let code = run_tests(path) catch {
+        err => {
+          @stdio.stderr.text.write("jq: \{err}\n")
+          2
+        }
+      }
+      if code != 0 {
+        @env.exit(code)
+      }
+    }
     Help => {
-      @stdio.stdout.write(metadata_help())
+      @stdio.stdout.text.write(metadata_help())
       return
     }
     Error(msg) => {
-      @stdio.stderr.write(msg)
+      @stdio.stderr.text.write(msg)
       if !msg.has_suffix("\n") {
-        @stdio.stderr.write("\n")
+        @stdio.stderr.text.write("\n")
       }
       @env.exit(2)
       return
@@ -271,11 +297,11 @@ pub async fn run_main() -> Unit {
     Run(options) => {
       let (palette, valid_colors) = parse_colors(@env.get_env_var("JQ_COLORS"))
       if !valid_colors {
-        @stdio.stderr.write("Failed to set $JQ_COLORS\n")
+        @stdio.stderr.text.write("Failed to set $JQ_COLORS\n")
       }
       let query_text = read_query(options.query) catch {
         err => {
-          @stdio.stderr.write("moonjq: \{err}\n")
+          @stdio.stderr.text.write("moonjq: \{err}\n")
           @env.exit(2)
           return
         }
@@ -292,7 +318,7 @@ pub async fn run_main() -> Unit {
         let linked = modules.link(program, directory, modules.main_scope())
         linked.scope.validate(linked.body) catch {
           @ast.Undefined(message, symbol, position, source) => {
-            @stdio.stderr.write(
+            @stdio.stderr.text.write(
               compile_diagnostic(
                 message,
                 symbol,
@@ -305,6 +331,9 @@ pub async fn run_main() -> Unit {
             return
           }
         }
+        if options.dump {
+          @stdio.stdout.text.write(linked.body.to_string() + "\n")
+        }
         (modules, linked)
       } catch {
         ModuleError(message) => {
@@ -313,18 +342,20 @@ pub async fn run_main() -> Unit {
           } else {
             "jq: error: "
           }
-          @stdio.stderr.write(prefix + message + "\n\njq: 1 compile error\n")
+          @stdio.stderr.text.write(
+            prefix + message + "\n\njq: 1 compile error\n",
+          )
           @env.exit(3)
           return
         }
         error => {
-          @stdio.stderr.write("moonjq: \{error}\n")
+          @stdio.stderr.text.write("moonjq: \{error}\n")
           @env.exit(3)
           return
         }
       }
       let cursor = InputCursor::new(options, @stdio.stdin, message => {
-        @stdio.stderr.write(message)
+        @stdio.stderr.text.write(message)
       })
       defer cursor.sources.close()
       try {
@@ -353,14 +384,7 @@ pub async fn run_main() -> Unit {
           return
         }
         if options.exit_status {
-          @env.exit(
-            status_for_results(
-              match state.last {
-                None => []
-                Some(value) => [value]
-              },
-            ),
-          )
+          @env.exit(result_status(state.last))
         }
       } catch {
         RenderError(message) => {
@@ -368,13 +392,13 @@ pub async fn run_main() -> Unit {
             Some(file) => "\{file}:\{cursor.sources.line}"
             None => "<unknown>"
           }
-          @stdio.stderr.write("jq: error (at \{location}): \{message}\n")
+          @stdio.stderr.text.write("jq: error (at \{location}): \{message}\n")
           @env.exit(5)
           return
         }
         @ast.InputError(message) => {
           let filename = cursor.sources.filename.unwrap_or("<stdin>")
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "jq: error (at \{filename}:\{cursor.sources.line}): " +
             message +
             "\n",
@@ -389,7 +413,7 @@ pub async fn run_main() -> Unit {
           return
         }
         StreamError(message, line, column) => {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "jq: parse error: " +
             message +
             " at line " +
@@ -410,13 +434,13 @@ pub async fn run_main() -> Unit {
           return
         }
         err => {
-          @stdio.stderr.write("moonjq: \{err}\n")
+          @stdio.stderr.text.write("moonjq: \{err}\n")
           @env.exit(
             if cursor.sources.status != 0 {
               cursor.sources.status
             } else {
               match err {
-                @json.ParseError::_ | @utf8.Malformed(_) => 4
+                @json.ParseError::_ | @utf8.Malformed::_ => 4
                 _ => 5
               }
             },

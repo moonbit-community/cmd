@@ -18,8 +18,8 @@ MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- resources \
 ```
 
 Artifacts use `ARTIFACT_ROOT/cli/COMMAND/COMMAND.wasm`. Select a subset with
-`--commands`, `--sizes` or `--timeout-ms`; defaults are the concrete profiles
-in `main.mbt`, not a second workload registry. A report directory must be fresh.
+`--commands`, `--sizes` or `--timeout-ms`. Each command and size must be unique.
+See `main.mbt` for defaults. A report directory must be fresh.
 
 ## Inputs and effect assertions
 
@@ -36,6 +36,9 @@ zero for diff and checks csplit's empty first fragment and complete second
 fragment. It does not claim ordinary edit/split coverage.
 
 `--distribution mixed-synthetic` selects deterministic mixed-width records.
+When combined with `--long-record true`, only the many-record recipes for
+diff and csplit use mixed widths. Single records stay ASCII. The result
+records the actual distribution and marks `single_record_control` separately.
 Byte profiles include NUL and invalid UTF-8; text profiles keep their explicit
 input constraints. Input generation is outside candidate observation. These
 public generated stress inputs have `blind_holdout: false` and are excluded
@@ -52,8 +55,10 @@ Sampled mode observes direct-child RSS and invocation-owned temporary logical
 and allocated disk use, with a 100 ms pause between samples. Observer execution
 adds to that interval. Sampled maxima are lower bounds; short allocations can
 be missed. First output is the first pipe read or named-file polling result,
-including process startup. Each sampled child has a deadline and is cancelled
-and reaped on timeout; arbitrary grandchildren are outside that guarantee.
+including process startup. Sampling stops when the direct child exits and
+stdout has drained. A timeout cancels and reaps the direct child. The report
+sets `timed_out` and leaves its exit status unavailable. This guarantee
+does not extend to arbitrary grandchildren.
 
 `--kernel-rss linux` uses GNU `/usr/bin/time -f %M`, retaining raw KiB data and
 converted bytes. It redirects output to files and has no per-row deadline or
@@ -76,10 +81,6 @@ profiles, records every completed profile and preserves failures. The
 exported reference uses host libraries, so resource observations do not replace
 sealed-container upstream comparison.
 
-The October 2026 literal-planner launcher and its command-specific synthetic
-distributions are retired. Their implementation and dated observations remain
-in Git; private search regressions and real-source timing workloads remain active.
-
 `performance` invokes the single schema-3 `benchmark/real.json` engine, using
 the complete pinned sources in `fixtures/benchmark/real-sources.json`.
 Authoritative workload/source counts and the two-window statistical gates are
@@ -88,8 +89,3 @@ in [the benchmark guide](../benchmark/README.md) and
 timing panels or separate command timing pipelines. The wrapper prepares
 sources through the internal corpus tool; local timing requires
 `CMD_BENCH_CORPUS_ROOT`.
-
-Historical observer experiments, including their failed stability gates,
-remain in Git checkpoint `8c4efe2`. Their source and dated outcomes are not an
-active execution path or current acceptance evidence. Resource observations,
-finite correctness, timing and publication retain independent scopes.

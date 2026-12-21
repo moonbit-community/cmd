@@ -1,29 +1,29 @@
 ///|
-async fn check_chmod_policy(root : String, failures : Array[String]) -> Unit {
-  let fixture_rel = "tests/fixtures/policy/chmod-runner-fixture"
-  let fixture = root_path(root, fixture_rel)
-  @fs.write_file(fixture, b"policy-mode\n")
-  defer (@fs.remove(fixture) catch { _ => () })
-  let result = moon_run(root, "read-workspace.json", "chmod", [
-    "600", fixture_rel,
-  ]) catch {
-    err => {
-      failures.push("chmod: policy invocation failed: \{err}")
-      return
-    }
+async fn check_chmod_policy(run : PolicyRun, failures : Array[String]) -> Unit {
+  let fixture = root_path(run.work, "chmod-runner-fixture")
+  @fs.write_binary(fixture, b"policy-mode\n")
+  if @platform.permission_mutation_supported() {
+    @fs.chmod(fixture, 0o640)
   }
-  record(
+  let result = run.invoke("read-workspace.json", "chmod", ["600", fixture])
+  record_result(
     result.status != 0,
     "chmod: read-only policy must deny mutation",
     failures,
   )
-  record(
-    @fs.read_file(fixture).text() == "policy-mode\n",
+  record_result(
+    @fs.read_text(fixture) == "policy-mode\n",
     "chmod: denial changed fixture contents",
     failures,
   )
-  if !@platform.permission_mutation_supported() {
-    record(
+  if @platform.permission_mutation_supported() {
+    record_result(
+      filesystem_mode(fixture).0 == 0o640,
+      "chmod: denial changed fixture mode",
+      failures,
+    )
+  } else {
+    record_result(
       @harness.contains_bytes(result.stderr, "unsupported capability"),
       "chmod: Windows must return stable unsupported capability",
       failures,

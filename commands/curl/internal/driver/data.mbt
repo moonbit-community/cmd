@@ -1,5 +1,6 @@
 ///|
 priv struct RequestData {
+  groups : Array[Options]
   mut post : @buffer.Buffer?
   mut query : @buffer.Buffer?
   mut range : @download.ByteRange?
@@ -7,7 +8,7 @@ priv struct RequestData {
 
 ///|
 fn RequestData::new() -> RequestData {
-  { post: None, query: None, range: None, }
+  { groups: [], post: None, query: None, range: None, }
 }
 
 ///|
@@ -66,9 +67,9 @@ priv suberror DataReadError {
 async fn read_data_file(path : String) -> Bytes {
   try {
     if path == "-" {
-      @stdio.stdin.read_all().binary()
+      @stdio.stdin.read_all()
     } else {
-      @fs.read_file(path).binary()
+      @fs.read_binary(path)
     }
   } catch {
     _ => raise DataReadError(path)

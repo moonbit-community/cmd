@@ -7,85 +7,95 @@ fn parse_tabs(values : Array[String]) -> TabStops raise TabError {
 }
 
 ///|
-fn expand_bytes(
-  data : Bytes,
-  initial_only : Bool,
-  stops : TabStops,
-  profile~ : @textwidth.Profile = CBytes,
-) -> Bytes raise TabError {
-  let output : Array[Byte] = []
-  let mut column = 0L
-  let mut seen_nonblank = false
-  for i = 0; i < data.length(); {
-    let (ch, len) = profile.next(data[:], i)
-    let raw = data[i:i + len]
-    let byte = raw[0]
-    if byte == b'\n' {
-      output.push(byte)
-      column = 0
-      seen_nonblank = false
-    } else if byte == b'\t' && (!initial_only || !seen_nonblank) {
-      match stops.next(column) {
-        Some(stop) => {
-          for current = column; current < stop; current = current + 1 {
-            output.push(b' ')
-          }
-          column = stop
-        }
-        None => {
-          output.push(b' ')
-          column += 1
-        }
-      }
-    } else if byte == b'\b' {
-      output.push(byte)
-      if column > 0 {
-        column -= 1
-      }
-      seen_nonblank = true
-    } else {
-      for b in raw {
-        output.push(b)
-      }
-      if byte != b'\x00' {
-        let width = if profile == CBytes {
-          1L
-        } else {
-          @textwidth.cells(ch, fallback=1).to_int64()
-        }
-        if 9223372036854775807L - column < width {
-          raise TabError("input line is too long")
-        }
-        column += width
-      }
-      if !@textwidth.is_blank(ch) {
-        seen_nonblank = true
-      }
-    }
-    continue i + len
-  }
-  Bytes::from_array(output)
+priv struct Expansion {
+  stops : TabStops
+  initial_only : Bool
+  profile : @textwidth.Profile
+  mut column : Int64
+  mut convert : Bool
 }
 
 ///|
-async fn read_input(path : String) -> Bytes {
-  if path == "-" {
-    @stdio.stdin.read_all()
-  } else {
-    @fs.read_binary(path)
+/// Advance over the literal span before the next tab that needs expansion.
+fn Expansion::next_tab(
+  self : Expansion,
+  data : BytesView,
+  start : Int32,
+) -> Int32 raise TabError {
+  for i = start; self.convert && i < data.length(); {
+    if data[i] == b'\t' {
+      return i
+    }
+    let (ch, len) = self.profile.next(data, i)
+    if self.initial_only && !@textwidth.is_blank(ch) {
+      self.convert = false
+      break
+    }
+    if ch is Some('\b') {
+      self.column = (self.column - 1).max(0)
+    } else {
+      let width = if self.profile == CBytes && ch != Some('\u0000') {
+        1L
+      } else {
+        @textwidth.cells(ch, fallback=1).to_int64()
+      }
+      if self.column > @int64.MAX_VALUE - width {
+        raise @textwidth.TabError("input line is too long")
+      }
+      self.column += width
+    }
+    continue i + len
+  }
+  data.length()
+}
+
+///|
+async fn Expansion::copy(
+  self : Expansion,
+  reader : &@io.BinaryReader,
+  writer : &@io.BinaryWriter,
+) -> Unit {
+  let records = @stream.RecordReader::from_binary(reader)
+  let out = @buffer.Buffer()
+  while records.next_batch() is Some(batch) {
+    while batch.next() is Some(line) {
+      let data = line.data
+      for i = 0; i < data.length(); {
+        let tab = self.next_tab(data, i)
+        out.write_bytesview(data[i:tab])
+        if tab == data.length() {
+          break
+        }
+        let stop = self.stops.next(self.column).unwrap_or(self.column + 1)
+        while self.column < stop {
+          if out.length() >= @stream.chunk_size {
+            @stream.flush_binary(writer, out)
+          }
+          out.write_byte(b' ')
+          self.column += 1
+        }
+        continue tab + 1
+      }
+      if line.terminated {
+        out.write_byte(b'\n')
+        self.column = 0
+        self.convert = true
+      }
+    }
+    @stream.flush_binary(writer, out)
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("expand \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("expand: \{message}: '\{option}'\n")
+  let parsed = @args.parse(argv, option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("expand", error))
       @env.exit(1)
       return
     }
@@ -101,34 +111,37 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  let sources = if parsed.operands.is_empty() {
-    ["-"][:]
-  } else {
-    parsed.operands
+  let state : Expansion = {
+    stops,
+    initial_only: parsed.contains("initial"),
+    profile: @textwidth.current(),
+    column: 0L,
+    convert: true,
   }
-  let profile = @textwidth.current()
+  let sources = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
   let mut failed = false
   for path in sources {
-    let data = read_input(path) catch {
-      err => {
-        @stdio.stderr.text.write("expand: \{path}: \{err}\n")
-        failed = true
-        continue
+    try {
+      if path == "-" {
+        state.copy(@stdio.stdin, @stdio.stdout)
+      } else {
+        let file = @fs.open(path, mode=ReadOnly)
+        defer file.close()
+        state.copy(file, @stdio.stdout)
       }
-    }
-    let expanded = expand_bytes(
-      data,
-      parsed.contains("initial"),
-      stops,
-      profile~,
-    ) catch {
-      TabError(message) => {
+    } catch {
+      @textwidth.TabError(message) => {
         @stdio.stderr.text.write("expand: \{message}\n")
         @env.exit(1)
         return
       }
+      error => {
+        @stdio.stderr.text.write(
+          "expand: \{path}: \{@stream.transport_cause(error)}\n",
+        )
+        failed = true
+      }
     }
-    @stdio.stdout.write(expanded)
   }
   if failed {
     @env.exit(1)

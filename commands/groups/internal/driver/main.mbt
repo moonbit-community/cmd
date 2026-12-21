@@ -1,15 +1,23 @@
 ///|
 async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
-  if parsed.contains("help") {
+  let (flags, operands) = @args.parse_gnu_flags(
+    @env.args()[1:],
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    stop=["help", "version"],
+  ) catch {
+    Failure(message) =>
+      raise Failure(message + "\nTry 'groups --help' for more information.")
+  }
+  if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if parsed.contains("version") {
+  if flags.contains("version") {
     @stdio.stdout.text.write("groups \{MODULE_VERSION}\n")
     return
   }
-  if parsed.operands.is_empty() {
+  if operands.is_empty() {
     let cred = @procfs.credentials()
     let names = @procfs.local_names(Group, cred.groups)
     @stdio.stdout.text.write(names.join(" ") + "\n")
@@ -17,10 +25,14 @@ async fn run() -> Unit {
   }
   let accounts = @procfs.LocalAccounts::open()
   let mut failed = false
-  for operand in parsed.operands {
+  for operand in operands {
     try {
       guard accounts.user(operand) is Some(user) else {
-        raise Failure::Failure(@quoting.locale_word(operand) + ": no such user")
+        @stdio.stderr.text.write(
+          "groups: " + @quoting.locale_word(operand) + ": no such user\n",
+        )
+        failed = true
+        continue
       }
       let fields = accounts.group_ids(user)
       for i, gid in fields {
@@ -51,10 +63,6 @@ async fn run() -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("groups: \{message}: '\{option}'\n")
-      @env.exit(1)
-    }
     Failure::Failure(message) => {
       @stdio.stderr.text.write("groups: \{message}\n")
       @env.exit(1)

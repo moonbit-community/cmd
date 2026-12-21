@@ -2,14 +2,17 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: kill -l SIGNAL\nTranslate the portable HUP, INT and TERM signals.\n  -l, --list  Translate a supported POSIX signal name or number.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: kill [-l [SIGNAL] | -L]\nTranslate signals on Linux and macOS.\n  -l, --list  List signals or translate a name or number.\n  -h, --help      Show this help.\n      --version   Show the kill package version.\n  -V              Show the procps-ng compatibility version when used alone.\n  -L, --table  Display numbered Linux signals.\n  -s, --signal and -q, --queue require arbitrary PID signal delivery.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("list", short='l'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("list", short='l'),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='V', repeatable=false),
+    @args.option("signal", short='s'),
+    @args.option("queue", short='q'),
+    @args.flag("table", short='L'),
   ]
 }

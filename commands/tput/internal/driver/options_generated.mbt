@@ -2,18 +2,18 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tput [OPTIONS] CAPABILITY [ARG ...] [CAPABILITY ...]\n       tput [OPTIONS] -S\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n  -S  Read capability commands from standard input.\n  -V  Print the emulated ncurses version.\n  -v  Warn about missing or extra capability parameters.\n  -x  Clear the screen while keeping scrollback.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: tput [OPTIONS] CAPABILITY [ARG ...] [CAPABILITY ...]\n       tput [OPTIONS] -S\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n  -S  Read capability commands from standard input.\n  -V  Print the emulated ncurses version.\n  -v  Warn about missing or extra capability parameters.\n  -x  Clear the screen while keeping scrollback.\n      --help      display this help and exit\n      --version   Print the package version.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("terminal", short='T'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
-    @cli.flag("batch", short='S'),
-    @cli.flag("curses-version", short='V'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("keep-scrollback", short='x'),
+    @args.option("terminal", short='T'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
+    @args.flag("batch", short='S'),
+    @args.flag("curses-version", short='V'),
+    @args.flag("verbose", short='v'),
+    @args.flag("keep-scrollback", short='x'),
   ]
 }

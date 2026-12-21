@@ -1,15 +1,14 @@
 ///|
 test "POSIX option processing stops at the first user operand" {
-  guard arguments(["-a", "person", "-Z"], posix=true) is Report(flags, operands) else {
+  guard arguments(["-a", "person", "-Z"], posix=true)
+    is Report(Full, names=false, real=false, zero=false, operands) else {
     fail("expected a report request")
   }
-  assert_true(flags.contains("compatibility"))
   assert_eq(operands, ["person", "-Z"])
   guard arguments(["--", "--context", "-g"], posix=false)
-    is Report(flags, operands) else {
+    is Report(Full, names=false, real=false, zero=false, operands) else {
     fail("expected literal operands")
   }
-  assert_true(flags.is_empty())
   assert_eq(operands, ["--context", "-g"])
 }
 

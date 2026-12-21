@@ -80,9 +80,16 @@ fn parse(text : String) -> Array[Mount] raise {
 }
 
 ///|
+fn Mount::covers(self : Mount, path : String) -> Bool {
+  self.target == "/" ||
+  self.target == path ||
+  (path.has_prefix(self.target) && path.get(self.target.length()) == Some('/'))
+}
+
+///|
 fn locate(mounts : ArrayView[Mount], path : String) -> Mount raise {
-  let roots = mounts.filter(m => m.target == "/")
-  guard roots is [root] else {
+  let roots = mounts.iter().filter(m => m.target == "/")
+  guard roots.next() is Some(root) && roots.next() is None else {
     raise Failure("ambiguous or missing root mount")
   }
   let mut current = root
@@ -93,7 +100,7 @@ fn locate(mounts : ArrayView[Mount], path : String) -> Mount raise {
     for mount in mounts {
       if mount.parent != current.id ||
         mount.id == current.id ||
-        !(path == mount.target || path.has_prefix(mount.target + "/")) {
+        !mount.covers(path) {
         continue
       }
       match next {
@@ -141,11 +148,7 @@ fn display_mount(mounts : ArrayView[Mount], path : String) -> Mount raise {
   // differs, it selects the last visible mount with the operand's device.
   let mut best : Mount? = None
   for mount in mounts {
-    guard mount.target == "/" ||
-      path == mount.target ||
-      path.has_prefix(mount.target + "/") else {
-      continue
-    }
+    guard mount.covers(path) else { continue }
     if best is Some(previous) &&
       (
         (!previous.dummy() && mount.dummy()) ||
@@ -173,6 +176,11 @@ fn display_mount(mounts : ArrayView[Mount], path : String) -> Mount raise {
 pub async fn table(
   fields : ArrayView[Column],
   paths : ArrayView[String],
+  included~ : Array[String],
+  exclude~ : Array[String],
+  all~ : Bool,
+  local_only~ : Bool,
+  total~ : Bool,
 ) -> String {
   guard @async.platform is Linux else {
     raise Failure("mount information requires Linux procfs")
@@ -186,17 +194,26 @@ pub async fn table(
       File => "File"
     }
   })
-  let widths = fields.map(field => {
-    match field {
-      Source => 14
-      Type => 4
-      Target => 10
-      File => 4
+  let widths = header.map(label => label.length())
+  for i, field in fields {
+    if field is Source {
+      widths[i] = 14
     }
-  })
+  }
   let rows = [header]
-  for path in paths {
-    let mount = display_mount(mounts, @fs.realpath(path))
+  fn add(mount : Mount, path : String) -> Unit raise {
+    if (!included.is_empty() && !included.contains(mount.kind)) ||
+      exclude.contains(mount.kind) ||
+      (
+        local_only &&
+        (
+          mount.source.contains(":") ||
+          mount.source.has_prefix("//") ||
+          mount.kind is ("nfs" | "nfs4" | "cifs" | "smb3")
+        )
+      ) {
+      return
+    }
     let row = fields.map(field => {
       match field {
         Source => mount.source
@@ -212,6 +229,35 @@ pub async fn table(
       widths[i] = widths[i].max(cell.length())
     }
     rows.push(row)
+  }
+  if paths.is_empty() {
+    let seen : Set[String] = Set([])
+    for mount in mounts {
+      if !all {
+        if mount.dummy() || seen.contains(mount.device) {
+          continue
+        }
+        seen.insert(mount.device)
+      }
+      add(mount, "-")
+    }
+  } else {
+    for path in paths {
+      add(display_mount(mounts, @fs.realpath(path)), path)
+    }
+  }
+  guard rows.length() > 1 else { raise Failure("no file systems processed") }
+  if total {
+    let has_source = fields.any(field => field is Source)
+    rows.push(
+      fields.map(field => {
+        match field {
+          Source => "total"
+          Target if !has_source => "total"
+          _ => "-"
+        }
+      }),
+    )
   }
   let output = StringBuilder()
   for row in rows {

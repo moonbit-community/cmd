@@ -35,7 +35,7 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "which 0.1.9\n",
+      "expected_stdout_text": "which 0.1.11\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],
@@ -501,7 +501,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "which: unknown option: 'unknown\noption'\n",
+      "expected_stderr_text": "which: unknown option: 'unknown\noption'\nTry 'which --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -519,7 +519,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "which: unknown option: 'unknown-option'\n",
+      "expected_stderr_text": "which: unknown option: 'unknown-option'\nTry 'which --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     }
   ]

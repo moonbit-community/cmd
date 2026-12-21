@@ -19,13 +19,12 @@ async fn non_directory_parent(path : String) -> Bool noraise {
     @path.Path(trimmed.to_owned())
   }
   while parent.0 != "" {
-    let kind = Some(@binary_fs.kind(parent.0, follow_symlink=true)) catch {
-      @binary_error.OsError(NotFound, ..) => None
-      @binary_error.OsError(NotDirectory, ..) => return true
+    try @fs.kind(parent.0) catch {
+      @os_error.OsError(NotFound, ..) => ()
+      @os_error.OsError(NotDirectory, ..) => return true
       _ => return false
-    }
-    if kind is Some(existing) {
-      return !(existing is Directory)
+    } noraise {
+      kind => return !(kind is Directory)
     }
     let next = parent.dirname()
     if next == parent {

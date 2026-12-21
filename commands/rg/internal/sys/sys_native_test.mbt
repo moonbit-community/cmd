@@ -9,7 +9,7 @@ test "native: process info" {
 ///|
 async test "native: run_command" {
   let root = @fs.tmpdir(prefix="rg-original-process-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let output = @sys.run_command("moon", fixture_args(root, "status"))
   assert_eq(output.status, 3)
   assert_eq(output.stdout, b"out\n")
@@ -39,7 +39,7 @@ async test "native: run_command" {
 ///|
 async test "native: Process streams output and can stop early" {
   let root = @fs.tmpdir(prefix="rg-original-early-close-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let child = @sys.Process::spawn("moon", fixture_args(root, "stream"))
   let chunk = FixedArray::make(8, b'\x00')
   assert_true(child.read(chunk, 0, 8) > 0)

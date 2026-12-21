@@ -8,11 +8,7 @@ pub fn RecordMatcher::count_records(
   data : BytesView,
   separator : Byte,
 ) -> (Int32, Int32)? {
-  if self.dfa is Uninitialized {
-    self.dfa = engine_cache(RecordDfa::new(self.pattern))
-  }
-  guard self.dfa is Ready(dfa) else { return None }
-  let required = self.pattern.required_literal
+  guard self.record_dfa() is Ready(dfa) else { return None }
   let delimiter = Bytes::from_array([separator])
   let mut position = 0
   let mut records = 0
@@ -20,19 +16,15 @@ pub fn RecordMatcher::count_records(
   while data[position:].find(delimiter) is Some(relative) {
     let end = position + relative
     let record = data[position:end]
-    let selected = if required.length() >= 2 && record.find(required) is None {
-      Some(false)
-    } else if required.is_empty() && relative >= 256 {
-      dfa.matches_accelerated(record)
-    } else {
-      dfa.matches(record)
-    }
-    guard selected is Some(selected) else {
-      self.dfa = Disabled
-      return None
-    }
-    if selected {
-      matched += 1
+    if !self.pattern.missing_literal(record) {
+      match dfa.select(record) {
+        Some(true) => matched += 1
+        Some(false) => ()
+        None => {
+          self.dfa = Disabled
+          return None
+        }
+      }
     }
     records += 1
     position = end + 1

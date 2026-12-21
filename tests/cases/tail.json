@@ -21,9 +21,13 @@
       ],
       "timeout_ms": 45000,
       "coverage": [
-        "follow-name"
+        "follow-name",
+        "follow",
+        "retry",
+        "max-unchanged-stats",
+        "debug"
       ],
-      "source_version": "GNU coreutils tail -F. Line-by-line child observations synchronize each rotation and verify unread offsets."
+      "source_version": "GNU Coreutils 9.11 polling with synchronized rotation, truncation and writer exit"
     },
     {
       "command": "tail",
@@ -142,7 +146,7 @@
       "expected_stdout_text": "",
       "expected_files": [],
       "source_version": "Issue #22: ordinary usage failure status corrected to the fixed command baseline; capability refusals remain separate.",
-      "expected_stderr_text": "tail: invalid sleep interval: '-1'\n"
+      "expected_stderr_text": "tail: invalid number of seconds: '-1'\n"
     },
     {
       "id": "compat-tail-infinite-interval",
@@ -153,14 +157,14 @@
       ],
       "files": [],
       "environment": {},
-      "expected_status": 1,
+      "expected_status": 0,
       "normalizations": [],
       "comparison": "contract",
       "stdin_text": "",
       "expected_stdout_text": "",
       "expected_files": [],
-      "source_version": "Issue #22: ordinary usage failure status corrected to the fixed command baseline; capability refusals remain separate.",
-      "expected_stderr_text": "tail: invalid sleep interval: 'inf'\n"
+      "source_version": "GNU Coreutils 9.11 accepts infinite sleep intervals without following",
+      "expected_stderr_text": ""
     },
     {
       "id": "compat-tail-follow-name-boundary",
@@ -254,7 +258,7 @@
         "help"
       ],
       "source_version": "workspace cli/tail@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: tail [-fFz] [-qv] [-s SEC] [-n NUM|-c NUM] [FILE...]\n  -F  follow regular files by name and retry on Linux and macOS\n  -z, --zero-terminated  use NUL as the record delimiter\nStreamed last-N selection retains selected records, including an unfinished final record.\n  -q, --quiet, --silent  Suppress file headers.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: tail [OPTION]... [FILE]...\n  -c, --bytes=NUM           Select the last NUM bytes.\n      --debug               Report the active follow implementation.\n  -f, --follow[=MODE]       Follow by descriptor (default) or name.\n  -F                        Follow by name and retry missing files.\n  -n, --lines=NUM           Select the last NUM records (default 10).\n      --max-unchanged-stats=N  Recheck a name after N unchanged polls (default 5).\n      --pid=PID             Stop after all specified writers exit (Linux procfs).\n  -q, --quiet, --silent     Suppress file headers.\n      --retry               Retry inaccessible files when following.\n  -s, --sleep-interval=SEC  Wait SEC between polls (default 1).\n  -v, --verbose             Always print file headers.\n  -z, --zero-terminated     Use NUL as the record delimiter.\n      --help                Display this help and exit.\n      --version             Display the package version.\n\nUse +NUM to start at record or byte NUM. Counts accept b, kB, K, KiB and larger units.\nName following polls regular files on Linux and macOS. Standard input ends at EOF.\n",
       "expected_stderr_text": ""
     },
     {
@@ -273,7 +277,7 @@
         "version"
       ],
       "source_version": "workspace cli/tail@0.2.5 metadata contract",
-      "expected_stdout_text": "tail 0.2.11\n",
+      "expected_stdout_text": "tail 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -647,7 +651,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "tail: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "tail: unrecognized option '--issue22-unknown'\nTry 'tail --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -673,7 +677,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "tail: option requires a value: 'sleep-interval'\n",
+      "expected_stderr_text": "tail: option '--sleep-interval' requires an argument\nTry 'tail --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_stderr_contains": "option",
@@ -747,6 +751,957 @@
         "quiet",
         "verbose"
       ]
+    },
+    {
+      "id": "upstream-tail-pid-ignored",
+      "command": "tail",
+      "args": [
+        "--pid=1",
+        "--pid=2",
+        "-n2"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "c\nd\n",
+      "expected_stderr_text": "tail: warning: PID ignored; --pid=PID is useful only when following\n"
+    },
+    {
+      "id": "upstream-tail-unused-watch-order",
+      "command": "tail",
+      "args": [
+        "--pid=0",
+        "--retry",
+        "--debug",
+        "-n0",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "pid",
+        "debug",
+        "retry"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: warning: --retry ignored; --retry is useful only when following\ntail: warning: PID ignored; --pid=PID is useful only when following\n"
+    },
+    {
+      "id": "upstream-tail-pid-invalid",
+      "command": "tail",
+      "args": [
+        "--pid=-1"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid PID: '-1'\n"
+    },
+    {
+      "id": "upstream-tail-pid-before-help",
+      "command": "tail",
+      "args": [
+        "--pid=12K",
+        "--help"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid PID: '12K'\n"
+    },
+    {
+      "id": "upstream-tail-max-before-follow",
+      "command": "tail",
+      "args": [
+        "--max-unchanged-stats=nan",
+        "-F"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "max-unchanged-stats"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid maximum number of unchanged stats between opens: 'nan'\n"
+    },
+    {
+      "id": "upstream-tail-max-no-follow",
+      "command": "tail",
+      "args": [
+        "--max-unchanged-stats",
+        "0",
+        "--debug",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "max-unchanged-stats",
+        "debug"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-debug-no-files",
+      "command": "tail",
+      "args": [
+        "--debug",
+        "--follow=descriptor",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "debug",
+        "follow"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: cannot open 'missing' for reading: No such file or directory\ntail: using polling mode\ntail: no files remaining\n"
+    },
+    {
+      "id": "upstream-tail-follow-name-missing",
+      "command": "tail",
+      "args": [
+        "--follow=na",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: cannot open 'missing' for reading: No such file or directory\ntail: no files remaining\n"
+    },
+    {
+      "id": "upstream-tail-follow-mode",
+      "command": "tail",
+      "args": [
+        "--follow=bad"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid argument 'bad' for '--follow'\nValid arguments are:\n  - 'descriptor'\n  - 'name'\nTry 'tail --help' for more information.\n"
+    },
+    {
+      "id": "upstream-tail-follow-name-stdin",
+      "command": "tail",
+      "args": [
+        "--follow=name",
+        "--retry"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "retry",
+        "follow"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: cannot follow '-' by name\n"
+    },
+    {
+      "id": "upstream-tail-follow-mode-short",
+      "command": "tail",
+      "args": [
+        "--follow=d",
+        "-n2"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow"
+      ],
+      "source_version": "MoonX follows piped stdin only through EOF",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "c\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-descriptor-after-name",
+      "command": "tail",
+      "args": [
+        "-Ff",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow-name",
+        "follow-descriptor"
+      ],
+      "source_version": "MoonX follows piped stdin only through EOF",
+      "oracle": false,
+      "expected_status": 0,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": "tail: warning: --retry only effective for the initial open\n"
+    },
+    {
+      "id": "upstream-tail-missing-multi",
+      "command": "tail",
+      "args": [
+        "missing",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "==> log <==\na\nb\nc\nd\n",
+      "expected_stderr_text": "tail: cannot open 'missing' for reading: No such file or directory\n"
+    },
+    {
+      "id": "upstream-tail-zero-verbose",
+      "command": "tail",
+      "args": [
+        "-v",
+        "-n0",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "lines",
+        "verbose"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-signed-lines",
+      "command": "tail",
+      "args": [
+        "--lines=-2"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "lines"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "c\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-signed-bytes",
+      "command": "tail",
+      "args": [
+        "-c-3",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "bytes"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-sticky-start",
+      "command": "tail",
+      "args": [
+        "-n+2",
+        "-c3",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "lines",
+        "bytes"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "b\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-counts-in-order",
+      "command": "tail",
+      "args": [
+        "-nbad",
+        "-n1",
+        "--unknown"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "lines"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid number of lines: 'bad'\n"
+    },
+    {
+      "id": "upstream-tail-bytes-suffix-bad",
+      "command": "tail",
+      "args": [
+        "--bytes=-2XB"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "bytes"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid number of bytes: '2XB'\n"
+    },
+    {
+      "id": "upstream-tail-binary-origin",
+      "command": "tail",
+      "args": [
+        "-c+1KiB"
+      ],
+      "files": [],
+      "stdin_text": "...............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................OK",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "bytes"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "OK",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-decimal-origin",
+      "command": "tail",
+      "args": [
+        "-c+1kB"
+      ],
+      "files": [],
+      "stdin_text": ".......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................OK",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "bytes"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "OK",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-saturate",
+      "command": "tail",
+      "args": [
+        "-n999999999999999999999Q",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "lines"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "a\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-short-count",
+      "command": "tail",
+      "args": [
+        "-2",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "c\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-short-count-origin",
+      "command": "tail",
+      "args": [
+        "+2c",
+        "--",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC",
+        "_POSIX2_VERSION": "200809"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "\nb\nc\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-short-count-invalid",
+      "command": "tail",
+      "args": [
+        "-2",
+        "-q"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: option used in invalid context -- 2\n"
+    },
+    {
+      "id": "upstream-tail-abbreviations",
+      "command": "tail",
+      "args": [
+        "--lin=2",
+        "--max-u=1",
+        "--deb"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "lines",
+        "max-unchanged-stats",
+        "debug"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "c\nd\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-posix-filename",
+      "command": "tail",
+      "args": [
+        "+2"
+      ],
+      "files": [
+        {
+          "path": "+2",
+          "content_text": "operand\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "_POSIX2_VERSION": "200112"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "operand\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-hex-interval",
+      "command": "tail",
+      "args": [
+        "-s0x1p-3",
+        "-n1"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "sleep-interval"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-pid-overflow",
+      "command": "tail",
+      "args": [
+        "--pid=2147483648"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid PID: '2147483648': Value too large for defined data type\n"
+    },
+    {
+      "id": "upstream-tail-max-negative",
+      "command": "tail",
+      "args": [
+        "--max-unchanged-stats=-1"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "max-unchanged-stats"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: invalid maximum number of unchanged stats between opens: '-1': Value too large for defined data type\n"
+    },
+    {
+      "id": "upstream-tail-pid-exit",
+      "command": "tail",
+      "args": [
+        "-s0.01",
+        "-f",
+        "--pid=2147483647",
+        "-n1",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow-descriptor",
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-pid-retry-exit",
+      "command": "tail",
+      "args": [
+        "--pid=2147483647",
+        "--follow=name",
+        "--retry",
+        "--debug",
+        "-s.01",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow",
+        "retry",
+        "debug",
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: cannot open 'missing' for reading: No such file or directory\ntail: using polling mode\n"
+    },
+    {
+      "id": "upstream-tail-pid-stops-names",
+      "command": "tail",
+      "args": [
+        "-F",
+        "-s.01",
+        "--pid=2147483647",
+        "--pid=2147483646",
+        "-c2",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "a\nb\nc\nd\n"
+        }
+      ],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow-name",
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "d\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-tail-pid-stops-descriptor-retry",
+      "command": "tail",
+      "args": [
+        "--retry",
+        "-f",
+        "--pid=2147483646",
+        "-s.01",
+        "missing"
+      ],
+      "files": [],
+      "stdin_text": "a\nb\nc\nd\n",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "follow-descriptor",
+        "retry",
+        "pid"
+      ],
+      "source_version": "GNU Coreutils 9.11",
+      "oracle": true,
+      "host_platforms": [
+        "linux"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: warning: --retry only effective for the initial open\ntail: cannot open 'missing' for reading: No such file or directory\n"
+    },
+    {
+      "id": "moonx-tail-pid-capability",
+      "command": "tail",
+      "args": [
+        "--pid=1",
+        "-f",
+        "log"
+      ],
+      "files": [
+        {
+          "path": "log",
+          "content_text": "data"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "coverage": [
+        "pid",
+        "follow-descriptor"
+      ],
+      "oracle": false,
+      "source_version": "MoonX process visibility",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "tail: --pid requires Linux procfs when following\n"
     }
   ]
 }

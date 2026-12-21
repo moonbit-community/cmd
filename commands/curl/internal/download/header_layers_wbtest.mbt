@@ -6,7 +6,7 @@ async test "Cookie jar and explicit header remain separate across redirects" {
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
       group.add_defer(() => server.close())
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
+        server.run_forever(connection => {
           let buffer = Buffer()
           while true {
             let byte = connection.read_exactly(1)
@@ -23,11 +23,11 @@ async test "Cookie jar and explicit header remain separate across redirects" {
           let response = if request.has_prefix("GET /same ") {
             "HTTP/1.1 302 Found\r\nLocation: /cross\r\n"
           } else if request.has_prefix("GET /cross ") {
-            "HTTP/1.1 302 Found\r\nLocation: http://localhost:\{server.addr.port()}/end\r\n"
+            "HTTP/1.1 302 Found\r\nLocation: http://localhost:\{server.local_addr().port}/end\r\n"
           } else {
             "HTTP/1.1 200 OK\r\n"
           }
-          connection.write(
+          @io.Utf8Writer(connection).write(
             response + "Content-Length: 0\r\nConnection: close\r\n\r\n",
           )
         })
@@ -39,7 +39,7 @@ async test "Cookie jar and explicit header remain separate across redirects" {
 
       requests.clear()
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/same",
+        "http://127.0.0.1:\{server.local_addr().port}/same",
         DiscardOutput,
         options(
           headers=[@netops.http_header("cOoKiE", "sid=explicit")],

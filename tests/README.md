@@ -1,5 +1,7 @@
 # Command validation
 
+Native observers use `core/async`. The test launcher takes ownership of the child ends of shared pipes. Admission checks treat production imports of either async process or shell package as process access, including aliased imports. Test-only imports stay outside that check.
+
 Use `MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- COMMAND`.
 Keep the current PATH toolchain. CI installs MoonBit and its matching core through
 the official Unix/PowerShell installers in `.github/actions/setup-moonbit`, with
@@ -7,14 +9,21 @@ bounded retries for installer and archive downloads. Setup does not require Nu o
 GitHub release assets. The entry discovers the workspace and resolves
 its arguments from that root. Moon commands sharing a build directory run
 serially. Product acceptance targets Wasm; Native is only for test tools.
-All command packages declare Wasm only. The Native tools also use
-`core/platform` and `core/gzipops`; these two shared packages retain both targets.
-The Native harness uses `moonbitlang/core/env` for exit statuses and
-`moonbitlang/x@0.5.9` for path and cryptography APIs.
+All command packages declare Wasm only. The [core package notes](../core/README.md#notes)
+list the packages shared with Native tools. Native filesystem observations use
+Unix timestamps on all three platforms.
+The Native harness uses `moonbitlang/core/env` for exit statuses,
+`moonbitlang/core/path` for paths and `moonbitlang/x/crypto` for digests.
 
-The jq filter package runs all 28 frozen adapter records, including the 3,000-member stable-order input. The public jq engine runs the 57 frozen evaluation records. The jqlog process cases exercise JSONL file input, output before EOF and errors after earlier records.
+The public jq engine runs all 57 frozen evaluation records and the 28 adapter records, including the 3,000-member stable-order input. The jqlog process cases exercise JSONL file input, output before EOF and errors after earlier records.
 
 When metadata and contract suites run together, plain help and version fixtures share a process observation. Each case still checks its own expected bytes and retains its own result. Cases with a custom environment, input or working directory run separately. A large stable stdout can be pinned by its raw SHA-256 digest.
+
+Fixture entries are created in declaration order. Temporary input files use buffered writes and close before the case starts. Windows contract cases share one
+PowerShell process for fixed UTC timestamps and wait for each update. The Linux
+comparison writes separate candidate and upstream files from the same decoded
+literal bytes and sets matching timestamps in one call. Text containing workspace
+paths expands separately for each root. Explicit per-file delays retain their order.
 
 ## Commands
 
@@ -29,21 +38,31 @@ When metadata and contract suites run together, plain help and version fixtures 
 | `functional` | Run applicable workspace assertions and verify complete results |
 | `oracle --image sha256:ID` | Prepare and verify the immutable Linux oracle |
 | `published` | Validate independent exact published coordinates and expectations |
-| `corpus`, `benchmark`, `protect` | Separate [performance protection](benchmark/PROTECTION.md) |
-| `resources`, `resource-profiles` | Separate manual [resource observations](resources/README.md) |
+| `corpus`, `benchmark`, `protect` | [Performance protection](benchmark/PROTECTION.md) with a frozen baseline and two timing windows |
+| `resources`, `resource-profiles` | Manual [resource observations](resources/README.md) with sampled and Linux kernel RSS profiles |
 
 Tools default to debug, products and package tests to release. Published tools
 use release. Standalone commands build their required tools. Development CI runs `prepare`
 first and sets `CMD_TEST_PREPARED=1` for later commands; missing artifacts fail.
 Choose a fresh absolute `CMD_TEST_REPORT_ROOT` for each execution. Linux correctness
-exports prepared Wasm and Native tools before its test stages, bound to the commit,
-toolchain and complete artifact inventory. The upstream job consumes only the
-latest producer attempt's artifact within the same run and overlaps image preparation/comparison with
-correctness. Missing producer artifacts and failed, cancelled or incomplete jobs
-fail the final Linux gate. Diagnostic subsets
-do not qualify complete development or published acceptance.
+exports the products, driver and selection before its test stages. The
+upstream job checks the commit, toolchain, file inventory and digests before
+using them. On a consumer-only retry it can reuse the last producer in
+the same run or rebuild expired inputs. A missing current build fails CI.
+
+The driver reconstructs the upstream cases from the selected commands,
+including related consumers. A full selection must name every command.
+Missing, extra or duplicate case IDs fail before oracle execution.
+Diagnostic subsets do not qualify complete development or published acceptance.
 
 ## Ownership and assertions
+
+Wasm package tests cover command algorithms. The functional suites run
+the release Wasm commands on each supported host, including child commands,
+permission boundaries, streaming and cancellation. Native tests exercise
+the driver, observers and their failure paths. Linux uses the pinned
+upstream image for differential comparisons. Exact-version MoonX acceptance
+and resource measurements remain separate manual workflows.
 
 Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
 
@@ -92,12 +111,15 @@ generated quality/coverage catalogs and assertion-source sealing are retired.
 Their historical content is preserved in Git at `aa65c57`. This does not retire
 original cases, corpus records, immutable oracle identity or performance baselines.
 
-The driver validates current bindings and assertion routes before platform
-filtering during execution. Generate a release candidate explicitly with
+Before platform filtering the driver checks workspace cases and scenarios
+against the runtime index, including aliases, command ownership, platforms
+and oracle bindings. Frozen collections can select historical IDs.
+Generate a release candidate explicitly with
 [`tools/release`](../tools/README.md) when preparing a release; ordinary CI does
 not compare this derived version table. Generation never rewrites
 `release/latest.json` or `latest-cases.json`.
-Case aliases do not cause duplicate execution.
+Published selections reject duplicate IDs, including aliases for the same case.
+Diagnostic filters can name both forms and still run the case once.
 The same rule covers network, filesystem metadata/umask, tee, mktemp and printf
 state events: current registrations select one scenario, and differential mode
 uses its candidate observations for assertions and comparison. Published aliases
@@ -117,9 +139,15 @@ duplicate, unknown or substituted results cannot pass.
 
 ## Reports and lifecycle
 
-Each run retains the selection, structured result stream, stage durations and a
-short summary of counts and nonpassing results. Successful temporary fixtures
-are removed. Network success observations are compacted into one JSONL stream
+Each selected case must report once for the running platform. Only an explicit
+platform exclusion permits a skip. A failed local contract invalidates a
+passing comparison. The driver records the selection, stage durations and
+nonpassing results. `run.json` includes counts and the SHA-256 digest of the
+exact bytes written to `summary.jsonl`.
+
+File assertions and retained evidence use the same post-run observation so
+reading content cannot change the recorded access time between checks.
+Successful temporary fixtures are removed. Network success observations are compacted into one JSONL stream
 per scenario, preserving relative paths, file kinds and exact hexadecimal bytes.
 The ls hyperlink comparison gives its reference container a fixed hostname and checks the complete file URL. Failures retain raw directories and diagnostics. Compaction reads, writes and
 cleanup must complete before the scenario passes.
@@ -151,11 +179,23 @@ scenario also records the different outcomes when stdin is implicit.
 `functional` always runs complete applicable correctness. Linux upstream execution
 is a separate required job. `ci select BASE HEAD` uses both names of a rename,
 command source/test/dependency changes, command case files and the `inputs` paths
-on existing case registrations. Shared or unclassified execution inputs and a
-missing comparison baseline select all registered differential cases. Pure prose
+on existing case registrations. Changes to the case index, upstream spelling
+inventory and generated option table select the commands whose entries changed.
+Changes attributed to jq also select its jqlog consumer. Shared or unclassified
+execution inputs, unrecognized shared formats and a missing comparison baseline
+select all registered differential cases. Each selected command's cases must
+agree with the runtime index about which ones require an upstream comparison.
+The scenario registration and its JSON case share one execution ID. Pure prose
 changes select none explicitly. An affected command without a differential case
 requires an explicit `oracle_boundary` in the existing release policy; an empty
 required selection fails. These boundaries do not establish parity.
+
+On subsequent PR pushes, CI looks for a successful run on the same PR and
+branch with the same base commit and Linux toolchain. It verifies the exact
+previous merge tree before using it as the comparison baseline. All changes
+since that tree are included, even across failed or cancelled pushes. If that
+evidence is unavailable, CI compares the full PR against its target base.
+The selection report records the Git baseline and the selected case IDs.
 
 `ubuntu-24.04` aggregates Linux correctness and the required comparison. Missing,
 failed, cancelled or unexpectedly skipped dependencies cannot pass. Main pushes
@@ -169,11 +209,16 @@ For repeated tar member names or interrupted creation, `tar_records` checks each
 
 An HTTP fixture address in text stdin or an environment value starts the fixture server and gives the original process access to the same endpoint. Hexadecimal stdin is passed literally.
 
+The [scenario runner](scenarios/README.md) stages each host policy suite in
+a fresh directory. Cohorts use the platform declarations in the case index.
+The OpenSSL certificate cohort runs on POSIX and reports a skip on Windows.
+
 Within a differential run, at most two reusable containers own compatible mount
 and network configurations. Each invocation has a separate working directory,
 environment and temporary directory. The runner observes remaining processes
-before reuse; timeout, cancellation and uncertain cleanup destroy the owned
-container. Specialized incompatible container layouts retain the existing owned
+before reuse. Timeout or cancellation retires the worker. If cleanup cannot
+confirm removal, the pool stops lending workers and retains the reservation.
+Startup and cleanup errors are reported together. Specialized incompatible container layouts retain the existing owned
 single-invocation path, counted separately in run metadata. Frozen published
 execution remains supported. No dynamic candidate observation is cached.
 
@@ -184,10 +229,10 @@ The counters cover the runner's direct launch paths, not arbitrary descendants
 inside command oracles or the compiler. Three warm and one cold comparable runs
 are required before accepting the CI latency target.
 
-The oracle family remains `pinned-oracle-v1`, with reviewed profile version 3.
+The oracle family remains `pinned-oracle-v1`, with reviewed profile version 5.
 Sealing and execution preflight verify the immutable image ID, complete tool
-inventory, source/distribution checksums, and the Dockerfile and inventory script
-bytes inside that exact image. Inventory stderr must be empty; a missing command
+inventory, source/distribution checksums, and the Dockerfile, entrypoint and
+inventory script bytes inside that exact image. Inventory stderr must be empty; a missing command
 in a shell pipeline cannot be accepted as a successful version check. The build
 also checks the Linux amd64 glibc long-double formatting profile used by the
 independent printf expectations.

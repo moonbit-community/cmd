@@ -2,26 +2,33 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n"
+  "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -C, --compare  Compare contents before replacement. Equal bytes require metadata.\n      --debug  Report the copy method and enable verbose output.\n  -g, --group=GROUP  Group changes are unavailable.\n  -o, --owner=OWNER  Owner changes are unavailable.\n  -p, --preserve-timestamps  File timestamp setting is unavailable.\n  -s, --strip  Binary stripping is unavailable.\n      --strip-program=PROGRAM  Ignored with a warning unless -s is set.\n  -m, --mode VALUE  Set octal or symbolic permissions starting from zero.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and octal or symbolic modes in caller-controlled\ndirectories. Replacing a destination detaches its directory entry. Windows permission\napplication requires additional APIs.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("backup", short='b').with_spellings(["-b"]),
-    @cli.optional("backup-control").with_spellings(["--backup"]),
-    @cli.option("suffix", short='S'),
-    @cli.flag("copy", short='c').with_spellings(["-c"]),
-    @cli.flag("default-context", short='Z').with_spellings(["-Z"]),
-    @cli.optional("context").with_spellings(["--context"]),
-    @cli.flag("leading", short='D').with_spellings(["-D"]),
-    @cli.flag("directory", short='d'),
-    @cli.option("mode", short='m'),
-    @cli.option("target-directory", short='t', repeatable=false),
-    @cli.flag("no-target-directory", short='T'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("preserve-context"),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("backup", short='b').with_spellings(["-b"]),
+    @args.optional("backup-control").with_spellings(["--backup"]),
+    @args.flag("copy", short='c').with_spellings(["-c"]),
+    @args.flag("compare", short='C'),
+    @args.flag("default-context", short='Z').with_spellings(["-Z"]),
+    @args.optional("context").with_spellings(["--context"]),
+    @args.flag("debug"),
+    @args.flag("leading", short='D').with_spellings(["-D"]),
+    @args.flag("directory", short='d'),
+    @args.option("group", short='g'),
+    @args.option("mode", short='m'),
+    @args.flag("no-target-directory", short='T'),
+    @args.option("owner", short='o'),
+    @args.flag("preserve-timestamps", short='p'),
+    @args.flag("preserve-context"),
+    @args.flag("strip", short='s'),
+    @args.option("strip-program"),
+    @args.option("suffix", short='S'),
+    @args.option("target-directory", short='t', repeatable=false),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }

@@ -3,8 +3,8 @@
 pub struct Utf8Pattern {
   priv program : Array[Instruction]
   priv sets : Array[ScalarSet]
-  priv entry : Int32
-  priv captures : Array[Pattern]
+  priv entry : Int32?
+  priv references : Array[ReferenceProgram]
 }
 
 ///|
@@ -14,61 +14,51 @@ pub fn compile_utf8(
   extended~ : Bool,
   ignore_case~ : Bool,
 ) -> Utf8Pattern raise {
+  compile_scalars(
+    patterns,
+    Grammar::record(extended, false, true),
+    fixed,
+    ignore_case,
+  )
+}
+
+///|
+fn compile_scalars(
+  patterns : Array[String],
+  grammar : Grammar,
+  fixed : Bool,
+  ignore_case : Bool,
+) -> Utf8Pattern raise PatternError {
   let sets = []
   let regular = []
-  let captures = []
+  let references = []
   for pattern in patterns {
-    let parser : Parser = {
-      source: pattern,
-      scalar_sets: Some(sets),
-      extended,
-      emacs: false,
-      grep_syntax: true,
-      ignore_case,
-      index: 0,
-      closed: [],
-      backreferences: false,
-      depth: 0,
-    }
+    let parser = Parser::new(pattern, grammar, ignore_case, scalar_sets=sets)
     let tree = if fixed {
-      Sequence(pattern.iter().map(c => parser.literal(c.to_int())).collect())
-    } else {
-      let tree = parser.expression()
-      guard parser.index == pattern.length() else {
-        raise PatternError("unmatched closing parenthesis")
+      let parts = []
+      for c in pattern {
+        parts.push(parser.literal(c.to_int()))
       }
-      tree
+      Tree::Sequence(parts)
+    } else {
+      parser.parse()
     }
     if parser.backreferences {
       // Each -e expression owns its group numbers and register-selection graph.
       let program = [Instruction::Accept]
       let entry = tree.emit(program, 0)
-      let original_nodes = program.length()
-      let (conditions, empty_next) = constrain_program(program)
-      captures.push(Pattern::{
-        program,
-        entry,
-        groups: parser.closed.length(),
-        backreferences: true,
-        ignore_case,
-        literal: None,
-        prefix: "",
-        required_literal: b"",
-        original_nodes,
-        conditions,
-        empty_next,
-      })
+      references.push(ReferenceProgram::new(parser, program, entry))
     } else {
       regular.push(tree)
     }
   }
   let program = [Instruction::Accept]
   let entry = if regular.is_empty() {
-    -1
+    None
   } else {
-    Tree::Choice(regular).emit(program, 0)
+    Some(Tree::Choice(regular).emit(program, 0))
   }
-  { program, sets, entry, captures, }
+  { program, sets, entry, references, }
 }
 
 ///|
@@ -123,14 +113,15 @@ fn Utf8Pattern::regular(
   whole : Bool,
   word : Bool,
 ) -> (Int32, Int32)? {
+  guard self.entry is Some(entry) else { return None }
   let mut active : Map[Int32, Int32] = Map([])
   let mut best : (Int32, Int32)? = None
   for i in start..<=record.chars.length() {
     if best is None &&
       (!whole || i == 0) &&
       (!word || i == 0 || !record.words[i - 1]) {
-      if !active.contains(self.entry) {
-        active[self.entry] = i
+      if !active.contains(entry) {
+        active[entry] = i
       }
     }
     let stack = active.keys().collect()
@@ -210,13 +201,9 @@ pub fn Utf8Pattern::find_span(
       hi = mid
     }
   }
-  let mut result = if self.entry >= 0 {
-    self.regular(record, lo, whole, word)
-  } else {
-    None
-  }
+  let mut result = self.regular(record, lo, whole, word)
   let input = CaptureInput::ScalarText(record, self.sets)
-  for pattern in self.captures {
+  for pattern in self.references {
     for i in lo..<=record.chars.length() {
       if result is Some((start, _)) && start < i {
         break

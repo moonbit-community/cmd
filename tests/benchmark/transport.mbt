@@ -1,15 +1,14 @@
 ///|
-fn pipe_writer_closed(error : Error) -> Bool {
+fn pipe_writer_closed(error : @io.WriterError) -> Bool {
   match error {
-    @os_error.OSError(code, context~) =>
-      context == "@process.WriteToProcess::write()" &&
-      (if @async.platform is Windows {
+    TransportError(@os_error.OsError(_, raw_code=code, ..), ..) =>
+      if @async.platform is Windows {
         // Raw Win32 ERROR_BROKEN_PIPE and ERROR_NO_DATA from the async SDK.
         code == 109 || code == 232
       } else {
         // POSIX EPIPE on the supported Unix tool hosts.
         code == 32
-      })
+      }
     _ => false
   }
 }
@@ -25,30 +24,11 @@ async fn measure_invocation_pipe(
   timeout_ms : Int32,
   chunk_bytes : Int32,
   allow_early_close~ : Bool = false,
-) -> ProcessObservation {
-  measure_invocation_pipe_with_source(
-    invocation,
-    stdout_path,
-    stderr_path,
-    timeout_ms,
-    chunk_bytes,
-    allow_early_close~,
-  )
-}
-
-///|
-async fn measure_invocation_pipe_with_source(
-  invocation : BenchmarkInvocation,
-  stdout_path : String,
-  stderr_path : String,
-  timeout_ms : Int32,
-  chunk_bytes : Int32,
-  allow_early_close~ : Bool = false,
   read_chunk~ : async (@fs.File, Int64, Int32) -> Bytes = (
     source,
     offset,
     length,
-  ) => source.read_exactly_at(length, position=offset),
+  ) => source.at(offset).read_exactly(length),
 ) -> ProcessObservation {
   guard chunk_bytes > 0 && chunk_bytes <= 1048576 else {
     fail("pipe producer chunk_bytes must be between 1 and 1048576")
@@ -60,33 +40,28 @@ async fn measure_invocation_pipe_with_source(
   defer errors.close()
   let status : Ref[Int32?] = Ref(None)
   let cleanup_error : Ref[String?] = Ref(None)
-  let write_error : Ref[Error?] = Ref(None)
+  let mut write_error : @io.WriterError? = None
   let started = @bench.monotonic_clock_start()
   let mut error : String? = None
   let finished = @async.with_timeout_opt(timeout_ms, () => {
     let source = @fs.open(invocation.stdin_path, mode=ReadOnly)
     defer source.close()
     let size = source.size()
-    // Open the source before creating temporary process input. Missing sources
-    // then fail without leaving an unconsumed temporary read descriptor.
-    let (input, writer) = @process.write_to_process()
-    // Keep these handles alive until task-group cancellation has joined
-    // pending IO, following the ownership in testkit/deadline.
-    defer writer.close()
     @async.with_task_group(group => {
       let child = @process.spawn(
         group,
         invocation.program,
         invocation.args,
-        stdin=input,
-        stdout=output,
-        stderr=errors,
+        stdin=FeedFromParent,
+        stdout=Shared(output),
+        stderr=Shared(errors),
         cwd=invocation.cwd[:],
         extra_env=invocation.environment,
         no_console_window=true,
         no_wait=true,
         cancel_handler=@process.hard_cancel(),
       )
+      let writer = child.stdin
       group.add_defer(() => {
         writer.close()
         child.cancel()
@@ -112,17 +87,11 @@ async fn measure_invocation_pipe_with_source(
           // rather than promising the child's individual read boundaries.
           // Catch only this pipe write. A source read error must still cancel
           // the group, even when a workload permits an early consumer exit.
-          let written = try {
-            writer.write(bytes)
-            true
-          } catch {
+          writer.write(bytes) catch {
             failure => {
-              write_error.val = Some(failure)
-              false
+              write_error = Some(failure)
+              break
             }
-          }
-          if !written {
-            break
           }
           offset += length.to_int64()
         }
@@ -144,11 +113,13 @@ async fn measure_invocation_pipe_with_source(
       cleanup,
     )
   }
-  if !timed_out && error is None && write_error.val is Some(failure) {
+  if !timed_out && error is None && write_error is Some(failure) {
     if !(allow_early_close &&
       status.val == Some(0) &&
       pipe_writer_closed(failure)) {
-      error = Some("pipe producer write failed: " + failure.to_string())
+      error = Some(
+        "pipe producer write failed: " + (failure : Error).to_string(),
+      )
     }
   }
   {

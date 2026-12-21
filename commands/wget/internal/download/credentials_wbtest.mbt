@@ -6,7 +6,7 @@ async test "explicit Basic credential scope and redirect challenges remain indep
     let target = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => target.close())
     group.spawn_bg(no_wait=true) <| () => {
-      target.run_forever() <| ((request, _, connection) => {
+      target.run_forever() <| ((request, connection) => {
         let auth = request.headers.get("Authorization")
         requests.push(("target" + request.path, auth))
         if request.path == "/auth" && auth is None {
@@ -26,7 +26,7 @@ async test "explicit Basic credential scope and redirect challenges remain indep
     let origin = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => origin.close())
     group.spawn_bg(no_wait=true) <| () => {
-      origin.run_forever() <| ((request, _, connection) => {
+      origin.run_forever() <| ((request, connection) => {
         let auth = request.headers.get("Authorization")
         requests.push(("origin" + request.path, auth))
         if request.path.has_prefix("/challenge") && auth is None {
@@ -45,14 +45,14 @@ async test "explicit Basic credential scope and redirect challenges remain indep
           }
           connection
           ..send_response(302, "Found", extra_headers={
-            "Location": "http://localhost:\{target.addr.port()}\{path}",
+            "Location": "http://localhost:\{target.local_addr().port}\{path}",
             "Content-Length": "0",
           })
           .end_response()
         }
       })
     }
-    let base = "http://127.0.0.1:\{origin.addr.port()}"
+    let base = "http://127.0.0.1:\{origin.local_addr().port}"
     let preemptive = transfer(
       base + "/start",
       DiscardOutput,

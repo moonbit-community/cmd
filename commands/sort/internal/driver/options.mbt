@@ -1,5 +1,5 @@
 ///|
-fn default_modifiers(parsed : @cli.ParsedArgs) -> Modifiers raise CliError {
+fn default_modifiers(parsed : @args.ParsedArgs) -> Modifiers raise CliError {
   let mut ordering_modes = 0
   for
     (name, mode) in [

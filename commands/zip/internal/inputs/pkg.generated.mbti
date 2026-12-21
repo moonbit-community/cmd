@@ -1,8 +1,19 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/zip/internal/inputs"
 
+import {
+  "cli/core/time_zone",
+  "cli/core/zip_glob",
+}
+
 // Values
-pub async fn select(ArrayView[String], recursive~ : Bool, junk_paths~ : Bool, directories~ : Bool, required~ : Bool, includes~ : ArrayView[String], excludes~ : ArrayView[String], async (String) -> Unit) -> Array[Entry]
+pub fn dos_day(Int32, Int32, Int32) -> Int32
+
+pub fn dos_timestamp(@time_zone.Zone, Int64) -> (Int32, Int32) raise
+
+pub fn patterns(ArrayView[String], no_wild~ : Bool, stop_dirs~ : Bool) -> @zip_glob.Patterns
+
+pub async fn select(ArrayView[String], recursive~ : Bool, junk_paths~ : Bool, directories~ : Bool, required~ : Bool, dates? : DateRange, no_wild? : Bool, stop_dirs? : Bool, recurse_patterns? : ArrayView[String], dos_names? : Bool, includes~ : ArrayView[String], excludes~ : ArrayView[String], async (String) -> Unit) -> Array[Entry]
 
 // Errors
 pub(all) suberror InputError {
@@ -11,6 +22,12 @@ pub(all) suberror InputError {
 }
 
 // Types and methods
+pub(all) struct DateRange {
+  zone : @time_zone.Zone
+  first : Int32
+  before : Int32
+}
+
 pub(all) struct Entry {
   source : String
   name : String

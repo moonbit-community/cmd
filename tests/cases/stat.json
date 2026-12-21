@@ -2,6 +2,57 @@
   "schema": 2,
   "cases": [
     {
+      "id": "upstream-stat-format-width",
+      "command": "stat",
+      "args": [
+        "-c",
+        "[%8s][%08s][%-8n]",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "[       3][00000003][a       ]\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-stat-printf-width",
+      "command": "stat",
+      "args": [
+        "--printf=%-10s/%s",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "a",
+          "content_text": "abc"
+        }
+      ],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "comparison": "contract",
+      "normalizations": [],
+      "oracle": true,
+      "expected_status": 0,
+      "expected_stdout_text": "3         /3",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "fs-stat-file",
       "command": "stat",
       "args": [
@@ -170,7 +221,7 @@
       "command": "stat",
       "args": [
         "-c",
-        "%i",
+        "%a",
         "missing"
       ],
       "files": [],
@@ -181,7 +232,7 @@
       "normalizations": [],
       "expected_status": 1,
       "expected_stdout_text": "",
-      "expected_stderr_text": "stat: unsupported format directive: %i\n",
+      "expected_stderr_text": "stat: unsupported format directive: %a\n",
       "comparison": "contract",
       "coverage": [
         "format"
@@ -200,7 +251,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n",
+      "expected_stdout_text": "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nFormat fields:\n  %n  name            %F  file type        %s  size in bytes\n  %B  block size unit %%  literal percent\n  %x, %y, %z  access, modification and status change times\n  %X, %Y, %Z  the same times in seconds since the Unix epoch\nLinux with procfs also supports %i (inode), %d or %D (device) and %Hd or %Ld\n(major or minor device number). Use a width to pad fields, - for left alignment\nand 0 for zero padding. Size includes the link itself unless -L is used.\nmacOS directory sizes, raw mode, ownership and allocated blocks require additional metadata.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -220,7 +271,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "stat 0.1.1\n",
+      "expected_stdout_text": "stat 0.1.7\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
@@ -587,6 +638,162 @@
       ],
       "oracle": false,
       "expected_rejection": "terse output requires"
+    },
+    {
+      "id": "upstream-stat-proc-root-numbers",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%n %i %Hd",
+        "/proc"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "format"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "/proc 1 0\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-stat-proc-directives",
+      "command": "stat",
+      "args": [
+        "--printf",
+        "%%i|%i:%Hd:%i\\n",
+        "/proc",
+        "/proc"
+      ],
+      "files": [],
+      "stdin_text": "",
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "printf"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "%i|1:0:1\n%i|1:0:1\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "moonx-stat-inode-metadata",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%i",
+        "d"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "coverage": [
+        "format"
+      ],
+      "source_version": "MoonX filesystem metadata capabilities",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "stat: d: filesystem numbers require Linux procfs\n"
+    },
+    {
+      "id": "moonx-stat-device-metadata",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%d",
+        "d"
+      ],
+      "files": [
+        {
+          "path": "d",
+          "kind": "directory"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "host_platforms": [
+        "macos",
+        "windows"
+      ],
+      "coverage": [
+        "format"
+      ],
+      "source_version": "MoonX filesystem metadata capabilities",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "stat: d: filesystem numbers require Linux procfs\n"
+    },
+    {
+      "id": "moonx-stat-physical-link-metadata",
+      "command": "stat",
+      "args": [
+        "-c",
+        "%i",
+        "d/link"
+      ],
+      "files": [
+        {
+          "path": "d/link",
+          "kind": "symlink",
+          "target": "missing"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "TZ": "UTC"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "host_platforms": [
+        "linux"
+      ],
+      "coverage": [
+        "format"
+      ],
+      "source_version": "MoonX filesystem metadata capabilities",
+      "oracle": false,
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "stat: d/link: inode unavailable for this file type\n"
     }
   ]
 }

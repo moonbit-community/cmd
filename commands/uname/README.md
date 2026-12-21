@@ -1,13 +1,19 @@
 # uname
 
-Print selected kernel information.
+Print kernel and system information.
 
 ## Usage
 
 ```sh
+# Show the kernel name
 moonx cli/uname
+
+# Show the node name and kernel details on Linux
 moonx cli/uname -snrv
 ```
+
+With no options, print the kernel name. Linux reads kernel fields from procfs.
+`-a` prints available fields in a fixed order.
 
 ## Common options
 
@@ -22,11 +28,16 @@ moonx cli/uname -snrv
 | `-v`, `--kernel-version` | Print the kernel version on Linux. |
 | `-o`, `--operating-system` | Print the GNU operating-system label. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
+| `-a`, `--all` | Print all available GNU fields in order. |
+| `-m`, `--machine` | Print the native Linux machine type from the running executable. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Linux reads kernel fields from procfs. `-o` emits the GNU operating-system label on Linux and macOS. macOS also supports the Darwin kernel name. Windows, machine architecture and the full `-a` form are unavailable.
+- macOS supports the kernel and operating-system names. Windows queries are
+  unavailable.
+- On Linux, `-m` identifies x86-64, AArch64 or RV64 from the running
+  executable.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

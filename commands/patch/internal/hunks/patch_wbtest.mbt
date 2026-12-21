@@ -31,7 +31,7 @@ test "patch rejected hunk preserves unchanged input" {
   let patch = parse_patch(b"--- a\n+++ b\n@@ -1 +1 @@\n-old\n+new\n")
   let result = apply_hunks(b"other\n", patch[0].hunks, false, 2)
   assert_eq(result.data, b"other\n")
-  assert_true(result.results is [Rejected(position=1, output_delta=0)])
+  assert_true(result.results is [Rejected(position=1, output_delta=0, ..)])
 }
 
 ///|
@@ -75,7 +75,7 @@ test "patch unequal context anchors start and end until fuzz permits search" {
   let input = b"prefix\nold\na\nb\n"
   assert_true(
     apply_hunks(input, patch.hunks, false, 1).results
-    is [Rejected(position=1, output_delta=0)],
+    is [Rejected(position=1, output_delta=0, ..)],
   )
   assert_true(
     apply_hunks(input, patch.hunks, false, 2).results
@@ -99,7 +99,7 @@ test "patch mixed results keep later hunks and reject adjusted unified ranges" {
     result.results
     is [
       Applied(position=1, offset=0, fuzz=0),
-      Rejected(position=4, output_delta=1),
+      Rejected(position=4, output_delta=1, ..),
       Applied(position=6, offset=0, fuzz=0),
     ],
   )
@@ -122,14 +122,14 @@ test "patch context rejects retain replacement markers and reverse headers" {
 }
 
 ///|
-test "patch rejects keep no-newline markers and insertion coordinates" {
+test "patch rejects emit unterminated bytes and preserve insertion coordinates" {
   let patch = parse_patch(
       b"--- old\n+++ new\n@@ -2 +2 @@\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n",
     )[0]
   let result = apply_hunks(b"other\n", patch.hunks, false, 0)
   assert_eq(
     reject_bytes(patch, result.results, false),
-    b"--- old\n+++ new\n@@ -2 +2 @@\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n",
+    b"--- old\n+++ new\n@@ -2 +2 @@\n-old+new",
   )
   let insertion = parse_patch(b"--- old\n+++ new\n@@ -0,0 +1 @@\n+first\n")[0]
   assert_eq(
@@ -147,12 +147,18 @@ test "patch batch reverse selection checks both directions within each fuzz tier
   let patch = parse_patch(
       b"--- old\n+++ new\n@@ -1,3 +1,3 @@\n before\n-old\n+new\n after\n",
     )[0]
-  assert_true(batch_reverse(b"before\nnew\nafter\n", patch.hunks[0], false, 2))
-  assert_true(!batch_reverse(b"before\nold\nafter\n", patch.hunks[0], true, 2))
-  assert_true(!batch_reverse(b"before\nold\nafter\n", patch.hunks[0], false, 2))
-  assert_true(
-    batch_reverse(b"different\nnew\nafter\n", patch.hunks[0], false, 2),
-  )
+  for
+    (data, reverse, expected) in [
+      (b"before\nnew\nafter\n", false, Opposite),
+      (b"before\nold\nafter\n", true, Opposite),
+      (b"before\nold\nafter\n", false, Requested),
+      (b"different\nnew\nafter\n", false, Opposite),
+    ] {
+    assert_true(
+      apply_hunks(data, patch.hunks, reverse, 2, policy=AutoReverse).direction ==
+      expected,
+    )
+  }
 }
 
 ///|

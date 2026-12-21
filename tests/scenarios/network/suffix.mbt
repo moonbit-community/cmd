@@ -12,13 +12,14 @@ priv struct SuffixCase {
 
 ///|
 async fn suffix_request(connection : @socket.Tcp) -> (String, String, String) {
-  guard connection.read_until("\r\n") is Some(start) else {
+  let input = @io.Utf8Reader(connection)
+  guard input.read_until("\r\n") is Some(start) else {
     fail("missing proxy fixture request line")
   }
   let wire = StringBuilder()
   wire.write_string(start + "\r\n")
   let cookies : Array[String] = []
-  while connection.read_until("\r\n") is Some(line) && line != "" {
+  while input.read_until("\r\n") is Some(line) && line != "" {
     wire.write_string(line + "\r\n")
     if line.to_lower().has_prefix("cookie:") {
       cookies.push(line[7:].trim_start(chars=" \t").to_owned())
@@ -270,16 +271,16 @@ async fn network_cookie_suffix_scenario(
     let requests : Array[(String, String, String)] = []
     let tunnels : Array[String] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
+      server.run_forever(connection => {
         let mut request = suffix_request(connection)
         if request.0.has_prefix("CONNECT ") {
           tunnels.push(request.2)
-          connection.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+          connection.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
           request = suffix_request(connection)
         }
         requests.push(request)
         if request.0.contains("/set ") {
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 302 Found\r\nLocation: http://" +
             target.val +
             "/inspect\r\n" +
@@ -291,14 +292,14 @@ async fn network_cookie_suffix_scenario(
           )
         } else {
           let body = "cookie=" + request.1 + "\n"
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 200 OK\r\nContent-Length: \{body.length()}\r\nConnection: close\r\n\r\n" +
             body,
           )
         }
       })
     })
-    let proxy = "http://127.0.0.1:\{server.addr.port()}"
+    let proxy = "http://127.0.0.1:\{server.local_addr().port}"
     for fixture in cases {
       let commands = if fixture.label.has_prefix("wget-") {
         ["wget"]
@@ -319,16 +320,16 @@ async fn network_cookie_suffix_scenario(
           _ => None
         }
         let input = match reload_source {
-          Some(source) => @fs.read_file(source + "/saved.jar").text()
+          Some(source) => @fs.read_text(source + "/saved.jar")
           None => "# Netscape HTTP Cookie File\n" + fixture.input
         }
-        @fs.write_file(directory + "/input.jar", input)
+        @fs.write_text(directory + "/input.jar", input)
         if oracle_image is Some(_) {
           @fs.mkdir(directory + "/oracle")
-          @fs.write_file(
+          @fs.write_text(
             directory + "/oracle/input.jar",
             match reload_source {
-              Some(source) => @fs.read_file(source + "/oracle/saved.jar").text()
+              Some(source) => @fs.read_text(source + "/oracle/saved.jar")
               None => input
             },
           )
@@ -346,7 +347,7 @@ async fn network_cookie_suffix_scenario(
             "candidate_connect": @json.to_json(candidate_tunnels),
             "oracle_connect": @json.to_json(tunnels),
           }
-          @fs.write_file(
+          @fs.write_text(
             directory + "/requests.wire.json",
             wires.stringify(indent=2),
           )
@@ -415,16 +416,16 @@ async fn network_cookie_suffix_scenario(
             msg="oracle " + command + " " + fixture.label,
           )
           assert_eq(
-            @fs.read_file(directory + "/oracle/input.jar").text(),
+            @fs.read_text(directory + "/oracle/input.jar"),
             match reload_source {
-              Some(source) => @fs.read_file(source + "/oracle/saved.jar").text()
+              Some(source) => @fs.read_text(source + "/oracle/saved.jar")
               None => input
             },
           )
         }
-        assert_eq(@fs.read_file(directory + "/input.jar").text(), input)
+        assert_eq(@fs.read_text(directory + "/input.jar"), input)
         let rows = if command == "curl" {
-          cookie_rows(@fs.read_file(directory + "/saved.jar").text())
+          cookie_rows(@fs.read_text(directory + "/saved.jar"))
         } else {
           []
         }
@@ -437,7 +438,7 @@ async fn network_cookie_suffix_scenario(
         assert_eq(rows, expected_rows, msg=command + " " + fixture.label)
         if command == "curl" && oracle_image is Some(_) {
           assert_eq(
-            cookie_rows(@fs.read_file(directory + "/oracle/saved.jar").text()),
+            cookie_rows(@fs.read_text(directory + "/oracle/saved.jar")),
             expected_rows,
             msg="oracle " + fixture.label,
           )

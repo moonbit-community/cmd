@@ -2,12 +2,12 @@
 async test "Windows equal-time updates reject aliases before rename" {
   guard @async.platform is Windows else { return }
   let root = @fs.tmpdir(prefix="cmd-mv-hardlink-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let source = @fsops.join(root, "source")
   let alias_path = @fsops.join(root, "alias")
-  @fs.write_file(source, b"original")
+  @fs.write_binary(source, b"original")
   assert_eq(
-    @process.run("fsutil.exe", ["hardlink", "create", alias_path, source]),
+    @process.run("fsutil.exe", ["hardlink", "create", alias_path, source]).exit_code,
     0,
   )
   try
@@ -24,8 +24,8 @@ async test "Windows equal-time updates reject aliases before rename" {
   } noraise {
     _ => fail("expected the Windows file identity boundary")
   }
-  assert_eq(@fs.read_file(source).binary(), b"original")
-  assert_eq(@fs.read_file(alias_path).binary(), b"original")
+  assert_eq(@fs.read_binary(source), b"original")
+  assert_eq(@fs.read_binary(alias_path), b"original")
 }
 
 ///|
@@ -33,10 +33,7 @@ fn link_move_options() -> MvOptions {
   {
     no_copy: false,
     exchange: false,
-    no_clobber: false,
-    interactive: false,
-    no_target_directory: true,
-    verbose: false,
+    overwrite: Replace,
     update: @fsops.UpdateAll,
     backup: @fsops.NoBackup,
     suffix: "~",
@@ -57,24 +54,20 @@ async fn assert_windows_link_type(
   windows_link_observer.acquire()
   defer windows_link_observer.release()
   let trace = @fs.tmpdir(prefix="mv-link-observer-")
-  defer @fs.rmdir(trace, recursive=true)
+  defer @fs.remove(trace, recursive=true)
   let script = "$ErrorActionPreference = 'Stop'; " +
     "[IO.File]::WriteAllText($env:MOONCMD_OBSERVER_ENTRY,[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds().ToString()); " +
     "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); " +
     "$item = Get-Item -LiteralPath $env:MOONCMD_OBSERVED_LINK -Force; " +
     "[pscustomobject]@{kind=$item.LinkType; target=@($item.Target)[0]} | ConvertTo-Json -Compress; " +
     "[IO.File]::WriteAllText($env:MOONCMD_OBSERVER_DONE,[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds().ToString())"
-  let stderr = @process.redirect_to_file(trace + "/stderr")
-  defer stderr.close()
-  let (reader, stdout) = @process.read_from_process()
-  defer reader.close()
-  defer stdout.close()
   let events : Map[String, Json] = {
     "path": Json(path),
     "launch_ms": Json(@env.now()),
   }
   let result : Result[(Int32, String), Error] = Ok(
     @async.with_timeout(45000, () => {
+      let mut observation = None
       @async.with_task_group(group => {
         let child = @process.spawn(
           group,
@@ -85,9 +78,10 @@ async fn assert_windows_link_type(
             ("MOONCMD_OBSERVER_ENTRY", trace + "/entry"),
             ("MOONCMD_OBSERVER_DONE", trace + "/done"),
           ]),
-          stdout~,
-          stderr~,
+          stdout=Collect,
+          stderr=ToFile(trace + "/stderr"),
         )
+        defer child.stdout.close()
         events["pid"] = Json(child.pid)
         events["launched_ms"] = Json(@env.now())
         let exited = group.spawn(() => {
@@ -96,12 +90,12 @@ async fn assert_windows_link_type(
           events["status"] = Json(status)
           status
         })
-        let output = reader.read_all()
+        let text = child.stdout.text.read_all()
         events["stdout_eof_ms"] = Json(@env.now())
-        let text = output.text()
         events["stdout"] = Json(text)
-        (exited.wait(), text)
+        observation = Some((exited.wait(), text))
       })
+      observation.unwrap()
     }),
   ) catch {
     error => Err(error)
@@ -110,19 +104,19 @@ async fn assert_windows_link_type(
   for name in ["entry", "done"] {
     let file = trace + "/" + name
     if @fs.exists(file) {
-      events["powershell_" + name + "_ms"] = Json(@fs.read_file(file).text())
+      events["powershell_" + name + "_ms"] = Json(@fs.read_text(file))
     }
   }
-  events["stderr"] = Json(@fs.read_file(trace + "/stderr").text())
+  events["stderr"] = Json(@fs.read_text(trace + "/stderr"))
   if result is Err(error) {
     events["error"] = Json(error.to_string())
   }
   let receipt = Json::object(events).stringify()
   if @env.get_env_var("GITHUB_WORKSPACE") is Some(workspace) {
     let directory = workspace + "/test-reports/mv-link-observers"
-    @fs.mkdir(directory, recursive=true, allow_exist=true)
+    @fs.mkdir(directory, recursive=true, allow_existing=true)
     let name = trace.replace_all(old="\\", new="/").split("/").last().unwrap()
-    @fs.write_file(directory + "/" + name.to_owned() + ".json", receipt)
+    @fs.write_text(directory + "/" + name.to_owned() + ".json", receipt)
   }
   guard result is Ok((0, output)) &&
     events.contains("powershell_entry_ms") &&
@@ -157,7 +151,7 @@ async fn assert_windows_link_type(
 async test "Windows link observer retains the child status and error for a missing path" {
   guard @async.platform is Windows else { return }
   let root = @fs.tmpdir(prefix="mv-link-missing-")
-  defer @fs.rmdir(root)
+  defer @fs.remove(root)
   try assert_windows_link_type(root + "/absent", "SymbolicLink") catch {
     e => {
       let message = e.to_string()
@@ -178,7 +172,7 @@ async test "Windows link observer retains the child status and error for a missi
 ///|
 async fn check_link_move(directory : Bool, force_symlink : Bool) -> Unit {
   let root = @fs.tmpdir(prefix="mooncmd-mv-link")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let referent = @fsops.join(root, "referent")
   let content_path = if directory {
     @fs.mkdir(referent)
@@ -186,7 +180,7 @@ async fn check_link_move(directory : Bool, force_symlink : Bool) -> Unit {
   } else {
     referent
   }
-  @fs.write_file(content_path, b"referent must stay here\n")
+  @fs.write_binary(content_path, b"referent must stay here\n")
   let referent_path = @fs.realpath(referent)
   let source = @fsops.join(root, "source")
   let moved = @fsops.join(root, "moved")
@@ -223,7 +217,7 @@ async fn check_link_move(directory : Bool, force_symlink : Bool) -> Unit {
       assert_windows_link_type(moved, expected_link_type)
     }
   }
-  assert_eq(@fs.read_file(content_path).binary(), b"referent must stay here\n")
+  assert_eq(@fs.read_binary(content_path), b"referent must stay here\n")
   assert_eq(@fs.realpath(referent), referent_path)
   assert_true(@fsops.kind_if_exists(moved + "~") is None)
 }
@@ -248,12 +242,12 @@ async test "mv moves or safely refuses a Windows junction without moving its ref
 ///|
 async test "mv backup preserves a destination link referent or rejects before mutation" {
   let root = @fs.tmpdir(prefix="mooncmd-mv-link-backup")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let source = @fsops.join(root, "source")
   let destination = @fsops.join(root, "destination")
   let referent = @fsops.join(root, "referent")
-  @fs.write_file(source, b"new\n")
-  @fs.write_file(referent, b"untouched\n")
+  @fs.write_binary(source, b"new\n")
+  @fs.write_binary(referent, b"untouched\n")
   let referent_path = @fs.realpath(referent)
   @fs.symlink(target=referent_path, destination, force_symlink=true)
   let options = { ..link_move_options(), backup: @fsops.SimpleBackup, }
@@ -268,42 +262,42 @@ async test "mv backup preserves a destination link referent or rejects before mu
       _ =>
         fail("unverified backup must fail before moving the destination link")
     }
-    assert_eq(@fs.read_file(source).binary(), b"new\n")
+    assert_eq(@fs.read_binary(source), b"new\n")
     assert_true(@fs.kind(destination, follow_symlink=false) is SymLink)
     assert_eq(@fs.realpath(destination), referent_path)
     assert_true(@fsops.kind_if_exists(destination + "~") is None)
   } else {
     assert_true(move_one(source, destination, options) is Moved(_))
     assert_true(@fsops.kind_if_exists(source) is None)
-    assert_eq(@fs.read_file(destination).binary(), b"new\n")
+    assert_eq(@fs.read_binary(destination), b"new\n")
     assert_true(@fs.kind(destination + "~", follow_symlink=false) is SymLink)
     assert_eq(@fs.realpath(destination + "~"), referent_path)
   }
-  assert_eq(@fs.read_file(referent).binary(), b"untouched\n")
+  assert_eq(@fs.read_binary(referent), b"untouched\n")
 }
 
 ///|
 async test "mv no-clobber and update-none leave a source link and its referent unchanged" {
   let root = @fs.tmpdir(prefix="mooncmd-mv-link-skip")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let source = @fsops.join(root, "source")
   let destination = @fsops.join(root, "destination")
   let referent = @fsops.join(root, "referent")
-  @fs.write_file(destination, b"keep destination\n")
-  @fs.write_file(referent, b"keep referent\n")
+  @fs.write_binary(destination, b"keep destination\n")
+  @fs.write_binary(referent, b"keep referent\n")
   let referent_path = @fs.realpath(referent)
   @fs.symlink(target=referent_path, source, force_symlink=true)
   let options = link_move_options()
   for
     selected in [
-      { ..options, no_clobber: true, },
+      { ..options, overwrite: Keep, },
       { ..options, update: @fsops.UpdateNone, },
     ] {
     assert_true(move_one(source, destination, selected) is Skipped)
     assert_true(@fs.kind(source, follow_symlink=false) is SymLink)
     assert_eq(@fs.realpath(source), referent_path)
-    assert_eq(@fs.read_file(referent).binary(), b"keep referent\n")
-    assert_eq(@fs.read_file(destination).binary(), b"keep destination\n")
+    assert_eq(@fs.read_binary(referent), b"keep referent\n")
+    assert_eq(@fs.read_binary(destination), b"keep destination\n")
     assert_true(@fsops.kind_if_exists(destination + "~") is None)
   }
 }
@@ -311,7 +305,7 @@ async test "mv no-clobber and update-none leave a source link and its referent u
 ///|
 async test "mv replacing an existing target reads the dangling source link timestamp" {
   let root = @fs.tmpdir(prefix="mooncmd-mv-dangling")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   for backup in [@fsops.NoBackup, @fsops.SimpleBackup] {
     let directory = @fsops.join(
       root,
@@ -326,7 +320,7 @@ async test "mv replacing an existing target reads the dangling source link times
     let destination = @fsops.join(directory, "destination")
     let missing = @fsops.join(@fs.realpath(directory), "missing")
     @fs.symlink(target=missing, source, force_symlink=true)
-    @fs.write_file(destination, b"old target\n")
+    @fs.write_binary(destination, b"old target\n")
     let options = { ..link_move_options(), backup, }
     if unverified_windows_link_rename() {
       try move_one(source, destination, options) catch {
@@ -337,14 +331,14 @@ async test "mv replacing an existing target reads the dangling source link times
         _ => fail("unverified dangling link rename must reject")
       }
       assert_true(@fs.kind(source, follow_symlink=false) is SymLink)
-      assert_eq(@fs.read_file(destination).binary(), b"old target\n")
+      assert_eq(@fs.read_binary(destination), b"old target\n")
       assert_true(@fsops.kind_if_exists(destination + "~") is None)
     } else {
       assert_true(move_one(source, destination, options) is Moved(_))
       assert_true(@fsops.kind_if_exists(source) is None)
       assert_true(@fs.kind(destination, follow_symlink=false) is SymLink)
       if backup == @fsops.SimpleBackup {
-        assert_eq(@fs.read_file(destination + "~").binary(), b"old target\n")
+        assert_eq(@fs.read_binary(destination + "~"), b"old target\n")
       } else {
         assert_true(@fsops.kind_if_exists(destination + "~") is None)
       }
@@ -356,11 +350,11 @@ async test "mv replacing an existing target reads the dangling source link times
 ///|
 async test "mv restores a completed backup after an injected rename failure" {
   let root = @fs.tmpdir(prefix="mooncmd-mv-rollback")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let source = @fsops.join(root, "source")
   let destination = @fsops.join(root, "destination")
-  @fs.write_file(source, b"new source\n")
-  @fs.write_file(destination, b"old target\n")
+  @fs.write_binary(source, b"new source\n")
+  @fs.write_binary(destination, b"old target\n")
   let mut reached_commit = false
   try
     move_one(
@@ -373,7 +367,7 @@ async test "mv restores a completed backup after an injected rename failure" {
         assert_eq(to, destination)
         assert_false(replace)
         assert_true(@fsops.kind_if_exists(destination) is None)
-        assert_eq(@fs.read_file(destination + "~").binary(), b"old target\n")
+        assert_eq(@fs.read_binary(destination + "~"), b"old target\n")
         raise @fsops.FsOpError("injected rename failure after backup")
       },
     )
@@ -385,19 +379,19 @@ async test "mv restores a completed backup after an injected rename failure" {
     _ => fail("the injected commit must fail")
   }
   assert_true(reached_commit)
-  assert_eq(@fs.read_file(source).binary(), b"new source\n")
-  assert_eq(@fs.read_file(destination).binary(), b"old target\n")
+  assert_eq(@fs.read_binary(source), b"new source\n")
+  assert_eq(@fs.read_binary(destination), b"old target\n")
   assert_true(@fsops.kind_if_exists(destination + "~") is None)
 }
 
 ///|
 async test "mv reports both commit and restoration failures with the backup path" {
   let root = @fs.tmpdir(prefix="mooncmd-mv-double-failure")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let source = @fsops.join(root, "source")
   let destination = @fsops.join(root, "destination")
-  @fs.write_file(source, b"new source\n")
-  @fs.write_file(destination, b"old target\n")
+  @fs.write_binary(source, b"new source\n")
+  @fs.write_binary(destination, b"old target\n")
   try
     move_one(
       source,
@@ -421,8 +415,8 @@ async test "mv reports both commit and restoration failures with the backup path
     _ => fail("commit must fail")
   }
   assert_true(@fsops.kind_if_exists(destination) is None)
-  assert_eq(@fs.read_file(destination + "~").binary(), b"old target\n")
-  assert_eq(@fs.read_file(source).binary(), b"new source\n")
+  assert_eq(@fs.read_binary(destination + "~"), b"old target\n")
+  assert_eq(@fs.read_binary(source), b"new source\n")
 }
 
 ///|
@@ -433,10 +427,10 @@ async fn prepare_windows_rollback_link(
 ) -> String {
   let referent = @fsops.join(directory, name + "-referent")
   match kind {
-    "file" => @fs.write_file(referent, "\{name} referent must remain\n")
+    "file" => @fs.write_text(referent, "\{name} referent must remain\n")
     "directory" | "junction" => {
       @fs.mkdir(referent)
-      @fs.write_file(referent + "/payload", "\{name} referent must remain\n")
+      @fs.write_text(referent + "/payload", "\{name} referent must remain\n")
     }
     "dangling" => ()
     _ => fail("unknown rollback link kind")
@@ -469,14 +463,11 @@ async fn assert_windows_rollback_link(
   match kind {
     "dangling" => assert_true(@fsops.kind_if_exists(referent) is None)
     "file" =>
-      assert_eq(
-        @fs.read_file(referent).text(),
-        "\{name} referent must remain\n",
-      )
+      assert_eq(@fs.read_text(referent), "\{name} referent must remain\n")
     "directory" | "junction" => {
       assert_true(@fs.kind(referent, follow_symlink=false) is Directory)
       assert_eq(
-        @fs.read_file(referent + "/payload").text(),
+        @fs.read_text(referent + "/payload"),
         "\{name} referent must remain\n",
       )
     }
@@ -488,7 +479,7 @@ async fn assert_windows_rollback_link(
 async test "mv restores Windows link backups after injected commit failure or rejects before mutation" {
   if @async.platform is Windows {
     let root = @fs.tmpdir(prefix="mooncmd-mv-link-rollback")
-    defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+    defer (@fs.remove(root, recursive=true) catch { _ => () })
     for kind in ["file", "directory", "dangling", "junction"] {
       for source_link in [false, true] {
         let directory = @fsops.join(
@@ -502,7 +493,7 @@ async test "mv restores Windows link backups after injected commit failure or re
         let source_referent = if source_link {
           Some(prepare_windows_rollback_link(directory, "source", kind))
         } else {
-          @fs.write_file(source, b"new regular source\n")
+          @fs.write_binary(source, b"new regular source\n")
           None
         }
         let destination_referent = prepare_windows_rollback_link(
@@ -560,7 +551,7 @@ async test "mv restores Windows link backups after injected commit failure or re
           assert_windows_rollback_link(source, kind, referent, "source")
         } else {
           assert_true(@fs.kind(source, follow_symlink=false) is Regular)
-          assert_eq(@fs.read_file(source).binary(), b"new regular source\n")
+          assert_eq(@fs.read_binary(source), b"new regular source\n")
         }
         assert_true(@fsops.kind_if_exists(destination + "~") is None)
         let entries = @fs.readdir(directory, sort=true)
@@ -576,4 +567,35 @@ async test "mv restores Windows link backups after injected commit failure or re
       }
     }
   }
+}
+
+///|
+async test "a reused source name after rename cannot roll back the committed move" {
+  let root = @fs.tmpdir(prefix="mv-reused-source-")
+  defer @fs.remove(root, recursive=true)
+  let source = root + "/source"
+  let target = root + "/target"
+  @fs.write_binary(source, b"new")
+  @fs.write_binary(target, b"old")
+  try
+    move_one(
+      source,
+      target,
+      { ..link_move_options(), backup: @fsops.SimpleBackup, },
+      rename=(from, to, replace) => {
+        @fs.rename(from, to, replace~)
+        @fs.write_binary(from, b"other")
+      },
+      restore=(_, _) => fail("the rename already committed"),
+    )
+  catch {
+    @fsops.FsOpError(message) =>
+      assert_true(message.has_prefix("rename left the source entry"))
+    error => raise error
+  } noraise {
+    _ => fail("expected a source postcondition failure")
+  }
+  assert_eq(@fs.read_binary(source), b"other")
+  assert_eq(@fs.read_binary(target), b"new")
+  assert_eq(@fs.read_binary(target + "~"), b"old")
 }

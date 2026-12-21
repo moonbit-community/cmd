@@ -315,7 +315,7 @@ async fn observe_benchmark_features(path : String) -> Json {
   let observer = BenchmarkFeatureObserver::new()
   let buffer = FixedArray::make(65536, b'\x00')
   let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     let chunk = bytes[:count]
     hash.update(chunk)
     observer.update(chunk)
@@ -335,7 +335,7 @@ async fn ensure_benchmark_features(path : String) -> Json {
     guard @fs.file_size(cached) <= 65536L else {
       fail("oversized benchmark feature cache: " + cached)
     }
-    let observed = @json.parse(@fs.read_file(cached).text())
+    let observed = @json.parse(@fs.read_text(cached))
     guard observed is Object(fields) &&
       fields.get("schema") == Some(Json(1)) &&
       fields.get("observed_path") == Some(Json(path)) else {

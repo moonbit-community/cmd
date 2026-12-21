@@ -70,6 +70,41 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "ps-quick-no-header-linux",
+      "command": "ps",
+      "args": [
+        "-q",
+        "1",
+        "--no-headers",
+        "-o",
+        "pid,ppid"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "      1       0\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "linux"
+      ]
+    },
+    {
+      "id": "ps-bsd-version",
+      "command": "ps",
+      "args": [
+        "V"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "ps from procps-ng 4.0.4\n",
+      "expected_stderr_text": ""
     }
   ]
 }

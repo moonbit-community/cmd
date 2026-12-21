@@ -44,7 +44,7 @@ async fn transfer_create_files(work : String, files : Array[Json]) -> Unit {
       assert_true(
         fields.get("kind") is None || fields.get("kind") == Some(Json("file")),
       )
-      @fs.write_file(
+      @fs.write_binary(
         work + "/" + name,
         @harness.decode_hex(transfer_string(fields["hex"]), name),
       )
@@ -68,7 +68,7 @@ async fn transfer_file_state(
       @fs.Regular =>
         result.push({
           "name": Json(name),
-          "hex": Json(@crypto.bytes_to_hex_string(@fs.read_file(path).binary())),
+          "hex": Json(@crypto.bytes_to_hex_string(@fs.read_binary(path))),
         })
       @fs.Directory =>
         result.push({
@@ -203,12 +203,12 @@ async fn network_curl_transfers_scenario(
   }
   let fixture = transfer_object(
     @json.parse(
-      @fs.read_file(
+      @fs.read_text(
         @harness.repository_root() +
         "/tests/fixtures/network/" +
         corpus +
         ".json",
-      ).text(),
+      ),
     ),
   )
   assert_eq(fixture["schema"], Json(1))
@@ -263,7 +263,7 @@ async fn network_curl_transfers_scenario(
       let oracle_files = Ref(Json::null())
       let returned = Ref(false)
       defer @async.protect_from_cancel(() => {
-        @fs.write_file(
+        @fs.write_text(
           evidence + "/phase-" + phase_index.to_string() + ".wire.json",
           Json({
             "candidate": @json.to_json(candidate_requests),
@@ -289,7 +289,7 @@ async fn network_curl_transfers_scenario(
         let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
         group.add_defer(() => server.close())
         group.spawn_bg(no_wait=true, () => {
-          server.run_forever((connection, _) => {
+          server.run_forever(connection => {
             let request_work = current_work.val
             let candidate = request_work == directory
             let requests = if candidate { candidate_requests } else { requests }
@@ -313,7 +313,7 @@ async fn network_curl_transfers_scenario(
               let mut request = suffix_request(connection)
               if request.0.has_prefix("CONNECT ") {
                 tunnels.push(request.2)
-                connection.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+                connection.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
                 request = suffix_request(connection)
               }
               let index = requests.length()
@@ -332,7 +332,7 @@ async fn network_curl_transfers_scenario(
                 let mutation = transfer_object(value)
                 assert_eq(mutation["at"], Json("before-response"))
                 let name = transfer_filename(mutation["name"])
-                @fs.write_file(
+                @fs.write_binary(
                   request_work + "/" + name,
                   @harness.decode_hex(transfer_string(mutation["hex"]), name),
                 )
@@ -349,7 +349,7 @@ async fn network_curl_transfers_scenario(
                 }
                 if @fs.exists(path) {
                   actual["hex"] = Json(
-                    @crypto.bytes_to_hex_string(@fs.read_file(path).binary()),
+                    @crypto.bytes_to_hex_string(@fs.read_binary(path)),
                   )
                 }
                 checks.push(Json(actual))
@@ -394,7 +394,7 @@ async fn network_curl_transfers_scenario(
         let original : Array[String] = @json.from_json(phase["oracle_args"])
         assert_eq(original[0], "-q")
         let args = original[1:].to_owned()
-        let proxy = "http://127.0.0.1:" + server.addr.port().to_string()
+        let proxy = "http://127.0.0.1:" + server.local_addr().port.to_string()
         let environment = {
           "LC_ALL": transfer_string(spec["locale"]),
           "LC_CTYPE": transfer_string(spec["lc_ctype"]),
@@ -413,7 +413,7 @@ async fn network_curl_transfers_scenario(
           "ALL_PROXY": "",
           "all_proxy": "",
         }
-        @fs.write_file(
+        @fs.write_text(
           evidence + "/phase-" + phase_index.to_string() + ".inputs.json",
           Json({
             "args": Json(args),
@@ -486,7 +486,7 @@ async fn network_curl_transfers_scenario(
             },
             exchanges,
             candidate~,
-            proxy_authority="127.0.0.1:" + server.addr.port().to_string(),
+            proxy_authority="127.0.0.1:" + server.local_addr().port.to_string(),
           )
           assert_eq(
             if candidate {

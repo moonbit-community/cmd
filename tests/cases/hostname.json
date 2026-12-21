@@ -27,6 +27,20 @@
       "host_platforms": [
         "linux"
       ]
+    },
+    {
+      "id": "hostname-reference-version",
+      "command": "hostname",
+      "args": [
+        "-V"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "hostname 3.23\n",
+      "expected_stderr_text": ""
     }
   ]
 }

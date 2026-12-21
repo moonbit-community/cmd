@@ -1,12 +1,19 @@
 # clear
 
-Emit the clear sequence from a compiled terminal description.
+Write the terminal's clear sequence to standard output.
 
 ## Usage
 
 ```sh
-moonx cli/clear -T xterm
+# Use the terminal type set in TERM
+moonx cli/clear
+
+# Save the sequence for xterm without clearing the screen
+moonx cli/clear -T xterm > clear.bin
 ```
+
+By default, `TERM` selects the terminal description. `-T` overrides it,
+including when output is redirected.
 
 ## Common options
 
@@ -19,11 +26,12 @@ moonx cli/clear -T xterm
 | `-x` | Preserve scrollback. |
 | `--help` | Show help. |
 | `-V` | Print the emulated ncurses version. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-`-V` prints the pinned ncurses compatibility version, and `--version` prints the command package version. The command reads the directory-format ncurses database selected by TERM, TERMINFO or TERMINFO_DIRS. Redirected stdout receives the same bytes. Padding-dependent commands are rejected. Windows requires an explicitly installed directory database.
+- Set `TERM` or pass `-T` with a name in a compiled terminfo directory.
+  On Windows, supply the directory database explicitly.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#terminal-and-signal-queries).

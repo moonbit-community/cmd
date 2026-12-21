@@ -82,7 +82,10 @@ pub async fn read_fd(
   guard fd == 0 else {
     raise IoError::other(Unsupported, "use File::read for file handles")
   }
-  @stdio.stdin.read(buf, offset=start, max_len=len) catch {
+  if len == 0 {
+    return 0
+  }
+  @stdio.stdin.read_into(buf.mut_view(start~, end=start + len)) catch {
     e => raise from_error(e)
   }
 }

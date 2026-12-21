@@ -2,26 +2,28 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n  -s, --separate   Treat input files as separate streams.\n  -z, --null-data  Terminate records with NUL.\n  -u, --unbuffered  Read minimal input and flush output between records.\n  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping.\n  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation.\n      --follow-symlinks  Follow symlinks in in-place mode.\n      --sandbox    Disable e, r, R, w, W and substitution e/w operations.\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, ranges and !. BRE default; -E enables ERE.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n"
+  "Usage: sed [-nEszu] [-l N] [-e SCRIPT] [-f SCRIPTFILE] [SCRIPT] [FILE...]\n  -s, --separate   Treat input files as separate streams.\n  -z, --null-data  Terminate records with NUL.\n  -u, --unbuffered  Read minimal input and flush output between records.\n  -l N, --line-length=N  Set the default wrap width for l. Zero disables wrapping.\n  -i[SUFFIX], --in-place[=SUFFIX]  Requires ownership and permission preservation.\n      --follow-symlinks  Follow symlinks in in-place mode.\n      --posix      Disable GNU extensions in subsequent scripts.\n      --debug      Print the compiled program and trace execution.\n      --sandbox    Disable e, r, R, w, W and substitution e/w operations.\n      --help      display this help and exit\n      --version   display version and exit\nStream editor: p/d/q/Q/=/F/z/l, s/RE/REPLACEMENT/[gNp], y/SOURCE/DEST/, h/H/g/G/x, :/b/t/T, groups, n/N/P/D/a/i/c.\nAddresses: line number, $, /RE/, first~step, ranges (including ,+N and ,~N) and !.\nUse -E for extended regular expressions. Basic syntax is the default.\nBRE/ERE supports pattern backreferences and word assertions.\nIn-place editing and locale-aware matching are not supported.\nProject alias: --extended selects -r/-E; the GNU long name is --regexp-extended.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("quiet", short='n'),
-    @cli.flag("silent"),
-    @cli.flag("regexp-extended", short='E'),
-    @cli.flag("extended", short='r'),
-    @cli.option("expression", short='e'),
-    @cli.option("file", short='f'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("separate", short='s'),
-    @cli.flag("null-data", short='z'),
-    @cli.optional("in-place", short='i'),
-    @cli.flag("follow-symlinks"),
-    @cli.flag("unbuffered", short='u'),
-    @cli.option("line-length", short='l'),
-    @cli.flag("sandbox"),
+    @args.flag("quiet", short='n'),
+    @args.flag("silent"),
+    @args.flag("regexp-extended", short='E'),
+    @args.flag("extended", short='r'),
+    @args.option("expression", short='e'),
+    @args.option("file", short='f'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("separate", short='s'),
+    @args.flag("null-data", short='z'),
+    @args.optional("in-place", short='i'),
+    @args.flag("follow-symlinks"),
+    @args.flag("unbuffered", short='u'),
+    @args.option("line-length", short='l'),
+    @args.flag("sandbox"),
+    @args.flag("posix"),
+    @args.flag("debug"),
   ]
 }

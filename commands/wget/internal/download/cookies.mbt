@@ -402,7 +402,7 @@ fn CookieJar::netscape_octets(
 
 ///|
 pub async fn CookieJar::load(self : CookieJar, path : String) -> Unit {
-  self.load_bytes(@fs.read_file(path).binary())
+  self.load_bytes(@fs.read_binary(path))
 }
 
 ///|
@@ -415,6 +415,6 @@ pub async fn CookieJar::save(
   if path == "-" {
     @stdio.stdout.write(text)
   } else {
-    @fs.write_file(path, text, permission=0o666)
+    @fs.write_binary(path, text, permission=0o666)
   }
 }

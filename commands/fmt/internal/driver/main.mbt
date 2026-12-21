@@ -43,7 +43,7 @@ async fn run(args : ArrayView[String]) -> Int32 {
       }
     }
   }
-  let parsed = @cli.parse(normalized, option_specs())
+  let parsed = @args.parse(normalized, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0
@@ -103,7 +103,11 @@ async fn run(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
-    @cli.CliError(message~, ..) => {
+    @args.CliError::CliError(kind=UnknownOption, ..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("fmt", error))
+      1
+    }
+    @args.CliError::CliError(message~, ..) => {
       @stdio.stderr.text.write("fmt: \{message}\n")
       1
     }

@@ -22,11 +22,11 @@ async test "printf retains Linux buffer allocation across preceding builtin outp
 ///|
 async test "printf drains large output before later errors with a bounded Linux profile buffer" {
   let chunk = String::make(8193, 'x')
-  let output : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=output)
   assert_eq(printf_builtin(["%s%d", chunk, "bad"], session.context), 1)
   assert_eq(output.text(), chunk + "sh: printf: bad: expected numeric value\n0")
-  output.bytes.clear()
+  output.bytes.reset()
   let args = ["%s"]
   for _ in 0..<100 {
     args.push(String::make(1024, 'a'))
@@ -44,11 +44,11 @@ async test "printf uses distinct format and percent b escape rules with raw byte
       ("printf '[%5.2b]after' 'a\\000b\\cwrong'", b"[   a\x00"),
       ("printf '%c|%.1s|%5.2s' 'é' 'é' 'éa'", b"\xc3|\xc3|   \xc3\xa9"),
     ] {
-    let output : ShellTestOutput = { bytes: [], }
-    let errors : ShellTestOutput = { bytes: [], }
+    let output = CaptureBuffer::new()
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, output~, error=errors)
     assert_eq(session.feed(source), Completed(0))
-    assert_eq(Bytes::from_array(output.bytes), expected)
+    assert_eq(output.bytes.to_bytes(), expected)
     assert_eq(errors.text(), "")
   }
 }
@@ -85,8 +85,8 @@ async test "printf numeric errors preserve converted prefixes and nonzero status
         "sh: printf: 9223372036854775808: Numerical result out of range\nsh: printf: -18446744073709551616: Numerical result out of range\n",
       ),
     ] {
-    let output : ShellTestOutput = { bytes: [], }
-    let errors : ShellTestOutput = { bytes: [], }
+    let output = CaptureBuffer::new()
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, output~, error=errors)
     assert_eq(session.feed(source), Completed(1))
     assert_eq(output.text(), expected)
@@ -104,8 +104,8 @@ async test "printf merged diagnostics precede buffered output on conversion fail
     capture("printf 'X%d' 1 2bad 2>&1"),
     (1, "sh: printf: 2bad: not completely converted\nX1X2"),
   )
-  let output : ShellTestOutput = { bytes: [], }
-  let errors : ShellTestOutput = { bytes: [], }
+  let output = CaptureBuffer::new()
+  let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors)
   assert_eq(session.feed("printf 'prefix%s/%q' yes wrong"), Completed(2))
   assert_eq(output.text(), "prefixyes/")
@@ -113,46 +113,35 @@ async test "printf merged diagnostics precede buffered output on conversion fail
 }
 
 ///|
-priv struct PartialPrintfWriter {
-  bytes : Array[Byte]
-  mut calls : Int32
-}
-
-///|
-impl @io.Writer for PartialPrintfWriter with fn write_once(
-  self,
-  data,
-  offset~,
-  len~,
-) {
-  self.calls += 1
-  if len > 0 {
-    self.bytes.push(data[offset])
-  }
-  raise ShellError("injected partial write failure")
-}
-
-///|
 async test "printf never replays output after a writer raises a public shell error" {
-  let output : PartialPrintfWriter = { bytes: [], calls: 0, }
-  let errors : ShellTestOutput = { bytes: [], }
+  let bytes = []
+  let mut calls = 0
+  let output = @stream.sink("printf", data => {
+    calls += 1
+    if !data.is_empty() {
+      bytes.push(data[0])
+    }
+    raise ShellError("injected partial write failure")
+  })
+  let errors = CaptureBuffer::new()
   let session = Session::new(env={}, output~, error=errors)
   try printf_builtin(["prefix%d", "bad"], session.context) catch {
-    ShellError(message) => assert_eq(message, "injected partial write failure")
+    @io.WriterError::TransportError(ShellError(message), ..) =>
+      assert_eq(message, "injected partial write failure")
     err => raise err
   } noraise {
     _ => fail("injected write error was hidden")
   }
-  assert_eq(output.calls, 1)
-  assert_eq(Bytes::from_array(output.bytes), b"p")
+  assert_eq(calls, 1)
+  assert_eq(Bytes::from_array(bytes), b"p")
   assert_eq(errors.text(), "sh: printf: bad: expected numeric value\n")
 }
 
 ///|
 async test "printf option termination distinguishes literal leading hyphens" {
   for value in ["--help", "-%s"] {
-    let output : ShellTestOutput = { bytes: [], }
-    let errors : ShellTestOutput = { bytes: [], }
+    let output = CaptureBuffer::new()
+    let errors = CaptureBuffer::new()
     let session = Session::new(env={}, output~, error=errors)
     assert_eq(printf_builtin([value, "foo"], session.context), 2)
     assert_eq(output.text(), "")
@@ -160,4 +149,13 @@ async test "printf option termination distinguishes literal leading hyphens" {
   }
   assert_eq(capture("printf -- '-%s' foo"), (0, "-foo"))
   assert_eq(capture("printf -"), (0, "-"))
+}
+
+///|
+async test "printf preserves integer radix and aligns fields by byte length" {
+  let script = "printf '%#o|%#x|%#X|%u|%4.2s|%-3c|' 15 254 254 -1 éé ab"
+  assert_eq(
+    capture(script),
+    (0, "017|0xfe|0XFE|18446744073709551615|  é|a  |"),
+  )
 }

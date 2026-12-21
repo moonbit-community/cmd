@@ -1,16 +1,16 @@
 ///|
 async test "success evidence compaction preserves exact binary and hidden observations" {
   let root = @fs.tmpdir(prefix="cmd-compact-evidence-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let work = root + "/case"
   @fs.mkdir(work)
   @fs.mkdir(work + "/nested")
-  @fs.write_file(work + "/nested/output.bin", b"\x00\xff\x0a")
-  @fs.write_file(work + "/.intent.json", "{\"returned\":true}")
+  @fs.write_binary(work + "/nested/output.bin", b"\x00\xff\x0a")
+  @fs.write_text(work + "/.intent.json", "{\"returned\":true}")
   let output = compact_evidence(work)
   assert_false(@fs.exists(work))
   let rows : Array[Json] = []
-  for line in @fs.read_file(output).text().split("\n") {
+  for line in @fs.read_text(output).split("\n") {
     if line != "" {
       rows.push(@json.parse(line.to_owned()))
     }
@@ -32,15 +32,15 @@ async test "success evidence compaction preserves exact binary and hidden observ
 ///|
 async test "compaction refuses an existing destination without deleting original observations" {
   let root = @fs.tmpdir(prefix="cmd-compact-failure-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/case")
-  @fs.write_file(root + "/case/output", "original")
-  @fs.write_file(root + "/case.jsonl", "previous")
+  @fs.write_text(root + "/case/output", "original")
+  @fs.write_text(root + "/case.jsonl", "previous")
   try compact_evidence(root + "/case") catch {
     _ => ()
   } noraise {
     _ => fail("existing report was overwritten")
   }
-  assert_eq(@fs.read_file(root + "/case/output").text(), "original")
-  assert_eq(@fs.read_file(root + "/case.jsonl").text(), "previous")
+  assert_eq(@fs.read_text(root + "/case/output"), "original")
+  assert_eq(@fs.read_text(root + "/case.jsonl"), "previous")
 }

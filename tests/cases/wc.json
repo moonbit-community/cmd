@@ -2,6 +2,27 @@
   "schema": 2,
   "cases": [
     {
+      "id": "wc-help-before-unknown-option",
+      "command": "wc",
+      "args": [
+        "--help",
+        "--unknown-option"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace cli/wc@0.2.13 help and version contract",
+      "coverage": [
+        "help"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n  -l, --lines            Count newline bytes.\n  -w, --words            Count whitespace-delimited words.\n  -c, --bytes            Count input bytes.\n  -m, --chars            Count characters in the current locale.\n  -L, --max-line-length  Report the maximum display width of a line.\n  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin.\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "wc-locale-ctype-after-empty-all",
       "command": "wc",
       "args": [
@@ -501,7 +522,7 @@
         "help"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n  -l, --lines            Count newline bytes.\n  -w, --words            Count whitespace-delimited words.\n  -c, --bytes            Count input bytes.\n  -m, --chars            Count characters in the current locale.\n  -L, --max-line-length  Report the maximum display width of a line.\n  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin.\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n",
       "expected_stderr_text": ""
     },
     {
@@ -520,7 +541,7 @@
         "version"
       ],
       "source_version": "workspace cli/wc@0.2.6 metadata contract",
-      "expected_stdout_text": "wc 0.2.13\n",
+      "expected_stdout_text": "wc 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -3761,7 +3782,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n  -l, --lines            Count newline bytes.\n  -w, --words            Count whitespace-delimited words.\n  -c, --bytes            Count input bytes.\n  -m, --chars            Count characters in the current locale.\n  -L, --max-line-length  Report the maximum display width of a line.\n  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin.\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n",
       "expected_stderr_text": ""
     },
     {
@@ -3783,7 +3804,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n  -l, --lines            Count newline bytes.\n  -w, --words            Count whitespace-delimited words.\n  -c, --bytes            Count input bytes.\n  -m, --chars            Count characters in the current locale.\n  -L, --max-line-length  Report the maximum display width of a line.\n  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin.\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n",
       "expected_stderr_text": ""
     },
     {
@@ -3804,7 +3825,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "wc 0.2.13\n",
+      "expected_stdout_text": "wc 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -3825,7 +3846,7 @@
         "debug"
       ],
       "expected_status": 0,
-      "expected_stdout_text": "wc 0.2.13\n",
+      "expected_stdout_text": "wc 0.2.15\n",
       "expected_stderr_text": ""
     },
     {

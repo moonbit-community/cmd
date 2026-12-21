@@ -1,13 +1,19 @@
 # readlink
 
-Resolve paths using GNU readlink canonicalization modes.
+Canonicalize a path using the GNU readlink resolution modes.
 
 ## Usage
 
 ```sh
+# Resolve the current directory
 moonx cli/readlink -e .
+
+# Resolve a path before creating it
 moonx cli/readlink -m new/folder
 ```
+
+Choose `-e` to require an existing path, `-f` to allow a missing last component
+or `-m` to allow missing parents as well.
 
 ## Common options
 
@@ -23,12 +29,15 @@ moonx cli/readlink -m new/folder
 | `-n`, `--no-newline` | Omit the newline for a single operand. |
 | `-v`, `--verbose` | Report lookup errors. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-q`, `--quiet`, `-s`, `--silent` | Suppress lookup diagnostics. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Physical canonicalization can resolve existing links. Reading stored link text, including the spelling of a dangling target, requires a public Wasm binding.
+- Reading a symbolic link's stored text without a canonicalization option
+  requires a host API unavailable on Wasm.
+- `-f` accepts trailing slashes on a missing final name. A trailing slash on a
+  regular file is an error.
 
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

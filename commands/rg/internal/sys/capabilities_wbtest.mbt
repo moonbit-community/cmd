@@ -33,7 +33,7 @@ test "Windows lexical paths retain drives and canonical prefixes" {
 ///|
 async test "released filesystem operations preserve chunks and unknown identities" {
   let root = @fs.tmpdir(prefix="rg-system-contract-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/data"
   write_file(path, b"abcdef\n")
   let md = metadata(path)
@@ -56,7 +56,7 @@ async test "released filesystem operations preserve chunks and unknown identitie
 ///|
 async test "cancelled process reads still close pipes and reap the direct child" {
   let root = @fs.tmpdir(prefix="rg-process-cancel-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let process = Process::spawn("moon", [
     "run",
     "--quiet",
@@ -77,5 +77,5 @@ async test "cancelled process reads still close pipes and reap the direct child"
   assert_true(result is None)
   ignore(process.finish())
   assert_true(process.complete.val)
-  assert_true(process.child.val is Some(child) && child.try_wait() is Some(_))
+  assert_true(process.child.try_wait() is Some(_))
 }

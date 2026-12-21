@@ -93,7 +93,7 @@
         "help"
       ],
       "source_version": "workspace cli/pwd@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: pwd [-L|-P]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: pwd [-L|-P]\nPrint the absolute path of the current working directory.\n\n  -L, --logical   Use PWD if it identifies the working directory.\n  -P, --physical  Resolve symbolic links. Default unless POSIXLY_CORRECT is set.\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-194"
@@ -117,7 +117,7 @@
         "version"
       ],
       "source_version": "workspace cli/pwd@0.2.4 metadata contract",
-      "expected_stdout_text": "pwd 0.2.7\n",
+      "expected_stdout_text": "pwd 0.2.9\n",
       "expected_stderr_text": ""
     },
     {
@@ -201,7 +201,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "pwd: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "pwd: unknown option: 'issue22-unknown'\nTry 'pwd --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

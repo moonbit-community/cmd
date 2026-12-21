@@ -1,5 +1,7 @@
 import {
   "cli/core/stream",
+  "moonbitlang/core/compress/gzip",
+  "moonbitlang/core/compress/zlib",
   "moonbitlang/core/debug",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
@@ -9,6 +11,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/async/tls",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/int",
   "moonbitlang/core/string",
   "moonbit-community/normalization",
   "moonbit-community/punycode",
@@ -20,3 +23,10 @@ import {
 } for "wbtest"
 
 supported_targets = "wasm"
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/compress/gzip",
+    "moonbitlang/core/compress/zlib",
+  ],
+)

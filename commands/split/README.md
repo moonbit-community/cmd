@@ -1,18 +1,22 @@
 # split
 
-Split input into separate files through MoonX.
+Divide input into files by line count, byte count or number of pieces.
 
 ## Usage
 
 ```sh
+# Write up to 100 lines per file
 moonx cli/split -l 100 input.txt part-
 
+# Write one MiB per file
 moonx cli/split -b 1M input.bin chunk-
 
-moonx cli/split -t '\0' -l 100 names.bin names-
+# Split a list of NUL-terminated names
+moonx cli/split -t '\0' -l 100 names.nul names-
 ```
 
-Split by lines, bytes, record-aware byte limits or chunk selection. Default output is 1,000 lines per file with alphabetic suffixes.
+By default, write 1,000 lines per file with names starting at `xaa`. A second
+operand supplies the output prefix. Use `-` for standard input.
 
 ## Common options
 
@@ -22,24 +26,21 @@ Split by lines, bytes, record-aware byte limits or chunk selection. Default outp
 | Option | Description |
 | --- | --- |
 | `-l VALUE`, `--lines VALUE` | Put this many records in each piece. Default: `1000`. |
-| `-b VALUE`, `--bytes VALUE` | put SIZE bytes in each piece |
-| `-C VALUE`, `--line-bytes VALUE` | put at most SIZE bytes of records in each piece |
-| `-n VALUE`, `--number VALUE` | N, K/N, l/N, l/K/N, r/N or r/K/N |
-| `-a VALUE`, `--suffix-length VALUE` | fixed suffix width; zero selects automatic width |
-| `--additional-suffix VALUE` | append SUFFIX to generated names |
+| `-b VALUE`, `--bytes VALUE` | Put SIZE bytes in each piece. |
+| `-C VALUE`, `--line-bytes VALUE` | Put at most SIZE bytes of records in each piece. |
+| `-n VALUE`, `--number VALUE` | Choose the number of pieces or a single piece to extract. |
+| `-a VALUE`, `--suffix-length VALUE` | Set the suffix width. Zero selects automatic width. |
+| `--additional-suffix VALUE` | Append SUFFIX to generated names. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-t VALUE`, `--separator VALUE` | Use a single byte as the record separator. Use \0 for NUL. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
+- Choose a new prefix because existing outputs are refused. Modes that need the
+  input size can use temporary storage.
+- `-t` retains the separator in each record. `--filter` launches a shell for
+  each piece and needs process permission.
 
-- `-t` keeps the separator in each record. `-u` writes round-robin fragments immediately, including a partial final record. `--verbose` reports new files and filter invocations on stdout.
-- Existing output files are refused. Size-dependent stdin modes may spool input to temporary storage.
-- --filter runs the supported pure MoonBit shell profile; external children still require launcher permission.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#comparison-and-splitting).

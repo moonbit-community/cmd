@@ -1,12 +1,19 @@
 # ps
 
-Print the command name of a selected Linux process.
+List Linux processes or threads using fields from procfs.
 
 ## Usage
 
 ```sh
+# Print the command name for PID 1 without a heading
 moonx cli/ps -p 1 -o comm=
+
+# List processes in descending PID order
+moonx cli/ps -e -o pid,ppid,user,comm --sort=-pid
 ```
+
+Use `-o` with comma-separated fields or repeat it. Append `=` to a field to
+suppress its heading. `-q` preserves the requested PID order.
 
 ## Common options
 
@@ -15,14 +22,24 @@ moonx cli/ps -p 1 -o comm=
 
 | Option | Description |
 | --- | --- |
-| `-p VALUE`, `--pid VALUE` | Select a positive numeric process ID. |
-| `-o VALUE`, `--format VALUE` | Print selected no-heading process fields. |
+| `-p VALUE`, `--pid VALUE` | Select the processes with the specified PIDs. |
+| `-o VALUE`, `--format VALUE` | Select output fields. Append `=` to a field to suppress its heading. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version`, `-V` | Use `--version` for the package version and `-V` alone for the procps-ng compatibility version. |
+| `-A`, `-e` | Select every process. |
+| `-u VALUE`, `--user VALUE` | Select effective users. |
+| `--ppid VALUE` | Select processes whose parent PID matches the list. |
+| `-q VALUE`, `--quick-pid VALUE` | Read PIDs in the supplied order. |
+| `--sort VALUE` | Sort rows by field. |
+| `--no-headers` | Omit column headers. |
+| `-L`, `-T`, `-m` | Report individual threads. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Reads one `/proc/PID/stat` record for each selection. No-heading fields include `comm`, `pid`, `ppid`, `pgid`, `sid`, `tpgid`, `state`, `nice` and `nlwp`. Repeat `-o FIELD=` or use comma-separated fields. Names must be printable ASCII. A missing process returns status 1 with empty output.
+- Processes that exit during sampling are skipped. Missing `VmRSS` values are
+  reported as zero.
+- User names come from local account files. Security labels and custom date
+  columns are unavailable.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

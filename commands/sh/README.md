@@ -1,16 +1,23 @@
 # sh
 
-Run the supported shell language through MoonX.
+Run a shell command, script file or stream of commands.
 
 ## Usage
 
 ```sh
-moonx cli/sh -c 'printf "%s\n" hello'
+# Pass a positional argument to a command string
+moonx cli/sh -c 'printf "%s\n" "$1"' demo hello
 
-moonx cli/sh script.sh
+# Check a script's syntax without executing it
+moonx cli/sh -n script.sh
+
+# Run the script and fail on unset parameters
+moonx cli/sh -u script.sh
 ```
 
-Execute a command string, a script file or stdin. Supports variables, redirections, pipelines, control flow, arithmetic and builtins in the documented profile.
+Use `-c` for a command string or `-s` for standard input. With a script file,
+the filename becomes `$0`. With `-c`, the first operand after the command
+becomes `$0`.
 
 ## Common options
 
@@ -21,16 +28,22 @@ Execute a command string, a script file or stdin. Supports variables, redirectio
 | --- | --- |
 | `-c VALUE` | Execute source text. |
 | `-s` | Read commands from stdin. |
-| `-i` | Enable explicit interactive prompts and ENV startup. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
+| `-e` | Exit on an untested failure. |
+| `-u` | Fail on unset parameter expansion. |
+| `-f` | Disable pathname expansion. |
+| `-C` | Require a new file for output redirection. |
+| `-n` | Parse without executing. |
+| `-x` | Trace expanded commands. |
+| `-o VALUE` | Enable a named option. Use +o to disable it. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
+- With `-s`, operands start at `$1`. The `-e` option respects conditions and
+  AND/OR lists.
+- External commands require launcher permission. Job control, line editing and
+  privileged startup are unavailable.
 
-- This is not a complete POSIX shell or Bash implementation. Descriptor, terminal, permission and file-identity operations have explicit limits.
-- External commands require launcher permission; shell evaluation itself uses the MoonBit implementation.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

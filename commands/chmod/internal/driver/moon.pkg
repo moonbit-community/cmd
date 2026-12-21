@@ -1,7 +1,7 @@
 import {
-  "cli/chmod/internal/mode",
+  "cli/core/filemode" @mode,
   "cli/chmod/internal/permissions",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/platform",
   "cli/core/quoting",
   "moonbitlang/core/async",
@@ -10,7 +10,7 @@ import {
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/x/fs" @xfs,
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"

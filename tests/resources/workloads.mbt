@@ -1,4 +1,35 @@
 ///|
+#derive(Eq)
+priv enum InputLayout {
+  Records
+  MixedText
+  MixedBytes
+  LongRecord
+  DiffRecords
+  Sections
+}
+
+///|
+fn input_layout(
+  command : String,
+  regime : String,
+  long : Bool,
+  mixed : Bool,
+) -> InputLayout {
+  if regime == "single-record-control" {
+    return LongRecord
+  }
+  match command {
+    "diff" => DiffRecords
+    "csplit" => Sections
+    _ if long => LongRecord
+    _ if !mixed => Records
+    "rev" => MixedText
+    _ => MixedBytes
+  }
+}
+
+///|
 fn arguments(
   command : String,
   input : String,
@@ -22,11 +53,13 @@ fn arguments(
 
 ///|
 async fn decode(program : String, input : String, output : String) -> Bool {
-  let result = @shell.Cmd(
-    program,
-    ["-d", "-c"],
-    stdin=FromFile(input),
-    stdout=ToFile(output),
-  ).status(timeout_ms=900000)
+  let result = @async.with_timeout(900000, () => {
+    @process.run(
+      program,
+      ["-d", "-c"],
+      stdin=FromFile(input),
+      stdout=ToFile(output),
+    ).exit_code
+  })
   result == 0
 }

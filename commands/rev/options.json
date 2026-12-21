@@ -14,7 +14,7 @@
         "-h"
       ],
       "value": "none",
-      "repeatable": false,
+      "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -h, --help      display this help and exit"
@@ -54,9 +54,7 @@
   ],
   "tables": [
     {
-      "kind": "flags",
-      "function_name": "command_flags",
-      "import_alias": "argparse",
+      "function_name": "option_specs",
       "options": [
         "help",
         "zero",

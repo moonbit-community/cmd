@@ -1,6 +1,6 @@
 name = "cli/printenv"
 
-version = "0.2.6"
+version = "0.2.8"
 
 readme = "README.md"
 
@@ -13,3 +13,7 @@ keywords = [ "command-line", "moonx", "wasm" ]
 preferred_target = "wasm"
 
 description = "printenv command for MoonX."
+
+import {
+  "cli/core@0.11.94",
+}

@@ -3,7 +3,7 @@ async test "rejected Basic credentials retain the wire authentication state" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let root = @fs.tmpdir(prefix="wget-authentication")
-      defer @async.protect_from_cancel(() => @fs.rmdir(root, recursive=true))
+      defer @fs.remove(root, recursive=true)
       for
         (challenge, preemptive) in [
           (true, false),
@@ -15,13 +15,14 @@ async test "rejected Basic credentials retain the wire authentication state" {
         let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
         group.add_defer(() => server.close())
         group.spawn_bg(no_wait=true, () => {
-          server.run_forever((connection, _) => {
+          server.run_forever(connection => {
             let request = StringBuilder()
-            while connection.read_until("\r\n") is Some(line) && line != "" {
+            while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                  line != "" {
               request.write_string(line + "\r\n")
             }
             requests.push(request.to_string())
-            connection.write(
+            @io.Utf8Writer(connection).write(
               "HTTP/1.1 401 Unauthorized\r\n" +
               (if challenge {
                 "WWW-Authenticate: Basic realm=\"fixture\"\r\n"
@@ -33,7 +34,7 @@ async test "rejected Basic credentials retain the wire authentication state" {
           })
         })
         let output = root + "/kept"
-        @fs.write_file(output, b"preserved")
+        @fs.write_binary(output, b"preserved")
         let options = default_options()
         options.quiet = true
         options.no_proxy = true
@@ -45,7 +46,7 @@ async test "rejected Basic credentials retain the wire authentication state" {
         let status = download_one(
           options,
           LogDisabled,
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           None,
         )
         assert_eq(status, 6)
@@ -62,7 +63,7 @@ async test "rejected Basic credentials retain the wire authentication state" {
         if challenge && !preemptive {
           assert_true(requests[1].contains(header))
         }
-        assert_eq(@fs.read_file(output).binary(), b"preserved")
+        assert_eq(@fs.read_binary(output), b"preserved")
       }
     })
   })

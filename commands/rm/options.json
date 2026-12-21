@@ -90,7 +90,7 @@
       "aliases": [
         "--interactive"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "Select always, once or never; a bare flag selects always.",
       "repeatable": true,
       "allow_attached": true
@@ -167,7 +167,9 @@
       "value": "none",
       "description": "Prompt before each removal.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "short": "i",
+      "parser_spellings": true
     },
     {
       "name": "prompt-once",
@@ -177,7 +179,9 @@
       "value": "none",
       "description": "Prompt once for a recursive removal or more than three operands.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "short": "I",
+      "parser_spellings": true
     },
     {
       "name": "one-file-system",
@@ -196,13 +200,14 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "recursive",
         "recursive-short-R",
         "force",
         "dir",
         "verbose",
+        "prompt-each",
+        "prompt-once",
         "interactive",
         "preserve-root",
         "no-preserve-root",

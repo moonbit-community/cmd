@@ -1,13 +1,19 @@
 # free
 
-Print Linux system RAM and swap statistics.
+Report Linux memory and swap usage.
 
 ## Usage
 
 ```sh
-moonx cli/free -hwlvt
-moonx cli/free --line --si -s 0.25 -c 3
+# Show human-readable sizes
+moonx cli/free -h
+
+# Take three samples one second apart
+moonx cli/free -s 1 -c 3
 ```
+
+Read system-wide figures from `/proc/meminfo`. By default, print one sample
+in KiB.
 
 ## Common options
 
@@ -17,34 +23,23 @@ moonx cli/free --line --si -s 0.25 -c 3
 | Option | Description |
 | --- | --- |
 | `-b`, `--bytes` | Print bytes. |
-| `--kilo` | Print decimal kilobytes. |
-| `--mega` | Print decimal megabytes. |
-| `--giga` | Print decimal gigabytes. |
-| `--tera` | Print decimal terabytes. |
-| `--peta` | Print decimal petabytes. |
-| `-k`, `--kibi` | Print kibibytes. |
 | `-m`, `--mebi` | Print mebibytes. |
 | `-g`, `--gibi` | Print gibibytes. |
-| `--tebi` | Print tebibytes. |
-| `--pebi` | Print pebibytes. |
 | `-h`, `--human` | Select a readable unit for each field. |
 | `--si` | Use decimal powers for scaling and human-readable fields. |
-| `-l`, `--lohi` | Show low and high memory separately. |
 | `-L`, `--line` | Print swap use, cache use, memory use and free memory on one line. |
 | `-t`, `--total` | Include RAM and swap totals. |
-| `-v`, `--committed` | Show the commit limit, committed address space and remaining allowance. |
 | `-s VALUE`, `--seconds VALUE` | Repeat after the given number of seconds, including fractional seconds. |
 | `-c VALUE`, `--count VALUE` | Print the requested number of samples. |
 | `-w`, `--wide` | Show buffers and cache separately. |
 | `--help` | Show help. |
 | `-V` | Print the procps-ng reference version. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Reports kernel-wide RAM and swap from `/proc/meminfo`. The `Comm:` row can show a negative remaining allowance when commitments exceed the limit. `--line` selects four fields and takes precedence over table options.
+- `--seconds` without a count repeats until interrupted. Samples within the
+  same wall-clock second can reuse the same counters.
 
-`--count` uses a one-second interval by default. `--seconds` alone repeats until interrupted. Decimal points and commas are accepted. The public timer rounds waits up to a millisecond, and the underlying counters refresh at most once per wall-clock second. `-V` prints the procps-ng reference version and `--version` prints the package version.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#system-information).

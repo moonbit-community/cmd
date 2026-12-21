@@ -268,6 +268,11 @@ pub async fn resolve_runtime_contract(
   root : String,
   http_base? : String,
 ) -> Case {
+  if fixture.expected_stdout_json is None &&
+    !fixture.expected_stdout_text.unwrap_or("").contains("${") &&
+    !fixture.expected_stderr_text.unwrap_or("").contains("${") {
+    return fixture
+  }
   let sizes : RuntimeSizes = {
     root,
     canonical: @fs.realpath(root).replace_all(old="\\", new="/"),

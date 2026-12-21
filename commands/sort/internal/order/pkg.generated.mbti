@@ -2,6 +2,8 @@
 package "cli/sort/internal/order"
 
 // Values
+pub fn annotate(Bytes, Array[KeySpec], Modifiers, Byte?, Bool) -> Bytes
+
 pub fn compare_entries(Entry, Entry, Array[KeySpec], Modifiers, Bool) -> Int32
 
 pub fn entry_comparator(Array[KeySpec], Modifiers, Bool) -> (Entry, Entry) -> Int32

@@ -7,13 +7,6 @@ fn contract(
   capabilities : Array[Capability],
   exit_codes~ : Array[Int32] = [0, 1, 2],
 ) -> CommandContract {
-  let declared_options = command_options(name)
-  if !declared_options.contains("help") {
-    declared_options.push("help")
-  }
-  if !declared_options.contains("version") {
-    declared_options.push("version")
-  }
   {
     name,
     tier,
@@ -21,7 +14,7 @@ fn contract(
     output,
     exit_codes,
     capabilities,
-    options: declared_options,
+    options: command_options(name),
   }
 }
 

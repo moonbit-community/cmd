@@ -1,11 +1,11 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.9/path",
+  "moonbitlang/core/path",
 }
 ----
 
@@ -14,20 +14,6 @@ fn field(value : Json, name : String) -> Json {
   match value {
     Object(fields) => fields.get(name).unwrap_or(Json::null())
     _ => Json::null()
-  }
-}
-
-///|
-async fn capture(program : String, args : Array[String], log : String) -> Int32 {
-  let output = @process.redirect_to_file(log)
-  defer output.close()
-  @process.run(program, args, stdout=output, stderr=output)
-}
-
-///|
-async fn run_checked(args : Array[String], log : String) -> Unit {
-  guard capture("moon", args, log) == 0 else {
-    fail("performance preparation failed; retained log: " + log)
   }
 }
 
@@ -63,8 +49,8 @@ async fn main {
   let wasm = @fs.realpath(args[2])
   let oracle = @fs.realpath(args[3])
   let root = @path.Path(args[1]).resolve().to_string()
-  @fs.mkdir(root, recursive=true, allow_exist=false)
-  @fs.write_file(
+  @fs.mkdir(root, recursive=true, allow_existing=false)
+  @fs.write_text(
     root + "/verdict.json",
     (
       {
@@ -75,36 +61,18 @@ async fn main {
       } : Json).stringify(indent=2) +
     "\n",
   )
-  run_checked(
-    [
-      "build", "--target", "native", "--release", "--deny-warn", "tests/benchmark",
-      "tests/harness/driver",
-    ],
-    root + "/build-tools.log",
-  )
-  let manifest = @fs.realpath("tests/benchmark/real.json")
-  guard field(@json.parse(@fs.read_file(manifest).text()), "schema") == Json(3) else {
-    fail("performance requires real.json schema3")
-  }
-  let benchmark = @fs.realpath(
-    "_build/native/release/build/mooxCLI/cmd-tests/benchmark/benchmark.exe",
-  )
-  let driver = @fs.realpath(
-    "_build/native/release/build/mooxCLI/cmd-tests/harness/driver/driver.exe",
-  )
-  let located = @process.collect_output("which", ["moonrun"])
-  guard located.0 == 0 else { fail("moonrun is required") }
-  let runtime = @fs.realpath(located.1.text().trim())
+  let located = @process.run("which", ["moonrun"], stdout=Collect)
+  guard located.exit_code == 0 else { fail("moonrun is required") }
+  let runtime = @fs.realpath(located.stdout_text().trim())
   let actual = [
+    "run",
+    "tools/benchmark.mbtx",
+    "--",
     "panels",
-    "--manifest",
-    manifest,
     "--wasm-root",
     wasm,
     "--moonrun",
     runtime,
-    "--correctness-driver",
-    driver,
     "--oracle-bin",
     oracle,
     "--corpus-root",
@@ -115,34 +83,46 @@ async fn main {
   if !args[4].is_empty() {
     actual.append(["--commands", args[4]])
   }
-  let status = capture(benchmark, actual, root + "/panels.log") catch {
+  let status = try {
+    let log = @process.redirect_to_file(root + "/panels.log")
+    defer log.close()
+    Some(
+      @process.run("moon", actual, stdout=Shared(log), stderr=Shared(log)).exit_code,
+    )
+  } catch {
     error => {
-      @fs.write_file(root + "/panels-error.txt", error.to_string())
-      -999
+      @fs.write_text(root + "/panels-error.txt", error.to_string())
+      None
     }
   }
   let report = if @fs.exists(root + "/panels/panels.json") {
-    @json.parse(@fs.read_file(root + "/panels/panels.json").text())
+    @json.parse(@fs.read_text(root + "/panels/panels.json"))
   } else {
     Json::null()
   }
   let required : Int32 = @json.from_json(field(report, "required_workloads")) catch {
     _ => 0
   }
-  let passed = status == 0 &&
+  let passed = status == Some(0) &&
     field(report, "schema") == Json(3) &&
     field(report, "passed") == Json(true) &&
     field(report, "complete") == Json(true) &&
     field(report, "artifact_integrity") == Json(true) &&
     field(report, "windows") == Json(2) &&
     required > 0
-  @fs.write_file(
+  @fs.write_text(
     root + "/verdict.json",
     (
       {
         "passed": passed,
-        "stage": "complete",
-        "panels_exit_status": status,
+        "stage": if field(report, "complete") == Json(true) {
+          "complete"
+        } else {
+          "incomplete"
+        },
+        "panels_exit_status": status
+        .map(code => Json(code))
+        .unwrap_or(Json::null()),
         "panels_report": root + "/panels/panels.json",
         "required_workloads": required,
         "selected_commands": args[4],

@@ -2,5 +2,14 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: sleep NUMBER[SUFFIX]...\n      --help      display this help and exit\n      --version   display version and exit\n\nPause for NUMBER seconds, like sleep(1). NUMBER may be fractional.\nSUFFIX may be 's' (seconds, default), 'm' (minutes), 'h' (hours), or\n'd' (days). With multiple arguments, sleep for their sum.\nThe total is rounded up to milliseconds and capped at 2147483647 ms.\n"
+  "Usage: sleep NUMBER[SUFFIX]...\n  -h, --help      display this help and exit\n      --version   display version and exit\n\nPause for NUMBER seconds, like sleep(1). NUMBER may be fractional.\nSUFFIX may be 's' (seconds, default), 'm' (minutes), 'h' (hours), or\n'd' (days). With multiple arguments, sleep for their sum.\nThe total is rounded up to milliseconds and capped at 2147483647 ms.\n"
+}
+
+///|
+fn metadata_option_matches(name : String, spelling : String) -> Bool {
+  match name {
+    "help" => ["-h", "--help"].contains(spelling)
+    "version" => ["--version"].contains(spelling)
+    _ => false
+  }
 }

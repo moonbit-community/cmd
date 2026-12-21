@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/dump"
+
+import {
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/buffer",
+}
+
+// Values
+pub fn parse_count(String, ArrayView[(String, Int64)]) -> Int64 raise Failure
+
+// Errors
+
+// Types and methods
+pub struct Rows {
+  width : Int32
+  mut skip : Int64
+  mut remaining : Int64?
+  mut offset : Int64
+  // private fields
+}
+pub fn Rows::feed(Self, BytesView, (@buffer.Buffer, BytesView, Int64) -> Unit) -> Bytes
+pub fn Rows::finish(Self, (@buffer.Buffer, BytesView, Int64) -> Unit) -> Bytes
+pub fn Rows::new(Int32, skip~ : Int64, remaining~ : Int64?, verbose~ : Bool) -> Self
+pub async fn Rows::read(Self, &@io.BinaryReader, &@io.BinaryWriter, (@buffer.Buffer, BytesView, Int64) -> Unit) -> Unit
+
+// Type aliases
+
+// Traits

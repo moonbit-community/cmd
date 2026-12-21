@@ -1,6 +1,6 @@
 ///|
 async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
+  let parsed = @args.parse(@env.args()[1:], option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -26,16 +26,16 @@ async fn run() -> Unit {
     )
     return
   }
-  let fields = @fs.read_text("/proc/uptime").split(" ")
-  let seconds = @string.parse_double(fields.next().unwrap())
+  let data = @fs.read_text("/proc/uptime")
+  let seconds = @string.parse_double(data.before(" ").unwrap_or(data[:]))
   @stdio.stdout.text.write(pretty(seconds) + "\n")
 }
 
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("uptime: \{message}: '\{option}'\n")
+    @args.CliError::CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("uptime", error))
       @env.exit(1)
     }
     Failure::Failure(message) => {

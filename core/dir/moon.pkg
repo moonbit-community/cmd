@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/async/os_error" @legacy_error,
+  "moonbitlang/core/async/os_error",
+}
+
+supported_targets = "native+wasm"

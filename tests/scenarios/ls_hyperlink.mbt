@@ -51,7 +51,7 @@ async fn ls_hyperlink_output(
     extra_env=fixture.environment,
   )
   let host = if @async.platform is Linux {
-    @fs.read_file("/proc/sys/kernel/hostname").text().trim_end().to_owned()
+    @fs.read_text("/proc/sys/kernel/hostname").trim_end().to_owned()
   } else {
     ""
   }
@@ -86,8 +86,7 @@ async fn ls_hyperlink_output(
       20000,
       evidence_dir=work + "/../oracle",
     )
-    assert_false(oracle.timed_out)
-    assert_eq(oracle.cleanup_error, None)
+    oracle.require_completion(reference=true)
     assert_eq(oracle.output.status, 0)
     assert_eq(oracle.output.stderr, b"")
     assert_eq(

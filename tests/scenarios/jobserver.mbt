@@ -14,8 +14,7 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
       5000,
       stdin=b"",
     )
-    assert_false(setup.timed_out)
-    assert_eq(setup.cleanup_error, None)
+    setup.require_completion(reference=true)
     assert_eq(setup.output.status, 0)
     assert_eq(setup.output.stderr, b"")
     let keeper = @fs.open(fifo, mode=ReadWrite, create_mode=OpenExisting)
@@ -28,25 +27,26 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
       ["a", "b", "c"]
     }
     if recursive {
-      @fs.write_file(
+      @fs.write_text(
         directory + "/Makefile",
         ".PHONY: all left right\nall: left right\nleft right:\n\t@$(MAKE) -f Child.mk PREFIX=$@\n",
       )
-      @fs.write_file(
+      @fs.write_text(
         directory + "/Child.mk",
         ".PHONY: all a b\nall: a b\na b:\n\t@" + command + " '$(PREFIX)-$@'\n",
       )
     } else {
-      @fs.write_file(
+      @fs.write_text(
         directory + "/Makefile",
         ".PHONY: all a b c\nall: a b c\na b c:\n\t@" + command + " '$@'\n",
       )
     }
     let states : Array[Json] = []
-    let result = @async.with_task_group(group => {
+    let mut completed = None
+    @async.with_task_group(group => {
       let child = group.spawn(() => {
         scenario_run(directory, root, "make", ["all"], cwd=directory, extra_env={
-          "MAKEFLAGS": "--jobs 3 --jobserver-auth fifo:" +
+          "MAKEFLAGS": "--no-print-directory --jobs 3 --jobserver-auth fifo:" +
           fifo.replace_all(old=" ", new="\\ "),
           "MAKELEVEL": "0",
         })
@@ -100,22 +100,28 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
           "acknowledged": acknowledged.length(),
         })
         let selected = ready[0]
-        @fs.write_file(directory + "/" + selected + ".ack", "ack")
+        @fs.write_text(directory + "/" + selected + ".ack", "ack")
         acknowledged.insert(selected)
         while !@fs.exists(directory + "/" + selected + ".done") {
           @async.sleep(5)
         }
       }
       assert_eq(peak, 2)
-      child.wait()
+      completed = Some(child.wait())
     })
+    let result = completed.unwrap()
     assert_eq(result.status, 0)
     assert_eq(result.stdout, b"")
     assert_eq(result.stderr, b"")
     let byte = FixedArray::make(1, b'\x00')
-    assert_eq(@async.with_timeout(1000, () => keeper.read(byte, max_len=1)), 1)
+    assert_eq(
+      @async.with_timeout(1000, () => keeper.read_into(byte.mut_view())),
+      1,
+    )
     assert_eq(byte[0], b'Q')
-    let extra = @async.with_timeout_opt(50, () => keeper.read(byte, max_len=1))
+    let extra = @async.with_timeout_opt(50, () => {
+      keeper.read_into(byte.mut_view())
+    })
     assert_eq(extra, None)
     assert_eq(@fs.kind(fifo), Pipe)
     let done : Array[Bool] = []
@@ -123,7 +129,7 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
       done.push(@fs.exists(directory + "/" + name + ".done"))
     }
     assert_true(done.all(value => value))
-    @fs.write_file(
+    @fs.write_text(
       directory + "/observations.json",
       ({ "states": states, "token_hex": "51", "done": done } : Json).stringify(
         indent=2,
@@ -157,18 +163,15 @@ async fn make_fifo_scenario(root : String, work : String) -> Unit {
 
 ///|
 async fn jobserver_bridge(work : String) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     work + "/bridge.flags",
     @env.get_env_var("MAKEFLAGS").unwrap_or(""),
   )
-  @fs.write_file(work + "/bridge.ready", "ready")
+  @fs.write_text(work + "/bridge.ready", "ready")
   while !@fs.exists(work + "/bridge.ack") {
     @async.sleep(5)
   }
-  let status = @string.parse_int(
-    @fs.read_file(work + "/bridge.ack").text(),
-    radix=10,
-  )
+  let status = @string.parse_int(@fs.read_text(work + "/bridge.ack"), radix=10)
   @env.exit(status)
 }
 
@@ -182,7 +185,7 @@ async fn make_gnu_jobserver_scenario(
   let command = shell_quote(helper) +
     " --test-helper ready " +
     shell_quote(work)
-  @fs.write_file(
+  @fs.write_text(
     work + "/Host.mk",
     "SHELL := /oracle/bin/sh\n.PHONY: all outer inner\nall: outer inner\nouter:\n\t@" +
     command +
@@ -192,7 +195,7 @@ async fn make_gnu_jobserver_scenario(
     shell_quote(work) +
     "\n",
   )
-  @fs.write_file(
+  @fs.write_text(
     work + "/Product.mk",
     ".PHONY: all a b\nall: a b\na b:\n\t@" + command + " '$@'\n",
   )
@@ -234,7 +237,7 @@ async fn make_gnu_jobserver_scenario(
     while !@fs.exists(work + "/bridge.ready") {
       @async.sleep(5)
     }
-    let flags = @fs.read_file(work + "/bridge.flags").text()
+    let flags = @fs.read_text(work + "/bridge.flags")
     assert_true(flags.contains("--jobserver-auth=fifo:"))
     let client = group.spawn(() => {
       scenario_run(work, root, "make", ["-f", "Product.mk"], cwd=work, extra_env={
@@ -267,7 +270,7 @@ async fn make_gnu_jobserver_scenario(
       "second": second,
       "second_ready": false,
     })
-    @fs.write_file(work + "/outer.ack", "ack")
+    @fs.write_text(work + "/outer.ack", "ack")
     while !@fs.exists(work + "/" + second + ".ready") {
       @async.sleep(5)
     }
@@ -278,19 +281,18 @@ async fn make_gnu_jobserver_scenario(
       "first_done": false,
       "second_ready": true,
     })
-    @fs.write_file(work + "/a.ack", "ack")
-    @fs.write_file(work + "/b.ack", "ack")
+    @fs.write_text(work + "/a.ack", "ack")
+    @fs.write_text(work + "/b.ack", "ack")
     let product = client.wait()
-    @fs.write_file(work + "/bridge.ack", product.status.to_string())
+    @fs.write_text(work + "/bridge.ack", product.status.to_string())
     let oracle = server.wait()
-    @fs.write_file(work + "/server.stdout.bin", oracle.output.stdout)
-    @fs.write_file(work + "/server.stderr.bin", oracle.output.stderr)
-    @fs.write_file(work + "/events.json", Json(events).stringify(indent=2))
+    @fs.write_binary(work + "/server.stdout.bin", oracle.output.stdout)
+    @fs.write_binary(work + "/server.stderr.bin", oracle.output.stderr)
+    @fs.write_text(work + "/events.json", Json(events).stringify(indent=2))
     assert_eq(product.status, 0)
     assert_eq(product.stdout, b"")
     assert_eq(product.stderr, b"")
-    assert_false(oracle.timed_out)
-    assert_eq(oracle.cleanup_error, None)
+    oracle.require_completion(reference=true)
     assert_eq(oracle.output.status, 0)
     assert_eq(oracle.output.stdout, b"")
     assert_eq(oracle.output.stderr, b"")

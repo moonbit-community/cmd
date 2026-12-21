@@ -5,15 +5,18 @@ import {
 
 import {
   "cli/core/tempio",
-  "cli/core/cli",
+  "cli/core/platform",
+  "cli/core/args",
   "cli/core/stream",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
+  "moonbitlang/core/int64",
 }
 
 supported_targets = "wasm"
@@ -24,9 +27,6 @@ rule(
 )
 
 dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
-
-import {
-} for "wbtest"
 
 import {
   "moonbitlang/core/async",

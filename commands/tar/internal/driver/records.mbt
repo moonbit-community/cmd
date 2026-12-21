@@ -2,6 +2,7 @@
 priv suberror TarUsage {
   TarUsage(String)
   TarSyntax(String)
+  StatusOne
   TarBytes(Bytes)
 }
 
@@ -43,8 +44,26 @@ fn record_bytes(value : String) -> UInt64? {
 }
 
 ///|
+#derive(Eq)
+priv enum Operation {
+  Create
+  List
+  Extract
+  TestLabel
+  Append
+  Update
+  Delete
+  Concatenate
+  Compare
+}
+
+///|
 priv struct ArchiveOptions {
+  operation : Operation?
+  headers : @ustar.HeaderOptions
+  warnings : Warnings
   record_size : UInt64
+  transforms : @ustar.Transforms
   strip : Int32
   occurrence : UInt64
   quoting : NameQuoting
@@ -81,9 +100,36 @@ fn MemberOrder::apply(
 }
 
 ///|
-fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
+fn archive_options(parsed : @args.ParsedArgs) -> ArchiveOptions raise {
+  let formats = parsed.values("format").iter()
+  let warning_values = parsed.values("warning").iter()
+  let mut warnings = { ..Warnings::all(true), existing_file: false, }
+  let modes = parsed.values("mode").iter()
+  let owners = parsed.values("owner").iter()
+  let groups = parsed.values("group").iter()
+  let numeric = parsed.contains("numeric-owner")
+  let mut operation : Operation? = None
+  fn choose(next : Operation) -> Unit raise {
+    if operation is Some(previous) && previous != next {
+      raise TarUsage(
+        "You may not specify more than one '-Acdtrux', '--delete' or  '--test-label' option",
+      )
+    }
+    operation = Some(next)
+  }
+  let mut old_files = None
+  let mut format : @ustar.Format = if parsed.contains("pax-option") {
+    Pax
+  } else {
+    Gnu
+  }
+  let pax_options = parsed.values("pax-option").iter()
+  let mut pax : @ustar.PaxOptions = { ..@ustar.defaults.pax, delete: [], }
+  let mut headers = @ustar.defaults
   let factors = parsed.values("blocking-factor").iter()
   let sizes = parsed.values("record-size").iter()
+  let transforms = @ustar.Transforms::new()
+  let expressions = parsed.values("transform").iter()
   let counts = parsed.values("strip-components").iter()
   let occurrences = parsed.occurrences.get("occurrence").unwrap_or([]).iter()
   let styles = parsed.values("quoting-style").iter()
@@ -101,13 +147,70 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
   let mut occurrence = 0UL
   for option in parsed.order {
     match option {
+      "verbose" => warnings = { ..warnings, existing_file: true, }
+      "warning" => warnings = warnings.change(warning_values.next().unwrap())
+      "create" => choose(Create)
+      "list" => choose(List)
+      "extract" => choose(Extract)
+      "test-label" => choose(TestLabel)
+      "append" => choose(Append)
+      "update" => choose(Update)
+      "delete" => choose(Delete)
+      "concatenate" => choose(Concatenate)
+      "compare" => choose(Compare)
+      "keep-old-files" | "skip-old-files" => {
+        if old_files is Some(previous) && previous != option {
+          raise TarUsage("'--\{option}' cannot be used with '--\{previous}'")
+        }
+        old_files = Some(option)
+      }
+      "format" => {
+        let value = formats.next().unwrap()
+        format = match value {
+          "gnu" => Gnu
+          "oldgnu" => OldGnu
+          "v7" => V7
+          "ustar" => Ustar
+          "pax" | "posix" => Pax
+          _ => raise TarUsage(value + ": Invalid archive format")
+        }
+      }
+      "posix" => format = Pax
+      "pax-option" => pax = pax_options_for(pax, pax_options.next().unwrap())
+      "old-archive" => format = V7
+      "owner" =>
+        headers = {
+          ..headers,
+          owner: owner_field(owners.next().unwrap(), quoting, numeric~),
+        }
+      "group" =>
+        headers = {
+          ..headers,
+          group: owner_field(groups.next().unwrap(), quoting, numeric~),
+        }
+      "mode" => {
+        let mode = modes.next().unwrap()
+        fn apply(initial : Int32, directory : Bool) -> Int32 raise {
+          @filemode.creation(mode, initial~, directory~).bits catch {
+            _ =>
+              raise @archivefs.ArchiveError(
+                "Invalid mode given on option\ntar: Error is not recoverable: exiting now",
+              )
+          }
+        }
+        headers = {
+          ..headers,
+          file_mode: apply(@ustar.defaults.file_mode, false),
+          directory_mode: apply(@ustar.defaults.directory_mode, true),
+        }
+      }
       "sort" => {
-        let value = @cli.gnu_choice("--sort", orders.next().unwrap(), [
+        let value = @args.gnu_choice("--sort", orders.next().unwrap(), [
           ["none"],
           ["name"],
           ["inode"],
         ]) catch {
-          @cli.CliError(message~, ..) => raise @archivefs.ArchiveError(message)
+          CliError(message~, ..) => raise @archivefs.ArchiveError(message)
         }
         order = match value {
           "name" => Name
@@ -115,7 +218,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
           _ => Filesystem
         }
       }
-      "help" | "version" => break
+      "help" | "version" | "usage" => break
       "quoting-style" => {
         let name = styles.next().unwrap()
         guard @quoting.Style::parse(name) is Some(style) else {
@@ -148,6 +251,7 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
             occurrence = n
           }
         }
+      "transform" => transforms.add(expressions.next().unwrap())
       "strip-components" => {
         let arg = counts.next().unwrap()
         guard number(arg[:]) is Some(n) else {
@@ -175,7 +279,26 @@ fn archive_options(parsed : @cli.ParsedArgs) -> ArchiveOptions raise {
       _ => ()
     }
   }
-  { record_size, strip, occurrence, quoting, order, }
+  if operation is Some(Create) {
+    if parsed.contains("old-style") {
+      format = V7
+    }
+    if parsed.contains("pax-option") && !(format is Pax) {
+      raise TarUsage("--pax-option can be used only on POSIX archives")
+    }
+  }
+  headers = { ..headers, format, pax, numeric_owner: numeric, }
+  {
+    operation,
+    headers,
+    warnings,
+    record_size,
+    transforms,
+    strip,
+    occurrence,
+    quoting,
+    order,
+  }
 }
 
 ///|

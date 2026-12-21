@@ -2,19 +2,42 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n      --help                 display this help and exit\n      --version              display version and exit\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n"
+  "Usage: column [OPTION]... [FILE]...\nColumnate input in columns (default), or align a table with -t.\n  -t, --table                 create a table\n  -s, --separator=CHARS       table delimiters (default: space and TAB)\n  -o, --output-separator=SEP  table separator (default: two spaces)\n  -c, --output-width=WIDTH    output width (default: COLUMNS or 80)\n  -x, --fillrows              fill rows before columns\n  -J, --json                     Write the named columns as a JSON table.\n  -n, --table-name=NAME          Set the JSON table name (default: table).\n  -C, --table-column=ATTRS       Define a column (repeat for each column).\n  -N, --table-columns=NAMES      Name the table columns in input order.\n  -d, --table-noheadings         Omit the heading row.\n  -l, --table-columns-limit=N    Keep the rest of each line in the Nth field.\n  -H, --table-hide=LIST          Hide selected columns.\n  -R, --table-right=LIST         Right-align selected columns.\n  -O, --table-order=LIST         Move the listed columns to the front.\n  -T, --table-truncate=LIST      Truncate selected columns to their allotted width.\n  -E, --table-noextreme=LIST     Ignore unusually wide cells when sizing selected columns.\n  -W, --table-wrap=LIST          Wrap selected columns across output lines.\n  -m, --table-maxout             Fill the available output width with padding.\n  -r, --tree=COLUMN              Show the parent-child hierarchy in this column.\n  -i, --tree-id=COLUMN           Use this column as the row identifier.\n  -p, --tree-parent=COLUMN       Use this column as the parent identifier.\n  -e, --table-header-repeat      Repeat the headings on each page of a text table.\n  -L, --keep-empty-lines         Keep blank input lines.\n  -h, --help                     Display this help and exit.\n  -V                             Show the util-linux compatibility version.\n      --version                  Show the package version.\nC.UTF-8 measures Unicode cells. C escapes bytes above ASCII.\nLayout uses temporary files and requires filesystem write access.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("table", short='t'),
-    @cli.option("separator", short='s'),
-    @cli.option("output-separator", short='o'),
-    @cli.option("output-width", short='c'),
-    @cli.flag("fillrows", short='x'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("table", short='t'),
+    @args.option("separator", short='s'),
+    @args.option("output-separator", short='o'),
+    @args.option("output-width", short='c').with_spellings([
+      "-c", "--output-width", "--columns",
+    ]),
+    @args.flag("fillrows", short='x'),
+    @args.flag("json", short='J'),
+    @args.option("table-name", short='n'),
+    @args.option("table-column", short='C'),
+    @args.option("table-columns", short='N'),
+    @args.flag("table-noheadings", short='d'),
+    @args.option("table-columns-limit", short='l'),
+    @args.option("table-hide", short='H'),
+    @args.option("table-right", short='R'),
+    @args.option("table-order", short='O'),
+    @args.option("table-truncate", short='T'),
+    @args.option("table-noextreme", short='E'),
+    @args.option("table-wrap", short='W'),
+    @args.flag("table-maxout", short='m'),
+    @args.option("tree", short='r'),
+    @args.option("tree-id", short='i'),
+    @args.option("tree-parent", short='p'),
+    @args.flag("table-header-repeat", short='e'),
+    @args.flag("keep-empty-lines", short='L').with_spellings([
+      "-L", "--keep-empty-lines", "--table-empty-lines",
+    ]),
+    @args.flag("help", short='h'),
+    @args.flag("upstream-version", short='V').with_spellings(["-V"]),
+    @args.flag("version"),
   ]
 }
 

@@ -1,5 +1,6 @@
 ///|
 priv struct SortedOutput {
+  annotate : ((Bytes) -> Bytes)?
   writer : @stream.BlockWriter
   delimiter : Byte
   unique : Bool
@@ -33,8 +34,12 @@ fn SortedOutput::buffer(
     @order.compare_entries(old, entry, self.specs, self.global, false) == 0 {
     return None
   }
-  let record = FixedArray::make(entry.record.length() + 1, self.delimiter)
-  record.blit_from_bytesview(0, entry.record[:])
+  let data = match self.annotate {
+    Some(render) => render(entry.record)
+    None => entry.record
+  }
+  let record = FixedArray::make(data.length() + 1, self.delimiter)
+  record.blit_from_bytesview(0, data[:])
   if self.writer.try_write_slice(record, 0, record.length()) {
     self.remember(entry)
     None

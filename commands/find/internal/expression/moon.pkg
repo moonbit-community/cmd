@@ -1,8 +1,22 @@
 import {
+  "cli/core/args",
+  "cli/core/mountinfo",
   "cli/core/fsops",
+  "cli/core/bytere",
+  "cli/core/textwidth",
+  "cli/core/quoting",
+  "cli/core/platform",
+  "moonbitlang/core/async",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+  "cli/core/epoch",
+  "cli/core/time_zone",
+  "moonbitlang/x/time",
   "cli/core/fswalk",
+  "moonbitlang/x/fs" @xfs,
   "cli/core/numfmt",
   "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/buffer",
 }
 

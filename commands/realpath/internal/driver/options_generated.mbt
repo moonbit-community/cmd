@@ -6,20 +6,20 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("canonicalize-existing", short='e'),
-    @cli.flag("canonicalize-missing", short='m'),
-    @cli.flag("canonicalize", short='E'),
-    @cli.flag("strip", short='s'),
-    @cli.flag("no-symlinks"),
-    @cli.flag("quiet", short='q'),
-    @cli.flag("zero", short='z'),
-    @cli.option("relative-to"),
-    @cli.option("relative-base"),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("logical", short='L'),
-    @cli.flag("physical", short='P'),
+    @args.flag("canonicalize-existing", short='e'),
+    @args.flag("canonicalize-missing", short='m'),
+    @args.flag("canonicalize", short='E'),
+    @args.flag("strip", short='s'),
+    @args.flag("no-symlinks"),
+    @args.flag("quiet", short='q'),
+    @args.flag("zero", short='z'),
+    @args.option("relative-to"),
+    @args.option("relative-base"),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("logical", short='L'),
+    @args.flag("physical", short='P'),
   ]
 }

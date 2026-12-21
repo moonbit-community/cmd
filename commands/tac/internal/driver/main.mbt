@@ -1,24 +1,24 @@
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("tac \{MODULE_VERSION}\n")
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
+    @stdio.stdout.text.write("tac \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(@env.args()[1:], option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("tac: \{message}: '\{option}'\n")
+  let parsed = @args.parse(argv, option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("tac", error))
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   let value = parsed.last_value("separator").unwrap_or(DEFAULT_SEPARATOR)
   if parsed.contains("regex") && value.is_empty() {
-    @stdio.stderr.write("tac: separator cannot be empty\n")
+    @stdio.stderr.text.write("tac: separator cannot be empty\n")
     @env.exit(1)
     return
   }
@@ -38,53 +38,48 @@ pub async fn run_main() -> Unit {
         "invalid backreference" => "Invalid back reference"
         _ => message
       }
-      @stdio.stderr.write("tac: " + message + "\n")
+      @stdio.stderr.text.write("tac: " + message + "\n")
       @env.exit(1)
       return
     }
     error => {
-      @stdio.stderr.write("tac: " + error.to_string() + "\n")
+      @stdio.stderr.text.write("tac: " + error.to_string() + "\n")
       @env.exit(1)
       return
     }
   }
   let separator = if value.is_empty() { b"\x00" } else { @utf8.encode(value) }
   let paths = if parsed.operands.is_empty() { ["-"] } else { parsed.operands }
+  let before = parsed.contains("before")
   let mut status = 0
   for path in paths {
     let mut opened = path == "-"
     try {
       if path == "-" {
-        reverse_spooled(
-          @stdio.stdin,
-          separator,
-          parsed.contains("before"),
-          regex~,
-        )
+        reverse_spooled(@stdio.stdin, separator, before, regex~)
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         opened = true
         defer file.close()
-        if file.kind() == @fs.FileKind::Directory {
-          @stdio.stderr.write("tac: " + path + ": read error: Is a directory\n")
+        let kind = file.kind()
+        if kind is Directory {
+          @stdio.stderr.text.write(
+            "tac: " + path + ": read error: Is a directory\n",
+          )
           status = 1
           continue
         }
-        if file.kind() == @fs.FileKind::Regular && regex is None {
-          if has_extent(file, file.size()) {
-            reverse_file(file, separator, parsed.contains("before"))
-          } else {
-            reverse_spooled(file, separator, parsed.contains("before"))
-          }
+        if kind is Regular && regex is None && has_extent(file, file.size()) {
+          reverse_file(file, separator, before)
         } else {
-          reverse_spooled(file, separator, parsed.contains("before"), regex~)
+          reverse_spooled(file, separator, before, regex~)
         }
       }
     } catch {
       error => {
         let message = error_message(error)
         if path == "-" {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "tac: 'standard input': read error: " +
             message +
             "\ntac: -: " +
@@ -92,11 +87,11 @@ pub async fn run_main() -> Unit {
             "\n",
           )
         } else if opened {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "tac: " + path + ": read error: " + message + "\n",
           )
         } else {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "tac: failed to open '" +
             path.replace_all(old="'", new="'\\''") +
             "' for reading: " +
@@ -115,21 +110,14 @@ pub async fn run_main() -> Unit {
 
 ///|
 fn error_message(error : Error) -> String {
-  match error {
-    @os_error.OSError(code, ..) as error =>
-      if error.is_ENOENT() {
-        "No such file or directory"
-      } else if error.is_EACCES() {
-        "Permission denied"
-      } else if error.is_ENOTDIR() {
-        "Not a directory"
-      } else if !@platform.is_windows() && code == 21 {
-        "Is a directory"
-      } else if !@platform.is_windows() && code == 9 {
-        "Bad file descriptor"
-      } else {
-        error.to_string()
-      }
-    _ => error.to_string()
+  match @stream.transport_cause(error) {
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    @os_error.OsError(_, raw_code=21, ..) if !@platform.is_windows() =>
+      "Is a directory"
+    @os_error.OsError(_, raw_code=9, ..) if !@platform.is_windows() =>
+      "Bad file descriptor"
+    cause => cause.to_string()
   }
 }

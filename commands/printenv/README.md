@@ -1,16 +1,19 @@
 # printenv
 
-Print environment variables through MoonX.
+Print environment entries or the values of selected variables.
 
 ## Usage
 
 ```sh
-moonx cli/printenv
-
+# Print the executable search path
 moonx cli/printenv PATH
+
+# Separate requested values with NUL bytes
+moonx cli/printenv -0 HOME PATH
 ```
 
-Print all entries without operands, or each requested value in order. Missing variables produce a nonzero status.
+With no names, print all visible `NAME=VALUE` pairs. Otherwise, print only the
+values in operand order, including repeated names.
 
 ## Common options
 
@@ -21,13 +24,12 @@ Print all entries without operands, or each requested value in order. Missing va
 | --- | --- |
 | `-0`, `--null` | End values with NUL instead of newline. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- The launcher controls which environment variables are visible.
+- Missing variables set the exit status to `1`. Later values still print. The
+  launcher controls which variables are visible.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

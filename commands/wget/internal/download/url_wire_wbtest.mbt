@@ -29,7 +29,7 @@ async test "public transfer quotes Wget request controls without adding headers 
         requests~,
       )
       let result = transfer(
-        "http://127.0.0.1:\{server.addr.port()}/a\r\nX-Injected: yes?q=\tdata",
+        "http://127.0.0.1:\{server.local_addr().port}/a\r\nX-Injected: yes?q=\tdata",
         DiscardOutput,
         options(),
       )

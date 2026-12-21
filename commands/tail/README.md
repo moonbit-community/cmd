@@ -1,18 +1,22 @@
 # tail
 
-Print the end of files or standard input through MoonX.
+Print the end of files or standard input and optionally follow a growing file.
 
 ## Usage
 
 ```sh
+# Show the last 20 lines
 moonx cli/tail -n 20 app.log
 
+# Skip the first line
 moonx cli/tail -n +2 input.txt
 
-moonx cli/tail -f app.log
+# Watch a file across renames and replacements until interrupted
+moonx cli/tail -F app.log
 ```
 
-Print ten lines by default. A leading + starts at the specified one-based line or byte; -f follows an open file.
+The default is the last ten lines. Use a leading `+` on a count to start at a
+one-based line or byte position.
 
 ## Common options
 
@@ -23,20 +27,24 @@ Print ten lines by default. A leading + starts at the specified one-based line o
 | --- | --- |
 | `-q`, `--quiet`, `--silent` | Suppress file headers. |
 | `-v`, `--verbose` | Always print file headers. |
-| `-f`, `--follow` | Follow an open regular file. |
-| `-F`, `--follow-name` | Follow regular files by name and retry on Linux and macOS. |
+| `-f` | Follow an open file descriptor. |
+| `--follow[=VALUE]` | Follow by descriptor (default) or name. |
+| `-F`, `--follow-name` | Follow by name and retry missing files. |
+| `--retry` | Retry inaccessible names or the initial descriptor open. |
+| `--pid VALUE` | On Linux, stop following after all specified processes exit. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `-n VALUE`, `--lines VALUE` | Select records; +K starts at record K. Default: `10`. |
 | `-c VALUE`, `--bytes VALUE` | Select bytes; +K starts at byte K. |
-| `-s VALUE`, `--sleep-interval VALUE` | Set follow polling interval; default 1. Default: `1`. |
+| `-s VALUE`, `--sleep-interval VALUE` | Set the polling interval in seconds. Default: `1`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- `-f` follows an open descriptor; following stdin ends at EOF. On Linux and macOS, `-F` polls regular files by name, retries missing names and reads replacements from the beginning. Grant read access to the files being followed. Windows rejects `-F` because volume identity comparability is unavailable.
+- `-f` follows the open file across renames. `-F` follows the name and retries
+  missing files. Following standard input ends at EOF.
+- Name following uses polling and requires comparable file identities. `--pid`
+  requires Linux procfs.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

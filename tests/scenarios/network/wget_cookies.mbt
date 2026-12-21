@@ -49,9 +49,9 @@ async fn network_wget_cookies_scenario(
     _ => fail("unknown Wget cookie corpus: " + corpus)
   }
   let source = @json.parse(
-    @fs.read_file(
+    @fs.read_text(
       @harness.repository_root() + "/tests/fixtures/network/" + corpus + ".json",
-    ).text(),
+    ),
   )
   guard source is { "schema": 1, "cases": Array(definitions), .. } else {
     fail("Wget cookie corpus required")
@@ -79,12 +79,12 @@ async fn network_wget_cookies_scenario(
     let expected_cookies : Array[String] = @json.from_json(expected["cookies"])
     let directory = work + "/" + identity + "-" + fixture.label
     @fs.mkdir(directory)
-    @fs.write_file(directory + "/input.jar", fixture.input)
-    @fs.write_file(directory + "/sentinel", b"unchanged\n")
+    @fs.write_text(directory + "/input.jar", fixture.input)
+    @fs.write_binary(directory + "/sentinel", b"unchanged\n")
     if oracle_image is Some(_) {
       @fs.mkdir(directory + "/oracle")
-      @fs.write_file(directory + "/oracle/input.jar", fixture.input)
-      @fs.write_file(directory + "/oracle/sentinel", b"unchanged\n")
+      @fs.write_text(directory + "/oracle/input.jar", fixture.input)
+      @fs.write_binary(directory + "/oracle/sentinel", b"unchanged\n")
     }
     @async.with_task_group(group => {
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
@@ -93,11 +93,11 @@ async fn network_wget_cookies_scenario(
       let requests : Array[(String, String, String)] = []
       let tunnels : Array[String] = []
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
+        server.run_forever(connection => {
           let mut request = suffix_request(connection)
           if request.0.has_prefix("CONNECT ") {
             tunnels.push(request.2)
-            connection.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+            connection.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
             request = suffix_request(connection)
           }
           let index = if reload.val {
@@ -111,7 +111,7 @@ async fn network_wget_cookies_scenario(
           requests.push(request)
           let body = "step=" + index.to_string() + "\n"
           let fields = if reload.val { [] } else { fixture.fields[index] }
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 200 OK\r\n" +
             fields.map(value => "Set-Cookie: " + value + "\r\n").join("") +
             "Content-Length: " +
@@ -140,7 +140,7 @@ async fn network_wget_cookies_scenario(
         }
         let output_name = if pass == 0 { "saved.jar" } else { "reloaded.jar" }
         defer @async.protect_from_cancel(() => {
-          @fs.write_file(
+          @fs.write_text(
             directory + "/requests-" + pass.to_string() + ".wire.json",
             Json({
               "candidate": @json.to_json(candidate),
@@ -173,7 +173,7 @@ async fn network_wget_cookies_scenario(
             execution
           },
         }
-        let proxy = "http://127.0.0.1:" + server.addr.port().to_string()
+        let proxy = "http://127.0.0.1:" + server.local_addr().port.to_string()
         let result = network_request(
           observing,
           directory,
@@ -224,25 +224,20 @@ async fn network_wget_cookies_scenario(
         }
         assert_eq(observed, expected_slice, msg=fixture.label)
         cookies.append(observed)
-        let rows = cookie_rows(
-          @fs.read_file(directory + "/" + output_name).text(),
-        )
+        let rows = cookie_rows(@fs.read_text(directory + "/" + output_name))
         rows_by_phase.push(rows)
         assert_eq(rows, expected_rows_by_phase[pass], msg=fixture.label)
         if expected.get("row_orders") is Some(order) {
           let orders : Array[Array[String]] = @json.from_json(order)
           let actual = cookie_rows(
-            @fs.read_file(directory + "/" + output_name).text(),
+            @fs.read_text(directory + "/" + output_name),
             sorted=false,
           )
           assert_eq(actual, orders[pass])
           row_orders.push(actual)
         }
-        assert_eq(@fs.read_file(directory + "/input.jar").text(), fixture.input)
-        assert_eq(
-          @fs.read_file(directory + "/sentinel").binary(),
-          b"unchanged\n",
-        )
+        assert_eq(@fs.read_text(directory + "/input.jar"), fixture.input)
+        assert_eq(@fs.read_binary(directory + "/sentinel"), b"unchanged\n")
         if oracle_image is Some(_) {
           assert_eq(
             wget_cookie_observations(requests, fixture.hosts, indices),
@@ -250,9 +245,7 @@ async fn network_wget_cookies_scenario(
             msg="oracle " + fixture.label,
           )
           assert_eq(
-            cookie_rows(
-              @fs.read_file(directory + "/oracle/" + output_name).text(),
-            ),
+            cookie_rows(@fs.read_text(directory + "/oracle/" + output_name)),
             expected_rows_by_phase[pass],
             msg="oracle " + fixture.label,
           )
@@ -260,18 +253,18 @@ async fn network_wget_cookies_scenario(
             let orders : Array[Array[String]] = @json.from_json(order)
             assert_eq(
               cookie_rows(
-                @fs.read_file(directory + "/oracle/" + output_name).text(),
+                @fs.read_text(directory + "/oracle/" + output_name),
                 sorted=false,
               ),
               orders[pass],
             )
           }
           assert_eq(
-            @fs.read_file(directory + "/oracle/input.jar").text(),
+            @fs.read_text(directory + "/oracle/input.jar"),
             fixture.input,
           )
           assert_eq(
-            @fs.read_file(directory + "/oracle/sentinel").binary(),
+            @fs.read_binary(directory + "/oracle/sentinel"),
             b"unchanged\n",
           )
           oracle_names.push(output_name)
@@ -288,9 +281,7 @@ async fn network_wget_cookies_scenario(
         "stdout": Json(outputs),
         "stderr": Json(errors),
         "cookies": Json(cookies),
-        "rows": Json(
-          cookie_rows(@fs.read_file(directory + "/reloaded.jar").text()),
-        ),
+        "rows": Json(cookie_rows(@fs.read_text(directory + "/reloaded.jar"))),
         "requests": Json(cookies.length()),
       }
       if observed is Object(fields) && expected.contains("row_orders") {

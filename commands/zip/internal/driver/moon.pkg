@@ -1,4 +1,8 @@
 import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "cli/core/zip_glob",
+  "cli/core/fsops",
   "moonbitlang/core/archive/zip",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
@@ -6,7 +10,9 @@ import {
   "moonbitlang/core/async/fs",
   "cli/zip/internal/encoding",
   "cli/zip/internal/inputs",
-  "cli/core/cli",
+  "cli/core/args",
+  "cli/core/time_zone",
+  "moonbitlang/core/buffer",
   "cli/core/archivefs",
   "cli/core/tempio",
   "cli/core/shell",
@@ -24,3 +30,7 @@ rule(
 )
 
 dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"

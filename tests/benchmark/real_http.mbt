@@ -3,7 +3,7 @@ async fn real_http_output_errors(
   source : String,
   output : String,
 ) -> Array[String] {
-  if files_equal(source, output) {
+  if @harness.files_equal(source, output) {
     []
   } else {
     [
@@ -17,7 +17,7 @@ async fn run_real_http_fixture(
   server : @http.Server,
   source : Ref[String?],
 ) -> Unit {
-  server.run_forever() <| ((request, body, connection) => {
+  server.run_forever() <| ((request, connection) => {
     guard source.val is Some(path) else {
       fail("real HTTP fixture has no selected frozen source")
     }
@@ -38,10 +38,9 @@ async fn run_real_http_fixture(
       let bytes = buffer.unsafe_reinterpret_as_bytes()
       let mut offset = 0L
       let mut equal = true
-      while body.read(buffer) is count && count > 0 {
+      while connection.read_into(buffer.mut_view()) is count && count > 0 {
         if offset + count.to_int64() > size ||
-          input.read_exactly_at(count, position=offset) !=
-          bytes[:count].to_owned() {
+          input.at(offset).read_exactly(count) != bytes[:count].to_owned() {
           equal = false
         }
         offset += count.to_int64()
@@ -67,7 +66,7 @@ async fn run_real_http_fixture(
     if request.meth != @http.Head {
       let buffer = FixedArray::make(65536, b'\x00')
       let bytes = buffer.unsafe_reinterpret_as_bytes()
-      while input.read(buffer) is count && count > 0 {
+      while input.read_into(buffer.mut_view()) is count && count > 0 {
         connection.write(bytes[:count])
       }
     }

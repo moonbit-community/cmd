@@ -1,16 +1,19 @@
 # ln
 
-Create symbolic links through MoonX.
+Create symbolic links on POSIX hosts.
 
 ## Usage
 
 ```sh
+# Create a link in the current directory
 moonx cli/ln -s target.txt link.txt
 
-moonx cli/ln -sr target.txt relative-link.txt
+# Link from an existing directory to a file in the current directory
+moonx cli/ln -sr target.txt links/target.txt
 ```
 
-Use -s to create a symbolic link. Relative targets, explicit target directories, replacement and backups are supported on POSIX hosts.
+Use `-s` to store the target as supplied. A relative target is interpreted from
+the new link's directory. Add `-r` to calculate a relative target.
 
 ## Common options
 
@@ -25,20 +28,17 @@ Use -s to create a symbolic link. Relative targets, explicit target directories,
 | `-r`, `--relative` | Make the target relative to the physical link directory. |
 | `-n`, `--no-dereference` | Do not follow a destination directory symlink. |
 | `-t VALUE`, `--target-directory VALUE` | Create links in DIR. |
-| `--backup=CONTROL` | Select the documented backup naming policy. |
+| `--backup=CONTROL` | Select simple, numbered, existing or disabled backups. |
+| `-S VALUE`, `--suffix VALUE` | Enable backups and set the simple backup suffix. Default: `~`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-A directory operand may contain a symbolic link followed by `..`. `-sr` computes the stored target from the physical parent of the new link. If an existing target link cannot be resolved, `-sr` reports the `readlink` limitation before replacing the destination.
+- Hard links and Windows link creation are unavailable. Resolving a dangling
+  target for `-sr` can require unavailable link text.
+- `-i` asks before replacement. Declining or reaching end of input returns
+  status `1`. `-S` enables backups and sets the suffix.
 
-- Hard links and Windows link creation are unsupported. Declining a replacement, including EOF, returns status 1.
-- If creation and backup restoration both fail, the diagnostic names both paths; inspect them before retrying.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

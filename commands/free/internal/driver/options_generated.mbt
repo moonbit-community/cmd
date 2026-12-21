@@ -2,34 +2,39 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
+  "Usage: free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V             show the procps-ng compatibility version and exit\n     --version  show the cli/free package version and exit\n\nFor more details see free(1).\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("bytes", short='b'),
-    @cli.flag("kilo"),
-    @cli.flag("mega"),
-    @cli.flag("giga"),
-    @cli.flag("tera"),
-    @cli.flag("peta"),
-    @cli.flag("kibi", short='k'),
-    @cli.flag("mebi", short='m'),
-    @cli.flag("gibi", short='g'),
-    @cli.flag("tebi"),
-    @cli.flag("pebi"),
-    @cli.flag("human", short='h'),
-    @cli.flag("si"),
-    @cli.flag("lohi", short='l'),
-    @cli.flag("line", short='L'),
-    @cli.flag("total", short='t'),
-    @cli.flag("committed", short='v'),
-    @cli.option("seconds", short='s'),
-    @cli.option("count", short='c'),
-    @cli.flag("wide", short='w'),
-    @cli.flag("help"),
-    @cli.flag("procps-version", short='V').with_spellings(["-V"]),
-    @cli.flag("version"),
+    @args.flag("bytes", short='b'),
+    @args.flag("kilo"),
+    @args.flag("mega"),
+    @args.flag("giga"),
+    @args.flag("tera"),
+    @args.flag("peta"),
+    @args.flag("kibi", short='k'),
+    @args.flag("mebi", short='m'),
+    @args.flag("gibi", short='g'),
+    @args.flag("tebi"),
+    @args.flag("pebi"),
+    @args.flag("human", short='h'),
+    @args.flag("si"),
+    @args.flag("lohi", short='l'),
+    @args.flag("line", short='L'),
+    @args.flag("total", short='t'),
+    @args.flag("committed", short='v'),
+    @args.option("seconds", short='s'),
+    @args.option("count", short='c'),
+    @args.flag("wide", short='w'),
+    @args.flag("help"),
+    @args.flag("procps-version", short='V').with_spellings(["-V"]),
+    @args.flag("version"),
   ]
+}
+
+///|
+fn procps_usage() -> String {
+  "\nUsage:\n free [options]\n\nOptions:\n -b, --bytes         show output in bytes\n     --kilo          show output in kilobytes\n     --mega          show output in megabytes\n     --giga          show output in gigabytes\n     --tera          show output in terabytes\n     --peta          show output in petabytes\n -k, --kibi          show output in kibibytes\n -m, --mebi          show output in mebibytes\n -g, --gibi          show output in gibibytes\n     --tebi          show output in tebibytes\n     --pebi          show output in pebibytes\n -h, --human         show human-readable output\n     --si            use powers of 1000 not 1024\n -l, --lohi          show detailed low and high memory statistics\n -L, --line          show output on a single line\n -t, --total         show total for RAM + swap\n -v, --committed     show committed memory and commit limit\n -s N, --seconds N   repeat printing every N seconds\n -c N, --count N     repeat printing N times, then exit\n -w, --wide          wide output\n\n     --help     display this help and exit\n -V, --version  output version information and exit\n\nFor more details see free(1).\n"
 }

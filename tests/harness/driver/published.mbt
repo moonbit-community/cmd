@@ -1,6 +1,7 @@
 ///|
 #derive(FromJson)
-struct PublishedSelection {
+priv struct PublishedSelection {
+  schema : Int32
   candidate : Bool?
   base_manifest : String
   case_ids : Array[String]
@@ -8,199 +9,148 @@ struct PublishedSelection {
 }
 
 ///|
-fn validate_published_selection(selection : PublishedSelection) -> Unit raise {
-  guard !selection.case_ids.is_empty() else {
-    fail("published acceptance requires selected cases")
+fn PublishedSelection::expectation_path(
+  self : PublishedSelection,
+  manifest : String,
+  current : String,
+) -> String raise {
+  guard self.schema == 2 else { fail("published selection requires schema 2") }
+  guard self.extra_cases.is_empty() else {
+    fail("published cases must come from the selected expectation file")
   }
-  // Generated candidates use the sibling current corpus; other parent paths
-  // remain rejected, and published snapshots keep their local expectation file.
-  let current_candidate = selection.candidate == Some(true) &&
-    selection.base_manifest == "../cases/manifest.json"
-  guard @harness.safe_relative_path(selection.base_manifest) ||
-    current_candidate else {
+  guard !self.case_ids.is_empty() && !self.case_ids.contains("") else {
+    fail("published acceptance requires nonempty case IDs")
+  }
+  // Candidate output may live outside tests/release. Only this marker binds
+  // to the workspace, never to an adjacent checkout or a historical manifest.
+  if self.candidate == Some(true) &&
+    self.base_manifest == "../cases/manifest.json" {
+    return current
+  }
+  guard @harness.safe_relative_path(self.base_manifest) else {
     fail("unsafe published case path")
   }
-  guard selection.extra_cases.is_empty() else {
-    fail(
-      "inline published cases must be moved into the selected expectation file",
-    )
-  }
-  let ids : Set[String] = Set([])
-  for id in selection.case_ids {
-    guard !id.is_empty() && !ids.contains(id) else {
-      fail("duplicate or empty published case ID")
-    }
-    ids.insert(id)
-  }
+  @path.Path(manifest).dirname().join(Path(self.base_manifest)).to_string()
 }
 
 ///|
-fn module_coordinate(command : String, source : String) -> String raise {
-  let fields : Map[String, String] = Map([])
-  for line in source.split("\n") {
-    for key in ["name", "version"] {
-      if line.trim().strip_prefix(key + " = ") is Some(value) {
-        guard !fields.contains(key) &&
-          @json.parse(value.to_owned()) is String(value) else {
-          fail("invalid or duplicate module " + key + ": " + command)
-        }
-        fields[key] = value
-      }
+async fn load_published_cases(
+  path : String,
+  current : String,
+  eligible : Map[String, Bool],
+) -> Array[@harness.Case] {
+  let selection : PublishedSelection = @json.from_json(
+    @json.parse(@fs.read_text(path)),
+  )
+  let cases = @harness.load_cases(selection.expectation_path(path, current))
+  let selected = @harness.select_cases(cases, [], selection.case_ids)
+  // Diagnostic filters may name a case twice. A release inventory cannot
+  // count the original ID and an alias as two separate expectations.
+  guard selected.length() == selection.case_ids.length() else {
+    fail("duplicate published case or alias")
+  }
+  for fixture in selected {
+    guard eligible.get(fixture.command) == Some(true) else {
+      fail("invalid primary release eligibility: " + fixture.command)
     }
   }
-  guard fields.get("name") == Some("cli/" + command) &&
-    fields.get("version") is Some(version) else {
-    fail("missing or mismatched module coordinate: " + command)
-  }
-  guard exact_version(version) else {
-    fail("expected an exact module version: " + command)
-  }
-  "cli/" + command + "@" + version
-}
-
-///|
-fn exact_version(version : String) -> Bool {
-  let build = version.split("+").collect()
-  guard build.length() <= 2 else { return false }
-  let identifiers = fn(text : StringView, prerelease : Bool) -> Bool {
-    text
-    .split(".")
-    .all(part => {
-      !part.is_empty() &&
-      part
-      .iter()
-      .all(char => char is ('0'..<='9' | 'a'..<='z' | 'A'..<='Z' | '-')) &&
-      (
-        !prerelease ||
-        !part.iter().all(char => char is ('0'..<='9')) ||
-        part.length() == 1 ||
-        !part.has_prefix("0")
-      )
-    })
-  }
-  if build.length() == 2 && !identifiers(build[1], false) {
-    return false
-  }
-  let release = build[0]
-  let core = if release.find("-") is Some(index) {
-    if !identifiers(release[index + 1:], true) {
-      return false
-    }
-    release[:index]
-  } else {
-    release
-  }
-  let parts = core.split(".").collect()
-  parts.length() == 3 &&
-  parts.all(part => {
-    !part.is_empty() &&
-    part.iter().all(char => char is ('0'..<='9')) &&
-    (part.length() == 1 || !part.has_prefix("0"))
-  })
+  selected
 }
 
 ///|
 async fn published_coordinates(
-  commands : Array[String],
-  read_module~ : async (String) -> String = name => {
-    @fs.read_file(@harness.repository_path("commands/" + name + "/moon.mod")).text()
-  },
+  cases : Array[@harness.Case],
+  eligible : Map[String, Bool],
+  read_version~ : async (String) -> String,
 ) -> Map[String, String] {
-  guard !commands.is_empty() else {
-    fail("empty release eligibility selection")
+  let names : Set[String] = Set([])
+  for fixture in cases {
+    names.insert(fixture.command)
+    for related in fixture.related_commands.unwrap_or([]) {
+      guard eligible.get(related) is Some(releasable) else {
+        fail("unknown related command: " + related)
+      }
+      if releasable {
+        names.insert(related)
+      }
+    }
   }
   let coordinates : Map[String, String] = Map([])
-  for name in commands {
-    guard !coordinates.contains(name) &&
-      @catalog.find(name) is Some(contract) &&
-      @catalog.releasable(contract) else {
-      fail("invalid release eligibility: " + name)
+  for contract in @catalog.commands() {
+    let name = contract.name
+    if names.contains(name) {
+      coordinates[name] = "cli/" + name + "@" + read_version(name)
     }
-    coordinates[name] = module_coordinate(name, read_module(name))
+  }
+  guard !names.is_empty() && coordinates.length() == names.length() else {
+    fail("empty or incomplete release command inventory")
   }
   coordinates
 }
 
 ///|
-async fn load_published_commands(path : String) -> (String, Array[String]) {
-  let selection : PublishedSelection = @json.from_json(
-    @json.parse(@fs.read_file(path).text()),
-  )
-  validate_published_selection(selection)
-  let cases = @path.Path(path)
-    .dirname()
-    .join(Path(selection.base_manifest))
-    .to_string()
-  (cases, selection.case_ids)
-}
-
-///|
-fn published_case_commands(cases : Array[@harness.Case]) -> Array[String] raise {
-  let names : Set[String] = Set([])
-  for fixture in cases {
-    guard @catalog.find(fixture.command) is Some(contract) &&
-      @catalog.releasable(contract) else {
-      fail("invalid primary release eligibility: " + fixture.command)
-    }
-    names.insert(fixture.command)
-    for related in fixture.related_commands.unwrap_or([]) {
-      guard @catalog.find(related) is Some(contract) else {
-        fail("unknown related command: " + related)
-      }
-      if @catalog.releasable(contract) {
-        names.insert(related)
-      }
-    }
-  }
-  let result = names.iter().collect()
-  result.sort_by((left, right) => left.lexical_compare(right))
-  result
-}
-
-///|
 async fn prime_published_commands(
-  selected : Array[String],
+  coordinates : Map[String, String],
   reports : Array[@harness.CaseReport],
   execute~ : async (String, Array[String], Int32) -> @harness.TimedRun = (
     program,
     args,
     timeout,
   ) => @harness.run_with_deadline(program, args, timeout),
-) -> Unit {
-  for contract in @catalog.commands() {
-    let name = contract.name
-    if !@harness.command_available(name) ||
-      (!selected.is_empty() && !selected.contains(name)) {
-      continue
-    }
+) -> Bool {
+  for name, coordinate in coordinates {
     let start = @async.now()
-    let result = execute(
-      @harness.command_program(),
-      @harness.command_args("", name, ["--version"]),
-      120000,
-    )
-    let failures : Array[String] = []
-    if result.timed_out ||
-      result.cleanup_error is Some(_) ||
-      result.output.status != 0 ||
-      result.output.stderr != b"" ||
-      result.output.stdout !=
-      @utf8.encode(name + " " + @harness.command_version(name).unwrap() + "\n") {
-      failures.push(
-        "exact-version startup failed for \{name}@\{@harness.command_version(name).unwrap()}: status=\{result.output.status}, timed_out=\{result.timed_out}, stdout=\{result.output.stdout}, stderr=" +
-        @utf8.decode_lossy(result.output.stderr),
+    let version = @harness.command_version(name).unwrap()
+    let (status, detail, observations) = try {
+      let result = execute(
+        @harness.command_program(),
+        @harness.command_args("", name, ["--version"]),
+        120000,
       )
+      let output = result.output
+      let observed = ["status", "stdout", "stderr"]
+      if result.cleanup_error is Some(error) {
+        ("infra", "cleanup failed: " + error, observed)
+      } else if result.timed_out {
+        ("fail", "version probe timed out", observed)
+      } else if output.status != 0 ||
+        output.stderr != b"" ||
+        output.stdout != @utf8.encode(name + " " + version + "\n") {
+        (
+          "fail",
+          "status=\{output.status}, stdout=\{output.stdout}, stderr=" +
+          @utf8.decode_lossy(output.stderr),
+          observed,
+        )
+      } else {
+        ("pass", "", observed)
+      }
+    } catch {
+      error => ("infra", error.to_string(), [])
     }
     @harness.append_report(reports, {
-      ..@harness.suite_report(
-        "published-resolution:" + name,
-        "moonx",
-        start,
-        failures,
-      ),
+      id: "published-resolution:" + name,
       command: name,
+      result: status,
       verification: "availability",
+      stage: "published-resolution",
+      detail: if status == "pass" {
+        ""
+      } else {
+        coordinate + ": " + detail
+      },
+      platform: @harness.host_platform(),
+      backend: "moonx",
+      source_version: version,
+      duration_ms: @async.now() - start,
+      observations,
+      missing_observations: [],
+      local_contract: None,
+      evidence: None,
     })
-    guard failures.is_empty() else { fail(failures.join("; ")) }
+    if status != "pass" {
+      return false
+    }
   }
+  true
 }

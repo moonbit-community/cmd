@@ -1,7 +1,7 @@
 ///|
 fn normalized_args(
   args : ArrayView[String],
-) -> Array[String] raise @cli.CliError {
+) -> Array[String] raise @args.CliError {
   let result : Array[String] = []
   let mut options = true
   let mut value_next = false
@@ -15,11 +15,7 @@ fn normalized_args(
       options = false
     }
     if options && (arg == "--check-quiet" || arg.has_prefix("--check-quiet=")) {
-      raise @cli.CliError(
-        kind=UnknownOption,
-        option=arg,
-        message="unknown option",
-      )
+      raise CliError(kind=UnknownOption, option=arg, message="unknown option")
     }
     result.push(
       if options && arg == "--check=quiet" {
@@ -32,6 +28,7 @@ fn normalized_args(
       if [
           "--key", "--field-separator", "--output", "--random-source", "--sort",
           "--buffer-size", "--temporary-directory", "--batch-size", "--files0-from",
+          "--parallel", "--compress-program",
         ].contains(arg) {
         value_next = true
       } else if arg.has_prefix("-") && !arg.has_prefix("--") {
@@ -48,13 +45,15 @@ fn normalized_args(
 }
 
 ///|
-fn parse_args(args : ArrayView[String]) -> @cli.ParsedArgs raise @cli.CliError {
-  @cli.parse(normalized_args(args), option_specs())
+fn parse_args(
+  args : ArrayView[String],
+) -> @args.ParsedArgs raise @args.CliError {
+  @args.parse(normalized_args(args), option_specs())
 }
 
 ///|
 fn one_path(
-  parsed : @cli.ParsedArgs,
+  parsed : @args.ParsedArgs,
   name : String,
   label : String,
 ) -> String? raise CliError {
@@ -101,7 +100,21 @@ async fn prepare_output(path : String, merge : Bool) -> Unit {
 }
 
 ///|
-async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
+async fn execute_sort(parsed : @args.ParsedArgs) -> Int32 {
+  for value in parsed.values("parallel") {
+    let (count, end) = resource_number(value, "--parallel")
+    guard end == value.length() else {
+      raise @order.CliError("sort: invalid --parallel argument '\{value}'")
+    }
+    guard count > 0 else {
+      raise @order.CliError("sort: number in parallel must be nonzero")
+    }
+  }
+  if parsed.contains("compress-program") {
+    raise @order.CliError(
+      "sort: external compression of temporary runs is unavailable",
+    )
+  }
   let (budget, fan_in) = resource_controls(parsed)
   let output_path = one_path(parsed, "output", "output files")
   let source = one_path(parsed, "random-source", "random sources")
@@ -135,6 +148,37 @@ async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
   let seed = if need_random { random_seed(source) } else { b"" }
   let check = parsed.contains("check") || parsed.contains("check-quiet")
   let check_letter = if parsed.contains("check-quiet") { "C" } else { "c" }
+  let debug = parsed.contains("debug")
+  if debug {
+    if check || output_path is Some(_) {
+      raise @order.CliError(
+        "sort: options '--debug -\{if check {check_letter}else{"o"}}' are incompatible",
+      )
+    }
+    @stdio.stderr.text.write(
+      "sort: text ordering performed using simple byte comparison\n",
+    )
+    if (
+        specs.is_empty() &&
+        global.mode is (Numeric | GeneralNumeric | HumanNumeric)
+      ) ||
+      specs.any(s => {
+        s.modifiers.mode is (Numeric | GeneralNumeric | HumanNumeric)
+      }) {
+      @stdio.stderr.text.write(
+        "sort: numbers use '.' as a decimal point in this locale\n",
+      )
+    }
+    for i, spec in specs {
+      if separator is None &&
+        !spec.start.skip_blanks &&
+        spec.modifiers.mode is Lexical {
+        @stdio.stderr.text.write(
+          "sort: leading blanks are significant in key \{i+1}; consider also specifying 'b'\n",
+        )
+      }
+    }
+  }
   if check && output_path is Some(_) {
     raise @order.CliError("sort: options '-\{check_letter}o' are incompatible")
   }
@@ -145,25 +189,40 @@ async fn execute_sort(parsed : @cli.ParsedArgs) -> Int32 {
     )
   }
   preflight_sources(sources)
+  let delimiter = if parsed.contains("zero-terminated") {
+    b'\x00'
+  } else {
+    b'\n'
+  }
+  let unique = parsed.contains("unique")
+  let stable = parsed.contains("stable")
+  if check {
+    return check_source(
+      sources[0],
+      delimiter,
+      specs,
+      global,
+      separator,
+      seed,
+      unique~,
+      stable~,
+      diagnose=parsed.contains("check"),
+    )
+  }
   if output_path is Some(path) {
     prepare_output(path, parsed.contains("merge"))
   }
   sort_sources(
     sources,
     @stdio.stdout,
-    if parsed.contains("zero-terminated") {
-      b'\x00'
-    } else {
-      b'\n'
-    },
+    delimiter,
     specs,
     global,
     separator,
-    unique=parsed.contains("unique"),
-    stable=parsed.contains("stable"),
+    unique~,
+    stable~,
     merge=parsed.contains("merge"),
-    check~,
-    diagnose=parsed.contains("check"),
+    debug~,
     seed~,
     output_path~,
     budget~,

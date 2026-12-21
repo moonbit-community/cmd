@@ -3,25 +3,47 @@ package "cli/stat/internal/format"
 
 import {
   "cli/core/fsops",
+  "cli/core/mountinfo",
 }
 
 // Values
 pub fn parse(String, escapes? : Bool) -> Array[Field] raise
 
-pub async fn render(ArrayView[Field], String, follow~ : Bool, warn~ : async (String) -> Unit) -> Bytes
+pub async fn render(ArrayView[Field], String, mounts~ : @mountinfo.Table, follow~ : Bool, warn~ : async (String) -> Unit) -> Bytes
 
 // Errors
 
 // Types and methods
-pub(all) enum Field {
-  Literal(String)
-  ByteValue(Byte)
-  Warning(String)
+pub enum DeviceFormat {
+  Decimal
+  Hex
+  Major
+  Minor
+}
+
+pub enum Directive {
+  BlockSize
   Name
   Kind
   Size
   Timestamp(@fsops.TimestampKind, Bool)
+  Inode
+  FilesystemDevice(DeviceFormat)
   DeviceNumber
+}
+
+pub enum Field {
+  Literal(String)
+  ByteValue(Byte)
+  Warning(String)
+  Value(Directive, Int32, Padding)
+}
+
+#derive(Eq)
+pub enum Padding {
+  Left
+  Right
+  Zero
 }
 
 // Type aliases

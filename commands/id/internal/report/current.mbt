@@ -12,18 +12,17 @@ pub async fn current(cred : @procfs.Credentials) -> String {
   }
   let users = @procfs.local_names(Passwd, user_ids)
   let groups = @procfs.local_names(Group, cred.groups)
-  let label = fn(id : String, name : String) { id + "(" + name + ")" }
   let output = [
-    "uid=" + label(cred.real_uid, users[0]),
-    "gid=" + label(cred.real_gid, groups[0]),
+    "uid=" + label(cred.real_uid, Some(users[0])),
+    "gid=" + label(cred.real_gid, Some(groups[0])),
   ]
   if users.length() == 2 {
-    output.push("euid=" + label(cred.effective_uid, users[1]))
+    output.push("euid=" + label(cred.effective_uid, Some(users[1])))
   }
   let memberships = []
   for i, id in cred.groups {
     if i == 0 || id != cred.groups[i - 1] {
-      memberships.push(label(id, groups[i]))
+      memberships.push(label(id, Some(groups[i])))
     }
   }
   output.push("groups=" + memberships.join(","))

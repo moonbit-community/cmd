@@ -6,26 +6,26 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("backup", short='b').with_spellings(["-b"]),
-    @cli.optional("backup-control").with_spellings(["--backup"]),
-    @cli.flag("context", short='Z').with_spellings(["-Z", "--context"]),
-    @cli.flag("debug").with_spellings(["--debug"]),
-    @cli.flag("exchange").with_spellings(["--exchange"]),
-    @cli.flag("force", short='f'),
-    @cli.flag("interactive", short='i'),
-    @cli.flag("no-clobber", short='n'),
-    @cli.flag("no-copy"),
-    @cli.flag("no-target-directory", short='T'),
-    @cli.flag("strip-trailing-slashes"),
-    @cli.option("suffix", short='S'),
-    @cli.option("target-directory", short='t'),
-    @cli.flag("update", short='u').with_spellings(["-u"]),
-    @cli.optional("update-mode").with_spellings(["--update"]),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("backup", short='b').with_spellings(["-b"]),
+    @args.optional("backup-control").with_spellings(["--backup"]),
+    @args.flag("context", short='Z').with_spellings(["-Z", "--context"]),
+    @args.flag("debug").with_spellings(["--debug"]),
+    @args.flag("exchange").with_spellings(["--exchange"]),
+    @args.flag("force", short='f'),
+    @args.flag("interactive", short='i'),
+    @args.flag("no-clobber", short='n'),
+    @args.flag("no-copy"),
+    @args.flag("no-target-directory", short='T'),
+    @args.flag("strip-trailing-slashes"),
+    @args.option("suffix", short='S'),
+    @args.option("target-directory", short='t'),
+    @args.flag("update", short='u').with_spellings(["-u"]),
+    @args.optional("update-mode").with_spellings(["--update"]),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
   ]
 }
 

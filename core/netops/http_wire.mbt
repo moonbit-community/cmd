@@ -24,14 +24,13 @@ priv enum WireBody {
 ///|
 priv struct HttpWire {
   client : Connection
+  mut closed : Bool
   chunks : @stream.ChunkReader
   mut pending : Bytes
   mut position : Int32
   mut body : WireBody
   mut content_length : Int64?
   mut header_bytes : Int64
-  mut request_remaining : Int64?
-  mut request_chunked : Bool
   mut request_payload_bytes : Int64
 }
 
@@ -39,21 +38,23 @@ priv struct HttpWire {
 fn HttpWire::new(client : Connection, read_limit~ : Int32 = 65536) -> HttpWire {
   {
     client,
+    closed: false,
     chunks: @stream.ChunkReader::new(client.reader(), size=read_limit),
     pending: b"",
     position: 0,
     body: Finished,
     content_length: None,
     header_bytes: 0L,
-    request_remaining: None,
-    request_chunked: false,
     request_payload_bytes: 0L,
   }
 }
 
 ///|
 fn HttpWire::close(self : HttpWire) -> Unit {
-  self.client.close()
+  if !self.closed {
+    self.closed = true
+    self.client.close()
+  }
 }
 
 ///|
@@ -72,23 +73,31 @@ async fn HttpWire::fill(self : HttpWire) -> Bool {
 }
 
 ///|
-async fn HttpWire::line_bytes(
-  self : HttpWire,
-  header~ : Bool = false,
-  raw~ : Bool = false,
-) -> Bytes {
-  let bytes : Array[Byte] = []
+priv enum LineMode {
+  Header
+  RawHeader
+  ChunkMetadata
+}
+
+///|
+/// Only the raw header callback can admit a final unterminated line.
+/// None means the peer closed before the next complete line.
+async fn HttpWire::line_bytes(self : HttpWire, mode : LineMode) -> Bytes? {
+  let line = Buffer()
   for ;; {
     guard self.fill() else {
-      if raw && header {
-        return Bytes::from_array(bytes)
+      return if mode is RawHeader && !line.is_empty() {
+        Some(line.to_bytes())
+      } else {
+        None
       }
-      raise @io.ReaderError::UnexpectedEof
     }
-    let byte = self.pending[self.position]
-    self.position += 1
-    if header {
-      self.header_bytes += 1L
+    let pending = self.pending[self.position:]
+    let newline = pending.find(b"\n")
+    let count = newline.unwrap_or(pending.length())
+    let consumed = if newline is Some(_) { count + 1 } else { count }
+    if !(mode is ChunkMetadata) {
+      self.header_bytes += consumed.to_int64()
       guard self.header_bytes <= MAX_RESPONSE_HEADER_BYTES else {
         raise transfer_error(
           ReceiveFailure,
@@ -96,35 +105,27 @@ async fn HttpWire::line_bytes(
         )
       }
     }
-    if byte == b'\n' {
-      if raw {
-        bytes.push(byte)
-        return Bytes::from_array(bytes)
-      }
-      guard bytes.last() == Some(b'\r') else {
-        raise transfer_error(ReceiveFailure, "HTTP line has no CRLF terminator")
-      }
-      ignore(bytes.pop())
-      return Bytes::from_array(bytes)
-    }
-    bytes.push(byte)
-    // Bound untrusted protocol metadata independently of streamed body size.
-    guard bytes.length() <= MAX_HTTP_LINE_BYTES else {
+    guard line.length() + count <= MAX_HTTP_LINE_BYTES else {
       raise transfer_error(ReceiveFailure, "HTTP line exceeds 65536 bytes")
     }
+    self.position += consumed
+    let end = if mode is RawHeader { consumed } else { count }
+    line.write_bytesview(pending[:end])
+    if newline is None {
+      continue
+    }
+    if mode is RawHeader {
+      return Some(line.to_bytes())
+    }
+    guard line.view().last() == Some(b'\r') else {
+      raise transfer_error(ReceiveFailure, "HTTP line has no CRLF terminator")
+    }
+    return Some(Bytes::from_array(line.view()[:line.length() - 1]))
   }
 }
 
 ///|
-async fn HttpWire::line(self : HttpWire, header~ : Bool = false) -> String {
-  let bytes = self.line_bytes(header~)
-  @utf8.decode(bytes) catch {
-    _ => raise transfer_error(ReceiveFailure, "invalid HTTP header text")
-  }
-}
-
-///|
-fn wire_token(value : String) -> Bool {
+fn wire_token(value : StringView) -> Bool {
   if value == "" {
     return false
   }
@@ -156,7 +157,7 @@ fn wire_token(value : String) -> Bool {
 
 ///|
 fn wire_field(line : String) -> (String, String) raise TransferError {
-  guard line.find(":") is Some(colon) && wire_token(line[:colon].to_owned()) else {
+  guard line.find(":") is Some(colon) && wire_token(line[:colon]) else {
     raise transfer_error(ReceiveFailure, "invalid HTTP header field")
   }
   let value = line[colon + 1:]
@@ -169,7 +170,7 @@ fn wire_field(line : String) -> (String, String) raise TransferError {
 }
 
 ///|
-fn wire_content_length(value : String) -> Int64 raise TransferError {
+fn wire_content_length(value : StringView) -> Int64 raise TransferError {
   guard value != "" else {
     raise transfer_error(ReceiveFailure, "empty Content-Length")
   }
@@ -178,7 +179,7 @@ fn wire_content_length(value : String) -> Int64 raise TransferError {
       raise transfer_error(ReceiveFailure, "invalid Content-Length")
     }
   }
-  @string.parse_int64(value) catch {
+  @string.parse_int64(value, radix=10) catch {
     _ => raise transfer_error(ReceiveFailure, "Content-Length is too large")
   }
 }
@@ -196,11 +197,15 @@ async fn HttpWire::response(
     guard interim <= MAX_INTERIM_RESPONSES else {
       raise transfer_error(ReceiveFailure, "too many informational responses")
     }
-    let status_bytes = self.line_bytes(
-      header=true,
-      raw=receive_header is Some(_),
-    )
-    guard !status_bytes.is_empty() else { raise @io.ReaderError::UnexpectedEof }
+    let mode = if receive_header is Some(_) {
+      LineMode::RawHeader
+    } else {
+      Header
+    }
+    guard self.line_bytes(mode) is Some(status_bytes) &&
+      !status_bytes.is_empty() else {
+      raise @io.ReaderError::UnexpectedEof
+    }
     let status = @utf8.decode_lossy(status_bytes)
       .trim_end(chars="\r\n")
       .to_owned()
@@ -209,8 +214,7 @@ async fn HttpWire::response(
       (status.length() == 12 || status.code_unit_at(12) == ' ') else {
       raise transfer_error(ReceiveFailure, "invalid HTTP response status line")
     }
-    let code_text = status[9:12].to_owned()
-    let code = wire_content_length(code_text).to_int()
+    let code = wire_content_length(status[9:12]).to_int()
     guard code >= 100 && code <= 999 else {
       raise transfer_error(ReceiveFailure, "invalid HTTP response status code")
     }
@@ -218,118 +222,52 @@ async fn HttpWire::response(
     if receive_header is Some(receive) {
       ignore(receive(Status(code, status_bytes)))
     }
-    let headers : Map[@http.CaseInsensitiveString, String] = Map([])
     let response_fields : Array[HttpHeader] = []
-    let mut complete = true
-    for fields = 0; ; fields = fields + 1 {
-      let bytes = self.line_bytes(header=true, raw=receive_header is Some(_)) catch {
-        @io.ReaderError::UnexpectedEof if capture_header_eof => {
-          complete = false
-          b""
-        }
-        error => raise error
-      }
-      if receive_header is Some(_) && bytes.is_empty() {
-        if !capture_header_eof {
-          raise @io.ReaderError::UnexpectedEof
-        }
-        complete = false
-      }
-      let end = !complete ||
-        bytes.is_empty() ||
-        bytes == b"\r\n" ||
-        bytes == b"\n"
-      guard end || fields < MAX_HTTP_FIELD_COUNT else {
-        raise transfer_error(
-          ReceiveFailure,
-          "HTTP response headers exceed limits",
-        )
-      }
-      let field = match receive_header {
-        Some(receive) =>
-          receive(
-            if !complete {
-              Eof
-            } else if end {
-              End(bytes)
-            } else {
-              Field(bytes)
-            },
+    let complete = for fields = 0; ; fields = fields + 1 {
+      let line = self.line_bytes(mode)
+      let event : ResponseLine = match line {
+        None if !capture_header_eof => raise @io.ReaderError::UnexpectedEof
+        None => Eof
+        Some(b"" | b"\r\n" | b"\n" as bytes) => End(bytes)
+        Some(_) if fields >= MAX_HTTP_FIELD_COUNT =>
+          raise transfer_error(
+            ReceiveFailure,
+            "HTTP response headers exceed limits",
           )
-        None => {
-          if end {
-            break
-          }
-          let line = @utf8.decode(bytes) catch {
-            _ =>
-              raise transfer_error(ReceiveFailure, "invalid HTTP header text")
-          }
-          let (name, value) = wire_field(line)
-          Some(http_header(name, value))
-        }
+        Some(bytes) => Field(bytes)
       }
-      guard field is Some(field) else {
-        if end {
-          break
+      // A command can finish a folded field when it sees End or Eof.
+      if receive_header is Some(receive) {
+        if receive(event) is Some(field) {
+          response_fields.push(field)
         }
-        continue
+      } else if event is Field(bytes) {
+        let (name, value) = wire_field(wire_text(bytes))
+        response_fields.push(http_header(name, value))
       }
-      let name = field.name
-      let value = field.value
-      response_fields.push(field)
-      if name.to_lower() != "set-cookie" {
-        let key = @http.CaseInsensitiveString(name)
-        headers[key] = match headers.get(key) {
-          None => value
-          Some(previous) => previous + "," + value
-        }
-      }
-      if end {
-        break
+      if !(event is Field(_)) {
+        break line is Some(_)
       }
     }
-    if complete && code >= 100 && code < 200 && code != 101 {
+    if complete && code < 200 && code != 101 {
       continue
     }
-    let bodyless = !response_has_body(code, request_method, status_has_body?)
-    let encoding = headers.get("Transfer-Encoding")
-    self.content_length = if encoding is Some(value) &&
-      (!bodyless || (response_length is None && value.to_lower() == "chunked")) {
-      None
-    } else if response_length is Some(length) {
-      let parsed = length()
-      if parsed is Some(n) && n < 0L {
-        raise transfer_error(ReceiveFailure, "negative Content-Length")
+    let values : Map[@http.CaseInsensitiveString, Array[String]] = Map([])
+    for field in response_fields {
+      if field.name.to_lower() != "set-cookie" {
+        let key = @http.CaseInsensitiveString(field.name)
+        values.get_or_init(key, () => []).push(field.value)
       }
-      parsed
-    } else if headers.get("Content-Length") is Some(value) {
-      if bodyless {
-        let length = @string.parse_int64(value) catch { _ => -1L }
-        if length >= 0L {
-          Some(length)
-        } else {
-          None
-        }
-      } else {
-        Some(wire_content_length(value))
-      }
-    } else {
-      None
     }
-    let framing : ResponseFraming = if bodyless {
-      Bodyless
-    } else if encoding is Some(encoding) {
-      guard encoding.to_lower() == "chunked" else {
-        raise transfer_error(ReceiveFailure, "unsupported HTTP transfer coding")
-      }
-      Chunked
-    } else if self.content_length is Some(length) {
-      FixedLength(length)
-    } else {
-      CloseDelimited
-    }
+    let headers = values.map((_, parts) => parts.join(","))
+    let (framing, length) = response_framing(
+      headers,
+      response_has_body(code, request_method, status_has_body?),
+      response_length?,
+    )
+    self.content_length = length
     self.body = match framing {
-      Bodyless => Finished
+      Bodyless | FixedLength(0L) => Finished
       FixedLength(length) => Fixed(length)
       Chunked => ChunkSize
       CloseDelimited => UntilClose
@@ -342,49 +280,117 @@ async fn HttpWire::response(
 }
 
 ///|
+fn response_framing(
+  headers : Map[@http.CaseInsensitiveString, String],
+  has_body : Bool,
+  response_length? : () -> Int64?,
+) -> (ResponseFraming, Int64?) raise TransferError {
+  if headers.get("Transfer-Encoding") is Some(encoding) {
+    let chunked = encoding.to_lower() == "chunked"
+    if has_body {
+      guard chunked else {
+        raise transfer_error(ReceiveFailure, "unsupported HTTP transfer coding")
+      }
+      return (Chunked, None)
+    }
+    if chunked && response_length is None {
+      return (Bodyless, None)
+    }
+  }
+  // HEAD may advertise a size even though no payload follows.
+  let length = if response_length is Some(admitted) {
+    let length = admitted()
+    if length is Some(n) && n < 0L {
+      raise transfer_error(ReceiveFailure, "negative Content-Length")
+    }
+    length
+  } else if headers.get("Content-Length") is Some(value) {
+    if has_body {
+      Some(wire_content_length(value))
+    } else {
+      let size = @string.parse_int64(value) catch { _ => -1L }
+      if size >= 0L {
+        Some(size)
+      } else {
+        None
+      }
+    }
+  } else {
+    None
+  }
+  if !has_body {
+    return (Bodyless, length)
+  }
+  match length {
+    Some(size) => (FixedLength(size), length)
+    None => (CloseDelimited, None)
+  }
+}
+
+///|
+fn wire_text(bytes : Bytes) -> String raise TransferError {
+  @utf8.decode(bytes) catch {
+    _ => raise transfer_error(ReceiveFailure, "invalid HTTP header text")
+  }
+}
+
+///|
+fn HttpWire::take(self : HttpWire, limit : Int32) -> Bytes {
+  let start = self.position
+  self.position += limit.min(self.pending.length() - start)
+  if start == 0 && self.position == self.pending.length() {
+    self.pending
+  } else {
+    self.pending[start:self.position].to_owned()
+  }
+}
+
+///|
 async fn HttpWire::read_some(
   self : HttpWire,
   max_len~ : Int32,
   receive_trailer? : async (Bytes) -> Unit,
-) -> Bytes? {
+  receive_framing? : async (Bytes) -> Unit,
+) -> BodyRead {
   for ;; {
     match self.body {
-      Finished | Fixed(0L) => return None
+      Finished => return End
       Fixed(remaining) | ChunkData(remaining) => {
-        guard self.fill() else { raise @io.ReaderError::UnexpectedEof }
-        let length = remaining
-          .min(max_len.to_int64())
-          .to_int()
-          .min(self.pending.length() - self.position)
-        let bytes = self.pending[self.position:self.position + length].to_owned()
-        self.position += length
-        self.body = match self.body {
-          Fixed(_) => Fixed(remaining - length.to_int64())
-          _ =>
-            if remaining == length.to_int64() {
-              ChunkSeparator
-            } else {
-              ChunkData(remaining - length.to_int64())
-            }
+        let fixed = self.body is Fixed(_)
+        guard self.fill() else {
+          return Incomplete(if fixed { FixedPayload } else { ChunkPayload })
         }
-        // Payload is observable before the next read validates chunk framing.
-        return Some(bytes)
+        let bytes = self.take(remaining.min(max_len.to_int64()).to_int())
+        let left = remaining - bytes.length().to_int64()
+        self.body = if fixed {
+          if left == 0L {
+            Finished
+          } else {
+            Fixed(left)
+          }
+        } else if left == 0L {
+          ChunkSeparator
+        } else {
+          ChunkData(left)
+        }
+        // Deliver this payload before validating the following chunk separator.
+        return Data(bytes)
       }
       UntilClose => {
-        guard self.fill() else { return None }
-        let length = max_len.min(self.pending.length() - self.position)
-        let bytes = self.pending[self.position:self.position + length].to_owned()
-        self.position += length
-        return Some(bytes)
+        guard self.fill() else { return End }
+        return Data(self.take(max_len))
       }
       ChunkSize => {
-        let line = self.line()
+        guard self.line_bytes(ChunkMetadata) is Some(encoded) else {
+          return Incomplete(ChunkSizeLine)
+        }
+        let line = wire_text(encoded)
         let raw = match line.find(";") {
           Some(index) => {
-            wire_chunk_extensions(line[index:].to_owned())
-            line[:index].trim_end(chars=" \t").to_owned()
+            wire_chunk_extensions(line[index:])
+            line[:index].trim_end(chars=" \t")
           }
-          None => line
+          None => line[:]
         }
         guard raw != "" else {
           raise transfer_error(ReceiveFailure, "empty HTTP chunk size")
@@ -399,10 +405,13 @@ async fn HttpWire::read_some(
             raise transfer_error(ReceiveFailure, "HTTP chunk size is too large")
         }
         self.body = if length == 0L { Trailers } else { ChunkData(length) }
+        if receive_framing is Some(write) {
+          write(encoded + b"\r\n")
+        }
       }
       ChunkSeparator => {
-        for expected in [b'\r', b'\n'] {
-          guard self.fill() else { raise @io.ReaderError::UnexpectedEof }
+        for expected in b"\r\n" {
+          guard self.fill() else { return Incomplete(ChunkSeparatorBytes) }
           let actual = self.pending[self.position]
           self.position += 1
           guard actual == expected else {
@@ -413,13 +422,21 @@ async fn HttpWire::read_some(
           }
         }
         self.body = ChunkSize
+        if receive_framing is Some(write) {
+          write(b"\r\n")
+        }
       }
       Trailers =>
         for fields = 0; ; fields = fields + 1 {
-          let bytes = self.line_bytes()
+          guard self.line_bytes(ChunkMetadata) is Some(bytes) else {
+            return Incomplete(TrailerFields)
+          }
           if bytes.is_empty() {
             self.body = Finished
-            return None
+            if receive_framing is Some(write) {
+              write(b"\r\n")
+            }
+            return End
           }
           guard fields < MAX_HTTP_FIELD_COUNT else {
             raise transfer_error(ReceiveFailure, "too many HTTP trailer fields")
@@ -427,10 +444,7 @@ async fn HttpWire::read_some(
           let line = if receive_trailer is Some(_) {
             @utf8.decode_lossy(bytes, ignore_bom=false)
           } else {
-            @utf8.decode(bytes) catch {
-              _ =>
-                raise transfer_error(ReceiveFailure, "invalid HTTP header text")
-            }
+            wire_text(bytes)
           }
           let (name, _) = wire_field(line)
           if name.to_lower() == "set-cookie" {
@@ -439,8 +453,14 @@ async fn HttpWire::read_some(
               "Set-Cookie is not supported in HTTP trailers",
             )
           }
-          if receive_trailer is Some(receive) {
-            receive(bytes + b"\r\n")
+          if receive_framing is Some(_) || receive_trailer is Some(_) {
+            let raw = bytes + b"\r\n"
+            if receive_framing is Some(write) {
+              write(raw)
+            }
+            if receive_trailer is Some(receive) {
+              receive(raw)
+            }
           }
         }
     }

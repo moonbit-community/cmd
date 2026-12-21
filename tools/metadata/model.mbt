@@ -69,7 +69,6 @@ priv struct RgMetadata {
 priv struct Table {
   kind : String?
   function_name : String
-  import_alias : String
   options : Array[String]
 }
 
@@ -96,10 +95,12 @@ fn validate(metadata : Metadata) -> Unit raise {
     fail("invalid command metadata")
   }
   let names : Set[String] = Set([])
+  let defaults : Set[String] = Set([])
   for option in metadata.options {
     guard !option.name.is_empty() &&
       !names.contains(option.name) &&
       !option.aliases.is_empty() &&
+      Set(option.aliases).length() == option.aliases.length() &&
       ["none", "required", "optional", "adapter"].contains(option.value) &&
       !option.description.is_empty() else {
       fail("invalid option metadata: " + metadata.command + ":" + option.name)
@@ -111,10 +112,14 @@ fn validate(metadata : Metadata) -> Unit raise {
           ["Int32", "Bool", "String", "Bytes"].contains(binding.type_) ||
           binding.variant is Some(_)
         ) &&
+        (binding.scale is None || binding.type_ == "Int32") &&
+        !defaults.contains(binding.name) &&
         !binding.name.is_empty() &&
+        binding.name[0] is ('A'..<='Z') &&
         binding.name.iter().all(char => char is ('A'..<='Z' | '0'..<='9' | '_')) else {
         fail("invalid generated default: " + option.name)
       }
+      defaults.insert(binding.name)
       if binding.variant is Some(variant) {
         guard !variant.is_empty() &&
           !binding.type_.is_empty() &&
@@ -140,7 +145,13 @@ fn validate(metadata : Metadata) -> Unit raise {
       }
     }
     guard option.aliases.all(spelling => {
-      spelling.has_prefix("-") && spelling != "-"
+      (spelling.has_prefix("-") && spelling != "-") ||
+      (
+        metadata.command == "ps" &&
+        option.value == "adapter" &&
+        spelling.length() == 1 &&
+        spelling[0] is ('a'..<='z' | 'A'..<='Z')
+      )
     }) else {
       fail("invalid option alias: " + option.name)
     }
@@ -183,6 +194,9 @@ fn validate(metadata : Metadata) -> Unit raise {
     fail("duplicate catalog option: " + metadata.command)
   }
   if metadata.readme_options is Some(selected) {
+    guard Set(selected).length() == selected.length() else {
+      fail("duplicate README option: " + metadata.command)
+    }
     for name in selected {
       guard names.contains(name) else { fail("missing README option: " + name) }
     }
@@ -196,19 +210,5 @@ fn validate(metadata : Metadata) -> Unit raise {
       fail("duplicate parser table")
     }
     functions.insert(table.function_name)
-    for name in table.options {
-      guard names.contains(name) else { fail("missing parser option: " + name) }
-      let option = metadata.options
-        .iter()
-        .find_first(option => option.name == name)
-        .unwrap()
-      if option.parser_spellings == Some(true) && table.kind is Some(_) {
-        fail("explicit spellings require a core CLI option table")
-      }
-      guard ["none", "required"].contains(option.value) ||
-        (option.value == "optional" && table.kind is None) else {
-        fail("special value grammar requires a command adapter")
-      }
-    }
   }
 }

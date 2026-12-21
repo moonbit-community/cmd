@@ -1,17 +1,4 @@
 ///|
-async fn resource_sha256(path : String) -> String {
-  let input = @fs.open(path, mode=ReadOnly)
-  defer input.close()
-  let hash = @crypto.SHA256::new()
-  let buffer = FixedArray::make(65536, b'\x00')
-  let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read(buffer) is length && length > 0 {
-    hash.update(bytes[:length])
-  }
-  @crypto.bytes_to_hex_string(hash.finalize())
-}
-
-///|
 async fn copy_content_range(
   source : @fs.File,
   output : @fs.File,
@@ -24,7 +11,7 @@ async fn copy_content_range(
   let mut offset = start
   while offset < end {
     let length = (end - offset).min(65536L).to_int()
-    output.write(source.read_exactly_at(length, position=offset))
+    output.write(source.at(offset).read_exactly(length))
     offset += length.to_int64()
   }
 }
@@ -153,7 +140,11 @@ async fn content_fragments_match(
     } else {
       features.bytes
     }
-    let fragment = @fs.open(effects + "/" + name, mode=ReadOnly)
+    let fragment_path = effects + "/" + name
+    guard @fs.kind(fragment_path, follow_symlink=false) == Regular else {
+      return false
+    }
+    let fragment = @fs.open(fragment_path, mode=ReadOnly)
     defer fragment.close()
     if fragment.size() != end - offset || end <= offset {
       return false
@@ -161,8 +152,8 @@ async fn content_fragments_match(
     let mut position = 0L
     while position < end - offset {
       let length = (end - offset - position).min(65536L).to_int()
-      if fragment.read_exactly_at(length, position~) !=
-        source.read_exactly_at(length, position=offset + position) {
+      if fragment.at(position).read_exactly(length) !=
+        source.at(offset + position).read_exactly(length) {
         return false
       }
       position += length.to_int64()
@@ -173,35 +164,15 @@ async fn content_fragments_match(
 }
 
 ///|
-async fn equal_files(left : String, right : String) -> Bool {
-  let a = @fs.open(left, mode=ReadOnly)
-  defer a.close()
-  let b = @fs.open(right, mode=ReadOnly)
-  defer b.close()
-  let size = a.size()
-  if size != b.size() {
-    return false
-  }
-  let mut position = 0L
-  while position < size {
-    let length = (size - position).min(65536).to_int()
-    if a.read_exactly_at(length, position~) !=
-      b.read_exactly_at(length, position~) {
-      return false
-    }
-    position += length.to_int64()
-  }
-  true
-}
-
-///|
 async fn single_record_fragments_match(
   source : String,
   effects : String,
 ) -> Bool {
   @fs.readdir(effects, sort=true) == ["part-00", "part-01"] &&
+  @fs.kind(effects + "/part-00", follow_symlink=false) == Regular &&
+  @fs.kind(effects + "/part-01", follow_symlink=false) == Regular &&
   @fs.file_size(effects + "/part-00") == 0L &&
-  equal_files(source, effects + "/part-01")
+  @harness.files_equal(source, effects + "/part-01")
 }
 
 ///|
@@ -212,9 +183,58 @@ async fn equal_effects(left : String, right : String) -> Bool {
     return false
   }
   for name in a {
-    if !equal_files(left + "/" + name, right + "/" + name) {
+    if @fs.kind(left + "/" + name, follow_symlink=false) != Regular ||
+      @fs.kind(right + "/" + name, follow_symlink=false) != Regular ||
+      !@harness.files_equal(left + "/" + name, right + "/" + name) {
       return false
     }
   }
   true
+}
+
+///|
+async fn outputs_match(
+  command : String,
+  directory : String,
+  input : String,
+  oracle : String,
+  expected_status : Int32,
+  features : ContentInput?,
+) -> Bool {
+  let candidate = directory + "/candidate"
+  let reference = directory + "/oracle"
+  // Check each partition directly against its source intervals. This also
+  // establishes equality between the two sets without rereading every byte.
+  if command == "csplit" {
+    for side in [candidate, reference] {
+      guard @fs.file_size(side + "/stdout") == 0L else { return false }
+      let effects = side + "/effects"
+      let valid = match features {
+        None => single_record_fragments_match(input, effects)
+        Some(layout) => content_fragments_match(input, effects, layout)
+      }
+      guard valid else { return false }
+    }
+    return true
+  }
+  if command == "diff" {
+    guard @fs.readdir(candidate + "/effects").is_empty() &&
+      @fs.readdir(reference + "/effects").is_empty() &&
+      (@fs.file_size(candidate + "/stdout") == 0L) == (expected_status == 0) else {
+      return false
+    }
+  } else if !equal_effects(candidate + "/effects", reference + "/effects") {
+    return false
+  }
+  if command == "gzip" {
+    for side in ["candidate", "oracle"] {
+      let output = directory + "/decoded-" + side
+      guard decode(oracle + "/gzip", directory + "/" + side + "/stdout", output) &&
+        @harness.files_equal(input, output) else {
+        return false
+      }
+    }
+    return true
+  }
+  @harness.files_equal(candidate + "/stdout", reference + "/stdout")
 }

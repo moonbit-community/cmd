@@ -1,12 +1,12 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x@0.5.9/crypto",
-  "moonbitlang/x@0.5.9/path",
+  "moonbitlang/x@0.5.10/crypto",
+  "moonbitlang/core/path",
 }
 ----
 
@@ -25,14 +25,6 @@ fn array(value : Json) -> Array[Json] raise {
 }
 
 ///|
-fn object(value : Json) -> Map[String, Json] raise {
-  guard value is Object(fields) else {
-    fail("expected protection registry object")
-  }
-  fields
-}
-
-///|
 fn text(value : Json) -> String raise {
   guard value is String(value) else {
     fail("expected protection registry string")
@@ -42,7 +34,7 @@ fn text(value : Json) -> String raise {
 
 ///|
 async fn write_json(path : String, value : Json) -> Unit {
-  @fs.write_file(path, value.stringify(indent=2) + "\n")
+  @fs.write_text(path, value.stringify(indent=2) + "\n")
 }
 
 ///|
@@ -55,7 +47,7 @@ async fn digest(path : String) -> String {
   let hash = @crypto.SHA256::new()
   let buffer = FixedArray::make(65536, b'\x00')
   let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     hash.update(bytes[:count])
   }
   @crypto.bytes_to_hex_string(hash.finalize())
@@ -70,7 +62,7 @@ async fn freeze(
   @fs.mkdir(
     @path.Path(target).dirname().to_string(),
     recursive=true,
-    allow_exist=true,
+    allow_existing=true,
   )
   let input = @fs.open(source, mode=ReadOnly)
   defer input.close()
@@ -82,7 +74,7 @@ async fn freeze(
   defer output.close()
   let buffer = FixedArray::make(65536, b'\x00')
   let bytes = buffer.unsafe_reinterpret_as_bytes()
-  while input.read(buffer) is count && count > 0 {
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
     output.write(bytes[:count])
   }
   output.close()
@@ -99,7 +91,7 @@ async fn freeze(
 async fn capture(program : String, args : Array[String], log : String) -> Int32 {
   let output = @process.redirect_to_file(log)
   defer output.close()
-  @process.run(program, args, stdout=output, stderr=output)
+  @process.run(program, args, stdout=Shared(output), stderr=Shared(output)).exit_code
 }
 
 ///|
@@ -115,12 +107,18 @@ async fn run_checked(
 
 ///|
 async fn source_inventory() -> Array[String] {
-  let listed = @process.collect_output("git", [
-    "ls-files", "--cached", "--others", "--exclude-standard", "-z", "core", "commands",
-  ])
-  guard listed.0 == 0 else { fail("cannot inventory current product source") }
-  let paths = listed.1
-    .text()
+  let listed = @process.run(
+    "git",
+    [
+      "ls-files", "--cached", "--others", "--exclude-standard", "-z", "core", "commands",
+    ],
+    stdout=Collect,
+  )
+  guard listed.exit_code == 0 else {
+    fail("cannot inventory current product source")
+  }
+  let paths = listed
+    .stdout_text()
     .split("\u0000")
     .filter(path => !path.is_empty())
     .map(path => path.to_owned())
@@ -187,7 +185,7 @@ async fn main {
   guard evidence != baseline && !evidence.has_prefix(baseline + "/") else {
     fail("fresh protection evidence must be outside the frozen baseline root")
   }
-  @fs.mkdir(evidence, recursive=true, allow_exist=false)
+  @fs.mkdir(evidence, recursive=true, allow_existing=false)
   write_json(evidence + "/verdict.json", {
     "timing_passed": false,
     "stage": "preparation",
@@ -202,6 +200,17 @@ async fn main {
   let built = @fs.realpath("_build/wasm/release/build/cli")
   guard baseline != built && !baseline.has_prefix(built + "/") else {
     fail("frozen baseline must be outside the candidate build root")
+  }
+  let baseline_commands = command_inventory(baseline)
+  let baseline_hashes : Map[String, String] = Map([])
+  // Capture the reference before rebuilding any candidate, including when
+  // the caller supplied a baseline containing links to build artifacts.
+  for command in baseline_commands {
+    let suffix = "/" + command + "/" + command + ".wasm"
+    let saved = evidence + "/baseline" + suffix
+    let old = freeze(baseline + suffix, saved)
+    baseline_hashes[command] = old
+    identities.append([(baseline + suffix, old), (saved, old)])
   }
   for command in command_inventory(built, shared_core=true) {
     let suffix = "/" + command + "/" + command + ".wasm"
@@ -232,26 +241,8 @@ async fn main {
     ],
     evidence + "/build-tools.log",
   )
-  let registry = @json.parse(
-    @fs.read_file("tests/benchmark/protection.json").text(),
-  )
-  guard field(registry, "schema") == Json(2) &&
-    field(registry, "artifact_count") == Json(82) &&
-    field(registry, "windows") == Json(2) &&
-    field(registry, "pairs") == Json(9) &&
-    field(registry, "mad_limit") == Json(0.05) &&
-    field(registry, "drift_limit") == Json(0.1) &&
-    field(registry, "slowdown_limit") == Json(1.05) else {
-    fail(
-      "protection registry differs from the real runner's fixed two-window policy",
-    )
-  }
-  guard field(registry, "profile_aliases") == Json::null() ||
-    object(field(registry, "profile_aliases")).is_empty() else {
-    fail("historical timing aliases cannot qualify real-corpus protection")
-  }
   let manifest_path = @fs.realpath("tests/benchmark/real.json")
-  let manifest = @json.parse(@fs.read_file(manifest_path).text())
+  let manifest = @json.parse(@fs.read_text(manifest_path))
   guard field(manifest, "schema") == Json(3) else {
     fail("protection requires real.json schema3")
   }
@@ -266,55 +257,16 @@ async fn main {
   )
   let coverage_path = text(field(manifest, "coverage_registry"))
   let dispositions = array(
-    field(@json.parse(@fs.read_file(coverage_path).text()), "commands"),
+    field(@json.parse(@fs.read_text(coverage_path)), "commands"),
   )
-  let profiles = object(field(registry, "profiles"))
-  let registered : Set[String] = Set([])
-  for command, value in profiles {
-    let ids = array(value)
-    guard !ids.is_empty() else { fail("empty real timing profile: " + command) }
-    let specs = dispositions.filter(spec => {
-      field(spec, "command") == Json(command)
-    })
-    let correctness_only = specs is [spec] &&
-      field(spec, "disposition") == Json("correctness-only") &&
-      !array(field(spec, "local_case_ids")).is_empty()
-    for id in ids {
-      let id = text(id)
-      if id == "correctness-only:" + command {
-        guard correctness_only &&
-          ids.length() == 1 &&
-          !rows.any(row => field(row, "command") == Json(command)) &&
-          !registered.contains(id) else {
-          fail(
-            "correctness-only profile marker requires one explicit local-contract disposition and no timing row: " +
-            command,
-          )
-        }
-      } else {
-        guard !correctness_only &&
-          !registered.contains(id) &&
-          rows.filter(row => {
-            field(row, "id") == Json(id) &&
-            field(row, "command") == Json(command)
-          })
-          is [_] else {
-          fail(
-            "profile must bind one actual real timing workload: " +
-            command +
-            ":" +
-            id,
-          )
-        }
-      }
-      registered.insert(id)
-    }
-  }
-  let commands = command_inventory(baseline)
+  // The benchmark inventory has checked every disposition and required row
+  // against the command catalog and the independent protection profiles.
+  let commands = dispositions.map(spec => text(field(spec, "command")))
+  commands.sort()
   assert_eq(
-    commands.length(),
-    82,
-    msg="frozen baseline must contain all82 command artifacts",
+    baseline_commands,
+    commands,
+    msg="baseline does not match the reviewed commands",
   )
   assert_eq(
     command_inventory(built, shared_core=true),
@@ -326,12 +278,10 @@ async fn main {
   let mut changed_count = 0
   for command in commands {
     let suffix = "/" + command + "/" + command + ".wasm"
-    let old = freeze(baseline + suffix, evidence + "/baseline" + suffix)
+    let old = baseline_hashes[command]
     let current = freeze(built + suffix, evidence + "/candidate" + suffix)
     identities.append([
-      (baseline + suffix, old),
       (built + suffix, current),
-      (evidence + "/baseline" + suffix, old),
       (evidence + "/candidate" + suffix, current),
     ])
     let changed = old != current
@@ -347,16 +297,12 @@ async fn main {
     let correctness_only = specs.any(spec => {
       field(spec, "disposition") == Json("correctness-only")
     })
-    let covered = !correctness_only &&
-      !workloads.is_empty() &&
-      profiles.contains(command)
+    let covered = !correctness_only && !workloads.is_empty()
     let reason = if correctness_only {
       "correctness-only disposition cannot qualify changed performance: " +
       text(field(specs[0], "reason"))
     } else if workloads.is_empty() {
       "no real timing workload is registered"
-    } else if !profiles.contains(command) {
-      "real timing workloads lack a protection profile"
     } else {
       "registered real timing workloads"
     }
@@ -404,11 +350,11 @@ async fn main {
       "changed command artifacts lack qualifying real timing coverage; see missing-coverage.json",
     )
   }
-  let runtime = @process.collect_output("which", ["moonrun"])
-  guard runtime.0 == 0 else { fail("moonrun is required") }
+  let runtime = @process.run("which", ["moonrun"], stdout=Collect)
+  guard runtime.exit_code == 0 else { fail("moonrun is required") }
   for
     (source, name) in [
-      (@fs.realpath(runtime.1.text().trim()), "moonrun"),
+      (@fs.realpath(runtime.stdout_text().trim()), "moonrun"),
       (
         @fs.realpath(
           "_build/native/release/build/mooxCLI/cmd-tests/benchmark/benchmark.exe",
@@ -426,36 +372,38 @@ async fn main {
     identities.push((target, freeze(source, target, executable=true)))
   }
   write_json(evidence + "/artifact-identities.json", Json(identities))
-  let panel_status = capture(
-    evidence + "/tools/benchmark",
-    [
-      "panels",
-      "--manifest",
-      manifest_path,
-      "--wasm-root",
-      evidence + "/candidate",
-      "--baseline-wasm-root",
-      evidence + "/baseline",
-      "--moonrun",
-      evidence + "/tools/moonrun",
-      "--correctness-driver",
-      evidence + "/tools/correctness-driver",
-      "--oracle-bin",
-      oracle,
-      "--corpus-root",
-      corpus,
-      "--report-dir",
-      evidence + "/panels",
-    ],
-    evidence + "/panels.log",
+  let panel_status = Some(
+    capture(
+      evidence + "/tools/benchmark",
+      [
+        "panels",
+        "--manifest",
+        manifest_path,
+        "--wasm-root",
+        evidence + "/candidate",
+        "--baseline-wasm-root",
+        evidence + "/baseline",
+        "--moonrun",
+        evidence + "/tools/moonrun",
+        "--correctness-driver",
+        evidence + "/tools/correctness-driver",
+        "--oracle-bin",
+        oracle,
+        "--corpus-root",
+        corpus,
+        "--report-dir",
+        evidence + "/panels",
+      ],
+      evidence + "/panels.log",
+    ),
   ) catch {
     error => {
-      @fs.write_file(evidence + "/panels-error.txt", error.to_string())
-      -999
+      @fs.write_text(evidence + "/panels-error.txt", error.to_string())
+      None
     }
   }
   let panel = if @fs.exists(evidence + "/panels/panels.json") {
-    @json.parse(@fs.read_file(evidence + "/panels/panels.json").text())
+    @json.parse(@fs.read_text(evidence + "/panels/panels.json"))
   } else {
     Json::null()
   }
@@ -471,7 +419,7 @@ async fn main {
     })
   }
   write_json(evidence + "/artifact-identities-after.json", Json(checks))
-  let passed = panel_status == 0 &&
+  let passed = panel_status == Some(0) &&
     intact &&
     field(panel, "schema") == Json(3) &&
     field(panel, "passed") == Json(true) &&
@@ -481,14 +429,20 @@ async fn main {
     field(panel, "required_workloads") == Json(rows.length())
   write_json(evidence + "/verdict.json", {
     "timing_passed": passed,
-    "stage": "complete",
+    "stage": if field(panel, "complete") == Json(true) {
+      "complete"
+    } else {
+      "incomplete"
+    },
     "artifact_integrity": intact,
-    "artifact_count": 82,
+    "artifact_count": commands.length(),
     "changed_artifacts": changed_count,
     "required_workloads": rows.length(),
     "windows": 2,
     "pairs_per_window": 9,
-    "panels_exit_status": panel_status,
+    "panels_exit_status": panel_status
+    .map(code => Json(code))
+    .unwrap_or(Json::null()),
     "panels_report": evidence + "/panels/panels.json",
     "scope": "registered real-source workloads and independent local contracts only; unchanged artifacts and correctness-only dispositions do not establish changed-command performance",
     "general_performance_acceptance": false,

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "base32",
-  "help": "Usage: base32 [-d] [-i] [-w COLS] [FILE]\n{{help:help:0}}\n{{help:version:0}}\nEncoding emits complete groups before EOF; later input errors may leave partial output.\nDecoding checks canonical tail bits and preserves complete-block failure prefixes.\nMissing final padding is accepted; incomplete explicit padding rejects (GNU 9.11).\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: base32 [-d] [-i] [-w COLS] [FILE]\nEncode input as Base32. Read stdin for - or no file.\n\n{{help:decode:0}}\n{{help:ignore-garbage:0}}\n{{help:wrap:0}}\n{{help:help:0}}\n{{help:version:0}}\nEncoding emits complete groups before EOF; later input errors may leave partial output.\nDecoding checks canonical tail bits and preserves complete-block failure prefixes.\nMissing final padding is accepted; incomplete explicit padding rejects (GNU 9.11).\n",
   "catalog_options": [
     "decode",
     "ignore-garbage",
@@ -18,7 +18,10 @@
       "description": "Decode input.",
       "short": "d",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --decode          Decode input instead of encoding it."
+      ]
     },
     {
       "name": "ignore-garbage",
@@ -30,7 +33,10 @@
       "description": "Ignore non-alphabet bytes when decoding.",
       "short": "i",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --ignore-garbage  Skip non-alphabet bytes while decoding."
+      ]
     },
     {
       "name": "wrap",
@@ -39,7 +45,7 @@
         "--wrap"
       ],
       "value": "required",
-      "description": "Set output width; 0 disables wrapping and the final newline.",
+      "description": "Wrap encoded lines at this width. Use 0 to disable wrapping and the final newline.",
       "short": "w",
       "repeatable": true,
       "allow_attached": true,
@@ -47,7 +53,10 @@
       "default_binding": {
         "name": "DEFAULT_WRAP",
         "type_": "String"
-      }
+      },
+      "help_lines": [
+        "  -w, --wrap COLS       Wrap at 76 columns by default. Use 0 for no line breaks."
+      ]
     },
     {
       "name": "help",
@@ -79,7 +88,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "decode",
         "ignore-garbage",

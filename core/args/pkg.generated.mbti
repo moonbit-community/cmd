@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/args"
+
+import {
+  "cli/core/cli",
+  "moonbitlang/core/set",
+}
+
+// Values
+pub fn flag(String, short? : Char, repeatable? : Bool) -> @cli.OptionSpec
+
+pub fn gnu_choice(String, String, ArrayView[Array[String]]) -> String raise @cli.CliError
+
+pub fn option(String, short? : Char, repeatable? : Bool, allow_attached? : Bool) -> @cli.OptionSpec
+
+pub fn option_diagnostic(String, @cli.CliError) -> String
+
+pub fn optional(String, short? : Char, repeatable? : Bool) -> @cli.OptionSpec
+
+pub fn parse(ArrayView[String], ArrayView[@cli.OptionSpec], nonempty_attached? : ArrayView[String], on_operand? : (String, Int32) -> Unit) -> @cli.ParsedArgs raise @cli.CliError
+
+pub fn parse_gnu_flags(ArrayView[String], ArrayView[@cli.OptionSpec], posix~ : Bool, stop~ : ArrayView[String]) -> (@set.Set[String], Array[String]) raise Failure
+
+pub fn parse_idle_timeout(String) -> Int32 raise @cli.CliError
+
+pub fn scan_gnu_options(ArrayView[String], ArrayView[@cli.OptionSpec], posix~ : Bool, exact_only? : ArrayView[String], ignore_invalid? : Bool, on_operand? : (String) -> Unit, (String, String?) -> Bool raise @cli.CliError) -> Array[String] raise @cli.CliError
+
+pub fn with_help_hint(String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @cli {type CliError}
+
+pub using @cli {type ErrorKind}
+
+pub using @cli {type OptionSpec}
+
+pub using @cli {type ParsedArgs}
+
+// Traits

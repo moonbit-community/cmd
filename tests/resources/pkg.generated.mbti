@@ -15,11 +15,6 @@ type ContentEdit
 #derive(@json.ToJson)
 type ContentInput
 
-#derive(@json.ToJson)
-type Observation
-
-type Samples
-
 // Type aliases
 
 // Traits

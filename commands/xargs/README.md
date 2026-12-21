@@ -1,16 +1,20 @@
 # xargs
 
-Build and run command lines from standard input through MoonX.
+Build and run command lines from input items.
 
 ## Usage
 
 ```sh
+# Pass one item per invocation to an external printf
 printf 'one\ntwo\n' | moonx cli/xargs -n 1 printf '%s\n'
 
+# Process up to ten NUL-separated names at a time
 moonx cli/xargs -0 -n 10 printf '%s\n' < names.nul
 ```
 
-Batch input items into child arguments, with optional replacement, delimiters, size limits and parallel execution.
+By default, whitespace separates items and quoting or backslashes can protect
+spaces. Use `-0` for literal NUL-separated items. Fixed arguments precede the
+items in each invocation.
 
 ## Common options
 
@@ -22,23 +26,21 @@ Batch input items into child arguments, with optional replacement, delimiters, s
 | `-0`, `--null` | Read NUL-delimited items without quote or backslash processing. |
 | `-d VALUE`, `--delimiter VALUE` | Separate input items with the selected byte. |
 | `-n VALUE`, `--max-args VALUE` | Limit arguments per invocation. |
+| `-s VALUE`, `--max-chars VALUE` | Limit the bytes in a command line, including the program and fixed arguments. Default: `65536`. |
 | `-r`, `--no-run-if-empty` | Do not invoke the command for empty input. |
 | `-I VALUE` | Replace TEXT using logical input lines. |
 | `-P VALUE`, `--max-procs VALUE` | Run at most N batches concurrently. Zero uses all available process slots. Default: `1`. |
+| `-t`, `--verbose` | Print commands / confirm through a separate console. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-a VALUE`, `--arg-file VALUE` | Read items from FILE and pass standard input to the child. A dash reads items from stdin. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- `-a FILE` reads items from the file and leaves stdin available to the child. A dash reads items from stdin and gives the child EOF. `--process-slot-var=NAME` sets a different number for each concurrent child and reuses numbers as children finish. With `-n`, `-x` reports a size limit that prevents the requested batch from fitting.
-- `-o` reopens the controlling terminal for each child. It uses `/dev/tty` on POSIX. On Windows the child inherits the console and reads from `CONIN$`. If the device cannot be opened, xargs reports the host error and exits 125. An empty `-r` invocation skips the terminal open.
-- Child execution requires launcher permission. Arbitrary invalid byte sequences cannot always be transported as host arguments.
-- `-i` replaces `{}` by default. `-l` takes one logical line by default. Attached values such as `-iXX` and `-l2` change these defaults. A trailing blank joins the next line in line-count mode. `-0` keeps quotes and backslashes literal.
+- `-a FILE` reads items from a file and leaves standard input available to the
+  child. The program and fixed arguments count toward `-s`.
+- External programs require launcher permission. Child status `255` stops new
+  launches and active children are awaited.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#environment-and-execution).

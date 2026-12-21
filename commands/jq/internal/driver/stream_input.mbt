@@ -25,13 +25,17 @@ priv suberror RecordBoundary {
 }
 
 ///|
+priv enum InputChunk {
+  Data(BytesView)
+  EndFile
+}
+
+///|
 // Retains one input chunk, one scalar token and the current nesting path.
 // Container values are never materialized; empty containers are leaf events.
 priv struct StreamInput {
-  read_chunk : async () -> Bytes?
-  file_boundaries : Set[Int64]
-  mut offset : Int64
-  mut chunk : Bytes
+  read_chunk : async () -> InputChunk?
+  mut chunk : BytesView
   mut position : Int32
   mut line : Int32
   mut column : Int32
@@ -50,23 +54,17 @@ priv struct StreamInput {
 }
 
 ///|
-fn StreamInput::new(
-  reader : &@io.Reader,
-  file_boundaries~ : Set[Int64] = Set([]),
-) -> StreamInput {
-  StreamInput::pull(() => reader.read_some(max_len=65536), file_boundaries)
+fn StreamInput::new(reader : &@io.BinaryReader) -> StreamInput {
+  StreamInput::pull(() => reader.read().map(bytes => InputChunk::Data(bytes[:])))
 }
 
 ///|
 fn StreamInput::pull(
-  read_chunk : async () -> Bytes?,
-  file_boundaries : Set[Int64],
+  read_chunk : async () -> InputChunk?,
   sequence~ : Bool = false,
 ) -> StreamInput {
   {
     read_chunk,
-    file_boundaries,
-    offset: 0L,
     chunk: b"",
     position: 0,
     line: 1,
@@ -95,37 +93,39 @@ async fn StreamInput::peek(self : StreamInput) -> Byte? {
   while self.position == self.chunk.length() {
     match (self.read_chunk)() {
       None => return None
-      Some(chunk) => {
-        self.chunk = chunk
+      Some(Data(bytes)) => {
+        self.chunk = bytes
         self.position = 0
       }
+      Some(EndFile) => {
+        self.buffer_position = 0
+        self.buffer_limit = STREAM_PARSER_BUFFER_BYTES
+        self.utf8_remaining = 0
+        self.buffer_end = true
+      }
     }
-  }
-  if self.file_boundaries.contains(self.offset) {
-    self.buffer_position = 0
-    self.buffer_limit = STREAM_PARSER_BUFFER_BYTES
-    self.utf8_remaining = 0
-    self.buffer_end = true
   }
   Some(self.chunk[self.position])
 }
 
 ///|
 async fn StreamInput::take(self : StreamInput) -> Byte? {
-  let byte = self.peek()
-  if byte is Some(byte) {
-    self.previous_space = json_space(byte)
-    self.position += 1
-    self.offset += 1L
-    self.advance_buffer(byte)
-    if byte == b'\n' {
-      self.line += 1
-      self.column = 0
-    } else {
-      self.column += 1
-    }
+  guard self.peek() is Some(byte) else { return None }
+  self.consume(byte)
+  Some(byte)
+}
+
+///|
+fn StreamInput::consume(self : StreamInput, byte : Byte) -> Unit {
+  self.previous_space = json_space(byte)
+  self.position += 1
+  self.advance_buffer(byte)
+  if byte == b'\n' {
+    self.line += 1
+    self.column = 0
+  } else {
+    self.column += 1
   }
-  byte
 }
 
 ///|
@@ -167,17 +167,19 @@ async fn StreamInput::discard_buffer(self : StreamInput) -> Unit {
       break
     }
     self.position += 1
-    self.offset += 1L
     self.advance_buffer(byte)
   }
 }
 
 ///|
 async fn StreamInput::space(self : StreamInput) -> Byte? {
-  while self.peek() is Some(byte) && json_space(byte) {
-    ignore(self.take())
+  while self.peek() is Some(byte) {
+    if !json_space(byte) {
+      return Some(byte)
+    }
+    self.consume(byte)
   }
-  self.peek()
+  None
 }
 
 ///|
@@ -194,63 +196,123 @@ fn[T] StreamInput::error(
 }
 
 ///|
-async fn StreamInput::scalar(self : StreamInput, streaming : Bool) -> Json {
-  let token : Array[Byte] = []
-  if self.peek() == Some(b'"') {
-    token.push(self.take().unwrap())
-    let mut escaped = false
-    for ;; {
-      guard self.take() is Some(byte) else {
-        if self.framing is Sequence {
-          raise EndOfInput("Unfinished string at EOF")
-        }
-        self.error("Unfinished string at EOF")
-      }
+// Borrow a contiguous token directly. Only a token crossing a refill needs storage.
+async fn StreamInput::token(
+  self : StreamInput,
+  quoted : Bool,
+  streaming : Bool,
+) -> BytesView {
+  let mut partial : @buffer.Buffer? = None
+  let mut escaped = false
+  let mut start = self.position
+  if quoted {
+    self.consume(b'"')
+  }
+  for ;; {
+    let mut closed = false
+    while self.position < self.chunk.length() {
+      let byte = self.chunk[self.position]
       if self.framing is Sequence && byte == b'\x1e' {
-        if !self.frames.is_empty() {
-          raise Separator(Some("Truncated value"))
-        }
-        let partial = @utf8.decode_lossy(Bytes::from_array(token)[1:])
-        if partial.is_empty() {
-          raise Separator(None)
-        }
-        let numeric = @ast.parse_number(partial) is Some(_)
-        if !streaming {
-          raise Separator(
-            Some(
-              if numeric {
-                "Potentially truncated top-level numeric value"
-              } else {
-                "Truncated value"
-              },
-            ),
-          )
-        }
-        if numeric || partial is ("true" | "false" | "null") {
-          raise Separator(None)
-        }
-        raise Separator(Some(literal_error(partial)))
-      }
-      token.push(byte)
-      if escaped {
-        escaped = false
-      } else if byte == b'\\' {
-        escaped = true
-      } else if byte == b'"' {
         break
       }
+      if !quoted &&
+        (
+          json_space(byte) ||
+          byte is (b'[' | b']' | b'{' | b'}' | b':' | b',' | b'"')
+        ) {
+        break
+      }
+      self.consume(byte)
+      if quoted {
+        if escaped {
+          escaped = false
+        } else if byte == b'\\' {
+          escaped = true
+        } else if byte == b'"' {
+          closed = true
+          break
+        }
+      }
     }
-    @json.parse(@utf8.decode_lossy(Bytes::from_array(token))) catch {
+    let bytes = self.chunk[start:self.position]
+    if closed || self.position < self.chunk.length() {
+      let token = match partial {
+        None => bytes
+        Some(buffer) => {
+          buffer.write_bytesview(bytes)
+          buffer.to_bytes()[:]
+        }
+      }
+      if quoted && !closed {
+        self.consume(b'\x1e')
+        raise self.truncated_string(token[1:], streaming)
+      }
+      return token
+    }
+    let buffer = match partial {
+      Some(buffer) => buffer
+      None => @buffer.Buffer()
+    }
+    buffer.write_bytesview(bytes)
+    if self.peek() is None {
+      if !quoted {
+        return buffer.to_bytes()[:]
+      }
+      if self.framing is Sequence {
+        raise EndOfInput("Unfinished string at EOF")
+      }
+      self.error("Unfinished string at EOF")
+    }
+    partial = Some(buffer)
+    start = self.position
+  }
+}
+
+///|
+fn StreamInput::truncated_string(
+  self : StreamInput,
+  bytes : BytesView,
+  streaming : Bool,
+) -> RecordBoundary {
+  if !self.frames.is_empty() {
+    return Separator(Some("Truncated value"))
+  }
+  let text = @utf8.decode_lossy(bytes)
+  if text.is_empty() {
+    return Separator(None)
+  }
+  let numeric = @ast.parse_number(text) is Some(_)
+  if !streaming {
+    return Separator(
+      Some(
+        if numeric {
+          "Potentially truncated top-level numeric value"
+        } else {
+          "Truncated value"
+        },
+      ),
+    )
+  }
+  if numeric || text is ("true" | "false" | "null") {
+    Separator(None)
+  } else {
+    Separator(Some(literal_error(text)))
+  }
+}
+
+///|
+async fn StreamInput::scalar(
+  self : StreamInput,
+  quoted : Bool,
+  streaming : Bool,
+) -> Json {
+  let token = self.token(quoted, streaming)
+  if quoted {
+    @json.parse(@utf8.decode_lossy(token)) catch {
       _ => self.error("Invalid escape")
     }
   } else {
-    while self.peek() is Some(byte) &&
-          !json_space(byte) &&
-          !(self.framing is Sequence && byte == b'\x1e') &&
-          ![b'[', b']', b'{', b'}', b':', b',', b'"'].contains(byte) {
-      token.push(self.take().unwrap())
-    }
-    let text = @utf8.decode_lossy(Bytes::from_array(token))
+    let text = @utf8.decode_lossy(token)
     let value = match text {
       "true" => Some(Json::boolean(true))
       "false" => Some(Json::boolean(false))
@@ -512,7 +574,7 @@ async fn StreamInput::next_event(
           }
         }
         _ => {
-          let value = self.scalar(streaming)
+          let value = self.scalar(byte == b'"', streaming)
           match current {
             None => {
               if byte != b'"' &&

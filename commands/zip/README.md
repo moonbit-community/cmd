@@ -1,15 +1,23 @@
 # zip
 
-Create ZIP archives containing files and directories.
+Create or edit ZIP archives of regular files and directories.
 
 ## Usage
 
 ```sh
+# Preview a directory without writing the archive
+moonx cli/zip -rsf bundle.zip documents
+
+# Create the archive
 moonx cli/zip -qr bundle.zip documents
-moonx cli/zip -q0 images.zip image.png
-moonx cli/zip -rsf preview.zip src -x '*/cache/*'
+
+# Read one filename per line from standard input
 printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 ```
+
+Use a new archive name for creation. Supply portable relative input paths. Use
+`-` as the archive name for standard output. Quote inclusion and exclusion
+patterns.
 
 ## Common options
 
@@ -21,39 +29,26 @@ printf '%s\n' 'notes one.txt' 'src/main.mbt' | moonx cli/zip -@ files.zip
 | `-r`, `--recurse-paths` | Include directory contents recursively. |
 | `-q`, `--quiet` | Suppress progress messages. |
 | `-0`, `--store` | Store entries without compression. |
-| `-1`, `--compress-1` | Use Deflate compression level 1. |
-| `-2`, `--compress-2` | Use Deflate compression level 2. |
-| `-3`, `--compress-3` | Use Deflate compression level 3. |
-| `-4`, `--compress-4` | Use Deflate compression level 4. |
-| `-5`, `--compress-5` | Use Deflate compression level 5. |
-| `-6`, `--compress-6` | Use Deflate compression level 6. |
-| `-7`, `--compress-7` | Use Deflate compression level 7. |
-| `-8`, `--compress-8` | Use Deflate compression level 8. |
-| `-9`, `--compress-9` | Use Deflate compression level 9. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-h`, `-H`, `-?`, `--help` | Show help. |
+| `--version` | Show the package version. |
 | `-T`, `--test` | Verify an existing or newly created archive. |
-| `-TT VALUE`, `--unzip-command VALUE` | Use COMMAND to test the archive with -T before committing it. |
 | `-j`, `--junk-paths` | Store basenames and omit directory entries. |
-| `-D`, `--no-dir-entries` | Omit directory entries while descending with -r. |
 | `-@`, `--names-stdin` | Read input paths from standard input, one per line. |
-| `-sf`, `--show-files` | List selected names and total size without writing an archive. |
-| `-MM`, `--must-match` | Fail when a named input is missing. |
+| `-sf`, `--show-files` | Preview selected additions, updates, copies or deletions without writing. |
 | `-i VALUE`, `--include VALUE` | Include input paths matching the member patterns. |
 | `-x VALUE`, `--exclude VALUE` | Exclude input paths matching the member patterns. |
-| `-Z VALUE`, `--compression-method VALUE` | Select Store or Deflate compression. |
-| `-n VALUE`, `--suffixes VALUE` | Store files whose names end in a listed suffix. |
-| `-X`, `--strip-extra` | Omit the extended modification time field. |
+| `-d`, `--delete` | Delete selected entries from an archive. |
+| `-u`, `--update` | Update older entries and add new files. |
+| `-O VALUE`, `--output-file VALUE` | Write a new archive at the specified path. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-`-T -TT COMMAND` and `--unzip-command COMMAND` run a supplied verification command on a temporary archive before committing the output. `{}` can designate the archive argument. A failed command leaves the destination untouched.
+- `-sf` also previews deletes and copies without modifying archives. Edits
+  require a classic single-volume ZIP file.
+- Input, converted payload and archive are each limited to 64 MiB, with at most
+  65,535 entries. Symlinks, encryption and split volumes are unavailable.
+- A failed write removes the incomplete new archive. Existing directories
+  remain in place.
 
-New archive names acquire a .zip extension when the final component has no extension. Use `-` to write an archive to stdout. The in-memory archive and total payload limit is 64 MiB, with up to 65,535 entries. Creation accepts portable relative input names. Existing output archives and links are rejected.
-
-`-@` reads filenames before command-line operands. Recursion follows each directory’s filesystem enumeration order. Quote wildcard patterns for `-i` and `-x`. They match full input paths. With `-j`, Info-ZIP strips directory prefixes from the patterns as well as from the stored names. `-sf` lists planned names and their total size without reading file contents, or lists the members of an existing archive when used without inputs.
-
-The writer stores data when Deflate would make it larger or keep the same size. Info-ZIP stores `.Z`, `.zip`, `.zoo`, `.arc`, `.lzh` and `.arj` by default. `-n` replaces that list with case-sensitive suffixes separated by `:` or `;`. `-n :` and `-9` attempt compression for all suffixes. It records file modification times in DOS and extended Unix formats. `-X` omits the extended time. DOS timestamps use `TZ` or the system timezone file and fall back to UTC. Unix ownership and permissions are omitted. The archive encoder supports Store and Deflate. BZip2 creation requires a separate codec.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#zip-creation-limits).

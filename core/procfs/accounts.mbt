@@ -6,24 +6,34 @@ priv enum NameSource {
 }
 
 ///|
+fn words(text : StringView) -> Iter[StringView] {
+  let mut i = 0
+  Iter::Iter(fn() {
+    while i < text.length() && text[i] is (' ' | '\t') {
+      i += 1
+    }
+    guard i < text.length() else { return None }
+    let start = i
+    while i < text.length() && !(text[i] is (' ' | '\t')) {
+      i += 1
+    }
+    Some(text[start:i])
+  })
+}
+
+///|
 fn name_sources(config : String) -> Map[String, NameSource] {
   let result : Map[String, NameSource] = Map([])
   for line in config.split("\n") {
-    let entry = line.split("#").next().unwrap().trim()
-    guard entry.split(":").to_array() is [raw_name, sources] else { continue }
-    let key = raw_name.trim().to_owned()
+    let entry = line.split("#").next().unwrap()
+    guard entry.split_once(":") is Some((name, sources)) else { continue }
+    let key = name.trim().to_owned()
     guard key is ("passwd" | "group" | "initgroups") && !result.contains(key) else {
       continue
     }
-    let words = sources
-      .trim()
-      .split(" ")
-      .flat_map(s => s.split("\t"))
-      .filter(s => !s.is_empty())
-      .to_array()
-    result[key] = match words {
+    result[key] = match words(sources.trim()).take(2).to_array() {
       ["files"] => Files
-      ["files", next, ..] if !next.has_prefix("[") => FilesFirst
+      ["files", next] if !next.has_prefix("[") => FilesFirst
       _ => External
     }
   }
@@ -82,10 +92,13 @@ pub async fn LocalAccounts::open() -> LocalAccounts {
 
 ///|
 fn decimal_id(value : StringView) -> String? {
-  guard !value.is_empty() && value.iter().all(c => c is ('0'..<='9')) else {
-    return None
+  guard !value.is_empty() else { return None }
+  for digit in value.code_units() {
+    if !(digit is ('0'..<='9')) {
+      return None
+    }
   }
-  let digits = value.trim_start(chars="0")
+  let digits = if value[0] == '0' { value.trim_start(chars="0") } else { value }
   if digits.is_empty() {
     return Some("0")
   }
@@ -97,22 +110,45 @@ fn decimal_id(value : StringView) -> String? {
 }
 
 ///|
+fn account_fields(line : StringView) -> (StringView, String, StringView)? {
+  let line = line.trim_start(chars=" \t")
+  guard !line.has_prefix("#") &&
+    line.split_once(":") is Some((name, rest)) &&
+    !name.is_empty() &&
+    rest.split_once(":") is Some((_, rest)) &&
+    rest.split_once(":") is Some((raw_id, tail)) &&
+    decimal_id(raw_id) is Some(id) else {
+    return None
+  }
+  Some((name, id, tail))
+}
+
+///|
+fn passwd_entry(line : StringView) -> (StringView, String, String)? {
+  guard account_fields(line) is Some((name, uid, rest)) &&
+    decimal_id(rest.split(":").next().unwrap()) is Some(gid) else {
+    return None
+  }
+  Some((name, uid, gid))
+}
+
+///|
+fn group_entry(line : StringView) -> (StringView, String, StringView)? {
+  guard account_fields(line) is Some((name, gid, members)) &&
+    !members.contains(":") else {
+    return None
+  }
+  Some((name, gid, members))
+}
+
+///|
 fn Users::parse(text : String) -> Users {
   let users : Users = { by_name: Map([]), by_id: Map([]), }
   for line in text.split("\n") {
-    guard line.split(":").to_array() is [login, _, uid, gid, ..] &&
-      !login.is_empty() &&
-      decimal_id(uid) is Some(uid) &&
-      decimal_id(gid) is Some(gid) else {
-      continue
-    }
-    let user : LocalUser = { name: login.to_owned(), uid, gid, }
-    if !users.by_name.contains(user.name) {
-      users.by_name[user.name] = user
-    }
-    if !users.by_id.contains(uid) {
-      users.by_id[uid] = user
-    }
+    guard passwd_entry(line) is Some((name, uid, gid)) else { continue }
+    let user : LocalUser = { name: name.to_owned(), uid, gid, }
+    ignore(users.by_name.get_or_init(user.name, () => user))
+    ignore(users.by_id.get_or_init(user.uid, () => user))
   }
   users
 }
@@ -121,22 +157,11 @@ fn Users::parse(text : String) -> Users {
 fn Groups::parse(text : String) -> Groups {
   let groups : Groups = { names: Map([]), memberships: Map([]), }
   for line in text.split("\n") {
-    guard line.split(":").to_array() is [name, _, gid, members] &&
-      !name.is_empty() &&
-      decimal_id(gid) is Some(gid) else {
-      continue
-    }
-    if !groups.names.contains(gid) {
-      groups.names[gid] = name.to_owned()
-    }
+    guard group_entry(line) is Some((name, gid, members)) else { continue }
+    ignore(groups.names.get_or_init(gid, () => name.to_owned()))
     for login in members.split(",") {
-      if login.is_empty() {
-        continue
-      }
-      let login = login.to_owned()
-      match groups.memberships.get(login) {
-        Some(ids) => ids.push(gid)
-        None => groups.memberships[login] = [gid]
+      if !login.is_empty() {
+        groups.memberships.get_or_init(login.to_owned(), () => []).push(gid)
       }
     }
   }
@@ -267,11 +292,74 @@ pub async fn LocalAccounts::group_ids(
   let seen = Set::from_array(ids)
   if self.load_groups().memberships.get(user.name) is Some(groups) {
     for gid in groups {
-      if !seen.contains(gid) {
-        seen.insert(gid)
+      if seen.insert_and_check(gid) {
         ids.push(gid)
       }
     }
   }
   ids
+}
+
+///|
+pub(all) enum NameDatabase {
+  Passwd
+  Group
+}
+
+///|
+fn NameDatabase::file(self : NameDatabase) -> String {
+  match self {
+    Passwd => "passwd"
+    Group => "group"
+  }
+}
+
+///|
+/// Resolve an ID only if the local file is the authoritative first NSS source.
+pub async fn local_names(
+  database : NameDatabase,
+  ids : Array[String],
+) -> Array[String] {
+  let name = database.file()
+  let config = @fs.read_text("/etc/nsswitch.conf")
+  guard name_sources(config).get(name) is Some(Files | FilesFirst) else {
+    raise name_service(name)
+  }
+  resolve_names(database, ids, @fs.read_text("/etc/" + name))
+}
+
+///|
+/// Current-process queries only need names for the requested IDs.
+fn resolve_names(
+  database : NameDatabase,
+  ids : Array[String],
+  text : String,
+) -> Array[String] raise {
+  let pending = Set::from_array(ids)
+  let names : Map[String, String] = Map([])
+  for line in text.split("\n") {
+    let (name, id) = match database {
+      Passwd => {
+        guard passwd_entry(line) is Some((name, uid, _)) else { continue }
+        (name, uid)
+      }
+      Group => {
+        guard group_entry(line) is Some((name, gid, _)) else { continue }
+        (name, gid)
+      }
+    }
+    if pending.remove_and_check(id) {
+      names[id] = name.to_owned()
+      if pending.is_empty() {
+        break
+      }
+    }
+  }
+  ids.map(id => {
+    names
+    .get(id)
+    .unwrap_or_else(() => {
+      raise Failure::Failure("no local " + database.file() + " entry for " + id)
+    })
+  })
 }

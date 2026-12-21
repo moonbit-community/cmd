@@ -33,7 +33,7 @@ async fn check_transfer_files(
             @fs.Regular,
             msg="transfer output must be a regular file: " + name,
           )
-          assert_eq(@fs.read_file(path).binary(), @utf8.encode(content))
+          assert_eq(@fs.read_binary(path), @utf8.encode(content))
         }
         None =>
           assert_false(
@@ -279,12 +279,12 @@ async fn transfer_scenario_call(
     let case_work = work + "/" + command + "-" + label
     @fs.mkdir(case_work)
     for (name, content) in initial_files {
-      @fs.write_file(case_work + "/" + name, content)
+      @fs.write_text(case_work + "/" + name, content)
     }
     if oracle_image is Some(_) {
       @fs.mkdir(case_work + "/oracle")
       for (name, content) in initial_files {
-        @fs.write_file(case_work + "/oracle/" + name, content)
+        @fs.write_text(case_work + "/oracle/" + name, content)
       }
     }
     let call_failures : Array[String] = []
@@ -343,7 +343,7 @@ async fn transfer_scenario_call(
         expected_status.to_string(),
       )
     }
-    @fs.write_file(
+    @fs.write_text(
       case_work + "/contract-checks.json",
       @harness.canonical_json({
         "command": Json(command),
@@ -378,8 +378,9 @@ async fn transfer_scenario_call(
       call_failures.map(error => command + " " + label + ": " + error),
     )
   } catch {
-    error =>
-      oracle_failures.push(command + " " + label + ": " + error.to_string())
+    Failure(detail) =>
+      oracle_failures.push(command + " " + label + ": " + detail)
+    error => raise error
   }
 }
 
@@ -397,12 +398,11 @@ async fn network_transfer_scenario(
     group.add_defer(() => server.close())
     let requests : Array[@harness.TransferFixtureRequest] = []
     let transfer_files : TransferFileObservation = {
-      work: None,
-      evidence_name: None,
+      directory: None,
       snapshots: [],
     }
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever() <| ((request, _, connection) => {
+      server.run_forever() <| ((request, connection) => {
         if !@harness.serve_transfer_fixture(request, connection, requests~, before_response=() => {
             transfer_files.capture()
           }) {
@@ -410,8 +410,8 @@ async fn network_transfer_scenario(
         }
       })
     })
-    let base = "http://127.0.0.1:\{server.addr.port()}"
-    @fs.write_file(work + "/../network-origin.txt", base)
+    let base = "http://127.0.0.1:\{server.local_addr().port}"
+    @fs.write_text(work + "/../network-origin.txt", base)
     for command in ["curl", "wget"] {
       let quiet = if command == "curl" { ["-s"] } else { ["-q", "-t", "1"] }
       let to_stdout = if command == "curl" { [] } else { ["-O", "-"] }
@@ -487,9 +487,8 @@ async fn network_transfer_scenario(
       if @async.platform is Linux {
         for device in ["/dev/full", "/dev/null"] {
           guard @fs.kind(device, follow_symlink=false) == @fs.CharDevice else {
-            fail(
-              "infrastructure: output observation requires a character device: " +
-              device,
+            raise @harness.ScenarioInfrastructure(
+              "output observation requires a character device: " + device,
             )
           }
         }

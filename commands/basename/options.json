@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "basename",
-  "help": "Usage: basename [-a] [-s SUFFIX] [-z] NAME [SUFFIX]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: basename [-a] [-s SUFFIX] [-z] NAME [SUFFIX]\nPrint the final component of NAME, removing a matching SUFFIX if supplied.\n\n{{help:multiple:0}}\n{{help:suffix:0}}\n{{help:zero:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "multiple",
     "suffix",
@@ -18,7 +18,10 @@
       "description": "Process each operand separately.",
       "short": "a",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -a, --multiple       Treat every operand as a name."
+      ]
     },
     {
       "name": "suffix",
@@ -30,7 +33,10 @@
       "description": "Remove a matching suffix; implies multiple operands.",
       "short": "s",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -s, --suffix SUFFIX  Remove SUFFIX from each name. Implies -a."
+      ]
     },
     {
       "name": "zero",
@@ -42,7 +48,10 @@
       "description": "End each result with NUL.",
       "short": "z",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --zero           End each result with NUL instead of newline."
+      ]
     },
     {
       "name": "help",
@@ -74,7 +83,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "multiple",
         "suffix",

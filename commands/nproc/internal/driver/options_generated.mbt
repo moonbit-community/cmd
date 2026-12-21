@@ -2,15 +2,15 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: nproc [--all] [--ignore=N]\nPrint the number of Linux processing units.\n  --all  Count configured CPUs, ignoring quotas and OpenMP.\n  --ignore  Exclude N processors, retaining at least one.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: nproc [--all] [--ignore=N]\nPrint the number of Linux processing units.\n  --all  Count configured CPUs, ignoring quotas and OpenMP.\n  --ignore  Exclude a decimal count of processors, retaining at least one.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("all"),
-    @cli.option("ignore"),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("all"),
+    @args.option("ignore"),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
   ]
 }

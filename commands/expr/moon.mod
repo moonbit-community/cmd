@@ -1,6 +1,6 @@
 name = "cli/expr"
 
-version = "0.2.6"
+version = "0.2.8"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "expr command for MoonX."
 
 import {
-  "cli/core@0.11.3",
+  "cli/core@0.11.94",
 }

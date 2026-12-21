@@ -1,18 +1,22 @@
 # cmp
 
-Compare two inputs byte by byte through MoonX.
+Compare two inputs byte by byte.
 
 ## Usage
 
 ```sh
-moonx cli/cmp first.bin second.bin
+# Compare two files
+moonx cli/cmp original.bin copy.bin
 
-moonx cli/cmp -s first.bin second.bin
+# Check only the first 16 bytes
+moonx cli/cmp -n 16 original.bin copy.bin
 
-moonx cli/cmp -n 16 first.bin second.bin
+# Check equality without printing the result
+moonx cli/cmp -s original.bin copy.bin
 ```
 
-Report the first difference by default. Exit 0 for equal input, 1 for differences and 2 for errors.
+By default, report the first difference. Exit status is `0` for equal inputs,
+`1` for a difference and `2` for an error.
 
 ## Common options
 
@@ -28,13 +32,11 @@ Report the first difference by default. Exit 0 for equal input, 1 for difference
 | `-n VALUE`, `--bytes VALUE` | Compare at most LIMIT bytes. |
 | `-i VALUE`, `--ignore-initial VALUE` | Skip initial bytes independently. |
 | `--help` | Show help. |
-| `--version`, `-v` | Show the version. |
+| `--version`, `-v` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- -s suppresses diagnostics; -l lists differing bytes. Skip offsets and comparison limits are byte counts.
+- With `-l`, byte positions start at one after any skipped prefix.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#comparison-and-splitting).

@@ -24,11 +24,11 @@ write completes, then updates its own numbering, uniqueness or selection state.
 Draining consumes pending bytes before writing, so cleanup cannot replay a
 partially accepted write. Commands still choose when output must become visible.
 
-Public span admission validates the range and active/failed state before any
-buffer mutation. Its async continuation enters the slow path without an
-intervening suspension, so that private path uses the established checks.
-Actual awaited writes still set active/failed state and retain cancellation
-cleanup; this does not treat changing I/O state as a static precondition.
+Slices and byte views share one synchronous admission check and copy into
+private storage. Large writes borrow the caller's bytes until completion.
+Both a pending write and a forwarded binary flush exclude reentrant writes.
+Success restores readiness. Error or cancellation leaves the writer failed,
+so a second flush never calls the destination again.
 
 Od and hexdump retain separate input loops and synchronously feed views of their
 read buffers into command-owned row state. The rendered string owns its output
@@ -41,7 +41,7 @@ by themselves establish a measured speedup or reduced peak RSS.
 | --- | --- | --- |
 | [nl](../../commands/nl/internal/driver/numbering.mbt) | Cached record admission and coalesced number/record output | Sections, blank groups, number advancement and empty-input allocation |
 | [sed](../../commands/sed/internal/driver/execute.mbt) | Cached records, address-free selection and coalesced output | Flush before external input, completion or a later script error; n/N and append ordering |
-| [join](../../commands/join/output.mbt) | Complete joined-record output | Duplicate-key products, unpaired records and separators |
+| [join](../../commands/join/internal/driver/main.mbt) | Complete joined-record output in `write_joined` | Duplicate-key products, unpaired records and separators |
 | [comm](../../commands/comm/internal/driver/merge.mbt) | Merge already available immutable records until I/O is needed | Ordering diagnostics, column selection and ownership across refills |
 | [rg](search.md) / grep | Complete record or span admission | Match accounting, context, early stop and explicit line buffering |
 
@@ -49,6 +49,27 @@ Coalescing can allocate one extra record-sized buffer. Removing that allocation
 is not automatically faster: the recorded separate-fragment sed trial regressed
 and was restored. A future change must preserve the same visibility and failed-
 write assertions and qualify both hit and miss workloads.
+
+## Display columns and quoting
+
+[TabStops](../../core/textwidth/tabs.mbt) validates ascending columns once.
+A binary search finds the first stop strictly beyond the current column in
+O(log n) time with O(1) scratch space. Backspaces and line resets need no
+cursor repair. A periodic grid or a position beyond the last explicit stop
+takes constant time. The final addition checks the remaining signed 64-bit
+range before advancing. [Tab tests](../../core/textwidth/tabs_test.mbt)
+
+[Decoder](../../core/textwidth/decoder.mbt) borrows the input except at a split
+UTF-8 scalar. At most three bytes carry over. A rejected prefix emits each
+pending byte separately and leaves the new chunk available for decoding.
+[Decoder tests](../../core/textwidth/decoder_test.mbt)
+
+[Shell quoting](../../core/quoting/shell.mbt) chooses the outer quotes before
+writing. An apostrophe can favor double quotes until a later character rules
+them out. Unquoted string arguments reuse the original string. Both shell and
+[C-style quoting](../../core/quoting/style.mbt) copy printable spans together
+and escape nonprinting units byte by byte. Time is linear in the input size.
+[Shell tests](../../core/quoting/shell_test.mbt) · [Style tests](../../core/quoting/style_test.mbt)
 
 ## Printable strings in byte, fixed-width and UTF-8 input
 
@@ -76,6 +97,20 @@ it scanned from the wrong end. Its replacement and the accepted small local
 cost are recorded in [ADR-0003](../adr/0003-streams.md#known-limits-and-tradeoffs).
 Use the `real-tail-*` rows and private window/lifetime regressions together.
 
+## Binary dump rows
+
+[Rows](../../core/dump/rows.mbt) applies the skip and byte limit once per
+chunk for `od` and `hexdump`. Full rows borrow immutable input. Only a row
+crossing a read boundary needs assembly. The reader retains one previous row
+to identify duplicates and emits a single marker per run. A partial final
+row always goes to the formatter. Work is linear in input and formatted output.
+[od boundaries](../../commands/od/internal/driver/format_wbtest.mbt) ·
+[hexdump duplicates](../../commands/hexdump/internal/driver/format_wbtest.mbt)
+
+[xxd](../../commands/xxd/internal/driver/format.mbt) folds only full zero rows.
+It tracks the run length up to four and reconstructs deferred rows from their
+offsets. The last zero row is visible at EOF.
+
 ## Indexed temporary storage
 
 | Owner | Algorithm and storage | Important limit |
@@ -86,11 +121,24 @@ Use the `real-tail-*` rows and private window/lifetime regressions together.
 | [sort](ordering.md) | Accounted runs and bounded merge fan-in | Active oversized records and runtime storage remain outside the budget |
 | [split](../../commands/split/) | Direct streaming where layout permits; owned spools for total-dependent or long-pending layouts | Round-robin path state and filter sessions grow with visited pieces |
 
-Csplit caches both index and data pages, so complete cached records can be
-tested without another read or string conversion. Negative offsets still need
-the snapshot; GNU's retained-input architecture is not a replacement for that
-contract. A cached fragment-copy trial passed its gate but showed too little
-benefit to adopt. Revisit it only with a demonstrated copying bottleneck.
+When a narrow `column` table needs resizing, a pass over the snapshot collects
+per-column width sums and squared sums. The renderer balances columns using
+their observed spread and the space available. It retains a byte view for
+each unfinished cell and resumes padding or wrapped data within the output
+batch. [Width calculation](../../commands/column/internal/layout/sizing.mbt) · [Row output](../../commands/column/internal/layout/row.mbt)
+
+For `column --tree`, an index maps each parent ID to the rows that refer to it.
+Parent candidates are visited in input order. Before moving an existing subtree,
+the index checks the candidate's ancestor chain for a cycle. The index stores
+the keys and a linear number of row links. Text output also retains one cell
+width per row for each visible tree column. An iterative depth-first walk
+reads cell data from the snapshot in display order. Duplicate IDs can require
+multiple candidate matches per row. [Tree index](../../commands/column/internal/layout/tree.mbt) · [Deep-tree regression](../../commands/column/internal/layout/tree_wbtest.mbt)
+
+Csplit searches cached records using byte views and assembles a contiguous
+record only when it spans data pages. Both paths use the same regex address
+test. Backreferences require acceptance without selecting output captures.
+Negative offsets still need the snapshot.
 
 Temporary ownership and cleanup live in [core/tempio](../../core/tempio/).
 Spool setup, output creation, completed pieces and failure cleanup have distinct

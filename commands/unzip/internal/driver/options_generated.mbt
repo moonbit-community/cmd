@@ -2,25 +2,44 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: unzip [-Z1|-l|-v|-p|-t|-z] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z1  List member names from the central directory.\n  -p  Write selected file contents to stdout.\n  -t  Verify data and checksums for selected entries.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -z  Print the archive comment.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -q  Suppress extraction progress.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -qq  Suppress the final test summary.\n  --help  Show command help.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?, ranges and escaped literals. A missing include pattern makes -p exit 11 after writing the matches.\n"
+  "Usage: unzip [-l|-v|-p|-c|-t|-z] [-a|-aa|-b] [-L|-LL] [-Cjqn] [-d DIRECTORY] ARCHIVE [PATTERN...] [-x PATTERN...]\n       unzip -Z[12smlhtTzC] ARCHIVE [PATTERN...] [-x PATTERN...]\n  -Z  Use ZipInfo listing options before the archive.\n  -Z1  List member names from the central directory.\n  -Z2  List names with optional headers, totals and archive comment.\n  -Zs  Show attributes, size, method and time.\n  -Zm  Add the compression percentage to each row.\n  -Zl  Show compressed sizes in each row.\n  -Zh  Show the archive size and entry count.\n  -Zt  Show totals for selected members.\n  -ZT  Print sortable timestamps to the second.\n  -Zz  Display the archive comment in ZipInfo mode.\n  -ZC  Match member patterns without regard to ASCII case in ZipInfo mode.\n  -l  List member sizes, modification times and names.\n  -v  List compression methods, sizes, ratios and checksums.\n  -z  Print the archive comment.\n  -t  Verify data and checksums for selected entries.\n  -p  Write selected file contents to stdout.\n  -c  Write selected contents to stdout with member headings.\n  -a  Convert line endings of members marked as text.\n  -aa  Convert all selected members as text.\n  -b  Reset text conversion and preserve bytes.\n  -L  Lowercase names from single-case file systems.\n  -LL  Lowercase all member names.\n  -C  Match member patterns without regard to ASCII case.\n  -x  Exclude matching members after the archive and include patterns.\n  -j  Extract files directly into the destination directory.\n  -q  Suppress extraction progress.\n  -qq  Suppress the final test summary.\n  -n  Skip existing output files.\n  -d  Choose the extraction directory.\n  -h, --help  Show command help.\n  -hh  Show usage with selection and conversion details.\n  --version  Show the package version.\n\nExtract new regular files in a caller-controlled directory. Selection accepts *, ?,\nranges and escaped literals. A missing include pattern makes -p exit 11 after writing the\nmatches.\n  -o, -B, -u, -f  Replace, back up, update or freshen regular files.\n  -D, -DD  Skip timestamp restoration. -U, -UU control Unicode name escaping.\n  -I, -O CHARSET  Select UTF-8. -M streams output. -V keeps version suffixes.\n  -Zv, -Zx, -ZM, -ZI, -ZO  ZipInfo verbose output, exclusions, streaming and encoding.\n  -P accepts unencrypted archives only. -K, -X, -T, -F, -^ and -: require unsupported metadata or unsafe paths.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("pipe", short='p'),
-    @cli.flag("test", short='t'),
-    @cli.flag("quiet", short='q'),
-    @cli.flag("never-overwrite", short='n'),
-    @cli.option("directory", short='d'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("names"),
-    @cli.flag("ignore-case", short='C'),
-    @cli.flag("exclude", short='x'),
-    @cli.flag("junk-paths", short='j'),
-    @cli.flag("comment", short='z'),
-    @cli.flag("list", short='l'),
-    @cli.flag("verbose", short='v'),
+    @args.flag("list", short='l'),
+    @args.flag("verbose", short='v'),
+    @args.flag("comment", short='z'),
+    @args.flag("test", short='t'),
+    @args.flag("pipe", short='p'),
+    @args.flag("console", short='c'),
+    @args.flag("text", short='a'),
+    @args.flag("binary", short='b'),
+    @args.flag("lowercase", short='L'),
+    @args.flag("ignore-case", short='C'),
+    @args.flag("exclude", short='x'),
+    @args.flag("junk-paths", short='j'),
+    @args.flag("quiet", short='q'),
+    @args.flag("never-overwrite", short='n'),
+    @args.option("directory", short='d'),
+    @args.flag("help", short='h'),
+    @args.flag("version"),
+    @args.flag("overwrite", short='o').with_spellings(["-o"]),
+    @args.flag("backup", short='B').with_spellings(["-B"]),
+    @args.flag("update", short='u').with_spellings(["-u"]),
+    @args.flag("freshen", short='f').with_spellings(["-f"]),
+    @args.flag("timestamps", short='D').with_spellings(["-D"]),
+    @args.flag("unicode", short='U').with_spellings(["-U"]),
+    @args.flag("version-numbers", short='V').with_spellings(["-V"]),
+    @args.option("password", short='P').with_spellings(["-P"]),
+    @args.flag("paging", short='M').with_spellings(["-M"]),
+    @args.option("charset", short='I').with_spellings(["-I", "-O"]),
+    @args.flag("permissions", short='K').with_spellings(["-K"]),
+    @args.flag("ownership", short='X').with_spellings(["-X"]),
+    @args.flag("archive-time", short='T').with_spellings(["-T"]),
+    @args.flag("control", short='^').with_spellings(["-^"]),
+    @args.flag("parent", short=':').with_spellings(["-:"]),
+    @args.flag("legacy", short='F').with_spellings(["-F"]),
   ]
 }

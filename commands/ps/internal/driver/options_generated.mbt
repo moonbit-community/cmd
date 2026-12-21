@@ -2,15 +2,48 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: ps -p PID -o FIELD=\nPrint the command name of a selected Linux process.\n  -p, --pid  Select a positive numeric process ID.\n  -o, --format  Print selected no-heading process fields.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: ps [OPTIONS] [-p PID,...] [-o FIELD,...]\nSelect and format processes using Linux procfs.\n  -p, --pid  Select a positive numeric process ID.\n      --help      display this help and exit\n      --version   Show the ps package version.\n  -V              Show the procps-ng compatibility version when used alone.\n  Use -A, -e, -a, -d, -C NAME, -s SID, --ppid PID, -u USER, -U USER, -G GROUP, -t TTY or -q PID.\n  -N, --deselect  Invert selections. --sort=KEY orders the results.\n  -o, --format FIELD  Select fields. --no-headers suppresses headings. --headers repeats them.\n  -L, -T  List threads. -f selects a longer format. -H and --forest show parents first.\n  --width, --rows, -w  Set output dimensions. BSD a, x, r, h, p, q, o, k, w and V are accepted.\n  Additional procps styles and security contexts require fields outside this build.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("pid", short='p'),
-    @cli.option("format", short='o'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.option("pid", short='p'),
+    @args.option("format", short='o'),
+    @args.flag("help"),
+    @args.flag("version", short='V', repeatable=false),
+    @args.flag("all", short='A').with_spellings(["-A", "-e"]),
+    @args.option("command", short='C').with_spellings(["-C"]),
+    @args.option("session", short='s').with_spellings(["-s", "--sid"]),
+    @args.option("group", short='g'),
+    @args.option("real-group", short='G').with_spellings(["-G", "--Group"]),
+    @args.option("user", short='u'),
+    @args.option("real-user", short='U').with_spellings(["-U", "--User"]),
+    @args.option("ppid"),
+    @args.option("terminal", short='t').with_spellings(["-t", "--tty"]),
+    @args.option("quick-pid", short='q'),
+    @args.option("sort"),
+    @args.flag("deselect", short='N'),
+    @args.flag("no-headers"),
+    @args.flag("headers"),
+    @args.option("width").with_spellings(["--cols", "--columns", "--width"]),
+    @args.option("rows").with_spellings(["--rows", "--lines"]),
+    @args.flag("wide", short='w').with_spellings(["-w"]),
+    @args.flag("attached", short='a').with_spellings(["-a"]),
+    @args.flag("nonleaders", short='d').with_spellings(["-d"]),
+    @args.flag("full", short='f').with_spellings(["-f"]),
+    @args.flag("threads", short='L').with_spellings(["-L", "-T", "-m"]),
+    @args.flag("forest", short='H'),
+    @args.option("extra", short='O').with_spellings(["-O"]),
+    @args.flag("numeric", short='n'),
+    @args.flag("styles", short='M').with_spellings([
+      "-M", "-c", "-y", "--context", "--signames",
+    ]),
+    @args.flag("jobs", short='j').with_spellings(["-j"]),
+    @args.flag("extended", short='F').with_spellings(["-F"]),
+    @args.flag("long", short='l').with_spellings(["-l"]),
+    @args.flag("processor", short='P').with_spellings(["-P"]),
+    @args.flag("cumulative"),
+    @args.option("date-format", short='D').with_spellings(["-D"]),
   ]
 }

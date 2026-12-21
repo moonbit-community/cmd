@@ -3,12 +3,11 @@ import {
 }
 
 import {
-  "cli/core/cli",
+  "cli/core/args",
+  "cli/core/dump",
   "moonbitlang/core/async/fs",
-  "moonbitlang/core/async/io",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/core/string",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
 }

@@ -1,7 +1,7 @@
 ///|
 test "shared input requests suspend before reading" {
   let state = @ast.evaluate(
-    parse_filter("input, inputs"),
+    @parser.parse("input, inputs"),
     null,
     @ast.Env::new(),
   )
@@ -74,10 +74,37 @@ test "module home uses Windows fallbacks only when HOME is absent" {
 }
 
 ///|
+async test "sort_by requests each key once in input order and keeps ties stable" {
+  let stream = @ast.evaluate(
+    @parser.parse("sort_by(input)"),
+    ["a", "b", "c"],
+    @ast.Env::new(),
+  )
+  let keys : Array[Json] = [2, 1, 2]
+  let mut reads = 0
+  let outputs : Array[Json] = []
+  consume(
+    stream,
+    request => {
+      assert_true(request is Input)
+      let key = keys.get(reads)
+      reads += 1
+      Ok(key)
+    },
+    value => {
+      assert_eq(reads, 3)
+      outputs.push(value)
+    },
+  )
+  assert_eq(reads, 3)
+  assert_eq(outputs, [Json(["b", "a", "c"])])
+}
+
+///|
 async test "failed output neither replays nor consumes the following input" {
   let mut reads = 0
   let outputs : Array[Json] = []
-  let stream = @ast.evaluate(parse_filter("1,input"), null, @ast.Env::new())
+  let stream = @ast.evaluate(@parser.parse("1,input"), null, @ast.Env::new())
   try
     consume(
       stream,
@@ -116,7 +143,7 @@ test "library parsing rejects executable bodies" {
 async test "module metadata reports invalid syntax and returns null" {
   let directory = @tempio.Directory::new(prefix="jq-metadata-")
   defer directory.close()
-  @fs.write_file(directory.path() + "/bad.jq", "1")
+  @fs.write_text(directory.path() + "/bad.jq", "1")
   guard parse_cli(["-L", directory.path(), "-n", "."]) is Run(options) else {
     fail("module options")
   }
@@ -150,8 +177,8 @@ async test "logs preserve each operand's unterminated final record" {
         [@json.parse("{\"a\":1}"), @json.parse("{\"b\":2}")],
       ),
     ] {
-    @fs.write_file(a, left)
-    @fs.write_file(b, right)
+    @fs.write_text(a, left)
+    @fs.write_text(b, right)
     guard parse_cli(["-lc", ".", a, b]) is Run(options) else {
       fail("logs options")
     }
@@ -163,14 +190,14 @@ async test "logs preserve each operand's unterminated final record" {
     assert_eq(cursor.next(), Some(expected[1]))
     assert_eq(cursor.next(), None)
   }
-  @fs.write_file(a, b"\xff\n1\n")
+  @fs.write_binary(a, b"\xff\n1\n")
   guard parse_cli(["-lc", ".", a]) is Run(options) else { fail("logs options") }
   let cursor = InputCursor::new(options, stdin, _ => {
     fail("unexpected file error")
   })
   defer cursor.sources.close()
   try cursor.next() catch {
-    @utf8.Malformed(_) => ()
+    @utf8.Malformed::_ => ()
     error => raise error
   } noraise {
     _ => fail("logs must reject malformed UTF-8 before later records")

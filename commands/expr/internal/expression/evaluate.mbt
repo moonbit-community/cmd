@@ -22,7 +22,12 @@ fn integer(s : String) -> Bool {
 
 ///|
 pub fn truth(s : String) -> Bool {
-  s != "" && (!integer(s) || !(try! @string.parse_bigint(s)).is_zero())
+  // Only the empty string and signed or unsigned strings of zeros are false.
+  if s == "" {
+    return false
+  }
+  let start = if s.length() > 1 && s[0] == '-' { 1 } else { 0 }
+  s[start:].iter().any(c => c != '0')
 }
 
 ///|
@@ -76,11 +81,18 @@ fn Parser::atom(self : Parser, active : Bool) -> String raise {
     }
     "length" => {
       let value = self.atom(active)
-      value.length().to_string()
+      if active {
+        value.length().to_string()
+      } else {
+        ""
+      }
     }
     "index" => {
       let value = self.atom(active)
       let chars = self.atom(active)
+      if !active {
+        return ""
+      }
       let mut found = 0
       for i in 0..<value.length() {
         if chars.contains(value[i:i + 1]) {
@@ -129,16 +141,10 @@ fn Parser::atom(self : Parser, active : Bool) -> String raise {
 
 ///|
 fn binary(op : String, left : String, right : String) -> String raise {
-  if op == "|" {
-    return if truth(left) { left } else if truth(right) { right } else { "0" }
-  }
-  if op == "&" {
-    return if truth(left) && truth(right) { left } else { "0" }
-  }
   if op == ":" {
     return regex_match(left, right)
   }
-  if ["=", "==", "!=", "<", ">", "<=", ">="].contains(op) {
+  if op is ("=" | "==" | "!=" | "<" | ">" | "<=" | ">=") {
     let cmp = if integer(left) && integer(right) {
       @string.parse_bigint(left).compare(@string.parse_bigint(right))
     } else {
@@ -184,12 +190,19 @@ fn Parser::expression(
       break
     }
     self.pos += 1
-    let use_right = active &&
-      !(op == "|" && truth(left)) &&
-      !(op == "&" && !truth(left))
-    let right = self.expression(level + 1, use_right)
-    if active {
-      left = binary(op, left, right)
+    // Skipped operands still consume their syntax, including parentheses.
+    if !active || (op == "|" && truth(left)) {
+      ignore(self.expression(level + 1, false))
+    } else if op == "&" && !truth(left) {
+      ignore(self.expression(level + 1, false))
+      left = "0"
+    } else {
+      let right = self.expression(level + 1, true)
+      left = match op {
+        "|" => if truth(right) { right } else { "0" }
+        "&" => if truth(right) { left } else { "0" }
+        _ => binary(op, left, right)
+      }
     }
   }
   left

@@ -1,6 +1,6 @@
 import {
   "cli/id/internal/report",
-  "cli/core/cli",
+  "cli/core/args",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "cli/core/procfs",

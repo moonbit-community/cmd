@@ -2,24 +2,24 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [-O STRING] [--output-delimiter=STRING] [-z] [FILE...]\n  -n, --no-partial  With -b, avoid splitting multibyte characters.\n  -F LIST  Select fields using blank runs and a space output delimiter.\n      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks.\n  -w  Separate fields by runs of blanks.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: cut (-b LIST | -c LIST | -f LIST) [OPTION]... [FILE...]\nSelect positions starting at 1. LIST may contain numbers and ranges such as 1,3-5,8-.\n\n  -b, --bytes LIST             Select byte positions.\n  -c, --characters LIST        Select characters in the current encoding.\n  -f, --fields LIST            Select fields separated by tabs or the delimiter set by -d.\n  -d, --delimiter TEXT         Set the input field delimiter. Empty means NUL.\n  -s, --only-delimited         Skip lines without a field delimiter.\n  --complement                 Select the positions omitted from LIST.\n  -O, --output-delimiter TEXT  Join selected fields or ranges with TEXT.\n  -z, --zero-terminated        Read and write NUL-delimited records.\n  -n, --no-partial  With -b, avoid splitting multibyte characters.\n  -F LIST  Select fields using blank runs and a space output delimiter.\n      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks.\n  -w  Separate fields by runs of blanks.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("only-delimited", short='s'),
-    @cli.option("delimiter", short='d'),
-    @cli.option("fields", short='f'),
-    @cli.option("bytes", short='b'),
-    @cli.option("characters", short='c'),
-    @cli.flag("complement"),
-    @cli.option("output-delimiter", short='O'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.flag("help"),
-    @cli.flag("no-partial", short='n'),
-    @cli.option("blank-fields", short='F').with_spellings(["-F"]),
-    @cli.optional("whitespace-delimited"),
-    @cli.flag("blank-runs", short='w').with_spellings(["-w"]),
+    @args.flag("only-delimited", short='s'),
+    @args.option("delimiter", short='d'),
+    @args.option("fields", short='f'),
+    @args.option("bytes", short='b'),
+    @args.option("characters", short='c'),
+    @args.flag("complement"),
+    @args.option("output-delimiter", short='O'),
+    @args.flag("zero-terminated", short='z'),
+    @args.flag("help"),
+    @args.flag("no-partial", short='n'),
+    @args.option("blank-fields", short='F').with_spellings(["-F"]),
+    @args.optional("whitespace-delimited"),
+    @args.flag("blank-runs", short='w').with_spellings(["-w"]),
   ]
 }

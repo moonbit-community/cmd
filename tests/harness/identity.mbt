@@ -44,6 +44,46 @@ pub fn json_digest(value : Json) -> String {
 /// so callers can distinguish an unavailable input from a valid hash.
 pub async fn file_digest(path : String) -> String {
   guard @fs.exists(path) else { return "" }
-  let data = @fs.read_file(path) catch { _ => return "" }
-  sha256_bytes(data.binary())
+  let data = @fs.read_binary(path) catch { _ => return "" }
+  sha256_bytes(data)
+}
+
+///|
+// Large benchmark inputs and captures must be checked without loading the
+// whole file. Missing or unreadable evidence is an error.
+pub async fn sha256_file(path : String) -> String {
+  guard @fs.kind(path) is Regular else {
+    fail("expected a regular file: " + path)
+  }
+  let input = @fs.open(path, mode=ReadOnly)
+  defer input.close()
+  let hash = @crypto.SHA256::new()
+  let buffer = FixedArray::make(65536, b'\x00')
+  let bytes = buffer.unsafe_reinterpret_as_bytes()
+  while input.read_into(buffer.mut_view()) is count && count > 0 {
+    hash.update(bytes[:count])
+  }
+  @crypto.bytes_to_hex_string(hash.finalize())
+}
+
+///|
+pub async fn files_equal(left : String, right : String) -> Bool {
+  let left_file = @fs.open(left, mode=ReadOnly)
+  defer left_file.close()
+  let right_file = @fs.open(right, mode=ReadOnly)
+  defer right_file.close()
+  let size = left_file.size()
+  if size != right_file.size() {
+    return false
+  }
+  let mut offset = 0L
+  while offset < size {
+    let count = (size - offset).min(65536L).to_int()
+    if left_file.at(offset).read_exactly(count) !=
+      right_file.at(offset).read_exactly(count) {
+      return false
+    }
+    offset += count.to_int64()
+  }
+  true
 }

@@ -49,6 +49,7 @@ fn Separator::next_field(
   self : Separator,
   data : BytesView,
   from : Int32,
+  column : Int32,
 ) -> FieldSpan {
   let mut start = from
   for i = from; i < data.length(); {
@@ -61,16 +62,26 @@ fn Separator::next_field(
     }
     if separator {
       if self.preserve_empty || i > start {
+        if column + 1 == self.limit {
+          return {
+            start,
+            end: data.length(),
+            next: data.length() + 1,
+            present: true,
+          }
+        }
         return { start, end: i, next: i + len, present: true, }
       }
       start = i + len
     }
     continue i + len
   }
-  if start <= data.length() && (self.preserve_empty || start < data.length()) {
-    { start, end: data.length(), next: data.length() + 1, present: true, }
-  } else {
-    { start, end: data.length(), next: data.length() + 1, present: false, }
+  {
+    start,
+    end: data.length(),
+    next: data.length() + 1,
+    present: start <= data.length() &&
+    (self.preserve_empty || start < data.length()),
   }
 }
 
@@ -80,27 +91,11 @@ pub fn Separator::table_fields(
   data : BytesView,
 ) -> Array[Field] {
   let fields : Array[Field] = []
-  for span = self.next_field(data, 0)
+  for span = self.next_field(data, 0, 0)
       span.present
-      span = self.next_field(data, span.next) {
+      span = self.next_field(data, span.next, fields.length()) {
     let field = data[span.start:span.end]
     fields.push({ data: field, width: table_width(field, self.profile), })
   }
   fields
-}
-
-///|
-fn plan_int(plan : Bytes, offset : Int32) -> Int32 {
-  plan[offset].to_int() |
-  (plan[offset + 1].to_int() << 8) |
-  (plan[offset + 2].to_int() << 16) |
-  (plan[offset + 3].to_int() << 24)
-}
-
-///|
-pub fn fields_from_plan(data : BytesView, plan : Bytes) -> Array[Field] {
-  Array::makei(plan.length() / 12, i => {
-    data: data[plan_int(plan, i * 12):plan_int(plan, i * 12 + 4)],
-    width: plan_int(plan, i * 12 + 8),
-  })
 }

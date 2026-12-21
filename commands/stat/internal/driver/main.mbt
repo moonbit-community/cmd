@@ -2,7 +2,9 @@
 async fn report(path : String, error : Error) -> Unit {
   let message = match error {
     Failure(reason) => reason
-    @cli.CliError(option~, message~, ..) => message + ": " + option
+    @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+      @args.with_help_hint("stat", "\{message}: \{option}")
+    @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     other => other.to_string()
   }
   @stdio.stderr.text.write(
@@ -12,7 +14,7 @@ async fn report(path : String, error : Error) -> Unit {
 
 ///|
 async fn run(args : ArrayView[String]) -> Int32 {
-  let parsed = @cli.parse(args, option_specs())
+  let parsed = @args.parse(args, option_specs())
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return 0
@@ -46,16 +48,13 @@ async fn run(args : ArrayView[String]) -> Int32 {
   }
   let escapes = selected == "printf"
   let fields = @format.parse(text, escapes~)
+  let mounts = @mountinfo.Table::new()
   let mut status = 0
+  let follow = parsed.contains("dereference")
   for path in parsed.operands {
-    let line = @format.render(
-      fields,
-      path,
-      follow=parsed.contains("dereference"),
-      warn=message => {
-        @stdio.stderr.text.write("stat: warning: " + message + "\n")
-      },
-    ) catch {
+    let line = @format.render(fields, path, mounts~, follow~, warn=message => {
+      @stdio.stderr.text.write("stat: warning: " + message + "\n")
+    }) catch {
       error => {
         report(path, error)
         status = 1

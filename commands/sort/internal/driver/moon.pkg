@@ -3,9 +3,9 @@ import {
 }
 
 import {
-  "moonbitlang/async/fs" @legacy_fs,
   "cli/core/tempio",
-  "cli/core/cli",
+  "moonbitlang/x/fs" @xfs,
+  "cli/core/args",
   "cli/core/stream",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",

@@ -1,39 +1,61 @@
 ///|
-fn gnu_long_option(
+priv enum PrefixMatch {
+  Missing
+  Unique(OptionSpec, StringView)
+  Ambiguous(String, StringBuilder)
+}
+
+///|
+/// Exact matches have already won. Only distinct canonical names conflict.
+/// Build a list of alternatives only when a second meaning appears.
+fn gnu_prefix(
   arg : String,
-  prefix : StringView,
-  options : Array[(String, OptionSpec)],
+  name : StringView,
+  specs : ArrayView[OptionSpec],
   exact_only : ArrayView[String],
-) -> (String, OptionSpec) raise CliError {
-  if options.iter().find_first(pair => pair.0[:] == prefix) is Some(exact) {
-    return exact
-  }
-  let matches = options.filter(pair => {
-    pair.0.has_prefix(prefix) && !exact_only.contains(pair.0)
-  })
-  guard matches is [first, ..] else {
-    raise CliError(
-      kind=UnknownOption,
-      option=arg,
-      message="unrecognized option '" + arg + "'",
-    )
-  }
-  let conflicts = matches.filter(pair => pair.1.name != first.1.name)
-  if !conflicts.is_empty() {
-    let choices = ["'" + first.0 + "'"]
-    for (spelling, _) in conflicts {
-      choices.push("'" + spelling + "'")
+) -> (OptionSpec, StringView) raise CliError {
+  let mut found = Missing
+  fn consider(spec : OptionSpec, spelling : StringView) {
+    if !spelling.has_prefix(name) ||
+      exact_only.any(item => item.has_prefix("--") && item[2:] == spelling) {
+      return
     }
-    raise CliError(
-      kind=InvalidValue,
-      option=arg,
-      message="option '" +
-        arg +
-        "' is ambiguous; possibilities: " +
-        choices.join(" "),
-    )
+    match found {
+      Missing => found = Unique(spec, spelling)
+      Unique(first, initial) if first.name != spec.name => {
+        let message = StringBuilder()
+        message.write_string(
+          "option '\{arg}' is ambiguous; possibilities: '--\{initial}' '--\{spelling}'",
+        )
+        found = Ambiguous(first.name, message)
+      }
+      Ambiguous(first, message) if first != spec.name =>
+        message.write_string(" '--\{spelling}'")
+      _ => ()
+    }
   }
-  first
+  for spec in specs {
+    match spec.spellings {
+      None => consider(spec, spec.name[:])
+      Some(aliases) =>
+        for key in aliases {
+          if key.strip_prefix("--") is Some(spelling) {
+            consider(spec, spelling)
+          }
+        }
+    }
+  }
+  match found {
+    Missing =>
+      raise CliError(
+        kind=UnknownOption,
+        option=arg,
+        message="unrecognized option '\{arg}'",
+      )
+    Unique(spec, spelling) => (spec, spelling)
+    Ambiguous(_, message) =>
+      raise CliError(kind=InvalidValue, option=arg, message=message.to_string())
+  }
 }
 
 ///|
@@ -53,115 +75,10 @@ pub fn scan_gnu_options(
   on_operand? : (String) -> Unit,
   visit : (String, String?) -> Bool raise CliError,
 ) -> Array[String] raise CliError {
-  let longs : Array[(String, OptionSpec)] = []
-  for spec in specs {
-    match spec.spellings {
-      None => longs.push(("--" + spec.name, spec))
-      Some(aliases) =>
-        for spelling in aliases {
-          if spelling.has_prefix("--") {
-            longs.push((spelling, spec))
-          }
-        }
-    }
-  }
-  let operands = []
-  let mut options = true
-  let mut index = 0
-  while index < args.length() {
-    let arg = args[index]
-    index += 1
-    if options && arg == "--" {
-      options = false
-    } else if !options || arg == "-" || !arg.has_prefix("-") {
-      operands.push(arg)
-      if on_operand is Some(observe) {
-        observe(arg)
-      }
-      if posix {
-        options = false
-      }
-    } else if arg.has_prefix("--") {
-      let equals = arg.find("=")
-      let (spelling, spec) = gnu_long_option(
-        arg,
-        arg[:equals.unwrap_or(arg.length())],
-        longs,
-        exact_only,
-      ) catch {
-        _ if ignore_invalid => continue
-        error => raise error
-      }
-      let value = match equals {
-        Some(offset) if spec.takes_value => Some(arg[offset + 1:].to_owned())
-        Some(_) if ignore_invalid => continue
-        Some(_) =>
-          raise CliError(
-            kind=UnexpectedOptionValue,
-            option=spelling,
-            message="option '" + spelling + "' doesn't allow an argument",
-          )
-        None if spec.takes_value && !spec.attached_only => {
-          guard index < args.length() else {
-            if ignore_invalid {
-              continue
-            }
-            raise CliError(
-              kind=MissingOptionValue,
-              option=spelling,
-              message="option '" + spelling + "' requires an argument",
-            )
-          }
-          index += 1
-          Some(args[index - 1])
-        }
-        None => None
-      }
-      if visit(spec.name, value) {
-        break
-      }
-    } else {
-      for offset, c in arg[1:] {
-        guard short_spec(specs, c) is Some(spec) else {
-          if ignore_invalid {
-            continue
-          }
-          raise CliError(
-            kind=UnknownOption,
-            option=c.to_string(),
-            message="invalid option -- '" + c.to_string() + "'",
-          )
-        }
-        let value = if !spec.takes_value {
-          None
-        } else if offset + 2 < arg.length() {
-          Some(arg[offset + 2:].to_owned())
-        } else if spec.attached_only {
-          None
-        } else {
-          guard index < args.length() else {
-            if ignore_invalid {
-              break
-            }
-            raise CliError(
-              kind=MissingOptionValue,
-              option=c.to_string(),
-              message="option requires an argument -- '" + c.to_string() + "'",
-            )
-          }
-          index += 1
-          Some(args[index - 1])
-        }
-        if visit(spec.name, value) {
-          return operands
-        }
-        if spec.takes_value {
-          break
-        }
-      }
-    }
-  }
-  operands
+  scan(args, specs, Gnu(posix~, exact_only~, ignore_invalid~), on_operand?, (
+    spec,
+    value,
+  ) => visit(spec.name, value))
 }
 
 ///|

@@ -95,7 +95,7 @@
         "help"
       ],
       "source_version": "workspace cli/basename@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: basename [-a] [-s SUFFIX] [-z] NAME [SUFFIX]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: basename [-a] [-s SUFFIX] [-z] NAME [SUFFIX]\nPrint the final component of NAME, removing a matching SUFFIX if supplied.\n\n  -a, --multiple       Treat every operand as a name.\n  -s, --suffix SUFFIX  Remove SUFFIX from each name. Implies -a.\n  -z, --zero           End each result with NUL instead of newline.\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-14"
@@ -119,7 +119,7 @@
         "version"
       ],
       "source_version": "workspace cli/basename@0.2.4 metadata contract",
-      "expected_stdout_text": "basename 0.2.7\n",
+      "expected_stdout_text": "basename 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -204,7 +204,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "basename: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "basename: unknown option: 'issue22-unknown'\nTry 'basename --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

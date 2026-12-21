@@ -26,11 +26,7 @@ impl Write with fn write_bytes(self, bytes) {
   if n == 0 {
     return
   }
-  let tmp = FixedArray::make(n, b'\x00')
-  for i in 0..<n {
-    tmp[i] = bytes[i]
-  }
-  self.write_slice(tmp, 0, n)
+  self.write_slice(bytes.to_fixedarray(), 0, n)
 }
 
 ///|
@@ -125,31 +121,20 @@ pub fn ByteVec::extend_slice(
 pub fn ByteVec::extend_bytes(self : ByteVec, bytes : BytesView) -> Unit {
   let n = bytes.length()
   self.reserve(n)
-  for i in 0..<n {
-    self.data[self.len + i] = bytes[i]
-  }
+  self.data.blit_from_bytesview(self.len, bytes)
   self.len += n
 }
 
 ///|
 /// Appends the UTF-8 encoding of the given string.
 pub fn ByteVec::extend_string(self : ByteVec, s : StringView) -> Unit {
+  self.reserve(s.length())
   for c in s {
-    let c = c.to_int()
-    if c < 0x80 {
-      self.push(c.to_byte())
-    } else if c < 0x800 {
-      self.push((0xC0 | (c >> 6)).to_byte())
-      self.push((0x80 | (c & 0x3F)).to_byte())
-    } else if c < 0x10000 {
-      self.push((0xE0 | (c >> 12)).to_byte())
-      self.push((0x80 | ((c >> 6) & 0x3F)).to_byte())
-      self.push((0x80 | (c & 0x3F)).to_byte())
+    if c.to_int() < 0x80 {
+      self.push(c.to_int().to_byte())
     } else {
-      self.push((0xF0 | (c >> 18)).to_byte())
-      self.push((0x80 | ((c >> 12) & 0x3F)).to_byte())
-      self.push((0x80 | ((c >> 6) & 0x3F)).to_byte())
-      self.push((0x80 | (c & 0x3F)).to_byte())
+      self.reserve(4)
+      self.len += self.data.set_utf8_char(self.len, c)
     }
   }
 }
@@ -174,7 +159,7 @@ pub fn ByteVec::storage(self : ByteVec) -> FixedArray[Byte] {
 ///|
 /// Returns a copy of the contents as `Bytes`.
 pub fn ByteVec::to_bytes(self : ByteVec) -> Bytes {
-  Bytes::makei(self.len, i => self.data[i])
+  Bytes::from_array(self.data[:self.len])
 }
 
 ///|
@@ -184,7 +169,7 @@ pub fn ByteVec::slice_to_bytes(
   start : Int32,
   end : Int32,
 ) -> Bytes {
-  Bytes::makei(end - start, i => self.data[start + i])
+  Bytes::from_array(self.data[start:end])
 }
 
 ///|

@@ -63,16 +63,24 @@ test "worker reuse requires compatible scoped mounts and no leftover processes" 
     is None,
   )
   assert_true(oracle_worker_is_idle(b"PID\n 123\n"))
-  for output in [b"PID\n123\n456\n", b"PID\n", b"PID\ninvalid\n", b""] {
+  for
+    output in [
+      b"PID\n123\n456\n", b"PID\n0\n", b"PID\n", b"PID\ninvalid\n", b"",
+    ] {
     assert_false(oracle_worker_is_idle(output))
   }
 }
 
 ///|
 async test "worker reuses clean invocations and destroys timed out or leaking workers" {
-  for mode in ["clean", "timeout", "leak", "observation", "cleanup"] {
+  for
+    mode in [
+      "clean", "timeout", "leak", "observation", "cleanup", "timeout-cleanup", "start-cleanup",
+    ] {
+    let timeout = mode.has_prefix("timeout")
+    let cleanup_failure = mode.has_suffix("cleanup")
     let root = @fs.tmpdir(prefix="oracle-pool-test-")
-    defer @fs.rmdir(root, recursive=true)
+    defer @fs.remove(root, recursive=true)
     let root = @fs.realpath(root)
     let image = "sha256:" + "a".repeat(64)
     let id = "b".repeat(64)
@@ -91,14 +99,12 @@ async test "worker reuses clean invocations and destroys timed out or leaking wo
         }
         ["container", "inspect", ..] =>
           oracle_container_test_result(
+            timed_out=mode == "start-cleanup",
             stdout=oracle_container_test_inspect(name.val, name.val, id),
           )
         ["exec", ..] => {
           executions.val += 1
-          oracle_container_test_result(
-            stdout=b"observed\n",
-            timed_out=mode == "timeout",
-          )
+          oracle_container_test_result(stdout=b"observed\n", timed_out=timeout)
         }
         ["top", ..] =>
           oracle_container_test_result(
@@ -114,12 +120,12 @@ async test "worker reuses clean invocations and destroys timed out or leaking wo
             stdout=if active.val { @utf8.encode(id + "\n") } else { b"" },
           )
         ["rm", "--force", ..] => {
-          if mode != "cleanup" {
+          if !cleanup_failure {
             active.val = false
           }
           removals.val += 1
           oracle_container_test_result(
-            status=if mode == "cleanup" { 1 } else { 0 },
+            status=if cleanup_failure { 1 } else { 0 },
           )
         }
         _ => fail("unexpected Docker control")
@@ -134,29 +140,40 @@ async test "worker reuses clean invocations and destroys timed out or leaking wo
             1000,
             evidence_dir=root + "/case-" + index.to_string(),
           )
-          assert_eq(observed.timed_out, mode == "timeout")
+          assert_eq(observed.timed_out, timeout)
           assert_eq(observed.output.stdout, b"observed\n")
         }
       })
-      true
+      None
     } catch {
-      _ => false
+      error => Some(error.to_string())
     }
-    assert_eq(result, ["clean", "timeout"].contains(mode))
-    assert_eq(active.val, mode == "cleanup")
-    assert_eq(starts.val, if mode == "timeout" { 2 } else { 1 })
-    assert_eq(removals.val, starts.val)
-    assert_eq(
-      executions.val,
-      if ["leak", "observation"].contains(mode) {
-        1
-      } else {
-        2
-      },
-    )
-    assert_true(oracle_pool.val is None)
-    if mode == "cleanup" {
+    if cleanup_failure {
       clear_oracle_test_reservation(root + "/oracle-workers/" + name.val)
+    }
+    assert_eq(result is None, ["clean", "timeout"].contains(mode))
+    assert_eq(active.val, cleanup_failure)
+    assert_eq(starts.val, if timeout && !cleanup_failure { 2 } else { 1 })
+    assert_true(oracle_pool.val is None)
+    if mode == "start-cleanup" {
+      let message = result.unwrap()
+      assert_true(
+        message.contains("worker identity") && message.contains("timed out"),
+        msg=message,
+      )
+      assert_true(message.contains("absence is unproved"))
+      assert_eq(removals.val, 0)
+      assert_eq(executions.val, 0)
+    } else {
+      assert_eq(removals.val, starts.val)
+      assert_eq(
+        executions.val,
+        if ["leak", "observation", "timeout-cleanup"].contains(mode) {
+          1
+        } else {
+          2
+        },
+      )
     }
   }
 }

@@ -125,7 +125,7 @@
         "help"
       ],
       "source_version": "workspace cli/touch@0.2.4 metadata contract",
-      "expected_stdout_text": "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: touch [-cfh] FILE...\nCreate empty files for missing paths.\n\n  -c, --no-create  Skip missing paths.\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nThis command cannot update timestamps on existing files, even with -c.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-285"
@@ -149,7 +149,7 @@
         "version"
       ],
       "source_version": "workspace cli/touch@0.2.4 metadata contract",
-      "expected_stdout_text": "touch 0.2.9\n",
+      "expected_stdout_text": "touch 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -538,7 +538,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "touch: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "touch: unknown option: 'issue22-unknown'\nTry 'touch --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -710,7 +710,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "touch: unknown option: 'unknown\noption'\n",
+      "expected_stderr_text": "touch: unknown option: 'unknown\noption'\nTry 'touch --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -728,7 +728,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "touch: unknown option: 'unknown-option'\n",
+      "expected_stderr_text": "touch: unknown option: 'unknown-option'\nTry 'touch --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {

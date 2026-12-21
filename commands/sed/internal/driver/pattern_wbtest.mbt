@@ -1,5 +1,5 @@
 ///|
-async test "sed byte rejection updates executed pattern history without decoding a miss" {
+async test "sed byte rejection updates the executed pattern history" {
   let output : SedOutput = {
     controller: @io.BinaryWriterController(),
     bytes: [],
@@ -8,12 +8,17 @@ async test "sed byte rejection updates executed pattern history without decoding
   }
   let runtime = sed_test_runtime(output)
   let space = Space::from_bytes(b"plain", true)
-  let commands = @program.compile("/absent/!p", false)
-  assert_true(commands[0].selected(sed_address_input(1), space, runtime))
-  assert_true(space.decoded is None)
+  let command = @program.compile("/absent/!p")[0]
+  assert_true(
+    command.selected(
+      command.first.unwrap(),
+      sed_address_input(1),
+      space,
+      runtime,
+    ),
+  )
   assert_true(PatternRef::Previous.resolve(runtime).pattern.is_match("absent"))
   assert_false(PatternRef::Previous.resolve(runtime).matches(space))
-  assert_true(space.decoded is None)
 }
 
 ///|
@@ -38,7 +43,7 @@ async test "sed byte rejection preserves previous regex errors branches captures
     }
     let runtime = sed_test_runtime(output)
     execute(
-      @program.compile(script, false),
+      @program.compile(script),
       sed_test_input(reader, runtime),
       true,
       runtime,
@@ -48,7 +53,7 @@ async test "sed byte rejection preserves previous regex errors branches captures
   for
     (script, message) in [
       ("2s/zz/Q/;s//Q/", "no previous regular expression"),
-      ("/zz/!s//\\1/", "invalid replacement backreference"),
+      ("/zz/!s//\\1/", "invalid reference \\1 on `s' command's RHS"),
     ] {
     let reader = @io.MemoryReader(writer => writer.write(b"ab\n"))
     defer reader.close()
@@ -61,7 +66,7 @@ async test "sed byte rejection preserves previous regex errors branches captures
     let runtime = sed_test_runtime(output)
     try
       execute(
-        @program.compile(script, false),
+        @program.compile(script),
         sed_test_input(reader, runtime),
         true,
         runtime,

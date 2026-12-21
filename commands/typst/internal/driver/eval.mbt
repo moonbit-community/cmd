@@ -6,76 +6,42 @@
 ///|
 /// Evaluate an input expression, potentially as a query over an existing
 /// document.
-async fn eval(command : EvalCommand) -> Unit {
+async fn eval(command : EvalCommand) -> Int32 {
   let world = SystemWorld::new(command.in_, command.world, command.process) catch {
     err => raise bail("\{err}")
   }
 
-  // Reset everything and ensure that the main file is present.
-  world.reset()
-  (@library.World::source(world, @library.World::main(world)) |> ignore) catch {
-    err => raise bail("\{err}")
-  }
-
-  // Compile the main file and get the introspector.
   let warned = compile_target(world, command.target)
-  let warnings = warned.warnings.copy()
-  match warned.output {
-    // The target compiled successfully, continue with evaluating the input
-    // expression.
-    Ok(output) => {
-      let expr_world : ExpressionWorld = {
-        world,
-        expression: @utf8.encode(command.expression),
-      }
-      let sink = @library.Sink::new()
-      let eval_result = try
-        evaluate_expression(
-          command.expression,
-          sink,
-          expr_world,
-          output.introspector,
-        )
-      catch {
-        @library.SourceError(errors) => Err(errors)
-      } noraise {
-        value => Ok(value)
-      }
-      let errors = match eval_result {
-        Err(errors) => {
-          set_failed()
-          errors
-        }
-        Ok(value) => {
-          print_eval_result(value, command.format, command.pretty)
-          []
-        }
-      }
-      // Collect additional warnings from evaluating the expression.
-      warnings.append(sink.warnings)
-      print_diagnostics(
-        expr_world,
-        errors,
-        warnings,
-        command.process.diagnostic_format,
-      ) catch {
-        err => raise bail("failed to print diagnostics (\{err})")
-      }
-    }
-
-    // The target failed, print its diagnostics.
+  let format = command.process.diagnostic_format
+  let introspector = match warned.output {
+    Ok(value) => value
     Err(errors) => {
-      set_failed()
-      print_diagnostics(
-        world,
-        errors,
-        warnings,
-        command.process.diagnostic_format,
-      ) catch {
-        err => raise bail("failed to print diagnostics (\{err})")
-      }
+      print_diagnostics(world, errors, warned.warnings, format)
+      return 1
     }
   }
+  let expr_world : ExpressionWorld = {
+    world,
+    expression: @utf8.encode(command.expression),
+  }
+  let sink = @library.Sink::new()
+  let (status, errors) = try
+    evaluate_expression(command.expression, sink, expr_world, introspector)
+  catch {
+    @library.SourceError(errors) => (1, errors)
+  } noraise {
+    value => {
+      print_eval_result(value, command.format, command.pretty)
+      (0, [])
+    }
+  }
+  print_diagnostics(
+    expr_world,
+    errors,
+    [..warned.warnings, ..sink.warnings],
+    format,
+  )
+  status
 }
 
 ///|

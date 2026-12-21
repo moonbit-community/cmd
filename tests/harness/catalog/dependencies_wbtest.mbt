@@ -58,38 +58,33 @@ fn dependency_manifest_imports(text : String) -> Array[String] raise {
 ///|
 async test "workspace dependency manifests keep one async baseline and the selected local core coordinate" {
   let root = @harness.repository_root() + "/"
-  let core = @fs.read_file(root + "core/moon.mod").text()
+  let core = @fs.read_text(root + "core/moon.mod")
   assert_eq(dependency_manifest_field(core, "name"), "cli/core")
   let candidate_core_coordinate = "cli/core@" +
     dependency_manifest_field(core, "version")
-  guard @json.parse(@fs.read_file(root + "tests/release/latest.json").text())
+  guard @json.parse(@fs.read_text(root + "tests/release/latest.json"))
     is { "core_version": String(published_core), .. } else {
     fail("published manifest must name its core coordinate")
   }
   let published_core_coordinate = "cli/core@" + published_core
   let jq_coordinate = "cli/jq@" +
     dependency_manifest_field(
-      @fs.read_file(root + "commands/jq/moon.mod").text(),
+      @fs.read_text(root + "commands/jq/moon.mod"),
       "version",
     )
-  // A newer core publication does not upgrade unchanged consumers' exact pins.
-  let retained_core_coordinates = [
-    "cli/core@0.9.5", "cli/core@0.10.0", "cli/core@0.11.3", "cli/core@0.11.12", "cli/core@0.11.13",
-  ]
   let contracts = commands().map(contract => contract.name)
   contracts.sort()
   let commands = command_names(root + "commands")
   assert_eq(commands, contracts)
   let independent = [
-    "dirname", "echo", "false", "jqlog", "printenv", "serve", "sleep", "touch", "true",
-    "typst", "unlink", "yes",
+    "echo", "false", "jqlog", "serve", "sleep", "true", "typst",
   ]
   let modules = ["core", "tests", "tools"]
   for command in commands {
     modules.push("commands/" + command)
   }
   for directory in modules {
-    let text = @fs.read_file(root + directory + "/moon.mod").text()
+    let text = @fs.read_text(root + directory + "/moon.mod")
     let expected_name = if directory == "core" {
       "cli/core"
     } else if directory == "tests" {
@@ -110,8 +105,13 @@ async test "workspace dependency manifests keep one async baseline and the selec
     let legacy_async = imports.filter(coordinate => {
       coordinate.has_prefix("moonbitlang/async@")
     })
-    assert_true(
-      legacy_async.is_empty() || legacy_async == ["moonbitlang/async@0.22.11"],
+    assert_eq(
+      legacy_async,
+      if directory == "core" {
+        ["moonbitlang/async@0.22.11"]
+      } else {
+        []
+      },
     )
     let needs_core = directory == "tests" ||
       (
@@ -131,7 +131,6 @@ async test "workspace dependency manifests keep one async baseline and the selec
         assert_eq(core_imports, [candidate_core_coordinate])
       } else {
         assert_true(
-          retained_core_coordinates.contains(core_imports[0]) ||
           [published_core_coordinate, candidate_core_coordinate].contains(
             core_imports[0],
           ),
@@ -142,7 +141,7 @@ async test "workspace dependency manifests keep one async baseline and the selec
     }
   }
   let members = []
-  for line in @fs.read_file(root + "moon.work").text().split("\n") {
+  for line in @fs.read_text(root + "moon.work").split("\n") {
     let line = line.trim()
     if line.has_prefix("\"") {
       let literal = line.strip_suffix(",").unwrap_or(line).trim().to_owned()

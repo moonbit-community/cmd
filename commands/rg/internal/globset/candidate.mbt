@@ -7,7 +7,7 @@
 /// path against multiple globs or sets of globs.
 pub struct Candidate {
   priv path : Bytes
-  priv path_arr : FixedArray[Byte]
+  priv mut regex_input : FixedArray[Byte]?
   priv basename : Bytes
   priv ext : Bytes
 }
@@ -34,7 +34,21 @@ pub fn Candidate::from_bytes(path : Bytes) -> Candidate {
   let path = normalize_path(path)
   let basename = file_name(path).unwrap_or(b"")
   let ext = file_name_ext(basename).unwrap_or(b"")
-  { path, path_arr: path.to_fixedarray(), basename, ext, }
+  { path, regex_input: None, basename, ext, }
+}
+
+///|
+// Literal, extension and affix matches only use the original bytes.
+fn Candidate::matches_regex(self : Candidate, re : @regex.Regex) -> Bool {
+  let input = match self.regex_input {
+    Some(bytes) => bytes
+    None => {
+      let bytes = self.path.to_fixedarray()
+      self.regex_input = Some(bytes)
+      bytes
+    }
+  }
+  re.is_match_at(input, 0, input.length(), 0, input.length())
 }
 
 ///|

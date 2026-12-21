@@ -1,15 +1,14 @@
 ///|
 // Strategy: base64-byte-encoding
 priv struct Base64Encoder {
-  wrap : Int32
-  mut column : Int32
+  wrap : @basenc.Wrap
   mut pending : Int32
   mut count : Int32
 }
 
 ///|
 fn Base64Encoder::new(wrap : Int32) -> Base64Encoder {
-  { wrap, column: 0, pending: 0, count: 0, }
+  { wrap: @basenc.Wrap::new(wrap), pending: 0, count: 0, }
 }
 
 ///|
@@ -21,35 +20,6 @@ fn encode_word(word : Int32, output : FixedArray[Byte], offset : Int32) -> Unit 
   output[offset + 1] = encode_alphabet[(word >> 12) & 63]
   output[offset + 2] = encode_alphabet[(word >> 6) & 63]
   output[offset + 3] = encode_alphabet[word & 63]
-}
-
-///|
-fn Base64Encoder::wrapped(
-  self : Base64Encoder,
-  raw : FixedArray[Byte],
-  ending~ : Bool = false,
-) -> Bytes {
-  if self.wrap == 0 {
-    return raw.unsafe_reinterpret_as_bytes()
-  }
-  let total = self.column.to_int64() + raw.length().to_int64()
-  let breaks = total / self.wrap.to_int64()
-  let tail = if ending && total % self.wrap.to_int64() != 0 { 1 } else { 0 }
-  let output = FixedArray::make(raw.length() + breaks.to_int() + tail, b'\n')
-  let mut source = 0
-  let mut destination = 0
-  while source < raw.length() {
-    let count = (self.wrap - self.column).min(raw.length() - source)
-    raw.blit_to(output, src_offset=source, dst_offset=destination, len=count)
-    source += count
-    destination += count
-    self.column += count
-    if self.column == self.wrap {
-      self.column = 0
-      destination += 1
-    }
-  }
-  output.unsafe_reinterpret_as_bytes()
 }
 
 ///|
@@ -83,7 +53,7 @@ fn Base64Encoder::encode(self : Base64Encoder, input : BytesView) -> Bytes {
     self.count += 1
     index += 1
   }
-  self.wrapped(output)
+  self.wrap.apply(output.unsafe_reinterpret_as_bytes())
 }
 
 ///|
@@ -99,5 +69,19 @@ fn Base64Encoder::finish(self : Base64Encoder) -> Bytes {
   }
   self.pending = 0
   self.count = 0
-  self.wrapped(output, ending=true)
+  self.wrap.apply(output.unsafe_reinterpret_as_bytes(), ending=true)
+}
+
+///|
+async fn encode_stream(
+  reader : &@io.BinaryReader,
+  wrap : Int32,
+  writer~ : &@io.BinaryWriter = @stdio.stdout,
+) -> Unit {
+  let encoder = Base64Encoder::new(wrap)
+  let chunks = @stream.ChunkReader::new(reader)
+  while chunks.read() is Some(chunk) {
+    writer.write(encoder.encode(chunk[:]))
+  }
+  writer.write(encoder.finish())
 }

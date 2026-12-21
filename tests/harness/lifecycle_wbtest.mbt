@@ -1,10 +1,13 @@
 ///|
 async fn lifecycle_oracle_profile(root : String) -> (String, OracleProfile) {
-  let recipe = "lifecycle fixture recipe\n"
+  let recipe = "ARG fixture-oracle_VERSION=1.0\nARG fixture-oracle_SHA256=" +
+    sha256_text("source fixture") +
+    "\n"
   let inventory_recipe = "lifecycle fixture inventory recipe\n"
   let versions = "fixture-oracle 1.0\n"
-  @fs.write_file(root + "/Dockerfile", recipe)
-  @fs.write_file(root + "/versions.sh", inventory_recipe)
+  @fs.write_text(root + "/Dockerfile", recipe)
+  @fs.write_text(root + "/versions.sh", inventory_recipe)
+  @fs.write_text(root + "/entrypoint.sh", "fixture entrypoint\n")
   let profile : OracleProfile = {
     schema: 1,
     id: "lifecycle-oracle",
@@ -16,6 +19,7 @@ async fn lifecycle_oracle_profile(root : String) -> (String, OracleProfile) {
     versions_sha256: sha256_text(versions),
     dockerfile_sha256: sha256_text(recipe),
     versions_script_sha256: sha256_text(inventory_recipe),
+    entrypoint_sha256: sha256_text("fixture entrypoint\n"),
     sources: [
       {
         project: "fixture-oracle",
@@ -25,14 +29,14 @@ async fn lifecycle_oracle_profile(root : String) -> (String, OracleProfile) {
     ],
   }
   let path = root + "/profile.json"
-  @fs.write_file(path, canonical_json(ToJson::to_json(profile)))
+  @fs.write_text(path, canonical_json(ToJson::to_json(profile)))
   (path, profile)
 }
 
 ///|
 async test "missing Docker is an oracle infrastructure failure" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-missing-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let (profile_path, profile) = lifecycle_oracle_profile(root)
   try
     verify_oracle_image(
@@ -54,7 +58,7 @@ async test "missing Docker is an oracle infrastructure failure" {
 ///|
 async test "oracle digest mismatch stops before inventory execution" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-digest-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let (profile_path, profile) = lifecycle_oracle_profile(root)
   let calls : Array[Array[String]] = []
   try
@@ -79,7 +83,7 @@ async test "oracle digest mismatch stops before inventory execution" {
 ///|
 async test "oracle version mismatch retains immutable inventory selection" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-version-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let (profile_path, profile) = lifecycle_oracle_profile(root)
   let calls : Array[Array[String]] = []
   try
@@ -117,9 +121,9 @@ async test "oracle version mismatch retains immutable inventory selection" {
 ///|
 async test "oracle inventory failure is never an accepted identity" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-inventory-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let (profile_path, profile) = lifecycle_oracle_profile(root)
-  let original = @fs.read_file(profile_path).binary()
+  let original = @fs.read_binary(profile_path)
   for status in [0, 27] {
     let execute : async (Array[String]) -> RunResult = args => {
       if args[0] == "image" {
@@ -149,7 +153,7 @@ async test "oracle inventory failure is never an accepted identity" {
       } noraise {
         _ => fail("a failed inventory observer must not produce an identity")
       }
-      assert_eq(@fs.read_file(profile_path).binary(), original)
+      assert_eq(@fs.read_binary(profile_path), original)
     }
   }
 }
@@ -157,10 +161,13 @@ async test "oracle inventory failure is never an accepted identity" {
 ///|
 async test "matching local recipes cannot seal a stale or incomplete oracle image" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-image-recipe-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let (profile_path, profile) = lifecycle_oracle_profile(root)
-  for defect in ["missing recipe", "stale recipe", "stale inventory recipe"] {
-    let original = @fs.read_file(profile_path).binary()
+  for
+    defect in [
+      "missing recipe", "stale recipe", "stale inventory recipe", "stale entrypoint",
+    ] {
+    let original = @fs.read_binary(profile_path)
     try
       verify_oracle_image_with(profile.image, profile_path, args => {
         if args[0] == "image" {
@@ -177,20 +184,22 @@ async test "matching local recipes cannot seal a stale or incomplete oracle imag
             stderr: b"",
           }
         }
-        let recipe = args.last() ==
-          Some("/usr/local/share/mooncmd-oracle/Dockerfile")
-        if recipe && defect == "missing recipe" {
+        let file = @path.Path(args.last().unwrap()).basename().to_owned()
+        if file == "Dockerfile" && defect == "missing recipe" {
           return { status: 1, stdout: b"", stderr: b"missing image recipe", }
         }
-        let text = if (recipe && defect == "stale recipe") ||
-          (!recipe && defect == "stale inventory recipe") {
-          "obsolete recipe\n"
-        } else if recipe {
-          "lifecycle fixture recipe\n"
-        } else {
-          "lifecycle fixture inventory recipe\n"
+        let stale = match file {
+          "Dockerfile" => "stale recipe"
+          "versions.sh" => "stale inventory recipe"
+          "entrypoint.sh" => "stale entrypoint"
+          _ => fail("unknown oracle image input")
         }
-        { status: 0, stdout: @utf8.encode(text), stderr: b"", }
+        let stdout = if defect == stale {
+          b"obsolete recipe\n"
+        } else {
+          @fs.read_binary(root + "/" + file)
+        }
+        { status: 0, stdout, stderr: b"", }
       })
     catch {
       error =>
@@ -202,14 +211,14 @@ async test "matching local recipes cannot seal a stale or incomplete oracle imag
     } noraise {
       _ => fail("a digest and local recipe do not prove image contents")
     }
-    assert_eq(@fs.read_file(profile_path).binary(), original)
+    assert_eq(@fs.read_binary(profile_path), original)
   }
 }
 
 ///|
 async test "oracle inventories retain missing executable failures hidden by pipelines" {
   let root = @fs.tmpdir(prefix="mooncmd-oracle-inventory-complete-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let (_, profile) = lifecycle_oracle_profile(root)
   let markers = [
     ("SED", "sed (GNU sed) 4.9"),
@@ -261,8 +270,8 @@ async test "missing metadata observer never produces a partial snapshot" {
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-observer-missing-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/preserved", b"original bytes")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_binary(root + "/preserved", b"original bytes")
   let modes = [("sticky", 0o1755, "1755"), ("setuid", 0o4777, "4777")]
   for (name, permission, _) in modes {
     @fs.mkdir(root + "/" + name)
@@ -282,7 +291,7 @@ async test "missing metadata observer never produces a partial snapshot" {
   } noraise {
     _ => fail("unavailable metadata must not produce a successful snapshot")
   }
-  assert_eq(@fs.read_file(root + "/preserved").binary(), b"original bytes")
+  assert_eq(@fs.read_binary(root + "/preserved"), b"original bytes")
 }
 
 ///|
@@ -292,7 +301,7 @@ async test "snapshot failure after success retains streams and infrastructure cl
   }
   require_lifecycle_observers(["/bin/rm"])
   let root = @fs.tmpdir(prefix="mooncmd-snapshot-failure-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   // This host observer destroys its own fixture to exercise the harness's
   // snapshot failure path; it is not a command package implementation.
   let fixture : Case = @json.from_json({
@@ -320,9 +329,9 @@ async test "snapshot failure after success retains streams and infrastructure cl
   guard report.evidence is Some(evidence) else {
     fail("snapshot failure must retain evidence")
   }
-  assert_eq(@fs.read_file(evidence + "/status.txt").text(), "0")
-  assert_eq(@fs.read_file(evidence + "/stdout.bin").binary(), b"")
-  assert_eq(@fs.read_file(evidence + "/stderr.bin").binary(), b"")
+  assert_eq(@fs.read_text(evidence + "/status.txt"), "0")
+  assert_eq(@fs.read_binary(evidence + "/stdout.bin"), b"")
+  assert_eq(@fs.read_binary(evidence + "/stderr.bin"), b"")
 }
 
 ///|
@@ -335,10 +344,13 @@ async test "deadline returns only after the direct child is reaped" {
   // child through exec. Signal zero also detects unreaped POSIX zombies.
   let result = run_with_deadline(
     "/bin/sh",
-    ["-c", "printf '%s\n' \"$$\"; exec sleep 30"],
+    [
+      "-c", "printf '%s\n' \"$$\"; printf partial >&2; exec 1>&- 2>&-; exec sleep 30",
+    ],
     500,
   )
   assert_true(result.timed_out)
+  assert_eq(result.output.stderr, b"partial")
   assert_eq(result.cleanup_error, None)
   assert_true(result.output.status != -1)
   let pid = @utf8.decode(result.output.stdout).trim().to_owned()
@@ -360,7 +372,7 @@ async test "cleanup permission failure retains candidate evidence" {
   require_lifecycle_unprivileged_user(identity)
   let root = @fs.tmpdir(prefix="mooncmd-cleanup-failure-")
   let evidence = root + "/reports/cleanup-failure"
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   // Restore access even when the regression fails, so a test fault cannot
   // leave deliberately protected directories in the caller's temp root.
   defer @async.protect_from_cancel(() => {
@@ -391,20 +403,11 @@ async test "cleanup permission failure retains candidate evidence" {
   assert_eq(report.evidence, Some(evidence + ".cleanup-evidence"))
   assert_true(@fs.exists(evidence + "/work"))
   assert_eq(report.observations, [])
+  assert_eq(@fs.read_text(evidence + ".cleanup-evidence/status.txt"), "0")
+  assert_eq(@fs.read_binary(evidence + ".cleanup-evidence/stdout.bin"), b"")
+  assert_eq(@fs.read_binary(evidence + ".cleanup-evidence/stderr.bin"), b"")
   assert_eq(
-    @fs.read_file(evidence + ".cleanup-evidence/status.txt").text(),
-    "0",
-  )
-  assert_eq(
-    @fs.read_file(evidence + ".cleanup-evidence/stdout.bin").binary(),
-    b"",
-  )
-  assert_eq(
-    @fs.read_file(evidence + ".cleanup-evidence/stderr.bin").binary(),
-    b"",
-  )
-  assert_eq(
-    @fs.read_file(evidence + ".cleanup-evidence/fixture-path.txt").text(),
+    @fs.read_text(evidence + ".cleanup-evidence/fixture-path.txt"),
     evidence + "\n",
   )
 }
@@ -664,7 +667,10 @@ async test "HTTP fixture serves requests and releases its listening port" {
   // Establish that this observer sees the fixture's actual LISTEN endpoint.
   // Missing tools or malformed observations are failed prerequisites.
   assert_true(
-    observe_lifecycle_listener(server.addr.port(), "before-request"),
+    observe_lifecycle_listener(
+      server.local_addr().port.to_int(),
+      "before-request",
+    ),
     msg="listener observer infrastructure cannot see the active fixture",
   )
   @async.with_timeout(5000, () => {
@@ -674,7 +680,7 @@ async test "HTTP fixture serves requests and releases its listening port" {
       group.add_defer(() => server.close())
       group.spawn_bg(no_wait=true, () => run_http_fixture(server))
       let (response, body) = @http.get(
-        "http://127.0.0.1:\{server.addr.port()}/fixed",
+        "http://127.0.0.1:\{server.local_addr().port}/fixed",
       )
       assert_eq(response.code, 200)
       assert_eq(body.binary(), b"hello")
@@ -683,7 +689,10 @@ async test "HTTP fixture serves requests and releases its listening port" {
   // Inspect LISTEN endpoints directly. A client connection to a recently
   // freed ephemeral port can self-connect; TIME_WAIT also is not a listener.
   assert_false(
-    observe_lifecycle_listener(server.addr.port(), "after-joined-cleanup"),
+    observe_lifecycle_listener(
+      server.local_addr().port.to_int(),
+      "after-joined-cleanup",
+    ),
     msg="HTTP fixture retains a LISTEN endpoint after joined task cleanup",
   )
 }
@@ -696,7 +705,7 @@ async test "HTTPS fixture rejects untrusted TLS and releases its subprocess port
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-https-lifecycle-")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let mut workspace = @fs.realpath(".")
   while !@fs.exists(workspace + "/moon.work") {
     let parent = @path.Path(workspace).dirname().to_string()
@@ -720,14 +729,15 @@ async test "HTTPS fixture rejects untrusted TLS and releases its subprocess port
     @async.with_timeout(5000, () => {
       // Prove that the fixture can complete TLS and serve its expected bytes
       // before attributing the next request's failure to certificate trust.
-      let client = @http.Client(url, trust=@tls.NoVerification)
+      let client = @http.ClientConnection(url, trust=@tls.NoVerification)
       defer client.close()
-      let response = client.get("/fixed.txt")
+      client.request(Get, "/fixed.txt")
+      let response = client.end_request()
       assert_eq(response.code, 200)
-      assert_eq(client.read_all().binary(), b"hello\n")
+      assert_eq(client.read_all(), b"hello\n")
       client.close()
       try @http.get(url + "/fixed.txt") catch {
-        @tls.TlsError(_) => ()
+        @tls.TlsError::_ => ()
         error => fail("expected TLS verification failure, observed \{error}")
       } noraise {
         _ => fail("self-signed fixture must not pass system-root verification")

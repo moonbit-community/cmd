@@ -1,16 +1,20 @@
 # pwd
 
-Print the absolute working directory through MoonX.
+Print the absolute path of the working directory.
 
 ## Usage
 
 ```sh
-moonx cli/pwd
+# Print the physical path
+moonx cli/pwd -P
 
+# Keep a valid logical path
 moonx cli/pwd -L
 ```
 
-Default to the physical path unless POSIXLY_CORRECT is set. -L uses a valid logical PWD; otherwise it falls back to the runtime directory.
+The default is physical unless `POSIXLY_CORRECT` is set. Logical mode uses
+`PWD` when it identifies the working directory and falls back to the runtime
+path otherwise.
 
 ## Common options
 
@@ -22,9 +26,7 @@ Default to the physical path unless POSIXLY_CORRECT is set. -L uses a valid logi
 | `-L`, `--logical` | Use a valid logical PWD path. |
 | `-P`, `--physical` | Resolve the physical directory path. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

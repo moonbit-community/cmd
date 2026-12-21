@@ -5,7 +5,7 @@ priv suberror TestError {
 
 ///|
 priv struct Parser {
-  args : Array[String]
+  args : ArrayView[String]
   mut pos : Int32
 }
 
@@ -27,25 +27,26 @@ fn Parser::take(self : Parser) -> String raise TestError {
 fn is_unary(op : String) -> Bool {
   [
     "t", "n", "z", "e", "f", "d", "L", "h", "p", "S", "b", "c", "s", "N", "r", "w",
-    "x",
+    "x", "ownership", "mode",
   ].any(name => metadata_option_matches(name, op))
 }
 
 ///|
 fn is_binary(op : String) -> Bool {
-  op == "=" ||
-  op == "==" ||
-  op == "!=" ||
-  op == "<" ||
-  op == ">" ||
-  op == "-eq" ||
-  op == "-ne" ||
-  op == "-lt" ||
-  op == "-le" ||
-  op == "-gt" ||
-  op == "-ge" ||
-  op == "-nt" ||
-  op == "-ot" ||
+  op
+  is ("="
+  | "=="
+  | "!="
+  | "<"
+  | ">"
+  | "-eq"
+  | "-ne"
+  | "-lt"
+  | "-le"
+  | "-gt"
+  | "-ge"
+  | "-nt"
+  | "-ot") ||
   metadata_option_matches("ef", op)
 }
 
@@ -112,7 +113,7 @@ async fn optional_mtime(path : String) -> @fsops.FileTimestamp? {
     guard test_lookup_path(path) is Some(path) else { return None }
     Some(@fsops.read_file_timestamp(path, ModificationTime))
   } catch {
-    @os_error.OSError(_) => None
+    @os_error.OsError(_, ..) => None
     error => raise error
   }
 }
@@ -187,12 +188,12 @@ async fn Parser::parse_primary(self : Parser) -> Bool {
 
 ///|
 async fn Parser::parse_not(self : Parser) -> Bool {
-  if self.peek() == Some("!") {
-    ignore(self.take())
-    !self.parse_not()
-  } else {
-    self.parse_primary()
+  let start = self.pos
+  while self.peek() == Some("!") {
+    self.pos += 1
   }
+  let negate = (self.pos - start) % 2 != 0
+  self.parse_primary() != negate
 }
 
 ///|
@@ -219,14 +220,13 @@ async fn Parser::parse_or(self : Parser) -> Bool {
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("test \{MODULE_VERSION}\n")
+  let args = @env.args()[1:]
+  if args is ["--version"] {
+    @stdio.stdout.text.write("test \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:].to_owned()
-  if args == ["--help"] {
-    @stdio.stdout.write(metadata_help())
+  if args is ["--help"] {
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if args.is_empty() {
@@ -236,18 +236,20 @@ pub async fn run_main() -> Unit {
   let parser : Parser = { args, pos: 0, }
   let result = parser.evaluate_count(args.length()) catch {
     TestError(message) => {
-      @stdio.stderr.write("test: \{message}\n")
+      @stdio.stderr.text.write("test: \{message}\n")
       @env.exit(2)
       return
     }
     err => {
-      @stdio.stderr.write("test: \{err}\n")
+      @stdio.stderr.text.write("test: \{err}\n")
       @env.exit(2)
       return
     }
   }
   if parser.pos != args.length() {
-    @stdio.stderr.write("test: unexpected argument: '\{args[parser.pos]}'\n")
+    @stdio.stderr.text.write(
+      "test: unexpected argument: '\{args[parser.pos]}'\n",
+    )
     @env.exit(2)
     return
   }

@@ -1,18 +1,22 @@
 # head
 
-Print the beginning of files or standard input through MoonX.
+Print the beginning of files or standard input.
 
 ## Usage
 
 ```sh
-moonx cli/head input.txt
-
+# Print the first three lines
 moonx cli/head -n 3 input.txt
 
+# Read a 16-byte header
 moonx cli/head -c 16 input.bin
+
+# Omit the final line
+printf 'first\nlast\n' | moonx cli/head -n -1
 ```
 
-Print ten lines by default. Use -n for lines or -c for bytes; negative counts omit that many records or bytes from the end.
+By default, print the first ten lines. Use a negative count to omit that many
+lines or bytes from the end.
 
 ## Common options
 
@@ -27,15 +31,12 @@ Print ten lines by default. Use -n for lines or -c for bytes; negative counts om
 | `-n VALUE`, `--lines VALUE` | Select N records. Default: `10`. |
 | `-c VALUE`, `--bytes VALUE` | Select N bytes. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Repeated `-` operands continue from the previous position. The 0.2.9 source build leaves a regular stdin file positioned after a positive count. With `moonx cli/head@0.2.8`, read-ahead can consume bytes a subsequent process expects.
+- Repeated `-` operands continue from the previous position. A positive count
+  leaves redirected regular input at the first unread byte.
 
-- Counts and supported size suffixes must fit the command's Int64 range.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

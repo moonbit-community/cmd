@@ -4,7 +4,7 @@ Dated delivery summaries. Development changes do not update published packages
 until a separate release through `moon publish`.
 [ADRs](docs/adr/README.md) own decisions; the
 [performance guide](docs/performance/README.md) explains current algorithms.
-[Latest published coordinates](tests/release/latest.json)
+[Frozen acceptance coordinates](tests/release/latest.json)
 remain independent of candidate expectations.
 
 Full historical reports, intermediate failures, measurements and corrections
@@ -12,9 +12,205 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-21
+
+- Development expands and wraps command help, distinguishes package and
+  compatibility versions, lists `sleep -h`, adds help hints for unrecognized
+  options and explains missing size information in `tree`.
+
+- Published `cli/core` 0.11.93 and 104 command packages from `47b466c6`.
+  `timeout` remains workspace-only.
+
+- Development refreshes all 105 command READMEs and the compatibility guide.
+  The release candidate includes documentation updates for `true`, `false` and
+  `sleep` at 0.2.7.
+
+- Development fixes `rm` 0.2.14 so a directory that replaces a file during confirmation survives removal.
+
+## 2026-12-20
+
+- Development moves command, library and test I/O to `core/async`. `cli/core` 0.11.93 drops legacy stream adapters, separates file and directory cleanup and encodes Punycode directly into the label buffer.
+
+- Development aligns workspace dependencies with the current local core, updates Unicode data, Punycode and Typst’s document libraries, and moves standalone tools to `core/path` and `x` 0.5.10.
+
+- Development updates the Typst engine to 0.1.18 and retries failed image writes in watch mode. `jq` and `jqlog` share direct slice and ordering evaluation. Path operations use `core/path` and `pathresolve.relative_path` propagates working directory errors.
+
+- Development fixes `curl --fail-early` so later URL expansion preserves the first error and transfers waiting for a host slot stay stopped. It simplifies curl request retries, queues each recursive `wget` URL once and reduces copying in `serve`.
+
+- Development keeps `zip -sf` read-only during archive edits and preserves the index when `tar` append or update fails on input. It simplifies gzip exit handling and reduces copying during ZIP extraction and tar updates.
+
+- Development fixes decimal `nproc --ignore` values, GNU option diagnostics for `whoami` and `groups`, relative command lookup after `env -C`, and conditional and touch-mode recipes in `make`. It simplifies system and terminal queries, process execution, `xargs` batching and `sh` input selection.
+
+- Development fixes `mkdir -p` with trailing dot components, `cp -RHu` with nested links and `date` with fractional epoch seconds and clustered ISO options. It simplifies file operations, directory listings and `find` traversal and batching.
+
+- Development rejects conflicting `grep` matchers and lets `awk` read `/dev/stdin` with custom record separators. It also simplifies `sed` pattern storage and `rg` traversal, matching, decoding and output.
+
+## 2026-12-19
+
+- Development fixes `sort` field offsets, key modifiers, human-readable order and disorder diagnostics, and `uniq` field handling with `-z` and large skip or width values. It also simplifies numeric formatting, expression evaluation, sorted joins, comparisons and patch application.
+
+- Development shares binary dump rows and Base32/Base64 wrapping, batches Base32 decode output, and keeps regex address matching consistent across `csplit` pages. It also simplifies column layout, split output ownership, byte displays and checksum lists.
+
+- Development streams formatted `cat` output and tab conversion, preserves columns across input files, and fixes `yes` options, `cat -v` high bytes, blank-separated `cut` lists and empty targets with `tr -t`.
+
+- Development fixes `curl` and `wget` byte-range validation, preserves gzip completion across empty input and distinguishes chunk callback failures from early EOF.
+
+- Development fixes shell `-e` in nested conditions, escaped line endings and POSIX `test -ef`. Shell callers share script completion. Find and xargs count UTF-8 argument sizes without encoding a copy.
+- Development fixes `zip -ws` and `-nw` selection. Tar and unzip stream backups, protect input archive aliases and clean up interrupted file writes.
+- Development reuses DEFLATE buffers and fixed Huffman tables across gzip members. Gzip, gunzip and zcat resolve their output mode in one option scan.
+- Development fixes checksum manifest widths, Base64 comparisons and filename diagnostics. Invalid UTF-8 records are malformed. The checksum reader rejects unsupported digest lengths before reading.
+- Development refreshes Linux mount records together and fixes local account lookup for comments, malformed records and zero-padded IDs.
+- Development fixes backslash escapes in filename brackets and reuses path encodings across exclusion rules.
+- Development protects occupied destinations during backup recovery and checks source aliases in `install`.
+- Development fixes `ln` backup defaults and preserves hard-linked simple backups in `ln` and `mv`.
+
+## 2026-12-18
+
+- Development accepts trailing slashes on a missing final component in `realpath -E` and `readlink -f`, and reduces permission and path resolution work.
+- Development checks temporary directory identity before recursive cleanup on filesystems with comparable IDs.
+
+- Development corrects weekdays and week numbers around year zero, resolves recurring time zones at the calendar limits and avoids decoding standard TZif histories twice.
+
+- Development preserves numeric prefixes whose large exponents cancel fractional places. `seq` shares binary rounding with `cli/core/numfmt`.
+- Development avoids temporary digit arrays when formatting integer fields in `od`.
+
+- Development rejects escaped non-byte literals in byte regexes and limits backreference tracking to the positions reached by each search.
+- Development preserves literal search priority after input mutation and prevents reentrant or repeated output during failed binary flushes.
+
+- Development distinguishes `tput dl N` from `dl1` and preserves `-V` when a preceding terminal type looks like an option.
+- Development skips escape decoding for literal palette components and avoids repeated terminfo directory probes.
+
+- Development moves command parsers to `cli/core/args`, keeps the original import and avoids building GNU option tables on each scan.
+- Development fixes value boundaries for short options declared with supplementary Unicode characters.
+
+- Development speeds up long tab-stop lists and writes quoted names in contiguous spans.
+
+- Development validates release selections by canonical ID, preserves frozen inputs and reports exact MoonX startup failures before running cases.
+
+- Development ends resource sampling after child exit and output drain, and records the actual input layout for long records.
+
+- Development checks both performance inventories by command name, freezes the baseline before rebuilding and rejects incomplete timing windows.
+
+- Development isolates policy checks, records the Windows HTTPS fixture exclusion and protects command outputs from network evidence writes.
+
+- Development CI preserves failed differential workspaces with unusual filenames and reports worker startup and cleanup failures together.
+
+## 2026-12-17
+
+- Development checks differential selection against the runtime index, verifies the reference image entrypoint and distinguishes candidate failures from reference failures.
+
+- Development fixes fixture cleanup after HTTPS startup errors, preserves file observations and exit status, and prevents test runs from overwriting prior reports.
+
+- Development checks every pinned option spelling and reconciles workspace cases, aliases and platforms with the runtime index. Release selections resolve each case once.
+
+- Development CI verifies upstream selections against the command corpus and waits for the current Linux producer on retries.
+
+- Development aligns curl and wget resume and option handling, nl section patterns, seq precision, date offsets and fractional seconds, and stat field widths with the pinned commands.
+
+## 2026-12-16
+
+- Development adds 510 upstream option spellings across 25 commands. The compatibility guide records limits on process control, file metadata, language modes and archive edits.
+
+## 2026-12-15
+
+- Development `patch` saves mismatch backups using the shared `core` backup name selection. `tar` supports PAX global header names.
+
+- Development `tar` avoids a second replacement at the end of a name matched by `s/.*/X/g`.
+
+- Development `cp` adds symbolic links, parent paths, Linux mount boundaries, attributes-only and sparse copies, clone policy and transfer diagnostics.
+
+- Development `tail` adds follow modes, retry and polling controls, Linux writer PID tracking, GNU count suffixes and historical count forms.
+
+- Development `tree` adds `-F`, `-x`, `--device` and `--inodes`. Linux `du -x` and `stat` device and inode formats share mount queries with `find` and `tree`.
+
+- Development `tree` adds ignore rules, file descriptions, timestamps, terminal hyperlinks and `--opt-toggle`.
+
+## 2026-12-14
+
+- Development `tar` adds name transforms, top-level extraction directories and per-directory ignore files.
+- Development `tar` defaults to GNU headers and adds long names, PAX archives and volume labels.
+- Development `tar` adds archive metadata controls, GNU and V7 headers, gzip suffix selection, default streams and warning controls.
+- Development `core` supports initial permission bits and per-member modification times during archive collection.
+- Development `zip` adds date filters, text conversion, comments, data descriptors and detailed progress.
+- Development `unzip` adds ZipInfo listings, text conversion, lowercase member names and console extraction.
+- Development `awk` adds byte mode, script search and includes, `-E` operand handling, sandbox I/O restrictions and GNU option aliases.
+- Development `patch` adds normal diffs, whitespace matching, conditional output, direction controls, CRLF handling, reject formats and empty-file removal.
+- Development `make` adds include paths, early definitions, environment precedence, directory messages, question mode, old-file assumptions and recipe error handling.
+- Development `tree` reads path lists and tab-indented trees, writes XML and output files, and supports custom branches and HTML fragments.
+- Development `install` adds content comparison, copy diagnostics and symbolic permissions. `chmod` accepts mixed octal and symbolic assignments.
+- Development `sed` adds `--posix`, `--debug`, stepped addresses, relative ranges and ASCII case conversion in replacements.
+- Published `cli/core@0.11.63` and 74 command updates, including `find@0.2.35`.
+  The other 30 published commands keep their previous versions. `timeout` remains local-only.
+- `sort` and `xxd` declare the core APIs required by their standalone builds.
+- `mv`, `curl` and `tar` protect source data from conflicting move, transfer and index paths.
+- `grep -m` preserves regular stdin after the selected record when printing trailing context on Linux and macOS.
+
+## 2026-12-13
+
+- Development `jq` and `jqlog` reject a bare `@` when compiling a filter.
+
+- Development `find` skips later actions on an entry when its inode or mount data cannot be read.
+
+- Development `find` accepts English months, slash dates, clock times, fixed zone abbreviations and compound relative times with `-newerXt`.
+
+- Development `find` evaluates `-lname` and `-ilname` when link text is unnecessary and validates operands before reporting missing metadata.
+
+- Development `find` displays expression trees, optimizer decisions and predicate success rates with `-D tree,opt,rates`.
+
+- Development `find` supports `-inum`, `-fstype`, `-xdev`, `-mount` and `%i`, `%F`, `%D` on Linux with procfs.
+
+- Development `find` retries failed child lookups when a later test needs the entry type or metadata and reports the error once per visit.
+
+- Development `find -D` traces traversal, metadata lookups, the initial day boundary and child processes.
+
+- Development `find` formats unavailable birth times and empty link targets on ordinary files in `-printf` and `-fprintf`.
+
+- Development `find` runs `-execdir` and `-okdir` in the containing directory and batches consecutive siblings for `-execdir … {} +`.
+
+## 2026-12-08
+
+- Support `find -newerat`, `-newerct` and `-newermt` time operands and match GNU diagnostics for missing operands and unavailable birth-time selectors.
+
+- Match the SELinux-disabled GNU `find` profile for `-context` and formatted `%Z` fields.
+
+- Add GNU `find -OLEVEL` expression ordering, including its effect on vanished entries and on pure comma expressions.
+
+- Development `find` checks trailing-slash path patterns against command-line roots using the selected case sensitivity.
+
+- Development `find` implements the access, status-change and modification time directives in `-printf` and `-fprintf`, including GNU format warnings.
+
+- Development `find` adds `-regex`, `-iregex` and positional `-regextype` with GNU syntax and byte/UTF-8 matching.
+
+- Development `find` implements `-ok` confirmation and matches GNU diagnostics for `-exec` command terminators and conflicting `-delete` and `-prune`.
+
+- Development `find -daystart` uses the local midnight boundary for subsequent time predicates.
+
+- Development `find` implements `-warn` and `-nowarn` and checks the decimal grammar and range for `-mindepth` and `-maxdepth`.
+
+- Development `find` supports `-ignore_readdir_race` and `-noignore_readdir_race` and observes metadata changes made by earlier actions on listed files.
+
+- Development `find -samefile` compares filesystem identities, including hard links, and honors the selected link mode for its reference file.
+
+- Development `find` supports `-H`, `-L`, `-follow` and the `%Y` target type. Traversal preserves directory enumeration order and diagnoses ancestor cycles.
+
+- Development `find -type` and `-xtype` accept comma-separated file types and diagnose invalid or repeated entries. Failed deletions report the path and filesystem reason.
+
+- Development `find` supports comma-separated expressions, `-P` and `-noleaf`, and prints matching entries when `-quit` is skipped and no output action is present.
+
+- Development `find` reads NUL-separated starting points with `-files0-from` and writes matches to named files with `-fprint`, `-fprint0` and `-fprintf`.
+
+- Development `column -C` defines individual columns, including width hints, formatting attributes and JSON types.
+- Development `column` supports width-dependent truncation, wrapping, outlier selection and full-width padding in text tables.
+- Development `column` renders ID-based trees in text and JSON and repeats flat table headings at page boundaries.
+- Development `column` supports named text and JSON tables, column selection and alignment, limits on field splitting and preservation of blank lines.
+- Development `strings` expands nested Binutils response files with quoted arguments and line continuations.
+- Development `tar --hard-dereference` stores the contents of each hard-linked or repeated input file.
+
 ## 2026-12-06
 
 - Development tooling adds manual all-module and single-module Mooncakes publication with exact-version skipping and `cli/core` first.
+
+- CI attributes case and option inventory changes to their commands and can reuse a verified comparison baseline on subsequent PR pushes. Fixture setup reuses binary inputs and fixed-time operations across independent work directories.
 
 - Development `jq --seq` reads and writes JSON text sequences, including streaming events, slurp and recovery from malformed records.
 - Development `tar -C` preserves Windows drive and UNC paths and explicit relative native paths during listing and extraction.

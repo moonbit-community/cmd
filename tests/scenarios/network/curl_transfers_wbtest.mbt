@@ -140,7 +140,7 @@ test "transfer replay preserves nested file bytes and requires complete snapshot
 ///|
 async test "cancelled transfer replay retains candidate wire after observers stop" {
   let work = @fs.tmpdir(prefix="mooncmd-replay-cancel-")
-  defer @fs.rmdir(work, recursive=true)
+  defer @fs.remove(work, recursive=true)
   let entered = Ref(false)
   let ready : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
   let executor_ready : @async.Queue[Unit] = @async.Queue(kind=Unbounded)
@@ -153,15 +153,17 @@ async test "cancelled transfer replay retains candidate wire after observers sto
         .to_owned()
       let connection = @socket.Tcp::connect(@socket.Addr::parse(authority))
       defer connection.close()
-      connection.write(
+      @io.Utf8Writer(connection).write(
         "CONNECT retry.example:80 HTTP/1.1\r\nHost: " + authority + "\r\n\r\n",
       )
       assert_eq(
-        connection.read_until("\r\n"),
-        Some("HTTP/1.1 200 Connection Established"),
+        connection.read_until(b"\r\n"),
+        Some(b"HTTP/1.1 200 Connection Established"),
       )
-      assert_eq(connection.read_until("\r\n"), Some(""))
-      connection.write("GET /retry HTTP/1.1\r\nHost: retry.example\r\n\r\n")
+      assert_eq(connection.read_until(b"\r\n"), Some(b""))
+      @io.Utf8Writer(connection).write(
+        "GET /retry HTTP/1.1\r\nHost: retry.example\r\n\r\n",
+      )
       entered.val = true
       executor_ready.put(())
       hold.get()
@@ -197,7 +199,7 @@ async test "cancelled transfer replay retains candidate wire after observers sto
   assert_true(entered.val)
   let evidence = work + "/budget-expired-complete-503-without-fail.evidence"
   let path = evidence + "/phase-0.wire.json"
-  let bytes = @fs.read_file(path).binary()
+  let bytes = @fs.read_binary(path)
   let wire = transfer_object(@json.parse(@utf8.decode(bytes)))
   assert_eq(transfer_array(wire["candidate"]).length(), 1)
   assert_eq(transfer_array(wire["candidate_connect"]).length(), 1)
@@ -216,17 +218,17 @@ async test "cancelled transfer replay retains candidate wire after observers sto
   let ends = names.filter(name => name.has_suffix(".invocation-end.json"))
   assert_eq(ends.length(), 1)
   assert_true(
-    @json.parse(@fs.read_file(evidence + "/" + ends[0]).text())
+    @json.parse(@fs.read_text(evidence + "/" + ends[0]))
     is { "returned": false, .. },
   )
   @async.sleep(50)
-  assert_eq(@fs.read_file(path).binary(), bytes)
+  assert_eq(@fs.read_binary(path), bytes)
 }
 
 ///|
 async test "cancellation after transfer return preserves execution before quiescence" {
   let work = @fs.tmpdir(prefix="mooncmd-returned-replay-")
-  defer @fs.rmdir(work, recursive=true)
+  defer @fs.remove(work, recursive=true)
   let connections : Array[@socket.Tcp] = []
   defer (for connection in connections {
     connection.close()
@@ -240,14 +242,14 @@ async test "cancellation after transfer return preserves execution before quiesc
         .to_owned()
       let connection = @socket.Tcp::connect(@socket.Addr::parse(authority))
       connections.push(connection)
-      connection.write(
+      @io.Utf8Writer(connection).write(
         "CONNECT retry.example:80 HTTP/1.1\r\nHost: " + authority + "\r\n\r\n",
       )
       assert_eq(
-        connection.read_until("\r\n"),
-        Some("HTTP/1.1 200 Connection Established"),
+        connection.read_until(b"\r\n"),
+        Some(b"HTTP/1.1 200 Connection Established"),
       )
-      assert_eq(connection.read_until("\r\n"), Some(""))
+      assert_eq(connection.read_until(b"\r\n"), Some(b""))
       // Keep the tunnel open without a request, so the observer cannot finish.
       ready.put(())
       {
@@ -263,8 +265,6 @@ async test "cancellation after transfer return preserves execution before quiesc
         source_version: "returned-fixture",
         program: "returned-fixture",
         args: ["url"],
-        infrastructure_error: None,
-        retain_identity: true,
       }
     },
   }
@@ -291,17 +291,17 @@ async test "cancellation after transfer return preserves execution before quiesc
       }
     })
   })
-  let wire = @json.parse(@fs.read_file(evidence + "/phase-0.wire.json").text())
+  let wire = @json.parse(@fs.read_text(evidence + "/phase-0.wire.json"))
   assert_true(
     wire is { "candidate_returned": true, "observer_quiesced": true, .. },
   )
   assert_true(
-    @json.parse(@fs.read_file(evidence + "/call-1.invocation-end.json").text())
+    @json.parse(@fs.read_text(evidence + "/call-1.invocation-end.json"))
     is { "returned": true, .. },
   )
   assert_eq(
-    @fs.read_file(evidence + "/call-1.stdout.bin").binary(),
+    @fs.read_binary(evidence + "/call-1.stdout.bin"),
     b"returned\x00\xff",
   )
-  assert_eq(@fs.read_file(evidence + "/call-1.status.txt").text(), "18")
+  assert_eq(@fs.read_text(evidence + "/call-1.status.txt"), "18")
 }

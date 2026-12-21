@@ -3,13 +3,31 @@
 const EISDIR : Int32 = 21
 
 ///|
-pub fn mode(text : String) -> Int32 raise {
-  guard text.length() > 0 &&
-    text.length() <= 4 &&
-    text.iter().all(ch => ch >= '0' && ch <= '7') else {
-    raise Failure("invalid mode: " + text)
+pub(all) enum Output {
+  Quiet
+  Verbose
+  Debug
+}
+
+///|
+async fn Output::copy_method(self : Output, opened~ : Bool) -> Unit {
+  if self is Debug {
+    let description = if opened {
+      "copy offload: unsupported, reflink: unsupported, sparse detection: no\n"
+    } else {
+      "copy offload: unknown, reflink: unknown, sparse detection: unknown\n"
+    }
+    @stdio.stdout.text.write(description)
   }
-  @string.parse_int(text, radix=8)
+}
+
+///|
+pub(all) struct FileOptions {
+  permission : Int32
+  compare : Bool
+  output : Output
+  backup : @fsops.BackupControl
+  suffix : String
 }
 
 ///|
@@ -28,12 +46,12 @@ pub fn error_text(error : Error) -> String {
 pub async fn directory(
   path : String,
   permission : Int32,
-  set_existing~ : Bool = true,
+  existing_bits? : Int32,
   verbose~ : Bool,
 ) -> Unit {
   let parent = @fsops.dirname(path).trim_end(chars="/").to_owned()
   if !parent.is_empty() && parent != path && parent != "." {
-    directory(parent, 0o755, set_existing=false, verbose~)
+    directory(parent, 0o755, verbose~)
   }
   let quoted = @quoting.shell_name(path, force=true)
   try @fs.mkdir(path, permission~) catch {
@@ -47,15 +65,20 @@ pub async fn directory(
           )
       }
       guard kind is Directory else {
-        let reason = if set_existing {
+        let reason = if existing_bits is Some(_) {
           "File exists"
         } else {
           "Not a directory"
         }
         raise Failure("cannot create directory " + quoted + ": " + reason)
       }
-      if !set_existing {
-        return
+      guard existing_bits is Some(bits) && bits != 0 else { return }
+      if (bits & 0o1777) != 0o1777 {
+        raise Failure(
+          "cannot update " +
+          quoted +
+          ": partial directory modes require reading existing permissions",
+        )
       }
     }
     error =>
@@ -77,15 +100,128 @@ pub async fn directory(
 }
 
 ///|
+const BUFFER_SIZE : Int32 = 65536
+
+///|
+// Positioned reads keep the source ready to copy from byte zero on a mismatch.
+fn same_contents(source : @xfs.File, dest : String) -> Bool raise {
+  let other = @xfs.open(dest, mode=ReadOnly)
+  defer other.close()
+  if source.size() != other.size() {
+    return false
+  }
+  let left = FixedArray::make(BUFFER_SIZE, b'\x00')
+  let right = FixedArray::make(BUFFER_SIZE, b'\x00')
+  let a = left.unsafe_reinterpret_as_bytes()
+  let b = right.unsafe_reinterpret_as_bytes()
+  for position = 0L {
+    let count = source.read_into_at(left.mut_view(), position~)
+    if count != other.read_into_at(right.mut_view(), position~) ||
+      a[:count] != b[:count] {
+      return false
+    }
+    if count < BUFFER_SIZE {
+      return true
+    }
+    continue position + count.to_int64()
+  }
+}
+
+///|
+async fn save_destination(
+  source : String,
+  source_id : @xfs.FileIdentity,
+  dest : String,
+  backup : @fsops.BackupControl,
+  suffix : String,
+) -> String? {
+  let to = @quoting.shell_name(dest, force=true)
+  // Existing mode checks the simple name even with a numbered history.
+  if backup != NumberedBackup {
+    let simple = dest + suffix
+    let conflict = match @fsops.kind_if_exists(simple) {
+      Some(Regular) =>
+        @xfs.identity(simple) == Some(source_id) &&
+        (
+          @fsops.basename(source) == @fsops.basename(simple) ||
+          !@fsops.distinct_entries(source, simple)
+        )
+      Some(SymLink) =>
+        @xfs.identity(simple, follow_symlink=false) is Some(id) &&
+        @xfs.identity(source, follow_symlink=false) == Some(id) &&
+        !@fsops.distinct_entries(source, simple)
+      _ => false
+    }
+    if conflict {
+      raise Failure(
+        "backing up " +
+        to +
+        " might destroy source;  " +
+        @quoting.shell_name(source, force=true) +
+        " not copied",
+      )
+    }
+  }
+  let selected = @fsops.select_backup(dest, backup, suffix~) catch {
+    @os_error.OsError(_, raw_code=code, ..) =>
+      raise @os_error.OsError::from_errno(code, context="cannot backup " + to)
+    error => raise error
+  }
+  guard selected is Some(saved) else { return None }
+  // Install leaves hard-linked backup names attached. Exclusive creation
+  // reports the collision, unlike ln and mv which need a vacant name.
+  @fs.rename(dest, saved.path, replace=saved.replace) catch {
+    @os_error.OsError(NotFound, ..) => return None
+    @os_error.OsError(_, ..) as error =>
+      raise error.wrap_context(_ => "cannot backup " + to)
+    error => raise error
+  }
+  Some(saved.path)
+}
+
+///|
+async fn restore_destination(
+  path : String,
+  dest : String,
+  created~ : Bool,
+  verbose~ : Bool,
+) -> Unit {
+  let to = @quoting.shell_name(dest, force=true)
+  @fs.rename(path, dest, replace=created) catch {
+    // A backup rename between two hard links was already a no-op.
+    @os_error.OsError(AlreadyExists, ..) if @xfs.identity(
+        path,
+        follow_symlink=false,
+      )
+      is Some(id) &&
+      @xfs.identity(dest, follow_symlink=false) == Some(id) => ()
+    error =>
+      raise Failure(
+        "cannot un-backup " +
+        to +
+        ": " +
+        error_text(error) +
+        " (backup " +
+        @quoting.shell_name(path, force=true) +
+        ")",
+      )
+  }
+  if verbose {
+    @stdio.stdout.text.write(
+      @quoting.shell_name(path, force=true) + " -> " + to + " (unbackup)\n",
+    )
+  }
+}
+
+///|
 pub async fn file(
   source : String,
   dest : String,
-  permission : Int32,
-  verbose~ : Bool,
-  backup~ : @fsops.BackupControl,
-  suffix~ : String,
+  options : FileOptions,
   installed? : Map[String, @xfs.FileIdentity],
 ) -> Unit {
+  let { permission, compare, output, backup, suffix, } = options
+  let verbose = !(output is Quiet)
   let from = @quoting.shell_name(source, force=true)
   let to = @quoting.shell_name(dest, force=true)
   let kind = @fs.kind(source) catch {
@@ -110,6 +246,21 @@ pub async fn file(
     @os_error.OsError(NotFound, ..) => None
     error => raise Failure("cannot stat " + to + ": " + error_text(error))
   }
+  if compare && existing == Some(Regular) {
+    let equal = same_contents(input, dest) catch {
+      error =>
+        raise Failure(
+          "cannot compare " + from + " and " + to + ": " + error_text(error),
+        )
+    }
+    if equal {
+      raise Failure(
+        "cannot compare " +
+        to +
+        ": reading permissions and ownership is unavailable",
+      )
+    }
+  }
   let saved = match existing {
     None => None
     Some(Directory) if backup == NoBackup =>
@@ -120,6 +271,7 @@ pub async fn file(
       if verbose {
         @stdio.stdout.text.write(from + " -> " + to + "\n")
       }
+      output.copy_method(opened=false)
       raise Failure("cannot create regular file " + to + ": Is a directory")
     }
     Some(kind) if kind is (Regular | SymLink) || backup != NoBackup => {
@@ -157,55 +309,16 @@ pub async fn file(
         }
         None
       } else {
-        if backup != NumberedBackup &&
-          @fsops.basename(source) == @fsops.basename(dest) + suffix &&
-          (@xfs.identity(dest + suffix) catch { @xfs.IOError(_) => None }) ==
-          Some(source_id) {
-          raise Failure(
-            "backing up " +
-            to +
-            " might destroy source;  " +
-            from +
-            " not copied",
-          )
-        }
-        @fsops.backup_destination(dest, backup, suffix~) catch {
-          @backup_error.OSError(_) as error if error.is_ENOENT() => None
-          @backup_error.OSError(code, ..) =>
-            raise @os_error.OsError::from_errno(
-              code,
-              context="cannot backup " + to,
-            )
-          error =>
-            raise Failure("cannot backup " + to + ": " + error_text(error))
-        }
+        save_destination(source, source_id, dest, backup, suffix)
       }
     }
     Some(_) => raise Failure("unsupported existing destination: " + dest)
   }
   {
+    let mut created = false
     errdefer @async.protect_from_cancel(() => {
       if saved is Some(path) {
-        @fs.rename(path, dest, replace=true) catch {
-          error =>
-            raise Failure(
-              "cannot un-backup " +
-              to +
-              ": " +
-              error_text(error) +
-              " (backup " +
-              @quoting.shell_name(path, force=true) +
-              ")",
-            )
-        }
-        if verbose {
-          @stdio.stdout.text.write(
-            @quoting.shell_name(path, force=true) +
-            " -> " +
-            to +
-            " (unbackup)\n",
-          )
-        }
+        restore_destination(path, dest, created~, verbose~)
       }
     })
     if verbose {
@@ -222,6 +335,7 @@ pub async fn file(
       permission=0o600,
     ) catch {
       error => {
+        output.copy_method(opened=false)
         let reason = match error {
           @os_error.OsError(_, raw_code=EISDIR, ..) if dest.has_suffix("/") =>
             "Not a directory"
@@ -230,13 +344,15 @@ pub async fn file(
         raise Failure("cannot create regular file " + to + ": " + reason)
       }
     }
+    created = true
     defer out.close()
-    let buffer = FixedArray::make(65536, b'\x00')
+    let buffer = FixedArray::make(BUFFER_SIZE, b'\x00')
     let bytes = buffer.unsafe_reinterpret_as_bytes()
     while input.read_into(buffer.mut_view()) is count && count > 0 {
       out.write(bytes[:count])
     }
   }
+  output.copy_method(opened=true)
   if installed is Some(seen) &&
     @xfs.identity(dest, follow_symlink=false) is Some(id) {
     seen[dest] = id

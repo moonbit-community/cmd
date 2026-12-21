@@ -23,7 +23,7 @@ async fn copy_recipe_range(
   let mut offset = 0L
   while offset < length {
     let count = (length - offset).min(65536L).to_int()
-    output.write(input.read_exactly_at(count, position=start + offset))
+    output.write(input.at(start + offset).read_exactly(count))
     offset += count.to_int64()
   }
 }
@@ -33,16 +33,13 @@ async fn copy_recipe_range(
 // comm inputs have declared overlap/duplicate regimes rather than self-input.
 async fn prepare_benchmark_recipe(
   workload : FunctionalWorkload,
-  prepared : PreparedCorpus?,
+  prepared : PreparedCorpus,
   root : String,
-  oracle~ : String = "",
-  environment~ : Map[String, String] = Map([]),
-  timeout_ms~ : Int32 = 120000,
+  oracle~ : String,
+  environment~ : Map[String, String],
+  timeout_ms~ : Int32,
 ) -> Unit {
   guard benchmark_file_recipe(workload.recipe) else { return }
-  guard prepared is Some(prepared) else {
-    fail("file-mode benchmark requires a declared input corpus")
-  }
   let recipe = workload.recipe.unwrap()
   if recipe == "real-file-pair" || recipe == "real-patch-pair" {
     guard workload.other_source is Some(other) else {
@@ -52,7 +49,7 @@ async fn prepare_benchmark_recipe(
       .dirname()
       .join(Path("natural-" + other.sha256 + ".bin"))
       .to_string()
-    assert_eq(benchmark_file_sha256(secondary), other.sha256)
+    assert_eq(@harness.sha256_file(secondary), other.sha256)
     let left = @fs.create(root + "/left")
     copy_recipe_range(prepared.source, left, 0L, @fs.file_size(prepared.source))
     left.close()
@@ -91,8 +88,8 @@ async fn prepare_benchmark_recipe(
       } else {
         "distinct complete copies of declared genuine sources; no generated edits"
       },
-      "left_sha256": benchmark_file_sha256(root + "/left"),
-      "right_sha256": benchmark_file_sha256(root + "/right"),
+      "left_sha256": @harness.sha256_file(root + "/left"),
+      "right_sha256": @harness.sha256_file(root + "/right"),
     })
     return
   }

@@ -263,14 +263,15 @@ async fn network_cookie_security_scenario(
     let target = Ref("/inspect")
     let requests : Array[String] = []
     group.spawn_bg(no_wait=true, () => {
-      server.run_forever((connection, _) => {
-        guard connection.read_until("\r\n") is Some(start) else {
+      server.run_forever(connection => {
+        let input = @io.Utf8Reader(connection)
+        guard input.read_until("\r\n") is Some(start) else {
           fail("missing request line")
         }
         let wire = StringBuilder()
         wire.write_string(start + "\r\n")
         let cookies : Array[String] = []
-        while connection.read_until("\r\n") is Some(line) && line != "" {
+        while input.read_until("\r\n") is Some(line) && line != "" {
           wire.write_string(line + "\r\n")
           if line.to_lower().has_prefix("cookie:") {
             cookies.push(line[7:].trim_start(chars=" \t").to_owned())
@@ -278,7 +279,7 @@ async fn network_cookie_security_scenario(
         }
         requests.push(wire.to_string())
         if start.contains("/set ") {
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 302 Found\r\nLocation: " +
             target.val +
             "\r\n" +
@@ -287,7 +288,7 @@ async fn network_cookie_security_scenario(
           )
         } else {
           let body = "cookie=" + cookies.join("; ") + "\n"
-          connection.write(
+          @io.Utf8Writer(connection).write(
             "HTTP/1.1 200 OK\r\nContent-Length: \{body.length()}\r\nConnection: close\r\n\r\n" +
             body,
           )
@@ -298,17 +299,17 @@ async fn network_cookie_security_scenario(
       let directory = work + "/cookie-security-" + fixture.label
       @fs.mkdir(directory)
       let jar = "# Netscape HTTP Cookie File\n" + fixture.input
-      @fs.write_file(directory + "/input.jar", jar)
+      @fs.write_text(directory + "/input.jar", jar)
       if oracle_image is Some(_) {
         @fs.mkdir(directory + "/oracle")
-        @fs.write_file(directory + "/oracle/input.jar", jar)
+        @fs.write_text(directory + "/oracle/input.jar", jar)
       }
       fields.val = fixture.fields
       target.val = fixture.target
       requests.clear()
       let candidate : Array[String] = []
       defer @async.protect_from_cancel(() => {
-        @fs.write_file(
+        @fs.write_text(
           directory + "/requests.wire.json",
           @json.to_json({ "candidate": candidate, "oracle": requests }).stringify(
             indent=2,
@@ -337,7 +338,10 @@ async fn network_cookie_security_scenario(
           },
           "-c",
           directory + "/saved.jar",
-          "http://" + fixture.host + ":\{server.addr.port()}" + fixture.source,
+          "http://" +
+          fixture.host +
+          ":\{server.local_addr().port}" +
+          fixture.source,
         ],
         stdin=if fixture.label == "jar-stdin" { @utf8.encode(jar) } else { b"" },
         oracle_image?,
@@ -354,18 +358,18 @@ async fn network_cookie_security_scenario(
         },
         msg=fixture.label,
       )
-      let rows = cookie_rows(@fs.read_file(directory + "/saved.jar").text())
+      let rows = cookie_rows(@fs.read_text(directory + "/saved.jar"))
       let expected = fixture.rows.copy()
       expected.sort_by((left, right) => left.lexical_compare(right))
       assert_eq(rows, expected, msg=fixture.label)
-      assert_eq(@fs.read_file(directory + "/input.jar").text(), jar)
+      assert_eq(@fs.read_text(directory + "/input.jar"), jar)
       if oracle_image is Some(_) {
         assert_eq(
-          cookie_rows(@fs.read_file(directory + "/oracle/saved.jar").text()),
+          cookie_rows(@fs.read_text(directory + "/oracle/saved.jar")),
           expected,
           msg="oracle " + fixture.label,
         )
-        assert_eq(@fs.read_file(directory + "/oracle/input.jar").text(), jar)
+        assert_eq(@fs.read_text(directory + "/oracle/input.jar"), jar)
       }
       if oracle_image is None {
         @harness.assert_observation(
@@ -402,7 +406,7 @@ async fn network_cookie_security_scenario(
       requests.clear()
       let candidate : Array[String] = []
       defer @async.protect_from_cancel(() => {
-        @fs.write_file(
+        @fs.write_text(
           work + "/wget-" + label + ".wire.json",
           @json.to_json({ "candidate": candidate, "oracle": requests }).stringify(
             indent=2,
@@ -421,7 +425,7 @@ async fn network_cookie_security_scenario(
         observing,
         work,
         "wget",
-        ["-qO-", "-t1", "http://127.0.0.1:\{server.addr.port()}/set"],
+        ["-qO-", "-t1", "http://127.0.0.1:\{server.local_addr().port}/set"],
         oracle_image?,
         oracle_failures=failures,
       )

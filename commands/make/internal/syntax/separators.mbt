@@ -3,37 +3,32 @@ pub fn split_rule_separator(
   text : String,
   separator : Char,
 ) -> (String, String)? {
-  let chars = text.iter().collect()
   let closes : Array[Char] = []
-  let mut index = 0
-  while index < chars.length() {
-    if chars[index] == '\\' {
-      index += 2
+  let mut offset = 0
+  let mut skip = false
+  for ch in text {
+    let start = offset
+    offset += ch.utf16_len()
+    if skip {
+      skip = false
       continue
     }
-    if chars[index] == '#' && closes.is_empty() {
+    if ch == '\\' {
+      skip = true
+    } else if ch == '#' && closes.is_empty() {
       return None
-    }
-    if chars[index] == '$' && chars.get(index + 1) is Some('(' | '{' as open) {
+    } else if ch == '$' && text.get_char(offset) is Some('(' | '{' as open) {
       closes.push(if open == '(' { ')' } else { '}' })
-      index += 2
-      continue
-    }
-    if closes.last() == Some(')') && chars[index] == '(' {
+      skip = true
+    } else if closes.last() == Some(')') && ch == '(' {
       closes.push(')')
-    } else if closes.last() == Some('}') && chars[index] == '{' {
+    } else if closes.last() == Some('}') && ch == '{' {
       closes.push('}')
-    } else if closes.last() == Some(chars[index]) {
+    } else if closes.last() == Some(ch) {
       ignore(closes.pop())
-    } else if chars[index] == separator && closes.is_empty() {
-      return Some(
-        (
-          String::from_array(chars[:index]),
-          String::from_array(chars[index + 1:]),
-        ),
-      )
+    } else if ch == separator && closes.is_empty() {
+      return Some((text[:start].to_owned(), text[offset:].to_owned()))
     }
-    index += 1
   }
   None
 }

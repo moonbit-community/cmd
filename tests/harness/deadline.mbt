@@ -18,13 +18,13 @@ pub async fn run_with_deadline(
   extra_env~ : Map[String, String] = Map([]),
   inherit_env~ : Bool = true,
   read_stream~ : async (@process.ReadFromProcess) -> Bytes? = reader => {
-    reader.read_some()
+    reader.read()
   },
 ) -> TimedRun {
   let stdout_buffer = @buffer.Buffer()
   let stderr_buffer = @buffer.Buffer()
-  let exit_status = Ref(-1)
-  let cleanup_error : Ref[String?] = Ref(None)
+  let mut exit_status = -1
+  let mut cleanup_error : String? = None
   // Keep handles alive until the task group has finished cancelling pending
   // IO. Closing them from the group's body races Windows IO completion.
   let (input, writer) = @process.write_to_process()
@@ -45,59 +45,60 @@ pub async fn run_with_deadline(
         cwd?=cwd.map(value => value[:]),
         extra_env~,
         inherit_env~,
-        no_wait=true,
         no_console_window=true,
         cancel_handler=@process.hard_cancel(),
       )
+      // The group waits for its child and both readers. On timeout the
+      // process task handles cancellation and reaps the child before defers.
       group.add_defer(() => {
-        writer.close()
-        child.cancel()
-        @async.protect_from_cancel(() => {
-          exit_status.val = child.wait() catch {
-            error => {
-              cleanup_error.val = Some(error.to_string())
-              -1
-            }
+        exit_status = @async.protect_from_cancel(() => child.wait()) catch {
+          error => {
+            cleanup_error = Some(error.to_string())
+            -1
           }
-        })
-        reader_out.close()
-        reader_err.close()
-      })
-      let out_task = group.spawn(() => {
-        while read_stream(reader_out) is Some(bytes) {
-          stdout_buffer.write_bytesview(bytes)
         }
       })
-      let err_task = group.spawn(() => {
-        while read_stream(reader_err) is Some(bytes) {
-          stderr_buffer.write_bytesview(bytes)
+      let drain = async fn(reader, buffer : @buffer.Buffer) {
+        while read_stream(reader) is Some(bytes) {
+          buffer.write_bytesview(bytes)
         }
-      })
-      let input_task = group.spawn(() => {
+      }
+      group.spawn_bg(() => drain(reader_out, stdout_buffer))
+      group.spawn_bg(() => drain(reader_err, stderr_buffer))
+      group.spawn_bg(() => {
         defer writer.close()
         writer.write(stdin) catch {
           error =>
             match (@async.platform, error) {
-              (Linux | MacOS, @os_error.OSError(32, ..)) => ()
-              (Windows, @os_error.OSError(109, ..)) => ()
-              (_, @io.PipeClosed) => ()
+              (
+                Linux
+                | MacOS,
+                @io.WriterError::TransportError(
+                  @os_error.OsError(_, raw_code=32, ..),
+                  ..
+                ),
+              ) => ()
+              (
+                Windows,
+                @io.WriterError::TransportError(
+                  @os_error.OsError(_, raw_code=109, ..),
+                  ..
+                ),
+              ) => ()
+              (_, @io.WriterError::TransportError(@io.PipeClosed, ..)) => ()
               _ => raise error
             }
         }
       })
-      exit_status.val = child.wait()
-      input_task.wait()
-      out_task.wait()
-      err_task.wait()
     })
   })
   {
     output: {
-      status: exit_status.val,
+      status: exit_status,
       stdout: stdout_buffer.to_bytes(),
       stderr: stderr_buffer.to_bytes(),
     },
     timed_out: finished is None,
-    cleanup_error: cleanup_error.val,
+    cleanup_error,
   }
 }

@@ -3,7 +3,7 @@
 /// Leave attached and separate option values intact, particularly -e and -f.
 fn context_args(
   args : ArrayView[String],
-  specs : Array[@cli.OptionSpec],
+  specs : Array[@args.OptionSpec],
 ) -> Array[String] {
   let result : Array[String] = []
   let mut index = 0

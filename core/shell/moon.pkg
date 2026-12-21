@@ -2,18 +2,23 @@ import {
   "moonbitlang/core/debug",
   "cli/core/process" @child_process,
   "cli/core/numfmt",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/io",
-  "moonbitlang/async/os_error",
+  "cli/core/fswalk",
+  "moonbitlang/x/fs" @identity,
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/process" @async_process,
-  "moonbitlang/core/async/os_error" @process_error,
-  "moonbitlang/core/async/io" @binary,
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"
+
+import {
+  "cli/core/stream",
+} for "wbtest"

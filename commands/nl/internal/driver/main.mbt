@@ -1,84 +1,62 @@
 ///|
-fn pad_left(text : String, width : Int32, fill~ : Char = ' ') -> String {
-  let sb = StringBuilder()
-  for _ in 0..<(width - text.length()) {
-    sb.write_char(fill)
+fn parse_style(
+  parsed : @args.ParsedArgs,
+  section : String,
+  default_style : String,
+) -> Style raise Failure {
+  let styles = parsed.values(section + "-numbering")
+  let mut style = Never
+  for text in (if styles.is_empty() { [default_style] } else { styles }) {
+    style = match text {
+      ['a', ..] => All
+      ['t', ..] => Nonempty
+      ['n', ..] => Never
+      ['p', .. pattern] => {
+        let regex = @bytere.compile_posix(
+          pattern.to_owned(),
+          gnu_extensions=true,
+        ) catch {
+          error => raise Failure(error.gnu_message())
+        }
+        Matching(regex.record_matcher())
+      }
+      _ =>
+        raise Failure(
+          "invalid \{section} numbering style: '\{text}'\nTry 'nl --help' for more information.",
+        )
+    }
   }
-  sb.write_string(text)
-  sb.to_string()
+  style
 }
 
 ///|
 fn format_number(number : Int32, width : Int32, format : String) -> String {
   let text = number.to_string()
+  let padding = (width - text.length()).max(0)
   match format {
-    "ln" => text + " ".repeat((width - text.length()).max(0))
-    "rz" if text.has_prefix("-") =>
-      "-" + pad_left(text[1:].to_owned(), width - 1, fill='0')
-    "rz" => pad_left(text, width, fill='0')
-    _ => pad_left(text, width)
+    "ln" => text + " ".repeat(padding)
+    "rz" if number < 0 => "-" + "0".repeat(padding) + text[1:].to_owned()
+    "rz" => "0".repeat(padding) + text
+    _ => " ".repeat(padding) + text
   }
-}
-
-///|
-fn spaces(width : Int32) -> String {
-  let sb = StringBuilder()
-  for _ in 0..<width {
-    sb.write_char(' ')
-  }
-  sb.to_string()
 }
 
 ///|
 // Deferred output remains cancellable if the downstream writer stalls.
 #warnings("-cancellable_defer")
-async fn process_reader(
+async fn Numbering::process(
+  self : Numbering,
   reader : &@io.BinaryReader,
-  header_style : String,
-  body_style : String,
-  footer_style : String,
-  width : Int32,
-  separator : String,
-  number : Ref[Int32],
-  starting_number : Int32,
-  increment : Int32,
-  number_format : String,
-  join_blank_lines : Int32,
-  no_renumber : Bool,
-  section_delimiter : String,
-  section : Ref[Int32],
-  blank_run : Ref[Int32],
   writer~ : &@io.BinaryWriter = @stdio.stdout,
 ) -> Unit {
   let output = @stream.BlockWriter::from_binary(writer)
   defer output.flush()
   let scanner = @stream.RecordReader::from_binary(reader)
-  let state : Numbering = {
-    header_style,
-    body_style,
-    footer_style,
-    width,
-    separator,
-    number,
-    starting_number,
-    increment,
-    number_format,
-    join_blank_lines,
-    no_renumber,
-    section,
-    blank_run,
-    markers: [
-      @utf8.encode(section_delimiter.repeat(3)),
-      @utf8.encode(section_delimiter.repeat(2)),
-      @utf8.encode(section_delimiter),
-    ],
-    blank_prefix: None,
-  }
   while scanner.next_batch() is Some(batch) {
-    while state.buffer_batch(batch, output) is Some((record, numbered)) {
+    while self.buffer_batch(batch, output) is Some((record, numbered)) {
       output.write_slice(record, 0, record.length())
       if numbered {
-        number.val += increment
+        self.number += self.increment
       }
     }
   }
@@ -86,15 +64,14 @@ async fn process_reader(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("nl \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("nl: \{message}: '\{option}'\n")
+  let parsed = @args.parse(argv, option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("nl", error))
       @env.exit(1)
       return
     }
@@ -103,26 +80,13 @@ pub async fn run_main() -> Unit {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  let body_style = parsed
-    .last_value("body-numbering")
-    .unwrap_or(DEFAULT_BODY_NUMBERING)
-  let header_style = parsed
-    .last_value("header-numbering")
-    .unwrap_or(DEFAULT_HEADER_NUMBERING)
-  let footer_style = parsed
-    .last_value("footer-numbering")
-    .unwrap_or(DEFAULT_FOOTER_NUMBERING)
-  for
-    entry in [
-      ("body", body_style),
-      ("header", header_style),
-      ("footer", footer_style),
-    ] {
-    let (label, style) = entry
-    if !(style is ("a" | "t" | "n")) {
-      @stdio.stderr.text.write(
-        "nl: invalid \{label} numbering style: '\{style}'\n",
-      )
+  let (header_style, body_style, footer_style) = (
+    parse_style(parsed, "header", DEFAULT_HEADER_NUMBERING),
+    parse_style(parsed, "body", DEFAULT_BODY_NUMBERING),
+    parse_style(parsed, "footer", DEFAULT_FOOTER_NUMBERING),
+  ) catch {
+    Failure(message) => {
+      @stdio.stderr.text.write("nl: \{message}\n")
       @env.exit(1)
       return
     }
@@ -130,15 +94,7 @@ pub async fn run_main() -> Unit {
   let width_text = parsed
     .last_value("number-width")
     .unwrap_or(DEFAULT_NUMBER_WIDTH)
-  let width = @string.parse_int(width_text) catch {
-    _ => {
-      @stdio.stderr.text.write(
-        "nl: invalid line number field width: '\{width_text}'\n",
-      )
-      @env.exit(1)
-      return
-    }
-  }
+  let width = @string.parse_int(width_text) catch { _ => 0 }
   if width < 1 {
     @stdio.stderr.text.write(
       "nl: invalid line number field width: '\{width_text}'\n",
@@ -176,15 +132,7 @@ pub async fn run_main() -> Unit {
   let join_blank_text = parsed
     .last_value("join-blank-lines")
     .unwrap_or(DEFAULT_JOIN_BLANK_LINES)
-  let join_blank_lines = @string.parse_int(join_blank_text) catch {
-    _ => {
-      @stdio.stderr.text.write(
-        "nl: invalid blank-line group size: '\{join_blank_text}'\n",
-      )
-      @env.exit(1)
-      return
-    }
-  }
+  let join_blank_lines = @string.parse_int(join_blank_text) catch { _ => 0 }
   if join_blank_lines < 1 {
     @stdio.stderr.text.write(
       "nl: invalid blank-line group size: '\{join_blank_text}'\n",
@@ -209,27 +157,28 @@ pub async fn run_main() -> Unit {
   }
   let files = parsed.operands
   let sources = if files.is_empty() { ["-"] } else { files }
-  let number = Ref(starting_number)
-  let section = Ref(1)
-  let blank_run = Ref(0)
-  let no_renumber = parsed.contains("no-renumber")
+  let state = Numbering::new(
+    header_style,
+    body_style,
+    footer_style,
+    section_delimiter,
+    width~,
+    separator~,
+    starting_number~,
+    increment~,
+    number_format~,
+    join_blank_lines~,
+    no_renumber=parsed.contains("no-renumber"),
+  )
   let mut failed = false
   for path in sources {
     try {
       if path == "-" {
-        process_reader(
-          @stdio.stdin, header_style, body_style, footer_style, width, separator,
-          number, starting_number, increment, number_format, join_blank_lines, no_renumber,
-          section_delimiter, section, blank_run,
-        )
+        state.process(@stdio.stdin)
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         defer file.close()
-        process_reader(
-          file, header_style, body_style, footer_style, width, separator, number,
-          starting_number, increment, number_format, join_blank_lines, no_renumber,
-          section_delimiter, section, blank_run,
-        )
+        state.process(file)
       }
     } catch {
       err => {

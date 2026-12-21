@@ -1,6 +1,6 @@
 name = "cli/ps"
 
-version = "0.1.1"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -12,8 +12,8 @@ keywords = [ "command-line", "moonx", "wasm" ]
 
 preferred_target = "wasm"
 
-description = "Print the command name of a selected Linux process."
+description = "Select and format Linux processes and threads."
 
 import {
-  "cli/core@0.11.10",
+  "cli/core@0.11.94",
 }

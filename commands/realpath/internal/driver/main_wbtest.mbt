@@ -1,11 +1,6 @@
 ///|
 test "realpath options parse existing and zero modes" {
-  let parsed = @cli.parse(["-ez", "--", "one", "two"], [
-    @cli.flag("canonicalize-existing", short='e'),
-    @cli.flag("zero", short='z'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-  ])
+  let parsed = @args.parse(["-ez", "--", "one", "two"], option_specs())
   assert_true(parsed.contains("canonicalize-existing"))
   assert_true(parsed.contains("zero"))
   assert_false(parsed.contains("help"))
@@ -16,13 +11,12 @@ test "realpath options parse existing and zero modes" {
 ///|
 async test "realpath resolves an existing file and rejects a missing path" {
   let root = @fs.tmpdir(prefix="mooncmd-realpath")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer @fs.remove(root, recursive=true)
   let file_path = root + "/entry"
-  let file = @fs.open(file_path, mode=WriteOnly, create_mode=CreateNew)
-  file.close()
+  @fs.write_binary(file_path, b"")
   let expected = @fs.realpath(file_path)
-  assert_eq(@pathresolve.resolve_path(file_path, Existing, false), expected)
-  try @pathresolve.resolve_path(root + "/missing", Existing, false) catch {
+  assert_eq(resolve(file_path, Existing, Physical), expected)
+  try resolve(root + "/missing", Existing, Physical) catch {
     error =>
       assert_eq(@pathresolve.error_text(error), "No such file or directory")
   } noraise {

@@ -109,16 +109,15 @@ async fn printf_state_scenario(
         evidence_dir=work + "/oracle-" + name + "-lifecycle",
         stdin=b"",
       )
-      @fs.write_file(
+      @fs.write_binary(
         work + "/oracle-" + name + ".stdout.bin",
         result.output.stdout,
       )
-      @fs.write_file(
+      @fs.write_binary(
         work + "/oracle-" + name + ".stderr.bin",
         result.output.stderr,
       )
-      assert_false(result.timed_out)
-      assert_eq(result.cleanup_error, None)
+      result.require_completion(reference=true)
       assert_eq(result.output.status, 1)
       assert_eq(
         normalize_printf_warning(result.output.stdout, "printf-audit:"),

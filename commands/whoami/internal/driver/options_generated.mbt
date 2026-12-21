@@ -2,10 +2,10 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: whoami [OPTION]\nPrint the current effective user name on Linux.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: whoami [OPTION]\nPrint the current effective user name on Linux.\nUnambiguous long option abbreviations are accepted.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
-  [@cli.flag("help"), @cli.flag("version", repeatable=false)]
+fn option_specs() -> Array[@args.OptionSpec] {
+  [@args.flag("help"), @args.flag("version", repeatable=false)]
 }

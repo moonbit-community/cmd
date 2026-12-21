@@ -1,20 +1,22 @@
 # cp
 
-Copy files and directory trees to new destinations through MoonX.
+Copy files and directory trees to new destinations.
 
 ## Usage
 
 ```sh
+# Copy a regular file to a new path
 moonx cli/cp --no-preserve=mode source.txt new.txt
 
-moonx cli/cp --no-preserve=mode -R source-dir new-dir
+# Copy a directory tree
+moonx cli/cp -R --no-preserve=mode source-dir new-dir
+
+# Recreate the source path under an existing directory
+moonx cli/cp --no-preserve=mode --parents src/assets/icon.png backup/
 ```
 
-A new copy requires disabling mode preservation, for example with `--no-preserve=mode`. Comma-separated attribute lists accept unambiguous abbreviations and take effect in command-line order. Recursive copies check the source tree before creating destinations. Explicit skip modes can succeed without copying.
-
-When several sources are supplied, the last operand must resolve to an existing directory. A missing or non-directory target is reported before copying the first source.
-
-`-t DIR` copies one or more sources into an existing directory. `--strip-trailing-slashes` removes trailing separators from source operands.
+Use `--no-preserve=mode` to create files and directories without copying the
+source permission bits. Multiple sources require an existing target directory.
 
 ## Common options
 
@@ -25,31 +27,26 @@ When several sources are supplied, the last operand must resolve to an existing 
 | --- | --- |
 | `-R`, `--recursive` | Copy directory trees. |
 | `-n`, `--no-clobber` | Skip existing targets. |
-| `--update[=VALUE]` | Copy or move older sources by default. An attached MODE selects all, none, none-fail or older. |
-| `-L`, `--dereference` | Select source-link traversal. |
+| `-L`, `--dereference` | Follow symbolic links in the source tree. |
 | `-T`, `--no-target-directory` | Treat destination as a complete path. |
-| `--no-preserve VALUE` | Required for copying to a new destination. |
+| `--no-preserve VALUE` | Use --no-preserve=mode for new regular files and directories. |
 | `-v`, `--verbose` | Show copied paths. |
-| `-Z` | Use default destination labeling. |
-| `--context[=VALUE]` | Use default labeling. An attached context emits the GNU warning on a host without label support. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--remove-destination` | Unlink an existing POSIX destination before copying a regular source. |
 | `-t VALUE`, `--target-directory VALUE` | Place each source in the specified directory. |
+| `--parents` | Recreate the source path under an existing destination directory. |
+| `-s`, `--symbolic-link` | Make symbolic links to sources on POSIX. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`--strip-trailing-slashes` removes source separators when copying into a directory. For a single file destination, a trailing slash on the source still requires a directory. When a destination path contains a symbolic link followed by `..`, copies use the directory reached by following that link.
+- Ordinary in-place overwrites are unavailable. On POSIX,
+  `--remove-destination` can unlink a file or symlink before copying one
+  regular file. A failure can leave the destination missing or incomplete.
+- With `-RHu`, update checks use the nested link's own modification time.
+  Cycles and destinations inside the source tree are refused.
+- Hard-link creation and preservation are unavailable. Use `--copy-contents`
+  with care because reading a pipe or device can block indefinitely.
 
-- With `--remove-destination --no-preserve=mode`, one regular source can replace a regular destination or symbolic link on POSIX. The destination directory must remain under the caller's control. Existing aliases keep the old file. After unlinking, a source-open failure leaves the destination absent and a copy failure can leave a partial file.
-- A regular source and the same directory entry are rejected. Distinct hard-link entries may be detached. An explicit target-directory symlink is followed unless `-T` selects the link itself. Interactive, backup and recursive removal profiles are unsupported.
-- Source-link traversal must be selected explicitly where needed. Cycles and destinations inside the source are rejected.
-
-The pinned GNU build uses default labeling with `-Z` or bare `--context`. Each `--context=CTX` emits a warning and copying proceeds. Explicitly preserving a security context or extended attributes returns the pinned build's error. A host with active labeling needs a public MoonBit labeling API.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

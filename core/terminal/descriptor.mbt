@@ -8,6 +8,7 @@ fn[T] inspect_descriptor(
     raise TerminalError(2, "unsupported descriptor")
   }
   let dir = match @async.platform {
+    // Procfs provides metadata without reopening pipes or sockets.
     Linux => "/proc/self/fd/"
     MacOS => "/dev/fd/"
     _ => raise TerminalError(2, "descriptor inspection is unavailable")
@@ -30,6 +31,17 @@ fn[T] inspect_descriptor(
 /// Inspect a standard descriptor without consuming any bytes.
 pub fn descriptor_kind(fd : Int32) -> @file.FileKind raise {
   inspect_descriptor(fd, path => @file.kind(path), handle => handle.kind())
+}
+
+///|
+/// Identity of redirected input on hosts exposing inherited descriptors.
+pub fn stdin_identity() -> @file.FileIdentity? raise {
+  if @async.platform is Windows {
+    return None
+  }
+  inspect_descriptor(0, path => @file.identity(path), handle => {
+    handle.identity()
+  })
 }
 
 ///|

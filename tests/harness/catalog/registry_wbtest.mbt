@@ -26,18 +26,59 @@ test "runtime index rejects duplicate identities and invalid release selections"
     entries: [entry],
     release_commands: [command],
   }
-  assert_eq(validate(index), [])
-  assert_false(validate({ ..index, entries: [entry, entry], }).is_empty())
-  assert_false(
-    validate({ ..index, entries: [{ ..entry, aliases: [entry.behavior_id], }], }).is_empty(),
-  )
+  let owners = validate(index)
+  assert_eq(owners["old-echo"].case_id, entry.case_id)
+  let fixture : @harness.Case = @json.from_json({
+    "id": entry.case_id,
+    "command": "echo",
+    "args": [],
+    "files": [],
+    "environment": {},
+    "expected_status": 0,
+    "normalizations": [],
+    "aliases": ["old-echo"],
+  })
+  ignore(validate(index, workspace_cases=[fixture]))
+  let rejected = {
+    ..fixture,
+    expected_rejection: Some("unavailable"),
+    expected_status: 1,
+  }
+  try validate(index, workspace_cases=[rejected]) catch {
+    Failure(message) => assert_true(message.contains("expected rejection"))
+  } noraise {
+    _ => fail("rejection registered as supported")
+  }
+  for
+    entries in [
+      [],
+      [entry, entry],
+      [{ ..entry, aliases: [entry.behavior_id], }],
+      [{ ..entry, aliases: [entry.case_id], }],
+      [{ ..entry, aliases: [], }],
+      [{ ..entry, platforms: ["windows"], }],
+      [{ ..entry, source: "tests/cases/cat.json", }],
+    ] {
+    try validate({ ..index, entries, }, workspace_cases=[fixture]) catch {
+      _ => ()
+    } noraise {
+      _ => fail("invalid case binding accepted")
+    }
+  }
   for
     invalid in [
+      { ..command, case_ids: None, },
+      { ..command, case_ids: Some([]), },
+      { ..command, case_ids: Some(["echo-value", "old-echo"]), },
       { ..command, package_name: "cli/cat", },
       { ..command, case_ids: Some(["missing"]), },
       { ..command, case_ids: Some(["echo-value", "echo-value"]), },
       { ..command, supported_options: ["help", "help"], },
     ] {
-    assert_false(validate({ ..index, release_commands: [invalid], }).is_empty())
+    try validate({ ..index, release_commands: [invalid], }) catch {
+      _ => ()
+    } noraise {
+      _ => fail("invalid release command accepted")
+    }
   }
 }

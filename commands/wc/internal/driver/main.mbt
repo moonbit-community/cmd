@@ -1,7 +1,10 @@
 ///|
-priv suberror FileListError {
-  FileListError(String)
+priv suberror InputError {
+  InputError(String)
 }
+
+///|
+const READ_SIZE : Int32 = 1024 * 1024
 
 ///|
 priv struct Counts {
@@ -28,7 +31,7 @@ fn Counts::add(self : Counts, other : Counts) -> Unit {
 
 ///|
 fn is_space_byte(b : Byte) -> Bool {
-  b is (b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C)
+  b is (b' ' | b'\t'..<=b'\r')
 }
 
 ///|
@@ -48,7 +51,7 @@ async fn count_reader(
     count_utf8(reader, counts, selection, posix~)
     return counts
   }
-  let buffer = FixedArray::make(1048576, b'\x00')
+  let buffer = FixedArray::make(READ_SIZE, b'\x00')
   let data = buffer.unsafe_reinterpret_as_bytes()
   let mut in_word = false
   let mut line_width : Int64 = 0
@@ -250,9 +253,9 @@ priv enum TotalMode {
 }
 
 ///|
-fn parse_total_mode(value : String) -> TotalMode raise @cli.CliError {
+fn parse_total_mode(value : String) -> TotalMode raise @args.CliError {
   match
-    @cli.gnu_choice("--total", value, [
+    @args.gnu_choice("--total", value, [
       ["auto"],
       ["always"],
       ["only"],
@@ -289,7 +292,7 @@ async fn read_file_list(path : String) -> Array[String] {
     Some(
       @async_fs.open(path, mode=ReadOnly) catch {
         error =>
-          raise FileListError(
+          raise InputError(
             "cannot open " +
             @quoting.shell_name(path, force=true) +
             " for reading: " +
@@ -301,7 +304,7 @@ async fn read_file_list(path : String) -> Array[String] {
   defer (if file is Some(f) { f.close() })
   let reader : &@io.BinaryReader = match file {
     Some(f) if f.kind() is Directory =>
-      raise FileListError(
+      raise InputError(
         @quoting.shell_name(path, colon=true) + ": read error: Is a directory",
       )
     Some(f) => (f : &@io.BinaryReader)
@@ -309,7 +312,7 @@ async fn read_file_list(path : String) -> Array[String] {
   }
   let data = reader.read_all() catch {
     error =>
-      raise FileListError(
+      raise InputError(
         @quoting.shell_name(path, colon=true) +
         ": read error: " +
         io_reason(error),
@@ -348,7 +351,7 @@ async fn read_counted(
   selection : Selection,
   profile~ : @textwidth.Profile,
   posix~ : Bool,
-) -> (Counts?, String?) {
+) -> (Counts, String?) {
   let counts = Counts::new()
   let error = try {
     ignore(count_reader(reader, selection, counts~, profile~, posix~))
@@ -356,7 +359,7 @@ async fn read_counted(
   } catch {
     error => Some(input_error(path, error))
   }
-  (Some(counts), error)
+  (counts, error)
 }
 
 ///|
@@ -366,19 +369,19 @@ async fn count_source(
   profile~ : @textwidth.Profile,
   posix~ : Bool,
   on_open : async () -> Unit,
-) -> (Counts?, String?) {
+) -> (Counts, String?) {
   if path == "-" {
     on_open()
     read_counted(@stdio.stdin, path, selection, profile~, posix~)
   } else {
     let file = @async_fs.open(path, mode=ReadOnly) catch {
-      error => return (None, Some(input_error(path, error)))
+      error => raise InputError(input_error(path, error))
     }
     defer file.close()
     on_open()
     if file.kind() == Directory {
       (
-        Some(Counts::new()),
+        Counts::new(),
         Some(
           "wc: " + @quoting.shell_name(path, colon=true) + ": Is a directory",
         ),
@@ -395,7 +398,7 @@ pub async fn run_main() -> Unit {
   let mut mode = Auto
   let mut files_from : String? = None
   let posix = @env.get_env_var("POSIXLY_CORRECT") is Some(_)
-  let operands = @cli.scan_gnu_options(
+  let operands = @args.scan_gnu_options(
     @env.args()[1:],
     option_specs(),
     posix~,
@@ -408,7 +411,7 @@ pub async fn run_main() -> Unit {
       name == "help" || name == "version"
     },
   ) catch {
-    @cli.CliError(message~, ..) => {
+    CliError(message~, ..) => {
       @stdio.stderr.text.write(
         "wc: " + message + "\nTry 'wc --help' for more information.\n",
       )
@@ -456,7 +459,7 @@ pub async fn run_main() -> Unit {
   let files = match files_from {
     Some(path) =>
       read_file_list(path) catch {
-        FileListError(message) => {
+        InputError(message) => {
           @stdio.stderr.text.write("wc: " + message + "\n")
           @env.exit(1)
           return
@@ -517,19 +520,24 @@ pub async fn run_main() -> Unit {
       profile~,
       posix~,
       report_backend,
-    )
+    ) catch {
+      InputError(message) => {
+        @stdio.stderr.text.write(message + "\n")
+        failed = true
+        continue
+      }
+      error => raise error
+    }
     if error is Some(message) {
       @stdio.stderr.text.write(message + "\n")
       failed = true
     }
-    if counts is Some(counts) {
-      total.add(counts)
-      if !(mode is Only) {
-        let name = if implicit_stdin { None } else { Some(path) }
-        @stdio.stdout.text.write(
-          render_counts(counts, selection, name, width) + "\n",
-        )
-      }
+    total.add(counts)
+    if !(mode is Only) {
+      let name = if implicit_stdin { None } else { Some(path) }
+      @stdio.stdout.text.write(
+        render_counts(counts, selection, name, width) + "\n",
+      )
     }
   }
   if mode is (Always | Only) || (mode is Auto && files.length() > 1) {

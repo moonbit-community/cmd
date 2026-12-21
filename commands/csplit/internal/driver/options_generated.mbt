@@ -6,18 +6,18 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("prefix", short='f'),
-    @cli.option("digits", short='n'),
-    @cli.option("suffix-format", short='b'),
-    @cli.flag("suppress-matched"),
-    @cli.flag("silent", short='s'),
-    @cli.flag("quiet", short='q'),
-    @cli.flag("keep-files", short='k'),
-    @cli.flag("elide-empty-files", short='z'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.option("prefix", short='f'),
+    @args.option("digits", short='n'),
+    @args.option("suffix-format", short='b'),
+    @args.flag("suppress-matched"),
+    @args.flag("silent", short='s'),
+    @args.flag("quiet", short='q'),
+    @args.flag("keep-files", short='k'),
+    @args.flag("elide-empty-files", short='z'),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }
 

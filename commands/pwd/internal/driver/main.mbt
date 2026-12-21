@@ -1,27 +1,18 @@
 ///|
 fn valid_logical_path(path : String) -> Bool {
-  if !path.has_prefix("/") {
-    return false
-  }
-  for part in path.split("/") {
-    if part == "." || part == ".." {
-      return false
-    }
-  }
-  true
+  path.has_prefix("/") && !path.split("/").any(part => part is ("." | ".."))
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let argv = @env.args()[1:]
+  if argv is ["--version"] {
     @stdio.stdout.text.write("pwd \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("pwd: \{message}: '\{option}'\n")
+  let parsed = @args.parse(argv, option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("pwd", error))
       @env.exit(1)
       return
     }
@@ -46,9 +37,9 @@ pub async fn run_main() -> Unit {
   let selected = if logical {
     match @env.get_env_var("PWD") {
       Some(path) if valid_logical_path(path) => {
-        let resolved = @fs.realpath(path) catch { _ => "" }
-        let physical = @fs.realpath(current) catch { _ => current }
-        if resolved != "" && resolved == physical {
+        let resolved = Some(@fs.realpath(path)) catch { _ => None }
+        if resolved is Some(dir) &&
+          dir == (@fs.realpath(current) catch { _ => current }) {
           path
         } else {
           current

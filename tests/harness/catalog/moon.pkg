@@ -1,6 +1,6 @@
 import {
   "mooxCLI/cmd-tests/harness",
-  "moonbitlang/async/fs",
+  "moonbitlang/core/async/fs",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
@@ -8,5 +8,5 @@ import {
 supported_targets = "native"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"

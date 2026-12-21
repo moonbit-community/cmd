@@ -1,17 +1,22 @@
 # join
 
-Join two sorted files on a common field through MoonX.
+Join rows from two sorted files on a common field.
 
 ## Usage
 
 ```sh
+# Join on the first field
 moonx cli/join first.txt second.txt
+
+# Match the second field in each file
 moonx cli/join -j 2 first.txt second.txt
 
-moonx cli/join -t : -1 1 -2 1 first.txt second.txt
+# Match a colon-separated user ID to the first field in another file
+moonx cli/join -t : -1 3 -2 1 users.txt scores.txt
 ```
 
-Join on the first whitespace-delimited field by default. Select fields, output columns and unpaired records as needed.
+By default, match the first whitespace-separated field. Sort both inputs by the
+selected key. Repeated keys produce every matching pair.
 
 ## Common options
 
@@ -20,24 +25,22 @@ Join on the first whitespace-delimited field by default. Select fields, output c
 
 | Option | Description |
 | --- | --- |
-| `-1 VALUE`, `--field1 VALUE` | Choose each file's join field. |
-| `-2 VALUE`, `--field2 VALUE` | Choose each file's join field. |
+| `-1 VALUE`, `--field1 VALUE` | Use this field from the first file as the join key. |
+| `-2 VALUE`, `--field2 VALUE` | Use this field from the second file as the join key. |
 | `-t VALUE`, `--separator VALUE` | Set a single-byte field separator. |
 | `-a VALUE`, `--after VALUE` | Include unpaired rows from file 1 or 2. |
 | `-e VALUE`, `--empty VALUE` | Replace missing or empty fields. Default: `""`. |
 | `-o VALUE`, `--output VALUE` | Choose output fields. |
 | `-i`, `--ignore-case` | Compare keys ignoring ASCII case. |
 | `-h`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-j VALUE` | Join both files on the same field. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Inputs must be sorted by the selected join fields. C and C.UTF-8 compare bytes. With -i, GNU uppercase-byte order puts Z before [ and keeps non-ASCII bytes distinct.
+- `C` and `C.UTF-8` compare bytes. With `-i`, ASCII letters compare in
+  uppercase order and non-ASCII bytes remain distinct.
+- `--header` pairs the first rows separately from the sorted data.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -8,29 +8,34 @@ let container_starts : Ref[Int32] = Ref(0)
 let owned_oracle_invocations : Ref[Int32] = Ref(0)
 
 ///|
-pub async fn[T] spawn(
-  group : @async.TaskGroup[T],
+/// Takes ownership of the child ends. Keeping a shared end open here
+/// would prevent the parent from observing EOF or a closed pipe.
+pub async fn spawn(
+  group : @async.TaskGroup,
   program : StringView,
   args : ArrayView[String],
   extra_env? : Map[String, String],
   inherit_env? : Bool,
-  stdin? : &@process.ProcessInput,
-  stdout? : &@process.ProcessOutput,
-  stderr? : &@process.ProcessOutput,
+  stdin? : @process.SharedProcessInput,
+  stdout? : @process.SharedProcessOutput,
+  stderr? : @process.SharedProcessOutput,
   cwd? : StringView,
   no_console_window? : Bool,
   cancel_handler? : @process.CancellationHandler,
   no_wait? : Bool,
 ) -> @process.Process {
+  defer (if stdin is Some(handle) { handle.close() })
+  defer (if stdout is Some(handle) { handle.close() })
+  defer (if stderr is Some(handle) { handle.close() })
   let child = @process.spawn(
     group,
     program,
     args,
     extra_env?,
     inherit_env?,
-    stdin?,
-    stdout?,
-    stderr?,
+    stdin?=stdin.map(value => Shared(value)),
+    stdout?=stdout.map(value => Shared(value)),
+    stderr?=stderr.map(value => Shared(value)),
     cwd?,
     no_console_window?,
     cancel_handler?,

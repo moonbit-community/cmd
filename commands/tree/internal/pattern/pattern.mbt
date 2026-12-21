@@ -102,20 +102,16 @@ pub fn compile_pattern(value : String, ignore_case : Bool) -> Pattern {
 }
 
 ///|
-// The provider treats a reached malformed pattern (-1) as a positive match.
+// A reached malformed pattern returns -1. Only -P and -I accept that result.
 fn pattern_at(
   tokens : Array[PatternToken],
   name : Bytes,
   position : Int32,
   index : Int32,
   directory : Bool,
-  cache : Array[Int32],
+  cache : Map[Int32, Array[Int32]],
 ) -> Int32 {
-  let slot = position * (name.length() + 1) + index
-  if cache[slot] != 2 {
-    return cache[slot]
-  }
-  let result = if position == tokens.length() {
+  if position == tokens.length() {
     if index == name.length() {
       1
     } else {
@@ -157,11 +153,33 @@ fn pattern_at(
         }
       Star | DoubleStar => {
         let double = tokens[position] == DoubleStar
-        if double && position + 1 == tokens.length() {
-          1
-        } else {
-          let mut cursor = index
-          let mut found = pattern_at(
+        if position + 1 == tokens.length() {
+          if !double {
+            for i in index..<name.length() {
+              if name[i] == b'/' {
+                return 0
+              }
+            }
+          }
+          return 1
+        }
+        // Only stars branch. Anchored directory rules can have long
+        // literal prefixes, so allocate rows just for stars we reach.
+        let row = cache.get_or_init(position, () => {
+          Array::make(name.length() + 1, 2)
+        })
+        if row[index] != 2 {
+          return row[index]
+        }
+        let skip_separator = double &&
+          position > 0 &&
+          tokens[position - 1] == Literal(b'/') &&
+          position + 2 < tokens.length() &&
+          tokens[position + 1] == Literal(b'/')
+        let mut cursor = index
+        let mut found = 0
+        while found == 0 {
+          found = pattern_at(
             tokens,
             name,
             position + 1,
@@ -169,12 +187,10 @@ fn pattern_at(
             directory,
             cache,
           )
-          if double &&
-            found == 0 &&
-            position > 0 &&
-            tokens[position - 1] == Literal(b'/') &&
-            position + 2 < tokens.length() &&
-            tokens[position + 1] == Literal(b'/') {
+          if found != 0 || cursor == name.length() {
+            break
+          }
+          if skip_separator {
             found = pattern_at(
               tokens,
               name,
@@ -184,32 +200,23 @@ fn pattern_at(
               cache,
             )
           }
-          while found == 0 && cursor < name.length() {
-            if !double && name[cursor] == b'/' {
-              break
-            }
-            cursor += 1
-            if double {
-              while cursor < name.length() && name[cursor] != b'/' {
-                cursor += 1
-              }
-            }
-            found = pattern_at(
-              tokens,
-              name,
-              position + 1,
-              cursor,
-              directory,
-              cache,
-            )
+          // For a non-final star tree stops at the next separator after
+          // advancing, even when the star starts on a separator itself.
+          if !double && cursor > index && name[cursor] == b'/' {
+            break
           }
-          found
+          cursor += 1
+          if double {
+            while cursor < name.length() && name[cursor] != b'/' {
+              cursor += 1
+            }
+          }
         }
+        row[index] = found
+        found
       }
     }
   }
-  cache[slot] = result
-  result
 }
 
 ///|
@@ -219,23 +226,31 @@ pub fn matches_any(
   directory : Bool,
   ignore_case : Bool,
 ) -> Bool {
+  guard !patterns.is_empty() else { return false }
+  let name = match_bytes(value, ignore_case)
+  patterns.any(pattern => pattern.result(name, directory) != 0)
+}
+
+///|
+fn match_bytes(value : String, ignore_case : Bool) -> Bytes {
   let bytes = @utf8.encode(value)
-  let name = Bytes::makei(bytes.length(), index => {
-    fold_byte(bytes[index], ignore_case)
-  })
-  for pattern in patterns {
-    if pattern.invalid {
-      return true
-    }
-    for alternative in pattern.alternatives {
-      let cache = Array::make(
-        (alternative.length() + 1) * (name.length() + 1),
-        2,
-      )
-      if pattern_at(alternative, name, 0, 0, directory, cache) != 0 {
-        return true
-      }
+  if ignore_case {
+    Bytes::makei(bytes.length(), i => fold_byte(bytes[i], true))
+  } else {
+    bytes
+  }
+}
+
+///|
+fn Pattern::result(self : Pattern, name : Bytes, directory : Bool) -> Int32 {
+  if self.invalid {
+    return -1
+  }
+  for alternative in self.alternatives {
+    let result = pattern_at(alternative, name, 0, 0, directory, Map([]))
+    if result != 0 {
+      return result
     }
   }
-  false
+  0
 }

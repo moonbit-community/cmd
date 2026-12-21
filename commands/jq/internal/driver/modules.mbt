@@ -43,7 +43,7 @@ priv struct Modules {
 }
 
 ///|
-fn Modules::new(options : CliOptions) -> Modules {
+fn Modules::new(options : CliOptions) -> Modules raise @path.ResolveError {
   let home = module_home(@platform.is_windows(), @env.get_env_var)
   let origin = @path.Path(@env.args().get(0).unwrap_or("."))
     .resolve()
@@ -173,7 +173,7 @@ async fn Modules::load(self : Modules, path : String) -> Linked {
   }
   self.loading.insert(path)
   defer self.loading.remove(path)
-  let source = @fs.read_file(path).text() catch {
+  let source = @fs.read_text(path) catch {
     error => raise ModuleReadError(error.to_string())
   }
   self.sources[path] = source
@@ -244,11 +244,11 @@ async fn Modules::link(
   for body = program.body {
     match body {
       Pipe(FunctionDef(name, parameters, filter), rest) => {
-        scope = scope.set_function(name, @filter.lower(filter), parameters)
+        scope = scope.set_function(name, filter, parameters)
         exports.push((name, parameters.length()))
         continue rest
       }
-      _ => break { scope, exports, body: @filter.lower(body), }
+      _ => break { scope, exports, body, }
     }
   }
 }
@@ -284,7 +284,7 @@ async fn Modules::metadata(
     { "search": Json::array(self.paths.map(Json::string)) },
     None,
   )
-  let source = @fs.read_file(path).text()
+  let source = @fs.read_text(path)
   let program = @parser.parse_program(source, library=true) catch {
     error => {
       report("moonjq: \{error}\n")

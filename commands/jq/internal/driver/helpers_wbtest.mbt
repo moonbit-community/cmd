@@ -4,7 +4,7 @@ priv struct JsonInput {
 }
 
 ///|
-fn JsonInput::new(reader : &@io.Reader) -> JsonInput {
+fn JsonInput::new(reader : &@io.BinaryReader) -> JsonInput {
   { parser: StreamInput::new(reader), }
 }
 
@@ -18,18 +18,11 @@ fn compile_query(
   query : String,
   arguments : Map[String, String],
 ) -> @ast.Expr raise {
-  let mut expr = parse_filter(query)
+  let mut expr = @parser.parse(query)
   for name, value in arguments {
     expr = @ast.Expr::As(@parser.parse(value), name, expr)
   }
   expr
-}
-
-///|
-/// Compile a jq filter through command-owned AST adaptations for string
-/// slicing and stable grouping of complete key streams.
-fn parse_filter(source : String) -> @ast.Expr raise {
-  @filter.lower(@parser.parse(source))
 }
 
 ///|

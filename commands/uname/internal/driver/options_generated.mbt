@@ -2,18 +2,22 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: uname [-snrvo]\nPrint selected kernel information.\n  -s, --kernel-name  Print the kernel name.\n  -n, --nodename  Print the network node hostname on Linux.\n  -r, --kernel-release  Print the kernel release on Linux.\n  -v, --kernel-version  Print the kernel version on Linux.\n  -o, --operating-system  Print the GNU operating-system label.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: uname [-asnrvmpio]\nPrint selected kernel information.\n  -s, --kernel-name  Print the kernel name.\n  -n, --nodename  Print the network node hostname on Linux.\n  -r, --kernel-release  Print the kernel release on Linux.\n  -v, --kernel-version  Print the kernel version on Linux.\n  -o, --operating-system  Print the GNU operating-system label.\n      --help      display this help and exit\n      --version   display version and exit\n  -a, --all  Print all fields, omitting unknown processor and platform.\n  -m, --machine  Print the Linux machine type.\n  -p, --processor  Print the processor label.\n  -i, --hardware-platform  Print the hardware platform.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("kernel-name", short='s'),
-    @cli.flag("nodename", short='n'),
-    @cli.flag("kernel-release", short='r'),
-    @cli.flag("kernel-version", short='v'),
-    @cli.flag("operating-system", short='o'),
-    @cli.flag("help"),
-    @cli.flag("version", repeatable=false),
+    @args.flag("kernel-name", short='s'),
+    @args.flag("nodename", short='n'),
+    @args.flag("kernel-release", short='r'),
+    @args.flag("kernel-version", short='v'),
+    @args.flag("operating-system", short='o'),
+    @args.flag("help"),
+    @args.flag("version", repeatable=false),
+    @args.flag("all", short='a'),
+    @args.flag("machine", short='m'),
+    @args.flag("processor", short='p'),
+    @args.flag("hardware-platform", short='i'),
   ]
 }

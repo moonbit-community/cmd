@@ -2,17 +2,17 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: truncate -s SIZE|-r REFERENCE [-co] FILE...\n  -s, --size VALUE  Set a size or apply a signed adjustment.\n  -c, --no-create  Skip a missing file.\n  -o, --io-blocks  Use the target's I/O block size. Zero units and skipped files are supported.\n  -r, --reference FILE  Use the length of a regular reference file.\n  --help  Show command help.\n  --version  Show the package version.\n\nZeroing and creation use filesystem open modes. Positive sizes can create or extend a regular file by writing its last byte. Shrinking an existing file to a nonzero size requires handle truncation. Growth requires exclusive access to the file while adjusting its length.\n"
+  "Usage: truncate -s SIZE|-r REFERENCE [-co] FILE...\n  -s, --size VALUE  Set a size or apply a signed adjustment.\n  -c, --no-create  Skip a missing file.\n  -o, --io-blocks  Use the target's I/O block size. Zero units and skipped files are supported.\n  -r, --reference FILE  Use the length of a regular reference file.\n  --help  Show command help.\n  --version  Show the package version.\n\nZeroing and creation use filesystem open modes. Positive sizes can create or extend a\nregular file by writing its last byte. Shrinking an existing file to a nonzero size\nrequires handle truncation. Growth requires exclusive access to the file while adjusting\nits length.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("size", short='s'),
-    @cli.flag("no-create", short='c'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.option("reference", short='r'),
-    @cli.flag("io-blocks", short='o'),
+    @args.option("size", short='s'),
+    @args.flag("no-create", short='c'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("reference", short='r'),
+    @args.flag("io-blocks", short='o'),
   ]
 }

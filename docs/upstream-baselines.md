@@ -1,6 +1,6 @@
 # Upstream Baselines
 
-Updated 2026-12-03
+Updated 2026-12-17
 
 This file fixes the external behavior against which the workspace commands are
 measured. A baseline is an oracle for tests, not a runtime dependency. Product
@@ -39,8 +39,8 @@ not an executable oracle. Neither a label nor a host PATH tool proves parity.
 
 The `cli/typst` command migrates CLI/kit sources from
 [`moonbitlang/typst.mbt@5fcffcf09cb1aeed0c00237aaac4a66b4a466c65`](https://github.com/moonbitlang/typst.mbt/tree/5fcffcf09cb1aeed0c00237aaac4a66b4a466c65).
-Its engine dependency is `moonbitlang/typst@0.1.10` (registry distribution
-SHA-256 `671fb51e188bbfd4abd143f7121985c7ae8321d8267e889ee36010f981dfc32d`),
+Its engine dependency is `moonbitlang/typst@0.1.18` (registry distribution
+SHA-256 `225600498d74998d75887916d4ada1371a49bedc447b941d752d4ef2bd449111`),
 which records Rust Typst 0.15.1 at
 `e58a63af09032a486b12241d08ebd04131483221` as its upstream baseline.
 These identify source provenance and runtime dependencies. The separate official
@@ -77,8 +77,8 @@ Every downloaded source or official binary is verified before use:
 | Typst 0.15.1 `typst-x86_64-unknown-linux-musl.tar.xz` | `a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c` |
 | `rust-1.97.1-x86_64-unknown-linux-gnu.tar.xz` | `88f28fa9af20594179f85d6df67078dfd6fa93e2f6da5e1e9b0ac4997988ca4f` |
 
-The [Dockerfile](../tests/fixtures/oracle/Dockerfile) is the build authority; its
-18 component stages are assembled in a fixed order. The table above records
+The [Dockerfile](../tests/fixtures/oracle/Dockerfile) fixes the component stages
+and their assembly order. The table above records
 the current pins, not the latest versions available upstream. Apt build/runtime
 dependencies are not individually pinned by this recipe, so its base digest
 and source hashes alone do not identify a finished executable image.
@@ -87,8 +87,10 @@ The checked-in [profile template](../tests/fixtures/oracle/profile.json) deliber
 has no final image digest or inventory. Linux development and manual acceptance
 jobs pass the built content ID to [oracle.mbtx](../tools/oracle.mbtx), which
 records the actual image, tool versions and source/recipe checksums in a fresh
-run profile. [The verifier](../tests/harness/oracle.mbt) binds that profile to
-the reviewed recipe. The tag `mooncmd-oracle:phase0` is only a local build name;
+run profile. [The verifier](../tests/harness/oracle.mbt) checks the Dockerfile,
+version script and [entrypoint](../tests/fixtures/oracle/entrypoint.sh) against
+the reviewed digests both locally and inside the image. The entrypoint sets
+the creation mask before launching a command. The tag `mooncmd-oracle:phase0` is only a local build name;
 an unsealed template or historical image ID is not current differential evidence.
 
 A version, checksum, base-image digest, build option or recipe change requires
@@ -123,7 +125,9 @@ process on the Linux CI host; both candidate and pinned container receive the
 same endpoint and explicitly select their insecure/certificate-bypass option.
 
 The runner compares exit status, stdout, stderr, filesystem entries, file
-bytes, selected metadata, and child-process observations. It may normalize only
+bytes, selected metadata, and child-process observations. When diagnostics
+allow variable text such as child PIDs, both outputs must retain every
+required fragment. The runner may normalize only
 temporary paths, platform-specific path separators, and explicitly declared
 time fields. Each normalization has a fixture proving that it does not hide a
 semantic difference.
@@ -139,17 +143,26 @@ pure MoonBit; upstream executables serve only as test oracles.
 The rg import pins rg.mbt 0.2.0 at
 `2727c25819b00ddd1a0e9b24f9cb683931d64edf`. Its algorithms, generated Unicode/
 encoding tables, author notices and package tests are retained in
-[commands/rg](../commands/rg/). Large corpus data and CLI-equivalent printer
-checks are integrated with the [shared test fixtures](../tests/fixtures/rg/README.md)
-and contract runner, without changing their expectations. This source pin differs from the ripgrep semantic
-oracle above. System access uses released public async APIs. Gzip search uses the
+[commands/rg](../commands/rg/). This source pin differs from the ripgrep semantic
+oracle above. The [regex corpus](../commands/rg/internal/regex/internal/testdata/fixtures/README.md)
+and [ignore fixtures](../commands/rg/internal/ignore/fixtures/) load from their
+owning packages. The ignore files retain the original bytes from commit
+`987cf02fc203b91b32e99dcd76da0802291bf454`, including the BOM.
+
+The [command cases](../tests/cases/rg.json) retain 44 printer checks with
+their original `rg_compat_*` aliases. Another 20 [driver tests](../commands/rg/internal/driver/printer_rg_compat_wbtest.mbt)
+inject paths, timing or byte streams. They preserve the expectations from
+the [imported printer samples](https://github.com/moonbit-community/cmd/tree/c048555482855b36eb7c5b62f688cd7bee201395/commands/rg/internal/printer/testdata/rg_compat).
+The printer reports per-file events with deterministic test timings. The
+`rg-json` process case also checks the final summary.
+
+System access uses released public async APIs. Gzip search uses the
 MoonBit streaming decoder. The removed experiment and migration ledgers remain recoverable
 from Git commit `65b4b7eea24c8215776c40721e1e00ad436268ce`.
 
-Current shared dependencies are declared in [core/moon.mod](../core/moon.mod):
-async 0.22.5, x 0.5.5, moonjq 0.2.0 and mooncry 0.95.0. Individual commands
-retain their own published dependency coordinates. Source provenance and
-dependency resolution do not themselves establish behavioral compatibility.
+[core/moon.mod](../core/moon.mod) declares shared dependencies. Command
+modules pin their direct dependencies separately. The versions above record
+source provenance. Compatibility is checked against the command cases.
 
 ## Reference Manuals
 

@@ -1,37 +1,103 @@
 ///|
 async fn run() -> Unit {
-  let parsed = @cli.parse(@env.args()[1:], option_specs())
+  let args = @env.args()[1:]
+  let parsed = @args.parse(args, option_specs())
+  let mut running = false
+  let mut bsd_all = false
+  let mut bsd_no_tty = false
+  fn add(name : String, value : String?) {
+    parsed.order.push(name)
+    parsed.occurrences.get_or_init(name, () => []).push(value)
+  }
+  // Only operands left after consuming Unix option values use BSD syntax.
+  let words = parsed.operands.iter()
+  while words.next() is Some(arg) {
+    if !arg.is_empty() && arg.iter().all(c => c is ('0'..<='9')) {
+      add("pid", Some(arg))
+    } else if arg is ['p' | 'q' | 'o' | 'O' | 'k' | 'U' | 't', .. rest] &&
+      (
+        rest.is_empty() ||
+        rest[0] is ('0'..<='9') ||
+        arg[0] is ('o' | 'O' | 'k' | 'U')
+      ) {
+      let key = match arg[0] {
+        'p' => "pid"
+        'q' => "quick-pid"
+        'o' => "format"
+        'O' => "extra"
+        'k' => "sort"
+        'U' => "real-user"
+        _ => "terminal"
+      }
+      let value = if rest.is_empty() {
+        guard words.next() is Some(next) else {
+          raise Failure("missing argument for " + arg)
+        }
+        next
+      } else {
+        rest.to_owned()
+      }
+      add(key, Some(value))
+    } else if arg == "L" {
+      @stdio.stdout.text.write(@fields.names())
+      return
+    } else if !arg.is_empty() &&
+      arg.iter().all(c => "axrhVwHufnjlmSgTXZcesv".contains(c.to_string())) {
+      for ch in arg {
+        match ch {
+          'a' => bsd_all = true
+          'x' => bsd_no_tty = true
+          'r' => running = true
+          'V' => add("version", None)
+          'h' => add("no-headers", None)
+          'w' => add("wide", None)
+          'H' | 'm' => add("threads", None)
+          'u' => add("full", None)
+          'n' => add("numeric", None)
+          'j' => add("jobs", None)
+          'l' => add("long", None)
+          'S' => add("cumulative", None)
+          'f' => add("forest", None)
+          _ =>
+            raise Failure("unsupported BSD display option: " + ch.to_string())
+        }
+      }
+    } else {
+      raise Failure("unexpected operand: " + arg)
+    }
+  }
+  if parsed.contains("styles") || parsed.contains("date-format") {
+    raise Failure("unsupported display style")
+  }
   if parsed.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.text.write("ps \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write(
+      if !args.contains("--version") {
+        "ps from procps-ng 4.0.4\n"
+      } else {
+        "ps \{MODULE_VERSION}\n"
+      },
+    )
     return
   }
-  guard parsed.operands.is_empty() else {
-    raise Failure::Failure("unexpected operand: " + parsed.operands[0])
-  }
-  guard parsed.values("pid") is [pid_text] &&
-    !parsed.values("format").is_empty() else {
-    raise Failure::Failure("select one PID with -p PID -o FIELD=")
-  }
-  let pid = @string.parse_uint(pid_text)
-  guard pid > 0U else { raise Failure::Failure("PID must be positive") }
   guard @async.platform is Linux else {
     raise Failure::Failure("query requires Linux procfs")
   }
-  match @fields.rows(pid, parsed.values("format")) {
-    Some(output) => @stdio.stdout.text.write(output)
-    None => @env.exit(1)
+  let (output, found) = @fields.rows(parsed, bsd_all~, bsd_no_tty~, running~)
+  @stdio.stdout.text.write(output)
+  if !found {
+    @env.exit(1)
   }
 }
 
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("ps: \{message}: '\{option}'\n")
+    @args.CliError::CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("ps", error))
       @env.exit(1)
     }
     Failure::Failure(message) => {

@@ -1,13 +1,4 @@
 ///|
-fn Snapshot::test_row(
-  snapshot : Snapshot,
-  line : String,
-  separator : Bytes,
-) -> @layout.Row {
-  snapshot.table_row(@utf8.encode(line)[:], separator, None)
-}
-
-///|
 fn table_reference(
   lines : Array[String],
   separator : String?,
@@ -71,11 +62,20 @@ async test "column table cursors bound expanded rows and resume inside UTF-8 out
       snapshot.append(line, separator=Some(":"))
     }
     snapshot.finish()
+    let layout = @layout.Table::new(
+      snapshot.widths,
+      @layout.TableOptions::new(),
+      profile=snapshot.profile,
+    )
+    let delimiter = @utf8.encode(separator)
     for limit in [1, 7, 65536] {
       let actual = @buffer.Buffer()
       let chunk = @buffer.Buffer(capacity=limit)
-      for line in lines {
-        let row = snapshot.test_row(line, @utf8.encode(separator))
+      for index in 0..<lines.length() {
+        let row = layout.row(
+          snapshot.record_fields(index.to_int64()),
+          delimiter,
+        )
         for ;; {
           let complete = row.fill(chunk, limit~)
           assert_true(chunk.length() <= limit)
@@ -100,7 +100,7 @@ async test "column table batches cross cached data pages and index eviction" {
   })
   assert_eq(table(lines, Some(":"), ""), table_reference(lines, Some(":"), ""))
   assert_eq(table([], None, "  "), "")
-  assert_eq(table(["", ""], None, "  "), "\n\n")
+  assert_eq(table(["", ""], None, "  "), "")
 }
 
 ///|
@@ -117,7 +117,7 @@ async test "column table batching propagates partial output failure without repl
     with_snapshot(table=true, separator=Some(":"), snapshot => {
       snapshot.append(line, separator=Some(":"))
       snapshot.finish()
-      snapshot.render_table(output, "  ")
+      snapshot.render_table(output, "  ") |> ignore
       false
     })
     |> ignore
@@ -153,7 +153,7 @@ async test "column table renders completed records after input failure" {
         _ => fail("must preserve input failure")
       }
       snapshot.finish()
-      snapshot.render_table(writer, "  ")
+      snapshot.render_table(writer, "  ") |> ignore
       false
     })
   })

@@ -367,7 +367,7 @@ fn transfer_retry_fixture_response(
 /// Public passthrough mode writes directly to the underlying TCP connection.
 /// Closing here prevents run_forever from completing a truncated response.
 pub async fn serve_transfer_fixture(
-  request : @http.Request,
+  request : @http.RequestHeader,
   connection : @http.ServerConnection,
   requests? : Array[TransferFixtureRequest],
   before_response? : async () -> Unit,
@@ -401,7 +401,7 @@ pub async fn serve_transfer_fixture(
     .contains("100-continue") {
     connection..send_response(100, "Continue").end_response()
   }
-  let body = connection.read_all().binary()
+  let body = connection.read_all()
   let response = if upload {
     Some(
       if request.path == "/transfer-stdin-redirect" {
@@ -431,7 +431,7 @@ pub async fn serve_transfer_fixture(
   connection.enter_passthrough_mode()
   defer connection.close()
   if response != "" {
-    connection.write(response)
+    @io.Utf8Writer(connection).write(response)
   }
   true
 }
@@ -558,7 +558,8 @@ pub async fn serve_wire_fixture(
 ) -> Unit {
   defer connection.close()
   @async.with_timeout(8000, () => {
-    guard connection.read_until("\r\n") is Some(start) else { return }
+    let reader = @io.Utf8Reader(connection)
+    guard reader.read_until("\r\n") is Some(start) else { return }
     let fields = start.split(" ").to_array()
     guard fields.length() == 3 && fields[0] == "GET" && fields[2] == "HTTP/1.1" else {
       fail(
@@ -570,7 +571,7 @@ pub async fn serve_wire_fixture(
     let mut range : String? = None
     let mut wire = start + "\r\n"
     for ;; {
-      guard connection.read_until("\r\n") is Some(line) else {
+      guard reader.read_until("\r\n") is Some(line) else {
         fail("EOF in wire fixture request headers")
       }
       wire += line + "\r\n"
@@ -604,6 +605,6 @@ pub async fn serve_wire_fixture(
       body: b"",
       cookies,
     })
-    connection.write(wire_fixture_response(target, cookies))
+    @io.Utf8Writer(connection).write(wire_fixture_response(target, cookies))
   })
 }

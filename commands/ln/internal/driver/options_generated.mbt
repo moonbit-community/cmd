@@ -2,24 +2,29 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n      --help      display this help and exit\n      --version   display version and exit\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n"
+  "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n      --help      display this help and exit\n      --version   display version and exit\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n-S enables backups and overrides SIMPLE_BACKUP_SUFFIX. An empty suffix uses ~.\n-b and --backup use VERSION_CONTROL unless a type is specified.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n  -L, -P, -d, -F, --logical, --physical, --directory  Hard-link options have no effect with -s.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("symbolic", short='s'),
-    @cli.flag("force", short='f'),
-    @cli.flag("interactive", short='i'),
-    @cli.flag("relative", short='r'),
-    @cli.flag("no-dereference", short='n'),
-    @cli.flag("no-target-directory", short='T'),
-    @cli.option("target-directory", short='t'),
-    @cli.flag("backup", short='b'),
-    @cli.option("backup-control"),
-    @cli.option("suffix", short='S'),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
+    @args.flag("symbolic", short='s'),
+    @args.flag("force", short='f'),
+    @args.flag("interactive", short='i'),
+    @args.flag("relative", short='r'),
+    @args.flag("no-dereference", short='n'),
+    @args.flag("no-target-directory", short='T'),
+    @args.option("target-directory", short='t'),
+    @args.flag("backup", short='b'),
+    @args.option("backup-control"),
+    @args.option("suffix", short='S'),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("logical", short='L'),
+    @args.flag("physical", short='P'),
+    @args.flag("directory", short='d').with_spellings([
+      "-d", "-F", "--directory",
+    ]),
   ]
 }
 

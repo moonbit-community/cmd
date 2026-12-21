@@ -1,100 +1,68 @@
 ///|
-fn hex_value(c : Char) -> Int32 {
-  match c {
-    '0'..<='9' => c.to_int() - '0'.to_int()
-    'a'..<='f' => c.to_int() - 'a'.to_int() + 10
-    'A'..<='F' => c.to_int() - 'A'.to_int() + 10
-    _ => -1
-  }
-}
-
-///|
-fn append_char(out : Array[Byte], c : Char) -> Unit {
-  for byte in @utf8.encode(c.to_string()) {
-    out.push(byte)
-  }
-}
-
-///|
 fn decode_escapes(text : String) -> (Bytes, Bool) {
-  let chars : Array[Char] = text.iter().collect()
+  // Escapes are ASCII and can emit arbitrary bytes, including invalid UTF-8.
+  let input = @utf8.encode(text)
   let out : Array[Byte] = []
-  let mut stopped = false
-  let mut i = 0
-  while i < chars.length() && !stopped {
-    if chars[i] != '\\' || i + 1 >= chars.length() {
-      append_char(out, chars[i])
-      i += 1
-      continue
+  for i = 0; i < input.length(); {
+    if input[i] != b'\\' || i + 1 == input.length() {
+      out.push(input[i])
+      continue i + 1
     }
-    let escaped = chars[i + 1]
-    let simple = match escaped {
-      'a' => 0x07
-      'b' => 0x08
-      'e' => 0x1B
-      'f' => 0x0C
-      'n' => 0x0A
-      'r' => 0x0D
-      't' => 0x09
-      'v' => 0x0B
-      '\\' => 0x5C
-      _ => -1
-    }
-    if simple >= 0 {
-      out.push(simple.to_byte())
-      i += 2
-    } else if escaped == 'c' {
-      stopped = true
-    } else if escaped == 'x' {
-      let mut value = 0
-      let mut count = 0
-      let mut j = i + 2
-      while j < chars.length() && count < 2 && hex_value(chars[j]) >= 0 {
-        value = value * 16 + hex_value(chars[j])
-        count += 1
-        j += 1
+    let code = input[i + 1]
+    match code {
+      b'c' => return (Bytes::from_array(out), true)
+      b'x' | b'0'..<=b'7' => {
+        let hex = code == b'x'
+        let start = if hex || code == b'0' { i + 2 } else { i + 1 }
+        let end = input.length().min(start + (if hex { 2 } else { 3 }))
+        let mut j = start
+        let mut value = 0
+        while j < end {
+          let digit = match input[j] {
+            b'0'..<=b'7' => input[j].to_int() - b'0'.to_int()
+            b'8' | b'9' if hex => input[j].to_int() - b'0'.to_int()
+            b'a'..<=b'f' if hex => input[j].to_int() - b'a'.to_int() + 10
+            b'A'..<=b'F' if hex => input[j].to_int() - b'A'.to_int() + 10
+            _ => break
+          }
+          value = value * (if hex { 16 } else { 8 }) + digit
+          j += 1
+        }
+        if hex && j == start {
+          out.push(b'\\')
+          out.push(b'x')
+        } else {
+          out.push(value.to_byte())
+        }
+        continue j
       }
-      if count == 0 {
+      b'a' => out.push(b'\x07')
+      b'b' => out.push(b'\b')
+      b'e' => out.push(b'\x1b')
+      b'f' => out.push(b'\x0c')
+      b'n' => out.push(b'\n')
+      b'r' => out.push(b'\r')
+      b't' => out.push(b'\t')
+      b'v' => out.push(b'\x0b')
+      b'\\' => out.push(b'\\')
+      _ => {
         out.push(b'\\')
-        out.push(b'x')
-        i += 2
-      } else {
-        out.push(value.to_byte())
-        i = j
+        out.push(code)
       }
-    } else if escaped is ('0'..<='7') {
-      let mut value = 0
-      let mut count = 0
-      let mut j = if escaped == '0' { i + 2 } else { i + 1 }
-      while j < chars.length() && count < 3 && chars[j] is ('0'..<='7') {
-        value = value * 8 + chars[j].to_int() - '0'.to_int()
-        count += 1
-        j += 1
-      }
-      out.push(value.to_byte())
-      i = j
-    } else {
-      out.push(b'\\')
-      append_char(out, escaped)
-      i += 2
     }
+    continue i + 2
   }
-  (Bytes::from_array(out), stopped)
+  (Bytes::from_array(out), false)
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("echo \{MODULE_VERSION}\n")
-    return
-  }
   let args = @env.args()[1:]
-  if args.length() == 1 && args[0] == "--help" {
+  if args is ["--help"] {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if args.length() == 1 && args[0] == "--version" {
+  if args is ["--version"] {
     @stdio.stdout.text.write("echo \{MODULE_VERSION}\n")
     return
   }
@@ -105,16 +73,10 @@ pub async fn run_main() -> Unit {
   let allow_options = !posix || args.get(0) == Some("-n")
   while allow_options && index < args.length() {
     let arg = args[index]
-    if !arg.has_prefix("-") || arg == "-" || arg == "--" {
+    if !arg.has_prefix("-") || arg == "-" {
       break
     }
-    let mut valid = true
-    for c in arg[1:] {
-      if c != 'n' && c != 'e' && c != 'E' {
-        valid = false
-      }
-    }
-    if !valid {
+    if !arg[1:].iter().all(c => c is ('n' | 'e' | 'E')) {
       break
     }
     for c in arg[1:] {
@@ -128,7 +90,6 @@ pub async fn run_main() -> Unit {
     index += 1
   }
   if escapes || posix {
-    let mut stopped = false
     for operand_index in index..<args.length() {
       if operand_index > index {
         @stdio.stdout.text.write(" ")
@@ -136,17 +97,13 @@ pub async fn run_main() -> Unit {
       let (output, operand_stopped) = decode_escapes(args[operand_index])
       @stdio.stdout.write(output)
       if operand_stopped {
-        stopped = true
-        break
+        return
       }
-    }
-    if newline && !stopped {
-      @stdio.stdout.text.write("\n")
     }
   } else {
     @stdio.stdout.text.write(args[index:].join(" "))
-    if newline {
-      @stdio.stdout.text.write("\n")
-    }
+  }
+  if newline {
+    @stdio.stdout.text.write("\n")
   }
 }

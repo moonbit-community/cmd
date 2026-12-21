@@ -1,6 +1,6 @@
 name = "cli/yes"
 
-version = "0.1.7"
+version = "0.1.9"
 
 readme = "README.md"
 
@@ -13,3 +13,7 @@ keywords = [ "command-line", "moonx", "wasm" ]
 preferred_target = "wasm"
 
 description = "yes command for MoonX."
+
+import {
+  "cli/core@0.11.94",
+}

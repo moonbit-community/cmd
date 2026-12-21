@@ -1,10 +1,14 @@
 ///|
 async test "no-command shell expansions retain status and skip exported side effects" {
   let root = @fs.tmpdir(prefix="make-no-command-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let variables : Map[String, Variable] = {
-    ".SHELLSTATUS": { value: "7", immediate: true, },
-    "EFFECT": { value: "$(shell printf wrong > marker)", immediate: false, },
+    ".SHELLSTATUS": { value: "7", immediate: true, origin: File, },
+    "EFFECT": {
+      value: "$(shell printf wrong > marker)",
+      immediate: false,
+      origin: File,
+    },
   }
   let exported = ExportPolicy::new(["EFFECT"])
   for script in ["", " \t", "\\\n", " \t\\\n \t"] {
@@ -24,8 +28,8 @@ async test "no-command shell expansions retain status and skip exported side eff
     assert_eq(variables[".SHELLSTATUS"].value, "7")
     assert_false(@fs.exists(root + "/marker"))
   }
-  variables["SHELL"] = { value: "sh", immediate: true, }
-  variables["IFS"] = { value: ":", immediate: true, }
+  variables["SHELL"] = { value: "sh", immediate: true, origin: File, }
+  variables["IFS"] = { value: ":", immediate: true, origin: File, }
   assert_eq(
     shell_result(
       " \t",
@@ -46,8 +50,8 @@ async test "no-command shell expansions retain status and skip exported side eff
 ///|
 async test "empty shell calls still validate recursive selector expansion" {
   let variables : Map[String, Variable] = {
-    "IFS": { value: "$(BAD)", immediate: false, },
-    "BAD": { value: "$(BAD)", immediate: false, },
+    "IFS": { value: "$(BAD)", immediate: false, origin: File, },
+    "BAD": { value: "$(BAD)", immediate: false, origin: File, },
   }
   try expand("$(shell )", variables, {}, 0) catch {
     MakeError(message) =>

@@ -37,45 +37,27 @@ fn field_ranges(line : Bytes, separator : Byte?) -> Array[(Int32, Int32)] {
 }
 
 ///|
-fn key_start(
+fn key_offset(
   line : Bytes,
   position : Position,
   ranges : Array[(Int32, Int32)],
+  end~ : Bool,
 ) -> Int32 {
-  if position.field > ranges.length() {
+  guard ranges.get(position.field - 1) is Some((first, limit)) else {
     return line.length()
   }
-  let (field_start, field_end) = ranges[position.field - 1]
-  let mut start = field_start
+  if end && position.character == 0 {
+    return limit
+  }
+  let mut start = first
   if position.skip_blanks {
-    while start < field_end && byte_is_blank(line[start]) {
+    while start < line.length() && byte_is_blank(line[start]) {
       start += 1
     }
   }
-  Int32::min(field_end, start + Int32::max(0, position.character - 1))
-}
-
-///|
-fn key_end(
-  line : Bytes,
-  position : Position,
-  ranges : Array[(Int32, Int32)],
-) -> Int32 {
-  if position.field > ranges.length() {
-    return line.length()
-  }
-  let (field_start, field_end) = ranges[position.field - 1]
-  let mut start = field_start
-  if position.skip_blanks {
-    while start < field_end && byte_is_blank(line[start]) {
-      start += 1
-    }
-  }
-  if position.character == 0 {
-    field_end
-  } else {
-    Int32::min(field_end, start + position.character)
-  }
+  // Explicit offsets count from the field into the rest of the record.
+  let offset = if end { position.character } else { position.character - 1 }
+  start + offset.min(line.length() - start)
 }
 
 ///|
@@ -84,16 +66,12 @@ fn extract_key(
   spec : KeySpec,
   ranges : Array[(Int32, Int32)],
 ) -> BytesView {
-  let start = key_start(line, spec.start, ranges)
+  let start = key_offset(line, spec.start, ranges, end=false)
   let end = match spec.end {
-    Some(position) => key_end(line, position, ranges)
+    Some(position) => key_offset(line, position, ranges, end=true)
     None => line.length()
   }
-  if end <= start {
-    b""
-  } else {
-    line[start:end]
-  }
+  line[start:end.max(start)]
 }
 
 ///|
@@ -136,4 +114,78 @@ fn transformed_key(key : BytesView, modifiers : Modifiers) -> Bytes {
     )
   }
   Bytes::from_array(output)
+}
+
+///|
+pub fn annotate(
+  line : Bytes,
+  specs : Array[KeySpec],
+  global : Modifiers,
+  separator : Byte?,
+  fallback : Bool,
+) -> Bytes {
+  let out = @buffer.Buffer()
+  for byte in line {
+    out.write_byte(if byte == b'\t' { b'>' } else { byte })
+  }
+  fn underline(offset : Int32, bytes : BytesView, modifiers : Modifiers) {
+    let mut start = 0
+    let numeric = modifiers.mode is (Numeric | GeneralNumeric | HumanNumeric)
+    if modifiers.ignore_leading_blanks || numeric {
+      while start < bytes.length() && byte_is_blank(bytes[start]) {
+        start += 1
+      }
+    }
+    let mut size = bytes.length() - start
+    if numeric {
+      let general = modifiers.mode == GeneralNumeric
+      size = numeric_slice(bytes[start:].to_owned(), general, general).map_or(
+        0,
+        n => n.length(),
+      )
+      if modifiers.mode == HumanNumeric &&
+        size > 0 &&
+        size + start < bytes.length() &&
+        b"kKMGTPEZYRQ".iter().any(ch => ch == bytes[size + start]) {
+        size += 1
+      }
+    }
+    out.write_byte(b'\n')
+    out.write_string_utf8(" ".repeat(offset + start))
+    out.write_string_utf8(
+      if size == 0 {
+        "^ no match for key"
+      } else {
+        "_".repeat(size)
+      },
+    )
+  }
+  if specs.is_empty() {
+    underline(0, line[:], global)
+  } else {
+    let ranges = field_ranges(line, separator)
+    for spec in specs {
+      underline(
+        key_offset(line, spec.start, ranges, end=false),
+        extract_key(line, spec, ranges),
+        spec.modifiers,
+      )
+    }
+  }
+  if fallback &&
+    (
+      !specs.is_empty() ||
+      global.mode is (Numeric | GeneralNumeric | HumanNumeric | Month) ||
+      global.ignore_leading_blanks
+    ) {
+    out.write_byte(b'\n')
+    out.write_string_utf8(
+      if line.is_empty() {
+        "^ no match for key"
+      } else {
+        "_".repeat(line.length())
+      },
+    )
+  }
+  out.to_bytes()
 }

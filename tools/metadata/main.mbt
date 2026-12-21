@@ -15,16 +15,20 @@ async fn main {
   let declarations : Array[Metadata] = []
   for command in commands {
     let metadata : Metadata = @json.from_json(
-      @json.parse(@fs.read_file("commands/" + command + "/options.json").text()),
+      @json.parse(@fs.read_text("commands/" + command + "/options.json")),
     )
     validate(metadata)
     validate_help(metadata)
     assert_eq(metadata.command, command)
-    generate(metadata, mode == "check")
     declarations.push(metadata)
   }
-  generate_catalog(declarations, mode == "check")
-  generate_shared(declarations, mode == "check")
-  generate_upstream(declarations, mode == "check")
+  let check = mode == "check"
+  // Reject lost spellings before updating any command's generated files.
+  generate_upstream(declarations, check)
+  for metadata in declarations {
+    generate(metadata, check)
+  }
+  generate_catalog(declarations, check)
+  generate_shared(declarations, check)
   println("\{commands.length()} command metadata declarations verified")
 }

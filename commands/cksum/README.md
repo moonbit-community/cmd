@@ -1,19 +1,22 @@
 # cksum
 
-Compute and verify checksums through MoonX.
+Print checksums and byte counts or verify a digest list.
 
 ## Usage
 
 ```sh
+# Print the default checksum and length
 moonx cli/cksum input.bin
 
-moonx cli/cksum -a sha256 input.bin
-
+# Write an untagged SHA-256 list
 moonx cli/cksum -a sha256 --untagged input.bin > checksums.txt
+
+# Verify the files in the list
 moonx cli/cksum -a sha256 -c checksums.txt
 ```
 
-Default output contains the POSIX CRC checksum, byte count and optional filename. The POSIX algorithm folds the byte count into the checksum. Use `-a crc32b` for the IEEE CRC-32 of the input bytes. Modern digest algorithms also support checksum manifests.
+With no filename, read standard input. The default POSIX CRC includes the byte
+count. Use `-a crc32b` for IEEE CRC-32.
 
 ## Common options
 
@@ -22,29 +25,22 @@ Default output contains the POSIX CRC checksum, byte count and optional filename
 
 | Option | Description |
 | --- | --- |
-| `-l VALUE`, `--length VALUE` | SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8 |
-| `-c`, `--check` | read checksum records and verify files |
-| `--quiet` | suppress successful verification output |
-| `--status` | suppress verification results and summaries |
-| `-a VALUE`, `--algorithm VALUE` | Select the checksum algorithm listed above. |
+| `-l VALUE`, `--length VALUE` | Set the digest length in bits. SHA2 and SHA3 accept 224, 256, 384 or 512. BLAKE2b accepts multiples of 8 up to 512. |
+| `-c`, `--check` | Verify files from UTF-8 checksum records. |
+| `--quiet` | Suppress successful verification output. |
+| `--status` | Suppress verification results and summaries. |
+| `-a VALUE`, `--algorithm VALUE` | Choose a checksum algorithm, such as crc, crc32b or sha256. |
 | `--debug` | Report the CRC implementation on standard error. |
-| `--untagged` | omit algorithm tags (modern digests default to tags) |
+| `--untagged` | Omit the algorithm tag when printing a digest. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Windows uses the binary marker (`*`) by default for untagged records. Use `-t` for the space marker. Both modes hash the input bytes unchanged, including CRLF and Ctrl-Z.
+- Only digest algorithms support list verification. Use UTF-8 filenames and
+  `--strict` to fail on malformed records.
+- Binary and text markers leave the input bytes unchanged. Raw output accepts
+  one input.
 
-`--debug` reports the POSIX CRC lookup table once per invocation or the IEEE CRC-32 implementation for each opened input. Other algorithms run silently. Long options accept unique abbreviations. With `POSIXLY_CORRECT` set, option parsing ends at the first file.
-
-- Supported algorithms include bsd, sysv, crc, crc32b, md5, sha1, sha224, sha256, sha384, sha512, sha2, sha3, blake2b and sm3.
-- Legacy checksum algorithms do not support manifest checking. Raw output requires one input. Binary/text flags select manifest markers without translating file bytes.
-- --ignore-missing still requires at least one successfully checked file.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#checksum-lists).

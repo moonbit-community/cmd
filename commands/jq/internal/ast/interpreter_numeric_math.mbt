@@ -9,7 +9,7 @@ fn eval_pow(
   input : Json,
   env : Env,
 ) -> Iter[Json] raise InterpreterError {
-  match (input, eval_with_env(exp_expr, input, env).collect()) {
+  match (input, eval_with_env(exp_expr, input, env)) {
     (Number(base, ..), [Number(exp, ..), ..]) =>
       Iter::singleton(Json::number(@math.pow(base, exp)))
     (_, []) => Iter::singleton(null)

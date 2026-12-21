@@ -64,15 +64,34 @@ fn local_path(
 }
 
 ///|
-async fn upload_local(source : &@io.Reader, destination : String) -> Unit {
+async fn check_local_output(source : String, destination : String) -> Unit {
+  let same = try {
+    guard @fsops.output_identity(destination) is Some(output) else { return }
+    if source == "-" {
+      @terminal.stdin_identity() == Some(output)
+    } else {
+      guard @sync_fs.identity(source) is Some(input) else {
+        raise Failure::Failure("file identity unavailable")
+      }
+      input == output
+    }
+  } catch {
+    _ =>
+      raise FileTransferError(23, "Cannot verify local input and output files")
+  }
+  if same {
+    raise FileTransferError(23, "Local input and output are the same file")
+  }
+}
+
+///|
+async fn upload_local(source : &@io.BinaryReader, destination : String) -> Unit {
   let out = @fsops.open_output(destination, CreateOrTruncate) catch {
     _ =>
       raise FileTransferError(23, "cannot open " + destination + " for writing")
   }
   defer out.close()
-  while source.read_some(max_len=65536) is Some(bytes) {
-    out.write(bytes)
-  }
+  out.write_reader(source)
 }
 
 ///|
@@ -92,6 +111,7 @@ pub async fn transfer_file(
   let path = local_path(url, path_as_is~)
   if upload_file is Some(source) {
     if source == "-" {
+      check_local_output(source, path)
       upload_local(@stdio.stdin, path)
     } else {
       let input = @fs.open(source, mode=ReadOnly) catch {
@@ -106,12 +126,17 @@ pub async fn transfer_file(
       } else {
         path
       }
+      check_local_output(source, destination)
       upload_local(input, destination)
     }
     return
   }
   let missing = FileTransferError(37, "Could not open file " + path)
   let kind = @fs.kind(path, follow_symlink=true) catch { _ => raise missing }
+  // Numbered output exclusively creates a new entry, even on a name collision.
+  if output is FileOutput(path=destination, mode~, ..) && mode != Numbered {
+    check_local_output(path, destination)
+  }
   let sink = TransferSink::new(output, 200, None, observer?)
   errdefer @async.protect_from_cancel(() => sink.cleanup_after_error())
   sink.with_scope(() => {
@@ -199,36 +224,29 @@ pub async fn transfer_file(
       } else {
         (0L, @int64.MAX_VALUE)
       }
-      let buffer = if start == 0L {
-        None
+      let reader : &@io.BinaryReader = if start == 0L {
+        (input : &@io.BinaryReader)
       } else {
-        Some(FixedArray::make(65536, b'\x00'))
+        (input.at(start) : &@io.BinaryReader)
       }
-      for position = start, left = limit; left > 0L; {
-        let len = left.min(65536L).to_int()
-        let chunk = try {
-          match buffer {
-            None => input.read_some(max_len=len)
-            Some(buffer) => {
-              let n = input.read_at(buffer, position~, len~)
-              if n == 0 {
-                None
-              } else {
-                Some(buffer.unsafe_reinterpret_as_bytes()[:n].to_owned())
-              }
-            }
-          }
-        } catch {
+      let chunks = @stream.ChunkReader::new(reader)
+      let mut left = limit
+      while left > 0L {
+        let chunk = chunks.read(
+          max_len=left.min(@stream.chunk_size.to_int64()).to_int(),
+        ) catch {
           _ => raise missing
         }
         guard chunk is Some(bytes) else { break }
         counter.write(bytes, sink, observer, 0L)
-        let n = bytes.length().to_int64()
-        continue position + n, left - n
+        left -= bytes.length().to_int64()
       }
     }
     // A successful empty transfer also creates its named output.
     sink.start(observer, 0L)
     sink.flush()
+    if observer is Some(report) {
+      report(Completed(received=counter.received, content_length=None))
+    }
   })
 }

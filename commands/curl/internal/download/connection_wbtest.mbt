@@ -7,19 +7,21 @@ async test "mapped hosts and relative redirects preserve request targets and cre
       let tunnels : Array[String] = []
       let requests : Array[Array[String]] = []
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
-          let tunnel = connection.read_until("\r\n").unwrap()
+        server.run_forever(connection => {
+          let tunnel = @io.Utf8Reader(connection).read_until("\r\n").unwrap()
           tunnels.push(tunnel)
-          while connection.read_until("\r\n") is Some(line) && line != "" {
+          while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                line != "" {
             ()
           }
-          connection.write("HTTP/1.1 200 Connected\r\n\r\n")
+          @io.Utf8Writer(connection).write("HTTP/1.1 200 Connected\r\n\r\n")
           let fields : Array[String] = []
-          while connection.read_until("\r\n") is Some(line) && line != "" {
+          while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                line != "" {
             fields.push(line)
           }
           requests.push(fields)
-          connection.write(
+          @io.Utf8Writer(connection).write(
             if fields[0] == "GET /start HTTP/1.1" {
               "HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\n\r\n"
             } else {
@@ -41,7 +43,7 @@ async test "mapped hosts and relative redirects preserve request targets and cre
           DiscardOutput,
           options(
             redirects=FollowRedirects(2),
-            proxy_url="http://127.0.0.1:\{server.addr.port()}",
+            proxy_url="http://127.0.0.1:\{server.local_addr().port}",
           ),
         )
         assert_eq(result.status, 200)
@@ -82,14 +84,14 @@ async test "invalid bracketed hosts fail before connecting to a proxy" {
       group.add_defer(() => server.close())
       let accepted : Array[Bool] = []
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((_, _) => accepted.push(true))
+        server.run_forever(_ => accepted.push(true))
       })
       for host in ["[localhost]", "[::1%25lo]"] {
         try
           transfer(
             "http://" + host + "/",
             DiscardOutput,
-            options(proxy_url="http://127.0.0.1:\{server.addr.port()}"),
+            options(proxy_url="http://127.0.0.1:\{server.local_addr().port}"),
           )
         catch {
           @netops.TransferError(kind~, ..) => assert_eq(kind, ConnectionFailure)
@@ -112,18 +114,20 @@ async test "mapped host serialization cannot create a false redirect loop" {
       let tunnels : Array[String] = []
       let requests : Array[Array[String]] = []
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
-          tunnels.push(connection.read_until("\r\n").unwrap())
-          while connection.read_until("\r\n") is Some(line) && line != "" {
+        server.run_forever(connection => {
+          tunnels.push(@io.Utf8Reader(connection).read_until("\r\n").unwrap())
+          while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                line != "" {
             ()
           }
-          connection.write("HTTP/1.1 200 Connected\r\n\r\n")
+          @io.Utf8Writer(connection).write("HTTP/1.1 200 Connected\r\n\r\n")
           let fields : Array[String] = []
-          while connection.read_until("\r\n") is Some(line) && line != "" {
+          while @io.Utf8Reader(connection).read_until("\r\n") is Some(line) &&
+                line != "" {
             fields.push(line)
           }
           requests.push(fields)
-          connection.write(
+          @io.Utf8Writer(connection).write(
             if requests.length() == 1 {
               "HTTP/1.1 302 Found\r\nLocation: http://a/c.example/x\r\nContent-Length: 0\r\n\r\n"
             } else {
@@ -139,7 +143,7 @@ async test "mapped host serialization cannot create a false redirect loop" {
           redirects=FollowRedirects(2),
           basic_user="user",
           basic_password="secret",
-          proxy_url="http://127.0.0.1:\{server.addr.port()}",
+          proxy_url="http://127.0.0.1:\{server.local_addr().port}",
         ),
       )
       assert_eq(result.status, 200)

@@ -1,7 +1,8 @@
 import {
-  "moonbitlang/core/argparse",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/stdio",
+  "cli/core/args",
+  "moonbitlang/x/fs" @xfs,
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
 }
 
@@ -13,3 +14,7 @@ rule(
 )
 
 dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"

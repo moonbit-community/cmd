@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/filemode"
+
+// Values
+pub fn creation(String, directory~ : Bool, initial? : Int32) -> Adjustment raise ModeError
+
+pub fn parse(String) -> Selection raise ModeError
+
+// Errors
+pub(all) suberror ModeError {
+  Invalid
+  ExistingBits
+  OmittedClasses
+}
+
+// Types and methods
+pub struct Adjustment {
+  bits : Int32
+  affected : Int32
+}
+
+pub(all) enum Selection {
+  Numeric(Int32)
+  Symbolic(Int32)
+}
+
+// Type aliases
+
+// Traits

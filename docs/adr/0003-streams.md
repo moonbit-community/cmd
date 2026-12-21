@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-09-05
-Updated: 2026-11-17
+Updated: 2026-12-21
 
 ## Decision
 
@@ -33,18 +33,15 @@ reader. Keep all other warnings enabled. The blocked-writer test in
 cancellation. Reconsider shielding output only with a bounded completion
 contract and equivalent cancellation regressions.
 
-The `tac` command shields its spool cleanup callback through public
-`async.protect_from_cancel`. The published core 0.9.0 interface declares directory
-close cancellable, unlike the current workspace annotation. Requiring a
-`nocancel` callback would therefore compile in the workspace but fail an
-isolated packaged check. The command's protection preserves real temporary-file
-cleanup after cancellation without forcing a core release; its cancellation
-test includes a cancellable suspension before removal. Publication dry runs
-must validate the extracted module against its published dependencies.
-Sort likewise protects owned spool removal against the published core 0.9.1
-interface. Its regression observes real disk runs before cancelling a blocked
-writer, then requires owned directories absent and unowned files preserved.
-Only cleanup is shielded; output backpressure remains cancellable.
+[tac](../../commands/tac/internal/driver/reverse.mbt) and
+[sort](../../commands/sort/internal/driver/external.mbt) protect spool removal
+with `@async.protect_from_cancel`. The current
+[temporary directory interface](../../core/tempio/pkg.generated.mbti) declares
+`Directory::close` as `nocancel`. Protection covers the whole cleanup callback,
+including any suspension before removal. Output remains cancellable under
+backpressure. The `tac` regression suspends before removal. The `sort` regression
+cancels a blocked writer after observing disk runs and checks that cleanup
+removes only owned files.
 
 ## Package ownership
 
@@ -89,9 +86,16 @@ real-command scenarios, observation facilities, benchmark/resource programs and
 frozen acceptance inputs remain under `tests`. There are no forwarding entries
 at the retired paths. Tool tests are adjacent to their owning packages.
 
+The parser entry point is `cli/core/args`. It re-exports the original
+`cli/core/cli` declarations. Moving the error definitions would change the
+identity of errors used in callbacks and break qualified constructor patterns
+in existing consumers. Revisit ownership when the compiler can re-export
+those patterns unchanged or at a breaking API release.
+
 Each command's `options.json` owns option spellings, value forms, descriptions,
 mechanically stated defaults and parser bindings. The pure MoonBit metadata
-tool emits ordinary CLI and argparse tables, rg flag definitions, typst argument
+tool chooses the package from each table kind and emits args and argparse
+tables, rg flag definitions, typst argument
 definitions, structured help, README tables and catalog option IDs. Semantic
 catalog IDs remain coverage bindings, not additional CLI spellings. Custom
 normalization, validation callbacks, priority and error ordering stay in the
@@ -142,13 +146,11 @@ prevent tracing and make fixtures unreachable. Coreutils must also pass the
 reviewed glibc long-double formatting probe at image build time; Rosetta can
 change a configure result and select a different formatter from the same source.
 
-Oracle profile version 3 verifies the Dockerfile and inventory script bytes
-inside the immutable image, the complete executable inventory with empty stderr,
-and the source/distribution checksums. A digest plus matching local recipe files
-is insufficient: the earlier restructuring attempt used an obsolete image that
-lacked rg, rev and typst despite passing that weaker preflight. Its failed run
-and original-artifact controls remain historical evidence in CHANGELOG and the
-local execution reports. Reopen product defects only with independent original
+Oracle verification checks the Dockerfile, inventory script and entrypoint
+inside the immutable image, the complete executable inventory with empty stderr
+and the source/distribution checksums. An older image can lack executables
+even when the local recipe is current. Its entrypoint also controls the
+creation mask used for file comparisons. Reopen product defects only with independent original
 expectations and a fresh complete run in the required reference environment;
 never normalize these diagnostics, replace expectations or count unavailable
 observations as parity. Local differential acceptance still does not replace
@@ -170,8 +172,8 @@ commands keep their published coordinates. These correctness changes have no
 formal timing acceptance; the existing protection registry remains authoritative.
 
 Jq owns one parser, AST and resumable evaluator under `internal`, together with
-the original MoonJQ 0.2.0 attribution and retained regression coverage. Shared
-AST adaptations belong to `internal/filter`. The private jq driver owns
+the original MoonJQ 0.2.0 attribution and retained regression coverage. The
+evaluator handles slicing and ordering directly. The private jq driver owns
 argument mapping, module loading, shared-input continuation and rendering;
 language packages never depend on that driver.
 
@@ -257,7 +259,7 @@ execution or selection defect, not to reproduce assertions in another format.
 
 | Package | Responsibility |
 | --- | --- |
-| core/cli / tests/harness/catalog | Runtime argument parsing and diagnostics / validation-only command records, case index and release policy |
+| core/args / tests/harness/catalog | Runtime argument parsing and diagnostics / validation-only command records, case index and release policy |
 | platform / process | Honest capability queries / execution context and direct-child lifetime |
 | fsops | Shared path relationships, output handles, timestamps and backup mechanisms; command-local copy, removal and mode policies |
 | fswalk | Directory handles and requested observations; callers own sorting, pruning and links |
@@ -268,9 +270,9 @@ execution or selection defect, not to reproduce assertions in another format.
 | shell | Session and control-flow state; sh, make and split own orchestration |
 | netops / curl and wget internals | Scoped single-request transport, URL/IDNA/PSL mechanisms / command-owned Cookie, authentication, redirect, retry, resume and output policies |
 | numfmt / time_zone | Exact fixed-profile numeric formatting / checked timezone conversion |
-| jq engine and internals | One parser/evaluator and AST adaptation, an opaque public value-filter API and private CLI effects; preserve lexical bindings, assignment paths and original shared expectations |
+| jq engine and internals | One parser and resumable evaluator, an opaque public value-filter API and private CLI effects; preserve lexical bindings, assignment paths and original shared expectations |
 | jqlog command internals | Private JSONL driver consuming cli/jq/engine; retain line admission, option meanings and per-record output |
-| quoting / expand and unexpand internals | Shared byte quoting / command-local tab grids and dialects |
+| textwidth / quoting | Shared scalar decoding, display widths and tab stops / byte-preserving file name quoting. Commands own column movement and diagnostics. |
 
 The network boundary is command adaptation, private download policy and one
 shared transport exchange. `with_response` closes its streaming response on
@@ -286,25 +288,26 @@ contract, without command-identity branching.
 
 Timezone conversion uses the declared released `x/time` public TZif loader and
 `ZonedDateTime::from_plain(..., disambiguation=Reject)` for validated equivalent
-inputs. The adapter retains TZ/TZDIR/path I/O and the existing rejection boundary
-for malformed and leap-bearing data. It keeps POSIX strings and compatibility
-conversion for literal nonstandard abbreviations, footer disagreement, deferred
-out-of-range offsets and unqualified recurring-rule forms. Compatible TZif zones
-retain only the upstream representation after admission; no duplicate transition
-lookup runs beside it. Existing gap/fold diagnostics and nanoseconds remain.
+inputs. The adapter owns TZ/TZDIR/path I/O, bounds both TZif blocks and rejects
+leap records. It decodes a local history only for literal nonstandard names or
+when the public loader rejects the file. This preserves footer disagreement,
+deferred out-of-range offsets and older versions with extended rule clocks.
+Inline POSIX strings use the same [recurring rules](../performance/ordering.md#time-zone-conversion).
+Both paths retain gap/fold diagnostics and nanoseconds.
 Reopen the retained paths when released public APIs preserve those contracts;
 do not import x/internal, add FFI or use host local_zone on Wasm to force
-replacement. The separately authorized dependency refresh declares x 0.5.7
-explicitly and verifies standalone core, so another workspace module cannot
-silently supply the public API required by this adapter.
+replacement. Core declares its own x dependency so standalone builds use the
+same public loader.
 
 The compatibility boundary for internal restructuring is `moonx cli/<command>`:
 accepted arguments, output/status, error ordering, filesystem effects and
 performance. Internal packages, public source declarations and test helpers may
 change without forwarding shims. Published coordinates and their frozen
-expectations remain independent; the [core migration table](../../core/README.md#090-api-changes)
-still records the historical 0.9.0 contract. A later core release must declare
-its intentional source API breaks.
+expectations remain independent. The
+[core 0.9.0 migration table](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/core/README.md#090-api-changes)
+records the historical contract. Use the [current library guide](../../core/README.md)
+and generated interfaces for this checkout. Declare intentional source API
+breaks when releasing core.
 
 Check both product and test-tool consumers before reducing visibility. Keep
 private-state tests with their implementation, and keep generated tables and
@@ -319,9 +322,9 @@ evaluation/comparison to seq. Core retains the cp/mv path relationship mechanism
 and private numeric rounding/comparison needed by its formatter. Seq keeps its
 own bounded arithmetic helpers rather than publishing an arithmetic API just to
 avoid duplication. The test-only backup-name wrapper is removed; its tests call
-the private selection directly. Jq owns the shared AST adaptation used by both
-its driver and the public engine; the engine consumer and implementation run
-the unchanged 28-record fixture, with error tests beside their boundaries.
+the private selection directly. The jq driver and the public engine share
+one evaluator. The engine runs the original 28-record fixture, with error
+tests beside their boundaries.
 Expand and unexpand own their grids independently. Reconsider sharing
 only for an actual common mechanism and identical consumer contracts; consumer
 count alone does not establish that boundary.
@@ -338,16 +341,15 @@ operation.
 
 `commands/typst` owns the migrated CLI driver, document environment, font and
 local-package discovery, and watcher. The engine remains the released external
-`moonbitlang/typst@0.1.10` dependency. The upstream executable has no callable
-public dispatcher, and its kit imports its own platform implementation; copying
-only its main function cannot replace that dependency. Keep the necessary kit
+`moonbitlang/typst@0.1.18` dependency. Its dispatcher is internal and its kit
+binds directly to a platform implementation with unstable Wasm host calls. Keep the necessary kit
 packages private here, with a local pure MoonBit platform adapter. Do not copy
 the evaluator, layout engine, exporters or embedded font assets into cmd, and
 do not introduce a shared core API without a second actual consumer.
 
 The synchronous engine's filesystem callbacks use released `moonbitlang/x/fs`
 APIs. File and font reads can retain complete files. Explicit stdin is read once
-through `moonbitlang/async/stdio` after argument validation and retained by the
+through `moonbitlang/core/async/stdio` after argument validation and retained by the
 document environment. The same public async API writes binary output and
 propagates write failures to a nonzero exit. Metadata commands do not read stdin.
 No command-owned FFI, native stub or unstable host declaration is used. External
@@ -405,6 +407,8 @@ and its missing race-resistant API are owned by ADR-0004.
 
 ## Search ownership and execution
 
+For a regular standard input, `grep -m` stops consuming the inherited descriptor at the last match. A positioned file view reads any trailing context. Linux obtains the initial position from `/proc/self/fdinfo/0`. Darwin duplicates the descriptor through `/dev/fd/0` but the public Wasm APIs expose no current position. Start at zero there, track repeated operands and reject a detected mismatch with the selected record. Identical records at different offsets cannot establish the initial position. Windows lacks an equivalent descriptor path. Revisit when the host exposes the inherited file position and positioned reads directly.
+
 Rg's private driver owns search policy and the concrete matcher adapter.
 Regex syntax and automata stay in `internal/regex`; reusable byte mechanisms
 stay in `core/bytesearch`. Matcher and searcher cannot import driver, including
@@ -419,7 +423,16 @@ admission cannot depend on an early match or the record being first in a file.
 
 ## Input and output mechanisms
 
-`moonbitlang/async` 0.22.11 shares the standard async timer ID allocator. All workspace modules and scripts that use both runtimes pin this release so timers with the same deadline wake independently.
+Use standard binary readers and writers throughout the pipeline. Convert to
+text at UTF-8 boundaries only. `stream.ChunkReader` owns a reusable buffer
+and bounds each read without waiting for a full block. Use a positioned
+`File::at` view for independent ranges. Match the underlying transport error
+when command status depends on the operating system error.
+
+The [test launcher](../../tests/harness/launch_counts.mbt) takes ownership of
+the child ends of shared pipes and closes them when spawning returns, including
+on failure. Holding another copy delays EOF. Use `Collect` or `FeedFromParent`
+directly when the test can acquire the parent endpoint after spawning.
 
 For positive `head` counts, bounded reads preserve the inherited regular-file position. The regular-file record path caps each read at the number of remaining records. This costs more reads for a long final record. POSIX pipes reuse the standard reader's buffered suffix across operands.
 
@@ -467,6 +480,13 @@ slowdowns or permission to waive a failed gate. Full measurements remain in the
 
 | Decision | Recorded cost and condition for reconsideration |
 | --- | --- |
+| File-only removal | On 2026-12-21 the macOS `real-rm-tree` windows against `1583b3f7` took 5.03% and 3.40% longer after the async migration. The first window failed. With file-only removal both windows passed at +3.04% and +2.82%, and the 105-pair median increased 2.72%. Keep the directory protection and remeasure when the host exposes typed file-only deletion in core. |
+| Path API migration | On 2026-12-20 local curl downloads took 0.03% and 3.34% longer. The second wget download window exceeded 5%. In a focused repeat curl took 1.4% longer and 1.0% less, and wget took 2.1% and 0.5% less. These stdout workloads do not convert file links. Keep the supported path API and remeasure when changing startup or transfer I/O. |
+| Linux mount snapshots | On 2026-12-19 the two focused small-file cp windows took 3.07% and 0.80% longer. This regular copy runs without `--one-file-system` and skips mount lookup. Keep the consistent snapshot and remeasure when changing cp startup or regular-file copying. |
+| Filesystem backup recovery | On 2026-12-19 local curl downloads took 0.12% less and 3.08% longer in the two windows. The download path uses output creation and bypasses backup selection. Keep non-replacing recovery and remeasure when changing curl startup or output handling. |
+| Byte regex plans | On 2026-12-18 local nl numbering took 3.08% and 0.53% longer. In a focused repeat, tac RFC reversal took 3.74% longer and 0.57% less, and 257-byte pipe writes took 3.52% longer and 0.05% less. These default workloads skip regex matching. Retain the bounded candidate log and remeasure when changing startup or record handling. The 65,537-byte pipe measurements were unstable even with identical binaries. |
+| Literal and stream ownership | On 2026-12-18 the local uniq RFC adjacent-record windows took 3.14% and 1.55% longer. The rg regex-count windows took 0.20% and 3.89% longer. Keep stable literal priority and single-consumption output. Remeasure when changing record iteration, literal filtering or buffering. |
+| Terminal palette decoding | On 2026-12-18 the two local recursive ls windows measured 0.65% and 3.16% longer than the previous build. Keep the direct literal path and remeasure both tree workloads when changing ls startup or color handling. |
 | Tail retained views; xargs streaming lifecycle | 2026-11-01: tail regular stdin 2.52–4.18%; final xargs UnicodeData 3.79–4.54%. Preserve lifetime/error assertions and remeasure all affected modes before changing ownership. Later xargs stability failure remains failed. |
 | Sort batch/comparator phase | 2026-11-01: decimal-key 3.30–3.71% against its preceding phase. Later exact-decimal repairs supersede its implementation scope; retain integer, fractional and spill controls. |
 | Earlier base32 byte-kernel phase | 2026-11-01: small binary input 1.36–1.57% in one phase and 2.80% in one cumulative window. Superseded by streaming encoding; these are historical costs, not present acceptance. |

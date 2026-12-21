@@ -1,9 +1,4 @@
 ///|
-priv suberror CliError {
-  CliError(String)
-}
-
-///|
 /// `Last(n)` selects the final n units; `FromStart(k)` selects from the k-th
 /// unit (1-based) to the end, mirroring tail's `-n +K` syntax.
 priv enum CountSpec {
@@ -13,62 +8,6 @@ priv enum CountSpec {
 
 ///|
 const CHUNK_SIZE : Int32 = 65536
-
-///|
-/// The follow loop keeps the descriptor open so renames do not switch it to a
-/// different file. The offset is the next byte that has not been emitted.
-priv struct FollowFile {
-  file : @fs.File
-  name : String
-  source_index : Int32
-  mut offset : Int64
-}
-
-///|
-fn parse_spec(text : String) -> CountSpec raise CliError {
-  let (from_start, digits) = if text is ['+', .. rest] {
-    (true, rest)
-  } else {
-    (false, text)
-  }
-  let n = @string.parse_int64(digits) catch {
-    _ => raise CliError("tail: invalid count: '\{text}'")
-  }
-  if n < 0 {
-    raise CliError("tail: invalid count: '\{text}'")
-  }
-  if from_start {
-    FromStart(if n < 1 { 1 } else { n })
-  } else {
-    Last(n)
-  }
-}
-
-///|
-/// Parse GNU tail's follow polling interval and convert seconds to the
-/// millisecond unit used by the async runtime.
-fn parse_sleep_interval(text : String) -> Int32 raise CliError {
-  if text is ['-', ..] {
-    raise CliError("tail: invalid sleep interval: '\{text}'")
-  }
-  let seconds = @string.parse_double(text) catch {
-    _ => raise CliError("tail: invalid sleep interval: '\{text}'")
-  }
-  if seconds < 0.0 || seconds.is_nan() || seconds.is_inf() {
-    raise CliError("tail: invalid sleep interval: '\{text}'")
-  }
-  let milliseconds = (seconds * 1000.0).ceil()
-  if milliseconds >= 2147483647.0 {
-    2147483647
-  } else {
-    let rounded = milliseconds.to_int()
-    if rounded < 1 {
-      1
-    } else {
-      rounded
-    }
-  }
-}
 
 ///|
 fn count_newlines(chunk : Bytes, delimiter~ : Byte = b'\n') -> Int32 {
@@ -185,34 +124,30 @@ async fn tail_file(
 }
 
 ///|
-async fn read_chunk(r : &@io.Reader) -> Bytes? {
-  r.read_some(max_len=CHUNK_SIZE)
-}
-
-///|
 /// Tail an unseekable stream (stdin, pipes). `Last` keeps a ring of chunks
 /// holding just the bytes of the selection, so memory is bounded by the
 /// output size plus one chunk; `FromStart` writes through once the start
 /// point has passed, buffering nothing.
 async fn tail_stream(
-  r : &@io.Reader,
+  r : &@io.BinaryReader,
   spec : CountSpec,
   bytes_mode : Bool,
   delimiter~ : Byte = b'\n',
 ) -> Unit {
+  let chunks = @stream.ChunkReader::new(r, size=CHUNK_SIZE)
   match spec {
     Last(n) => {
       if n <= 0 {
         // Drain the input like GNU tail, producing no output.
         while true {
-          if read_chunk(r) is None {
+          if chunks.read() is None {
             break
           }
         }
         return
       }
       let window = TailWindow::new()
-      while read_chunk(r) is Some(chunk) {
+      while chunks.read() is Some(chunk) {
         window.push(chunk, n, bytes_mode, delimiter)
       }
       window.write(@stdio.stdout)
@@ -221,7 +156,7 @@ async fn tail_stream(
       if bytes_mode {
         let mut to_skip : Int64 = if k > 1 { k - 1 } else { 0 }
         for ;; {
-          match read_chunk(r) {
+          match chunks.read() {
             Some(chunk) =>
               if to_skip >= chunk.length().to_int64() {
                 to_skip -= chunk.length().to_int64()
@@ -237,7 +172,7 @@ async fn tail_stream(
       } else {
         let mut remaining : Int64 = if k > 1 { k - 1 } else { 0 }
         for ;; {
-          match read_chunk(r) {
+          match chunks.read() {
             Some(chunk) => {
               if remaining == 0 {
                 @stdio.stdout.write(chunk)
@@ -261,185 +196,168 @@ async fn tail_stream(
 }
 
 ///|
-/// Read the bytes observed by one follow pass. A short read is valid when a
-/// writer truncates the file while the pass is in progress; returning the
-/// actual position lets the next pass recover without skipping data.
-async fn stream_available(file : @fs.File, start : Int64, end : Int64) -> Int64 {
-  let buf : FixedArray[Byte] = FixedArray::make(CHUNK_SIZE, 0)
-  let mut pos = start
-  while pos < end {
-    let len = if end - pos < CHUNK_SIZE.to_int64() {
-      (end - pos).to_int()
-    } else {
-      CHUNK_SIZE
-    }
-    let n = file.read_at(buf, position=pos, len~)
-    if n == 0 {
-      return pos
-    }
-    @stdio.stdout.write(Bytes::from_array(buf[0:n]))
-    pos += n.to_int64()
-    if n < len {
-      return pos
-    }
-  }
-  pos
+priv struct Headers {
+  enabled : Bool
+  mut last : Int32
 }
 
 ///|
-/// Follow regular files by polling their already-open descriptors. A smaller
-/// size means the file was truncated in place, so the next pass starts again
-/// at byte zero. Cancellation closes every descriptor through the defer.
-async fn follow_files(
-  files : Array[FollowFile],
-  interval_ms : Int32,
-  show_headers : Bool,
-  last_source_index : Int32,
-) -> Unit {
-  defer (for state in files {
-    state.file.close()
+async fn Headers::select(self : Headers, index : Int32, path : String) -> Unit {
+  guard self.enabled && self.last != index else { return }
+  let label = if path == "-" { "standard input" } else { path }
+  let prefix = if self.last < 0 { "" } else { "\n" }
+  @stdio.stdout.text.write("\{prefix}==> \{label} <==\n")
+  self.last = index
+}
+
+///|
+async fn run(options : Options) -> Int32 {
+  let { sources, follow, writers, retry, .. } = options
+  if retry {
+    match follow {
+      Once =>
+        @stdio.stderr.text.write(
+          "tail: warning: --retry ignored; --retry is useful only when following\n",
+        )
+      Descriptor =>
+        @stdio.stderr.text.write(
+          "tail: warning: --retry only effective for the initial open\n",
+        )
+      Name => ()
+    }
+  }
+  if follow is Once && !writers.is_empty() {
+    @stdio.stderr.text.write(
+      "tail: warning: PID ignored; --pid=PID is useful only when following\n",
+    )
+  }
+  if follow is Name {
+    if sources.contains("-") {
+      raise Failure("cannot follow '-' by name")
+    }
+    if @async.platform is Windows {
+      raise Failure(
+        "unsupported capability: comparable Windows file identities",
+      )
+    }
+  }
+  if follow is Once && options.count is (Last(0L) | FromStart(@int64.MAX_VALUE)) {
+    return 0
+  }
+  if !(follow is Once) && !writers.is_empty() {
+    guard @async.platform is Linux &&
+      (@fs.kind("/proc/self") catch { _ => Unknown }) is Directory else {
+      raise Failure("--pid requires Linux procfs when following")
+    }
+  }
+  let headers : Headers = { enabled: options.headers, last: -1, }
+  let states = Array::make(sources.length(), FollowState::Finished)
+  defer (for state in states {
+    state.close()
   })
-  let mut last_output = last_source_index
-  for ;; {
-    @async.sleep(interval_ms)
-    for index in 0..<files.length() {
-      let file = files[index].file
-      let offset = files[index].offset
-      let size = file.size()
-      let start : Int64 = if size < offset { 0 } else { offset }
-      if size > start {
-        if show_headers && files[index].source_index != last_output {
-          @stdio.stdout.write("\n==> \{files[index].name} <==\n")
-          last_output = files[index].source_index
+  let mut status = 0
+  for index, path in sources {
+    if path == "-" {
+      headers.select(index, path)
+      tail_stream(
+        @stdio.stdin,
+        options.count,
+        options.bytes,
+        delimiter=options.delimiter,
+      )
+      continue
+    }
+    let file = open_input(path, follow) catch {
+      error => {
+        let message = open_message(error)
+        @stdio.stderr.text.write(
+          "tail: cannot open \{@quoting.shell_name(path, force=true)} for reading: \{message}\n",
+        )
+        status = 1
+        if !(follow is Once) && retry {
+          states[index] = Waiting(
+            missing=error is @os_error.OsError(NotFound, ..),
+          )
         }
-        files[index].offset = stream_available(file, start, size)
-      } else if size < offset {
-        files[index].offset = 0
+        continue
+      }
+    }
+    match file {
+      Stream(file) => {
+        defer file.close()
+        headers.select(index, path)
+        tail_stream(
+          file,
+          options.count,
+          options.bytes,
+          delimiter=options.delimiter,
+        )
+      }
+      Directory => {
+        headers.select(index, path)
+        @stdio.stderr.text.write(
+          "tail: error reading \{@quoting.shell_name(path, force=true)}: Is a directory\n",
+        )
+        if !(follow is Once) {
+          let suffix = if retry { "" } else { "; giving up on this name" }
+          @stdio.stderr.text.write(
+            "tail: \{@quoting.shell_name(path)}: cannot follow end of this type of file\{suffix}\n",
+          )
+          if retry {
+            states[index] = Waiting(missing=false)
+          }
+        }
+        status = 1
+      }
+      Regular(file) => {
+        defer (if follow is Once { file.handle.close() })
+        if !(follow is Once) {
+          states[index] = Open(file)
+        }
+        headers.select(index, path)
+        file.offset = tail_file(
+          file.handle.size(),
+          (len, position) => {
+            let data : FixedArray[Byte] = FixedArray::make(len, 0)
+            guard file.handle.read_into_at(data.mut_view(), position~) == len else {
+              raise Failure("unexpected EOF while reading \{path}")
+            }
+            data.unsafe_reinterpret_as_bytes()
+          },
+          options.count,
+          options.bytes,
+          delimiter=options.delimiter,
+        )
       }
     }
   }
+  if !(follow is Once) && (status != 0 || states.any(state => state is Open(_))) {
+    follow_files(states, options, headers)
+  }
+  status
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("tail \{MODULE_VERSION}\n")
-    return
-  }
-  let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("tail: \{message}: '\{option}'\n")
-      @env.exit(1)
-      return
-    }
-  }
-  if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
-    return
-  }
-  let header_mode = parsed.last_occurrence(["quiet", "verbose"])
-  let follow = parsed.last_occurrence(["follow", "follow-name"])
-  let delimiter = if parsed.contains("zero-terminated") {
-    b'\x00'
-  } else {
-    b'\n'
-  }
-  let (spec, bytes_mode) = try {
-    match parsed.last_occurrence(["lines", "bytes"]) {
-      Some("bytes") => (parse_spec(parsed.last_value("bytes").unwrap()), true)
-      Some(_) => (parse_spec(parsed.last_value("lines").unwrap()), false)
-      None => (Last(DEFAULT_LINES.to_int64()), false)
+  let status = try {
+    match parse_arguments(@env.args()[1:]) {
+      Help => {
+        @stdio.stdout.text.write(metadata_help())
+        0
+      }
+      Version => {
+        @stdio.stdout.text.write("tail \{MODULE_VERSION}\n")
+        0
+      }
+      Run(options) => run(options)
     }
   } catch {
-    CliError(msg) => {
-      @stdio.stderr.write("\{msg}\n")
-      @env.exit(1)
-      return
+    error => {
+      @stdio.stderr.text.write("tail: \{open_message(error)}\n")
+      1
     }
   }
-  let interval_ms = try {
-    match parsed.last_value("sleep-interval") {
-      Some(text) => parse_sleep_interval(text)
-      None => DEFAULT_SLEEP_INTERVAL
-    }
-  } catch {
-    CliError(msg) => {
-      @stdio.stderr.write("\{msg}\n")
-      @env.exit(1)
-      return
-    }
-  }
-  let files = parsed.operands
-  let sources = if files.is_empty() { ["-"] } else { files }
-  let show_headers = header_mode == Some("verbose") ||
-    (sources.length() > 1 && header_mode != Some("quiet"))
-  if follow == Some("follow-name") {
-    if @async.platform is Windows || sources.contains("-") {
-      @stdio.stderr.write(
-        if sources.contains("-") {
-          "tail: cannot follow '-' by name\n"
-        } else {
-          "tail: unsupported capability: comparable Windows file identities\n"
-        },
-      )
-      @env.exit(1)
-    }
-    follow_names(
-      sources, spec, bytes_mode, delimiter, interval_ms, show_headers,
-    )
-    return
-  }
-  let mut failed = false
-  let follow_states : Array[FollowFile] = []
-  for index, path in sources {
-    if show_headers {
-      let name = if path == "-" { "standard input" } else { path }
-      let prefix = if index > 0 { "\n" } else { "" }
-      @stdio.stdout.write("\{prefix}==> \{name} <==\n")
-    }
-    try {
-      if path == "-" {
-        tail_stream(@stdio.stdin, spec, bytes_mode, delimiter~)
-      } else {
-        let file = @fs.open(path, mode=ReadOnly)
-        errdefer file.close()
-        if file.kind() is Regular {
-          let offset = tail_file(
-            file.size(),
-            (n, pos) => file.read_exactly_at(n, position=pos),
-            spec,
-            bytes_mode,
-            delimiter~,
-          )
-          if follow is Some(_) {
-            follow_states.push({
-              file,
-              name: path,
-              source_index: index,
-              offset,
-            })
-          } else {
-            file.close()
-          }
-        } else {
-          // Named pipes and devices are not seekable; stream them instead.
-          tail_stream(file, spec, bytes_mode, delimiter~)
-          file.close()
-        }
-      }
-    } catch {
-      err => {
-        @stdio.stderr.write("tail: \{err}\n")
-        failed = true
-      }
-    }
-  }
-  if !follow_states.is_empty() {
-    follow_files(follow_states, interval_ms, show_headers, sources.length() - 1)
-  }
-  if failed {
-    @env.exit(1)
+  if status != 0 {
+    @env.exit(status)
   }
 }

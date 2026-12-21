@@ -1,12 +1,16 @@
 import {
+  "cli/core/dir",
   "cli/core/bytere",
-  "cli/core/cli",
+  "cli/core/args",
+  "cli/core/stream",
   "cli/core/platform",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/io",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/fs",
+  "cli/core/fsops",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
-  "moonbitlang/core/cmp",
+  "moonbitlang/core/buffer",
   "moonbitlang/core/string",
 }
 
@@ -20,5 +24,5 @@ rule(
 dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "wbtest"

@@ -35,17 +35,17 @@ test "natural source identities reject ambiguous inputs" {
 ///|
 async test "benchmark file freezing checks bounded copies and preserves measured bytes" {
   let root = @fs.tmpdir(prefix="cmd-natural-freeze-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let input = root + "/source"
   let frozen = root + "/frozen"
   let bytes = Bytes::makei(131075, i => (i % 251).to_byte())
-  @fs.write_file(input, bytes)
+  @fs.write_binary(input, bytes)
   let wanted = @harness.sha256_bytes(bytes)
-  assert_eq(benchmark_file_sha256(input), wanted)
+  assert_eq(@harness.sha256_file(input), wanted)
   assert_eq(freeze_benchmark_file(input, frozen, expected=wanted), wanted)
-  assert_eq(@fs.read_file(frozen).binary(), bytes)
-  @fs.write_file(input, b"changed")
-  assert_eq(benchmark_file_sha256(frozen), wanted)
+  assert_eq(@fs.read_binary(frozen), bytes)
+  @fs.write_binary(input, b"changed")
+  assert_eq(@harness.sha256_file(frozen), wanted)
   let accepted = try {
     ignore(freeze_benchmark_file(input, frozen))
     true
@@ -53,7 +53,7 @@ async test "benchmark file freezing checks bounded copies and preserves measured
     _ => false
   }
   assert_false(accepted)
-  assert_eq(benchmark_file_sha256(frozen), wanted)
+  assert_eq(@harness.sha256_file(frozen), wanted)
   let bad_target = root + "/wrong-digest"
   let accepted = try {
     ignore(freeze_benchmark_file(input, bad_target, expected=wanted))
@@ -69,7 +69,7 @@ async test "benchmark file freezing checks bounded copies and preserves measured
 ///|
 async test "natural workload preparation rejects missing changed truncated and escaped inputs" {
   let root = @fs.tmpdir(prefix="cmd-natural-source-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let corpus = root + "/inputs"
   @fs.mkdir(corpus)
   let reports = root + "/reports"
@@ -90,7 +90,7 @@ async test "natural workload preparation rejects missing changed truncated and e
     let row = reports + "/" + name
     @fs.mkdir(row)
     if content is Some(bytes) {
-      @fs.write_file(corpus + "/original", bytes)
+      @fs.write_binary(corpus + "/original", bytes)
     }
     let accepted = try {
       ignore(
@@ -111,7 +111,7 @@ async test "natural workload preparation rejects missing changed truncated and e
     assert_false(accepted, msg=name)
     assert_eq(@fs.readdir(reports + "/corpora"), [])
   }
-  @fs.write_file(corpus + "/original", b"original\x00\xff\n")
+  @fs.write_binary(corpus + "/original", b"original\x00\xff\n")
   let row = reports + "/complete"
   @fs.mkdir(row)
   let prepared = prepare_natural_source(
@@ -122,10 +122,11 @@ async test "natural workload preparation rejects missing changed truncated and e
     Map([]),
     1000,
     Map([]),
-  ).unwrap()
-  assert_eq(@fs.read_file(prepared.input).binary(), b"original\x00\xff\n")
+  )
+  assert_eq(prepared.identities, [(prepared.input, source.sha256)])
+  assert_eq(@fs.read_binary(prepared.input), b"original\x00\xff\n")
   assert_eq(prepared.input, prepared.source)
-  let evidence = @json.parse(@fs.read_file(row + "/natural-source.json").text())
+  let evidence = @json.parse(@fs.read_text(row + "/natural-source.json"))
   assert_true(
     evidence
     is {
@@ -154,7 +155,7 @@ async test "natural workload preparation rejects missing changed truncated and e
   }
   assert_false(accepted)
   if @harness.host_platform() != "windows" {
-    @fs.write_file(root + "/outside", b"original\x00\xff\n")
+    @fs.write_binary(root + "/outside", b"original\x00\xff\n")
     @fs.symlink(target=root + "/outside", corpus + "/escaped")
     let escaped = natural_test_workload({ ..source, path: "escaped", })
     let accepted = try {

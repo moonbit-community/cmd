@@ -5,14 +5,11 @@ pub fn option_child_path() -> String {
 
 ///|
 fn option_child_executable(program : String) -> String {
-  @path.Path(
-    // Path.resolve uses the released win32 resolver on Windows, including
-    // drive-relative argv[0], before a child receives a different fixture cwd.
-    program,
-  )
-  .resolve()
-  .to_string()
-  .replace_all(old="\\", new="/")
+  // Resolve argv[0] before changing to the fixture directory.
+  let executable = @path.Path(program).resolve() catch {
+    _ => abort("cannot resolve the test executable without a working directory")
+  }
+  executable.to_string().replace_all(old="\\", new="/")
 }
 
 ///|
@@ -45,7 +42,7 @@ fn option_child_source(kind : String) -> String {
 pub async fn run_option_child(args : ArrayView[String]) -> Int32 {
   match args {
     ["false", "--emit", marker] => {
-      @stdio.stdout.write(marker)
+      @stdio.stdout.text.write(marker)
       1
     }
     ["false", ..] => 1
@@ -54,14 +51,14 @@ pub async fn run_option_child(args : ArrayView[String]) -> Int32 {
       0
     }
     ["pwd", ..] => {
-      @stdio.stdout.write(@fs.realpath(".") + "\n")
+      @stdio.stdout.text.write(@fs.realpath(".") + "\n")
       0
     }
     ["printenv", .. names] => {
       let mut status = 0
       for name in names {
         match @env.get_env_var(name) {
-          Some(value) => @stdio.stdout.write(value + "\n")
+          Some(value) => @stdio.stdout.text.write(value + "\n")
           None => status = 1
         }
       }
@@ -97,7 +94,7 @@ pub async fn run_option_child(args : ArrayView[String]) -> Int32 {
           output.write_char(chars[index])
           continue index + 1
         }
-        @stdio.stdout.write(output.to_string())
+        @stdio.stdout.text.write(output.to_string())
         if argument == before {
           break
         }

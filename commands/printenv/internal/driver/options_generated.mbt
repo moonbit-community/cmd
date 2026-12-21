@@ -2,10 +2,10 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: printenv [-0] [NAME...]\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: printenv [-0] [NAME...]\nPrint the value of each NAME, or all NAME=VALUE pairs when no names are given.\n\n  -0, --null  End each entry with NUL instead of newline.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
-  [@argparse.FlagArg("null", short='0'), @argparse.FlagArg("help")]
+fn option_specs() -> Array[@args.OptionSpec] {
+  [@args.flag("null", short='0'), @args.flag("help")]
 }

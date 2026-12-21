@@ -2,38 +2,41 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random] [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR] [--batch-size=N] [FILE...]\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\n-n compares decimal prefixes exactly; -g uses general floating-point order.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nOption values and operands after -- remain literal during alias normalization.\n"
+  "Usage: sort [-bcdfghinMruVz] [-s] [-m] [-o FILE] [-R|--sort=random]\n       [--random-source=FILE] [-k KEY] [-t CHAR] [-c|-C] [-S SIZE] [-T DIR]\n       [--batch-size=N] [FILE...]\nSort lines from the named files or standard input.\n\n  -n, --numeric-sort          Compare decimal prefixes exactly.\n  -g, --general-numeric-sort  Use floating-point order.\n  -M, --month-sort            Compare abbreviated month names.\n  -R, --random-sort           Shuffle distinct keys while grouping equal keys.\n  -f, --ignore-case           Fold lowercase letters to uppercase.\n  -b, --ignore-leading-blanks  Ignore leading blanks.\n  -d, --dictionary-order      Compare only blanks, letters and digits.\n  -i, --ignore-nonprinting    Ignore nonprinting characters.\n  -c, --check                 Check input order and report the first disorder.\n  -C                          Check order without reporting the first disorder.\n  -h, --human-numeric-sort    Compare numbers with size suffixes.\n  -V, --version-sort          Order embedded numbers as version components.\n  -r, --reverse               Reverse the ordering.\n  -u, --unique                Keep one record per equal sort key.\n  -k, --key KEY               Sort by a field range such as 2,2n.\n  -t, --field-separator CHAR  Use CHAR between fields.\n  -s, --stable                Keep input order for equal keys.\n  -o, --output FILE           Write the result to FILE.\n  -m, --merge                 Merge previously sorted inputs.\n  -z, --zero-terminated       Read and write NUL-delimited records.\n      --files0-from=FILE  Read NUL-delimited filenames ('-' reads stdin).\n      --help      display this help and exit\n      --version   display version and exit\n\nLarge inputs use temporary disk runs and require filesystem write access.\n-S/--buffer-size selects an accounted byte budget (default units: KiB).\n-T/--temporary-directory may repeat; --batch-size uses at most 16 merge inputs.\nNonzero percentage buffer sizes require an unavailable physical-memory query.\nUse -- before filenames that start with a dash.\n  --debug  Underline keys in the sorted output.\n  --parallel=N  Accept a positive worker limit (single worker).\n  --compress-program=PROG  External compression is unavailable.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("reverse", short='r'),
-    @cli.flag("numeric-sort", short='n'),
-    @cli.flag("general-numeric-sort", short='g'),
-    @cli.flag("human-numeric-sort", short='h'),
-    @cli.flag("month-sort", short='M'),
-    @cli.flag("version-sort", short='V'),
-    @cli.flag("random-sort", short='R'),
-    @cli.option("sort"),
-    @cli.option("random-source"),
-    @cli.flag("stable", short='s'),
-    @cli.flag("merge", short='m'),
-    @cli.option("output", short='o'),
-    @cli.option("buffer-size", short='S'),
-    @cli.option("temporary-directory", short='T'),
-    @cli.option("batch-size"),
-    @cli.flag("unique", short='u'),
-    @cli.flag("ignore-case", short='f'),
-    @cli.flag("ignore-leading-blanks", short='b'),
-    @cli.flag("dictionary-order", short='d'),
-    @cli.flag("ignore-nonprinting", short='i'),
-    @cli.flag("zero-terminated", short='z'),
-    @cli.flag("check", short='c'),
-    @cli.flag("check-quiet", short='C'),
-    @cli.option("key", short='k'),
-    @cli.option("field-separator", short='t'),
-    @cli.flag("help"),
-    @cli.option("files0-from"),
+    @args.flag("reverse", short='r'),
+    @args.flag("numeric-sort", short='n'),
+    @args.flag("general-numeric-sort", short='g'),
+    @args.flag("human-numeric-sort", short='h'),
+    @args.flag("month-sort", short='M'),
+    @args.flag("version-sort", short='V'),
+    @args.flag("random-sort", short='R'),
+    @args.option("sort"),
+    @args.option("random-source"),
+    @args.flag("stable", short='s'),
+    @args.flag("merge", short='m'),
+    @args.option("output", short='o'),
+    @args.option("buffer-size", short='S'),
+    @args.option("temporary-directory", short='T'),
+    @args.option("batch-size"),
+    @args.flag("unique", short='u'),
+    @args.flag("ignore-case", short='f'),
+    @args.flag("ignore-leading-blanks", short='b'),
+    @args.flag("dictionary-order", short='d'),
+    @args.flag("ignore-nonprinting", short='i'),
+    @args.flag("zero-terminated", short='z'),
+    @args.flag("check", short='c'),
+    @args.flag("check-quiet", short='C'),
+    @args.option("key", short='k'),
+    @args.option("field-separator", short='t'),
+    @args.flag("help"),
+    @args.option("files0-from"),
+    @args.flag("debug"),
+    @args.option("parallel"),
+    @args.option("compress-program"),
   ]
 }

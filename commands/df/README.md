@@ -1,13 +1,19 @@
 # df
 
-Report selected Linux mount fields for existing paths.
+Show the Linux mounts that contain a path or list visible mounts.
 
 ## Usage
 
 ```sh
+# Show the filesystem type and mount point for procfs
 moonx cli/df --output=fstype,target /proc
+
+# Show the supplied path alongside its mount source
 moonx cli/df --output=file,source .
 ```
+
+Use `--output` with a comma-separated selection of `source`, `fstype`, `target`
+and `file`. With no path, list the visible mounts.
 
 ## Common options
 
@@ -18,13 +24,19 @@ moonx cli/df --output=file,source .
 | --- | --- |
 | `--output VALUE` | Print source, fstype, target or operand file columns. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
+| `-a`, `--all` | Include dummy and duplicate mounts in the mount list. |
+| `-l`, `--local` | Exclude remote filesystems. |
+| `-t VALUE`, `--type VALUE` | Include filesystems of this type. |
+| `-x VALUE`, `--exclude-type VALUE` | Exclude filesystems of this type. |
+| `--total` | Append a total row. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-The `file` column preserves the supplied operand. When a pseudo-filesystem has several visible mounts with the same device, the mount label follows GNU selection order. The source column uses GNU's 14-character minimum when another column follows.
+- Requires Linux procfs. The default capacity report, available space and inode
+  counts require filesystem statistics that MoonX cannot read.
+- Mount labels and path columns require printable ASCII. Ambiguous stacked
+  mounts are rejected.
 
-Linux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API. Mounted-path and label output currently requires printable ASCII for column alignment. Ambiguous stacked mounts fail.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

@@ -1,8 +1,9 @@
 import {
-  "moonbitlang/async/fs" @legacy_fs,
   "moonbitlang/core/async/fs",
+  "cli/core/dir",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/env",
+  "moonbitlang/x/fs" @xfs,
   "moonbitlang/core/encoding/hex",
 }
 

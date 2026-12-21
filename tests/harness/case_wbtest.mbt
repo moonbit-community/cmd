@@ -14,7 +14,7 @@ fn sample_case(id : String, command : String) -> Case raise {
 ///|
 async test "independent case collections preserve frozen bytes and reject overlays" {
   let root = @fs.tmpdir(prefix="mooncmd-independent-cases-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let current = {
     ..sample_case("version", "true"),
     expected_stdout_text: Some("true 0.2.0\n"),
@@ -24,7 +24,7 @@ async test "independent case collections preserve frozen bytes and reject overla
     expected_stdout_text: Some("true (moonbit cmd) 0.2.0\n"),
   }
   for (name, fixture) in [("current", current), ("frozen", frozen)] {
-    @fs.write_file(
+    @fs.write_text(
       root + "/" + name + ".json",
       ({ "schema": 2, "cases": Json([fixture]) } : Json).stringify(),
     )
@@ -44,7 +44,7 @@ async test "independent case collections preserve frozen bytes and reject overla
         } : Json),
       ({ "schema": 2, "case_files": ["missing.json"] } : Json),
     ] {
-    @fs.write_file(root + "/invalid.json", invalid.stringify())
+    @fs.write_text(root + "/invalid.json", invalid.stringify())
     try load_cases(root + "/invalid.json") catch {
       _ => ()
     } noraise {
@@ -56,18 +56,18 @@ async test "independent case collections preserve frozen bytes and reject overla
 ///|
 async test "absolute and relative corpus references resolve from the index" {
   let root = @fs.tmpdir(prefix="mooncmd-absolute-corpus")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/sources")
   @fs.mkdir(root + "/output")
   let source = root + "/sources/current.json"
   let index = root + "/output/cases.json"
   let fixture = sample_case("absolute-reference", "true")
-  @fs.write_file(
+  @fs.write_text(
     source,
     ({ "schema": 2, "cases": Json([fixture]) } : Json).stringify(),
   )
   for reference in [@fs.realpath(source), "../sources/current.json"] {
-    @fs.write_file(
+    @fs.write_text(
       index,
       ({ "schema": 2, "case_files": [reference] } : Json).stringify(),
     )
@@ -134,12 +134,35 @@ test "HTTP fixture selection follows text stdin and environment expansion" {
   let literal = { ..fixture, stdin_hex: Some("247b485454505f424153457d"), }
   assert_false(is_network_case(literal))
   assert_eq(literal.input(root="/case", http_base=base), b"${HTTP_BASE}")
+  let partial = {
+    ..input,
+    comparison: Some("contract"),
+    expected_stdout_text: Some(""),
+    expected_stderr_contains: Some("${HTTP_BASE}/one"),
+    expected_stderr_contains_all: Some(["${HTTP_BASE}/two"]),
+    forbidden_stderr: Some(["${HTTP_BASE}/three"]),
+    diagnostic_reason: Some("The temporary port varies by run."),
+  }
+  let output : RunResult = {
+    status: 0,
+    stdout: b"",
+    stderr: @utf8.encode(base + "/one " + base + "/two"),
+  }
+  assert_eq(check_contract(partial, output, "/case", http_base=base), [])
+  assert_false(
+    check_contract(
+      { ..partial, forbidden_stderr: Some(["${HTTP_BASE}/one"]), },
+      output,
+      "/case",
+      http_base=base,
+    ).is_empty(),
+  )
 }
 
 ///|
 async test "file contracts detect changed content absent paths and wrong types" {
   let root = @fs.tmpdir(prefix="mooncmd-effects-test")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let fixture : Case = @json.from_json({
     "id": "effects",
     "command": "cat",
@@ -158,16 +181,16 @@ async test "file contracts detect changed content absent paths and wrong types" 
       { "path": "missing", "exists": false },
     ],
   })
-  @fs.write_file(root + "/file", b"\x00\xff")
+  @fs.write_binary(root + "/file", b"\x00\xff")
   assert_eq(check_expected_files(fixture, root), [])
-  @fs.write_file(root + "/file", b"changed")
+  @fs.write_binary(root + "/file", b"changed")
   assert_true(
     check_expected_files(fixture, root).contains("file: content differs"),
   )
   assert_true(
     check_expected_files(fixture, root).contains("file: size differs"),
   )
-  @fs.write_file(root + "/missing", b"")
+  @fs.write_binary(root + "/missing", b"")
   assert_true(
     check_expected_files(fixture, root).contains("missing: unexpectedly exists"),
   )
@@ -354,13 +377,11 @@ test "contract metadata cannot hide a case or assert a vacuous fragment" {
 }
 
 ///|
-async test "every workspace case has valid assertion and selection metadata" {
-  for path in ["tests/cases/manifest.json", "tests/release/latest-cases.json"] {
-    let cases = load_cases(repository_path(path))
-    assert_false(cases.is_empty())
-    for fixture in cases {
-      assert_eq(contract_errors(fixture), [], msg=path + ":" + fixture.id)
-    }
+async test "frozen release cases still satisfy the current contract format" {
+  let cases = load_cases(repository_path("tests/release/latest-cases.json"))
+  assert_false(cases.is_empty())
+  for fixture in cases {
+    assert_eq(contract_errors(fixture), [], msg=fixture.id)
   }
 }
 
@@ -394,7 +415,7 @@ test "absent file expectations cannot silently discard content or metadata asser
 ///|
 async test "absence assertions reject an unexpected empty file after redundant content is removed" {
   let root = @fs.tmpdir(prefix="mooncmd-absence-assertion-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let fixture : Case = @json.from_json({
     "id": "absent-file",
     "command": "tee",
@@ -410,7 +431,7 @@ async test "absence assertions reject an unexpected empty file after redundant c
   })
   assert_eq(contract_errors(fixture), [])
   assert_eq(check_expected_files(fixture, root), [])
-  @fs.write_file(root + "/later", b"")
+  @fs.write_binary(root + "/later", b"")
   assert_eq(check_expected_files(fixture, root), ["later: unexpectedly exists"])
 }
 

@@ -1,7 +1,12 @@
 ///|
-async test "case subsets resolve and launch only their selected commands" {
-  let fixture : @harness.Case = @json.from_json({
+async test "published manifests resolve aliases once and keep frozen expectations separate" {
+  let root = @fs.tmpdir(prefix="release-selection-")
+  defer @fs.remove(root, recursive=true)
+  let path = root + "/selection.json"
+  let current = root + "/current.json"
+  let frozen : Json = {
     "id": "cat-case",
+    "aliases": ["old-cat"],
     "command": "cat",
     "args": [],
     "files": [],
@@ -9,83 +14,67 @@ async test "case subsets resolve and launch only their selected commands" {
     "normalizations": [],
     "expected_status": 0,
     "comparison": "contract",
-  })
-  let names = published_case_commands([fixture, fixture])
-  assert_eq(names, ["cat"])
-  assert_eq(
-    published_case_commands([
-      { ..fixture, related_commands: Some(["sort", "cat"]), },
-    ]),
-    ["cat", "sort"],
+  }
+  @fs.write_text(
+    root + "/frozen.json",
+    ({ "schema": 2, "cases": [frozen] } : Json).stringify(),
   )
-  let cohort = published_case_commands([
-    {
-      ..fixture,
-      related_commands: Some(@catalog.commands().map(contract => contract.name)),
-    },
-  ])
-  assert_eq(
-    cohort.length(),
-    @catalog.commands().filter(@catalog.releasable).length(),
-  )
-  assert_true(!cohort.contains("timeout"))
-  try published_case_commands([{ ..fixture, command: "timeout", }]) catch {
+  let eligible = { "cat": true }
+  let select = async fn(ids : Array[String]) {
+    let manifest : Json = {
+      "schema": 2,
+      "candidate": false,
+      "base_manifest": "frozen.json",
+      "commands": [
+        { "name": "cat", "version": "0.0.1", "package_name": "old/cat" },
+      ],
+      "case_ids": ids,
+      "extra_cases": [],
+    }
+    @fs.write_text(path, manifest.stringify())
+    load_published_cases(path, current, eligible)
+  }
+  let cases = select(["old-cat"])
+  assert_eq(cases.map(item => item.id), ["cat-case"])
+  for ids in [["cat-case", "cat-case"], ["old-cat", "cat-case"], ["unknown"]] {
+    try select(ids) catch {
+      _ => ()
+    } noraise {
+      _ => fail("duplicate or missing expectation accepted")
+    }
+  }
+  eligible["cat"] = false
+  try select(["cat-case"]) catch {
     _ => ()
   } noraise {
     _ => fail("nonreleasable primary command accepted")
   }
-  let reads : Array[String] = []
-  let coordinates = published_coordinates(names, read_module=name => {
-    reads.push(name)
-    guard name == "cat" else {
-      fail("unselected unpublished dependency was read")
-    }
-    "name = \"cli/cat\"\nversion = \"0.2.2\"\n"
-  })
-  @harness.configure_commands(coordinates, "moonx")
-  defer @harness.configure_commands(Map([]), "moonrun")
-  let calls : Array[Array[String]] = []
-  let reports : Array[@harness.CaseReport] = []
-  prime_published_commands(names, reports, execute=(_, args, _) => {
-    calls.push(args)
-    {
-      output: { status: 0, stdout: b"cat 0.2.2\n", stderr: b"", },
-      timed_out: false,
-      cleanup_error: None,
-    }
-  })
-  assert_eq(reads, ["cat"])
-  assert_eq(calls, [["cli/cat@0.2.2", "--", "--version"]])
 }
 
 ///|
-test "published selection rejects unsafe or incomplete expectation inventories" {
+test "only a schema 2 candidate can refer to the workspace corpus" {
   let selection : PublishedSelection = {
-    candidate: Some(false),
-    base_manifest: "latest-cases.json",
+    schema: 2,
+    candidate: Some(true),
+    base_manifest: "../cases/manifest.json",
     case_ids: ["cat-case"],
     extra_cases: [],
   }
-  validate_published_selection(selection)
-  validate_published_selection({
-    ..selection,
-    candidate: Some(true),
-    base_manifest: "../cases/manifest.json",
-  })
+  assert_eq(
+    selection.expectation_path("elsewhere/candidate.json", "current.json"),
+    "current.json",
+  )
   for
     invalid in [
+      { ..selection, schema: 1, },
       { ..selection, case_ids: [], },
-      { ..selection, case_ids: ["cat-case", "cat-case"], },
-      { ..selection, base_manifest: "../active-cases.json", },
-      { ..selection, base_manifest: "../cases/manifest.json", },
-      {
-        ..selection,
-        candidate: Some(true),
-        base_manifest: "../../cases/manifest.json",
-      },
+      { ..selection, case_ids: [""], },
+      { ..selection, candidate: Some(false), },
+      { ..selection, candidate: None, },
+      { ..selection, base_manifest: "../../cases/manifest.json", },
       { ..selection, extra_cases: [{}], },
     ] {
-    try validate_published_selection(invalid) catch {
+    try invalid.expectation_path("candidate.json", "current.json") catch {
       _ => ()
     } noraise {
       _ => fail("invalid published selection accepted")
@@ -94,125 +83,98 @@ test "published selection rejects unsafe or incomplete expectation inventories" 
 }
 
 ///|
-async test "acceptance resolves each module once and ignores historical coordinate tables" {
-  let legacy : PublishedSelection = @json.from_json({
-    "candidate": false,
-    "base_manifest": "latest-cases.json",
-    "case_ids": ["cat-case"],
-    "extra_cases": [],
-    "commands": [
-      { "name": "cat", "version": "0.0.1", "package_name": "old/cat" },
-    ],
+async test "a subset reads each selected or related module once and skips local-only children" {
+  let fixture : @harness.Case = @json.from_json({
+    "id": "cat-case",
+    "command": "cat",
+    "related_commands": ["sort", "cat", "timeout"],
+    "args": [],
+    "files": [],
+    "environment": {},
+    "normalizations": [],
+    "expected_status": 0,
   })
-  validate_published_selection(legacy)
-  let reads = Ref(0)
-  let coordinates = published_coordinates(["cat"], read_module=name => {
-    assert_eq(name, "cat")
-    reads.val += 1
-    "name = \"cli/cat\"\nversion = \"0.2.9\"\n"
+  let eligible = { "cat": true, "sort": true, "timeout": false }
+  let reads : Array[String] = []
+  let coordinates = published_coordinates([fixture, fixture], eligible, read_version=name => {
+    reads.push(name)
+    if name == "cat" {
+      "0.2.9"
+    } else {
+      "0.1.2"
+    }
   })
+  reads.sort()
+  assert_eq(reads, ["cat", "sort"])
   assert_eq(coordinates["cat"], "cli/cat@0.2.9")
-  assert_eq(reads.val, 1)
-  for commands in [[], ["cat", "cat"], ["timeout"], ["unknown"]] {
-    try
-      published_coordinates(commands, read_module=_ => {
-        "name = \"cli/cat\"\nversion = \"0.2.9\"\n"
-      })
-    catch {
-      _ => ()
-    } noraise {
-      _ => fail("invalid release eligibility accepted")
-    }
-  }
-}
-
-///|
-test "module coordinates reject missing duplicate mismatched and mutable declarations" {
-  for
-    source in [
-      "", "name = \"cli/cat\"", "name = \"other/cat\"\nversion = \"0.2.2\"", "name = \"cli/cat\"\nversion = \"0.2.2\"\nversion = \"0.2.3\"",
-    ] {
-    try module_coordinate("cat", source) catch {
-      _ => ()
-    } noraise {
-      _ => fail("invalid module accepted")
-    }
-  }
-  for
-    version in [
-      "latest", "", "0.2", "0.2.2 --help", "0.2.2@latest", "../0.2.2", "1.*.3", "01.2.3",
-      "1.2.3.4", "1.2.3-", "1.2.3-01", "1.2.3+", "1.2.3+a+b",
-    ] {
-    try
-      module_coordinate(
-        "cat",
-        "name = \"cli/cat\"\nversion = " + Json(version).stringify(),
-      )
-    catch {
-      _ => ()
-    } noraise {
-      _ => fail("mutable module version accepted")
-    }
-  }
-  for version in ["0.2.2", "1.2.3-rc.1", "1.2.3-rc-1+build.01"] {
-    assert_true(exact_version(version))
-  }
-}
-
-///|
-async test "published startup rejects a missing exact version without a fallback" {
-  @harness.configure_commands(Map([("cat", "cli/cat@0.2.9")]), "moonx")
-  defer @harness.configure_commands(Map([]), "moonrun")
-  let calls : Array[Array[String]] = []
-  let reports : Array[@harness.CaseReport] = []
+  assert_eq(coordinates["sort"], "cli/sort@0.1.2")
   try
-    prime_published_commands(["cat"], reports, execute=(_, args, _) => {
-      calls.push(args)
-      {
-        output: {
-          status: 1,
-          stdout: b"",
-          stderr: b"package version not found",
-        },
-        timed_out: false,
-        cleanup_error: None,
-      }
-    })
+    published_coordinates(
+      [{ ..fixture, related_commands: Some(["unknown"]), }],
+      eligible,
+      read_version=_ => "1.0.0",
+    )
   catch {
     _ => ()
   } noraise {
-    _ => fail("unpublished version must fail")
+    _ => fail("unknown child accepted")
   }
-  assert_eq(calls, [["cli/cat@0.2.9", "--", "--version"]])
-  assert_eq(reports.length(), 1)
-  assert_eq(reports[0].result, "fail")
 }
 
 ///|
-async test "published startup rejects a successful process returning the wrong version" {
-  @harness.configure_commands(Map([("cat", "cli/cat@0.2.2")]), "moonx")
+async test "startup stops at the first unavailable coordinate without falling back" {
+  let coordinates = { "cat": "cli/cat@0.2.9", "sort": "cli/sort@0.1.2" }
+  @harness.configure_commands(coordinates, "moonx")
   defer @harness.configure_commands(Map([]), "moonrun")
-  for output in [b"cat 0.2.1\n", b"cat 0.2.2\n"] {
-    let reports : Array[@harness.CaseReport] = []
-    let accepted = try {
-      prime_published_commands(["cat"], reports, execute=(program, args, _) => {
-        assert_eq(program, "moonx")
-        assert_eq(args, ["cli/cat@0.2.2", "--", "--version"])
-        {
-          output: { status: 0, stdout: output, stderr: b"", },
-          timed_out: false,
-          cleanup_error: None,
-        }
-      })
-      true
-    } catch {
-      _ => false
+  let calls : Array[Array[String]] = []
+  let reports : Array[@harness.CaseReport] = []
+  let ready = prime_published_commands(coordinates, reports, execute=(
+    program,
+    args,
+    _,
+  ) => {
+    assert_eq(program, "moonx")
+    calls.push(args)
+    {
+      output: { status: 1, stdout: b"", stderr: b"package version not found", },
+      timed_out: false,
+      cleanup_error: None,
     }
-    assert_eq(accepted, output == b"cat 0.2.2\n")
+  })
+  assert_false(ready)
+  assert_eq(calls, [["cli/cat@0.2.9", "--", "--version"]])
+  assert_eq(reports.length(), 1)
+  assert_eq(reports[0].result, "fail")
+  assert_eq(reports[0].source_version, "0.2.9")
+  assert_true(reports[0].detail.contains("package version not found"))
+}
+
+///|
+async test "only a clean version probe with exact output permits acceptance" {
+  let coordinates = { "cat": "cli/cat@0.2.2" }
+  @harness.configure_commands(coordinates, "moonx")
+  defer @harness.configure_commands(Map([]), "moonrun")
+  let ok : @harness.TimedRun = {
+    output: { status: 0, stdout: b"cat 0.2.2\n", stderr: b"", },
+    timed_out: false,
+    cleanup_error: None,
+  }
+  for
+    (run, expected) in [
+      (ok, "pass"),
+      ({ ..ok, output: { ..ok.output, stdout: b"cat 0.2.1\n", }, }, "fail"),
+      ({ ..ok, output: { ..ok.output, stderr: b"warning", }, }, "fail"),
+      ({ ..ok, timed_out: true, }, "fail"),
+      ({ ..ok, cleanup_error: Some("cleanup"), }, "infra"),
+    ] {
+    let reports : Array[@harness.CaseReport] = []
+    let ready = prime_published_commands(coordinates, reports, execute=(_, _, _) =>
+      run)
+    assert_eq(ready, expected == "pass")
     assert_eq(reports.length(), 1)
-    assert_eq(reports[0].result, if accepted { "pass" } else { "fail" })
-    if !accepted {
-      assert_true(reports[0].detail.contains("cat@0.2.2"))
+    assert_eq(reports[0].result, expected)
+    if !ready {
+      assert_true(reports[0].detail.contains("cli/cat@0.2.2"))
     }
   }
 }

@@ -1,16 +1,19 @@
 # mkdir
 
-Create directories and optional parent paths through MoonX.
+Create one or more directories.
 
 ## Usage
 
 ```sh
+# Create a nested output directory
 moonx cli/mkdir -p output/reports
 
+# Set a private directory mode on POSIX
 moonx cli/mkdir -m 700 private-dir
 ```
 
-Attempt all operands, preserving existing directory modes with -p. Explicit mode setting is available on POSIX hosts.
+By default, each parent must exist. With `-p`, missing parents are created and
+existing directories keep their permissions.
 
 ## Common options
 
@@ -25,16 +28,14 @@ Attempt all operands, preserving existing directory modes with -p. Explicit mode
 | `-Z` | Use the default directory label. |
 | `--context[=VALUE]` | Use default directory labeling. An explicit context emits the pinned build’s unavailable-labeling warning. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-`-Z` and bare `--context` create directories with their normal labels. The pinned GNU build has no SELinux or SMACK support. An explicit `--context=CTX`, including an empty value, emits a warning and continues with directory creation.
+- `-p` creates intervening directories even when the path ends in `.` or `..`.
+  A later failure can leave created parents in place.
+- Explicit modes are unavailable for new Windows directories. Symbolic modes
+  that depend on the current umask are also unavailable.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-- Symbolic modes that depend on the current umask are rejected. Restrictive parent permissions may leave already-created parents and return status 2.
-- Windows rejects -m when creation is needed; -p on existing directories remains a successful no-op.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

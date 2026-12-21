@@ -9,34 +9,33 @@ pub(all) struct RecordView {
 ///|
 /// Complete records from one read, consumed synchronously with `next`.
 struct RecordBatch {
-  mut first : Bytes?
+  mut first : RecordView?
   data : BytesView
   delimiter : Bytes
   mut offset : Int32
-  terminated : Bool
 }
 
 ///|
 #inline
 pub fn RecordBatch::next(self : RecordBatch) -> RecordView? {
-  if self.first is Some(data) {
+  if self.first is Some(record) {
     self.first = None
-    return Some({ data: data[:], terminated: self.terminated, })
+    return Some(record)
   }
   guard self.offset < self.data.length() else { return None }
   let start = self.offset
-  // `data` contains only complete records and always ends in the delimiter.
-  let end = start + self.data[start:].find(self.delimiter).unwrap()
-  self.offset = end + 1
+  let end = self.advance()
   Some({ data: self.data[start:end], terminated: true, })
 }
 
 ///|
-struct RecordReader {
-  read : async () -> Bytes?
-  delimiter : Bytes
-  pending : @buffer.Buffer
-  mut eof : Bool
+// The remaining nonempty span ends in a delimiter.
+#inline
+fn RecordBatch::advance(self : RecordBatch) -> Int32 {
+  let start = self.offset
+  let end = start + self.data[start:].find(self.delimiter).unwrap()
+  self.offset = end + 1
+  end
 }
 
 ///|
@@ -48,24 +47,15 @@ pub fn RecordBatch::each_while(
   self : RecordBatch,
   visitor : (BytesView, Bool) -> Bool,
 ) -> Bool {
-  if self.first is Some(data) {
+  if self.first is Some(record) {
     self.first = None
-    if !visitor(data[:], self.terminated) {
+    if !visitor(record.data, record.terminated) {
       return false
     }
   }
   while self.offset < self.data.length() {
     let start = self.offset
-    let mut end = start
-    // Avoid setting up a vector search for very short records.
-    let short_end = (start + 4).min(self.data.length())
-    while end < short_end && self.data[end] != self.delimiter[0] {
-      end += 1
-    }
-    if end == short_end {
-      end += self.data[end:].find(self.delimiter).unwrap()
-    }
-    self.offset = end + 1
+    let end = self.advance()
     if !visitor(self.data[start:end], true) {
       return false
     }
@@ -74,21 +64,32 @@ pub fn RecordBatch::each_while(
 }
 
 ///|
+const RECORD_CHUNK_SIZE : Int32 = 1024 * 1024
+
+///|
+struct RecordReader {
+  chunks : ChunkReader
+  delimiter : Bytes
+  pending : @buffer.Buffer
+  mut eof : Bool
+}
+
+///|
 pub fn RecordReader::from_binary(
-  reader : &@binary.BinaryReader,
+  reader : &@io.BinaryReader,
   delimiter~ : Byte = b'\n',
 ) -> RecordReader {
-  let chunks = ChunkReader::new(reader, size=1048576)
-  RecordReader::with_source(() => chunks.read(), delimiter)
+  let chunks = ChunkReader::new(reader, size=RECORD_CHUNK_SIZE)
+  RecordReader::with_source(chunks, delimiter)
 }
 
 ///|
 fn RecordReader::with_source(
-  read : async () -> Bytes?,
+  chunks : ChunkReader,
   delimiter : Byte,
 ) -> RecordReader {
   {
-    read,
+    chunks,
     delimiter: Bytes::from_array([delimiter]),
     pending: @buffer.Buffer(),
     eof: false,
@@ -101,19 +102,16 @@ fn RecordReader::with_source(
 /// unreported, matching `LineScanner`; previously returned views stay valid.
 pub async fn RecordReader::next_batch(self : RecordReader) -> RecordBatch? {
   while !self.eof {
-    guard (self.read)() is Some(chunk) else {
+    guard self.chunks.read() is Some(chunk) else {
       self.eof = true
       if self.pending.is_empty() {
         return None
       }
-      let first = self.pending.to_bytes()
-      self.pending.reset()
       return Some({
-        first: Some(first),
+        first: Some({ data: take_bytes(self.pending)[:], terminated: false, }),
         data: b""[:],
         delimiter: self.delimiter,
         offset: 0,
-        terminated: false,
       })
     }
     guard chunk.rev_find(self.delimiter) is Some(last) else {
@@ -126,10 +124,8 @@ pub async fn RecordReader::next_batch(self : RecordReader) -> RecordBatch? {
     } else {
       let end = chunk.find(self.delimiter).unwrap()
       self.pending.write_bytesview(chunk[:end])
-      let data = self.pending.to_bytes()
-      self.pending.reset()
       start = end + 1
-      Some(data)
+      Some(RecordView::{ data: take_bytes(self.pending)[:], terminated: true, })
     }
     self.pending.write_bytesview(chunk[last + 1:])
     return Some({
@@ -137,20 +133,7 @@ pub async fn RecordReader::next_batch(self : RecordReader) -> RecordBatch? {
       data: chunk[start:last + 1],
       delimiter: self.delimiter,
       offset: 0,
-      terminated: true,
     })
   }
   None
-}
-
-///|
-pub async fn flush_binary(
-  writer : &@binary.BinaryWriter,
-  buffer : @buffer.Buffer,
-) -> Unit {
-  if !buffer.is_empty() {
-    let data = buffer.to_bytes()
-    buffer.reset()
-    writer.write(data)
-  }
 }

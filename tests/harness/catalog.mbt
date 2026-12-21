@@ -13,7 +13,7 @@ fn case_reference_path(index_path : String, reference : String) -> String {
 ///|
 /// Read the current schema and independent frozen collections without overlays.
 pub async fn load_cases(path : String) -> Array[Case] {
-  let value = @json.parse(@fs.read_file(path).text())
+  let value = @json.parse(@fs.read_text(path))
   guard value is { "schema": Number(2, ..), .. } else {
     fail("case collection requires schema 2: " + path)
   }
@@ -28,7 +28,7 @@ pub async fn load_cases(path : String) -> Array[Case] {
     for file in files {
       guard file is String(file) else { fail("case_files must contain paths") }
       let source = case_reference_path(path, file)
-      let contents = @json.parse(@fs.read_file(source).text())
+      let contents = @json.parse(@fs.read_text(source))
       guard contents is { "schema": Number(2, ..), .. } else {
         fail("case collection requires schema 2: " + source)
       }
@@ -39,13 +39,13 @@ pub async fn load_cases(path : String) -> Array[Case] {
       cases.append(selected)
     }
   }
-  let seen : Map[String, Bool] = Map([])
+  let seen : Set[String] = Set([])
   for item in cases {
     for id in [item.id, ..item.aliases.unwrap_or([])] {
       if seen.contains(id) {
         fail("duplicate case or alias: \{id}")
       }
-      seen[id] = true
+      seen.insert(id)
     }
   }
   cases
@@ -57,35 +57,42 @@ pub fn select_cases(
   commands : ArrayView[String],
   ids : ArrayView[String],
 ) -> Array[Case] raise Failure {
-  for command in commands {
-    if !cases.any(item => {
-        item.command == command ||
-        item.related_commands.unwrap_or([]).contains(command)
-      }) {
-      fail("unknown command: \{command}")
+  // Check each filter independently, then intersect matches in corpus order.
+  let by_command = Map::from_iter(commands.iter().map(name => (name, false)))
+  let by_id = Map::from_iter(ids.iter().map(id => (id, false)))
+  let matches = fn(
+    requested : Map[String, Bool],
+    primary : String,
+    others : Array[String]?,
+  ) -> Bool {
+    if requested.is_empty() {
+      return true
     }
-  }
-  for id in ids {
-    if !cases.any(item => {
-        item.id == id || item.aliases.unwrap_or([]).contains(id)
-      }) {
-      fail("unknown case: \{id}")
+    let mut found = requested.contains(primary)
+    if found {
+      requested[primary] = true
     }
+    if others is Some(names) {
+      for name in names {
+        if requested.contains(name) {
+          requested[name] = true
+          found = true
+        }
+      }
+    }
+    found
   }
   let selected = cases.filter(item => {
-    (
-      commands.is_empty() ||
-      commands.contains(item.command) ||
-      item.related_commands
-      .unwrap_or([])
-      .any(command => commands.contains(command))
-    ) &&
-    (
-      ids.is_empty() ||
-      ids.contains(item.id) ||
-      item.aliases.unwrap_or([]).any(id => ids.contains(id))
-    )
+    let command_match = matches(by_command, item.command, item.related_commands)
+    let id_match = matches(by_id, item.id, item.aliases)
+    command_match && id_match
   })
+  for command in commands {
+    guard by_command[command] else { fail("unknown command: \{command}") }
+  }
+  for id in ids {
+    guard by_id[id] else { fail("unknown case: \{id}") }
+  }
   guard !selected.is_empty() else { fail("empty case selection") }
   selected
 }
@@ -96,6 +103,7 @@ pub fn host_platform() -> String {
     Linux => "linux"
     MacOS => "macos"
     Windows => "windows"
+    @types.Platform::.. => "unknown"
   }
 }
 

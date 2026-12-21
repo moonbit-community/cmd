@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "pwd",
-  "help": "Usage: pwd [-L|-P]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: pwd [-L|-P]\nPrint the absolute path of the current working directory.\n\n{{help:logical:0}}\n{{help:physical:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "logical",
     "physical"
@@ -17,7 +17,10 @@
       "description": "Use a valid logical PWD path.",
       "short": "L",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -L, --logical   Use PWD if it identifies the working directory."
+      ]
     },
     {
       "name": "physical",
@@ -29,7 +32,10 @@
       "description": "Resolve the physical directory path.",
       "short": "P",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -P, --physical  Resolve symbolic links. Default unless POSIXLY_CORRECT is set."
+      ]
     },
     {
       "name": "help",
@@ -61,7 +67,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "logical",
         "physical",

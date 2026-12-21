@@ -41,13 +41,14 @@ pub async fn check_tee_modes(
     let cwd = work + "/" + name
     @fs.mkdir(cwd)
     let run = @async.with_timeout(15000, () => {
+      let mut captured : @harness.RunResult? = None
       @async.with_task_group(group => {
         let (input, writer) = @process.write_to_process()
         let (closed, output) = @process.read_from_process()
         let (errors, error_output) = @process.read_from_process()
         closed.close()
         let args = [..prefix, ..flags, "sink"]
-        @fs.write_file(
+        @fs.write_text(
           work + "/" + name + ".launch.json",
           @harness.canonical_json({
             "program": Json(program),
@@ -75,16 +76,17 @@ pub async fn check_tee_modes(
         writer.write(b"abc")
         writer.close()
         let code = child.wait()
-        let stderr = errors.read_all().binary()
-        ({ status: code, stdout: b"", stderr, } : @harness.RunResult)
+        let stderr = errors.read_all()
+        captured = Some({ status: code, stdout: b"", stderr, })
       })
+      captured.unwrap()
     })
-    @fs.write_file(work + "/" + name + ".status", run.status.to_string())
-    @fs.write_file(work + "/" + name + ".stderr", run.stderr)
+    @fs.write_text(work + "/" + name + ".status", run.status.to_string())
+    @fs.write_binary(work + "/" + name + ".stderr", run.stderr)
     assert_eq(run.status, status)
     assert_eq(run.stderr, @utf8.encode(diagnostic))
     let kind = @fs.kind(cwd + "/sink", follow_symlink=false)
-    let content = @fs.read_file(cwd + "/sink").binary()
+    let content = @fs.read_binary(cwd + "/sink")
     assert_eq(kind, Regular)
     assert_eq(content, expected)
     receipts.push({
@@ -96,7 +98,7 @@ pub async fn check_tee_modes(
       "sink_content": Json(@utf8.decode(content)),
     })
   }
-  @fs.write_file(
+  @fs.write_text(
     work + "/tee-relations.json",
     @harness.canonical_json({ "modes": Json(receipts) }),
   )
@@ -136,11 +138,9 @@ pub async fn check_helper_oracle(
     evidence_dir=work + "-lifecycle",
     stdin=b"",
   )
-  @fs.write_file(work + ".stdout", run.output.stdout)
-  @fs.write_file(work + ".stderr", run.output.stderr)
-  guard !run.timed_out && run.cleanup_error is None else {
-    fail(command + " oracle lifecycle infrastructure failure")
-  }
+  @fs.write_binary(work + ".stdout", run.output.stdout)
+  @fs.write_binary(work + ".stderr", run.output.stderr)
+  run.require_completion(reference=true)
   assert_eq(run.output.status, 0)
   assert_eq(run.output.stdout, b"")
   assert_eq(run.output.stderr, b"")

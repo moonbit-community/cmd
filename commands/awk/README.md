@@ -1,13 +1,22 @@
 # awk
 
-Run pattern-action programs over UTF-8 records on Linux, macOS and Windows.
+Run Awk programs on records from files or standard input.
 
 ## Usage
 
 ```sh
+# Print the login and user ID from colon-separated records
 moonx cli/awk -F : '{ print $1, $3 }' accounts.txt
-moonx cli/awk '{ sum[$1] += $2 } END { for (k in sum) print k, sum[k] }' data.txt
+
+# Sum the second field across all records
+printf 'tea 3\ncoffee 5\n' | moonx cli/awk '{ total += $2 } END { print total }'
+
+# Read a program from a file and pass it a variable
+moonx cli/awk -v limit=10 -f report.awk data.txt
 ```
+
+By default, each line is a record and whitespace separates fields. `$0` holds
+the whole record. Field numbers start at `1`.
 
 ## Common options
 
@@ -19,26 +28,23 @@ moonx cli/awk '{ sum[$1] += $2 } END { for (k in sum) print k, sum[k] }' data.tx
 | `-F VALUE`, `--field-separator VALUE` | Set the field separator. |
 | `-v VALUE`, `--assign VALUE` | Assign a variable before BEGIN. |
 | `-f VALUE`, `--file VALUE` | Read program text from a file. |
+| `-E VALUE`, `--exec VALUE` | Read a program file and treat all remaining arguments as file names. |
+| `-i VALUE`, `--include VALUE` | Include a source file once, searching AWKPATH. |
 | `-e VALUE`, `--source VALUE` | Add a program fragment. |
-| `--csv` | Read quoted CSV records and fields. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-b`, `--characters-as-bytes` | Process strings and input one byte at a time. |
+| `-S`, `--sandbox` | Restrict named input to operands and block file redirection and commands. |
+| `-k`, `--csv` | Read quoted CSV records and fields. |
+| `-h`, `--help` | Show help. |
+| `-V`, `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-BEGIN runs before input and END follows normal completion or an explicit exit.
-Patterns support expressions, EREs and ranges. Actions can update fields,
-call functions, accumulate associative arrays, use printf, or skip records
-and files. Repeated -e and -f fragments run in command-line order. An
-assignment operand applies when that position in ARGV is reached.
+- Use `-` or `/dev/stdin` for standard input. CSV, custom record separators and
+  some `getline` operations can buffer it in memory.
+- Input defaults to UTF-8. Use `-b` for byte records. File names still require
+  UTF-8.
+- Local file redirection is available outside sandbox mode. Process pipes and
+  `system()` are unavailable.
 
-With the default field separator and `LC_ALL=C`, a carriage return after a trailing space is treated as whitespace. For the bytes `a \r\n`, `{print NF}` prints 1. GNU Awk 5.4.1 prints 2.
-
-Ordinary LF records stream from standard input and files. Custom RS, CSV and
-main-input getline and dynamic getline file names use the interpreter's pull reader. This reader consumes
-named files in chunks and buffers standard input. Program text and input must
-be valid UTF-8. The interpreter enforces its record, string and execution
-budgets. Local file redirection supports reading, truncation, append and close.
-Process pipes and system() produce a diagnostic and status 2. Explicit exit
-codes are preserved. Native GNU extensions beyond this profile are unverified.
+See the [compatibility guide](../../docs/compatibility.md#awk-limits).

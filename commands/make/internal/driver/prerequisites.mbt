@@ -35,14 +35,7 @@ priv struct Prerequisites {
 ///|
 fn distinct_words(words : Array[String]) -> Array[String] {
   let seen = Set([])
-  words.filter(word => {
-    if seen.contains(word) {
-      false
-    } else {
-      seen.insert(word)
-      true
-    }
-  })
+  words.filter(word => seen.insert_and_check(word))
 }
 
 ///|
@@ -85,7 +78,7 @@ async fn resolve_prerequisites(
     if group.secondary {
       None
     } else {
-      Some(@syntax.split_words(group.text))
+      Some(@syntax.split_words(group.text).map(file_name))
     }
   })
   for index, group in groups {
@@ -113,7 +106,7 @@ async fn resolve_prerequisites(
           exported=database.exported,
           state=database.expansion(),
         ),
-      ),
+      ).map(file_name),
     )
   }
   let result : Array[String] = []

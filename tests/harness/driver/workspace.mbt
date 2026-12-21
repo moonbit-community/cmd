@@ -44,24 +44,22 @@ async fn workspace_output(configured : String, start~ : String = ".") -> String 
 
 ///|
 fn registered_cohort_cases(
-  registry : @catalog.Registry,
+  owners : Map[String, @catalog.RegistryEntry],
 ) -> Array[@harness.Case] raise {
-  let fixtures = @scenarios.cohort_cases()
-  for fixture in fixtures {
-    let kind = if fixture.comparison == Some("policy") {
-      "policy-test"
-    } else {
-      "compatibility-cohort"
-    }
-    let binding = "tests/scenarios/cohorts.mbt::" + fixture.id
-    let owners = registry.entries.filter(entry => {
-      entry.implementation == kind && entry.source == binding
-    })
-    guard owners.length() == 1 else {
+  @scenarios.cohort_cases().map(fixture => {
+    let policy = fixture.comparison == Some("policy")
+    let id = (if policy { "policy:" } else { "cohort:" }) + fixture.id
+    guard owners.get(id) is Some(entry) &&
+      entry.behavior_id == id &&
+      (policy || entry.command == "all" || entry.command == fixture.command) else {
       fail(
         "cohort selection requires one registered typed binding: " + fixture.id,
       )
     }
-  }
-  fixtures
+    if entry.platforms.is_empty() {
+      fixture
+    } else {
+      { ..fixture, host_platforms: Some(entry.platforms), }
+    }
+  })
 }

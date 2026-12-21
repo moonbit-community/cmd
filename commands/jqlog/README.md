@@ -1,16 +1,19 @@
 # jqlog
 
-Filter JSON log lines through MoonX.
+Apply a jq filter to each valid line of a JSON log.
 
 ## Usage
 
 ```sh
-moonx cli/jqlog -f logs.ndjson '.message'
-
+# Read one field from a pipe
 printf '%s\n' '{"level":"info"}' | moonx cli/jqlog '.level'
+
+# Print messages from a log file
+moonx cli/jqlog -f logs.ndjson '.message'
 ```
 
-Apply the filter to each valid JSON line and emit compact JSON. Read stdin by default; -f selects a file and a second positional operand is literal input text.
+Read standard input or use `-f` for a log file. A second positional operand
+supplies literal input text. Each result is written as compact JSON.
 
 ## Common options
 
@@ -21,18 +24,15 @@ Apply the filter to each valid JSON line and emit compact JSON. Read stdin by de
 | --- | --- |
 | `-f VALUE`, `--file VALUE` | Read log input from a file. |
 | `-h`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Each JSON line can use `any(condition)`, `all(condition)`, `isempty(filter)` and `add(filter)`. Numeric filters including `frexp`, `modf`, `hypot` and `ldexp` operate on the current input record.
+- Invalid JSON lines are skipped. An unterminated last line is processed at end
+  of input. Filter failures leave earlier results intact and exit with `2`.
+- Files replace malformed UTF-8 with U+FFFD. Malformed UTF-8 on standard input
+  stops processing with status `2`.
+- Modules and `input` or `inputs` are unavailable.
 
-Source builds use MoonBit 1.0 RC1 and its standard async I/O.
-
-- File and stdin input are processed one line at a time. A complete line can produce output while the pipe remains open. A final line can end at EOF.
-- File input replaces malformed UTF-8 with U+FFFD. Malformed UTF-8 on stdin stops processing with status 2.
-- Invalid JSON lines are skipped. A failed filter emits no results for that line, preserves earlier successful output and exits 2.
-- Filters use the shared jq engine, including computed `has` keys, type selectors and `keys_unsorted`. Module loading and `input`/`inputs` are unavailable.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

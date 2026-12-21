@@ -12,6 +12,9 @@ fn pattern_literal(value : String) -> String {
 
 ///|
 fn unescape_pattern(value : String) -> String {
+  if !value.contains("\\") {
+    return value
+  }
   let result = StringBuilder()
   let mut escaped = false
   for ch in value {
@@ -55,8 +58,35 @@ fn resolve_path(context : Context, value : String) -> String {
 }
 
 ///|
+priv enum ShellPattern {
+  Literal(String)
+  Any
+  Glob(@fswalk.Glob)
+}
+
+///|
+fn ShellPattern::compile(pattern : String) -> ShellPattern {
+  if pattern == "*" {
+    Any
+  } else if has_pattern(pattern) {
+    Glob(@fswalk.Glob::compile(pattern))
+  } else {
+    Literal(unescape_pattern(pattern))
+  }
+}
+
+///|
+fn ShellPattern::matches(self : ShellPattern, value : String) -> Bool {
+  match self {
+    Literal(text) => text == value
+    Any => true
+    Glob(glob) => glob.matches(value)
+  }
+}
+
+///|
 async fn expand_glob(pattern : String, context : Context) -> Array[String] {
-  if !has_pattern(pattern) {
+  if context.options.contains(Noglob) || !has_pattern(pattern) {
     return [unescape_pattern(pattern)]
   }
   let absolute = pattern.has_prefix("/")
@@ -66,6 +96,7 @@ async fn expand_glob(pattern : String, context : Context) -> Array[String] {
     if index == 0 && absolute {
       continue
     }
+    let matcher = ShellPattern::compile(segment)
     let next : Array[String] = []
     for prefix in candidates {
       let join = fn(value : String) {
@@ -77,27 +108,28 @@ async fn expand_glob(pattern : String, context : Context) -> Array[String] {
           prefix + "/" + value
         }
       }
-      if has_pattern(segment) {
+      if matcher is Literal(literal) {
+        let candidate = join(literal)
+        if @fs.exists(resolve_path(context, candidate)) {
+          next.push(candidate)
+        }
+      } else {
         let directory = if prefix == "" {
           context.cwd
         } else {
           resolve_path(context, prefix)
         }
-        let names = @fs.readdir(directory, include_hidden=true, sort=true) catch {
-          _ => []
+        let names = @fs.readdir(directory, include_hidden=true, sort=false) catch {
+          @os_error.OsError(_, ..) => []
+          error => raise error
         }
         for name in names {
           if name.has_prefix(".") && !segment.has_prefix(".") {
             continue
           }
-          if glob_match(segment, name) {
+          if matcher.matches(name) {
             next.push(join(name))
           }
-        }
-      } else {
-        let candidate = join(unescape_pattern(segment))
-        if @fs.exists(resolve_path(context, candidate)) {
-          next.push(candidate)
         }
       }
     }
@@ -259,7 +291,7 @@ async fn expand_word(
         let value = match context.env.get(name) {
           Some(value) => value
           None =>
-            if context.nounset {
+            if context.options.contains(Nounset) {
               raise ShellError("parameter '\{name}' is unset")
             } else {
               ""
@@ -399,11 +431,7 @@ async fn expand_word(
   let result : Array[String] = []
   for field in fields {
     if pathname {
-      result.append(
-        expand_glob(field, context) catch {
-          err => raise ShellError("pathname expansion: \{err}")
-        },
-      )
+      result.append(expand_glob(field, context))
     } else {
       result.push(
         if preserve_pattern {
@@ -428,8 +456,8 @@ async fn expand_path(word : Word, context : Context) -> String {
 
 ///|
 fn valid_name(name : String) -> Bool {
-  let chars = name.iter().collect()
-  !chars.is_empty() && is_name_start(chars[0]) && chars.iter().all(is_name_char)
+  let chars = name.iter()
+  chars.next() is Some(first) && is_name_start(first) && chars.all(is_name_char)
 }
 
 ///|
@@ -442,45 +470,24 @@ fn split_assignment(value : String) -> (String, String)? {
 }
 
 ///|
-fn retain_assignment_expansion_effects(
-  before : Map[String, String],
-  expansion : Context,
-  parent : Context,
-  assignments : Map[String, String],
-) -> Unit {
-  for name, value in expansion.env {
-    if before.get(name) != Some(value) {
-      if assignments.contains(name) {
-        assignments[name] = value
-      } else {
-        parent.env[name] = value
-      }
-    }
-  }
-}
-
-///|
 async fn prepare_words(
   command : Command,
   context : Context,
-) -> (Array[String], Array[Word]) {
+) -> (Array[String], ArrayView[Word]) {
   context.substitution_status = None
-  let argv : Array[String] = []
-  let assignment_words : Array[Word] = []
-  let mut prefix = true
-  for word in command.words {
-    if prefix &&
-      (match word.parts.get(0) {
-        Some(Text(value)) => split_assignment(value) is Some(_)
-        _ => false
-      }) {
-      assignment_words.push(word)
-    } else {
-      prefix = false
-      argv.append(expand_word(word, context))
-    }
+  let words = command.words
+  let mut start = 0
+  while start < words.length() &&
+        words[start].parts.get(0) is Some(Text(value)) &&
+        value.split_once("=") is Some((name, _)) &&
+        valid_name(name.to_owned()) {
+    start += 1
   }
-  (argv, assignment_words)
+  let argv : Array[String] = []
+  for word in words[start:] {
+    argv.append(expand_word(word, context))
+  }
+  (argv, words[:start])
 }
 
 ///|
@@ -505,44 +512,4 @@ async fn prepare_redirects(
     )
   }
   result
-}
-
-///|
-async fn prepare_assignments(
-  argv : Array[String],
-  assignment_words : Array[Word],
-  context : Context,
-) -> Prepared {
-  let assignments : Map[String, String] = Map([])
-  let assignment_context = clone_context(context)
-  for word in assignment_words {
-    let before = Map(assignment_context.env.to_array())
-    let value = {
-      errdefer retain_assignment_expansion_effects(
-        before, assignment_context, context, assignments,
-      )
-      expand_word(word, assignment_context, split=false, pathname=false).join(
-        "",
-      )
-    }
-    retain_assignment_expansion_effects(
-      before, assignment_context, context, assignments,
-    )
-    guard split_assignment(value) is Some((name, assigned)) else {
-      raise ShellError("invalid assignment")
-    }
-    assignments[name] = assigned
-    assignment_context.env[name] = assigned
-    if assignment_context.substitution_status is Some(status) {
-      context.substitution_status = Some(status)
-    }
-  }
-  let env : Map[String, String] = Map([])
-  for name in context.exported {
-    if context.env.get(name) is Some(value) {
-      env[name] = value
-    }
-  }
-  env.merge_in_place(assignments)
-  { argv, env, assignments, }
 }

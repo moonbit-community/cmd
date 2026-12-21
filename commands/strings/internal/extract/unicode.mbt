@@ -143,7 +143,7 @@ async fn write_unicode(
         }
       }
       flush_run()
-      if runs.emitting {
+      if runs.state is Emitting {
         let position = offset + consumed.to_int64()
         address_base += (position - file_base) & 0xffffffffL
         file_base = position

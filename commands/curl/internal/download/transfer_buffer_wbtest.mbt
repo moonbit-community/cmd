@@ -3,15 +3,13 @@ async test "curl lazy open failures do not report an attempted sink write" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-curl-open-failure-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let server = serve_raw_response(
         group, "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
       )
       try
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           FileOutput(
             path=directory,
             mode=Truncate,
@@ -47,16 +45,14 @@ async test "curl buffered file tails are retained after a network failure" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-curl-buffer-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       let server = serve_raw_response(
         group, "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nhello",
       )
       try
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           FileOutput(
             path~,
             mode=Truncate,
@@ -84,7 +80,7 @@ async test "curl buffered file tails are retained after a network failure" {
       } noraise {
         _ => fail("the incomplete body must fail")
       }
-      assert_eq(@fs.read_file(path).binary(), b"hello")
+      assert_eq(@fs.read_binary(path), b"hello")
     })
   })
 }
@@ -92,9 +88,9 @@ async test "curl buffered file tails are retained after a network failure" {
 ///|
 async test "curl file buffering distinguishes the flush threshold and preserves primary failures" {
   let directory = @fs.tmpdir(prefix="netops-curl-flush-failure-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
+  defer @fs.remove(directory, recursive=true)
   let path = directory + "/readonly"
-  @fs.write_file(path, "preserve")
+  @fs.write_text(path, "preserve")
   for length in [4095, 4096] {
     let file = @fs.open(path, mode=ReadOnly)
     let sink = TransferSink::new(
@@ -152,7 +148,7 @@ async test "curl file buffering distinguishes the flush threshold and preserves 
         ),
       ),
     )
-    assert_eq(@fs.read_file(path).binary(), b"preserve")
+    assert_eq(@fs.read_binary(path), b"preserve")
   }
 }
 
@@ -161,21 +157,19 @@ async test "curl lazy cleanup leaves unopened destinations untouched after an em
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-curl-lazy-cleanup-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       for existing in [false, true] {
         for remove_on_error in [false, true] {
           let path = directory + "/\{existing}-\{remove_on_error}"
           if existing {
-            @fs.write_file(path, "preserve")
+            @fs.write_text(path, "preserve")
           }
           let server = serve_raw_response(
             group, "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n",
           )
           try
             transfer(
-              "http://127.0.0.1:\{server.addr.port()}/",
+              "http://127.0.0.1:\{server.local_addr().port}/",
               FileOutput(
                 path~,
                 mode=Truncate,
@@ -193,7 +187,7 @@ async test "curl lazy cleanup leaves unopened destinations untouched after an em
           }
           assert_eq(@fs.exists(path), existing)
           if existing {
-            assert_eq(@fs.read_file(path).binary(), b"preserve")
+            assert_eq(@fs.read_binary(path), b"preserve")
           }
         }
       }
@@ -216,7 +210,7 @@ async test "curl content disposition creates exclusive output before empty body 
           }
         })
         if existing {
-          @fs.write_file(path, b"preserve")
+          @fs.write_binary(path, b"preserve")
         }
         let server = serve_raw_response(
           group,
@@ -225,7 +219,7 @@ async test "curl content disposition creates exclusive output before empty body 
         let opened : Array[String?] = []
         try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/body",
+            "http://127.0.0.1:\{server.local_addr().port}/body",
             FileOutput(
               path=path + ".fallback",
               mode=Truncate,
@@ -256,7 +250,7 @@ async test "curl content disposition creates exclusive output before empty body 
         }
         assert_eq(opened, if existing { [] } else { [Some(path)] })
         assert_eq(
-          @fs.read_file(path).binary(),
+          @fs.read_binary(path),
           if existing {
             b"preserve"
           } else {
@@ -297,7 +291,7 @@ async test "curl content disposition selection follows response status and fail 
             let opened : Array[String?] = []
             let failure = try
               transfer(
-                "http://127.0.0.1:\{server.addr.port()}/" + fallback,
+                "http://127.0.0.1:\{server.local_addr().port}/" + fallback,
                 FileOutput(
                   path=fallback,
                   mode=Truncate,
@@ -350,7 +344,7 @@ async test "curl content disposition selection follows response status and fail 
             assert_eq(opened, if creates_output { [Some(chosen)] } else { [] })
             if creates_output {
               assert_eq(
-                @fs.read_file(chosen).text(),
+                @fs.read_text(chosen),
                 if status == 304 {
                   ""
                 } else {

@@ -8,7 +8,12 @@ test "date formats the Unix epoch in UTC" {
 }
 
 ///|
-test "date normalizes ISO option spellings" {
-  assert_eq(normalize_args(["-u", "-Iseconds"]), ["-u", "--iso=seconds"])
-  assert_eq(normalize_args(["--iso-8601=date"]), ["--iso=date"])
+test "ISO aliases accept an attached precision and leave the next argument alone" {
+  let parsed = @args.parse(
+    ["-uIseconds", "--iso-8601=date", "-I", "+%s"],
+    option_specs(),
+  )
+  assert_true(parsed.contains("utc"))
+  assert_eq(parsed.occurrences["iso"], [Some("seconds"), Some("date"), None])
+  assert_eq(parsed.operands, ["+%s"])
 }

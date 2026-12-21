@@ -1,16 +1,25 @@
 import {
+  "cli/core/dir",
   "cli/find/internal/expression",
 }
 
 import {
   "cli/core/fswalk",
+  "cli/core/mountinfo",
+  "cli/core/time_zone",
+  "cli/core/platform",
+  "cli/core/stream",
+  "cli/core/quoting",
+  "moonbitlang/core/async/io",
+  "moonbitlang/x/fs" @xfs,
+  "moonbitlang/core/path",
   "cli/core/process",
   "cli/core/fsops",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/process" @child_process,
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/async/process" @child_process,
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
 }

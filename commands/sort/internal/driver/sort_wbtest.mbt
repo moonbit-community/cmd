@@ -331,6 +331,7 @@ async test "sort buffered output keeps unique representatives and failed writes 
     calls: 0,
   }
   let output : SortedOutput = {
+    annotate: None,
     writer: @stream.BlockWriter::from_binary(sink, size=4),
     delimiter: b'\x00',
     unique: true,
@@ -487,23 +488,20 @@ async test "sort validates all sources before emitting records and streams check
   defer output.close()
   assert_eq(output.read_all(), b"")
   assert_true(failed.val)
-  let check_output = @io.MemoryReader(writer => {
-    assert_eq(
-      sort_sources(
-        [path],
-        writer,
-        b'\n',
-        [],
-        test_modifiers(),
-        None,
-        unique=false,
-        check=true,
-      ),
-      1,
-    )
-  })
-  defer check_output.close()
-  assert_eq(check_output.read_all(), b"")
+  assert_eq(
+    check_source(
+      path,
+      b'\n',
+      [],
+      test_modifiers(),
+      None,
+      b"",
+      unique=false,
+      stable=false,
+      diagnose=false,
+    ),
+    1,
+  )
 }
 
 ///|

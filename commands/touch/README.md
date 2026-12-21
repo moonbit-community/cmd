@@ -1,16 +1,19 @@
 # touch
 
-Create missing empty files through MoonX.
+Create missing files as empty files.
 
 ## Usage
 
 ```sh
+# Create a new empty file
 moonx cli/touch new-file.txt
 
-moonx cli/touch -c missing-file.txt
+# Create a file whose name begins with a dash
+moonx cli/touch -- -notes
 ```
 
-Create missing files in operand order. With -c, missing files are skipped without creation. `-f` is accepted for GNU compatibility. `-h` checks the link itself. A missing `-h` operand reports an error unless `-c` is also present.
+Files are processed in operand order. Use `-c` to skip missing paths. Use `--`
+before a name that starts with a dash.
 
 ## Common options
 
@@ -21,17 +24,15 @@ Create missing files in operand order. With -c, missing files are skipped withou
 | --- | --- |
 | `-c`, `--no-create` | Skip missing files without creating them. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-h`, `--no-dereference` | Address the link itself. A missing name stays absent. |
 <!-- END GENERATED OPTIONS -->
 
-Use `--help` for the complete option list.
-
 ## Notes
 
-- Existing files fail even with -c: timestamp updates are unsupported.
-- -a, -m, -d, -r, -t and --time are recognized but rejected before mutation. Earlier successful creates remain after later failures.
+- Existing files require a timestamp setter unavailable on this host interface,
+  even with `-c`. Timestamp selection options are rejected.
+- `-h` selects the link itself and leaves missing paths absent. Earlier
+  creations remain after a later error.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

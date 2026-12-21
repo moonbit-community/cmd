@@ -28,45 +28,52 @@ fn max_bound(unicode : Bool) -> Int32 {
 }
 
 ///|
-/// Sorts and merges overlapping or adjacent ranges.
-fn canonicalize_ranges(
-  ranges : Array[(Int32, Int32)],
-  unicode~ : Bool = true,
-) -> Array[(Int32, Int32)] {
-  ignore(unicode)
-  let rs = ranges.map(r => if r.0 <= r.1 { r } else { (r.1, r.0) })
-  rs.sort_by((a, b) => if a.0 != b.0 { a.0 - b.0 } else { a.1 - b.1 })
-  let out : Array[(Int32, Int32)] = []
-  for r in rs {
-    match out.last() {
-      Some(last) =>
-        if r.0 <= last.1 + 1 {
-          if r.1 > last.1 {
-            out[out.length() - 1] = (last.0, r.1)
-          }
-        } else {
-          out.push(r)
-        }
-      None => out.push(r)
+fn append_range(out : Array[(Int32, Int32)], next : (Int32, Int32)) -> Unit {
+  if out.last() is Some(last) && next.0 <= last.1 + 1 {
+    if next.1 > last.1 {
+      out[out.length() - 1] = (last.0, next.1)
     }
+  } else {
+    out.push(next)
+  }
+}
+
+///|
+fn canonicalize_ranges(ranges : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
+  let sorted = ranges.map(r => if r.0 <= r.1 { r } else { (r.1, r.0) })
+  sorted.sort()
+  let out = []
+  for range in sorted {
+    append_range(out, range)
   }
   out
 }
 
 ///|
+// Both classes already contain sorted, non-overlapping ranges.
 fn ranges_union(
   a : Array[(Int32, Int32)],
   b : Array[(Int32, Int32)],
 ) -> Array[(Int32, Int32)] {
-  if b.is_empty() {
-    return a
-  }
   if a.is_empty() {
     return b
   }
-  let all = a.copy()
-  all.append(b)
-  canonicalize_ranges(all)
+  if b.is_empty() {
+    return a
+  }
+  let out = []
+  let mut j = 0
+  for range in a {
+    while j < b.length() && b[j].0 < range.0 {
+      append_range(out, b[j])
+      j += 1
+    }
+    append_range(out, range)
+  }
+  for range in b[j:] {
+    append_range(out, range)
+  }
+  out
 }
 
 ///|
@@ -161,9 +168,6 @@ fn ranges_negate(
 fn ranges_case_fold_unicode(a : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
   let extra = []
   for r in a {
-    if !@unicode.fold_overlaps(r.0, r.1) {
-      continue
-    }
     @unicode.each_fold_in_range(r.0, r.1, (_, mapped) => {
       for m in mapped {
         extra.push((m, m))
@@ -173,7 +177,7 @@ fn ranges_case_fold_unicode(a : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] 
   if extra.is_empty() {
     a
   } else {
-    ranges_union(a, extra)
+    ranges_union(a, canonicalize_ranges(extra))
   }
 }
 
@@ -195,7 +199,7 @@ fn ranges_case_fold_bytes(a : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
   if extra.is_empty() {
     a
   } else {
-    ranges_union(a, extra)
+    ranges_union(a, canonicalize_ranges(extra))
   }
 }
 

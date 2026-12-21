@@ -1,16 +1,19 @@
 # comm
 
-Compare two sorted text files through MoonX.
+Compare two sorted files line by line.
 
 ## Usage
 
 ```sh
-moonx cli/comm first.txt second.txt
+# Check the input order and show all three columns
+moonx cli/comm --check-order first.txt second.txt
 
+# Print only shared lines
 moonx cli/comm -12 first.txt second.txt
 ```
 
-Print three columns: records unique to the first file, unique to the second, and shared. -1, -2 and -3 suppress the corresponding columns.
+The three output columns show lines unique to the first file, lines unique to
+the second and lines common to both. `-1`, `-2` and `-3` hide those columns.
 
 ## Common options
 
@@ -28,13 +31,12 @@ Print three columns: records unique to the first file, unique to the second, and
 | `--check-order` | Diagnose unsorted input. |
 | `--nocheck-order` | Do not diagnose unsorted input. |
 | `-z`, `--zero-terminated` | End records with NUL instead of newline. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+- Sort both inputs in unsigned byte order for the `C` and `C.UTF-8` locales.
+  `--check-order` also checks lines that pair up throughout both files.
 
-- C and C.UTF-8 use the same unsigned byte ordering, including for malformed UTF-8. Supply both files in that order.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

@@ -3,9 +3,7 @@ async test "wire chunk payload is committed before separator and trailer failure
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-wire-chunk-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for
         (suffix, expected_kind) in [
@@ -23,7 +21,7 @@ async test "wire chunk payload is committed before separator and trailer failure
         )
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -52,7 +50,7 @@ async test "wire chunk payload is committed before separator and trailer failure
           _ => None
         }
         assert_eq(failure, Some(expected_kind))
-        assert_eq(@fs.read_file(path).text(), "hello")
+        assert_eq(@fs.read_text(path), "hello")
       }
     })
   })

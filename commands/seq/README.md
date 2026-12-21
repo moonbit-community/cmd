@@ -1,18 +1,22 @@
 # seq
 
-Print a numeric sequence through MoonX.
+Print numbers from a starting value to a limit.
 
 ## Usage
 
 ```sh
-moonx cli/seq 1 5
+# Count from one to five
+moonx cli/seq 5
 
+# Print decimal steps on one line
 moonx cli/seq -s , 0 0.5 2
 
-moonx cli/seq -w 8 12
+# Count down to zero
+moonx cli/seq 3 -1 0
 ```
 
-Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and increment are both one.
+Supply `LAST`, `FIRST LAST` or `FIRST INCREMENT LAST`. The first value and
+increment default to one. Each number normally ends with a newline.
 
 ## Common options
 
@@ -22,16 +26,17 @@ Accept LAST, FIRST LAST or FIRST INCREMENT LAST. The default first value and inc
 | Option | Description |
 | --- | --- |
 | `-s VALUE`, `--separator VALUE` | Replace the separator between values. |
-| `-w`, `--equal-width` | Pad values to equal width. |
+| `-w`, `--equal-width` | Pad to the width of the first and last operands, counting leading zeroes. |
 | `-f VALUE`, `--format VALUE` | Use one e/E/f/F/g/G/a/A conversion. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+- The increment must be nonzero. Without `-f`, the greater precision of the
+  first value and increment determines the decimal places.
+- Fractional sequences use the Linux amd64 extended-precision profile. Very
+  large exponents and precision requests are limited.
 
-- Floating-point behavior follows the fixed Linux amd64 extended-precision profile. Extreme textual precision, exponents and scales are bounded.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#numbers-and-time).

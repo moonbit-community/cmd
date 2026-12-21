@@ -1,15 +1,26 @@
 # unzip
 
-List, verify and extract stored or deflated ZIP entries.
+List, verify or extract files from ZIP archives.
 
 ## Usage
 
 ```sh
+# List names without extracting files
 moonx cli/unzip -Z1 bundle.zip
-moonx cli/unzip -l bundle.zip
-moonx cli/unzip -C -p bundle.zip '*.txt' -x 'drafts/*'
+
+# Check the archive
+moonx cli/unzip -t bundle.zip
+
+# Print one member
+moonx cli/unzip -p bundle.zip documents/notes.txt
+
+# Extract to a directory you control, skipping existing files
 moonx cli/unzip -qn -d unpacked bundle.zip
 ```
+
+By default, extract into the current directory and refuse existing files. Use
+`-d` to select another directory or `-p` to write member data to standard
+output.
 
 ## Common options
 
@@ -19,28 +30,30 @@ moonx cli/unzip -qn -d unpacked bundle.zip
 | Option | Description |
 | --- | --- |
 | `-Z1` | List member names from the central directory. |
-| `-p` | Write selected file contents to stdout. |
+| `-l` | List member sizes, modification times and names. |
+| `-v` | List compression methods, sizes, ratios and checksums. |
 | `-t` | Verify data and checksums for selected entries. |
-| `-q` | Suppress extraction progress. |
-| `-n` | Skip existing output files. |
-| `-d VALUE` | Choose the extraction directory. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
-| `-qq` | Suppress the test summary as well as per-entry output. |
+| `-p` | Write selected file contents to stdout. |
 | `-C` | Match member patterns without regard to ASCII case. |
 | `-x` | Exclude matching members after the archive and include patterns. |
 | `-j` | Extract files directly into the destination directory. |
-| `-z` | Print the archive comment. |
-| `-l` | List member sizes, modification times and names. |
-| `-v` | List compression methods, sizes, ratios and checksums. |
+| `-q` | Suppress extraction progress. |
+| `-n` | Skip existing output files. |
+| `-d VALUE` | Choose the extraction directory. |
+| `-h`, `--help` | Show help. |
+| `--version` | Show the package version. |
+| `-o` | Overwrite existing regular files without prompting. |
+| `-B` | Back up replaced regular files. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Member patterns use `*`, `?`, bracket ranges and backslash escapes. Quote patterns in the shell. Wildcards can cross `/`. Use `-C` before the archive for ASCII case-insensitive selection and `-x` after the archive to exclude matches. An unmatched include pattern makes `-p` write the matching data and exit 11. An unmatched exclusion emits a warning. With `-j`, files are extracted by basename and directory entries are skipped. `-nj` keeps the first of repeated basenames.
+- Disk extraction validates paths and checks selected members before writing.
+  Keep the destination tree stable. A write failure can leave earlier files in
+  place.
+- `-p` can emit bytes before a late error. If only some patterns match, it
+  writes those members and exits with `11`.
+- Use unencrypted archives and UTF-8 names. The archive and combined selected
+  data are each limited to 64 MiB, with at most 65,535 members.
 
-`-Z1`, `-l` and `-v` read the central directory. `-z` displays the archive comment. Extended timestamps use `TZ` or the system timezone file, with UTC as the fallback. Testing, piping and extraction decode only the selected members.
-
-Extraction validates the selected contents and paths before creating files. Existing files are refused unless `-n` skips them. The caller must control the destination tree while unpacking. A filesystem error can leave previously created files on disk. Archives and the combined selected payload are each limited to 64 MiB, with up to 65,535 members.
-
-See the [compatibility guide](../../docs/compatibility.md).
+See the [compatibility guide](../../docs/compatibility.md#zip-extraction).

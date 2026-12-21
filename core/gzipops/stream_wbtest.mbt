@@ -154,7 +154,8 @@ async test "gzip Reader preserves prefixes for every fixed-member truncation" {
     defer input.close()
     let output : Collected = Collected::new()
     try decode_reader(input, output, false) catch {
-      _ => ()
+      GzipError(message) => assert_eq(message, "unexpected end of file")
+      err => raise err
     } noraise {
       _ => fail("must reject truncation at \{length}")
     }
@@ -172,24 +173,22 @@ async test "gzip Reader preserves prefixes for every fixed-member truncation" {
 }
 
 ///|
-async test "gzip Reader retains prefetched trailer bytes and stored block bytes" {
+async test "gzip stored blocks span input and output buffers" {
   let payload = Bytes::makei(131075, index => (index % 251).to_byte())
   let raw = DeflateBits::new()
+  // An empty fixed block leaves the stored block header in the bit cursor.
+  raw.put(2U, 3)
+  raw.put(0U, 7)
   raw.stored(payload[:], finish=true)
   let input = cursor(raw.drain())
   defer input.close()
   let bits = Bits::new(input)
   let output : Collected = Collected::new()
-  let (checksum, size) = inflate(bits, output, false)
+  let (checksum, size) = Inflater::new(output, false).inflate_member(bits)
   assert_eq(checksum, 0x046ccc0eU)
   assert_eq(size, payload.length().to_int64())
   assert_eq(Bytes::from_array(output.bytes), payload)
   assert_true(bits.next_byte() is None)
-  let members = cursor(abc + abc)
-  defer members.close()
-  let decoded : Collected = Collected::new()
-  assert_true(!decode_reader(members, decoded, false))
-  assert_eq(Bytes::from_array(decoded.bytes), b"abcabc")
 }
 
 ///|
@@ -200,8 +199,9 @@ async test "gzip Reader rejects reserved blocks stored lengths and absent histor
     let input = byte_feed(raw, 1)
     defer input.close()
     let output : Collected = Collected::new()
-    try inflate(Bits::new(input), output, false) catch {
-      _ => ()
+    try Inflater::new(output, false).inflate_member(Bits::new(input)) catch {
+      GzipError(_) => ()
+      err => raise err
     } noraise {
       _ => fail("must reject corrupt raw DEFLATE")
     }
@@ -212,30 +212,34 @@ async test "gzip Reader rejects reserved blocks stored lengths and absent histor
 ///|
 test "gzip Huffman tables match canonical codes including secondary entries" {
   let lengths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15]
-  let tree = huffman(lengths, main_bits=9)
+  let tree = huffman(lengths[:], main_bits=9)
   let unused = cursor(b"")
   defer unused.close()
-  for key, symbol in tree.codes {
-    let length = key >> 16
-    let code = key & 0xffff
+  // The canonical codes are 0, 10, 110, ... and finally fifteen ones.
+  for symbol, length in lengths {
+    let code = (1 << symbol) - 1
     let bits = Bits::new(unused)
     bits.pending = code.reinterpret_as_uint()
     bits.available = length
     assert_eq(tree.buffered(bits), Some(symbol))
     assert_eq(bits.available, 0)
   }
-  let single = huffman([1])
-  let bits = Bits::new(unused)
-  bits.pending = 1U
-  bits.available = 1
-  try single.buffered(bits) catch {
-    _ => ()
-  } noraise {
-    _ => fail("must reject an unassigned code")
+  for available in [0, 1] {
+    let tree = huffman([available])
+    let bits = Bits::new(unused)
+    bits.pending = available.reinterpret_as_uint()
+    bits.available = available
+    try tree.buffered(bits) catch {
+      GzipError(message) => assert_eq(message, "invalid Huffman code")
+      err => raise err
+    } noraise {
+      _ => fail("must reject an unassigned code")
+    }
   }
   for lengths in [[1, 1, 1], [2, 2], [16]] {
-    try huffman(lengths) catch {
-      _ => ()
+    try huffman(lengths[:]) catch {
+      GzipError(_) => ()
+      err => raise err
     } noraise {
       _ => fail("must reject invalid tree")
     }
@@ -323,4 +327,49 @@ async test "gzip Reader preserves read errors and never retries a failed writer"
   }
   assert_eq(limited.calls, 2)
   assert_eq(Bytes::from_array(limited.bytes), Bytes::make(17, b'a'))
+}
+
+///|
+async test "gzip backreferences cannot use the preceding member's history" {
+  // The second member starts with a length-three match at distance one.
+  let data = abc +
+    abc[:10].to_owned() +
+    b"\x03\x02\x00" +
+    Bytes::make(8, b'\x00')
+  for chunk in [1, data.length()] {
+    let input = byte_feed(data, chunk)
+    defer input.close()
+    let output = Collected::new()
+    try decode_reader(input, output, false) catch {
+      GzipError(message) =>
+        assert_eq(message, "distance exceeds output history")
+      err => raise err
+    } noraise {
+      _ => fail("expected a member-local distance error")
+    }
+    assert_eq(Bytes::from_array(output.bytes), b"abc")
+  }
+}
+
+///|
+async test "gzip propagates a short trailer write without reporting completion" {
+  // The empty member's last byte falls outside the writer's quota.
+  let output : LimitedWriter = {
+    controller: @io.BinaryWriterController(),
+    bytes: [],
+    remaining: 19,
+    calls: 0,
+  }
+  let input = cursor(b"")
+  defer input.close()
+  let mut reported = false
+  try encode(input, output, on_sizes=_ => reported = true) catch {
+    @io.WriterError::TransportError(cause, ..) =>
+      assert_true(cause.to_string().contains("fixture writer failure"))
+    err => raise err
+  } noraise {
+    _ => fail("expected a trailer write failure")
+  }
+  assert_eq(output.bytes.length(), 19)
+  assert_false(reported)
 }

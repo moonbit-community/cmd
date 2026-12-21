@@ -42,6 +42,50 @@ cache must preserve arbitrary precision, stable/unique/check behavior, marker
 collisions and all six integer/fractional/spill controls. See the
 [historical sort trials](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr/0003-streams.md#sort-inputcomparison-and-diff-bytescript-pilots-2026-11-01).
 
+The [version comparator](../../core/filevercmp/compare.mbt) locates successive
+file suffixes from the end, then compares the stems before using the full names
+to resolve ties. It skips leading zeros and compares digit counts before
+comparing the digits themselves. Work is linear in the input lengths, with
+constant auxiliary space even for [long runs](../../core/filevercmp/compare_test.mbt).
+
+## Binary rounding and decimal output
+
+The [numeric scanner](../../core/numfmt/parse.mbt) reads only the prefix and
+removes insignificant zeros before building a big integer. It splits decimal
+powers into a power of five and a binary scale. [Rounding](../../core/numfmt/binary.mbt)
+checks the leading bit at that scale before shifting. This keeps the cost of
+very large written exponents proportional to their digit count when the
+result is already out of range.
+
+[Decimal output](../../core/numfmt/decimal.mbt) keeps one exact expansion
+per value. Each candidate precision borrows its significant prefix or carries
+through trailing nines. The [round-trip search](../../core/numfmt/format.mbt)
+reuses the expansion across attempts. Expansion still requires space for the
+full decimal digits, especially for subnormals. After expansion each rendering
+takes linear time in the retained digits and output length. The
+[format tests](../../core/numfmt/format_test.mbt) cover exponent cancellation,
+halfway cases and changes of notation after rounding.
+
+## Time zone conversion
+
+The [TZif reader](../../core/time_zone/tzif.mbt) checks block sizes with
+64-bit arithmetic and borrows slices of the input. Standard files go straight
+to the public loader. A [legacy history](../../core/time_zone/zone.mbt) stores
+one fixed zone or deferred error per type. Finding the last transition at or
+before an instant takes O(log n) for n transitions. Resolving a local time
+tries each offset and checks which ones map back. Zero matches mean a gap
+and two distinct matches mean a fold.
+
+[POSIX rules](../../core/time_zone/posix.mbt) use the Gregorian 400-year cycle
+to keep adjacent years in range. Only the rule lookup uses a shifted instant.
+Signed transition clocks can cross New Year, so lookup includes starts from
+two years earlier through the following year. This costs constant time.
+[Formatting](../../core/time_zone/format.mbt) appends literal spans and
+two-digit fields directly, taking linear time in template and output length.
+See the [transition](../../core/time_zone/tzif_wbtest.mbt),
+[calendar](../../core/time_zone/zone_wbtest.mbt) and
+[format](../../core/time_zone/format_test.mbt) tests.
+
 ## Diff and patch: bytes, keys and edit scripts
 
 Pagination scans the rendered patch once and writes slices from its original byte buffer. A page holds 56 body lines. Input form feeds advance the page and can consume the following newline. Deferred file-status messages use memory proportional to their combined length. [Page rendering](../../commands/diff/internal/driver/pagination.mbt) · [Process tests](../../tests/cases/diff.json)
@@ -85,13 +129,19 @@ mode-preserving replacement remains a filesystem boundary.
 | [comm](../../commands/comm/internal/driver/merge.mbt) | Synchronous merge of available borrowed records | Keep ordering diagnostics and own pending records across refill |
 | [join](../../commands/join/internal/driver/main.mbt) | Group equal keys and batch complete output records | Duplicate groups require their output product; unpaired/header rules remain distinct |
 | [jq input](../../commands/jq/internal/driver/cursor.mbt) | Scan each available byte chunk synchronously while framing complete JSON values | Quoting, nesting, concatenated values and late parse errors determine safe emission |
-| [jq grouping](../../commands/jq/internal/filter/grouping.mbt) / [sorting](../../commands/jq/internal/filter/sorting.mbt) | Evaluate each key stream once, retain original values and preserve stable ties | Lexical bindings, empty/multiple keys and object key semantics cannot use debug-string equality |
+| [jq ordering and grouping](../../commands/jq/internal/ast/evaluator_collections.mbt) | Evaluate each key stream once, retain original values and preserve stable ties | Lexical bindings, empty/multiple keys and object key semantics cannot use debug-string equality |
 | [seq](../../commands/seq/internal/driver/integer.mbt) | Checked Int64 admission and synchronous digit/output batches | Overflow, nonintegral values and formatted output use the exact numeric path |
 | [cmp](../../commands/cmp/internal/driver/main.mbt) | Quiet byte-span comparison stops at the first mismatch | Reported differences, offsets and input-error ordering use their command-specific paths |
 
-Jq's dependency comparator still limits exact numeric ordering at and above
-2^53. The AST adapters and fixed Extended80 numeric profile are decisions in
-[ADR-0008](../adr/0008-data.md); throughput tuning cannot silently change them.
+Jq collects the complete key stream for each item in input order, including
+any reads requested by the filter. [jq 1.8.2](https://github.com/jqlang/jq/blob/jq-1.8.2/src/jv_aux.c#L702-L727)
+breaks ties with the original index. Here a stable sort of indices preserves
+that order in O(n log n) comparisons and O(n) extra space plus key storage.
+Grouping and deduplication scan consecutive equal keys. Extrema use one
+linear scan and retain the first minimum or last maximum.
+The [engine corpus](../../commands/jq/engine/adapter_test.mbt) covers stable
+ties and composite keys. Exact numeric order at and above 2^53 remains
+outside the [supported profile](../adr/0008-data.md).
 
 ## Verification routes
 

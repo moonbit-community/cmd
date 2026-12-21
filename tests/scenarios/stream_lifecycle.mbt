@@ -29,7 +29,7 @@ async fn yes_stream_lifecycle_scenario(
       )
       let prefix = StringBuilder()
       for _ in 0..<2 {
-        guard reader.read_until("\n") is Some(line) else {
+        guard reader.text.read_until("\n") is Some(line) else {
           fail("yes ended before two complete records")
         }
         prefix.write_string(line)
@@ -39,9 +39,9 @@ async fn yes_stream_lifecycle_scenario(
       // Closing the consumer must terminate the producer without cancellation.
       reader.close()
       let status = @async.with_timeout(5000, () => child.wait())
-      let errors = diagnostic.read_all().binary()
-      @fs.write_file(work + "/../yes-" + name + ".prefix", prefix.to_string())
-      @fs.write_file(work + "/../yes-" + name + ".stderr", errors)
+      let errors = diagnostic.read_all()
+      @fs.write_text(work + "/../yes-" + name + ".prefix", prefix.to_string())
+      @fs.write_binary(work + "/../yes-" + name + ".stderr", errors)
       assert_eq(status, 0)
       assert_eq(errors, b"")
 
@@ -66,8 +66,7 @@ async fn yes_stream_lifecycle_scenario(
         15000,
         evidence_dir=work + "/yes-" + name + "-oracle",
       )
-      assert_false(compared.timed_out)
-      assert_eq(compared.cleanup_error, None)
+      compared.require_completion(reference=true)
       assert_eq(compared.output.status, 0)
       assert_eq(compared.output.stdout, @utf8.encode(expected))
       assert_eq(compared.output.stderr, b"")
@@ -108,13 +107,13 @@ async fn open_stdin_output_scenario(
       @async.protect_from_cancel(() => ignore(child.wait()))
     })
     for part in writes {
-      writer.write(part)
+      writer.text.write(part)
     }
     scenario_read_exact(stdout, work + "/../stdout.bin", early)
-    writer.write(final_input)
+    writer.text.write(final_input)
     writer.close()
-    assert_eq(stdout.read_all().binary(), final_output)
-    assert_eq(stderr.read_all().binary(), b"")
+    assert_eq(stdout.read_all(), final_output)
+    assert_eq(stderr.read_all(), b"")
     assert_eq(child.wait(), 0)
   })
 }

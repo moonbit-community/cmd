@@ -2,10 +2,29 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: df --output=FIELDS FILE...\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more unique columns and supply at least one path. Capacity, allocation and non-Linux mounts require a filesystem-statistics API.\n"
+  "Usage: df [OPTION]... --output=FIELDS [FILE...]\n  --output=FIELDS  Print source, fstype, target or operand file columns.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux --output=source,fstype,target,file reads /proc/self/mountinfo. Choose one or more\nunique columns or omit paths to list mounts. Capacity, allocation and non-Linux mounts\nrequire a filesystem-statistics API.\n  -a, --all  Include dummy and duplicate mounts. -l, --local excludes remote mounts.\n  -t, --type=TYPE  Include TYPE. -x, --exclude-type=TYPE excludes TYPE.\n  --total  Append a summary row. --no-sync is the default. --sync is unavailable.\n  -B, -H, -h and -k select capacity units. -P, -T and -i conflict with --output.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
-  [@cli.option("output"), @cli.flag("help"), @cli.flag("version")]
+fn option_specs() -> Array[@args.OptionSpec] {
+  [
+    @args.option("output"),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("block-size", short='B'),
+    @args.flag("si", short='H'),
+    @args.flag("portability", short='P'),
+    @args.flag("print-type", short='T'),
+    @args.flag("all", short='a'),
+    @args.flag("human-readable", short='h'),
+    @args.flag("inodes", short='i'),
+    @args.flag("k", short='k').with_spellings(["-k"]),
+    @args.flag("local", short='l'),
+    @args.option("type", short='t'),
+    @args.flag("v", short='v').with_spellings(["-v"]),
+    @args.option("exclude-type", short='x'),
+    @args.flag("sync"),
+    @args.flag("no-sync"),
+    @args.flag("total"),
+  ]
 }

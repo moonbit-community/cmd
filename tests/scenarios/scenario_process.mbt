@@ -1,7 +1,7 @@
 ///|
 async fn process_lifecycle_scenario(root : String, work : String) -> Unit {
   let progress = work + "/../lifecycle.log"
-  @fs.write_file(progress, "environment\n")
+  @fs.write_text(progress, "environment\n")
   let helper = @fs.realpath(@env.args()[0])
   let env = scenario_run(
     work,
@@ -46,15 +46,15 @@ async fn process_lifecycle_scenario(root : String, work : String) -> Unit {
   assert_eq(cancelled, None)
   let continuing = scenario_run(work, root, "true", [], stdin=b"")
   assert_eq(continuing.status, 0)
-  @fs.write_file(progress, "capture timeout\n", append=true)
+  @fs.write_text(progress, "capture timeout\n", append=true)
   let deadline = @harness.run_with_deadline(
     helper,
     ["--test-helper", "capture-then-wait"],
     1000,
   )
-  @fs.write_file(work + "/../deadline.stdout.bin", deadline.output.stdout)
-  @fs.write_file(work + "/../deadline.stderr.bin", deadline.output.stderr)
-  @fs.write_file(
+  @fs.write_binary(work + "/../deadline.stdout.bin", deadline.output.stdout)
+  @fs.write_binary(work + "/../deadline.stderr.bin", deadline.output.stderr)
+  @fs.write_text(
     work + "/../deadline.state.txt",
     "timed_out=\{deadline.timed_out};cleanup=" +
     deadline.cleanup_error.unwrap_or("none"),
@@ -63,23 +63,23 @@ async fn process_lifecycle_scenario(root : String, work : String) -> Unit {
   assert_eq(deadline.output.stdout, b"partial stdout\n")
   assert_eq(deadline.output.stderr, b"partial stderr\n")
   assert_eq(deadline.cleanup_error, None)
-  @fs.write_file(progress, "status 124 with closed stdin\n", append=true)
+  @fs.write_text(progress, "status 124 with closed stdin\n", append=true)
   let status_124 = @harness.run_with_deadline(
     helper,
     ["--test-helper", "status-124"],
     15000,
     stdin=@utf8.encode("x".repeat(100000)),
   )
-  @fs.write_file(work + "/../status-124.stdout.bin", status_124.output.stdout)
-  @fs.write_file(work + "/../status-124.stderr.bin", status_124.output.stderr)
-  @fs.write_file(
+  @fs.write_binary(work + "/../status-124.stdout.bin", status_124.output.stdout)
+  @fs.write_binary(work + "/../status-124.stderr.bin", status_124.output.stderr)
+  @fs.write_text(
     work + "/../status-124.status.txt",
     status_124.output.status.to_string(),
   )
   assert_false(status_124.timed_out)
   assert_eq(status_124.output.status, 124)
   assert_eq(status_124.cleanup_error, None)
-  @fs.write_file(progress, "cancel and wait\n", append=true)
+  @fs.write_text(progress, "cancel and wait\n", append=true)
   @async.with_task_group(group => {
     let (reader, output) = @process.read_from_process()
     defer reader.close()
@@ -90,11 +90,11 @@ async fn process_lifecycle_scenario(root : String, work : String) -> Unit {
       stdout=output,
       cancel_handler=@process.hard_cancel(),
     )
-    assert_eq(reader.read_until("\n"), Some("ready"))
+    assert_eq(reader.text.read_until("\n"), Some("ready"))
     child.cancel()
     let first = @async.protect_from_cancel(() => child.wait())
     assert_eq(child.wait(), first)
-    assert_eq(reader.read_all().binary(), b"")
+    assert_eq(reader.read_all(), b"")
   })
-  @fs.write_file(progress, "complete\n", append=true)
+  @fs.write_text(progress, "complete\n", append=true)
 }

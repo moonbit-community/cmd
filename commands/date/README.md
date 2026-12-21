@@ -1,18 +1,22 @@
 # date
 
-Parse and format dates through MoonX.
+Format the current time, a supplied date or a file's modification time.
 
 ## Usage
 
 ```sh
+# Print the current time in UTC
 moonx cli/date -u '+%Y-%m-%dT%H:%M:%SZ'
 
-moonx cli/date -u -d '@0' '+%Y-%m-%d'
+# Format the Unix epoch
+moonx cli/date -u -d '@0' '+%F'
 
+# Read one date per line
 printf '@0\n2000-01-02\n' | moonx cli/date -u -f - '+%F'
 ```
 
-Format the current time or a supplied date. Supports UTC, fractional epoch values and the documented TZ/TZif/POSIX timezone profile.
+Use `+FORMAT` to select the output fields. An explicit input offset fixes the
+instant. `TZ` or `-u` selects the output zone.
 
 ## Common options
 
@@ -22,28 +26,23 @@ Format the current time or a supplied date. Supports UTC, fractional epoch value
 | Option | Description |
 | --- | --- |
 | `-u`, `--utc`, `--universal` | Use UTC. |
-| `-d VALUE`, `--date VALUE` | Read an ISO date/time or @SECONDS. |
-| `--iso VALUE` | ISO output: date, hours, minutes, seconds or ns. Default: `date`. |
+| `-d VALUE`, `--date VALUE` | Read an ISO date/time with an optional zone or @SECONDS. |
+| `--iso[=VALUE]` | ISO output: date, hours, minutes, seconds or ns. Default: `date`. |
 | `-R`, `--rfc-email` | Print an RFC email timestamp. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-I[VALUE]`, `--iso-8601[=VALUE]` | Set ISO 8601 precision. The default is date. |
 | `-r VALUE`, `--reference VALUE` | Format the modification time of FILE. |
 | `--rfc-3339 VALUE` | Print an RFC 3339 date, seconds or nanoseconds. |
 | `-f VALUE`, `--file VALUE` | Read and render one date per input line. A filename of - reads standard input. |
+| `--resolution` | Print the resolution of the runtime clock in seconds. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`-f FILE` or `--file=FILE` formats one date per line. Use `-` for standard input. Invalid records produce a diagnostic and a failing exit status while later valid dates still print.
+- Epoch seconds accept a decimal point or comma. Extra digits round down to the
+  preceding nanosecond. `%3N` prints milliseconds.
+- Ambiguous and nonexistent local times are rejected. Relative date syntax is
+  limited and setting the system clock is unavailable.
 
-`-r FILE` formats the file's modification time. `--rfc-3339=seconds` includes the timezone offset. Calendar formats include the ISO week-year (`%G`), week (`%V`), weekday (`%u`), quarter (`%q`) and colon-separated timezone offsets (`%:z`).
-
-- Ambiguous or nonexistent local times are rejected. Full GNU relative-date grammar and setting the system clock are unsupported.
-- Timezone file access and local-zone discovery depend on the host and launcher permissions. Linux uses UTC if its local timezone file is absent. An inline daylight timezone can use the GNU fallback transitions when the host has no zone data.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#numbers-and-time).

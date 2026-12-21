@@ -1,9 +1,9 @@
 ///|
 pub fn os() -> Os {
   match @async.platform {
-    Linux => Linux
     MacOS => MacOs
     Windows => Windows
+    _ => Linux
   }
 }
 
@@ -15,7 +15,7 @@ pub fn supports_binary_stdout() -> Bool {
 ///|
 pub async fn write_stdout(data : Bytes) -> Unit raise IoError {
   @stdio.stdout.write(data) catch {
-    error => raise IoError(Other, error.to_string())
+    error => raise IoError(Other, (error : Error).to_string())
   }
 }
 
@@ -26,14 +26,14 @@ pub async fn write_stdout_buffered(data : Bytes) -> Unit raise IoError {
 
 ///|
 pub async fn print_stdout(text : String) -> Unit raise IoError {
-  @stdio.stdout.write(text) catch {
-    error => raise IoError(Other, error.to_string())
+  @stdio.stdout.text.write(text) catch {
+    error => raise IoError(Other, (error : Error).to_string())
   }
 }
 
 ///|
 pub async fn print_stderr(text : String) -> Unit {
-  @stdio.stderr.write(text)
+  @stdio.stderr.text.write(text)
 }
 
 ///|
@@ -48,7 +48,7 @@ pub fn flush_stderr() -> Unit {
 
 ///|
 pub async fn read_stdin() -> Bytes raise IoError {
-  @stdio.stdin.read_all().binary() catch {
-    error => raise IoError(Other, error.to_string())
+  @stdio.stdin.read_all() catch {
+    error => raise IoError(Other, (error : Error).to_string())
   }
 }

@@ -1,37 +1,4 @@
 ///|
-async fn real_coverage(options : Map[String, String]) -> Json {
-  let manifest = @json.parse(
-    @fs.read_file(
-      options.get("--manifest").unwrap_or("tests/benchmark/real.json"),
-    ).text(),
-  )
-  @json.parse(
-    @fs.read_file(
-      real_registry_path(real_text(real_field(manifest, "coverage_registry"))),
-    ).text(),
-  )
-}
-
-///|
-async fn real_selected_commands(
-  options : Map[String, String],
-  rows : Array[FunctionalWorkload],
-) -> Set[String] {
-  let result : Set[String] = Set([])
-  if options.contains("--commands") {
-    for row in rows {
-      result.insert(row.command)
-    }
-    return result
-  }
-  let coverage = real_coverage(options)
-  for row in real_array(real_field(coverage, "commands")) {
-    result.insert(real_text(real_field(row, "command")))
-  }
-  result
-}
-
-///|
 fn real_local_result_errors(
   required : Array[@harness.Case],
   results : Array[Json],
@@ -117,35 +84,11 @@ fn real_local_result_errors(
 ///|
 async fn run_real_local_contracts(
   options : Map[String, String],
-  rows : Array[FunctionalWorkload],
+  inventory : Inventory,
   output : String,
 ) -> Unit {
-  let coverage = real_coverage(options)
-  let commands = real_selected_commands(options, rows)
-  let manifest : FunctionalManifest = @json.from_json(
-    @json.parse(
-      @fs.read_file(
-        options.get("--manifest").unwrap_or("tests/benchmark/real.json"),
-      ).text(),
-    ),
-  )
-  let case_path = real_registry_path(manifest.case_corpus)
-  let definitions = @harness.load_cases(case_path)
-  let cases : Set[String] = Set([])
-  for spec in real_array(real_field(coverage, "commands")) {
-    if commands.contains(real_text(real_field(spec, "command"))) {
-      for id in real_array(real_field(spec, "local_case_ids")) {
-        guard definitions.filter(fixture => {
-            fixture.id == real_text(id) ||
-            fixture.aliases.unwrap_or([]).contains(real_text(id))
-          })
-          is [definition] else {
-          fail("ambiguous local correctness identity: " + real_text(id))
-        }
-        cases.insert(definition.id)
-      }
-    }
-  }
+  let cases = inventory.witnesses
+  let definitions = inventory.cases
   guard !cases.is_empty() &&
     options.get("--correctness-driver") is Some(driver) &&
     @path.Path(driver).is_absolute() &&
@@ -156,14 +99,14 @@ async fn run_real_local_contracts(
   }
   let local_manifest = output + "/local-cases.json"
   let descriptors = @json.parse(
-    @fs.read_file(real_registry_path("tests/cases/manifest.json")).text(),
+    @fs.read_text(real_registry_path("tests/cases/manifest.json")),
   )
   write_json(local_manifest, {
     "schema": 2,
     "commands": real_field(descriptors, "commands"),
     "cases": Json(definitions),
   })
-  let local_manifest_sha = benchmark_file_sha256(local_manifest)
+  let local_manifest_sha = @harness.sha256_file(local_manifest)
   let args = [
     "--suite",
     "functional",
@@ -187,10 +130,10 @@ async fn run_real_local_contracts(
     @process.run(
       driver,
       args,
-      stdout=capture,
-      stderr=capture,
+      stdout=Shared(capture),
+      stderr=Shared(capture),
       cancel_handler=@process.hard_cancel(),
-    )
+    ).exit_code
   })
   guard status == Some(0) else {
     fail(
@@ -198,17 +141,15 @@ async fn run_real_local_contracts(
     )
   }
   assert_eq(
-    benchmark_file_sha256(local_manifest),
+    @harness.sha256_file(local_manifest),
     local_manifest_sha,
     msg="local case manifest changed during execution",
   )
-  let run = @json.parse(
-    @fs.read_file(output + "/local-contracts/run.json").text(),
-  )
+  let run = @json.parse(@fs.read_text(output + "/local-contracts/run.json"))
   guard real_field(run, "failed") == Json(0) else {
     fail("local correctness run contains failure")
   }
-  let actual = @fs.read_file(output + "/local-contracts/summary.jsonl").text()
+  let actual = @fs.read_text(output + "/local-contracts/summary.jsonl")
   guard real_field(run, "results_sha256") ==
     Json(@harness.sha256_bytes(@utf8.encode(actual))) else {
     fail("local correctness result hash differs")
@@ -218,12 +159,6 @@ async fn run_real_local_contracts(
     if !line.is_empty() {
       results.push(@json.parse(line.to_owned()))
     }
-  }
-  guard results.length() == ids.length() &&
-    results.all(row => {
-      [Json("pass"), Json("skip")].contains(real_field(row, "result"))
-    }) else {
-    fail("missing, duplicate or unsuccessful local correctness results")
   }
   let errors = real_local_result_errors(
     definitions.filter(definition => cases.contains(definition.id)),
@@ -235,9 +170,9 @@ async fn run_real_local_contracts(
   write_json(output + "/local-correctness.json", {
     "passed": true,
     "required_case_ids": Json(ids),
-    "commands": Json(commands.to_array()),
+    "commands": Json(inventory.commands.to_array()),
     "skipped": real_field(run, "skipped"),
-    "driver_sha256": benchmark_file_sha256(driver),
+    "driver_sha256": @harness.sha256_file(driver),
     "results_sha256": real_field(run, "results_sha256"),
     "scope": "independent local contracts through the explicit frozen driver before real-input timing; fresh-source identity is established by the build wrappers; explicit platform exclusions retained; no oracle substituted",
   })

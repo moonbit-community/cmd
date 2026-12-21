@@ -1,11 +1,16 @@
 import {
   "cli/wget/internal/download",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/netops",
+  "cli/core/fsops",
+  "cli/core/pathresolve",
+  "cli/core/fswalk",
+  "cli/core/bytere",
   "cli/core/platform",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
@@ -13,7 +18,8 @@ import {
 }
 
 import {
-  "moonbitlang/async/socket",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/json",
   "moonbitlang/x/crypto",
 } for "wbtest"

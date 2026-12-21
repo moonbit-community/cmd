@@ -169,3 +169,15 @@ fn symbolic_mode(
   }
   result
 }
+
+///|
+fn creation_mode(value : String) -> (Int32, Bool) raise ModeError {
+  if value is ['0'..<='9', ..] {
+    return (octal_mode(value), false)
+  }
+  let permission = symbolic_mode(
+    value,
+    creation_retains_sticky=!(@async.platform is MacOS),
+  )
+  (permission, true)
+}

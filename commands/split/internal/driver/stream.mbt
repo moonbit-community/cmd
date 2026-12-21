@@ -1,10 +1,14 @@
 ///|
+const CHUNK_BYTES : Int32 = 65536
+
+///|
 async fn record_segments(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   separator : Byte,
   consume : async (BytesView, Bool) -> Unit,
 ) -> Unit {
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  let chunks = @stream.ChunkReader::new(reader, size=CHUNK_BYTES)
+  while chunks.read() is Some(bytes) {
     let mut start = 0
     for index in 0..<bytes.length() {
       if bytes[index] == separator {
@@ -28,44 +32,34 @@ fn byte_position(total : Int64, count : Int32) -> Int64 raise SplitError {
 
 ///|
 async fn copy_count(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   count : Int64,
   consume : async (BytesView) -> Unit,
 ) -> Unit {
-  if count == 0 {
-    return
-  }
-  let buffer = FixedArray::make(65536, b'\x00')
+  let chunks = @stream.ChunkReader::new(reader, size=CHUNK_BYTES)
   let mut remaining = count
   while remaining > 0 {
-    let limit = remaining.min(buffer.length().to_int64()).to_int()
-    let read = reader.read(buffer, max_len=limit)
-    if read == 0 {
-      break
-    }
-    let bytes = Bytes::from_array(buffer[:read])
+    let limit = remaining.min(CHUNK_BYTES.to_int64()).to_int()
+    guard chunks.read(max_len=limit) is Some(bytes) else { break }
     consume(bytes[:])
-    remaining -= read.to_int64()
+    remaining -= bytes.length().to_int64()
   }
 }
 
 ///|
 async fn split_bytes(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   outputs : Outputs,
   size : Int64,
 ) -> Unit {
   let piece : Ref[Piece?] = Ref(None)
   let mut remaining = size
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  let chunks = @stream.ChunkReader::new(reader, size=CHUNK_BYTES)
+  while chunks.read() is Some(bytes) {
     let mut start = 0
     while start < bytes.length() {
       let available = (bytes.length() - start).to_int64()
-      let take = if remaining < available {
-        remaining.to_int()
-      } else {
-        available.to_int()
-      }
+      let take = remaining.min(available).to_int()
       write_piece(outputs, piece, bytes[start:start + take])
       start += take
       remaining -= take.to_int64()
@@ -80,7 +74,7 @@ async fn split_bytes(
 
 ///|
 async fn split_lines(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   outputs : Outputs,
   size : Int64,
 ) -> Unit {
@@ -134,7 +128,7 @@ priv suberror ChunkDone {
 
 ///|
 async fn split_chunks(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   outputs : Outputs,
   size : Int64,
   count : Int64,
@@ -225,7 +219,7 @@ async fn split_chunks(
 
 ///|
 async fn split_round_robin(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   outputs : Outputs,
   count : Int64,
   selected : Int64,
@@ -283,12 +277,8 @@ async fn emit_record(
 ) -> Unit {
   let mut position = 0L
   while position < length {
-    let amount = if length - position < 65536L {
-      (length - position).to_int()
-    } else {
-      65536
-    }
-    let bytes = spool.read_exactly_at(amount, position~)
+    let amount = (length - position).min(CHUNK_BYTES.to_int64()).to_int()
+    let bytes = spool.at(position).read_exactly(amount)
     write_piece(outputs, piece, bytes[:])
     position += amount.to_int64()
   }
@@ -296,7 +286,7 @@ async fn emit_record(
 
 ///|
 async fn split_line_bytes(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   outputs : Outputs,
   size : Int64,
   spool : @fs.File,
@@ -324,7 +314,8 @@ async fn split_line_bytes(
       pending = 0
     }
   }
-  while reader.read_some(max_len=65536) is Some(bytes) {
+  let chunks = @stream.ChunkReader::new(reader, size=CHUNK_BYTES)
+  while chunks.read() is Some(bytes) {
     let mut start = 0
     while start < bytes.length() {
       let left = bytes.length() - start
@@ -362,7 +353,7 @@ async fn split_line_bytes(
       }
       if (boundary && rest > 0) || (!boundary && start < bytes.length()) {
         let amount = if boundary { rest } else { bytes.length() - start }
-        spool.write_at(bytes[start:start + amount], position=pending)
+        spool.at(pending).write(bytes[start:start + amount])
         pending += amount.to_int64()
         start += amount
       }

@@ -2,16 +2,17 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tee [-ap] [--output-error[=MODE]] [FILE...]\n  -a, --append             append instead of truncating output files\n  -p                       ignore broken output pipes; continue other sinks\n      --output-error[=MODE] warn, warn-nopipe, exit, exit-nopipe\n      --help               display this help and exit\n      --version            display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: tee [-ap] [--output-error[=MODE]] [FILE...]\n  -a, --append             append instead of truncating output files\n  -p                       ignore broken output pipes; continue other sinks\n      --output-error[=MODE] warn, warn-nopipe, exit, exit-nopipe\n      --help               display this help and exit\n      --version            display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n  -i, --ignore-interrupts  Keep copying on interrupt.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("append", short='a'),
-    @cli.option("output-error"),
-    @cli.flag("output-error", short='p'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("append", short='a'),
+    @args.optional("output-error"),
+    @args.flag("output-error", short='p'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("ignore-interrupts", short='i'),
   ]
 }

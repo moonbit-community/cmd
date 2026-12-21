@@ -1,5 +1,5 @@
 ///|
-pub fn oracle_request_name(request : @http.Request) -> String {
+pub fn oracle_request_name(request : @http.RequestHeader) -> String {
   match request.meth {
     Get => "GET"
     Head => "HEAD"
@@ -10,6 +10,7 @@ pub fn oracle_request_name(request : @http.Request) -> String {
     Options => "OPTIONS"
     Trace => "TRACE"
     Patch => "PATCH"
+    Extension(name) => name
   }
 }
 
@@ -18,7 +19,7 @@ pub fn oracle_request_name(request : @http.Request) -> String {
 /// this boundary on cancellation or error, independently of nested handlers.
 pub async fn run_http_fixture(server : @http.Server) -> Unit {
   defer server.close()
-  server.run_forever() <| ((request, body, connection) => {
+  server.run_forever() <| ((request, connection) => {
     if serve_transfer_fixture(request, connection) {
       return
     }
@@ -47,7 +48,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         ..send_response(200, "OK", extra_headers={
           "Content-Length": response.length().to_string(),
         })
-        ..write(response)
+        ..write(@utf8.encode(response))
         .end_response()
       }
       "/set-cookie" | "/set-cookie-path" | "/set-cookie-domain" => {
@@ -69,10 +70,42 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
       "/cross-cookie" =>
         connection
         ..send_response(302, "Found", extra_headers={
-          "Location": "http://localhost:\{server.addr.port()}/auth-cookie",
+          "Location": "http://localhost:\{server.local_addr().port}/auth-cookie",
           "Content-Length": "0",
         })
         .end_response()
+      "/content-gzip" => {
+        // gzip member containing "hello", independent of the product decoder.
+        let bytes = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xcb\x48\xcd\xc9\xc9\x07\x00\x86\xa6\x10\x36\x05\x00\x00\x00"
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Encoding": "gzip",
+          "Content-Length": bytes.length().to_string(),
+        })
+        connection..write(bytes).end_response()
+      }
+      "/linked-page" => {
+        let html = "<a href='/fixed'>hello</a><img src='/second'>"
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Type": "text/html",
+          "Content-Length": html.length().to_string(),
+        })
+        connection..write(@utf8.encode(html)).end_response()
+      }
+      "/multipart-fields" => {
+        let content = connection.text.read_all()
+        let valid = request.headers
+          .get("Content-Type")
+          .unwrap_or("")
+          .has_prefix("multipart/form-data; boundary=") &&
+          content.contains("name=\"label\"\r\n\r\n@literal\r\n") &&
+          content.contains("name=\"item\"; filename=\"payload.txt\"\r\n") &&
+          content.contains("\r\n\r\nfile bytes\r\n")
+        let response = if valid { "ok" } else { "no" }
+        connection.send_response(200, "OK", extra_headers={
+          "Content-Length": "2",
+        })
+        connection..write(@utf8.encode(response)).end_response()
+      }
       "/fixed" | "/named.txt" => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",
@@ -80,14 +113,14 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         if request.meth == @http.Head {
           connection.end_response()
         } else {
-          connection..write("hello").end_response()
+          connection..write(b"hello").end_response()
         }
       }
       "/second" => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",
         })
-        connection..write("world").end_response()
+        connection..write(b"world").end_response()
       }
       "/redirect" =>
         connection
@@ -98,9 +131,9 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         .end_response()
       "/chunked" => {
         connection.send_response(200, "OK")
-        connection..write("slow-").flush()
+        connection..write(b"slow-").flush_partial_data()
         @async.sleep(5)
-        connection..write("stream").end_response()
+        connection..write(b"stream").end_response()
       }
       "/method-redirect" =>
         connection
@@ -159,7 +192,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         })
         .end_response()
       "/echo" => {
-        let content = body.read_all().binary()
+        let content = connection.read_all()
         let response = @utf8.encode(oracle_request_name(request) + ":") +
           content
         connection.send_response(200, "OK", extra_headers={
@@ -168,20 +201,20 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         connection..write(response).end_response()
       }
       "/echo-body" => {
-        let content = body.read_all().binary()
+        let content = connection.read_all()
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": content.length().to_string(),
         })
         connection..write(content).end_response()
       }
       "/request" => {
-        let content = body.read_all().text()
+        let content = connection.text.read_all()
         let marker = request.headers.get("X-Marker").unwrap_or("")
         let response = "\{oracle_request_name(request)}:\{marker}:\{content}"
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": response.length().to_string(),
         })
-        connection..write(response).end_response()
+        connection..write(@utf8.encode(response)).end_response()
       }
       "/cross-origin-target" => {
         let authorization = if request.headers.get("Authorization") is None {
@@ -189,19 +222,19 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         } else {
           "leaked"
         }
-        let payload = body.read_all().text()
+        let payload = connection.text.read_all()
         let response = "\{oracle_request_name(request)}:\{authorization}:\{payload}"
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": response.length().to_string(),
         })
-        connection..write(response).end_response()
+        connection..write(@utf8.encode(response)).end_response()
       }
       "/wget-request-connection" => {
         let value = request.headers.get("Connection").unwrap_or("<absent>")
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": value.length().to_string(),
         })
-        connection..write(value).end_response()
+        connection..write(@utf8.encode(value)).end_response()
         connection.close()
       }
       "/wget-request-headers" => {
@@ -233,7 +266,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
           "Content-Type": "text/plain",
         })
         if !(request.meth is Head) {
-          connection.write(data)
+          connection.write(@utf8.encode(data))
         }
         connection.end_response()
       }
@@ -270,7 +303,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         connection..write(response).end_response()
       }
       path if path == "/request-data" || path.has_prefix("/request-data?") => {
-        let content = body.read_all().binary()
+        let content = connection.read_all()
         let accept = request.headers.get("Accept").unwrap_or("<absent>")
         let content_type = request.headers
           .get("Content-Type")
@@ -312,7 +345,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         connection..write(response).end_response()
       }
       "/inspect" => {
-        let content = body.read_all().binary()
+        let content = connection.read_all()
         let marker = request.headers.get("X-Marker").unwrap_or("")
         let response = @utf8.encode(
             oracle_request_name(request) + ":" + marker + ":",
@@ -338,11 +371,11 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         let location = match request.path {
           "/path-redirect-absolute" =>
             "http://127.0.0.1:" +
-            server.addr.port().to_string() +
+            server.local_addr().port.to_string() +
             "/path-echo/a/../b"
           "/path-redirect-scheme" =>
             "//127.0.0.1:" +
-            server.addr.port().to_string() +
+            server.local_addr().port.to_string() +
             "/path-echo/a/../b"
           _ => "/path-echo/a/../b"
         }
@@ -373,7 +406,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
             content_range +
             "\n",
           ) +
-          body.read_all().binary()
+          connection.read_all()
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": response.length().to_string(),
           "X-Range": range,
@@ -398,13 +431,13 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
             "Content-Length": content.length().to_string(),
           })
         }
-        connection..write(content).end_response()
+        connection..write(@utf8.encode(content)).end_response()
       }
       "/range-ignore" => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",
         })
-        connection..write("hello").end_response()
+        connection..write(b"hello").end_response()
       }
       "/conditional" =>
         if request.headers.get("If-Modified-Since") is Some(_) {
@@ -417,7 +450,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
           connection.send_response(200, "OK", extra_headers={
             "Content-Length": "5",
           })
-          connection..write("fresh").end_response()
+          connection..write(b"fresh").end_response()
         }
       "/not-modified" =>
         connection
@@ -429,7 +462,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "9",
         })
-        connection..write("abc").flush()
+        connection..write(b"abc").flush_partial_data()
         connection.close()
       }
       "/unauthorized" | "/forbidden" | "/busy" | "/server-error" => {
@@ -448,21 +481,21 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
           "Content-Length": "5",
           "Content-Disposition": "attachment; filename=fixture.txt",
         })
-        connection..write("hello").end_response()
+        connection..write(b"hello").end_response()
       }
       "/named-encoded" => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",
           "Content-Disposition": "attachment; filename*=UTF-8''encoded.txt",
         })
-        connection..write("hello").end_response()
+        connection..write(b"hello").end_response()
       }
       "/named-partial" => {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "9",
           "Content-Disposition": "attachment; filename=partial.txt",
         })
-        connection..write("abc").flush()
+        connection..write(b"abc").flush_partial_data()
         connection.close()
       }
       "/one" | "/two" => {
@@ -470,7 +503,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "3",
         })
-        connection..write(content).end_response()
+        connection..write(@utf8.encode(content)).end_response()
       }
       "/stall" => {
         @async.sleep(200)
@@ -480,9 +513,9 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
         connection.send_response(200, "OK", extra_headers={
           "Content-Length": "5",
         })
-        connection.flush()
+        connection.flush_partial_data()
         @async.sleep(200)
-        connection..write("later").end_response()
+        connection..write(b"later").end_response()
       }
       "/missing" =>
         connection
@@ -503,7 +536,7 @@ pub async fn run_http_fixture(server : @http.Server) -> Unit {
 ///|
 pub async fn run_http_fixture_process() -> Unit {
   let server = @http.Server(@socket.Addr::parse("0.0.0.0:0"))
-  @stdio.stdout.write(server.addr.port().to_string() + "\n")
+  @stdio.stdout.text.write(server.local_addr().port.to_string() + "\n")
   run_http_fixture(server)
 }
 
@@ -517,19 +550,12 @@ async fn[X] await_fixture_startup(
   startup : async () -> X,
   cleanup : async () -> Unit,
 ) -> X {
-  let completed = Ref(false)
-  let failure : Ref[String?] = Ref(None)
-  defer (if !completed.val {
-    @async.protect_from_cancel(() => {
-      cleanup() catch {
-        error =>
-          fail(
-            failure.val.unwrap_or(label + " fixture startup cancelled") +
-            "; direct child cleanup failed: " +
-            error.to_string(),
-          )
-      }
-    })
+  let mut failure = label + " fixture startup cancelled"
+  errdefer @async.protect_from_cancel(() => {
+    cleanup() catch {
+      error =>
+        fail(failure + "; direct child cleanup failed: " + error.to_string())
+    }
   })
   let result = try @async.with_timeout_opt(timeout_ms, startup) catch {
     error => Err(error)
@@ -537,19 +563,13 @@ async fn[X] await_fixture_startup(
     value => Ok(value)
   }
   match result {
-    Ok(Some(value)) => {
-      completed.val = true
-      value
-    }
+    Ok(Some(value)) => value
     Ok(None) => {
-      let detail = label + " fixture startup deadline exceeded"
-      failure.val = Some(detail)
-      fail(detail)
+      failure = label + " fixture startup deadline exceeded"
+      fail(failure)
     }
     Err(error) => {
-      failure.val = Some(
-        label + " fixture startup failed: " + error.to_string(),
-      )
+      failure = label + " fixture startup failed: " + error.to_string()
       raise error
     }
   }
@@ -569,12 +589,11 @@ fn fixture_port(label : String, text : String) -> Int32 raise {
 
 ///|
 pub async fn spawn_http_fixture_process(
-  group : @async.TaskGroup[Unit],
+  group : @async.TaskGroup,
   timeout_ms~ : Int32 = 2000,
 ) -> (@process.Process, @process.ReadFromProcess, String) {
   let (port_reader, port_writer) = @process.read_from_process()
-  let handed_off = Ref(false)
-  defer (if !handed_off.val { port_reader.close() })
+  errdefer port_reader.close()
   let program = @env.args()[0]
   let process = spawn(
     group,
@@ -588,7 +607,7 @@ pub async fn spawn_http_fixture_process(
     "HTTP",
     timeout_ms,
     () => {
-      let line = port_reader.read_until("\n")
+      let line = port_reader.text.read_until("\n")
       guard line is Some(line) else {
         fail("HTTP fixture closed before reporting a port")
       }
@@ -599,13 +618,12 @@ pub async fn spawn_http_fixture_process(
       ignore(process.wait())
     },
   )
-  handed_off.val = true
   (process, port_reader, "http://127.0.0.1:\{port}")
 }
 
 ///|
 pub async fn spawn_https_fixture_process(
-  group : @async.TaskGroup[Unit],
+  group : @async.TaskGroup,
   root : String,
   fixture_directory~ : String = "tests/fixtures/http",
   timeout_ms~ : Int32 = 2000,
@@ -631,7 +649,7 @@ pub async fn spawn_https_fixture_process(
     () => {
       while true {
         if @fs.exists(log) {
-          let text = @fs.read_file(log).text()
+          let text = @fs.read_text(log)
           if text.find("ACCEPT ") is Some(index) {
             let suffix = text[index + 7:].to_owned()
             // Wait for the complete line before validating a log still being

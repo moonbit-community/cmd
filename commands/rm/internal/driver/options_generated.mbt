@@ -6,18 +6,20 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("recursive", short='r'),
-    @cli.flag("recursive", short='R'),
-    @cli.flag("force", short='f'),
-    @cli.flag("dir", short='d'),
-    @cli.flag("verbose", short='v'),
-    @cli.option("interactive"),
-    @cli.flag("preserve-root"),
-    @cli.flag("no-preserve-root"),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.flag("one-file-system"),
+    @args.flag("recursive", short='r'),
+    @args.flag("recursive", short='R'),
+    @args.flag("force", short='f'),
+    @args.flag("dir", short='d'),
+    @args.flag("verbose", short='v'),
+    @args.flag("prompt-each", short='i').with_spellings(["-i"]),
+    @args.flag("prompt-once", short='I').with_spellings(["-I"]),
+    @args.optional("interactive"),
+    @args.flag("preserve-root"),
+    @args.flag("no-preserve-root"),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("one-file-system"),
   ]
 }

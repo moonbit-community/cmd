@@ -1,16 +1,20 @@
 # uniq
 
-Filter adjacent duplicate records through MoonX.
+Filter adjacent duplicate records or count runs of equal records.
 
 ## Usage
 
 ```sh
-moonx cli/uniq input.txt
-
+# Count adjacent repeats
 moonx cli/uniq -c input.txt
+
+# Print only records that occur once in their group
+printf 'a\na\nb\n' | moonx cli/uniq -u
 ```
 
-Compare adjacent records, optionally skipping fields or bytes. Use sort first when equal records are not already adjacent.
+Read a file or standard input and print one record per group by default. Sort
+first to bring equal records together when their original order does not
+matter.
 
 ## Common options
 
@@ -23,19 +27,18 @@ Compare adjacent records, optionally skipping fields or bytes. Use sort first wh
 | `-d`, `--repeated` | Print only repeated records. |
 | `-u`, `--unique` | Print only groups that occur once. |
 | `-i`, `--ignore-case` | Ignore ASCII case when comparing adjacent records. |
-| `-f VALUE`, `--skip-fields VALUE` | Skip fields, then bytes before comparing. Default: `0`. |
-| `-s VALUE`, `--skip-chars VALUE` | Skip fields, then bytes before comparing. Default: `0`. |
+| `-f VALUE`, `--skip-fields VALUE` | Skip fields separated by spaces, tabs or embedded newlines. Default: `0`. |
+| `-s VALUE`, `--skip-chars VALUE` | Skip bytes after any skipped fields. Default: `0`. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
+- `-f` skips fields before `-s` skips bytes. `-w` limits how many remaining
+  bytes are compared.
+- With `-z`, embedded newlines separate fields. Case folding follows C-locale
+  byte rules.
 
-- Field handling and case folding use C-locale byte semantics.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

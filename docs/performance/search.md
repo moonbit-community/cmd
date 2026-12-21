@@ -41,6 +41,23 @@ Owners: [literal planning](../../core/bytere/literal_set.mbt),
 Bounded automata give linear scanning for an admitted fixed machine; this is
 not a complexity guarantee for general backreferences or every regex query.
 
+## Byte regex captures
+
+[Ordinary matching](../../core/bytere/matcher.mbt) tracks capture histories
+only for callers requesting groups from a pattern that has them. Patterns
+with backreferences also need [assertion constraints](../../core/bytere/constraints.mbt).
+Their [candidate log](../../core/bytere/candidates.mbt) grows from the attempted
+start to the furthest scheduled position, including gaps crossed by a reference.
+For a span of length L this takes O(L + 1) rows per attempt, plus the nodes
+and candidate intervals they contain. A failed first byte costs one row.
+
+[Backward pruning](../../core/bytere/prune.mbt) and
+[register selection](../../core/bytere/backreference.mbt) use the original
+record positions so word boundaries and group offsets survive a nonzero start.
+Boolean acceptance can skip register selection. Ambiguous captures can still
+require many paths. [Regression tests](../../core/bytere/bytere_test.mbt)
+cover empty captures, reference jumps and selection failures.
+
 ## Rg streaming counts and replay
 
 [Literal counting](../../commands/rg/internal/searcher/count_stream.mbt) retains
@@ -76,6 +93,14 @@ On reader-search exit, [buffer retirement](../../commands/rg/internal/searcher/s
 releases line/multiline allocations above 1 MiB, including after errors.
 This limits retained exceptional buffers between searches, not active fallback
 records, multiline input, allocator retention or total process RSS.
+
+The [literal prefilter](../../commands/rg/internal/regex/automata/prefilter.mbt)
+passes byte strings directly to [Teddy](../../core/bytesearch/teddy.mbt).
+The size check precedes byte copies. Each accepted literal has one owned copy.
+All matches at one position share the masked prefix and therefore one bucket,
+where the [first verified literal](../../core/bytesearch/memchr_test.mbt)
+has priority. For a single literal, search and line counting use the same
+32-position pair filter. Only line counting skips to the next delimiter.
 
 ## Cache, file and output lifetime
 

@@ -22,7 +22,7 @@ async fn HeaderDump::open(path : String, create_dirs : Bool) -> HeaderDump {
           create_mode=CreateOrTruncate,
           permission=0o666,
         ) catch {
-          @os_error.OSError(_) =>
+          @os_error.OsError(_, ..) =>
             raise OutputSetupError("Failed to open " + path)
           err => raise err
         },

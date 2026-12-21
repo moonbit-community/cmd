@@ -52,7 +52,7 @@
         "--tag"
       ],
       "value": "none",
-      "description": "print BSD tagged records",
+      "description": "Print BSD tagged records.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -66,12 +66,12 @@
         "--check"
       ],
       "value": "none",
-      "description": "read checksum records and verify files",
+      "description": "Verify files from UTF-8 checksum records.",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -c, --check           read checksum records and verify files"
+        "  -c, --check           verify files from UTF-8 checksum records"
       ]
     },
     {
@@ -95,7 +95,7 @@
         "--ignore-missing"
       ],
       "value": "none",
-      "description": "skip missing files when checking",
+      "description": "Skip missing files when checking.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -108,7 +108,7 @@
         "--quiet"
       ],
       "value": "none",
-      "description": "suppress successful verification output",
+      "description": "Suppress successful verification output.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -121,7 +121,7 @@
         "--status"
       ],
       "value": "none",
-      "description": "suppress verification results and summaries",
+      "description": "Suppress verification results and summaries.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -134,7 +134,7 @@
         "--strict"
       ],
       "value": "none",
-      "description": "fail if a checksum line is malformed",
+      "description": "Fail if a checksum line is malformed.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [

@@ -8,8 +8,8 @@ async fn shell_size_platform_scenario(
     fail("preserve previous size observations")
   }
   let observations : Array[Json] = []
-  @fs.write_file(work + "/empty", "")
-  @fs.write_file(work + "/full", "payload")
+  @fs.write_text(work + "/empty", "")
+  @fs.write_text(work + "/full", "payload")
   for name in ["empty", "full"] {
     @fs.symlink(
       work + "/absolute-" + name,
@@ -55,7 +55,7 @@ async fn shell_size_platform_scenario(
       entry.kind == "symlink" &&
       actual_target == Some(expected_target)
   }
-  @fs.write_file(
+  @fs.write_text(
     observation_path,
     Json(observations).stringify(indent=2) + "\n",
   )
@@ -82,7 +82,7 @@ async fn shell_size_platform_scenario(
     "link_path": directory_link,
     "requested_target": directory_target,
   })
-  @fs.write_file(
+  @fs.write_text(
     observation_path,
     Json(observations).stringify(indent=2) + "\n",
   )
@@ -107,12 +107,11 @@ async fn shell_size_platform_scenario(
       .map(value => Json(value))
       .unwrap_or(Json(null)),
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
-    assert_false(observed.timed_out)
-    assert_eq(observed.cleanup_error, None)
+    observed.require_completion()
     assert_eq(observed.output.status, 0)
     assert_eq(observed.output.stderr, b"")
     assert_true(
@@ -128,7 +127,7 @@ async fn shell_size_platform_scenario(
     "resolved_target": resolved_directory,
     "expected_target": directory_target,
   })
-  @fs.write_file(
+  @fs.write_text(
     observation_path,
     Json(observations).stringify(indent=2) + "\n",
   )
@@ -137,19 +136,19 @@ async fn shell_size_platform_scenario(
   // Wasm product. Linux also has sealed Dash comparison; macOS has fixed
   // rejection cases. An unexpected observer error is an infrastructure failure.
   let available = try @fs.file_size(work + "/directory") catch {
-    @os_error.OSError(code, ..) if code == @os_error.errno_ENOTSUP => None
+    @os_error.OsError(OperationNotSupported, ..) => None
     error => raise error
   } noraise {
     size => Some(size)
   }
   for name in ["directory", "directory-link"] {
     let kind = @fs.kind(work + "/" + name) catch {
-      @os_error.OSError(_) as error => {
+      @os_error.OsError(_, ..) as error => {
         observations.push({
           "path": name,
           "native_kind_error": error.to_string(),
         })
-        @fs.write_file(
+        @fs.write_text(
           observation_path,
           Json(observations).stringify(indent=2) + "\n",
         )
@@ -187,7 +186,7 @@ async fn shell_size_platform_scenario(
       "expected_status": status,
       "expected_stderr": error,
     })
-    @fs.write_file(
+    @fs.write_text(
       observation_path,
       Json(observations).stringify(indent=2) + "\n",
     )
@@ -219,7 +218,7 @@ async fn shell_size_posix_scenario(root : String, work : String) -> Unit {
     fail("POSIX size scenario selected on Windows")
   }
   let unreadable = work + "/opaque"
-  @fs.write_file(unreadable, "payload")
+  @fs.write_text(unreadable, "payload")
   @fs.chmod(unreadable, 0)
   defer @async.protect_from_cancel(() => @fs.chmod(unreadable, 0o600))
   assert_false(@fs.can_read(unreadable), msg="unreadable-file precondition")
@@ -236,7 +235,7 @@ async fn shell_size_posix_scenario(root : String, work : String) -> Unit {
     "status": result.status,
     "stdout": @harness.scenario_text(result.stdout),
     "stderr": @harness.scenario_text(result.stderr),
-    "preserved_content": @fs.read_file(unreadable).text(),
+    "preserved_content": @fs.read_text(unreadable),
   }
   let expected : Json = {
     "status": 0,
@@ -256,8 +255,7 @@ async fn shell_size_posix_scenario(root : String, work : String) -> Unit {
     5000,
     stdin=b"",
   )
-  assert_false(setup.timed_out)
-  assert_eq(setup.cleanup_error, None)
+  setup.require_completion(reference=true)
   assert_eq(setup.output.status, 0)
   assert_eq(setup.output.stderr, b"")
   assert_eq(@fs.kind(work + "/pipe"), Pipe)

@@ -17,9 +17,9 @@ fn config_line(raw : String) -> StringView {
 }
 
 ///|
-fn config_setting(raw : String) -> Array[String] raise UsageError {
+fn config_setting(raw : String) -> Array[String] raise {
   let args : Array[String] = []
-  let specs = option_specs()
+  let specs = option_specs
   let line = config_line(raw)
   if line.is_empty() || line.has_prefix("#") {
     return []
@@ -31,14 +31,7 @@ fn config_setting(raw : String) -> Array[String] raise UsageError {
   let mut value = value.trim(chars=" \t\r\n\u000b\u000c").to_owned()
   if name == "passiveftp" {
     // Distribution startup files configure FTP even for HTTP-only requests.
-    if !["on", "off", "yes", "no", "1", "0"].contains(value.to_lower()) {
-      raise UsageError(
-        key.trim().to_owned() +
-        ": Invalid boolean '" +
-        value +
-        "'; use `on' or `off'.",
-      )
-    }
+    ignore(boolean_value(key.trim().to_owned(), value))
     return []
   }
   let canonical = match name {
@@ -72,13 +65,18 @@ fn config_setting(raw : String) -> Array[String] raise UsageError {
       _ => raise UsageError("invalid config boolean: " + value)
     }
     args.push("--" + (if enabled { canonical } else { "no-" + canonical }))
+  } else if canonical is ("backups" | "report-speed" | "restrict-file-names") {
+    args.push("--" + canonical + "=" + value)
   } else if attached_boolean("--" + canonical) {
     let enabled = boolean_value(key.trim().to_owned(), value)
     args.push("--" + canonical + (if enabled { "=on" } else { "=off" }))
   } else {
     args.append(["--" + canonical, value])
   }
-  ignore(parse_options(args))
+  // A later setting or command-line argument can provide the method.
+  if !(canonical is ("body-data" | "body-file")) {
+    ignore(parse_options(args))
+  }
   args
 }
 
@@ -120,6 +118,7 @@ fn config_file_arguments(text : String, path : String) -> Array[String] raise {
         ])
         continue
       }
+      error => raise error
     }
     args.append(parsed)
   }
@@ -134,7 +133,7 @@ fn config_file_arguments(text : String, path : String) -> Array[String] raise {
 }
 
 ///|
-fn execute_arguments(text : String) -> Array[String] raise UsageError {
+fn execute_arguments(text : String) -> Array[String] raise {
   let line = config_line(text)
   if line.is_empty() || line.has_prefix("#") {
     raise UsageError("Invalid --execute command '" + text + "'")
@@ -146,7 +145,7 @@ fn execute_arguments(text : String) -> Array[String] raise UsageError {
 fn config_tokens(
   args : ArrayView[String],
 ) -> Array[(String, String?)] raise UsageError {
-  let specs = option_specs()
+  let specs = option_specs
   let output : Array[(String, String?)] = []
   let mut index = 0
   while index < args.length() {
@@ -170,6 +169,23 @@ fn config_tokens(
       let chars = arg.iter().to_array()
       for position = 1; position < chars.length(); position = position + 1 {
         let short = chars[position]
+        if short == 'n' {
+          if position + 1 == chars.length() {
+            raise UsageError("-n requires an argument")
+          }
+          for flag in chars[position + 1:] {
+            let key = match flag {
+              'c' => "--no-clobber"
+              'v' => "--no-verbose"
+              'd' => "--no-directories"
+              'H' => "--no-host-directories"
+              'p' => "--no-parent"
+              _ => raise UsageError("invalid -n option: " + flag.to_string())
+            }
+            tokens.push((key, None))
+          }
+          break
+        }
         let name = "-" + short.to_string()
         if specs.any(spec => spec.short == Some(short) && spec.takes_value) {
           tokens.push(
@@ -206,7 +222,23 @@ fn config_tokens(
       } else {
         attached
       }
-      output.push((name, value))
+      if value is Some(text) &&
+        name.has_prefix("--") &&
+        !name.has_prefix("--no-") &&
+        name != "--backups" &&
+        specs.any(spec => {
+          !spec.takes_value &&
+          name == "--" + spec.name &&
+          spec.name != "help" &&
+          spec.name != "version"
+        }) {
+        let on = boolean_value(name, text)
+        output.push(
+          (if on { name } else { "--no-" + name[2:].to_owned() }, None),
+        )
+      } else {
+        output.push((name, value))
+      }
     }
   }
   output
@@ -224,7 +256,7 @@ async fn system_config_arguments(
   for path in paths {
     let text = try {
       if @fs.kind(path, follow_symlink=true) == Regular {
-        Some(@fs.read_file(path).text())
+        Some(@fs.read_text(path))
       } else {
         None
       }
@@ -239,62 +271,59 @@ async fn system_config_arguments(
 }
 
 ///|
-async fn configured_arguments(args : ArrayView[String]) -> Array[String] {
-  let tokens = config_tokens(args)
-  let output : Array[String] = []
-  let mut selected = false
+async fn config_defaults(
+  tokens : ArrayView[(String, String?)],
+) -> Array[String] {
   for (name, value) in tokens {
     if name == "--" {
       break
     }
     if name == "--no-config" {
-      selected = true
-      break
+      return []
     }
     if name == "--config" {
       let path = value.unwrap()
-      let text = @fs.read_file(path).text() catch {
+      let text = @fs.read_text(path) catch {
         _ => raise ConfigError(2, "cannot read config from '" + path + "'")
       }
-      output.append(config_file_arguments(text, path))
-      selected = true
-      break
+      return config_file_arguments(text, path)
     }
   }
-  if !selected {
-    output.append(
-      system_config_arguments("/etc/wgetrc", @env.get_env_var("SYSTEM_WGETRC")),
-    )
-    let path = match @env.get_env_var("WGETRC") {
-      Some(path) if path != "" => Some((path, true))
+  let output = system_config_arguments(
+    "/etc/wgetrc",
+    @env.get_env_var("SYSTEM_WGETRC"),
+  )
+  let path = match @env.get_env_var("WGETRC") {
+    Some(path) if path != "" => Some((path, true))
+    _ =>
+      @env.get_env_var("HOME").map(directory => (directory + "/.wgetrc", false))
+  }
+  if path is Some((path, required)) {
+    let text = @fs.read_text(path) catch {
       _ =>
-        @env.get_env_var("HOME").map(directory => {
-          (directory + "/.wgetrc", false)
-        })
+        if required {
+          raise ConfigError(1, "cannot read WGETRC from '" + path + "'")
+        } else {
+          ""
+        }
     }
-    if path is Some((path, required)) {
-      let text = @fs.read_file(path).text() catch {
-        _ =>
-          if required {
-            raise ConfigError(1, "cannot read WGETRC from '" + path + "'")
-          } else {
-            ""
-          }
-      }
-      output.append(config_file_arguments(text, path))
-    }
+    output.append(config_file_arguments(text, path))
   }
+  output
+}
+
+///|
+async fn configured_arguments(args : ArrayView[String]) -> Array[String] {
+  let tokens = config_tokens(args)
+  let output = config_defaults(tokens)
   let mut literal = false
   for (name, value) in tokens {
     if name == "--" {
       literal = true
     }
     if !literal && name == "--no-config" {
-      if value is Some(value) &&
-        !["on", "off", "yes", "no", "1", "0"].contains(value.to_lower()) {
-        raise UsageError(
-          "--no-config: Invalid boolean '" + value + "'; use `on' or `off'.",
-        )
+      if value is Some(value) {
+        ignore(boolean_value(name, value))
       }
       continue
     }

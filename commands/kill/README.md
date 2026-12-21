@@ -1,12 +1,19 @@
 # kill
 
-Translate the portable HUP, INT and TERM signals.
+Translate between supported signal names and numbers.
 
 ## Usage
 
 ```sh
+# Look up the signal for number 15
 moonx cli/kill -l 15
+
+# Find the number for TERM
+moonx cli/kill -l TERM
 ```
+
+Use `-l` with a number or name. Names are case-insensitive and can include the
+`SIG` prefix.
 
 ## Common options
 
@@ -16,12 +23,15 @@ moonx cli/kill -l 15
 | Option | Description |
 | --- | --- |
 | `-l`, `--list` | Translate a supported POSIX signal name or number. |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `--help`, `-h` | Show help. |
+| `--version`, `-V` | Use `--version` for the package version and `-V` alone for the procps-ng compatibility version. |
+| `-L`, `--table` | Display standard Linux signal numbers and names. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-Uses the released async signal API for host signal numbers on Linux and macOS. Arbitrary PID signal delivery and other signal names are unsupported.
+- Linux supports the 31 standard signals and the `-L` table. macOS supports
+  HUP, INT and TERM.
+- Sending or queuing signals to arbitrary process IDs is unavailable.
 
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#terminal-and-signal-queries).

@@ -1,13 +1,12 @@
 ///|
 async test "shell syntax errors become status two without executing an invalid line" {
   for script in ["if", "printf prefix; if", "printf prefix; then"] {
-    let error : ShellCapture = { bytes: [], }
+    let errors = @buffer.Buffer()
+    let error = @stream.sink("shell error", data => errors.write_bytesview(data))
     let (status, output) = capture_shell(script, {}, ".", error~)
     assert_eq(status, 2)
     assert_eq(output, "")
-    assert_true(
-      @utf8.decode(Bytes::from_array(error.bytes)).contains("unexpected"),
-    )
+    assert_true(@utf8.decode(errors.to_bytes()).contains("unexpected"))
   }
 }
 
@@ -18,11 +17,12 @@ async test "shell runtime errors keep prior output and do not poison later expan
       "printf prefix; : $((1/0))", "printf prefix; set -u; printf \"$QA31_UNSET\"",
       "printf prefix; test bad -eq 1",
     ] {
-    let error : ShellCapture = { bytes: [], }
+    let errors = @buffer.Buffer()
+    let error = @stream.sink("shell error", data => errors.write_bytesview(data))
     let (status, output) = capture_shell(script, {}, ".", error~)
     assert_eq(status, 2)
     assert_eq(output, "prefix")
-    assert_false(error.bytes.is_empty())
+    assert_false(errors.is_empty())
     let (status, output) = capture_shell("printf recovered; exit 7", {}, ".")
     assert_eq(status, 7)
     assert_eq(output, "recovered")

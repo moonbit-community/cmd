@@ -3,9 +3,7 @@ async test "content coded bodies preserve wire bytes and fixed length failure co
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-encoded-wire-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       // A fixed gzip member containing "hello": 25 encoded bytes, five decoded.
       let gzip : Bytes = [
@@ -27,7 +25,7 @@ async test "content coded bodies preserve wire bytes and fixed length failure co
           )
           let failure = try
             transfer(
-              "http://127.0.0.1:\{server.addr.port()}/",
+              "http://127.0.0.1:\{server.local_addr().port}/",
               FileOutput(
                 path~,
                 mode=Truncate,
@@ -72,7 +70,7 @@ async test "content coded bodies preserve wire bytes and fixed length failure co
               Some(@netops.PartialBodyFailure)
             },
           )
-          assert_eq(@fs.read_file(path).binary(), payload)
+          assert_eq(@fs.read_binary(path), payload)
           assert_eq(requests.length(), 1)
           assert_true(
             requests[0].contains(
@@ -92,9 +90,7 @@ async test "response body EOF has a distinct failure and retains the delivered p
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-body-eof-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for
         (response, kind, expected) in [
@@ -122,7 +118,7 @@ async test "response body EOF has a distinct failure and retains the delivered p
         let server = serve_raw_response(group, response)
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -163,7 +159,7 @@ async test "response body EOF has a distinct failure and retains the delivered p
           _ => None
         }
         assert_eq(failure, Some(kind))
-        assert_eq(@fs.read_file(path).text(), expected)
+        assert_eq(@fs.read_text(path), expected)
       }
     })
   })
@@ -189,7 +185,7 @@ async test "normal close delimited and bodyless responses do not become partial 
         ] {
         let server = serve_raw_response(group, response)
         let result = transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           DiscardOutput,
           options(request_method~),
         )
@@ -204,9 +200,7 @@ async test "bodyless resumed responses never require replayed prefix bytes" {
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-bodyless-resume-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for
         (response, request_method, prefix) in [
@@ -218,10 +212,10 @@ async test "bodyless resumed responses never require replayed prefix bytes" {
           ),
           ("HTTP/1.1 204 No Content\r\n\r\n", @netops.Get, "abcdefghijkl"),
         ] {
-        @fs.write_file(path, prefix)
+        @fs.write_text(path, prefix)
         let server = serve_raw_response(group, response)
         let result = transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           FileOutput(
             path~,
             mode=Append,
@@ -231,7 +225,7 @@ async test "bodyless resumed responses never require replayed prefix bytes" {
           options(request_method~, resume_from=prefix.length().to_int64()),
         )
         assert_eq(result.received, 0L)
-        assert_eq(@fs.read_file(path).text(), prefix)
+        assert_eq(@fs.read_text(path), prefix)
       }
     })
   })
@@ -242,16 +236,14 @@ async test "empty replies preserve output and an unterminated success status com
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-header-eof-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
-      @fs.write_file(path, "preserve")
+      @fs.write_text(path, "preserve")
       for response in ["", "HTTP/1.1 200"] {
         let server = serve_raw_response(group, response)
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Truncate,
@@ -271,11 +263,11 @@ async test "empty replies preserve output and an unterminated success status com
         }
         if response == "" {
           assert_eq(failure, Some(EmptyReplyFailure))
-          assert_eq(@fs.read_file(path).text(), "preserve")
+          assert_eq(@fs.read_text(path), "preserve")
         } else {
           // The independent terminal HTTP fixture records Wget's EOF policy.
           assert_eq(failure, None)
-          assert_eq(@fs.read_file(path).text(), "")
+          assert_eq(@fs.read_text(path), "")
         }
       }
     })
@@ -287,17 +279,15 @@ async test "resumed partial response records received and newly committed bytes 
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-resume-count-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
-      @fs.write_file(path, "abc")
+      @fs.write_text(path, "abc")
       let server = serve_raw_response(
         group, "HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\nabcdef",
       )
       let failure = try
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           FileOutput(
             path~,
             mode=Append,
@@ -326,7 +316,7 @@ async test "resumed partial response records received and newly committed bytes 
           ),
         ),
       )
-      assert_eq(@fs.read_file(path).text(), "abcdef")
+      assert_eq(@fs.read_text(path), "abcdef")
     })
   })
 }
@@ -334,9 +324,9 @@ async test "resumed partial response records received and newly committed bytes 
 ///|
 async test "failed file sink writes remain output failures and preserve the file" {
   let directory = @fs.tmpdir(prefix="netops-output-error-")
-  defer @async.protect_from_cancel(() => @fs.rmdir(directory, recursive=true))
+  defer @fs.remove(directory, recursive=true)
   let path = directory + "/body"
-  @fs.write_file(path, "preserve")
+  @fs.write_text(path, "preserve")
   let file = @fs.open(path, mode=ReadOnly)
   defer file.close()
   let failure = try
@@ -371,7 +361,7 @@ async test "failed file sink writes remain output failures and preserve the file
       ),
     ),
   )
-  assert_eq(@fs.read_file(path).text(), "preserve")
+  assert_eq(@fs.read_text(path), "preserve")
 }
 
 ///|
@@ -386,7 +376,7 @@ async test "request completion failures distinguish known phases from the combin
         let server = serve_raw_response(group, wire)
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             DiscardOutput,
             options(),
           )
@@ -405,7 +395,7 @@ async test "request completion failures distinguish known phases from the combin
       let server = serve_raw_response(group, "")
       let failure = try
         transfer(
-          "http://127.0.0.1:\{server.addr.port()}/",
+          "http://127.0.0.1:\{server.local_addr().port}/",
           DiscardOutput,
           options(request_method=Post, headers=[
             @netops.http_header("Content-Length", "1"),
@@ -431,20 +421,18 @@ async test "resumed output validates partial ranges and retains an already compl
   @async.with_timeout(10000, () => {
     @async.with_task_group(group => {
       let directory = @fs.tmpdir(prefix="netops-resume-range-")
-      defer @async.protect_from_cancel(() => {
-        @fs.rmdir(directory, recursive=true)
-      })
+      defer @fs.remove(directory, recursive=true)
       let path = directory + "/body"
       for
         response in [
           "HTTP/1.1 206 Partial Content\r\nContent-Length: 3\r\nContent-Range: bytes 3-5/6\r\n\r\ndef",
           "HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nabcdef",
         ] {
-        @fs.write_file(path, "previous-url:abc")
+        @fs.write_text(path, "previous-url:abc")
         let server = serve_raw_response(group, response)
         ignore(
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Append,
@@ -454,7 +442,7 @@ async test "resumed output validates partial ranges and retains an already compl
             options(resume_from=3L),
           ),
         )
-        assert_eq(@fs.read_file(path).text(), "previous-url:abcdef")
+        assert_eq(@fs.read_text(path), "previous-url:abcdef")
       }
       for
         response in [
@@ -462,11 +450,11 @@ async test "resumed output validates partial ranges and retains an already compl
           "HTTP/1.1 206 Partial Content\r\nContent-Length: 3\r\nContent-Range: bytes 3-5/5\r\n\r\ndef",
           "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nab",
         ] {
-        @fs.write_file(path, "preserve:abc")
+        @fs.write_text(path, "preserve:abc")
         let server = serve_raw_response(group, response)
         let failure = try
           transfer(
-            "http://127.0.0.1:\{server.addr.port()}/",
+            "http://127.0.0.1:\{server.local_addr().port}/",
             FileOutput(
               path~,
               mode=Append,
@@ -490,7 +478,7 @@ async test "resumed output validates partial ranges and retains an already compl
             Some(@netops.ReceiveFailure)
           },
         )
-        assert_eq(@fs.read_file(path).text(), "preserve:abc")
+        assert_eq(@fs.read_text(path), "preserve:abc")
       }
     })
   })

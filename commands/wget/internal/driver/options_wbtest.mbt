@@ -16,6 +16,7 @@ test "URL host input encoding is explicit and rejects unsupported encodings" {
       parse_options(["--local-encoding=" + encoding, "http://bücher.example/"])
     catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("unsupported URL encoding accepted")
     }
@@ -48,7 +49,6 @@ test "HTTP options map upstream HTTP controls" {
   assert_eq(options.input_files, ["urls.txt"])
   assert_eq(options.headers, [@netops.http_header("X-Marker", "value")])
   assert_true(options.request_method is @netops.Patch)
-  assert_true(options.method_explicit)
   assert_true(options.body is @netops.BytesBody(b"payload"))
   assert_eq(options.retry_http_statuses, [429, 503])
   assert_eq(options.tries, 3)
@@ -69,6 +69,7 @@ test "HTTP options reject invalid methods, statuses, and timeouts" {
     ] {
     try parse_options(args) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("expected wget usage error")
     }
@@ -81,7 +82,6 @@ test "repeated inputs and option precedence" {
     "-i", "one", "--input-file=two", "--method=post", "https://example.test",
   ])
   assert_eq(options.request_method, @netops.Post)
-  assert_true(options.method_explicit)
   assert_eq(options.input_files, ["one", "two"])
   let logs = parse_options([
     "-o", "first", "-a", "second", "https://example.test",
@@ -90,15 +90,23 @@ test "repeated inputs and option precedence" {
   assert_true(logs.append_log)
   let unlimited = parse_options(["--tries=0", "https://example.test"])
   assert_eq(unlimited.tries, 0)
-  let body_without_method = parse_options([
-    "--body-data=value", "https://example.test",
-  ])
-  assert_true(body_without_method.request_method is @netops.Get)
-  assert_false(body_without_method.method_explicit)
-  let conflicting_body = parse_options([
-    "--method=POST", "--body-data=value", "--body-file=file", "https://example.test",
-  ])
-  assert_true(conflicting_body.body_options_conflict)
+}
+
+///|
+test "request body options require a method and one data source" {
+  for
+    args in [
+      ["--body-data=value"],
+      ["--method=POST", "--body-data=value", "--body-file=file"],
+      ["--post-data=x", "--post-file=file"],
+    ] {
+    try parse_options(args) catch {
+      InvocationError(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("conflicting request body options accepted")
+    }
+  }
 }
 
 ///|
@@ -114,6 +122,7 @@ test "timeout options reject invalid and out-of-range timers" {
     ] {
     try parse_options(args) catch {
       UsageError(_) => ()
+      error => raise error
     } noraise {
       _ => fail("expected wget timer usage error")
     }
@@ -144,4 +153,23 @@ test "retries transient connections but gates connection refusal" {
 test "terminal progress formatting is a single dynamic line" {
   assert_eq(progress_text("file", 5L, Some(10L)), "\rfile 50% [5/10]\u{1b}[K")
   assert_eq(progress_text("file", 5L, None), "\rfile 5 bytes\u{1b}[K")
+}
+
+///|
+test "negation after enabled transfer options restores the defaults" {
+  let options = parse_options([
+    "--auth-no-challenge", "--no-auth-no-challenge", "--recursive", "--no-recursive",
+    "--no-clobber", "--clobber", "http://localhost/",
+  ])
+  assert_false(options.auth_no_challenge)
+  assert_true(options.links is None)
+  assert_false(options.no_clobber)
+}
+
+///|
+test "response and directory names stay within a single local component" {
+  for part in ["", ".", "..", "../escape", "a\\b", "a\u0000b"] {
+    assert_false(@download.safe_component(part))
+  }
+  assert_true(@download.safe_component("index.html"))
 }

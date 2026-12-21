@@ -3,14 +3,14 @@
 
 ///|
 #derive(Eq)
-priv struct RawLine {
+priv struct Line {
   value : BytesView
   terminated : Bool
 }
 
 ///|
-fn raw_lines(data : Bytes) -> Array[RawLine] {
-  let result : Array[RawLine] = []
+fn lines(data : Bytes) -> Array[Line] {
+  let result : Array[Line] = []
   let mut start = 0
   while data[start:].find(b"\n") is Some(relative) {
     let end = start + relative
@@ -21,4 +21,18 @@ fn raw_lines(data : Bytes) -> Array[RawLine] {
     result.push({ value: data[start:], terminated: false, })
   }
   result
+}
+
+///|
+fn Line::content(self : Line, strip_cr : Bool) -> BytesView {
+  if strip_cr && self.terminated && self.value.has_suffix(b"\r") {
+    self.value[:self.value.length() - 1]
+  } else {
+    self.value
+  }
+}
+
+///|
+fn Line::text(self : Line, strip_cr : Bool) -> String {
+  @bytere.text(self.content(strip_cr))
 }

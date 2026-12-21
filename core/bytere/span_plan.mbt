@@ -9,35 +9,14 @@ priv struct SpanPlan {
   next_pcs : Array[Int32]
   next_starts : Array[Int32]
   seen : FixedArray[Int32]
-  prefix : Bytes?
+  prefix : Bytes
 }
 
 ///|
 fn SpanPlan::new(pattern : Pattern) -> SpanPlan? {
-  if pattern.program.length() > 256 ||
-    pattern.backreferences ||
-    pattern.program.iter().any(instruction => instruction is Assert(_, _)) {
-    return None
-  }
+  guard pattern.supports_closure() else { return None }
   let closures = Array::makei(pattern.program.length(), entry => {
-    let stack = [entry]
-    let visited = FixedArray::make(pattern.program.length(), false)
-    let nodes : Array[Int32] = []
-    while stack.pop() is Some(pc) {
-      if visited[pc] {
-        continue
-      }
-      visited[pc] = true
-      match pattern.program[pc] {
-        Split(first, second) => {
-          stack.push(first)
-          stack.push(second)
-        }
-        Save(_, next) | SaveOptional(_, next) => stack.push(next)
-        _ => nodes.push(pc)
-      }
-    }
-    nodes
+    pattern.closure([entry])
   })
   Some({
     closures,
@@ -46,11 +25,7 @@ fn SpanPlan::new(pattern : Pattern) -> SpanPlan? {
     next_pcs: [],
     next_starts: [],
     seen: FixedArray::make(pattern.program.length(), -1),
-    prefix: if pattern.prefix.iter().all(code => code.to_int() < 256) {
-      Some(bytes(pattern.prefix))
-    } else {
-      None
-    },
+    prefix: bytes(pattern.prefix),
   })
 }
 
@@ -120,11 +95,7 @@ fn[I : SpanInput] SpanPlan::find(
       }
       match pattern.program[pcs[index]] {
         Accept =>
-          if (!whole || (left == 0 && position == value.span_length())) &&
-            (
-              !word ||
-              (!span_word(value, left - 1) && !span_word(value, position))
-            ) &&
+          if accepted(value, left, position, whole, word) &&
             (
               best_start < 0 ||
               left < best_start ||

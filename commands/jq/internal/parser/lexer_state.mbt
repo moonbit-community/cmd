@@ -6,6 +6,7 @@
 /// Lexer state
 priv struct Lexer {
   input : String
+  origin : Int32
   mut pos : Int32
   tokens : Array[Token]
   positions : Array[Int32]
@@ -15,9 +16,10 @@ priv struct Lexer {
 
 ///|
 /// Create a new lexer
-fn Lexer::new(input : String) -> Lexer {
+fn Lexer::new(input : String, origin~ : Int32 = 0) -> Lexer {
   {
     input,
+    origin,
     pos: 0,
     tokens: [],
     positions: [],
@@ -27,23 +29,14 @@ fn Lexer::new(input : String) -> Lexer {
 }
 
 ///|
-/// Get current character
 fn Lexer::current(self : Lexer) -> Char? {
-  if self.pos < self.input.length() {
-    self.input.get_char(self.pos)
-  } else {
-    None
-  }
+  self.input.get_char(self.pos)
 }
 
 ///|
-/// Peek at next character
+// All lookahead sites start at ASCII punctuation.
 fn Lexer::peek(self : Lexer) -> Char? {
-  if self.pos + 1 < self.input.length() {
-    self.input.get_char(self.pos + 1)
-  } else {
-    None
-  }
+  self.input.get_char(self.pos + 1)
 }
 
 ///|
@@ -57,36 +50,21 @@ fn Lexer::advance(self : Lexer) -> Unit {
 }
 
 ///|
-/// Add a token
 fn Lexer::add_token(self : Lexer, token : Token) -> Unit {
   self.tokens.push(token)
-  self.positions.push(self.start)
+  self.positions.push(self.origin + self.start)
 }
 
 ///|
-/// Skip whitespace
 fn Lexer::skip_whitespace(self : Lexer) -> Unit {
-  while true {
-    match self.current() {
-      Some(' ') | Some('\n') | Some('\r') | Some('\t') => {
-        self.advance()
-        continue
-      }
-      _ => break
-    }
+  while self.current() is Some(' ' | '\n' | '\r' | '\t') {
+    self.pos += 1
   }
 }
 
 ///|
-/// Skip comment (# to end of line)
 fn Lexer::skip_comment(self : Lexer) -> Unit {
-  while true {
-    match self.current() {
-      Some('\n') | None => break
-      _ => {
-        self.advance()
-        continue
-      }
-    }
+  while self.current() is Some(c) && c != '\n' {
+    self.advance()
   }
 }

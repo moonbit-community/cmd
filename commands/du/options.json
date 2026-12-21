@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "du",
-  "help": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n{{help:bytes:0}}\n{{help:apparent-size:0}}\n{{help:block-size:0}}\n{{help:kilobytes:0}}\n{{help:all:0}}\n{{help:summarize:0}}\n{{help:inodes:0}}\n{{help:total:0}}\n{{help:count-links:0}}\n{{help:dereference:0}}\n{{help:null:0}}\n{{help:max-depth:0}}\n{{help:human-readable:0}}\n{{help:si:0}}\n{{help:megabytes:0}}\n{{help:separate-dirs:0}}\n{{help:dereference-args:0}}\n{{help:no-dereference:0}}\n{{help:threshold:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:files0-from:0}}\n{{help:time:0}}\n{{help:time-style:0}}\n{{help:one-file-system:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero apparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple operands and directory trees require -l, and directory trees require physical traversal. Allocated blocks need additional metadata.\n",
+  "help": "Usage: du {-b|-A|--inodes} [OPTIONS] [FILE...]\n{{help:bytes:0}}\n{{help:apparent-size:0}}\n{{help:block-size:0}}\n{{help:kilobytes:0}}\n{{help:all:0}}\n{{help:summarize:0}}\n{{help:inodes:0}}\n{{help:total:0}}\n{{help:count-links:0}}\n{{help:dereference:0}}\n{{help:null:0}}\n{{help:max-depth:0}}\n{{help:human-readable:0}}\n{{help:si:0}}\n{{help:megabytes:0}}\n{{help:separate-dirs:0}}\n{{help:dereference-args:0}}\n{{help:no-dereference:0}}\n{{help:threshold:0}}\n{{help:exclude:0}}\n{{help:exclude-from:0}}\n{{help:files0-from:0}}\n{{help:time:0}}\n{{help:time-style:0}}\n{{help:one-file-system:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nUse -b for apparent bytes or --inodes for entry counts. Directories contribute zero\napparent bytes. POSIX file identities suppress duplicate names. On Windows, multiple\noperands and directory trees require -l, and directory trees require physical traversal.\nAllocated blocks need additional metadata.\n",
   "catalog_options": [
     "bytes",
     "apparent-size",
@@ -33,6 +33,22 @@
     "one-file-system",
     "block-size-short",
     "threshold-short"
+  ],
+  "readme_options": [
+    "bytes",
+    "apparent-size",
+    "block-size-short",
+    "all",
+    "summarize",
+    "inodes",
+    "total",
+    "count-links",
+    "max-depth",
+    "human-readable",
+    "exclude",
+    "one-file-system",
+    "help",
+    "version"
   ],
   "options": [
     {
@@ -451,19 +467,18 @@
         "--one-file-system"
       ],
       "value": "none",
-      "description": "Count operands on one filesystem. Comparing an included child with its parent requires device IDs.",
+      "description": "Skip entries on other devices. Linux procfs supplies device IDs.",
       "repeatable": true,
       "allow_attached": false,
       "short": "x",
       "help_lines": [
-        "  -x, --one-file-system  Count operands on one filesystem; included children require device IDs."
+        "  -x, --one-file-system  Skip entries on other devices using Linux procfs."
       ]
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "all",
         "apparent-size",

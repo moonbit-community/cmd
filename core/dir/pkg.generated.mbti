@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cli/core/dir"
+
+// Values
+pub async fn remove(String, recursive? : Bool) -> Unit nocancel
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

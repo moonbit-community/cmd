@@ -2,42 +2,22 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: touch [-cfh] FILE...\nCreate empty files for missing paths.\n\n  -c, --no-create  Skip missing paths.\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nThis command cannot update timestamps on existing files, even with -c.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\n"
 }
 
 ///|
-fn command_flags() -> Array[@argparse.FlagArg] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @argparse.FlagArg("no-create", short='c'),
-    @argparse.FlagArg("access-time", short='a'),
-    @argparse.FlagArg("modification-time", short='m'),
-    @argparse.FlagArg("help"),
-    @argparse.FlagArg("force", short='f', long=""),
-    @argparse.FlagArg("no-dereference", short='h'),
-  ]
-}
-
-///|
-fn command_options() -> Array[@argparse.OptionArg] {
-  [
-    @argparse.OptionArg(
-      "date",
-      short='d',
-      action=Append,
-      allow_hyphen_values=true,
-    ),
-    @argparse.OptionArg(
-      "reference",
-      short='r',
-      action=Append,
-      allow_hyphen_values=true,
-    ),
-    @argparse.OptionArg(
-      "stamp",
-      short='t',
-      action=Append,
-      allow_hyphen_values=true,
-    ),
-    @argparse.OptionArg("time", action=Append, allow_hyphen_values=true),
+    @args.flag("no-create", short='c'),
+    @args.flag("access-time", short='a'),
+    @args.flag("modification-time", short='m'),
+    @args.flag("help"),
+    @args.option("date", short='d'),
+    @args.option("reference", short='r'),
+    @args.option("stamp", short='t'),
+    @args.option("time"),
+    @args.flag("version"),
+    @args.flag("force", short='f').with_spellings(["-f"]),
+    @args.flag("no-dereference", short='h'),
   ]
 }

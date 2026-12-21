@@ -29,6 +29,7 @@ priv struct Selection {
 ///|
 fn file_error(error : Error) -> String {
   match @stream.transport_cause(error) {
+    SelectionError(_, message) => message
     @os_error.OsError(NotFound, ..) => "No such file or directory"
     @os_error.OsError(NotDirectory, ..) => "Not a directory"
     @os_error.OsError(AccessDenied, ..) => "Permission denied"
@@ -62,7 +63,7 @@ fn directory_action(value : String) -> DirectoryAction raise SelectionError {
 }
 
 ///|
-async fn selection_from_args(parsed : @cli.ParsedArgs) -> Selection {
+async fn selection_from_args(parsed : @args.ParsedArgs) -> Selection {
   let selection : Selection = {
     directories: Read,
     follow: false,
@@ -70,8 +71,7 @@ async fn selection_from_args(parsed : @cli.ParsedArgs) -> Selection {
     files: [],
     excluded_dirs: [],
   }
-  let seen : Map[String, Int32] = Map([])
-  for option in parsed.order {
+  for (option, argument) in parsed.ordered_options() {
     match option {
       "recursive" => selection.directories = Recurse
       "dereference-recursive" => {
@@ -84,9 +84,7 @@ async fn selection_from_args(parsed : @cli.ParsedArgs) -> Selection {
       | "exclude"
       | "exclude-dir"
       | "exclude-from" => {
-        let index = seen.get(option).unwrap_or(0)
-        let value = parsed.occurrences[option][index].unwrap()
-        seen[option] = index + 1
+        let value = argument.unwrap()
         match option {
           "directories" => selection.directories = directory_action(value)
           "devices" =>
@@ -176,6 +174,7 @@ priv struct Search {
   matcher : Matcher
   multiple : Bool
   previous_group : Ref[Bool]
+  stdin_position : Ref[Int64]
   mut matched : Bool
   mut failed : Bool
 }
@@ -190,14 +189,18 @@ async fn Search::error(self : Search, path : String, message : String) -> Unit {
 
 ///|
 async fn Search::file(self : Search, path : String, descendant : Bool) -> Unit {
-  let prefix = !self.options.no_filename &&
-    (self.multiple || descendant || self.options.force_filename)
+  let prefix = match self.options.filename {
+    Always => true
+    Never => false
+    Auto => self.multiple || descendant
+  }
   let matched = process_source(
     path,
     self.matcher,
     self.options,
     prefix,
     self.previous_group,
+    self.stdin_position,
   ) catch {
     error => {
       self.error(path, file_error(error))
@@ -301,7 +304,7 @@ async fn Search::operand(
         }
         if selection.accepts(path, operand) {
           self.file(path, !operand)
-          if self.matched && self.options.quiet {
+          if self.matched && self.options.output is Quiet {
             return
           }
         }

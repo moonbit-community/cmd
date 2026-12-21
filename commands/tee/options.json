@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "tee",
-  "help": "Usage: tee [-ap] [--output-error[=MODE]] [FILE...]\n{{help:append:0}}\n{{help:output-error-short-p:0}}\n      --output-error[=MODE] warn, warn-nopipe, exit, exit-nopipe\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: tee [-ap] [--output-error[=MODE]] [FILE...]\n{{help:append:0}}\n{{help:output-error-short-p:0}}\n      --output-error[=MODE] warn, warn-nopipe, exit, exit-nopipe\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n  -i, --ignore-interrupts  Keep copying on interrupt.\n",
   "catalog_options": [
     "append",
     "output-error"
@@ -27,8 +27,8 @@
       "aliases": [
         "--output-error"
       ],
-      "value": "required",
-      "description": "Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe.",
+      "value": "optional",
+      "description": "Choose warn, warn-nopipe, exit or exit-nopipe. With no mode, use warn-nopipe.",
       "repeatable": true,
       "allow_attached": true
     },
@@ -65,25 +65,37 @@
         "-p"
       ],
       "value": "none",
-      "description": "Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe.",
+      "description": "Ignore broken pipes and continue writing to other outputs.",
       "short": "p",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
         "  -p                       ignore broken output pipes; continue other sinks"
       ]
+    },
+    {
+      "name": "ignore-interrupts",
+      "aliases": [
+        "-i",
+        "--ignore-interrupts"
+      ],
+      "value": "none",
+      "description": "Keep copying on interrupt.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "i"
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "append",
         "output-error",
         "output-error-short-p",
         "help",
-        "version"
+        "version",
+        "ignore-interrupts"
       ]
     }
   ]

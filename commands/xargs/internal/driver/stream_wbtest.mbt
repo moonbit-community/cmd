@@ -2,8 +2,7 @@
 fn test_batches(
   reader : &@io.BinaryReader,
   mode~ : InputMode = Words,
-  max_args~ : Int32 = 1,
-  max_lines~ : Int32 = 0,
+  grouping~ : Grouping = Arguments(1),
   max_bytes~ : Int64 = 64L,
 ) -> BatchReader {
   {
@@ -11,11 +10,9 @@ fn test_batches(
     program: "cmd",
     prefix: [],
     prefix_bytes: 4L,
-    max_args,
-    max_lines,
+    grouping,
     max_bytes,
     strict_size: false,
-    replace: None,
     eof: None,
     no_empty: true,
     pending: None,
@@ -143,7 +140,7 @@ async test "xargs batches count multibyte arguments once and preserve line group
     @io.Utf8Writer(writer).write("\u00e9 \u00e9 x\n")
   })
   defer input.close()
-  let batches = test_batches(input, max_args=0, max_bytes=10L)
+  let batches = test_batches(input, grouping=Unlimited, max_bytes=10L)
   assert_eq(batches.next(), Some(["\u00e9", "\u00e9"]))
   assert_eq(batches.next(), Some(["x"]))
   assert_eq(batches.next(), None)
@@ -151,7 +148,7 @@ async test "xargs batches count multibyte arguments once and preserve line group
     @io.Utf8Writer(writer).write("one two\n\nthree\nfour five\n")
   })
   defer lines.close()
-  let grouped = test_batches(lines, max_args=0, max_lines=2)
+  let grouped = test_batches(lines, grouping=Lines(2))
   assert_eq(grouped.next(), Some(["one", "two", "three"]))
   assert_eq(grouped.next(), Some(["four", "five"]))
   assert_eq(grouped.next(), None)

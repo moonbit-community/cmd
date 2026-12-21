@@ -1,96 +1,58 @@
 ///|
-/// Something to search: a directory entry plus application level filtering.
-pub struct Haystack {
-  priv dent : @ignore.DirEntry
-  priv strip_dot_prefix : Bool
+priv enum Origin {
+  Stdin
+  Operand
+  Discovered
 }
 
 ///|
-fn Haystack::path(self : Haystack) -> String {
-  let p = self.dent.path()
-  if self.strip_dot_prefix && p.has_prefix("./") {
-    let rest = p[2:].to_owned()
-    // Path::strip_prefix also removes any redundant separators.
-    let mut r = rest
-    while r.has_prefix("/") {
-      r = r[1:].to_owned()
-    }
-    r
-  } else {
-    p
-  }
+priv struct Haystack {
+  path : String
+  origin : Origin
 }
 
 ///|
-fn Haystack::is_stdin(self : Haystack) -> Bool {
-  self.dent.is_stdin()
-}
-
-///|
-async fn Haystack::is_explicit(self : Haystack) -> Bool {
-  self.is_stdin() || (self.dent.depth() == 0 && !self.is_dir())
-}
-
-///|
-async fn Haystack::is_dir(self : Haystack) -> Bool {
-  guard self.dent.file_type() is Some(ft) else { return false }
-  if ft is Dir {
-    return true
-  }
-  self.dent.path_is_symlink() && is_dir_path(self.dent.path())
-}
-
-///|
-fn Haystack::is_file(self : Haystack) -> Bool {
-  self.dent.file_type() is Some(File)
-}
-
-///|
-priv struct HaystackBuilder {
-  strip_dot_prefix : Bool
-}
-
-///|
-async fn HaystackBuilder::build_from_result(
-  self : HaystackBuilder,
+async fn select_haystack(
   result : Result[@ignore.DirEntry, @ignore.IgnoreError],
+  strip_dot_prefix~ : Bool,
 ) -> Haystack? {
-  match result {
-    Ok(dent) => self.build(dent)
+  let entry = match result {
+    Ok(entry) => entry
     Err(err) => {
       err_message(err.to_string())
-      None
+      return None
     }
   }
-}
-
-///|
-async fn HaystackBuilder::build(
-  self : HaystackBuilder,
-  dent : @ignore.DirEntry,
-) -> Haystack? {
-  let hay = { dent, strip_dot_prefix: self.strip_dot_prefix, }
-  if dent.error() is Some(err) {
+  if entry.error() is Some(err) {
     ignore_message(err.to_string())
   }
-  if hay.is_explicit() {
-    return Some(hay)
+  let path = entry.path()
+  let origin : Origin = if entry.is_stdin() {
+    Stdin
+  } else {
+    let kind = entry.file_type()
+    if kind is Some(Dir) ||
+      (kind is Some(_) && entry.path_is_symlink() && is_dir_path(path)) {
+      return None
+    }
+    if entry.depth() == 0 {
+      Operand
+    } else if kind is Some(File) {
+      Discovered
+    } else {
+      log_debug(
+        "rg::haystack",
+        "ignoring \{path}: failed to pass haystack filter",
+      )
+      return None
+    }
   }
-  if hay.is_file() {
-    return Some(hay)
+  let path = if strip_dot_prefix && path.has_prefix("./") {
+    path[2:].trim_start(chars="/").to_owned()
+  } else {
+    path
   }
-  if !hay.is_dir() {
-    log_debug(
-      "rg::haystack",
-      "ignoring \{dent.path()}: failed to pass haystack filter",
-    )
-  }
-  None
-}
-
-///|
-fn ExecutionPlan::haystack_builder(self : ExecutionPlan) -> HaystackBuilder {
-  { strip_dot_prefix: self.input.paths.has_implicit_path, }
+  Some({ path, origin, })
 }
 
 ///|
@@ -155,8 +117,7 @@ priv struct SearchWorker {
   preprocessor : String?
   search_zip : Bool
   preprocessor_globs : @ignore.Override
-  binary_implicit : @searcher.BinaryDetection
-  binary_explicit : @searcher.BinaryDetection
+  binary : BinaryDetectionPair
   matcher : SearchMatcher
   searcher : @searcher.Searcher
   printer : Printer
@@ -175,8 +136,7 @@ fn ExecutionPlan::search_worker(
     preprocessor: self.input.pre,
     search_zip: self.input.search_zip,
     preprocessor_globs: self.input.pre_globs,
-    binary_implicit: self.search.binary.implicit,
-    binary_explicit: self.search.binary.explicit,
+    binary: self.search.binary,
     matcher,
     searcher,
     printer,
@@ -190,17 +150,22 @@ async fn SearchWorker::search(
   self : SearchWorker,
   haystack : Haystack,
 ) -> SearchResult {
-  let bin = if haystack.is_explicit() {
-    self.binary_explicit
-  } else {
-    self.binary_implicit
-  }
-  let path = haystack.path()
-  self.searcher.set_binary_detection(bin)
-  if haystack.is_stdin() {
+  let path = haystack.path
+  self.searcher.set_binary_detection(
+    if haystack.origin is Discovered {
+      self.binary.implicit
+    } else {
+      self.binary.explicit
+    },
+  )
+  if haystack.origin is Stdin {
     self.search_reader(path, StdinReader::{ })
-  } else if self.should_preprocess(path) {
-    self.search_preprocessor(path)
+  } else if self.preprocessor is Some(bin) &&
+    (
+      self.preprocessor_globs.is_empty() ||
+      !self.preprocessor_globs.matched(path, false).is_ignore()
+    ) {
+    self.search_preprocessor(path, bin)
   } else if self.search_zip &&
     (path.has_suffix(".gz") || path.has_suffix(".tgz")) {
     let file = @binary_fs.open(path, mode=ReadOnly) catch {
@@ -221,40 +186,22 @@ async fn SearchWorker::search(
 }
 
 ///|
-fn SearchWorker::should_preprocess(self : SearchWorker, path : String) -> Bool {
-  if self.preprocessor is None {
-    return false
-  }
-  if self.preprocessor_globs.is_empty() {
-    return true
-  }
-  !self.preprocessor_globs.matched(path, false).is_ignore()
-}
-
-///|
 async fn SearchWorker::search_preprocessor(
   self : SearchWorker,
   path : String,
+  bin : String,
 ) -> SearchResult {
-  let bin = self.preprocessor.unwrap()
-  // Make sure the file can be opened (like Rust's File::open).
-  let f = @sys.File::open(path)
-  f.close()
   let cmd_desc = "\"\{bin}\" \"\{path}\""
   let rdr = @cli.CommandReader::new(bin, [path], stdin_path=path) catch {
     e =>
       raise RgError("preprocessor command could not start: '\{cmd_desc}': \{e}")
   }
-  defer (rdr.close() catch { _ => () })
-  let result = try
-    self.search_reader(path, CommandOutputReader::{ rdr, })
-  catch {
+  errdefer (rdr.close() catch { _ => () })
+  let result = self.search_reader(path, CommandOutputReader::{ rdr, }) catch {
     e =>
       raise RgError(
         "preprocessor command failed: '\{cmd_desc}': \{error_message(e)}",
       )
-  } noraise {
-    r => r
   }
   rdr.close() catch {
     e => raise RgError(e.to_string())

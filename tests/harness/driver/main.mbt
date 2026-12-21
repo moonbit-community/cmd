@@ -4,52 +4,12 @@ fn usage() -> String {
 }
 
 ///|
-using @harness {spawn_https_fixture_process}
-
-///|
 async fn main {
   run_driver() catch {
     error => {
-      @stdio.stderr.write("infrastructure: " + error.to_string() + "\n")
+      @stdio.stderr.text.write("infrastructure: " + error.to_string() + "\n")
       @env.exit(1)
     }
-  }
-}
-
-///|
-// One scenario execution produces one result using its selectable case ID.
-fn append_scenario_reports(
-  reports : Array[@harness.CaseReport],
-  fixture : @harness.Case,
-  report : @harness.CaseReport,
-) -> Unit {
-  @harness.append_report(reports, { ..report, id: fixture.id, })
-}
-
-///|
-// Only reviewed scenarios with private directories, servers and process state
-// opt into concurrency. Every event still executes its own steps in order.
-async fn run_scenario_batch(
-  cases : Array[@harness.Case],
-  reports : Array[@harness.CaseReport],
-  jobs : Int32,
-  execute : async (@harness.Case) -> @harness.CaseReport,
-) -> Unit {
-  guard jobs > 0 else { fail("scenario job limit must be positive") }
-  let independent : Array[async () -> Unit] = []
-  let serial : Array[@harness.Case] = []
-  for fixture in cases {
-    if fixture.isolated == Some(true) {
-      independent.push(() => {
-        append_scenario_reports(reports, fixture, execute(fixture))
-      })
-    } else {
-      serial.push(fixture)
-    }
-  }
-  ignore(@async.all(independent, max_concurrent=jobs.min(4)))
-  for fixture in serial {
-    append_scenario_reports(reports, fixture, execute(fixture))
   }
 }
 
@@ -83,26 +43,20 @@ async fn run_driver() -> Unit {
   }
   let oracle_options = @harness.parse_oracle_options(@env.args()[1:]) catch {
     error => {
-      @stdio.stderr.write(error.to_string() + "\n" + usage() + "\n")
+      @stdio.stderr.text.write(error.to_string() + "\n" + usage() + "\n")
       @env.exit(2)
       return
     }
   }
-  let args = expand_oracle_selection(oracle_options.arguments)
-  if args.get(0) == Some("--mv-test-helper") {
-    @filesystem.run_helper(args[1:])
-    return
-  }
+  let (args, oracle_selection) = expand_oracle_selection(
+    oracle_options.arguments,
+  )
   if args.get(0) == Some("--test-helper") {
     @scenarios.run_test_helper(args[1:])
     return
   }
   if args.get(0) == Some("--http-fixture-server") {
     @harness.run_http_fixture_process()
-    return
-  }
-  if args.length() == 4 && args[0] == "--https-server" {
-    @env.exit(run_external_https_fixture(args))
     return
   }
   let project_root = workspace_root()
@@ -135,57 +89,43 @@ async fn run_driver() -> Unit {
     return
   }
   let options = parse_driver_options(args, project_root, canonical_corpus_path)
-  let mut manifest_path = options.manifest_path
-  let published_manifest = options.published_manifest
-  let moonx = options.moonx
-  let mut wasm_root = options.wasm_root
+  let published = options.published_manifest
+  let manifest_path = if published is Some(_) {
+    canonical_corpus_path
+  } else {
+    workspace_input(project_root, options.manifest_path)
+  }
+  let wasm_root = workspace_input(project_root, options.wasm_root)
+  let mut report_dir = workspace_output(options.report_dir)
   let mut oracle_image = options.oracle_image
   let suites = options.suites
-  let commands = options.commands
-  let ids = options.ids
-  let mut jobs = options.jobs
-  let list = options.list
-  let validate_only = options.validate_only
-  let mut report_dir = options.report_dir
+  let jobs = if published is Some(_) { 1 } else { options.jobs }
   let backend = "wasm"
-  manifest_path = workspace_input(project_root, manifest_path)
-  wasm_root = workspace_input(project_root, wasm_root)
-  report_dir = workspace_output(report_dir)
-  let published = match published_manifest {
-    Some(path) =>
-      Some(load_published_commands(workspace_input(project_root, path)))
-    None => {
-      @harness.configure_commands(Map([]), "moonrun")
-      None
-    }
-  }
-  if published is Some((path, _)) {
-    manifest_path = path
-  }
-  if published is Some(_) {
-    jobs = 1
-  }
-  let (manifest, selected, required_oracle_profiles) = try {
+  let (manifest, selected, required_oracle_profiles, coordinates) = try {
     let registry = @catalog.load(registry_path)
-    let registry_failures = @catalog.validate(registry)
-    guard registry_failures.is_empty() else {
-      fail(registry_failures.join("\n"))
-    }
     let manifest : Manifest = @json.from_json(
-      @json.parse(
-        @fs.read_file(
-          if published is Some(_) {
-            canonical_corpus_path
-          } else {
-            manifest_path
-          },
-        ).text(),
-      ),
+      @json.parse(@fs.read_text(manifest_path)),
     )
-    let all = @harness.load_cases(manifest_path)
+    let eligible = if published is Some(_) {
+      Map::from_iter(
+        registry.release_commands.iter().map(row => (row.name, row.releasable)),
+      )
+    } else {
+      Map([])
+    }
     let all = match published {
-      Some((_, ids)) => @harness.select_cases(all, [], ids)
-      None => all
+      Some(path) =>
+        load_published_cases(
+          workspace_input(project_root, path),
+          canonical_corpus_path,
+          eligible,
+        )
+      None => @harness.load_cases(manifest_path)
+    }
+    let owners = if published is None && manifest_path == canonical_corpus_path {
+      @catalog.validate(registry, workspace_cases=all)
+    } else {
+      @catalog.validate(registry)
     }
     let manifest = { ..manifest, cases: all, }
     if published is None {
@@ -206,73 +146,72 @@ async fn run_driver() -> Unit {
     if !failures.is_empty() {
       fail(failures.join("\n"))
     }
-    let available = [
-      ..all,
-      ..registered_cohort_cases(registry),
-      ..metadata_cases(),
-    ]
-    let selected = @harness.select_cases(available, commands, ids).filter(item => {
-      case_in_suites(item, suites) &&
-      (
-        published is None ||
-        registry.release_commands.any(row => {
-          row.name == item.command && row.releasable
-        })
-      )
-    })
+    let selected = if oracle_selection is Some(selection) {
+      checked_oracle_cases(selection, all, registry)
+    } else {
+      let extra = [..registered_cohort_cases(owners), ..metadata_cases()]
+      let available = [..all]
+      for fixture in extra {
+        if published is None || eligible.get(fixture.command) == Some(true) {
+          available.push(fixture)
+        }
+      }
+      @harness.select_cases(available, options.commands, options.ids).filter(item => {
+        case_in_suites(item, suites)
+      })
+    }
     if selected.is_empty() {
       fail("empty selection for requested suites")
     }
-    require_oracle_bindings(selected, registry)
-    let required_oracle_profiles = registry.entries
-      .filter(entry => {
-        entry.oracle_profile != "" &&
-        selected.any(fixture => {
-          entry.case_id == fixture.id ||
-          entry.aliases.contains(fixture.id) ||
-          entry.behavior_id == "scenario:" + fixture.id
-        })
+    let coordinates = if published is Some(_) {
+      published_coordinates(selected, eligible, read_version=name => {
+        @harness.module_version(project_root, name)
       })
-      .map(entry => entry.oracle_profile)
-    (manifest, selected, required_oracle_profiles)
+    } else {
+      Map([])
+    }
+    (manifest, selected, oracle_profiles(selected, owners), coordinates)
   } catch {
     error => {
-      @stdio.stderr.write(error.to_string() + "\n")
+      @stdio.stderr.text.write(error.to_string() + "\n")
       @env.exit(2)
       return
     }
   }
-  let published_names = if published is Some(_) {
-    published_case_commands(selected)
-  } else {
-    []
-  }
-  if published is Some(_) {
-    @harness.configure_commands(published_coordinates(published_names), moonx)
-  }
-  if list {
+  @harness.configure_commands(
+    coordinates,
+    if published is Some(_) {
+      options.moonx
+    } else {
+      "moonrun"
+    },
+  )
+  if options.list {
     for fixture in selected {
       let level = fixture.comparison.unwrap_or("differential")
       println("\{fixture.id}\t\{fixture.command}\t\{level}")
     }
     return
   }
-  if validate_only {
+  if options.validate_only {
     println(
       "Manifest valid: \{manifest.commands.length()} commands, \{selected.length()} selected cases",
     )
     return
   }
   let bin_root = @fs.realpath(wasm_root) catch { _ => wasm_root }
-  if !@fs.exists(report_dir) {
-    @fs.mkdir(report_dir, recursive=true)
-  }
+  @fs.mkdir(report_dir, recursive=true, allow_existing=true)
   report_dir = @fs.realpath(report_dir)
-  guard !@fs.exists(report_dir + "/selected-cases.json") &&
-    !@fs.exists(report_dir + "/run.json") else {
-    fail(
-      "choose a fresh report directory; preserve previous definitions/results",
-    )
+  for
+    file in [
+      "selected-cases.json", "run.json", "summary.jsonl", "summary.md", "stages.json",
+      "resolved-coordinates.json",
+    ] {
+    if @fs.exists(report_dir + "/" + file) {
+      fail(
+        "choose a fresh report directory; preserve previous definitions/results",
+      )
+    }
   }
   let definition_text = (
       {
@@ -282,26 +221,32 @@ async fn run_driver() -> Unit {
         "prepared_at_ms": @async.now(),
       } : Json).stringify(indent=2) +
     "\n"
-  @fs.write_file(report_dir + "/selected-cases.json", definition_text)
+  @fs.write_text(
+    report_dir + "/selected-cases.json",
+    definition_text,
+    create_mode=CreateNew,
+  )
   if published is Some(_) {
-    let coordinates : Map[String, String] = Map([])
-    for contract in @catalog.commands() {
-      if @harness.command_version(contract.name) is Some(version) {
-        coordinates[contract.name] = "cli/" + contract.name + "@" + version
-      }
-    }
-    @fs.write_file(
+    @fs.write_text(
       report_dir + "/resolved-coordinates.json",
       Json(coordinates).stringify(indent=2) + "\n",
+      create_mode=CreateNew,
     )
   }
   let run_started = @async.now()
   let reports : Array[@harness.CaseReport] = []
   let stage_durations : Map[String, Int64] = Map([])
-  retain_execution_failure(reports, backend, run_started, () => {
-    if published is Some(_) {
-      prime_published_commands(published_names, reports)
+  if published is Some(_) {
+    let ready = prime_published_commands(coordinates, reports)
+    stage_durations["published-resolution"] = @async.now() - run_started
+    if !ready {
+      // No case started, so a missing result for each case would obscure the
+      // one failed coordinate. The availability report still fails the run.
+      finish_run(report_dir, stage_durations, reports)
+      return
     }
+  }
+  retain_execution_failure(reports, backend, run_started, () => {
     let shared = shared_metadata_contracts(selected, suites)
     let shared_ids : Set[String] = Set([])
     for _, peers in shared {
@@ -330,9 +275,8 @@ async fn run_driver() -> Unit {
           }
         "compat" | "stress" | "policy" =>
           for fixture in selected.filter(item => item.comparison == Some(suite)) {
-            append_scenario_reports(
+            @harness.append_report(
               reports,
-              fixture,
               @scenarios.execute_cohort(
                 fixture, bin_root, backend, project_root, wasm_root,
               ),
@@ -347,39 +291,12 @@ async fn run_driver() -> Unit {
           if cases.is_empty() {
             continue
           }
-          @async.with_task_group(group => {
-            let mut base : String? = None
-            let mut https_base : String? = None
-            if cases.any(item => @harness.is_network_case(item)) {
-              let (child, reader, url) = @harness.spawn_http_fixture_process(
-                group,
-              )
-              base = Some(url)
-              group.add_defer(() => {
-                reader.close()
-                child.cancel()
-                @async.protect_from_cancel(() => ignore(child.wait()))
-              })
-            }
-            if cases.any(item => {
-                item.platform_applies() &&
-                item.args.any(arg => arg.contains("${HTTPS_BASE}"))
-              }) {
-              let root = @fs.tmpdir(prefix="mooncmd-contract-https-")
-              let (child, url) = spawn_https_fixture_process(
-                group,
-                root,
-                fixture_directory=http_fixture_directory,
-              )
-              https_base = Some(url)
-              group.add_defer(() => {
-                child.cancel()
-                @async.protect_from_cancel(() => ignore(child.wait()))
-                @fs.rmdir(root, recursive=true)
-              })
-            }
-            let tasks : Array[async () -> Unit] = cases.map(item => {
-              () => {
+          with_network_fixtures(cases, http_fixture_directory, (
+            base,
+            https_base,
+          ) => {
+            @harness.with_fixture_timestamps(cases, set_times => {
+              run_scheduled_tasks(cases, jobs, item => {
                 let transformed = match https_base {
                   Some(url) =>
                     {
@@ -397,11 +314,11 @@ async fn run_driver() -> Unit {
                     bin_root,
                     report_dir,
                     http_base?=base,
+                    set_times~,
                   ),
                 )
-              }
+              })
             })
-            run_scheduled_tasks(cases, tasks, jobs)
           })
         }
         "oracle" => {
@@ -455,7 +372,7 @@ async fn run_driver() -> Unit {
                 )
               }),
               reports,
-              jobs,
+              jobs.min(2),
               fixture => {
                 @scenarios.execute_scenario(
                   fixture,
@@ -471,151 +388,38 @@ async fn run_driver() -> Unit {
                 item.comparison,
               )
             })
-            if selected.is_empty() && !suites.contains("metadata") {
+            if selected.is_empty() {
               return
             }
-            @async.with_task_group(group => {
-              let mut http_base = ""
-              let mut https_base = ""
-              let fixture_root = @fs.tmpdir(prefix="mooncmd-oracle-http-")
-              defer @fs.rmdir(fixture_root, recursive=true)
-              if selected.any(item => @harness.is_network_case(item)) {
-                let (child, reader, url) = @harness.spawn_http_fixture_process(
-                  group,
-                )
-                http_base = url
-                group.add_defer(() => {
-                  reader.close()
-                  child.cancel()
-                  @async.protect_from_cancel(() => ignore(child.wait()))
-                })
-              }
-              if selected.any(item => {
-                  item.args.any(arg => arg.contains("${HTTPS_BASE}"))
-                }) {
-                let (child, url) = spawn_https_fixture_process(
-                  group,
-                  fixture_root,
-                  fixture_directory=http_fixture_directory,
-                )
-                https_base = url
-                group.add_defer(() => {
-                  child.cancel()
-                  @async.protect_from_cancel(() => ignore(child.wait()))
-                })
-              }
-              let tasks : Array[async () -> Unit] = selected.map(fixture => {
-                () => {
-                  let begin = @async.now()
-                  if !fixture.platform_applies() {
-                    let report = @harness.suite_report(
-                      fixture.id,
-                      backend,
-                      begin,
-                      [],
-                    )
-                    @harness.append_report(reports, {
-                      ..report,
-                      command: fixture.command,
-                      result: "skip",
-                      verification: "differential",
-                      stage: "platform",
-                      detail: "case excludes this platform",
-                      observations: [],
-                    })
-                    return
-                  }
-                  let outcome = run_case(
+            with_network_fixtures(selected, http_fixture_directory, (
+              http,
+              https,
+            ) => {
+              let http_base = http.unwrap_or("")
+              let https_base = https.unwrap_or("")
+              run_scheduled_tasks(selected, jobs.min(2), fixture => {
+                let begin = @async.now()
+                let (verdict, receipt) = if fixture.platform_applies() {
+                  run_case(
                     fixture, bin_root, oracle_image, http_base, https_base, report_dir,
                     docker_user,
                   ) catch {
                     error =>
-                      {
-                        failures: ["infrastructure: " + error.to_string()],
-                        local_contract: None,
-                      }
+                      (
+                        Infrastructure("infrastructure: " + error.to_string()),
+                        None,
+                      )
                   }
-                  let failures = outcome.failures
-                  let report = @harness.suite_report(
-                    fixture.id,
-                    backend,
-                    begin,
-                    failures,
-                  )
-                  let infrastructure = failures.any(message => {
-                    message.contains("failed to start") ||
-                    message.has_prefix("infrastructure:")
-                  })
-                  let stage = if failures.any(message => {
-                      message.contains("cleanup")
-                    }) {
-                    "cleanup"
-                  } else if failures.any(message => message.contains("timeout:")) {
-                    "timeout"
-                  } else if failures.any(message => {
-                      message.contains("oracle failed") ||
-                      message.contains("oracle unavailable")
-                    }) {
-                    "oracle"
-                  } else if infrastructure {
-                    "infrastructure"
-                  } else if failures.is_empty() {
-                    "complete"
-                  } else {
-                    "assertion"
-                  }
-                  @harness.append_report(reports, {
-                    ..report,
-                    command: fixture.command,
-                    source_version: fixture.source_version.unwrap_or(
-                      oracle_identity.image + "@" + oracle_identity.digest,
-                    ),
-                    result: if infrastructure {
-                      "infra"
-                    } else {
-                      report.result
-                    },
-                    verification: if fixture.expected_rejection is Some(_) {
-                      "boundary"
-                    } else {
-                      "differential"
-                    },
-                    stage,
-                    observations: if failures.is_empty() {
-                      let observed = [
-                        "status",
-                        "stdout",
-                        "stderr",
-                        "content",
-                        "type",
-                        ..fixture.observe.unwrap_or([]),
-                      ]
-                      if outcome.local_contract is Some(receipt) {
-                        for dimension in receipt.observations {
-                          if !observed.contains(dimension) {
-                            observed.push(dimension)
-                          }
-                        }
-                      }
-                      observed
-                    } else {
-                      []
-                    },
-                    missing_observations: if infrastructure {
-                      fixture.observe.unwrap_or([])
-                    } else {
-                      []
-                    },
-                    local_contract: outcome.local_contract,
-                    evidence: if report.result == "pass" {
-                      None
-                    } else {
-                      Some(report_dir + "/" + fixture.id)
-                    },
-                  })
+                } else {
+                  (Excluded, None)
                 }
+                @harness.append_report(
+                  reports,
+                  oracle_case_report(
+                    fixture, verdict, receipt, backend, begin, oracle_identity, report_dir,
+                  ),
+                )
               })
-              run_scheduled_tasks(selected, tasks, jobs.min(2))
             })
           })
         }
@@ -632,22 +436,36 @@ async fn run_driver() -> Unit {
       stage_durations[suite] = @async.now() - started
     }
   })
-  @fs.write_file(
-    report_dir + "/stages.json",
-    ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
-  )
   let integrity_errors = @harness.result_integrity_errors(selected, reports)
   if !integrity_errors.is_empty() {
-    @harness.append_report(reports, {
-      ..@harness.suite_report(
-        "runner:result-integrity", backend, run_started, integrity_errors,
+    @harness.append_report(
+      reports,
+      runner_failure(
+        "result-integrity",
+        "result-integrity",
+        backend,
+        run_started,
+        integrity_errors.join("; "),
       ),
-      result: "infra",
-    })
+    )
   }
+  finish_run(report_dir, stage_durations, reports)
+}
+
+///|
+async fn finish_run(
+  report_dir : String,
+  stage_durations : Map[String, Int64],
+  reports : Array[@harness.CaseReport],
+) -> Unit {
+  @fs.write_text(
+    report_dir + "/stages.json",
+    ToJson::to_json(stage_durations).stringify(indent=2) + "\n",
+    create_mode=CreateNew,
+  )
   @harness.write_reports(report_dir, reports)
   println(
-    "semantic passes: \{reports.filter(item => item.semantic_pass()).length()}; report: \{report_dir}",
+    "semantic passes: \{reports.iter().filter(item => item.semantic_pass()).count()}; report: \{report_dir}",
   )
   if reports.any(item => item.result == "fail" || item.result == "infra") {
     @env.exit(1)
@@ -657,18 +475,20 @@ async fn run_driver() -> Unit {
 ///|
 // A declared differential route must be complete even when this host runs
 // only its independent local assertions. Oracle execution remains separate.
-fn require_oracle_bindings(
+fn oracle_profiles(
   selected : Array[@harness.Case],
-  registry : @catalog.Registry,
-) -> Unit raise Failure {
+  owners : Map[String, @catalog.RegistryEntry],
+) -> Array[String] raise Failure {
+  let profiles : Set[String] = Set([])
   for fixture in selected {
-    if case_in_suites(fixture, ["oracle"]) {
-      guard registry.entries.any(entry => {
-        (entry.case_id == fixture.id || entry.aliases.contains(fixture.id)) &&
-        entry.oracle_profile != ""
-      }) else {
-        fail(fixture.id + ": differential requires a registered oracle profile")
-      }
+    if owners.get(fixture.id) is Some(entry) &&
+      entry.is_case() &&
+      entry.command == fixture.command &&
+      entry.oracle_profile != "" {
+      profiles.insert(entry.oracle_profile)
+    } else if case_in_suites(fixture, ["oracle"]) {
+      fail(fixture.id + ": differential requires a registered oracle profile")
     }
   }
+  profiles.iter().collect()
 }

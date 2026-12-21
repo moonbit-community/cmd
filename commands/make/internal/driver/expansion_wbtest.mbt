@@ -1,6 +1,6 @@
 ///|
 async test "computed export names use one resolved name for both assignment and environment" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile("NAME=QA31_EXPORTED\nexport $(NAME)=ok\n", database, ".", 0)
   assert_eq(expand("$(QA31_EXPORTED)", database.variables, {}, 0), "ok")
   assert_eq(command_environment(database).get("QA31_EXPORTED"), Some("ok"))
@@ -11,7 +11,7 @@ async test "computed export names use one resolved name for both assignment and 
 ///|
 async test "shell function recognition preserves whitespace and trailing escaped spaces" {
   let variables : Map[String, Variable] = {
-    "shell": { value: "collision", immediate: true, },
+    "shell": { value: "collision", immediate: true, origin: File, },
   }
   assert_eq(expand("$(shell exit 7)", variables, {}, 0), "")
   assert_eq(
@@ -30,7 +30,7 @@ async test "shell function recognition preserves whitespace and trailing escaped
 
 ///|
 async test "exported variables see recipe automatic variables" {
-  let database = secondary_database()
+  let database = test_database()
   parse_makefile(
     "export TARGET=$@\nexport FIRST=$<\nall: leaf\n", database, ".", 0,
   )
@@ -47,7 +47,11 @@ async test "exported variables see recipe automatic variables" {
 async test "exported shell recursion falls back only to the original environment" {
   for (original, expected) in [({ "HI": "seed" }, "inner:seed"), ({}, "inner:")] {
     let variables : Map[String, Variable] = {
-      "HI": { value: "$(shell printf 'inner:%s' \"$$HI\")", immediate: false, },
+      "HI": {
+        value: "$(shell printf 'inner:%s' \"$$HI\")",
+        immediate: false,
+        origin: File,
+      },
     }
     let state = Expansion::new(original~)
     assert_eq(
@@ -69,8 +73,8 @@ async test "exported shell recursion falls back only to the original environment
 ///|
 async test "ordinary recursive variables fail without poisoning later expansion" {
   let variables : Map[String, Variable] = {
-    "A": { value: "$(B)", immediate: false, },
-    "B": { value: "$(A)", immediate: false, },
+    "A": { value: "$(B)", immediate: false, origin: File, },
+    "B": { value: "$(A)", immediate: false, origin: File, },
   }
   let state = Expansion::new(original={ "A": "not-a-fallback" })
   try expand("$(A)", variables, {}, 0, state~) catch {
@@ -81,7 +85,7 @@ async test "ordinary recursive variables fail without poisoning later expansion"
     _ => fail("ordinary recursion was accepted")
   }
   assert_eq(state.active.length(), 0)
-  variables["B"] = { value: "recovered", immediate: true, }
+  variables["B"] = { value: "recovered", immediate: true, origin: File, }
   assert_eq(expand("$(A)", variables, {}, 0, state~), "recovered")
 }
 
@@ -91,17 +95,7 @@ async test "empty shell expansion preserves status and shell assignment retains 
   assert_eq(expand("$(shell exit 7)", variables, {}, 0), "")
   assert_eq(expand("$(shell )$(shell \t )", variables, {}, 0), "")
   assert_eq(expand("$(.SHELLSTATUS)", variables, {}, 0), "7")
-  let database : Database = {
-    cwd: ".",
-    variables,
-    command_line_variables: Map([]),
-    exported: ExportPolicy::new([]),
-    rules: Map([]),
-    default_target: None,
-    secondary_expansion: false,
-    invocation_level: 0,
-    serial_children: false,
-  }
+  let database = test_database(variables~)
   parse_makefile(
     "VALUE != printf 'a\\nb\\n\\n'; exit 3\nSAVED := $(.SHELLSTATUS)\nREF != printf '$$(LATER)'\nLATER = late\n",
     database, ".", 0,

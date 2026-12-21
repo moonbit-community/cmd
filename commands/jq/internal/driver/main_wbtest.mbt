@@ -44,15 +44,16 @@ test "jq sort and output modes are deterministic" {
     render_result(value, false, true, true, None, false, None),
     "{\"a\":2,\"z\":1}",
   )
-  assert_eq(status_for_results([@json.parse("false")]), 1)
-  assert_eq(status_for_results([@json.parse("null")]), 1)
-  assert_eq(status_for_results([@json.parse("true")]), 0)
+  assert_eq(result_status(None), 4)
+  assert_eq(result_status(Some(false)), 1)
+  assert_eq(result_status(Some(null)), 1)
+  assert_eq(result_status(Some(true)), 0)
 }
 
 ///|
 async test "jq raw input framing omits terminal empty records" {
   guard parse_cli(["-R", "."]) is Run(options) else { fail("raw options") }
-  let input = @io.MemoryReader(writer => writer.write("one\ntwo\n"))
+  let input = @io.MemoryReader(writer => writer.write(b"one\ntwo\n"))
   defer input.close()
   let cursor = InputCursor::new(options, input, _ => {
     fail("unexpected file error")
@@ -92,7 +93,7 @@ test "jq argument binding supports interpolation and lexical shadowing" {
 ///|
 async test "jq frames consecutive JSON values including nested and escaped strings" {
   let reader = @io.MemoryReader(writer => {
-    writer.write("1\n{\"s\":\"}\\\"\"}[2,3]\"尾\" true null")
+    writer.write(@utf8.encode("1\n{\"s\":\"}\\\"\"}[2,3]\"尾\" true null"))
   })
   defer reader.close()
   let input = JsonInput::new(reader)
@@ -112,7 +113,7 @@ async test "jq frames consecutive JSON values including nested and escaped strin
 
 ///|
 async test "jq preserves prior values before a later parse error" {
-  let reader = @io.MemoryReader(writer => writer.write("1\n{bad"))
+  let reader = @io.MemoryReader(writer => writer.write(b"1\n{bad"))
   defer reader.close()
   let input = JsonInput::new(reader)
   assert_eq(input.next(), Some(Json::number(1)))
@@ -127,7 +128,7 @@ async test "jq preserves prior values before a later parse error" {
 
 ///|
 async test "jq empty input yields no values" {
-  let reader = @io.MemoryReader(writer => writer.write(" \r\n\t"))
+  let reader = @io.MemoryReader(writer => writer.write(b" \r\n\t"))
   defer reader.close()
   assert_eq(JsonInput::new(reader).next(), None)
 }

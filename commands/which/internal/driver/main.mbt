@@ -52,42 +52,39 @@ fn executable_names(name : String) -> Array[String] {
 }
 
 ///|
-async fn candidates(name : String) -> Array[String] {
-  if has_separator(name) {
-    let found : Array[String] = []
-    for candidate in executable_names(name) {
-      if executable(candidate) {
-        found.push(candidate)
-      }
-    }
-    return found
-  }
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  let result : Array[String] = []
+async fn find_executables(name : String, all~ : Bool, silent~ : Bool) -> Bool {
+  let names = executable_names(name)
+  let direct = has_separator(name)
+  let path = if direct { "" } else { @env.get_env_var("PATH").unwrap_or("") }
+  let mut found = false
   for directory in path.split(path_separator()) {
-    let root = directory.to_owned()
-    let base = if root == "" { "." } else { root }
-    for filename in executable_names(name) {
-      let candidate = if base == "." {
+    let base = directory.to_owned()
+    for filename in names {
+      let candidate = if direct {
+        filename
+      } else if base == "" || base == "." {
         "." + @path.sep.to_string() + filename
       } else {
         @path.Path(base).join(Path(filename)).to_string()
       }
-      if executable(candidate) {
-        result.push(candidate)
+      if !executable(candidate) {
+        continue
       }
+      if silent {
+        return true
+      }
+      @stdio.stdout.text.write(candidate + "\n")
+      if !all {
+        return true
+      }
+      found = true
     }
   }
-  result
+  found
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("which \{MODULE_VERSION}\n")
-    return
-  }
   let parsed = command.parse(argv=@env.args()[1:], env=Map([])) catch {
     error => {
       let text = error.to_string()
@@ -95,61 +92,50 @@ pub async fn run_main() -> Unit {
         Some(end) => text[:end + 7]
         None => text.split("\n").next().unwrap_or(text[:])
       }
-      let (message, option) = match line {
+      let diagnostic = match line {
         [.. "error: unexpected argument '--", .. rest] => {
           let spelling = rest.strip_suffix("' found").unwrap_or(rest)
           let name = spelling.split("=").next().unwrap_or(spelling).to_owned()
-          let message = if spelling.contains("=") &&
+          if spelling.contains("=") &&
             ["all", "silent", "help", "version"].contains(name) {
-            "flag does not accept a value"
+            "flag does not accept a value: '\{name}'"
           } else {
-            "unknown option"
+            @args.with_help_hint("which", "unknown option: '\{name}'")
           }
-          (message, name)
         }
-        [.. "error: unexpected argument '-", .. rest] =>
-          (
-            "unknown short option",
-            rest.strip_suffix("' found").unwrap_or(rest).to_owned(),
-          )
-        _ => (text, "")
+        [.. "error: unexpected argument '-", .. rest] => {
+          let option = rest.strip_suffix("' found").unwrap_or(rest)
+          @args.with_help_hint("which", "unknown short option: '\{option}'")
+        }
+        _ => text
       }
-      @stdio.stderr.write("which: \{message}: '\{option}'\n")
+      @stdio.stderr.text.write("which: \{diagnostic}\n")
       @env.exit(2)
       return
     }
   }
   let operands = parsed.values.get("operands").unwrap_or([])
   if parsed.flags.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.flags.contains("version") {
-    @stdio.stdout.write("which \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("which \{MODULE_VERSION}\n")
     return
   }
   if operands.is_empty() {
-    @stdio.stderr.write("which: missing command name\n")
+    @stdio.stderr.text.write("which: missing command name\n")
     @env.exit(2)
     return
   }
+  let all = parsed.flags.contains("all")
+  let silent = parsed.flags.contains("silent")
   let mut missing = false
   for name in operands {
-    let matches = candidates(name)
-    if matches.is_empty() {
+    if !find_executables(name, all~, silent~) {
       missing = true
-      if !parsed.flags.contains("silent") {
-        @stdio.stderr.write("\{name} not found\n")
-      }
-      continue
-    }
-    if !parsed.flags.contains("silent") {
-      if parsed.flags.contains("all") {
-        for match_path in matches {
-          @stdio.stdout.write(match_path + "\n")
-        }
-      } else {
-        @stdio.stdout.write(matches[0] + "\n")
+      if !silent {
+        @stdio.stderr.text.write("\{name} not found\n")
       }
     }
   }

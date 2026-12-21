@@ -39,7 +39,7 @@
         "--length"
       ],
       "value": "required",
-      "description": "SHA2/SHA3: 224, 256, 384, 512; BLAKE2b: 8..512 by 8",
+      "description": "Set the digest length in bits. SHA2 and SHA3 accept 224, 256, 384 or 512. BLAKE2b accepts multiples of 8 up to 512.",
       "short": "l",
       "repeatable": true,
       "allow_attached": true,
@@ -54,12 +54,12 @@
         "--check"
       ],
       "value": "none",
-      "description": "read checksum records and verify files",
+      "description": "Verify files from UTF-8 checksum records.",
       "short": "c",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -c, --check           read checksum records and verify files"
+        "  -c, --check           verify files from UTF-8 checksum records"
       ]
     },
     {
@@ -81,7 +81,7 @@
         "--quiet"
       ],
       "value": "none",
-      "description": "suppress successful verification output",
+      "description": "Suppress successful verification output.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -94,7 +94,7 @@
         "--status"
       ],
       "value": "none",
-      "description": "suppress verification results and summaries",
+      "description": "Suppress verification results and summaries.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
@@ -164,7 +164,7 @@
         "--algorithm"
       ],
       "value": "required",
-      "description": "Select the checksum algorithm listed above.",
+      "description": "Choose a checksum algorithm, such as crc, crc32b or sha256.",
       "short": "a",
       "repeatable": true,
       "allow_attached": true,
@@ -217,7 +217,7 @@
         "--untagged"
       ],
       "value": "none",
-      "description": "omit algorithm tags (modern digests default to tags)",
+      "description": "Omit the algorithm tag when printing a digest.",
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [

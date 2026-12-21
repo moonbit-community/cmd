@@ -366,7 +366,7 @@
         "version"
       ],
       "source_version": "workspace cli/rm@0.2.5 metadata contract",
-      "expected_stdout_text": "rm 0.2.11\n",
+      "expected_stdout_text": "rm 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -1700,6 +1700,20 @@
       "expected_stdout_text": ""
     },
     {
+      "id": "rm-replaced-file",
+      "command": "rm",
+      "comparison": "scenario",
+      "timeout_ms": 15000,
+      "args": [],
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "expected_status": 0,
+      "expected_stderr_text": "",
+      "stdin_text": "",
+      "expected_stdout_text": ""
+    },
+    {
       "id": "f17-rm-unknown-option",
       "command": "rm",
       "args": [
@@ -1718,7 +1732,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "rm: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "rm: unknown option: 'issue22-unknown'\nTry 'rm --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

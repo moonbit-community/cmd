@@ -2,15 +2,17 @@
 package "mooxCLI/cmd-tests/harness"
 
 import {
-  "moonbitlang/async",
-  "moonbitlang/async/http",
-  "moonbitlang/async/process",
-  "moonbitlang/async/socket",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/socket",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
 // Values
+pub const METADATA_STDIN : String = "metadata stdin must remain unread\n"
+
 pub fn append_report(Array[CaseReport], CaseReport) -> Unit
 
 pub fn assert_mode_pair(String, String, String, String) -> Unit raise
@@ -27,8 +29,6 @@ pub fn check_contract(Case, RunResult, String, http_base? : String) -> Array[Str
 
 pub async fn check_expected_files(Case, String, http_base? : String, baseline? : Array[SnapshotEntry]) -> Array[String]
 
-pub fn check_oracle_identity(OracleProfile, String, String) -> Array[String]
-
 pub fn check_runtime_contract(Case, RunResult) -> Array[String]
 
 pub fn command_args(String, String, Array[String], policy? : String) -> Array[String] raise
@@ -42,6 +42,8 @@ pub fn command_program() -> String
 pub fn command_version(String) -> String?
 
 pub async fn compact_evidence(String) -> String
+
+pub async fn compare_expected_files(Array[ExpectedFile], String, Array[SnapshotEntry], baseline? : Array[SnapshotEntry], http_base? : String) -> Array[String]
 
 pub fn configure_commands(Map[String, String], String) -> Unit
 
@@ -59,7 +61,7 @@ pub async fn docker_user() -> String
 
 pub fn ends_with_newline(Bytes) -> Bool
 
-pub async fn execute_contract(Case, String, String, http_base? : String, retain_success? : Bool, observer? : String) -> CaseReport
+pub async fn execute_contract(Case, String, String, http_base? : String, retain_success? : Bool, observer? : String, set_times? : async (Array[String], String?, String?) -> Unit) -> CaseReport
 
 pub fn expand_args(ArrayView[String], String, http_base? : String) -> Array[String]
 
@@ -70,6 +72,8 @@ pub fn expand_fixture_content(Bytes, http_base? : String) -> Bytes
 pub fn expand_text(String, String, http_base? : String) -> String
 
 pub async fn file_digest(String) -> String
+
+pub async fn files_equal(String, String) -> Bool
 
 pub fn host_platform() -> String
 
@@ -87,6 +91,8 @@ pub async fn metadata_contract_snapshot(Array[Case]) -> @json.Json
 
 pub async fn metadata_version(String) -> String
 
+pub async fn module_version(String, String) -> String
+
 pub fn normalize_diagnostic(String, temporary_root? : String) -> String
 
 pub fn normalize_lf(String) -> String
@@ -101,11 +107,11 @@ pub fn oracle_profile_binding_errors(OracleProfile, OracleProfile, required_prof
 
 pub fn oracle_profile_errors(OracleProfile) -> Array[String]
 
-pub fn oracle_request_name(@http.Request) -> String
+pub fn oracle_request_name(@http.RequestHeader) -> String
 
 pub fn parse_oracle_options(ArrayView[String]) -> OracleOptions raise Failure
 
-pub async fn prepare_fixture(String, Case, http_base? : String) -> Unit
+pub async fn prepare_fixture(String, Case, http_base? : String, reference_root? : String, set_times? : async (Array[String], String?, String?) -> Unit) -> Unit
 
 pub fn published_mode() -> Bool
 
@@ -143,11 +149,13 @@ pub async fn seal_oracle_profile(String, String, expected_profile_path? : String
 
 pub fn select_cases(ArrayView[Case], ArrayView[String], ArrayView[String]) -> Array[Case] raise Failure
 
-pub async fn serve_transfer_fixture(@http.Request, @http.ServerConnection, requests? : Array[TransferFixtureRequest], before_response? : async () -> Unit) -> Bool
+pub async fn serve_transfer_fixture(@http.RequestHeader, @http.ServerConnection, requests? : Array[TransferFixtureRequest], before_response? : async () -> Unit) -> Bool
 
 pub async fn serve_wire_fixture(@socket.Tcp, Array[TransferFixtureRequest], Array[Bytes]) -> Unit
 
 pub fn sha256_bytes(Bytes) -> String
+
+pub async fn sha256_file(String) -> String
 
 pub fn sha256_text(String) -> String
 
@@ -157,11 +165,11 @@ pub fn snapshot_fingerprint(ArrayView[SnapshotEntry]) -> String
 
 pub fn snapshots_equal(ArrayView[SnapshotEntry], ArrayView[SnapshotEntry]) -> Bool
 
-pub async fn[T] spawn(@async.TaskGroup[T], StringView, ArrayView[String], extra_env? : Map[String, String], inherit_env? : Bool, stdin? : &@process.ProcessInput, stdout? : &@process.ProcessOutput, stderr? : &@process.ProcessOutput, cwd? : StringView, no_console_window? : Bool, cancel_handler? : @process.CancellationHandler, no_wait? : Bool) -> @process.Process
+pub async fn spawn(@async.TaskGroup, StringView, ArrayView[String], extra_env? : Map[String, String], inherit_env? : Bool, stdin? : @process.SharedProcessInput, stdout? : @process.SharedProcessOutput, stderr? : @process.SharedProcessOutput, cwd? : StringView, no_console_window? : Bool, cancel_handler? : @process.CancellationHandler, no_wait? : Bool) -> @process.Process
 
-pub async fn spawn_http_fixture_process(@async.TaskGroup[Unit], timeout_ms? : Int32) -> (@process.Process, @process.ReadFromProcess, String)
+pub async fn spawn_http_fixture_process(@async.TaskGroup, timeout_ms? : Int32) -> (@process.Process, @process.ReadFromProcess, String)
 
-pub async fn spawn_https_fixture_process(@async.TaskGroup[Unit], String, fixture_directory? : String, timeout_ms? : Int32) -> (@process.Process, String)
+pub async fn spawn_https_fixture_process(@async.TaskGroup, String, fixture_directory? : String, timeout_ms? : Int32) -> (@process.Process, String)
 
 pub fn suite_report(String, String, Int64, Array[String]) -> CaseReport
 
@@ -173,11 +181,19 @@ pub async fn verify_oracle_image(String, docker_path? : String, profile_path? : 
 
 pub fn wasm_path(String, String) -> String
 
+pub async fn with_fixture_timestamps(ArrayView[Case], async (async (Array[String], String?, String?) -> Unit) -> Unit) -> Unit
+
 pub async fn with_oracle_workers(String, String, Int32, async () -> Unit) -> Unit
 
 pub async fn write_reports(String, ArrayView[CaseReport]) -> Unit
 
 // Errors
+pub(all) suberror ScenarioError {
+  ScenarioInfrastructure(String)
+  ScenarioCleanup(String)
+  CandidateTimeout
+  ReferenceTimeout
+}
 
 // Types and methods
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
@@ -231,6 +247,8 @@ pub(all) struct Case {
 }
 pub fn Case::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Case::input(Self, root? : String, http_base? : String) -> Bytes raise Failure
+pub fn Case::needs_http(Self) -> Bool
+pub fn Case::needs_https(Self) -> Bool
 pub fn Case::platform_applies(Self) -> Bool
 pub fn Case::to_json(Self) -> @json.Json
 pub fn Case::to_repr(Self) -> @debug.Repr
@@ -342,12 +360,13 @@ pub(all) struct OracleProfile {
   versions_sha256 : String
   dockerfile_sha256 : String
   versions_script_sha256 : String
+  entrypoint_sha256 : String
   sources : Array[OracleSource]
 }
 pub fn OracleProfile::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn OracleProfile::to_json(Self) -> @json.Json
 
-#derive(@json.FromJson, @json.ToJson)
+#derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct OracleSource {
   project : String
   version : String
@@ -385,6 +404,7 @@ pub(all) struct TimedRun {
   timed_out : Bool
   cleanup_error : String?
 }
+pub fn TimedRun::require_completion(Self, reference? : Bool) -> Unit raise ScenarioError
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TransferFixtureRequest {

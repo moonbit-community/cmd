@@ -32,7 +32,7 @@
         "--address-radix"
       ],
       "value": "required",
-      "description": "address base, or no addresses",
+      "description": "Select decimal, octal or hexadecimal addresses, or suppress them with n.",
       "short": "A",
       "repeatable": true,
       "allow_attached": true,
@@ -52,7 +52,7 @@
         "--skip-bytes"
       ],
       "value": "required",
-      "description": "skip N input bytes",
+      "description": "Skip N input bytes.",
       "short": "j",
       "repeatable": true,
       "allow_attached": true,
@@ -72,7 +72,7 @@
         "--read-bytes"
       ],
       "value": "required",
-      "description": "print at most N bytes",
+      "description": "Print at most N bytes.",
       "short": "N",
       "repeatable": true,
       "allow_attached": true,
@@ -87,7 +87,7 @@
         "--format"
       ],
       "value": "required",
-      "description": "a, c, integers 1/2/4/8; floats 2/4/8/16; optional z",
+      "description": "Choose character, integer or floating-point output. Append z for a printable byte column.",
       "short": "t",
       "repeatable": true,
       "allow_attached": true,
@@ -119,7 +119,7 @@
         "-w",
         "--width"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "Set bytes per line; a bare option selects 32.",
       "short": "w",
       "repeatable": true,
@@ -303,12 +303,10 @@
     {
       "name": "strings",
       "aliases": [
-        "-S",
         "--strings"
       ],
-      "value": "required",
+      "value": "optional",
       "description": "print NUL-terminated printable strings (default 3)",
-      "short": "S",
       "repeatable": true,
       "allow_attached": true,
       "help_lines": [
@@ -319,6 +317,18 @@
         "name": "DEFAULT_STRINGS",
         "type_": "String"
       }
+    },
+    {
+      "name": "strings-short-S",
+      "parser_name": "strings",
+      "aliases": [
+        "-S"
+      ],
+      "value": "required",
+      "description": "print NUL-terminated printable strings",
+      "short": "S",
+      "repeatable": true,
+      "allow_attached": true
     },
     {
       "name": "traditional",
@@ -363,7 +373,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "address-radix",
         "skip-bytes",
@@ -385,6 +394,7 @@
         "double",
         "double-F",
         "strings",
+        "strings-short-S",
         "traditional",
         "help",
         "version"

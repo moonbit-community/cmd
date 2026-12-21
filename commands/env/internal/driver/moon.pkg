@@ -1,12 +1,14 @@
 import {
+  "cli/core/args",
   "cli/core/process",
   "cli/core/fsops",
+  "cli/core/quoting",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env" @core_env,
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"

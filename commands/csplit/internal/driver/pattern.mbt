@@ -1,7 +1,7 @@
 ///|
 priv enum Pattern {
   Line(Int32)
-  Expression(@bytere.Pattern, Int32, Bool)
+  Expression((BytesView) -> Bool, Int32, Bool)
 }
 
 ///|
@@ -16,8 +16,12 @@ fn parse_pattern(value : String) -> Pattern raise {
   if value.has_prefix("/") || value.has_prefix("%") {
     let delimiter = value[0]
     let mut end = 1
+    let mut may_reference = false
     while end < value.length() {
       if value[end] == '\\' && end + 1 < value.length() {
+        if value[end + 1] is ('1'..<='9') {
+          may_reference = true
+        }
         end += 2
         continue
       }
@@ -32,11 +36,16 @@ fn parse_pattern(value : String) -> Pattern raise {
     } else {
       @string.parse_int(value[end + 1:])
     }
-    Expression(
-      @bytere.compile(@bytere.argument(value[1:end].to_owned())),
-      offset,
-      delimiter == '%',
-    )
+    let pattern = @bytere.compile(@bytere.argument(value[1:end].to_owned()))
+    // A BRE address with a possible backreference needs acceptance without
+    // capture selection. A literal escape in a bracket may also take this path.
+    let matches : (BytesView) -> Bool = if may_reference {
+      data => pattern.is_match(@bytere.text(data))
+    } else {
+      let matcher = pattern.record_matcher()
+      data => matcher.matches(data)
+    }
+    Expression(matches, offset, delimiter == '%')
   } else {
     let number = @string.parse_int(value)
     guard number > 0 else { fail("line number must be positive") }

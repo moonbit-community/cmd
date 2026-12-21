@@ -14,11 +14,11 @@ async test "entry comparison uses the physical parent and the directory name" {
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-entry-names")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/sub")
-  @fs.write_file(root + "/a", b"")
-  @fs.write_file(root + "/.b", b"")
-  @fs.write_file(root + "/sub/a", b"")
+  @fs.write_binary(root + "/a", b"")
+  @fs.write_binary(root + "/.b", b"")
+  @fs.write_binary(root + "/sub/a", b"")
   assert_false(@fsops.distinct_entries(root + "/a", root + "/sub/../a"))
   assert_true(@fsops.distinct_entries(root + "/a", root + "/.b"))
   assert_true(@fsops.distinct_entries(root + "/a", root + "/sub/a"))
@@ -54,19 +54,19 @@ test "update modes and backup controls are explicit" {
 ///|
 async test "an unrelated long backup version cannot invalidate a valid target name" {
   let root = @fs.tmpdir(prefix="mooncmd-backup-long")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/" + String::from_array(Array::make(140, 'd'))
   let number = String::from_array(Array::make(120, '9'))
   let unrelated = root + "/other.~" + number + "~"
-  @fs.write_file(path, b"old")
-  @fs.write_file(unrelated, b"unrelated")
+  @fs.write_binary(path, b"old")
+  @fs.write_binary(unrelated, b"unrelated")
   assert_eq(
     @fsops.backup_destination(path, NumberedBackup),
     Some(path + ".~1~"),
   )
   assert_false(@fs.exists(path))
-  assert_eq(@fs.read_file(path + ".~1~").binary(), b"old")
-  assert_eq(@fs.read_file(unrelated).binary(), b"unrelated")
+  assert_eq(@fs.read_binary(path + ".~1~"), b"old")
+  assert_eq(@fs.read_binary(unrelated), b"unrelated")
 }
 
 ///|
@@ -75,11 +75,11 @@ async test "recursive removal does not follow a symbolic link" {
     return
   }
   let root = @fs.tmpdir(prefix="mooncmd-fsops-link")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let target = @fsops.join(root, "target")
   let link = @fsops.join(root, "link")
   @fs.mkdir(target)
-  @fs.write_file(@fsops.join(target, "kept"), b"safe")
+  @fs.write_binary(@fsops.join(target, "kept"), b"safe")
   @fs.symlink(link, target~)
   @fsops.remove_path(link, true)
   assert_true(@fs.exists(@fsops.join(target, "kept")))
@@ -89,7 +89,7 @@ async test "recursive removal does not follow a symbolic link" {
 ///|
 async test "output modes preserve create truncate and append semantics" {
   let root = @fs.tmpdir(prefix="mooncmd-fsops-output")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let path = @fsops.join(root, "output")
   let created = @fsops.open_output(path, CreateNew)
   created.write(b"first")
@@ -105,9 +105,92 @@ async test "output modes preserve create truncate and append semantics" {
   let appended = @fsops.open_output(path, AppendOrCreate)
   appended.write(b"+second")
   appended.close()
-  assert_eq(@fs.read_file(path).binary(), b"first+second")
+  assert_eq(@fs.read_binary(path), b"first+second")
   let truncated = @fsops.open_output(path, CreateOrTruncate)
   truncated.write(b"last")
   truncated.close()
-  assert_eq(@fs.read_file(path).binary(), b"last")
+  assert_eq(@fs.read_binary(path), b"last")
+}
+
+///|
+async test "restoring a backup never removes an occupied file or directory" {
+  let root = @fs.tmpdir(prefix="fsops-restore-")
+  defer @fs.remove(root, recursive=true)
+  let path = root + "/target"
+  let backup = path + "~"
+  @fs.write_binary(backup, b"original")
+  for directory in [false, true] {
+    if directory {
+      @fs.mkdir(path)
+    }
+    let other = if directory { path + "/keep" } else { path }
+    @fs.write_binary(other, b"other")
+    try @fsops.restore_backup(path, backup) catch {
+      @os_error.OsError(_, ..) => ()
+      error => raise error
+    } noraise {
+      _ => fail("an occupied destination must block restoration")
+    }
+    assert_eq(@fs.read_binary(other), b"other")
+    assert_eq(@fs.read_binary(backup), b"original")
+    @fsops.remove_path(path, true)
+  }
+  @fsops.restore_backup(path, backup)
+  assert_eq(@fs.read_binary(path), b"original")
+  assert_true(@fsops.kind_if_exists(backup) is None)
+}
+
+///|
+async test "empty backup suffix keeps the original under a distinct name" {
+  let root = @fs.tmpdir(prefix="fsops-suffix-")
+  defer @fs.remove(root, recursive=true)
+  let path = root + "/target"
+  @fs.write_binary(path, b"original")
+  assert_eq(
+    @fsops.backup_destination(path, SimpleBackup, suffix=""),
+    Some(path + "~"),
+  )
+  assert_true(@fsops.kind_if_exists(path) is None)
+  assert_eq(@fs.read_binary(path + "~"), b"original")
+}
+
+///|
+async test "directory transfers distinguish physical descendants from neighboring prefixes" {
+  let root = @fs.tmpdir(prefix="fsops-nested-")
+  defer @fs.remove(root, recursive=true)
+  let source = root + "/dir"
+  @fs.mkdir(source)
+  @fs.mkdir(source + "/child")
+  @fsops.ensure_not_nested_destination(source + "/", root + "/dir2")
+  let targets = [source, source + "/child", source + "/child/missing"]
+  if @platform.symbolic_link_creation_supported() {
+    @fs.symlink(root + "/alias", target=source)
+    targets.push(root + "/alias/new")
+  }
+  for target in targets {
+    try @fsops.ensure_not_nested_destination(source + "/", target) catch {
+      @fsops.FsOpError(message) =>
+        assert_eq(message, "directory destination is inside the source")
+      error => raise error
+    } noraise {
+      _ => fail("accepted a nested destination")
+    }
+  }
+}
+
+///|
+async test "temporary cleanup removes files once and never removes directories" {
+  let root = @fs.tmpdir(prefix="mooncmd-fsops-cleanup")
+  defer @dir.remove(root, recursive=true)
+  let file = @fsops.join(root, "file")
+  @fs.write_binary(file, b"temporary")
+  @fsops.remove_file_if_exists(file)
+  @fsops.remove_file_if_exists(file)
+  assert_false(@fs.exists(file))
+  try @fsops.remove_file_if_exists(root) catch {
+    @fsops.FsOpError(_) => assert_true(@fs.kind(root) is Directory)
+    err => raise err
+  } noraise {
+    _ => fail("file cleanup must not remove an empty directory")
+  }
 }

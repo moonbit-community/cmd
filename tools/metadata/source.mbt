@@ -1,11 +1,6 @@
 ///|
-priv struct Token {
-  text : String
-}
-
-///|
-fn tokens(source : String) -> Array[Token] raise {
-  let result : Array[Token] = []
+fn tokens(source : String) -> Array[StringView] raise {
+  let result : Array[StringView] = []
   let mut index = 0
   while index < source.length() {
     let unit = source[index]
@@ -49,19 +44,13 @@ fn tokens(source : String) -> Array[Token] raise {
     } else {
       index += 1
     }
-    result.push({ text: source[start:index].to_owned(), })
-  }
-  // Moon's formatter removes a trailing comma when a collection fits on one line.
-  let normalized : Array[Token] = []
-  for index, token in result {
-    if token.text == "," &&
-      index + 1 < result.length() &&
-      ["]", ")", "}"].contains(result[index + 1].text) {
-      continue
+    // moon fmt can omit the trailing comma in a compact collection.
+    if unit is (']' | ')' | '}') && result.last() == Some(",") {
+      ignore(result.pop())
     }
-    normalized.push(token)
+    result.push(source[start:index])
   }
-  normalized
+  result
 }
 
 ///|
@@ -72,16 +61,14 @@ fn quoted(value : String) -> String {
 ///|
 async fn output(path : String, content : String, check : Bool) -> Unit {
   if @fs.exists(path) {
-    let current = @fs.read_file(path).text()
+    let current = @fs.read_text(path)
     if current == content {
       return
     }
-    if path.has_suffix(".mbt") &&
-      tokens(current).map(token => token.text) ==
-      tokens(content).map(token => token.text) {
+    if path.has_suffix(".mbt") && tokens(current) == tokens(content) {
       return
     }
   }
   guard !check else { fail("generated metadata drift: " + path) }
-  @fs.write_file(path, content)
+  @fs.write_text(path, content)
 }

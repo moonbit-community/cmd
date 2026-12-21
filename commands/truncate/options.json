@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "truncate",
-  "help": "Usage: truncate -s SIZE|-r REFERENCE [-co] FILE...\n{{help:size:0}}\n{{help:no-create:0}}\n{{help:io-blocks:0}}\n{{help:reference:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nZeroing and creation use filesystem open modes. Positive sizes can create or extend a regular file by writing its last byte. Shrinking an existing file to a nonzero size requires handle truncation. Growth requires exclusive access to the file while adjusting its length.\n",
+  "help": "Usage: truncate -s SIZE|-r REFERENCE [-co] FILE...\n{{help:size:0}}\n{{help:no-create:0}}\n{{help:io-blocks:0}}\n{{help:reference:0}}\n{{help:help:0}}\n{{help:version:0}}\n\nZeroing and creation use filesystem open modes. Positive sizes can create or extend a\nregular file by writing its last byte. Shrinking an existing file to a nonzero size\nrequires handle truncation. Growth requires exclusive access to the file while adjusting\nits length.\n",
   "catalog_options": [
     "size",
     "no-create",
@@ -89,7 +89,7 @@
         "--io-blocks"
       ],
       "value": "none",
-      "description": "Use the target’s preferred I/O block size. Zero units and skipped files are supported.",
+      "description": "Count I/O blocks. Only zero units and skipped targets are supported.",
       "short": "o",
       "repeatable": true,
       "allow_attached": false,
@@ -101,7 +101,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "size",
         "no-create",

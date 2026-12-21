@@ -10,15 +10,15 @@ priv enum ErrorMode {
 ///|
 priv struct Sink {
   name : String
-  writer : &@io.Writer
+  writer : &@io.BinaryWriter
   mut active : Bool
 }
 
 ///|
 fn pipe_error(error : Error) -> Bool {
-  match error {
+  match @stream.transport_cause(error) {
     @io.PipeClosed => true
-    @os_error.OSError(code, ..) =>
+    @os_error.OsError(_, raw_code=code, ..) =>
       if @async.platform is Windows {
         code == 109 || code == 232
       } else {
@@ -30,15 +30,15 @@ fn pipe_error(error : Error) -> Bool {
 
 ///|
 fn error_text(error : Error) -> String {
+  let error = @stream.transport_cause(error)
   if pipe_error(error) {
     return "Broken pipe"
   }
   match error {
-    @os_error.OSError(_) as error if error.is_ENOENT() =>
-      "No such file or directory"
-    @os_error.OSError(_) as error if error.is_ENOTDIR() => "Not a directory"
-    @os_error.OSError(_) as error if error.is_EACCES() => "Permission denied"
-    @os_error.OSError(code, ..) if !(@async.platform is Windows) =>
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @os_error.OsError(_, raw_code=code, ..) if !(@async.platform is Windows) =>
       match code {
         9 => "Bad file descriptor"
         21 => "Is a directory"
@@ -93,56 +93,17 @@ fn ignores_pipe(mode : ErrorMode) -> Bool {
 }
 
 ///|
-fn mode_from_name(value : String) -> ErrorMode? {
-  let options = [
-    ("warn", Warn),
-    ("warn-nopipe", WarnNoPipe),
-    ("exit", Exit),
-    ("exit-nopipe", ExitNoPipe),
-  ]
-  for (name, mode) in options {
-    if value == name {
-      return Some(mode)
-    }
-  }
-  let matching = options.filter(pair => pair.0.has_prefix(value))
-  if matching.length() == 1 {
-    Some(matching[0].1)
-  } else {
-    None
-  }
-}
-
-///|
-fn optional_output_error(args : ArrayView[String]) -> Array[String] {
-  let result : Array[String] = []
-  let mut literal = false
-  for arg in args {
-    result.push(
-      if !literal && arg == "--output-error" {
-        "--output-error=warn-nopipe"
-      } else {
-        arg
-      },
-    )
-    if arg == "--" {
-      literal = true
-    }
-  }
-  result
-}
-
-///|
 async fn transfer(
-  input : &@io.Reader,
+  input : &@io.BinaryReader,
   outputs : Array[Sink],
   mode : ErrorMode,
 ) -> Int32 {
+  let chunks = @stream.ChunkReader::new(input)
   let mut failed = false
   while outputs.any(output => output.active) {
-    let chunk = input.read_some(max_len=65536) catch {
+    let chunk = chunks.read() catch {
       error => {
-        @stdio.stderr.write("tee: read error: \{error_text(error)}\n")
+        @stdio.stderr.text.write("tee: read error: \{error_text(error)}\n")
         return 1
       }
     }
@@ -156,7 +117,7 @@ async fn transfer(
           output.active = false
           if pipe_error(error) {
             if mode is Traditional {
-              @stdio.stderr.write(
+              @stdio.stderr.text.write(
                 "tee: unsupported capability: SIGPIPE termination\n",
               )
               return 2
@@ -165,7 +126,7 @@ async fn transfer(
               continue
             }
           }
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "tee: \{diagnostic_name(output.name)}: \{error_text(error)}\n",
           )
           failed = true
@@ -185,46 +146,44 @@ async fn transfer(
 
 ///|
 pub async fn run_main() -> Unit {
-  let parsed = @cli.parse(
-    optional_output_error(@env.args()[1:]),
-    option_specs(),
-  ) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("tee: \{message}: '\{option}'\n")
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("tee", error))
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if parsed.contains("version") {
-    @stdio.stdout.write("tee \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("tee \{MODULE_VERSION}\n")
     return
+  }
+  if parsed.contains("ignore-interrupts") {
+    @signal.set_global_cancellation_signals([SIGTERM, SIGHUP, SIGBREAK])
   }
   let mut mode = Traditional
   for occurrence in parsed.occurrences.get("output-error").unwrap_or([]) {
-    if occurrence is Some(value) {
-      mode = match mode_from_name(value) {
-        Some(mode) => mode
-        None => {
-          let ambiguous = ["warn", "warn-nopipe", "exit", "exit-nopipe"]
-            .filter(name => name.has_prefix(value))
-            .length() >
-            1
-          @stdio.stderr.write(
-            "tee: \{if ambiguous { "ambiguous" } else { "invalid" }} argument '\{value}' for '--output-error'\n",
-          )
-          @stdio.stderr.write(
-            "Valid arguments are:\n  - 'warn'\n  - 'warn-nopipe'\n  - 'exit'\n  - 'exit-nopipe'\nTry 'tee --help' for more information.\n",
-          )
-          @env.exit(1)
-          return
-        }
+    let choice = @args.gnu_choice(
+      "--output-error",
+      occurrence.unwrap_or("warn-nopipe"),
+      [["warn"], ["warn-nopipe"], ["exit"], ["exit-nopipe"]],
+    ) catch {
+      CliError(message~, ..) => {
+        @stdio.stderr.text.write(
+          "tee: \{message}\nTry 'tee --help' for more information.\n",
+        )
+        @env.exit(1)
+        return
       }
-    } else {
-      mode = WarnNoPipe
+    }
+    mode = match choice {
+      "warn" => Warn
+      "warn-nopipe" => WarnNoPipe
+      "exit" => Exit
+      _ => ExitNoPipe
     }
   }
   let files : Array[@fs.File] = []
@@ -245,7 +204,7 @@ pub async fn run_main() -> Unit {
       },
     ) catch {
       error => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "tee: \{diagnostic_name(path)}: \{open_error_text(path, error)}\n",
         )
         opening_failed = true

@@ -1,16 +1,19 @@
 # tee
 
-Copy standard input to files and standard output through MoonX.
+Copy standard input to standard output and one or more files.
 
 ## Usage
 
 ```sh
+# Save a copy while printing the input
 printf 'hello\n' | moonx cli/tee -p output.txt
 
+# Append another file's contents
 moonx cli/tee -p -a output.txt < extra.txt
 ```
 
-Write each input byte to stdout and every file operand. Files are truncated unless -a selects append mode.
+Files are truncated by default. Use `-a` to append. Select `-p` to keep writing
+to other destinations when a pipe closes.
 
 ## Common options
 
@@ -20,18 +23,18 @@ Write each input byte to stdout and every file operand. Files are truncated unle
 | Option | Description |
 | --- | --- |
 | `-a`, `--append` | Append instead of truncating files. |
-| `--output-error VALUE` | Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe. |
+| `--output-error[=VALUE]` | Choose warn, warn-nopipe, exit or exit-nopipe. With no mode, use warn-nopipe. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
-| `-p` | Modes: warn, warn-nopipe, exit, exit-nopipe; bare flag selects warn-nopipe. |
+| `--version` | Show the package version. |
+| `-p` | Ignore broken pipes and continue writing to other outputs. |
+| `-i`, `--ignore-interrupts` | Keep copying on interrupt. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-With POSIX umask `0002`, `moonx cli/tee@0.2.7` creates a new file with mode `0644`. The 0.2.8 source build requests `0666`, yielding `0664` under that umask. Existing files retain their permissions.
+- A broken pipe with the default policy reports an error and exits with
+  status `2`. Use `-p` to continue writing to the other outputs.
+- New files request mode `0666` before the POSIX umask. Existing files keep
+  their permissions.
 
-- Use -p or --output-error with warn, warn-nopipe, exit or exit-nopipe. Default broken-pipe handling reports an unsupported capability with status 2 instead of raising SIGPIPE.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

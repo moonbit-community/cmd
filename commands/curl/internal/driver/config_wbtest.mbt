@@ -6,7 +6,7 @@ async test "URL lists skip non-UTF-8 comments and reject unrepresentable URLs" {
   defer reader.close()
   let urls : Array[String] = []
   try read_url_list(reader, url => urls.push(url)) catch {
-    @utf8.Malformed(_) => ()
+    @utf8.Malformed::_ => ()
     error => raise error
   } noraise {
     _ => fail("expected a non-UTF-8 URL to be rejected")
@@ -70,7 +70,7 @@ async test "included config arguments retain URL and last-option order" {
   assert_eq(options.urls, [
     "http://first.test/", "http://second.test/", "http://third.test/", "-literal",
   ])
-  assert_false(options.silent)
+  assert_false(options.global.silent)
   assert_eq(options.headers, [@netops.http_header("X-Test", "nested")])
   assert_eq(expand_config(["-o", "-K", "--header=K:value"], read, 0), [
     "-o", "-K", "--header", "K:value",
@@ -108,7 +108,7 @@ async test "an attached value on a flag still allows the following config to be 
     0,
   )
   let options = parse_options(args)
-  assert_true(options.silent)
+  assert_true(options.global.silent)
   assert_true(options.http_version is Http10)
   assert_eq(options.urls, ["https://example.test/"])
 }
@@ -166,4 +166,54 @@ async test "invalid options stop before later config input is read" {
   } noraise {
     _ => fail("conflicting methods accepted")
   }
+}
+
+///|
+async test "next shares the final global controls and keeps each group's headers local" {
+  let data = RequestData::new()
+  let options = default_options()
+  let args = []
+  let file_headers : Set[Int32] = Set([])
+  expand_config_into(
+    args,
+    [
+      "-sZ", "--parallel-max", "4", "-H", "X-First: yes", "https://first.test/",
+      "--next", "-K", "second",
+    ],
+    _ => {
+      "no-silent\nshow-error\nheader = \"X-Second: yes\"\nurl = https://second.test/\n"
+    },
+    0,
+    options~,
+    data~,
+    file_headers~,
+  )
+  let last = parse_options(args, data~, options~, file_headers~)
+  let first = data.groups[0]
+  assert_false(first.global.silent)
+  assert_true(first.global.show_error)
+  assert_true(last.global.parallel)
+  assert_eq(last.global.concurrency, 4)
+  assert_eq(first.headers, [@netops.http_header("X-First", "yes")])
+  assert_eq(last.headers, [@netops.http_header("X-Second", "yes")])
+}
+
+///|
+async test "header files number only active lines between command line headers" {
+  let args = []
+  let file_headers : Set[Int32] = Set([])
+  expand_config_into(
+    args,
+    ["-H", "A: first", "-H", "@file", "-H", "D: last"],
+    _ => "B: two\n\n# ignored\n C: three\n",
+    0,
+    file_headers~,
+  )
+  let options = parse_options(args, file_headers~)
+  assert_eq(options.headers, [
+    @netops.http_header("A", "first"),
+    @netops.http_header_bytes("B", b"two"),
+    @netops.http_header_bytes("C", b"three"),
+    @netops.http_header("D", "last"),
+  ])
 }

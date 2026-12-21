@@ -1,16 +1,19 @@
 # nl
 
-Number lines with page and section rules through MoonX.
+Number input lines using separate rules for page headers, bodies and footers.
 
 ## Usage
 
 ```sh
+# Number nonempty lines
 moonx cli/nl input.txt
 
+# Number every body line with a custom width and separator
 moonx cli/nl -ba -w 4 -s ': ' input.txt
 ```
 
-Number nonempty body lines by default. Header, body and footer styles can select all, nonempty, matching or no lines.
+By default, number nonempty body lines. With no files, read standard input.
+Numbering and section state continue across file operands.
 
 ## Common options
 
@@ -25,15 +28,12 @@ Number nonempty body lines by default. Header, body and footer styles can select
 | `-v VALUE`, `--starting-line-number VALUE` | Set the initial line number. Default: `1`. |
 | `-i VALUE`, `--line-increment VALUE` | Set the line-number increment. Default: `1`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-- Section delimiters and matching use the command's byte-oriented text profile.
+- Use `pBRE` with `-h`, `-b` or `-f` to select lines using a byte-oriented
+  basic regular expression.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

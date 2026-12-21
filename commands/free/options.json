@@ -1,7 +1,14 @@
 {
   "schema": 1,
   "command": "free",
-  "help": "Usage: free [options]\n\nOptions:\n{{help:bytes:0}}\n{{help:kilo:0}}\n{{help:mega:0}}\n{{help:giga:0}}\n{{help:tera:0}}\n{{help:peta:0}}\n{{help:kibi:0}}\n{{help:mebi:0}}\n{{help:gibi:0}}\n{{help:tebi:0}}\n{{help:pebi:0}}\n{{help:human:0}}\n{{help:si:0}}\n{{help:lohi:0}}\n{{help:line:0}}\n{{help:total:0}}\n{{help:committed:0}}\n{{help:seconds:0}}\n{{help:count:0}}\n{{help:wide:0}}\n\n{{help:help:0}}\n{{help:procps-version:0}}\n\nFor more details see free(1).\n",
+  "help": "Usage: free [options]\n\nOptions:\n{{help:bytes:0}}\n{{help:kilo:0}}\n{{help:mega:0}}\n{{help:giga:0}}\n{{help:tera:0}}\n{{help:peta:0}}\n{{help:kibi:0}}\n{{help:mebi:0}}\n{{help:gibi:0}}\n{{help:tebi:0}}\n{{help:pebi:0}}\n{{help:human:0}}\n{{help:si:0}}\n{{help:lohi:0}}\n{{help:line:0}}\n{{help:total:0}}\n{{help:committed:0}}\n{{help:seconds:0}}\n{{help:count:0}}\n{{help:wide:0}}\n\n{{help:help:0}}\n{{help:procps-version:0}}\n{{help:version:0}}\n\nFor more details see free(1).\n",
+  "help_variants": [
+    {
+      "command": "free",
+      "long": false,
+      "text": "\nUsage:\n free [options]\n\nOptions:\n{{help:bytes:0}}\n{{help:kilo:0}}\n{{help:mega:0}}\n{{help:giga:0}}\n{{help:tera:0}}\n{{help:peta:0}}\n{{help:kibi:0}}\n{{help:mebi:0}}\n{{help:gibi:0}}\n{{help:tebi:0}}\n{{help:pebi:0}}\n{{help:human:0}}\n{{help:si:0}}\n{{help:lohi:0}}\n{{help:line:0}}\n{{help:total:0}}\n{{help:committed:0}}\n{{help:seconds:0}}\n{{help:count:0}}\n{{help:wide:0}}\n\n{{help:help:0}}\n{{help:procps-version:1}}\n\nFor more details see free(1).\n"
+    }
+  ],
   "catalog_options": [
     "bytes",
     "kilo",
@@ -24,6 +31,21 @@
     "count",
     "wide",
     "procps-version"
+  ],
+  "readme_options": [
+    "bytes",
+    "mebi",
+    "gibi",
+    "human",
+    "si",
+    "line",
+    "total",
+    "seconds",
+    "count",
+    "wide",
+    "help",
+    "procps-version",
+    "version"
   ],
   "options": [
     {
@@ -335,6 +357,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
+        " -V             show the procps-ng compatibility version and exit",
         " -V, --version  output version information and exit"
       ]
     },
@@ -345,6 +368,9 @@
       ],
       "value": "none",
       "description": "Show the package version.",
+      "help_lines": [
+        "     --version  show the cli/free package version and exit"
+      ],
       "repeatable": true,
       "allow_attached": false
     }
@@ -352,7 +378,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "bytes",
         "kilo",

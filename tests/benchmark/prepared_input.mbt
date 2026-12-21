@@ -2,6 +2,7 @@
 priv struct PreparedCorpus {
   source : String
   input : String
+  identities : Array[(String, String)]
 }
 
 ///|

@@ -2,5 +2,10 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: yes [STRING]...\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: yes [STRING]...\nRepeat all arguments separated by spaces, one line at a time. With no arguments, repeat y.\n\n      --help      display this help and exit\n      --version   display version and exit\n"
+}
+
+///|
+fn option_specs() -> Array[@args.OptionSpec] {
+  [@args.flag("help"), @args.flag("version")]
 }

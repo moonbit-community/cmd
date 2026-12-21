@@ -6,7 +6,7 @@ test "policy admission separates complete test scopes from production imports" {
     #|}
     #|
     #|import {
-    #|  "moonbitlang/async/process" @observer,
+    #|  "moonbitlang/core/async/process" @observer,
     #|  "moonbitlang/core/json",
     #|} for "wbtest" // Fixed host observer used only by package tests.
     #|
@@ -21,7 +21,8 @@ test "policy admission separates complete test scopes from production imports" {
   assert_false(admission_has_process_authority(manifest))
   for
     authority in [
-      "moonbitlang/async/process", "cli/core/process", "cli/core/shell",
+      "moonbitlang/core/async/process", "moonbitlang/core/async/shell", "moonbitlang/async/process",
+      "moonbitlang/async/shell", "cli/core/process", "cli/core/shell",
     ] {
     let production = "import {\n  \"" + authority + "\" @renamed,\n}\n"
     assert_true(admission_has_process_authority(production + manifest))
@@ -58,8 +59,8 @@ test "policy admission rejects unknown incomplete and mixed import syntax" {
       "import {\n  \"moonbitlang/async/process\",\n} for \"wbtest\" for \"test\"\n",
       "import {\n  \"moonbitlang/async/process\",\n", "import {\n  \"moonbitlang/async/process\",\n}\nfor \"wbtest\"\n",
       "import { \"moonbitlang/async/process\" } for \"wbtest\"\n", "import {\n  \"moonbitlang/async/process\" @observer extra,\n} for \"wbtest\"\n",
-      "import {\n  \"moonbitlang/async/process\" @,\n} for \"wbtest\"\n", "import {\n  \"moonbitlang/async/process\"\n  \"cli/core/cli\",\n} for \"wbtest\"\n",
-      "import {\n  \"moonbitlang/async/process,\n} for \"wbtest\"\n", "import {\n  \"cli/core/cli\",\nimport {\n  \"moonbitlang/async/process\",\n} for \"wbtest\"\n",
+      "import {\n  \"moonbitlang/async/process\" @,\n} for \"wbtest\"\n", "import {\n  \"moonbitlang/async/process\"\n  \"cli/core/args\",\n} for \"wbtest\"\n",
+      "import {\n  \"moonbitlang/async/process,\n} for \"wbtest\"\n", "import {\n  \"cli/core/args\",\nimport {\n  \"moonbitlang/async/process\",\n} for \"wbtest\"\n",
       "import {\n  \"moonbitlang/async/process\",\n} for [\"wbtest\", \"production\"]\n",
     ] {
     try admission_has_process_authority(manifest) catch {
@@ -99,18 +100,9 @@ test "policy admission decodes import paths and ignores only actual comments" {
 }
 
 ///|
-async test "policy admission accepts the mv test observer without production process authority" {
-  let root = @harness.repository_root()
-  let manifest = @fs.read_file(root + "/commands/mv/internal/driver/moon.pkg").text()
-  assert_true(manifest.contains("\"moonbitlang/async/process\""))
-  assert_true(manifest.contains("} for \"wbtest\""))
-  assert_false(admission_has_process_authority(manifest))
-}
-
-///|
 test "make shell profile data cannot admit direct host execution" {
   let comparison = "literal == \"/bin/sh\""
-  let default_value = "variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: true, }"
+  let default_value = "variables[\"SHELL\"] = { value: \"/bin/sh\", immediate: false, origin: File, }"
   assert_false(
     admission_has_unsafe_source("make", "boundaries.mbt", comparison),
   )

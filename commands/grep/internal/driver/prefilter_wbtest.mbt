@@ -63,7 +63,7 @@ async test "counting batches retain inverted matches NUL records and final fragm
       let errors = CapturedOutput::new()
       let options = {
         ..streaming_options(),
-        count: true,
+        output: Count,
         invert,
         zero_terminated: delimiter == b'\x00',
       }

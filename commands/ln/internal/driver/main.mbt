@@ -1,9 +1,13 @@
 ///|
+priv enum Overwrite {
+  Refuse
+  Ask
+  Force
+}
+
+///|
 priv struct LnOptions {
-  force : Bool
-  interactive : Bool
-  no_target_directory : Bool
-  no_dereference_target : Bool
+  overwrite : Overwrite
   relative : Bool
   verbose : Bool
   backup : @fsops.BackupControl
@@ -13,7 +17,7 @@ priv struct LnOptions {
 ///|
 fn normalized_args(
   args : ArrayView[String],
-) -> Array[String] raise @cli.CliError {
+) -> Array[String] raise @args.CliError {
   let result : Array[String] = []
   let mut options = true
   let mut value_next = false
@@ -25,17 +29,13 @@ fn normalized_args(
     }
     if options &&
       (arg == "--backup-control" || arg.has_prefix("--backup-control=")) {
-      raise @cli.CliError(
-        kind=UnknownOption,
-        option=arg,
-        message="unknown option",
-      )
+      raise CliError(kind=UnknownOption, option=arg, message="unknown option")
     }
     if options && arg == "--" {
       options = false
       result.push(arg)
     } else if options && arg == "--backup" {
-      result.push("--backup-control=existing")
+      result.push("-b")
     } else if options && arg.has_prefix("--backup=") {
       result.push("--backup-control=" + arg[9:].to_owned())
     } else {
@@ -71,8 +71,8 @@ async fn relative_target(target : String, link_path : String) -> String {
 
 ///|
 async fn confirm_overwrite(path : String) -> Bool {
-  @stdio.stderr.write("ln: replace '\{path}'? ")
-  match @stdio.stdin.read_until("\n") {
+  @stdio.stderr.text.write("ln: replace '\{path}'? ")
+  match @stdio.stdin.text.read_until("\n") {
     Some(answer) => answer.has_prefix("y") || answer.has_prefix("Y")
     None => false
   }
@@ -84,8 +84,6 @@ async fn symlink_entry(link_path : String, target : String) -> Unit {
 }
 
 ///|
-// Rollback stays cancellable because cancellation may follow a committed link.
-#warnings("-cancellable_defer")
 async fn create_symlink(
   link_path : String,
   target : String,
@@ -93,35 +91,15 @@ async fn create_symlink(
   create~ : async (String, String) -> Unit = symlink_entry,
   restore~ : async (String, String) -> Unit = @fsops.restore_backup,
 ) -> Unit {
-  let mut failure_message = "link creation did not complete"
-  errdefer (if backup_path is Some(backup) {
-    restore(link_path, backup) catch {
-      recovery => {
-        let recovery_message = match recovery {
-          @fsops.FsOpError(message) => message
-          _ => recovery.to_string()
-        }
-        raise @fsops.FsOpError(
-          "\{failure_message}; cannot restore '\{link_path}' from backup '\{backup}': \{recovery_message}",
-        )
-      }
-    }
-  })
-  let created = try {
-    create(link_path, target)
-    Ok(())
-  } catch {
-    primary => Err(primary)
-  }
-  match created {
-    Ok(_) => ()
-    Err(primary) => {
-      failure_message = match primary {
-        @fsops.FsOpError(message) => message
-        _ => primary.to_string()
+  create(link_path, target) catch {
+    primary if backup_path is Some(backup) => {
+      restore(link_path, backup) catch {
+        recovery =>
+          raise @fsops.recovery_error(link_path, backup, primary, recovery)
       }
       raise primary
     }
+    error => raise error
   }
 }
 
@@ -136,10 +114,10 @@ async fn create_link(
     raise @fsops.FsOpError("refusing to replace directory: '\{link_path}'")
   }
   if existing is Some(_) {
-    if options.interactive && !confirm_overwrite(link_path) {
+    if options.overwrite is Ask && !confirm_overwrite(link_path) {
       return false
     }
-    if options.backup is NoBackup && !options.force && !options.interactive {
+    if options.backup is NoBackup && options.overwrite is Refuse {
       raise @fsops.FsOpError("destination exists: '\{link_path}'")
     }
   }
@@ -163,7 +141,7 @@ async fn create_link(
   }
   create_symlink(link_path, actual_target, backup_path)
   if options.verbose {
-    @stdio.stdout.write("'\{link_path}' -> '\{actual_target}'\n")
+    @stdio.stdout.text.write("'\{link_path}' -> '\{actual_target}'\n")
   }
   true
 }
@@ -172,99 +150,102 @@ async fn create_link(
 pub async fn run_main() -> Unit {
   let metadata_args = @env.args()[1:]
   if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.write("ln \{MODULE_VERSION}\n")
+    @stdio.stdout.text.write("ln \{MODULE_VERSION}\n")
     return
   }
-  let parsed = @cli.parse(normalized_args(@env.args()[1:]), option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.write("ln: \{message}: '\{option}'\n")
+  let parsed = @args.parse(normalized_args(metadata_args), option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("ln", error))
       @env.exit(1)
       return
     }
   }
   if parsed.contains("help") {
-    @stdio.stdout.write(metadata_help())
+    @stdio.stdout.text.write(metadata_help())
     return
   }
   if !parsed.contains("symbolic") {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ln: hard links are unavailable in the portable filesystem API; use -s\n",
     )
     @env.exit(1)
     return
   }
   if !@platform.symbolic_link_creation_supported() {
-    @stdio.stderr.write("ln: unsupported capability: symbolic links\n")
+    @stdio.stderr.text.write("ln: unsupported capability: symbolic links\n")
     @env.exit(1)
     return
   }
   let operands = parsed.operands
   let target_directory = parsed.last_value("target-directory")
-  let backup_text = match parsed.last_occurrence(["backup", "backup-control"]) {
-    Some("backup") => "existing"
-    Some("backup-control") => parsed.last_value("backup-control").unwrap()
-    _ => "none"
-  }
-  let options : LnOptions = {
-    force: parsed.last_occurrence(["force", "interactive"]) == Some("force"),
-    interactive: parsed.last_occurrence(["force", "interactive"]) ==
-    Some("interactive"),
-    no_target_directory: parsed.contains("no-target-directory"),
-    no_dereference_target: parsed.contains("no-dereference"),
-    relative: parsed.contains("relative"),
-    verbose: parsed.contains("verbose"),
-    backup: @fsops.parse_backup_control(backup_text) catch {
+  let backup = if parsed.contains("backup") ||
+    parsed.contains("backup-control") ||
+    parsed.contains("suffix") {
+    @fsops.backup_control(parsed.last_value("backup-control")) catch {
       @fsops.FsOpError(message) => {
-        @stdio.stderr.write("ln: \{message}\n")
+        @stdio.stderr.text.write(
+          "ln: \{message}\nTry 'ln --help' for more information.\n",
+        )
         @env.exit(1)
         return
       }
+    }
+  } else {
+    @fsops.NoBackup
+  }
+  let no_target_directory = parsed.contains("no-target-directory")
+  let options : LnOptions = {
+    overwrite: match parsed.last_occurrence(["force", "interactive"]) {
+      Some("force") => Force
+      Some("interactive") => Ask
+      _ => Refuse
     },
-    suffix: parsed.last_value("suffix").unwrap_or(DEFAULT_SUFFIX),
+    relative: parsed.contains("relative"),
+    verbose: parsed.contains("verbose"),
+    backup,
+    suffix: parsed
+    .last_value("suffix")
+    .unwrap_or_else(() => {
+      @env.get_env_var("SIMPLE_BACKUP_SUFFIX").unwrap_or(DEFAULT_SUFFIX)
+    }),
   }
   let (targets, destination) = match target_directory {
     Some(directory) => {
       if operands.is_empty() {
-        @stdio.stderr.write("ln: missing operand\n")
+        @stdio.stderr.text.write("ln: missing operand\n")
         @env.exit(1)
         return
       }
-      if options.no_target_directory {
-        @stdio.stderr.write("ln: -t cannot be combined with -T\n")
+      if no_target_directory {
+        @stdio.stderr.text.write("ln: -t cannot be combined with -T\n")
         @env.exit(1)
         return
       }
-      (operands, Some(directory))
+      (operands[:], directory)
     }
     None => {
-      if operands.length() < 2 {
-        @stdio.stderr.write("ln: missing operand\n")
+      guard operands is [_, .., destination] else {
+        @stdio.stderr.text.write("ln: missing operand\n")
         @env.exit(1)
         return
       }
-      (
-        operands[0:operands.length() - 1].to_owned(),
-        Some(operands[operands.length() - 1]),
-      )
+      (operands[:operands.length() - 1], destination)
     }
   }
-  guard destination is Some(destination) else { return }
-  let destination_lstat = @fsops.kind_if_exists(destination) catch {
+  let kind = @fsops.transfer_destination_kind(
+    destination,
+    follow_directory_link=!no_target_directory &&
+      !parsed.contains("no-dereference"),
+  ) catch {
     err => {
-      @stdio.stderr.write("ln: cannot inspect '\{destination}': \{err}\n")
+      @stdio.stderr.text.write("ln: cannot inspect '\{destination}': \{err}\n")
       @env.exit(1)
       return
     }
   }
-  let destination_is_directory = if options.no_target_directory {
-    false
-  } else if options.no_dereference_target && destination_lstat == Some(SymLink) {
-    false
-  } else {
-    (@fs.kind(destination) catch { _ => Unknown }) == Directory
-  }
+  let destination_is_directory = !no_target_directory && kind is Some(Directory)
   if target_directory is Some(_) && !destination_is_directory {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "ln: target directory is not a directory: '\{destination}'\n",
     )
     @env.exit(1)
@@ -273,7 +254,9 @@ pub async fn run_main() -> Unit {
   if target_directory is None &&
     targets.length() > 1 &&
     !destination_is_directory {
-    @stdio.stderr.write("ln: target is not a directory: '\{destination}'\n")
+    @stdio.stderr.text.write(
+      "ln: target is not a directory: '\{destination}'\n",
+    )
     @env.exit(1)
     return
   }
@@ -286,12 +269,16 @@ pub async fn run_main() -> Unit {
     }
     let created = create_link(target, link_path, options) catch {
       @fsops.FsOpError(message) => {
-        @stdio.stderr.write("ln: failed to create '\{link_path}': \{message}\n")
+        @stdio.stderr.text.write(
+          "ln: failed to create '\{link_path}': \{message}\n",
+        )
         failed = true
         continue
       }
       err => {
-        @stdio.stderr.write("ln: failed to create '\{link_path}': \{err}\n")
+        @stdio.stderr.text.write(
+          "ln: failed to create '\{link_path}': \{err}\n",
+        )
         failed = true
         continue
       }

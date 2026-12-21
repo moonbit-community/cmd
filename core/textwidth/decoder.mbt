@@ -18,23 +18,27 @@ pub fn Decoder::feed(
   consume : (Char?, BytesView) -> Unit,
   eof~ : Bool = false,
 ) -> Unit {
+  let pending = self.carry
   let mut offset = 0
-  if !self.carry.is_empty() {
-    let old = self.carry.length()
-    let prefix = data.length().min(3)
-    let joined = self.carry + data[:prefix].to_owned()
-    self.carry = b""
-    let mut i = 0
-    while i < old {
-      let (ch, len) = self.profile.next(joined[:], i, eof~)
-      if len == 0 {
-        self.carry = joined[i:].to_owned()
-        return
-      }
-      consume(ch, joined[i:i + len])
-      i += len
+  if !pending.is_empty() {
+    // Only the first scalar can span the boundary. Any bytes left in a
+    // rejected prefix are continuation bytes and are invalid on their own.
+    let old = pending.length()
+    let prefix = pending + data[:4 - old].to_owned()
+    let (ch, len) = self.profile.next(prefix, 0, eof~)
+    if len == 0 {
+      self.carry = prefix
+      return
     }
-    offset = i - old
+    self.carry = b""
+    if ch is None {
+      for i in 0..<old {
+        consume(None, pending[i:i + 1])
+      }
+    } else {
+      consume(ch, prefix[:len])
+      offset = len - old
+    }
   }
   while offset < data.length() {
     let (ch, len) = self.profile.next(data, offset, eof~)

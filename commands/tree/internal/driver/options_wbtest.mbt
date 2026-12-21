@@ -1,11 +1,11 @@
 ///|
 async test "tree all never descends dot entries and prunes only selected empty branches" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-options")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
-  @fs.write_file(root + "/.hidden", "h")
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
+  @fs.write_text(root + "/.hidden", "h")
   @fs.mkdir(root + "/empty")
   @fs.mkdir(root + "/sub")
-  @fs.write_file(root + "/sub/z.txt", "zz")
+  @fs.write_text(root + "/sub/z.txt", "zz")
   let all = collect_node(root, "root", 0, parse_arguments(["-aL1"]).options)
   assert_eq(all.children.map(node => node.name), [".hidden", "empty", "sub"])
   let pruned = collect_node(
@@ -23,17 +23,20 @@ async test "tree all never descends dot entries and prunes only selected empty b
     0,
     parse_arguments(["--filelimit", "1"]).options,
   )
-  assert_true(limited.limited)
+  assert_true(limited.detail is Limited(2))
   assert_eq(limited.children.length(), 0)
-  assert_eq(limited.note, Some("2 entries exceeds filelimit, not opening dir"))
+  assert_eq(
+    node_note(limited, parse_arguments([]).options, true),
+    Some("2 entries exceeds filelimit, not opening dir"),
+  )
 }
 
 ///|
 async test "unsorted traversal preserves host enumeration even with reverse and grouping" {
   let root = @fs.tmpdir(prefix="tree-unsorted-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   for name in ["v10", "a", "v2"] {
-    @fs.write_file(root + "/" + name, "")
+    @fs.write_text(root + "/" + name, "")
   }
   @fs.mkdir(root + "/middle")
   let raw = @fswalk.read_directory(root)
@@ -52,8 +55,10 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     directory: false,
     children: [],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let root : TreeNode = {
     name: ".",
@@ -62,8 +67,10 @@ async test "structured tree escapes names title and URL bytes without ANSI color
     directory: true,
     children: [leaf],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let options = parse_arguments(["-JC"]).options
   let bytes = @buffer.Buffer()
@@ -82,13 +89,7 @@ async test "structured tree escapes names title and URL bytes without ANSI color
   let html_options = parse_arguments([
       "-H", "https://example.invalid/?q=\"&", "-T", "<script>",
     ]).options
-  render_html(
-    [root],
-    html_options,
-    "https://example.invalid/?q=\"&",
-    node_counts(root, root=true),
-    html,
-  )
+  render_html([root], html_options, node_counts(root, root=true), html)
   html.flush()
   let rendered = @utf8.decode(html_bytes.to_bytes())
   assert_false(rendered.contains("<script>"))
@@ -105,8 +106,10 @@ async test "all tree formats batch output without retaining the complete rendere
     directory: false,
     children: [],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let root : TreeNode = {
     ..leaf,
@@ -122,6 +125,7 @@ async test "all tree formats batch output without retaining the complete rendere
     args in [
       ["--noreport"],
       ["-J", "--noreport"],
+      ["-X", "--noreport"],
       ["-H", "https://example.invalid/", "--noreport"],
     ] {
     let options = parse_arguments(args).options
@@ -134,9 +138,10 @@ async test "all tree formats batch output without retaining the complete rendere
       total += chunk.length()
     })
     match options.format {
-      Text => render_node(root, options, "", true, true, output)
+      Text => render_lines(root, options, output)
+      Xml => render_xml([root], options, counts, output)
       Json => render_json([root], options, counts, output)
-      Html(base) => render_html([root], options, base, counts, output)
+      Html(_) => render_html([root], options, counts, output)
     }
     output.flush()
     assert_true(calls > 1)
@@ -159,7 +164,7 @@ test "tree sizes retain C float32 rounding and report widths" {
 ///|
 async test "tree uses available public size and rejects unavailable mode predicates" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-boundary")
-  defer (@fs.rmdir(root, recursive=true) catch { _ => () })
+  defer (@fs.remove(root, recursive=true) catch { _ => () })
   let observed = try @fs.file_size(root) catch {
     _ => None
   } noraise {
@@ -169,7 +174,10 @@ async test "tree uses available public size and rejects unavailable mode predica
   match observed {
     None =>
       try collect_node(root, "root", 0, options) catch {
-        TreeError(message) => assert_true(message.contains("cannot read size"))
+        TreeError(message) => {
+          assert_true(message.contains("cannot read size"))
+          assert_false(message.contains("@fs."))
+        }
       } noraise {
         _ => fail("an unavailable directory size must not be invented")
       }
@@ -177,8 +185,8 @@ async test "tree uses available public size and rejects unavailable mode predica
       let node = collect_node(root, "root", 0, options)
       assert_eq(node.size, Some(size))
       @fs.mkdir(root + "/sub")
-      @fs.write_file(root + "/a", "aaa")
-      @fs.write_file(root + "/sub/b", "bb")
+      @fs.write_text(root + "/a", "aaa")
+      @fs.write_text(root + "/sub/b", "bb")
       let expected = @fs.file_size(root) + @fs.file_size(root + "/sub") + 5L
       let usage = collect_node(
         root,
@@ -212,8 +220,10 @@ test "disk usage report counts aggregate roots without counting descendants twic
     directory: false,
     children: [],
     size: Some(13L),
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let sub : TreeNode = {
     ..leaf,

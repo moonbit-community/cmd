@@ -7,20 +7,39 @@ priv enum BinaryMode {
 }
 
 ///|
+priv enum Syntax {
+  Basic
+  Extended
+  FixedStrings
+  Perl
+}
+
+///|
+priv enum OutputMode {
+  Lines
+  Count
+  MatchingFiles
+  NonmatchingFiles
+  Quiet
+}
+
+///|
+priv enum Filename {
+  Auto
+  Always
+  Never
+}
+
+///|
 priv struct GrepOptions {
-  fixed : Bool
-  extended : Bool
+  syntax : Syntax
   only_matching : Bool
   ignore_case : Bool
   invert : Bool
   line_number : Bool
   byte_offset : Bool
-  count : Bool
-  files_with_matches : Bool
-  files_without_match : Bool
-  quiet : Bool
-  force_filename : Bool
-  no_filename : Bool
+  output : OutputMode
+  filename : Filename
   whole_line : Bool
   word : Bool
   line_buffered : Bool
@@ -72,15 +91,6 @@ fn split_lines(text : String) -> Array[String] {
 }
 
 ///|
-fn bytes_as_string(bytes : BytesView) -> String {
-  let output = StringBuilder(capacity=bytes.length())
-  for byte in bytes {
-    output.write_char(byte.to_int().unsafe_to_char())
-  }
-  output.to_string()
-}
-
-///|
 fn compile_matcher(
   patterns : Array[String],
   options : GrepOptions,
@@ -90,15 +100,15 @@ fn compile_matcher(
     return Unicode(
       @bytere.compile_utf8(
         patterns,
-        fixed=options.fixed,
-        extended=options.extended,
+        fixed=options.syntax is FixedStrings,
+        extended=options.syntax is (Extended | Perl),
         ignore_case=options.ignore_case,
       ),
       options.whole_line,
       options.word,
     )
   }
-  if options.fixed {
+  if options.syntax is FixedStrings {
     let literals = patterns.map(text => {
       let bytes = @utf8.encode(text)
       if options.ignore_case {
@@ -119,8 +129,8 @@ fn compile_matcher(
   for pattern in patterns {
     compiled.push(
       @bytere.compile(
-        bytes_as_string(@utf8.encode(pattern)),
-        extended=options.extended,
+        @bytere.argument(pattern),
+        extended=options.syntax is (Extended | Perl),
         grep_syntax=true,
         ignore_case=options.ignore_case,
       ).record_matcher(),
@@ -207,16 +217,48 @@ fn GrepOptions::align_to_size(self : GrepOptions, size : Int64) -> GrepOptions {
 }
 
 ///|
+async fn stdin_context(position : Ref[Int64]) -> @fs.File? {
+  match @async.platform {
+    Linux => {
+      for line in @fs.read_text("/proc/self/fdinfo/0").split("\n") {
+        if line.strip_prefix("pos:") is Some(value) {
+          position.val = @string.parse_int64(value.trim(), radix=10)
+          return Some(@fs.open("/proc/self/fd/0", mode=ReadOnly))
+        }
+      }
+      fail("missing standard input position")
+    }
+    // Darwin duplicates the descriptor. Track bytes consumed across '-' operands.
+    MacOS => Some(@fs.open("/dev/fd/0", mode=ReadOnly))
+    _ => None
+  }
+}
+
+///|
 async fn process_source(
   path : String,
   matcher : Matcher,
   options : GrepOptions,
   prefix_filename : Bool,
   previous_group : Ref[Bool],
+  stdin_position : Ref[Int64],
 ) -> Bool {
   if path == "-" {
+    let kind = if options.max_count is Some(_) {
+      Some(@terminal.descriptor_kind(0)) catch {
+        _ => None
+      }
+    } else {
+      None
+    }
     let preserve_offset = options.max_count is Some(_) &&
-      (@terminal.descriptor_kind(0) catch { _ => Regular }) is Regular
+      kind is (Some(Regular) | None)
+    let context = if kind is Some(Regular) && options.after_context > 0 {
+      stdin_context(stdin_position)
+    } else {
+      None
+    }
+    defer (if context is Some(file) { file.close() })
     let options = if options.tab_width != 0 &&
       (@terminal.regular_stdin_size() catch { _ => None }) is Some(size) {
       options.align_to_size(size)
@@ -230,6 +272,7 @@ async fn process_source(
       options,
       prefix_filename,
       preserve_offset~,
+      context?=context.map(file => (file, stdin_position)),
       previous_group~,
     )
   } else {
@@ -259,13 +302,31 @@ pub async fn run_main() -> Unit {
     return
   }
   let specs = option_specs()
-  let parsed = @cli.parse(context_args(args, specs), specs) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("grep: \{message}: '\{option}'\n")
+  let parsed = @args.parse(context_args(args, specs), specs) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("grep", error))
       @env.exit(2)
       return
     }
   }
+  let mut syntax : Syntax? = None
+  for
+    (name, kind) in [
+      ("basic-regexp", Basic),
+      ("extended-regexp", Extended),
+      ("fixed-strings", FixedStrings),
+      ("perl-regexp", Perl),
+    ] {
+    if parsed.contains(name) {
+      if syntax is Some(_) {
+        @stdio.stderr.text.write("grep: conflicting matchers specified\n")
+        @env.exit(2)
+        return
+      }
+      syntax = Some(kind)
+    }
+  }
+  let syntax = syntax.unwrap_or(Basic)
   let mut color = false
   let mut color_help = false
   for value in parsed.occurrences.get("color").unwrap_or([]) {
@@ -285,19 +346,12 @@ pub async fn run_main() -> Unit {
     let mut before : Int32? = None
     let mut after : Int32? = None
     let mut both = DEFAULT_BEFORE_CONTEXT
-    let positions : Map[String, Int32] = Map([])
-    for name in parsed.order {
-      if name == "context" ||
-        name == "before-context" ||
-        name == "after-context" {
-        let index = positions.get(name).unwrap_or(0)
-        let size = parse_context(parsed.occurrences[name][index].unwrap())
-        positions[name] = index + 1
-        match name {
-          "before-context" => before = Some(size)
-          "after-context" => after = Some(size)
-          _ => both = size
-        }
+    for (name, value) in parsed.ordered_options() {
+      match name {
+        "before-context" => before = Some(parse_context(value.unwrap()))
+        "after-context" => after = Some(parse_context(value.unwrap()))
+        "context" => both = parse_context(value.unwrap())
+        _ => ()
       }
     }
     let before = before.unwrap_or(both)
@@ -367,36 +421,32 @@ pub async fn run_main() -> Unit {
   } else {
     (None, None)
   }
-  let quiet = parsed.contains("quiet")
-  let listed = if quiet {
-    None
+  let output : OutputMode = if parsed.contains("quiet") {
+    Quiet
   } else {
-    parsed.last_occurrence(["files-with-matches", "files-without-match"])
+    match
+      parsed.last_occurrence(["files-with-matches", "files-without-match"]) {
+      Some("files-with-matches") => MatchingFiles
+      Some(_) => NonmatchingFiles
+      None if parsed.contains("count") => Count
+      None => Lines
+    }
   }
   let options : GrepOptions = {
     colors,
-    fixed: parsed.last_occurrence([
-      "fixed-strings", "extended-regexp", "basic-regexp",
-    ]) ==
-    Some("fixed-strings"),
-    extended: parsed.last_occurrence([
-      "fixed-strings", "extended-regexp", "basic-regexp",
-    ]) ==
-    Some("extended-regexp"),
+    syntax,
+    output,
+    filename: match parsed.last_occurrence(["with-filename", "no-filename"]) {
+      Some("with-filename") => Always
+      Some(_) => Never
+      None => Auto
+    },
     only_matching: parsed.contains("only-matching"),
     ignore_case: parsed.last_occurrence(["ignore-case", "no-ignore-case"]) ==
     Some("ignore-case"),
     invert: parsed.contains("invert-match"),
     line_number: parsed.contains("line-number"),
     byte_offset: parsed.contains("byte-offset"),
-    count: !quiet && listed is None && parsed.contains("count"),
-    files_with_matches: listed == Some("files-with-matches"),
-    files_without_match: listed == Some("files-without-match"),
-    quiet,
-    force_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
-    Some("with-filename"),
-    no_filename: parsed.last_occurrence(["with-filename", "no-filename"]) ==
-    Some("no-filename"),
     whole_line: parsed.contains("line-regexp"),
     word: parsed.contains("word-regexp"),
     line_buffered: parsed.contains("line-buffered"),
@@ -453,7 +503,7 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  if max_count == Some(0UL) && !options.files_without_match {
+  if max_count == Some(0UL) && !(output is NonmatchingFiles) {
     @env.exit(1)
     return
   }
@@ -471,6 +521,24 @@ pub async fn run_main() -> Unit {
     }
     patterns.append(split_lines(text))
   }
+  if syntax is Perl {
+    if patterns.length() > 1 {
+      @stdio.stderr.text.write(
+        "grep: the -P option only supports a single pattern\n",
+      )
+      @env.exit(2)
+      return
+    }
+    if patterns is [pattern] {
+      patterns[0] = perl_pattern(pattern) catch {
+        GrepError(message) => {
+          @stdio.stderr.text.write("grep: \{message}\n")
+          @env.exit(2)
+          return
+        }
+      }
+    }
+  }
   let impossible = if patterns.is_empty() {
     !options.invert
   } else {
@@ -479,7 +547,7 @@ pub async fn run_main() -> Unit {
     !options.word &&
     patterns.iter().all(s => s.is_empty())
   }
-  if impossible && !options.files_without_match {
+  if impossible && !(output is NonmatchingFiles) {
     @env.exit(1)
     return
   }
@@ -513,12 +581,13 @@ pub async fn run_main() -> Unit {
     matcher,
     multiple: files.length() > 1,
     previous_group: Ref(false),
+    stdin_position: Ref(0L),
     matched: false,
     failed: false,
   }
   for operand in files {
     search.operand(operand, implicit~)
-    if search.matched && options.quiet {
+    if search.matched && output is Quiet {
       return
     }
   }

@@ -2,19 +2,19 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nUse --format with %n, %F, %s, %x/%X, %y/%Y, %z/%Z, %B and %%. Size uses the host's entry-size observation, including POSIX symbolic links. macOS directory sizes, raw mode, ownership, inode numbers and allocated blocks require additional metadata.\n"
+  "Usage: stat [-L] -c FORMAT FILE...\n  -c, --format VALUE  Print the selected fields and a newline.\n  -L, --dereference  Follow symbolic links.\n      --printf=FORMAT  Interpret escapes and omit the implicit newline.\n      --cached=MODE  Only the host default cache policy is available.\n  -f, --file-system  Requires filesystem statistics, unavailable on MoonX.\n  -t, --terse  Default terse output requires unavailable mode and identity metadata.\n  --help  Show command help.\n  --version  Show the package version.\n\nFormat fields:\n  %n  name            %F  file type        %s  size in bytes\n  %B  block size unit %%  literal percent\n  %x, %y, %z  access, modification and status change times\n  %X, %Y, %Z  the same times in seconds since the Unix epoch\nLinux with procfs also supports %i (inode), %d or %D (device) and %Hd or %Ld\n(major or minor device number). Use a width to pad fields, - for left alignment\nand 0 for zero padding. Size includes the link itself unless -L is used.\nmacOS directory sizes, raw mode, ownership and allocated blocks require additional metadata.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("format", short='c'),
-    @cli.flag("dereference", short='L'),
-    @cli.flag("help"),
-    @cli.flag("version"),
-    @cli.option("printf"),
-    @cli.option("cached"),
-    @cli.flag("file-system", short='f'),
-    @cli.flag("terse", short='t'),
+    @args.option("format", short='c'),
+    @args.flag("dereference", short='L'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.option("printf"),
+    @args.option("cached"),
+    @args.flag("file-system", short='f'),
+    @args.flag("terse", short='t'),
   ]
 }

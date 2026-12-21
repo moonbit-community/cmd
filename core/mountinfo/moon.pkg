@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/string",
+  "moonbitlang/core/path",
+  "moonbitlang/x/fs" @xfs,
+}
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"
+
+supported_targets = "wasm"

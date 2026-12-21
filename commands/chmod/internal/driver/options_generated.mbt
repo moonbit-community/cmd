@@ -2,26 +2,27 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE can be octal or a symbolic assignment.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n"
+  "Usage: chmod [OPTION]... MODE FILE...\n       chmod [OPTION]... --reference=RFILE FILE...\nChange file permissions. MODE accepts octal values and fixed symbolic assignments such as =640,u+x.\n  -R, --recursive        change directories and their contents\n  -f, --silent, --quiet  suppress most error messages\n  -v, --verbose          report processed entries\n      --preserve-root    refuse to recurse on the filesystem root\n      --no-preserve-root allow normal handling of the filesystem root (default)\n  -H                    traverse directory symlinks given as operands\n  -L                    traverse all directory symlinks\n  -P                    never traverse directory symlinks\n      --dereference     change the target of each symbolic link\n  -h, --no-dereference  operate on the symbolic link itself\n      --help      display this help and exit\n      --version   display version and exit\nReading existing permission bits and changing Windows permissions are unavailable.\n  -c, --changes  Requires access to the original permission bits.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("operand-links", short='H').with_spellings(["-H"]),
-    @cli.flag("logical", short='L').with_spellings(["-L"]),
-    @cli.flag("physical", short='P').with_spellings(["-P"]),
-    @cli.flag("dereference").with_spellings(["--dereference"]),
-    @cli.flag("recursive", short='R'),
-    @cli.flag("no-dereference", short='h').with_spellings([
+    @args.flag("operand-links", short='H').with_spellings(["-H"]),
+    @args.flag("logical", short='L').with_spellings(["-L"]),
+    @args.flag("physical", short='P').with_spellings(["-P"]),
+    @args.flag("dereference").with_spellings(["--dereference"]),
+    @args.flag("recursive", short='R'),
+    @args.flag("no-dereference", short='h').with_spellings([
       "-h", "--no-dereference",
     ]),
-    @cli.flag("no-preserve-root"),
-    @cli.flag("preserve-root"),
-    @cli.flag("silent", short='f').with_spellings(["-f", "--silent", "--quiet"]),
-    @cli.option("reference"),
-    @cli.flag("verbose", short='v'),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("no-preserve-root"),
+    @args.flag("preserve-root"),
+    @args.flag("silent", short='f').with_spellings(["-f", "--silent", "--quiet"]),
+    @args.option("reference"),
+    @args.flag("verbose", short='v'),
+    @args.flag("help"),
+    @args.flag("version"),
+    @args.flag("changes", short='c'),
   ]
 }

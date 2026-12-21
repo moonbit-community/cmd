@@ -1,31 +1,40 @@
 ///|
-fn output_line(args : ArrayView[String]) -> String {
-  if args.is_empty() {
-    "y\n"
+fn output_block(args : ArrayView[String]) -> Bytes {
+  let line = if args.is_empty() {
+    b"y\n"
   } else {
-    args.join(" ") + "\n"
+    @utf8.encode(args.join(" ") + "\n")
   }
+  line.repeat((8192 / line.length()).max(1))
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("yes \{MODULE_VERSION}\n")
-    return
+  let (flags, operands) = @args.parse_gnu_flags(
+    @env.args()[1:],
+    option_specs(),
+    posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
+    stop=["help", "version"],
+  ) catch {
+    Failure(message) => {
+      @stdio.stderr.text.write(
+        "yes: \{message}\nTry 'yes --help' for more information.\n",
+      )
+      @env.exit(1)
+      return
+    }
   }
-  let args = @env.args()[1:]
-  if args.length() == 1 && args[0] == "--help" {
+  if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
   }
-  if args.length() == 1 && args[0] == "--version" {
+  if flags.contains("version") {
     @stdio.stdout.text.write("yes \{MODULE_VERSION}\n")
     return
   }
-  let line = output_line(args)
+  let block = output_block(operands)
   for ;; {
-    @stdio.stdout.text.write(line) catch {
+    @stdio.stdout.write(block) catch {
       // A closed downstream pipe ends the producer.
       _ => return
     }

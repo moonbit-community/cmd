@@ -2,6 +2,25 @@
   "schema": 2,
   "cases": [
     {
+      "id": "groups-invalid-before-help",
+      "command": "groups",
+      "args": [
+        "--missing",
+        "--help"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stderr_text": "groups: unrecognized option '--missing'\nTry 'groups --help' for more information.\n",
+      "expected_stdout_text": ""
+    },
+    {
       "id": "groups-extra-operand",
       "command": "groups",
       "args": [

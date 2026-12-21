@@ -100,14 +100,13 @@
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "      --version   Print the package version."
       ]
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "terminal",
         "help",

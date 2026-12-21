@@ -2,6 +2,36 @@
   "schema": 2,
   "cases": [
     {
+      "id": "sleep-short-help-lists-both-spellings",
+      "command": "sleep",
+      "args": [
+        "-h"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "Usage: sleep NUMBER[SUFFIX]...\n  -h, --help      display this help and exit\n      --version   display version and exit\n\nPause for NUMBER seconds, like sleep(1). NUMBER may be fractional.\nSUFFIX may be 's' (seconds, default), 'm' (minutes), 'h' (hours), or\n'd' (days). With multiple arguments, sleep for their sum.\nThe total is rounded up to milliseconds and capped at 2147483647 ms.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "sleep-misspelled-version-suggests-help",
+      "command": "sleep",
+      "args": [
+        "--versoin"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": "sleep: invalid time interval: '--versoin'\nTry 'sleep --help' for more information.\n"
+    },
+    {
       "id": "phase3-sleep-zero",
       "command": "sleep",
       "args": [
@@ -49,7 +79,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "sleep 0.2.6\n",
+      "expected_stdout_text": "sleep 0.2.8\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-text-line-736",
@@ -72,7 +102,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: sleep NUMBER[SUFFIX]...\n      --help      display this help and exit\n      --version   display version and exit\n\nPause for NUMBER seconds, like sleep(1). NUMBER may be fractional.\nSUFFIX may be 's' (seconds, default), 'm' (minutes), 'h' (hours), or\n'd' (days). With multiple arguments, sleep for their sum.\nThe total is rounded up to milliseconds and capped at 2147483647 ms.\n",
+      "expected_stdout_text": "Usage: sleep NUMBER[SUFFIX]...\n  -h, --help      display this help and exit\n      --version   display version and exit\n\nPause for NUMBER seconds, like sleep(1). NUMBER may be fractional.\nSUFFIX may be 's' (seconds, default), 'm' (minutes), 'h' (hours), or\n'd' (days). With multiple arguments, sleep for their sum.\nThe total is rounded up to milliseconds and capped at 2147483647 ms.\n",
       "expected_stderr_text": "",
       "aliases": [
         "release-metadata-sleep-help",

@@ -13,14 +13,12 @@ async fn natural_key_overlap(left : String, right : String) -> Json {
   guard @fs.file_size(left) <= 4194304L && @fs.file_size(right) <= 4194304L else {
     fail("natural key-set observation exceeds4MiB bound")
   }
-  let a = @fs.read_file(left)
-    .text()
+  let a = @fs.read_text(left)
     .split("\n")
     .filter(line => !line.is_empty())
     .map(line => line.to_owned())
     .to_array()
-  let b = @fs.read_file(right)
-    .text()
+  let b = @fs.read_text(right)
     .split("\n")
     .filter(line => !line.is_empty())
     .map(line => line.to_owned())
@@ -73,7 +71,7 @@ async fn prepare_natural_pair(
     .dirname()
     .join(Path("natural-" + other.sha256 + ".bin"))
     .to_string()
-  assert_eq(benchmark_file_sha256(secondary), other.sha256)
+  assert_eq(@harness.sha256_file(secondary), other.sha256)
   let parent = @path.Path(root).dirname().to_string()
   let prefix = parent +
     "/" +
@@ -157,10 +155,10 @@ async fn prepare_natural_pair(
     "input_transport": "distinct-named-files",
     "same_file_identity": false,
     "transformation": "fixed native cut and bytewise sort outside timing; complete originals retained",
-    "primary_sha256": benchmark_file_sha256(prepared.source),
+    "primary_sha256": @harness.sha256_file(prepared.source),
     "secondary_sha256": other.sha256,
-    "left_sha256": benchmark_file_sha256(root + "/left"),
-    "right_sha256": benchmark_file_sha256(root + "/right"),
+    "left_sha256": @harness.sha256_file(root + "/left"),
+    "right_sha256": @harness.sha256_file(root + "/right"),
     "key_overlap": overlap,
   })
 }

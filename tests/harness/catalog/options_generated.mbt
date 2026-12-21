@@ -3,36 +3,49 @@
 ///|
 fn command_options(name : String) -> Array[String] {
   match name {
-    "awk" => ["field-separator", "assign", "file", "source", "csv"]
-    "base32" => ["decode", "ignore-garbage", "wrap"]
-    "base64" => ["decode", "ignore-garbage", "wrap"]
-    "basename" => ["multiple", "suffix", "zero"]
+    "awk" =>
+      [
+        "field-separator", "assign", "file", "exec", "include", "source", "characters-as-bytes",
+        "re-interval", "sandbox", "csv", "awk-option", "help", "version",
+      ]
+    "base32" => ["decode", "ignore-garbage", "wrap", "help", "version"]
+    "base64" => ["decode", "ignore-garbage", "wrap", "help", "version"]
+    "basename" => ["multiple", "suffix", "zero", "help", "version"]
     "cat" =>
       [
         "number", "number-nonblank", "show-all", "show-ends", "show-nonprinting",
-        "show-tabs", "squeeze-blank", "unbuffered",
+        "show-tabs", "squeeze-blank", "unbuffered", "help", "version",
       ]
     "chmod" =>
       [
         "recursive", "silent", "reference", "verbose", "symbolic-assignment", "preserve-root",
         "no-preserve-root", "operand-links", "logical", "physical", "dereference",
-        "no-dereference",
+        "no-dereference", "help", "version",
       ]
     "cksum" =>
       [
         "algorithm", "length", "debug", "base64", "raw", "untagged", "tag", "binary",
         "text", "zero", "check", "ignore-missing", "quiet", "status", "strict", "warn",
+        "help", "version",
       ]
-    "clear" => ["terminal", "keep-scrollback", "curses-version"]
-    "cmp" => ["bytes", "ignore-initial", "silent", "verbose", "print-bytes"]
+    "clear" =>
+      ["terminal", "keep-scrollback", "curses-version", "help", "version"]
+    "cmp" =>
+      [
+        "bytes", "ignore-initial", "silent", "verbose", "print-bytes", "help", "version",
+      ]
     "column" =>
       [
-        "table", "separator", "output-separator", "output-width", "fillrows", "version",
+        "table", "separator", "output-separator", "output-width", "fillrows", "json",
+        "table-name", "table-column", "table-columns", "table-noheadings", "table-columns-limit",
+        "table-hide", "table-right", "table-order", "table-truncate", "table-noextreme",
+        "table-wrap", "table-maxout", "tree", "tree-id", "tree-parent", "table-header-repeat",
+        "keep-empty-lines", "upstream-version", "version", "help",
       ]
     "comm" =>
       [
         "1", "2", "3", "check-order", "nocheck-order", "help", "output-delimiter",
-        "total", "zero-terminated",
+        "total", "zero-terminated", "version",
       ]
     "cp" =>
       [
@@ -40,12 +53,14 @@ fn command_options(name : String) -> Array[String] {
         "recursive", "verbose", "interactive", "update", "update-mode", "backup",
         "backup-control", "suffix", "dereference-command-line", "dereference", "no-dereference",
         "remove-destination", "target-directory", "strip-trailing-slashes", "preserve-attributes",
-        "default-context", "context",
+        "default-context", "context", "attributes-only", "copy-contents", "debug",
+        "keep-directory-symlink", "one-file-system", "parents", "symbolic-link",
+        "sparse", "reflink", "help", "version",
       ]
     "csplit" =>
       [
         "elide-empty-files", "prefix", "quiet", "silent", "keep-files", "digits",
-        "suffix-format", "suppress-matched",
+        "suffix-format", "suppress-matched", "help", "version",
       ]
     "curl" =>
       [
@@ -63,18 +78,18 @@ fn command_options(name : String) -> Array[String] {
         "include", "no-include", "no-show-headers", "dump-header", "output-dir",
         "create-dirs", "no-create-dirs", "skip-existing", "no-skip-existing", "no-clobber",
         "clobber", "max-filesize", "ignore-content-length", "no-ignore-content-length",
-        "etag-compare", "etag-save",
+        "etag-compare", "etag-save", "help", "version",
       ]
     "cut" =>
       [
         "bytes", "characters", "complement", "delimiter", "fields", "only-delimited",
         "output-delimiter", "zero-terminated", "no-partial", "blank-fields", "whitespace-delimited",
-        "blank-runs",
+        "blank-runs", "help", "version",
       ]
     "date" =>
       [
         "utc", "date", "iso-8601", "rfc-email", "version", "reference", "rfc-3339",
-        "file",
+        "file", "help",
       ]
     "df" => ["output", "help", "version"]
     "diff" =>
@@ -90,9 +105,9 @@ fn command_options(name : String) -> Array[String] {
         "show-function-line", "ifdef", "line-format", "old-line-format", "new-line-format",
         "unchanged-line-format", "old-group-format", "new-group-format", "changed-group-format",
         "unchanged-group-format", "speed-large-files", "color", "palette", "paginate",
-        "no-dereference",
+        "no-dereference", "help", "version",
       ]
-    "dirname" => ["zero"]
+    "dirname" => ["zero", "help", "version"]
     "du" =>
       [
         "bytes", "apparent-size", "block-size", "kilobytes", "all", "summarize",
@@ -108,26 +123,31 @@ fn command_options(name : String) -> Array[String] {
       [
         "chdir", "ignore-environment", "null", "split-string", "unset", "help", "version",
       ]
-    "expand" => ["initial", "tabs"]
-    "expr" => ["expression-language"]
+    "expand" => ["initial", "tabs", "help", "version"]
+    "expr" => ["expression-language", "help", "version"]
     "false" => ["help", "version"]
     "find" =>
       [
         "expression-language", "amin", "atime", "cmin", "ctime", "mmin", "anewer",
         "cnewer", "newerXY", "used", "readable", "writable", "executable", "xtype",
-        "iname", "ipath", "printf", "quit",
+        "samefile", "iname", "ipath", "printf", "quit", "files0-from", "fprint",
+        "fprint0", "fprintf", "physical", "arguments", "logical", "follow", "noleaf",
+        "ignore-readdir-race", "noignore-readdir-race", "warn", "nowarn", "daystart",
+        "ok", "execdir", "okdir", "regex", "iregex", "regextype", "optimization",
+        "context", "debug", "lname", "ilname", "inum", "fstype", "xdev", "help",
+        "version",
       ]
     "fmt" =>
       [
         "width", "goal", "split-only", "uniform-spacing", "crown-margin", "tagged-paragraph",
-        "prefix",
+        "prefix", "help", "version",
       ]
-    "fold" => ["bytes", "characters", "spaces", "width", "version"]
+    "fold" => ["bytes", "characters", "spaces", "width", "version", "help"]
     "free" =>
       [
         "bytes", "kilo", "mega", "giga", "tera", "peta", "kibi", "mebi", "gibi",
         "tebi", "pebi", "human", "si", "lohi", "line", "total", "committed", "seconds",
-        "count", "wide", "procps-version",
+        "count", "wide", "procps-version", "help", "version",
       ]
     "grep" =>
       [
@@ -139,43 +159,50 @@ fn command_options(name : String) -> Array[String] {
         "without-match", "word-regexp", "max-count", "label", "null", "group-separator",
         "no-group-separator", "no-ignore-case", "directories", "devices", "exclude-dir",
         "exclude-from", "line-buffered", "binary", "initial-tab", "numeric-context",
-        "recursive-short-R", "color",
+        "recursive-short-R", "color", "help", "version",
       ]
-    "groups" => []
+    "groups" => ["help", "version"]
     "gunzip" =>
       [
         "stdout", "rsyncable", "synchronous", "force", "decompress", "ascii", "keep",
         "list", "license", "verbose", "test", "no-name", "quiet", "fast", "2", "3",
-        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive",
+        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive", "help",
+        "version",
       ]
     "gzip" =>
       [
         "stdout", "rsyncable", "synchronous", "force", "decompress", "ascii", "keep",
         "list", "license", "verbose", "test", "no-name", "quiet", "fast", "2", "3",
-        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive",
+        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive", "help",
+        "version",
       ]
-    "head" => ["bytes", "lines", "quiet", "verbose", "zero-terminated"]
+    "head" =>
+      [
+        "bytes", "lines", "quiet", "verbose", "zero-terminated", "help", "version",
+      ]
     "hexdump" =>
       [
         "one-byte-octal", "one-byte-char", "canonical", "two-bytes-decimal", "two-bytes-octal",
         "two-bytes-hex", "one-byte-hex", "length", "skip", "no-squeezing", "format",
-        "format-file", "color", "version",
+        "format-file", "color", "version", "help",
       ]
-    "hostname" => ["short"]
+    "hostname" => ["short", "help", "version"]
     "id" =>
       [
         "user", "group", "groups", "real", "name", "zero", "context", "compatibility",
+        "help", "version",
       ]
     "install" =>
       [
-        "backup", "backup-control", "suffix", "copy", "directory", "leading", "mode",
-        "target-directory", "no-target-directory", "verbose", "default-context",
+        "backup", "backup-control", "suffix", "copy", "compare", "debug", "group",
+        "owner", "preserve-timestamps", "strip", "strip-program", "directory", "leading",
+        "mode", "target-directory", "no-target-directory", "verbose", "default-context",
         "context", "preserve-context", "help", "version",
       ]
     "join" =>
       [
         "1", "2", "after", "empty", "only", "output", "t", "check-order", "nocheck-order",
-        "header", "help", "ignore-case", "zero-terminated", "join-field",
+        "header", "help", "ignore-case", "zero-terminated", "join-field", "version",
       ]
     "jq" =>
       [
@@ -183,15 +210,15 @@ fn command_options(name : String) -> Array[String] {
         "indent", "join-output", "logs", "null-input", "raw-input", "sort-keys",
         "slurp", "tab", "raw-output", "arg", "argjson", "stream", "stream-errors",
         "library-path", "ascii-output", "raw-output0", "args", "jsonargs", "rawfile",
-        "slurpfile", "binary", "unbuffered", "seq",
+        "slurpfile", "binary", "unbuffered", "seq", "help", "version",
       ]
-    "jqlog" => ["file", "help"]
-    "kill" => ["list"]
+    "jqlog" => ["file", "help", "version"]
+    "kill" => ["list", "help", "version"]
     "ln" =>
       [
         "force", "no-target-directory", "symbolic", "verbose", "interactive", "relative",
         "no-dereference-target", "target-directory", "backup", "backup-control",
-        "suffix",
+        "suffix", "help", "version",
       ]
     "ls" =>
       [
@@ -205,49 +232,58 @@ fn command_options(name : String) -> Array[String] {
         "omit-group", "numeric-uid-gid", "full-time", "no-group", "author", "inode",
         "size", "format", "zero", "group-directories-first", "context", "human-readable",
         "si", "kibibytes", "dired", "time-style", "block-size", "classify-when",
-        "hyperlink",
+        "hyperlink", "help", "version",
       ]
     "make" =>
       [
         "always-make", "directory", "file", "jobs", "keep-going", "just-print", "silent",
-        "what-if", "stop", "no-silent", "compatibility",
+        "what-if", "stop", "no-silent", "compatibility", "include-dir", "eval", "environment-overrides",
+        "ignore-errors", "question", "old-file", "print-directory", "no-print-directory",
+        "help", "version",
       ]
     "md5sum" =>
       [
         "binary", "check", "ignore-missing", "quiet", "status", "strict", "tag",
-        "text", "warn", "zero",
+        "text", "warn", "zero", "help", "version",
       ]
-    "mkdir" => ["mode", "parents", "verbose", "context", "default-context"]
-    "mktemp" => ["directory", "quiet", "suffix", "tmpdir", "dry-run"]
+    "mkdir" =>
+      [
+        "mode", "parents", "verbose", "context", "default-context", "help", "version",
+      ]
+    "mktemp" =>
+      ["directory", "quiet", "suffix", "tmpdir", "dry-run", "help", "version"]
     "mv" =>
       [
         "no-copy", "exchange", "force", "no-clobber", "no-target-directory", "verbose",
         "interactive", "update", "update-mode", "backup", "backup-control", "suffix",
-        "target-directory", "strip-trailing-slashes", "context", "debug",
+        "target-directory", "strip-trailing-slashes", "context", "debug", "help",
+        "version",
       ]
     "nl" =>
       [
         "body-numbering", "footer-numbering", "header-numbering", "line-increment",
         "join-blank-lines", "no-renumber", "number-format", "number-separator", "number-width",
-        "section-delimiter", "starting-line-number",
+        "section-delimiter", "starting-line-number", "help", "version",
       ]
-    "nproc" => ["all", "ignore"]
+    "nproc" => ["all", "ignore", "help", "version"]
     "od" =>
       [
         "address-radix", "skip-bytes", "read-bytes", "format", "endian", "width",
         "output-duplicates", "named", "octal-byte", "character", "decimal", "int",
-        "long", "octal", "signed", "hex", "strings", "traditional", "version",
+        "long", "octal", "signed", "hex", "strings", "traditional", "version", "help",
       ]
-    "paste" => ["delimiters", "help", "serial", "zero-terminated"]
+    "paste" => ["delimiters", "help", "serial", "zero-terminated", "version"]
     "patch" =>
       [
         "strip", "input", "output", "directory", "reverse", "dry-run", "quiet", "unified",
-        "context", "batch", "fuzz", "reject-file", "no-backup-if-mismatch", "version",
+        "context", "normal", "binary", "ignore-whitespace", "ifdef", "batch", "forward",
+        "force", "remove-empty-files", "fuzz", "reject-file", "reject-format", "no-backup-if-mismatch",
+        "version", "help",
       ]
-    "printenv" => ["null"]
-    "printf" => ["help"]
-    "ps" => ["pid", "format"]
-    "pwd" => ["logical", "physical"]
+    "printenv" => ["null", "help", "version"]
+    "printf" => ["help", "version"]
+    "ps" => ["pid", "format", "help", "version"]
+    "pwd" => ["logical", "physical", "help", "version"]
     "readlink" =>
       [
         "canonicalize", "canonicalize-existing", "canonicalize-missing", "zero",
@@ -257,9 +293,9 @@ fn command_options(name : String) -> Array[String] {
       [
         "canonicalize", "canonicalize-existing", "canonicalize-missing", "quiet",
         "relative-base", "relative-to", "strip", "no-symlinks", "zero", "logical",
-        "physical",
+        "physical", "help", "version",
       ]
-    "rev" => ["zero"]
+    "rev" => ["zero", "help", "version"]
     "rg" =>
       [
         "regexp", "file", "fixed-strings", "ignore-case", "smart-case", "word-regexp",
@@ -270,35 +306,38 @@ fn command_options(name : String) -> Array[String] {
         "type-list", "follow", "max-depth", "sort", "sortr", "multiline", "multiline-dotall",
         "crlf", "null", "null-data", "text", "binary", "encoding", "json", "color",
         "colors", "heading", "with-filename", "no-filename", "pre", "pre-glob", "no-config",
+        "help", "version",
       ]
     "rm" =>
       [
         "dir", "force", "interactive", "preserve-root", "no-preserve-root", "recursive",
-        "verbose", "prompt-each", "prompt-once", "one-file-system",
+        "verbose", "prompt-each", "prompt-once", "one-file-system", "help", "version",
       ]
-    "rmdir" => ["ignore-fail-on-non-empty", "parents", "verbose"]
+    "rmdir" =>
+      ["ignore-fail-on-non-empty", "parents", "verbose", "help", "version"]
     "sed" =>
       [
         "expression", "file", "extended-regexp", "quiet", "silent", "in-place", "follow-symlinks",
-        "unbuffered", "separate", "null-data", "line-length", "sandbox",
+        "unbuffered", "separate", "null-data", "line-length", "sandbox", "posix",
+        "debug", "help", "version",
       ]
-    "seq" => ["equal-width", "format", "separator", "version"]
-    "serve" => ["host", "port"]
-    "sh" => ["command", "stdin-script", "interactive"]
+    "seq" => ["equal-width", "format", "separator", "version", "help"]
+    "serve" => ["host", "port", "help", "version"]
+    "sh" => ["command", "stdin-script", "interactive", "help", "version"]
     "sha1sum" =>
       [
         "binary", "check", "ignore-missing", "quiet", "status", "strict", "tag",
-        "text", "warn", "zero",
+        "text", "warn", "zero", "help", "version",
       ]
     "sha256sum" =>
       [
         "binary", "check", "ignore-missing", "quiet", "status", "strict", "tag",
-        "text", "warn", "zero",
+        "text", "warn", "zero", "help", "version",
       ]
     "sha512sum" =>
       [
         "binary", "check", "ignore-missing", "quiet", "status", "strict", "tag",
-        "text", "warn", "zero",
+        "text", "warn", "zero", "help", "version",
       ]
     "sleep" => ["help", "version"]
     "sort" =>
@@ -308,13 +347,13 @@ fn command_options(name : String) -> Array[String] {
         "ignore-leading-blanks", "ignore-nonprinting", "key", "merge", "month-sort",
         "numeric-sort", "output", "random-sort", "random-source", "reverse", "sort",
         "stable", "temporary-directory", "unique", "version-sort", "zero-terminated",
-        "files0-from",
+        "files0-from", "help", "version",
       ]
     "split" =>
       [
         "bytes", "lines", "number", "line-bytes", "numeric-suffixes", "hex-suffixes",
         "suffix-length", "additional-suffix", "elide-empty-files", "filter", "separator",
-        "unbuffered", "verbose",
+        "unbuffered", "verbose", "help", "version",
       ]
     "stat" =>
       [
@@ -325,83 +364,104 @@ fn command_options(name : String) -> Array[String] {
       [
         "all", "bytes", "encoding", "unicode", "octal", "print-file-name", "radix",
         "output-separator", "version", "include-all-whitespace", "data", "target",
+        "help",
       ]
-    "tac" => ["before", "regex", "separator"]
+    "tac" => ["before", "regex", "separator", "help", "version"]
     "tail" =>
       [
-        "bytes", "follow", "follow-name", "lines", "quiet", "sleep-interval", "verbose",
-        "zero-terminated",
+        "quiet", "verbose", "follow-descriptor", "follow", "follow-name", "retry",
+        "max-unchanged-stats", "pid", "debug", "zero-terminated", "lines", "bytes",
+        "sleep-interval", "help", "version",
       ]
     "tar" =>
       [
-        "create", "list", "extract", "file", "gzip", "to-stdout", "help", "version",
-        "directory", "verbose", "recursion", "no-recursion", "full-time", "utc",
-        "numeric-owner", "keep-old-files", "skip-old-files", "strip-components",
-        "show-transformed-names", "index-file", "ignore-zeros", "blocking-factor",
-        "record-size", "starting-file", "same-order", "occurrence", "exclude", "exclude-vcs",
-        "exclude-backups", "wildcards", "no-wildcards", "anchored", "no-anchored",
-        "ignore-case", "no-ignore-case", "wildcards-match-slash", "no-wildcards-match-slash",
-        "block-number", "show-omitted-dirs", "add-file", "unquote", "no-unquote",
-        "quoting-style", "quote-chars", "no-quote-chars", "exclude-from", "sort",
-        "files-from", "null", "no-null", "verbatim-files-from", "no-verbatim-files-from",
-        "exclude-caches", "exclude-caches-under", "exclude-caches-all", "exclude-tag",
-        "exclude-tag-under", "exclude-tag-all",
+        "create", "list", "extract", "test-label", "label", "file", "gzip", "to-stdout",
+        "help", "version", "directory", "verbose", "recursion", "no-recursion", "hard-dereference",
+        "full-time", "utc", "numeric-owner", "keep-old-files", "skip-old-files",
+        "strip-components", "transform", "one-top-level", "show-transformed-names",
+        "index-file", "ignore-zeros", "blocking-factor", "record-size", "starting-file",
+        "same-order", "occurrence", "exclude", "exclude-vcs", "exclude-ignore", "exclude-ignore-recursive",
+        "exclude-vcs-ignores", "exclude-backups", "wildcards", "no-wildcards", "anchored",
+        "no-anchored", "ignore-case", "no-ignore-case", "wildcards-match-slash",
+        "no-wildcards-match-slash", "block-number", "show-omitted-dirs", "add-file",
+        "unquote", "no-unquote", "quoting-style", "quote-chars", "no-quote-chars",
+        "exclude-from", "sort", "files-from", "null", "no-null", "verbatim-files-from",
+        "no-verbatim-files-from", "exclude-caches", "exclude-caches-under", "exclude-caches-all",
+        "exclude-tag", "exclude-tag-under", "exclude-tag-all", "format", "posix",
+        "pax-option", "old-archive", "old-style", "owner", "group", "mode", "mtime",
+        "clamp-mtime", "auto-compress", "no-auto-compress", "ignore-failed-read",
+        "read-full-records", "force-local", "touch", "no-same-owner", "no-same-permissions",
+        "no-acls", "no-xattrs", "no-selinux", "usage", "warning",
       ]
-    "tee" => ["append", "output-error"]
+    "tee" => ["append", "output-error", "help", "version"]
     "test" =>
       [
         "expression-language", "file-kinds", "access-checks", "size", "timestamps",
-        "t",
+        "t", "help", "version",
       ]
-    "timeout" => ["duration"]
+    "timeout" => ["duration", "help", "version"]
     "touch" =>
       [
         "access-time", "date", "modification-time", "no-create", "reference", "stamp",
-        "time", "force", "no-dereference",
+        "time", "force", "no-dereference", "help", "version",
       ]
     "tput" =>
-      ["terminal", "batch", "curses-version", "verbose", "keep-scrollback"]
-    "tr" => ["complement", "delete", "squeeze-repeats", "truncate-set1"]
+      [
+        "terminal", "batch", "curses-version", "verbose", "keep-scrollback", "help",
+        "version",
+      ]
+    "tr" =>
+      [
+        "complement", "delete", "squeeze-repeats", "truncate-set1", "help", "version",
+      ]
     "tree" =>
       [
         "all", "dirs-only", "full-path", "level", "noreport", "json", "html", "title",
         "pattern", "ignore", "matchdirs", "ignore-case", "prune", "filelimit", "size",
         "human-readable", "si", "du", "color", "no-color", "sort", "mtime-sort",
         "ctime-sort", "version-sort", "unsorted", "reverse", "dirsfirst", "filesfirst",
-        "no-indent", "literal", "quote-name", "question-marks",
+        "no-indent", "literal", "quote-name", "question-marks", "xml", "output",
+        "ansi-lines", "ibm-lines", "charset", "metafirst", "nolinks", "hintro", "houtro",
+        "fromfile", "fromtabfile", "fflinks", "gitignore", "gitfile", "info", "infofile",
+        "date", "timefmt", "opt-toggle", "hyperlink", "scheme", "authority", "one-file-system",
+        "inodes", "device", "classify", "help", "version",
       ]
     "true" => ["help", "version"]
     "truncate" =>
       ["size", "no-create", "help", "version", "reference", "io-blocks"]
-    "tty" => ["silent"]
+    "tty" => ["silent", "help", "version"]
     "typst" =>
       [
         "input", "format", "root", "creation-timestamp", "pretty", "jobs", "in",
         "field", "one", "ignore-system-fonts", "ignore-embedded-fonts", "pages",
-        "ppi", "deps", "no-serve", "timings", "update", "completions",
+        "ppi", "deps", "no-serve", "timings", "update", "completions", "help", "version",
       ]
     "uname" =>
       [
         "kernel-name", "nodename", "kernel-release", "kernel-version", "operating-system",
+        "help", "version",
       ]
-    "unexpand" => ["all", "first-only", "tabs"]
+    "unexpand" => ["all", "first-only", "tabs", "help", "version"]
     "uniq" =>
       [
         "all-repeated", "check-chars", "count", "group", "ignore-case", "repeated",
-        "skip-chars", "skip-fields", "unique", "zero-terminated",
+        "skip-chars", "skip-fields", "unique", "zero-terminated", "help", "version",
       ]
-    "unlink" => []
+    "unlink" => ["help", "version"]
     "unzip" =>
       [
-        "names", "pipe", "test", "quiet", "never-overwrite", "directory", "help",
-        "version", "quieter", "ignore-case", "exclude", "junk-paths", "comment",
-        "list", "verbose",
+        "zipinfo", "names", "info-names", "info-short", "info-medium", "info-long",
+        "info-header", "info-totals", "info-time", "info-comment", "info-ignore-case",
+        "list", "verbose", "comment", "test", "pipe", "console", "text", "all-text",
+        "binary", "lowercase", "lowercase-all", "ignore-case", "exclude", "junk-paths",
+        "quiet", "quieter", "never-overwrite", "directory", "help", "extended-help",
+        "version",
       ]
-    "uptime" => ["pretty", "since"]
+    "uptime" => ["pretty", "since", "help", "version"]
     "wc" =>
       [
         "bytes", "chars", "files0-from", "lines", "max-line-length", "total", "words",
-        "debug",
+        "debug", "help", "version",
       ]
     "wget" =>
       [
@@ -413,35 +473,38 @@ fn command_options(name : String) -> Array[String] {
         "auth-no-challenge", "load-cookies", "save-cookies", "keep-session-cookies",
         "no-cookies", "local-encoding", "config", "no-config", "execute", "user-agent",
         "referer", "spider", "no-spider", "ignore-length", "no-ignore-length", "content-on-error",
-        "no-content-on-error",
+        "no-content-on-error", "help", "version",
       ]
-    "which" => ["all", "silent", "version"]
-    "whoami" => []
+    "which" => ["all", "silent", "version", "help"]
+    "whoami" => ["help", "version"]
     "xargs" =>
       [
         "max-args", "max-lines", "max-chars", "eof", "no-run-if-empty", "null", "delimiter",
         "replace", "verbose", "show-limits", "interactive", "arg-file", "exit", "process-slot-var",
-        "e", "i", "l", "open-tty",
+        "e", "i", "l", "open-tty", "help", "version",
       ]
     "xxd" =>
       [
         "autoskip", "bits", "cols", "ebcdic", "little", "group", "include", "len",
         "name", "offset", "plain", "reverse", "revert", "seek", "upper", "capitalize",
-        "decimal", "usage", "vim-version", "color",
+        "decimal", "usage", "vim-version", "color", "help", "version",
       ]
-    "yes" => []
+    "yes" => ["help", "version"]
     "zcat" =>
       [
         "stdout", "rsyncable", "synchronous", "force", "decompress", "ascii", "keep",
         "list", "license", "verbose", "test", "no-name", "quiet", "fast", "2", "3",
-        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive",
+        "4", "5", "6", "7", "8", "best", "bits", "name", "suffix", "recursive", "help",
+        "version",
       ]
     "zip" =>
       [
         "recursive", "quiet", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "help",
         "version", "test", "unzip-command", "junk-paths", "no-dir-entries", "names-stdin",
         "show-files", "must-match", "include", "exclude", "compression-method", "suffixes",
-        "no-extra",
+        "no-extra", "paths", "from-date", "before-date", "to-crlf", "from-crlf",
+        "entry-comments", "archive-comment", "force-descriptors", "verbose", "display-bytes",
+        "display-counts", "display-usize", "display-volume", "more-help",
       ]
     _ => abort("unregistered command option declaration")
   }

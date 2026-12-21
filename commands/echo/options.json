@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "echo",
-  "help": "Usage: echo [-n] [-e|-E] [STRING...]\n{{help:help:0}}\n{{help:version:0}}\nPOSIXLY_CORRECT enables escapes; only an initial -n permits option parsing.\nStandalone --help/--version retain the project metadata contract in that environment.\n",
+  "help": "Usage: echo [-n] [-e|-E] [STRING...]\nPrint the arguments separated by spaces, followed by a newline.\n\n{{help:n:0}}\n{{help:e:0}}\n{{help:E:0}}\n{{help:help:0}}\n{{help:version:0}}\nPOSIXLY_CORRECT enables escapes; only an initial -n permits option parsing.\nUse --help and --version alone. With other operands they are printed as text.\n",
   "catalog_options": [
     "enable-escapes",
     "disable-escapes",
@@ -19,7 +19,10 @@
       "description": "Omit the final newline.",
       "short": "n",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -n  Omit the final newline."
+      ]
     },
     {
       "name": "e",
@@ -30,7 +33,10 @@
       "description": "Enable backslash escapes.",
       "short": "e",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -e  Interpret backslash escapes."
+      ]
     },
     {
       "name": "E",
@@ -41,7 +47,10 @@
       "description": "Disable backslash escapes.",
       "short": "E",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -E  Disable backslash escapes."
+      ]
     },
     {
       "name": "help",

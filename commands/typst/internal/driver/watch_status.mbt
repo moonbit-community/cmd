@@ -1,11 +1,6 @@
 // Adapted for cli/typst from moonbitlang/typst.mbt; see README.md and NOTICE.
 // Modified for the private CLI/platform integration and Wasm package layout.
 
-// The status of the `watch` command (upstream `typst-cli/src/watch.rs`, its
-// `Status`). It is a file of its own because `compile_once` prints it on
-// every target, while `watch` itself only exists where files can be
-// watched (`watch.mbt`, `watch_unsupported.mbt`).
-
 ///|
 /// The status in which the watcher can be.
 priv enum Status {
@@ -21,7 +16,7 @@ priv enum Status {
 /// Clear the terminal and render the status message.
 async fn Status::print(self : Status, config : CompileConfig) -> Unit {
   let out = terminal_out()
-  if config.fullscreen {
+  if config.watch is Some({ fullscreen: true, .. }) {
     self.print_fullscreen(out, config)
   } else {
     self.print_message(out)

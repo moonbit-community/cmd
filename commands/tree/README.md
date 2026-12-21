@@ -1,17 +1,22 @@
 # tree
 
-Display directory trees as text, JSON or HTML through MoonX.
+Display a directory hierarchy or render a tree from a list of paths.
 
 ## Usage
 
 ```sh
-moonx cli/tree -L 2 .
+# Show two levels, with directories first
+moonx cli/tree -L 2 --dirsfirst .
 
-moonx cli/tree -J --noreport .
-moonx cli/tree --dirsfirst --sort=version .
+# Apply ignore files and write a JSON tree
+moonx cli/tree --gitignore -J --noreport src
+
+# Read a tab-indented hierarchy
+printf 'src\n\tmain.mbt\n' | moonx cli/tree --fromtabfile
 ```
 
-Walk directory entries with optional depth, pattern and pruning rules. Nested symbolic links appear as named leaves. An explicit link to a directory lists that directory.
+With no path, start at the current directory. Output is text by default. Use
+`-J` for JSON or `-X` for XML.
 
 ## Common options
 
@@ -28,21 +33,23 @@ Walk directory entries with optional depth, pattern and pruning rules. Nested sy
 | `-I VALUE`, `--ignore VALUE` | Exclude matching names and subtrees. |
 | `--prune` | Omit directories left empty by filtering. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--sort VALUE` | Sort by name, version, size, mtime, ctime or none. |
 | `--dirsfirst` | Group directories before files when sorting. |
-| `-i` | Omit branch indentation and compact JSON output. |
+| `-X` | Write XML with entry types, names and a summary. |
+| `-o VALUE` | Write the listing to FILE, replacing its contents. |
+| `--fromfile` | Read slash-separated paths from files or standard input (.). |
+| `--fromtabfile` | Read a listing indented by tabs. |
+| `--gitignore` | Apply .gitignore rules when visiting directories. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-- Name and version sorting use byte order. Size sorting starts with the largest entry, and time sorting starts with the oldest whole second. `-r` reverses the order within each group. `-U` preserves the host directory order.
-- Text output uses ASCII branches in the C locale and box drawing in UTF-8 locales. `-N`, `-q` and `-Q` control text filenames. `-i` omits branch guides in text output and writes compact JSON.
-- Sizes include the byte length of the symbolic link itself. Directory grouping and `-d` recognize links to directories. Link-target text and mode-based colors remain unavailable. Directory-size queries depend on the host.
-- Color must be selected explicitly when needed.
+- Use `--help` for usage. `-h` prints human-readable sizes. On macOS, omit
+  `-h`, `-s`, `--si`, `--du` and `--sort=size` when listing directories.
+- `--fromfile` accepts slash-separated paths. `--fromtabfile` uses leading tabs
+  for nesting.
+- Device and inode fields and `-x` require Linux procfs. Some ownership and
+  permission fields are unavailable.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#tree-rules-and-metadata).

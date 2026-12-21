@@ -1,16 +1,19 @@
 # unexpand
 
-Replace spaces with tabs through MoonX.
+Replace runs of blanks with tabs where they reach a tab stop.
 
 ## Usage
 
 ```sh
+# Convert indentation
 moonx cli/unexpand input.txt
 
-moonx cli/unexpand -a -t 4 input.txt
+# Convert blanks throughout each line at four-column stops
+printf 'a   b\n' | moonx cli/unexpand -a -t 4
 ```
 
-Convert leading blanks by default; -a also converts later blanks. The default tab interval is eight columns.
+By default, convert leading blanks at eight-column intervals. Use `-a` to
+convert blanks later in the line as well. Read files or standard input.
 
 ## Common options
 
@@ -23,14 +26,14 @@ Convert leading blanks by default; -a also converts later blanks. The default ta
 | `--first-only` | Convert leading blanks only, overriding -a and -t. |
 | `-t VALUE`, `--tabs VALUE` | Select ascending stops; implies --all. Final /N or +N extends stops. Default: `8`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- With `-t '4,10,/8'` the first stop after column 10 is 16. With `-t '4,10,+8'` it is 18.
-- UTF-8 locales use Unicode display cells to locate tab stops. The C locale uses byte-oriented column positions.
+- A run of blanks can span input files. UTF-8 locales count display cells and
+  the `C` locale counts bytes.
+- After column 10, `-t '4,10,/8'` selects column 16 and `-t '4,10,+8'` selects
+  column 18.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

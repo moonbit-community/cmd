@@ -1,11 +1,21 @@
 ///|
+fn usage_error(message : String) -> @terminal.TerminalError {
+  @terminal.TerminalError(
+    2,
+    message + "\nTry 'tty --help' for more information.",
+  )
+}
+
+///|
 async fn run() -> Unit {
-  let (flags, operands) = @cli.parse_gnu_flags(
+  let (flags, operands) = @args.parse_gnu_flags(
     @env.args()[1:],
     option_specs(),
     posix=@env.get_env_var("POSIXLY_CORRECT") is Some(_),
     stop=["help", "version"],
-  )
+  ) catch {
+    Failure(message) => raise usage_error(message)
+  }
   if flags.contains("help") {
     @stdio.stdout.text.write(metadata_help())
     return
@@ -15,7 +25,7 @@ async fn run() -> Unit {
     return
   }
   if operands is [operand, ..] {
-    raise Failure::Failure("extra operand " + @quoting.locale_word(operand))
+    raise usage_error("extra operand " + @quoting.locale_word(operand))
   }
   @terminal.require_redirected(0) catch {
     @terminal.TerminalError(_, _) as error => raise error
@@ -35,12 +45,6 @@ pub async fn run_main() -> Unit {
         @stdio.stderr.text.write("tty: \{message}\n")
       }
       @env.exit(code)
-    }
-    Failure::Failure(message) => {
-      @stdio.stderr.text.write(
-        "tty: \{message}\nTry 'tty --help' for more information.\n",
-      )
-      @env.exit(2)
     }
     error => {
       let message = match @stream.transport_cause(error) {

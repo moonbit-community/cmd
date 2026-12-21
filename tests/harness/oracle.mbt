@@ -1,5 +1,5 @@
 ///|
-#derive(FromJson, ToJson)
+#derive(FromJson, ToJson, Eq)
 pub(all) struct OracleSource {
   project : String
   version : String
@@ -19,6 +19,7 @@ pub(all) struct OracleProfile {
   versions_sha256 : String
   dockerfile_sha256 : String
   versions_script_sha256 : String
+  entrypoint_sha256 : String
   sources : Array[OracleSource]
 }
 
@@ -43,8 +44,7 @@ pub fn parse_oracle_options(
   args : ArrayView[String],
 ) -> OracleOptions raise Failure {
   let arguments : Array[String] = []
-  let mut profile_path = "tests/fixtures/oracle/profile.json"
-  let mut profile_seen = false
+  let mut profile_path = None
   let mut seal_digest : String? = None
   let mut index = 0
   while index < args.length() {
@@ -56,9 +56,8 @@ pub fn parse_oracle_options(
         fail(flag + " requires a value")
       }
       if flag == "--oracle-profile" {
-        guard !profile_seen else { fail("duplicate --oracle-profile") }
-        profile_seen = true
-        profile_path = value
+        guard profile_path is None else { fail("duplicate --oracle-profile") }
+        profile_path = Some(value)
       } else {
         guard seal_digest is None && valid_image_digest(value) else {
           fail("--seal-oracle requires one sha256 image ID")
@@ -74,7 +73,11 @@ pub fn parse_oracle_options(
   guard seal_digest is None || arguments.is_empty() else {
     fail("--seal-oracle cannot be combined with execution options")
   }
-  { arguments, profile_path, seal_digest, }
+  {
+    arguments,
+    profile_path: profile_path.unwrap_or("tests/fixtures/oracle/profile.json"),
+    seal_digest,
+  }
 }
 
 ///|
@@ -91,7 +94,8 @@ pub fn oracle_profile_binding_errors(
     profile.image != expected.image ||
     profile.base_image_digest != expected.base_image_digest ||
     profile.dockerfile_sha256 != expected.dockerfile_sha256 ||
-    profile.versions_script_sha256 != expected.versions_script_sha256 {
+    profile.versions_script_sha256 != expected.versions_script_sha256 ||
+    profile.entrypoint_sha256 != expected.entrypoint_sha256 {
     errors.push(
       "oracle profile override does not match the reviewed profile binding",
     )
@@ -143,7 +147,8 @@ pub fn oracle_profile_errors(profile : OracleProfile) -> Array[String] {
     errors.push("oracle version inventory and matching checksum required")
   }
   if !valid_sha256(profile.dockerfile_sha256) ||
-    !valid_sha256(profile.versions_script_sha256) {
+    !valid_sha256(profile.versions_script_sha256) ||
+    !valid_sha256(profile.entrypoint_sha256) {
     errors.push("oracle build recipe checksums required")
   }
   if profile.sources.is_empty() {
@@ -211,6 +216,7 @@ async fn verify_image_recipe(
     (path, expected) in [
       ("/usr/local/share/mooncmd-oracle/Dockerfile", profile.dockerfile_sha256),
       ("/usr/local/bin/versions.sh", profile.versions_script_sha256),
+      ("/usr/local/bin/entrypoint.sh", profile.entrypoint_sha256),
     ] {
     let observed = execute([
       "run", "--rm", "--entrypoint", "/bin/cat", digest, path,
@@ -224,25 +230,47 @@ async fn verify_image_recipe(
 }
 
 ///|
-pub fn check_oracle_identity(
+async fn read_reviewed_sources(
+  profile_path : String,
   profile : OracleProfile,
+) -> Array[OracleSource] {
+  let directory = @path.Path(profile_path).dirname().to_string()
+  let recipe = @fs.read_binary(directory + "/Dockerfile")
+  guard sha256_bytes(recipe) == profile.dockerfile_sha256 &&
+    file_digest(directory + "/versions.sh") == profile.versions_script_sha256 &&
+    file_digest(directory + "/entrypoint.sh") == profile.entrypoint_sha256 else {
+    fail("oracle build recipe checksum mismatch")
+  }
+  recipe_sources(@utf8.decode(recipe))
+}
+
+///|
+async fn observe_inventory(
+  image : String,
   digest : String,
-  inventory : String,
-) -> Array[String] {
-  let errors = oracle_profile_errors(profile)
-  if digest != profile.image_digest {
-    errors.push("oracle image digest mismatch")
+  execute : async (Array[String]) -> RunResult,
+) -> String {
+  let inspected = execute(["image", "inspect", "--format={{.Id}}", image]) catch {
+    error => fail("oracle image inspect unavailable: \{error}")
   }
-  if inventory != profile.versions ||
-    sha256_text(inventory) != profile.versions_sha256 {
-    errors.push("oracle version inventory mismatch")
+  guard inspected.status == 0 else {
+    fail("oracle image inspect failed: " + @utf8.decode_lossy(inspected.stderr))
   }
-  errors
+  guard @utf8.decode(inspected.stdout).trim() == digest[:] else {
+    fail("oracle image digest mismatch")
+  }
+  let versions = execute(["run", "--rm", digest, "/usr/local/bin/versions.sh"]) catch {
+    error => fail("oracle inventory unavailable: \{error}")
+  }
+  guard versions.status == 0 && versions.stderr.is_empty() else {
+    fail("oracle inventory failed: " + @utf8.decode_lossy(versions.stderr))
+  }
+  @utf8.decode(versions.stdout)
 }
 
 ///|
 pub async fn read_oracle_profile(path : String) -> OracleProfile {
-  @json.from_json(@json.parse(@fs.read_file(path).text()))
+  @json.from_json(@json.parse(@fs.read_text(path)))
 }
 
 ///|
@@ -308,30 +336,11 @@ async fn seal_oracle_profile_with(
     let errors = oracle_profile_binding_errors(profile, expected)
     guard errors.is_empty() else { fail(errors.join("; ")) }
   }
-  let directory = @path.Path(profile_path).dirname().to_string()
-  guard file_digest(directory + "/Dockerfile") == profile.dockerfile_sha256 &&
-    file_digest(directory + "/versions.sh") == profile.versions_script_sha256 else {
-    fail("review build recipe checksums before sealing")
-  }
-  let inspected = execute([
-    "image", "inspect", "--format={{.Id}}", expected_digest,
-  ])
-  guard inspected.status == 0 &&
-    @utf8.decode(inspected.stdout).trim() == expected_digest[:] else {
-    fail("expected immutable oracle image is unavailable")
-  }
-  let observed = execute([
-    "run", "--rm", expected_digest, "/usr/local/bin/versions.sh",
-  ])
-  guard observed.status == 0 && observed.stderr.is_empty() else {
-    fail(
-      "oracle version inventory failed: " + @utf8.decode_lossy(observed.stderr),
-    )
-  }
-  let versions = @utf8.decode(observed.stdout)
+  let sources = read_reviewed_sources(profile_path, profile)
+  let versions = observe_inventory(expected_digest, expected_digest, execute)
   let profile_with_identity = {
     ..profile,
-    sources: recipe_sources(@fs.read_file(directory + "/Dockerfile").text()),
+    sources,
     image_digest: expected_digest,
     versions,
     versions_sha256: sha256_text(versions),
@@ -343,7 +352,7 @@ async fn seal_oracle_profile_with(
     guard errors.is_empty() else { fail(errors.join("; ")) }
   }
   verify_image_recipe(expected_digest, profile_with_identity, execute)
-  @fs.write_file(
+  @fs.write_text(
     profile_path,
     canonical_json(ToJson::to_json(profile_with_identity)) + "\n",
   )
@@ -386,50 +395,24 @@ async fn verify_oracle_image_with(
   let profile = read_oracle_profile(profile_path)
   let errors = oracle_profile_errors(profile)
   guard errors.is_empty() else { fail(errors.join("; ")) }
-  if expected_profile is Some(expected) {
-    let binding_errors = oracle_profile_binding_errors(
-      profile,
-      expected,
-      required_profile_ids~,
-    )
-    guard binding_errors.is_empty() else { fail(binding_errors.join("; ")) }
-  }
+  let binding_errors = oracle_profile_binding_errors(
+    profile,
+    expected_profile.unwrap_or(profile),
+    required_profile_ids~,
+  )
+  guard binding_errors.is_empty() else { fail(binding_errors.join("; ")) }
   guard image == profile.image || image == profile.image_digest else {
     fail("oracle image is not bound to the selected profile")
   }
-  let directory = @path.Path(profile_path).dirname().to_string()
-  guard file_digest(directory + "/Dockerfile") == profile.dockerfile_sha256 &&
-    file_digest(directory + "/versions.sh") == profile.versions_script_sha256 else {
-    fail("oracle build recipe checksum mismatch")
+  let sources = read_reviewed_sources(profile_path, profile)
+  guard sources == profile.sources else {
+    fail("oracle source inventory does not match the reviewed recipe")
   }
-  if expected_profile is Some(_) {
-    let sources = recipe_sources(
-      @fs.read_file(directory + "/Dockerfile").text(),
-    )
-    guard canonical_json(ToJson::to_json(sources)) ==
-      canonical_json(ToJson::to_json(profile.sources)) else {
-      fail("oracle source inventory does not match the reviewed recipe")
-    }
+  let digest = profile.image_digest
+  let inventory = observe_inventory(image, digest, execute)
+  guard inventory == profile.versions else {
+    fail("oracle version inventory mismatch")
   }
-  let inspected = execute(["image", "inspect", "--format={{.Id}}", image]) catch {
-    error => fail("oracle image inspect unavailable: \{error}")
-  }
-  guard inspected.status == 0 else {
-    fail("oracle image inspect failed: " + @utf8.decode(inspected.stderr))
-  }
-  let digest = @utf8.decode(inspected.stdout).trim().to_owned()
-  guard digest == profile.image_digest else {
-    fail("oracle image digest mismatch")
-  }
-  let versions = execute(["run", "--rm", digest, "/usr/local/bin/versions.sh"]) catch {
-    error => fail("oracle inventory unavailable: \{error}")
-  }
-  guard versions.status == 0 && versions.stderr.is_empty() else {
-    fail("oracle inventory failed: " + @utf8.decode(versions.stderr))
-  }
-  let inventory = @utf8.decode(versions.stdout)
-  let errors = check_oracle_identity(profile, digest, inventory)
-  guard errors.is_empty() else { fail(errors.join("; ")) }
   verify_image_recipe(digest, profile, execute)
   { image: digest, digest, versions: inventory, profile_id: profile.id, }
 }

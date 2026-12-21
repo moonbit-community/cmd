@@ -11,7 +11,7 @@ async fn copy_range(
   start : Int64,
   end : Int64,
   buffer : FixedArray[Byte],
-  writer : &@io.Writer,
+  writer : &@io.BinaryWriter,
 ) -> Unit {
   guard start >= 0L && end >= start && buffer.length() > 0 else {
     raise TemporaryError("invalid file extent or empty copy buffer")
@@ -19,9 +19,9 @@ async fn copy_range(
   let mut position = start
   while position < end {
     let length = (end - position).min(buffer.length().to_int64()).to_int()
-    let count = file.read_at(buffer, position~, len=length)
+    let count = file.at(position).read_into(buffer.mut_view(end=length))
     if count != length {
-      raise @io.ReaderClosed
+      raise @io.ReaderError::UnexpectedEof
     }
     writer.write(buffer.unsafe_reinterpret_as_bytes()[:count])
     position += count.to_int64()

@@ -128,3 +128,51 @@ test "find preserves GNU negative fractional carry and rejects time conversion o
   assert_eq(find_seconds_difference(-9223372036854775808L, 1L), None)
   assert_eq(find_seconds_difference(9223372036854775807L, -1L), None)
 }
+
+///|
+test "daystart uses the startup UTC offset and drops subseconds at the day boundary" {
+  for
+    (started, offset, next_midnight) in [
+      (0L, 0, 86400L),
+      (0L, 20700, 65700L),
+      (-1L, -18000, 18000L),
+      (86399L, 20700, 152100L),
+      (1710057660L, -14400, 1710129600L),
+      (1730620860L, -18000, 1730696400L),
+    ] {
+    let zone = @time.fixed_zone("test", offset)
+    let value = @time.unix(started, nanosecond=123456789, zone~)
+    let origin = daystart_origin(value)
+    assert_eq(origin.seconds, next_midnight)
+    assert_eq(origin.nanoseconds, 0)
+  }
+}
+
+///|
+test "daystart day and minute windows have open lower and closed upper endpoints" {
+  let start : @fsops.FileTimestamp = {
+    seconds: 43200L,
+    nanoseconds: 500000000,
+  }
+  let midnight = daystart_origin(@time.unix(start.seconds))
+  let since_yesterday = parse_time_test("0", start, 86400L)
+  let today = parse_time_test("0", midnight, 86400L)
+  let final_minute = parse_time_test("1", midnight, 60L)
+  let past_minute = parse_time_test("1", start, 60L)
+  for
+    (seconds, nanos, rolling, calendar, last_minute, recent) in [
+      (0L, 0, true, false, false, false),
+      (0L, 1, true, true, false, false),
+      (43200L, 0, true, true, false, true),
+      (86340L, 0, false, true, false, false),
+      (86340L, 1, false, true, true, false),
+      (86400L, 0, false, true, true, false),
+      (86400L, 1, false, false, false, false),
+    ] {
+    let stamp : @fsops.FileTimestamp = { seconds, nanoseconds: nanos, }
+    assert_eq(since_yesterday.matches(stamp), rolling)
+    assert_eq(today.matches(stamp), calendar)
+    assert_eq(final_minute.matches(stamp), last_minute)
+    assert_eq(past_minute.matches(stamp), recent)
+  }
+}

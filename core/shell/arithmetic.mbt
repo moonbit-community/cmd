@@ -281,7 +281,7 @@ fn arithmetic_variable(
   match context.env.get(name) {
     Some(value) => arithmetic_number(value)
     None =>
-      if context.nounset {
+      if context.options.contains(Nounset) {
         raise ShellError("\{name}: parameter not set")
       } else {
         0L

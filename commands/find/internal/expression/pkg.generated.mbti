@@ -2,12 +2,16 @@
 package "cli/find/internal/expression"
 
 import {
+  "cli/core/bytere",
   "cli/core/fsops",
   "cli/core/fswalk",
+  "cli/core/mountinfo",
+  "moonbitlang/core/set",
+  "moonbitlang/x/fs",
 }
 
 // Values
-pub fn parse_format(String) -> Array[FormatPart] raise ParseError
+pub fn looks_like_expression(String, leading~ : Bool) -> Bool
 
 pub fn size_units(Int64, UInt64) -> UInt64
 
@@ -16,11 +20,14 @@ pub(all) suberror ParseError {
   ParseError(String)
 }
 
+pub(all) suberror UnknownType {
+  UnknownType(String, Byte)
+}
+
 // Types and methods
 pub(all) enum Action {
-  Print(Bool)
-  Format(Array[FormatPart])
-  Exec(Array[String], Int32?)
+  Write(Output, PrintStyle)
+  Exec(Array[String], ExecMode, in_dir~ : Bool)
   Delete
   Quit
 }
@@ -31,46 +38,147 @@ pub(all) enum Comparison {
   Greater
 }
 
+pub struct Diagnostics {
+  mut tree : Bool
+  mut rates : Bool
+  output : StringBuilder
+  // private fields
+}
+pub fn Diagnostics::enable(Self, StringView) -> Unit
+pub fn Diagnostics::new() -> Self
+pub fn Diagnostics::set_level(Self, StringView) -> Unit
+
+pub(all) enum ExecMode {
+  Each
+  Confirm
+  Batch(Int32)
+}
+
 pub(all) enum Expression {
+  Observed(Expression, Predicate)
   Always(Bool)
-  Name(@fswalk.Glob)
-  Path(@fswalk.Glob)
-  Kind(Char)
+  Name(@fswalk.Glob, rate~ : Float)
+  Path(@fswalk.Glob, rate~ : Float)
+  Regex(@bytere.WholeRegex, rate~ : Float)
+  Kind(@set.Set[Byte])
+  LinkName(LinkPattern, rate~ : Float)
   Empty
+  Inode(Comparison, UInt64)
+  Filesystem(String, rate~ : Float)
   Size(Comparison, UInt64, UInt64)
-  TimeAge(@fsops.TimestampKind, TimeTest)
-  Newer(@fsops.TimestampKind, @fsops.TimestampKind, String)
+  TimeAge(@fsops.TimestampKind, TimeTest, rate~ : Float)
+  Newer(@fsops.TimestampKind, @fsops.FileTimestamp, rate~ : Float)
   Used(TimeTest)
   Readable
   Writable
   Executable
-  XKind(Char)
+  SameFile(@fs.FileIdentity)
+  XKind(@set.Set[Byte])
   Action(Action)
   Prune
   Not(Expression)
   And(Expression, Expression)
   Or(Expression, Expression)
+  Comma(Expression, Expression)
 }
 pub fn Expression::contains_prune(Self) -> Bool
-pub fn Expression::optimize(Self) -> Self
+pub fn Expression::optimize(Self, Optimization, implicit_print? : Bool, trace? : Diagnostics?) -> Self
+pub fn Expression::requires_stat(Self, missing_kind~ : Bool) -> Bool
+pub fn Expression::success_rates(Self) -> String
+
+pub(all) enum FormatField {
+  PathPart(Char)
+  Depth
+  Kind(Bool)
+  LinkTarget
+  Inode
+  Device
+  Filesystem
+  Size
+  Timestamp(@fsops.TimestampKind, TimeFormat)
+  BirthTime(epoch~ : Bool)
+  SecurityContext
+}
 
 pub(all) enum FormatPart {
   Literal(Bytes)
-  Field(Char, Int32, Int32?, Bool, Bool, String)
+  Flush
+  Field(FormatField, width~ : Int32, precision~ : Int32?, left~ : Bool, zero~ : Bool, sign~ : String)
+}
+
+pub(all) enum LinkMode {
+  Physical
+  Arguments
+  Logical
+}
+pub fn LinkMode::follows(Self, Int32) -> Bool
+
+pub(all) enum LinkPattern {
+  Never
+  AnyTarget
+  NeedsText
+}
+
+#derive(Compare, Eq)
+pub(all) enum Optimization {
+  Traditional
+  Basic
+  TypeFirst
+  ByCost
+}
+pub fn Optimization::parse(StringView) -> Self raise ParseError
+
+pub(all) enum Output {
+  Stdout
+  Stderr
+  File(Int32)
 }
 
 pub(all) struct Parser {
+  mut dialect : @bytere.RegexDialect
+  mut warnings : WarningMode
+  warn : async (Bytes) -> Unit
+  mut ignore_race : Bool
+  optimization : Optimization
+  mut links : LinkMode
   tokens : Array[String]
+  roots : Array[String]
+  open_output : async (String) -> Output
+  read_identity : async (String, Bool) -> @fs.FileIdentity
+  filesystems : @mountinfo.Table
+  read_reference : async (@fsops.TimestampKind, String, Bool) -> @fsops.FileTimestamp
+  mut files_from : String?
+  path_exists : async (String) -> Bool
   now : @fsops.FileTimestamp
+  mut daystart : @fsops.FileTimestamp?
   mut pos : Int32
   mut min_depth : Int32
   mut max_depth : Int32
   mut depth_first : Bool
+  mut same_device : Bool
   mut explicit_depth : Bool
   actions : Array[Action]
 }
-pub fn Parser::parse_or(Self) -> Expression raise ParseError
-pub fn Parser::peek(Self) -> String?
+pub fn Parser::implicit_print(Self) -> Bool
+pub async fn Parser::parse(Self, trace? : Diagnostics?) -> Expression
+
+pub struct Predicate {
+  // private fields
+}
+pub fn Predicate::record(Self, Bool) -> Unit
+
+pub(all) enum PrintStyle {
+  Path(zero~ : Bool)
+  Formatted(Array[FormatPart])
+}
+
+pub(all) enum TimeFormat {
+  Ctime
+  Epoch
+  Calendar(String, fraction~ : Bool)
+  ZoneName
+  LiteralBytes(Bytes)
+}
 
 pub(all) struct TimeTest {
   comparison : Comparison
@@ -79,6 +187,12 @@ pub(all) struct TimeTest {
 }
 pub fn TimeTest::matches(Self, @fsops.FileTimestamp) -> Bool
 pub fn TimeTest::matches_used(Self, @fsops.FileTimestamp, @fsops.FileTimestamp) -> Bool raise ParseError
+
+pub(all) enum WarningMode {
+  Quiet
+  Warn
+  Posix
+}
 
 // Type aliases
 

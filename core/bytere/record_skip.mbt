@@ -36,10 +36,12 @@ fn RecordSkip::advance(
 ///|
 fn RecordDfa::skip_plan(self : RecordDfa, row : Int32) -> RecordSkip? {
   let id = row / self.representatives.length()
-  if self.skip_planned[id] {
-    return self.skip_plans[id]
+  match self.skip_plans[id] {
+    Ready(plan) => return Some(plan)
+    Disabled => return None
+    Uninitialized => ()
   }
-  self.skip_planned[id] = true
+  self.skip_plans[id] = Disabled
   if self.skip_budget == 0 {
     return None
   }
@@ -56,6 +58,6 @@ fn RecordDfa::skip_plan(self : RecordDfa, row : Int32) -> RecordSkip? {
     return None
   }
   let plan = RecordSkip::new(members)
-  self.skip_plans[id] = Some(plan)
+  self.skip_plans[id] = Ready(plan)
   Some(plan)
 }

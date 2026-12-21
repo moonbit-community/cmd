@@ -26,7 +26,7 @@ priv struct TrialRecord {
 
 ///|
 async fn write_json(path : String, value : Json) -> Unit {
-  @fs.write_file(path, value.stringify(indent=2) + "\n")
+  @fs.write_text(path, value.stringify(indent=2) + "\n")
 }
 
 ///|
@@ -35,13 +35,15 @@ async fn observe_profile(
   args : Array[String],
 ) -> ProfileObservation {
   try {
-    let output = @shell.Cmd(program, args).output(timeout_ms=10000)
+    let output = @async.with_timeout(10000, () => {
+      @process.run(program, args, stdout=Collect, stderr=Collect)
+    })
     {
       program,
       args,
-      status: Some(output.exit_code()),
-      stdout: output.stdout(),
-      stderr: output.stderr(),
+      status: Some(output.exit_code),
+      stdout: output.stdout_text(),
+      stderr: output.stderr_text(),
       error: None,
     }
   } catch {
@@ -59,7 +61,7 @@ async fn observe_profile(
 
 ///|
 async fn append_jsonl(path : String, value : Json) -> Unit {
-  @fs.write_file(
+  @fs.write_text(
     path,
     value.stringify() + "\n",
     create_mode=OpenOrCreate,
@@ -72,7 +74,7 @@ async fn main {
   let args = @env.args()[1:]
   if args.is_empty() || args.contains("--help") {
     println(
-      "Usage: benchmark panels|baseline|run|probe --wasm-root ABS --moonrun ABS --oracle-bin ABS --correctness-driver ABS --corpus-root ABS --report-dir FRESH [--baseline-wasm-root ABS] [--commands NAMES]\n       benchmark inventory [--manifest FILE] [--commands NAMES]\n       benchmark report --report-dir DIR\n       Default manifest: real.json (schema3). One data-driven genuine-corpus suite for every measured command. Independent local contracts run before timing. Panels require two windows of nine pairs; run retains105pairs. Only schema3 complete real-source workloads are supported.",
+      "Usage: benchmark panels|baseline|run|probe --wasm-root ABS --moonrun ABS --oracle-bin ABS --correctness-driver ABS --corpus-root ABS --report-dir FRESH [--baseline-wasm-root ABS] [--commands NAMES]\n       benchmark inventory [--manifest FILE] [--commands NAMES]\n       benchmark report --report-dir DIR\n       Default manifest: real.json (schema3). One data-driven genuine-corpus suite for every measured command. Independent local contracts run before timing. Panels require two windows of nine pairs; run retains 105 pairs. Only schema3 complete real-source workloads are supported.",
     )
     return
   }
@@ -97,32 +99,16 @@ async fn main {
   match args[0] {
     "panels" => if !run_panels(options) { @env.exit(1) }
     "inventory" =>
-      println(Json(functional_inventory(options)).stringify(indent=2))
-    "run" => {
-      require_frozen_timing_backend(options)
-      guard !options.contains("--probe-pairs") && !options.contains("--window") else {
-        fail(
-          "diagnostic sampling requires probe; run retains its full formal sampling",
-        )
-      }
-      if !run_functional(options, sample=true) {
+      println(Json(functional_inventory(options).rows).stringify(indent=2))
+    "run" | "baseline" | "probe" =>
+      if !run_functional(options, measurement(args[0], options)) {
         @env.exit(1)
       }
-    }
-    "baseline" => if !run_functional(options, sample=false) { @env.exit(1) }
-    "probe" => {
-      if !options.contains("--probe-pairs") {
-        options["--probe-pairs"] = "9"
-      }
-      if !run_functional(options, sample=true) {
-        @env.exit(1)
-      }
-    }
     "report" => {
       guard options.get("--report-dir") is Some(directory) else {
         fail("report requires --report-dir")
       }
-      println(@fs.read_file(directory + "/report.json").text())
+      println(@fs.read_text(directory + "/report.json"))
     }
     _ => fail("expected run, baseline, probe, panels, inventory or report")
   }

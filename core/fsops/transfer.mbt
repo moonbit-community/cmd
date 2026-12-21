@@ -17,7 +17,7 @@ pub async fn distinct_entries(source : String, destination : String) -> Bool {
   }
   // Case-folding and Unicode normalization can map different spellings to one
   // entry. Require both names in the parent before detaching a hard-link alias.
-  let names = @fs.readdir(src_parent, include_hidden=true)
+  let names = @fs.readdir(src_parent, include_hidden=true, sort=false)
   names.contains(src_name) && names.contains(dst_name)
 }
 
@@ -53,7 +53,7 @@ pub async fn transfer_destination_kind(
   let kind = kind_if_exists(path)
   if follow_directory_link && kind == Some(SymLink) {
     Some(@fs.kind(path)) catch {
-      @os_error.OSError(_) as error if error.is_ENOENT() => kind
+      @os_error.OsError(NotFound, ..) => kind
       error => raise error
     }
   } else {
@@ -110,7 +110,7 @@ pub async fn transfer_operands(
 pub fn strip_source_slashes(path : String) -> String {
   let windows = @platform.is_windows()
   let root_length = if windows {
-    @win32.Path(@platform.normalize_input_separators(path)).root().length()
+    @platform.windows_root(@platform.normalize_input_separators(path)).length()
   } else if path.has_prefix("/") {
     1
   } else {

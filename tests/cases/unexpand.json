@@ -2,6 +2,35 @@
   "schema": 2,
   "cases": [
     {
+      "id": "unexpand-continued-blanks",
+      "command": "unexpand",
+      "args": [
+        "-a",
+        "left",
+        "right"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "left",
+          "content_text": "12345 "
+        },
+        {
+          "path": "right",
+          "content_text": "  X"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "expected_stdout_text": "12345\tX",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "unexpand-width-c-tab-stops",
       "command": "unexpand",
       "args": [
@@ -173,7 +202,7 @@
         "version"
       ],
       "source_version": "workspace cli/unexpand@0.1.5 metadata contract",
-      "expected_stdout_text": "unexpand 0.1.11\n",
+      "expected_stdout_text": "unexpand 0.1.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -779,7 +808,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "unexpand: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "unexpand: unknown option: 'issue22-unknown'\nTry 'unexpand --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

@@ -5,7 +5,7 @@ priv suberror BadUrlList {
 
 ///|
 async fn read_url_list(
-  reader : &@io.Reader,
+  reader : &@io.BinaryReader,
   add : async (String) -> Unit,
 ) -> Unit {
   let line = @buffer.Buffer()
@@ -53,8 +53,9 @@ async fn read_url_list(
   let mut carriage = false
   // Curl's URL-list reader delivers any buffered prefix when stdio stops,
   // including a read error after a successful open.
-  while (reader.read_some(max_len=4096) catch {
-          @os_error.OSError(_) => None
+  let chunks = @stream.ChunkReader::new(reader, size=4096)
+  while (chunks.read() catch {
+          @io.ReaderError::TransportError(@os_error.OsError(_), ..) => None
           error => raise error
         })
         is Some(chunk) {

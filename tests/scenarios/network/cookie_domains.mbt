@@ -95,9 +95,9 @@ async fn network_cookie_domains_scenario(
 ) -> Unit {
   assert_true(tool == "curl" || tool == "wget")
   let source = @json.parse(
-    @fs.read_file(
+    @fs.read_text(
       @harness.repository_root() + "/tests/fixtures/network/cookie-domains.json",
-    ).text(),
+    ),
   )
   guard source is { "schema": 1, "cases": Array(definitions), .. } else {
     fail("frozen cookie Domain corpus required")
@@ -133,12 +133,12 @@ async fn network_cookie_domains_scenario(
     let evidence = directory + ".evidence"
     @fs.mkdir(directory)
     @fs.mkdir(evidence)
-    @fs.write_file(directory + "/input.jar", fixture.input)
-    @fs.write_file(directory + "/sentinel", b"unchanged\n")
+    @fs.write_text(directory + "/input.jar", fixture.input)
+    @fs.write_binary(directory + "/sentinel", b"unchanged\n")
     if oracle_image is Some(_) {
       @fs.mkdir(directory + "/oracle")
-      @fs.write_file(directory + "/oracle/input.jar", fixture.input)
-      @fs.write_file(directory + "/oracle/sentinel", b"unchanged\n")
+      @fs.write_text(directory + "/oracle/input.jar", fixture.input)
+      @fs.write_binary(directory + "/oracle/sentinel", b"unchanged\n")
     }
     @async.with_task_group(group => {
       let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
@@ -149,12 +149,12 @@ async fn network_cookie_domains_scenario(
       let responses : Array[Json] = []
       let observer_errors : Array[String] = []
       group.spawn_bg(no_wait=true, () => {
-        server.run_forever((connection, _) => {
+        server.run_forever(connection => {
           let result = try {
             let mut request = suffix_request(connection)
             if request.0.has_prefix("CONNECT ") {
               tunnels.push(request.2)
-              connection.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+              connection.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
               request = suffix_request(connection)
             }
             requests.push(request)
@@ -219,18 +219,18 @@ async fn network_cookie_domains_scenario(
         let offset = if pass == 0 { 0 } else { fixture.hosts.length() }
         let output_name = if pass == 0 { "saved.jar" } else { "reloaded.jar" }
         let saved = if pass == 1 {
-          Some(@fs.read_file(directory + "/saved.jar").binary())
+          Some(@fs.read_binary(directory + "/saved.jar"))
         } else {
           None
         }
         let oracle_saved = if pass == 1 && oracle_image is Some(_) {
-          Some(@fs.read_file(directory + "/oracle/saved.jar").binary())
+          Some(@fs.read_binary(directory + "/oracle/saved.jar"))
         } else {
           None
         }
         let candidate_returned = Ref(false)
         defer @async.protect_from_cancel(() => {
-          @fs.write_file(
+          @fs.write_text(
             directory + "/requests-" + pass.to_string() + ".wire.json",
             Json({
               "candidate": @json.to_json(candidate),
@@ -301,7 +301,7 @@ async fn network_cookie_domains_scenario(
           },
           ..args,
         ]
-        let proxy = "http://127.0.0.1:" + server.addr.port().to_string()
+        let proxy = "http://127.0.0.1:" + server.local_addr().port.to_string()
         let result = network_request(
           observing,
           directory,
@@ -349,13 +349,10 @@ async fn network_cookie_domains_scenario(
         assert_eq(phase_responses.length(), indices.length())
         assert_eq(candidate_responses, phase_responses)
         if saved is Some(bytes) {
-          assert_eq(@fs.read_file(directory + "/saved.jar").binary(), bytes)
+          assert_eq(@fs.read_binary(directory + "/saved.jar"), bytes)
         }
         if oracle_saved is Some(bytes) {
-          assert_eq(
-            @fs.read_file(directory + "/oracle/saved.jar").binary(),
-            bytes,
-          )
+          assert_eq(@fs.read_binary(directory + "/oracle/saved.jar"), bytes)
         }
         statuses.push(result.status)
         outputs.push(@harness.scenario_text(result.stdout))
@@ -368,7 +365,7 @@ async fn network_cookie_domains_scenario(
             offset,
             expected,
             candidate=true,
-            proxy_authority="127.0.0.1:" + server.addr.port().to_string(),
+            proxy_authority="127.0.0.1:" + server.local_addr().port.to_string(),
           ),
         )
         for
@@ -378,16 +375,16 @@ async fn network_cookie_domains_scenario(
             [""]
           }) {
           let base = directory + engine
-          let jar = @fs.read_file(base + "/" + output_name).text()
+          let jar = @fs.read_text(base + "/" + output_name)
           let rows = cookie_rows(jar)
           let order = cookie_rows(jar, sorted=false)
           assert_eq(rows, expected_rows[pass], msg=fixture.id + engine)
           assert_eq(order, expected_orders[pass], msg=fixture.id + engine)
           assert_eq(
-            @fs.read_file(base + "/input.jar").binary(),
+            @fs.read_binary(base + "/input.jar"),
             @utf8.encode(fixture.input),
           )
-          assert_eq(@fs.read_file(base + "/sentinel").binary(), b"unchanged\n")
+          assert_eq(@fs.read_binary(base + "/sentinel"), b"unchanged\n")
           if engine == "" {
             rows_by_phase.push(rows)
             row_orders.push(order)
@@ -403,7 +400,8 @@ async fn network_cookie_domains_scenario(
               offset,
               expected,
               candidate=false,
-              proxy_authority="127.0.0.1:" + server.addr.port().to_string(),
+              proxy_authority="127.0.0.1:" +
+                server.local_addr().port.to_string(),
             ),
           )
           oracle_names.push(output_name)

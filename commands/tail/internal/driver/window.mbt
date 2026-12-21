@@ -111,7 +111,10 @@ fn TailWindow::push(
 }
 
 ///|
-async fn TailWindow::write(self : TailWindow, writer : &@io.Writer) -> Unit {
+async fn TailWindow::write(
+  self : TailWindow,
+  writer : &@io.BinaryWriter,
+) -> Unit {
   for chunk in self.chunks.iter() {
     writer.write(chunk.data[chunk.start:])
   }

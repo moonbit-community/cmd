@@ -1,12 +1,18 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "cli/core/bytere"
 
+import {
+  "cli/core/textwidth",
+}
+
 // Values
 pub fn argument(String) -> String
 
 pub fn bytes(StringView) -> Bytes
 
 pub fn compile(String, extended? : Bool, emacs? : Bool, grep_syntax? : Bool, ignore_case? : Bool) -> Pattern raise
+
+pub fn compile_posix(String, extended? : Bool, gnu_extensions? : Bool, ignore_case? : Bool) -> Pattern raise PatternError
 
 pub fn compile_utf8(Array[String], fixed~ : Bool, extended~ : Bool, ignore_case~ : Bool) -> Utf8Pattern raise
 
@@ -18,6 +24,7 @@ pub fn text(BytesView) -> String
 pub(all) suberror PatternError {
   PatternError(String)
 }
+pub fn PatternError::gnu_message(Self) -> String
 
 // Types and methods
 pub(all) struct Hit {
@@ -36,6 +43,7 @@ pub fn LiteralSet::new(Array[Bytes]) -> Self?
 type Pattern
 pub fn Pattern::find(Self, String, start? : Int32) -> Hit?
 pub fn Pattern::find_span(Self, String, start? : Int32, whole? : Bool, word? : Bool) -> (Int32, Int32)?
+pub fn Pattern::find_spans(Self, StringView, start? : Int32) -> Spans?
 pub fn Pattern::group_count(Self) -> Int32
 pub fn Pattern::is_match(Self, String) -> Bool
 pub fn Pattern::record_matcher(Self) -> RecordMatcher
@@ -51,6 +59,26 @@ pub fn RecordMatcher::search_bytes(Self, BytesView, whole? : Bool, word? : Bool)
 type RecordSearch
 pub fn RecordSearch::find_span(Self, start? : Int32) -> (Int32, Int32)?
 
+pub(all) enum RegexDialect {
+  Emacs
+  FindutilsDefault
+  PosixBasic
+  PosixMinimalBasic
+  PosixExtended
+  Grep
+  Egrep
+  Awk
+  GnuAwk
+  PosixAwk
+}
+
+pub struct Spans {
+  start : Int32
+  end : Int32
+  // private fields
+}
+pub fn Spans::group(Self, Int32) -> (Int32, Int32)?
+
 pub struct Utf8Pattern {
   // private fields
 }
@@ -60,6 +88,10 @@ pub struct Utf8Record {
   // private fields
 }
 pub fn Utf8Record::new(BytesView) -> Self
+
+type WholeRegex
+pub fn WholeRegex::compile(String, RegexDialect, @textwidth.Profile, ignore_case? : Bool) -> Self raise PatternError
+pub fn WholeRegex::matches(Self, String) -> Bool
 
 // Type aliases
 

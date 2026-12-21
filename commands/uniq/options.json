@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "uniq",
-  "help": "Usage: uniq [-cduDiz] [--all-repeated[=METHOD]] [--group[=METHOD]] [-f FIELDS] [-s CHARS] [-w CHARS] [FILE]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: uniq [OPTION]... [FILE]\nPrint one copy of each group of adjacent equal records. Read stdin by default.\n\n{{help:count:0}}\n{{help:repeated:0}}\n{{help:all-repeated:0}}\n{{help:unique:0}}\n{{help:group:0}}\n{{help:ignore-case:0}}\n{{help:skip-fields:0}}\n{{help:skip-chars:0}}\n{{help:check-chars:0}}\n{{help:zero-terminated:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "all-repeated",
     "check-chars",
@@ -26,7 +26,10 @@
       "description": "Prefix each record with its occurrence count.",
       "short": "c",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, --count                  Prefix each output record with the group size."
+      ]
     },
     {
       "name": "repeated",
@@ -38,7 +41,10 @@
       "description": "Print only repeated records.",
       "short": "d",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -d, --repeated               Print one copy of each repeated record."
+      ]
     },
     {
       "name": "all-repeated",
@@ -48,7 +54,10 @@
       "value": "required",
       "description": "Print all duplicates; none, prepend or separate separators.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -D, --all-repeated[=METHOD]  Print every duplicate. Use none, prepend or separate."
+      ]
     },
     {
       "name": "group",
@@ -58,7 +67,10 @@
       "value": "required",
       "description": "Print all groups; separate (default), prepend, append or both.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  --group[=METHOD]             Show all groups. Use separate, prepend, append or both."
+      ]
     },
     {
       "name": "unique",
@@ -70,7 +82,10 @@
       "description": "Print only groups that occur once.",
       "short": "u",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -u, --unique                 Print records that occur only once in their group."
+      ]
     },
     {
       "name": "ignore-case",
@@ -82,7 +97,10 @@
       "description": "Ignore ASCII case when comparing adjacent records.",
       "short": "i",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --ignore-case            Ignore ASCII case when comparing records."
+      ]
     },
     {
       "name": "skip-fields",
@@ -91,7 +109,7 @@
         "--skip-fields"
       ],
       "value": "required",
-      "description": "Skip fields, then bytes before comparing.",
+      "description": "Skip fields separated by spaces, tabs or embedded newlines.",
       "short": "f",
       "repeatable": true,
       "allow_attached": true,
@@ -99,7 +117,10 @@
       "default_binding": {
         "name": "DEFAULT_SKIP_FIELDS",
         "type_": "Int32"
-      }
+      },
+      "help_lines": [
+        "  -f, --skip-fields N          Skip the first N fields before comparing."
+      ]
     },
     {
       "name": "skip-chars",
@@ -108,7 +129,7 @@
         "--skip-chars"
       ],
       "value": "required",
-      "description": "Skip fields, then bytes before comparing.",
+      "description": "Skip bytes after any skipped fields.",
       "short": "s",
       "repeatable": true,
       "allow_attached": true,
@@ -116,7 +137,10 @@
       "default_binding": {
         "name": "DEFAULT_SKIP_CHARS",
         "type_": "Int32"
-      }
+      },
+      "help_lines": [
+        "  -s, --skip-chars N           Skip N bytes after any skipped fields."
+      ]
     },
     {
       "name": "check-chars",
@@ -125,10 +149,13 @@
         "--check-chars"
       ],
       "value": "required",
-      "description": "Limit compared bytes.",
+      "description": "Compare at most this many remaining bytes.",
       "short": "w",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -w, --check-chars N          Compare at most N remaining bytes."
+      ]
     },
     {
       "name": "zero-terminated",
@@ -140,7 +167,10 @@
       "description": "Use NUL-delimited records.",
       "short": "z",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --zero-terminated        Read and write NUL-delimited records."
+      ]
     },
     {
       "name": "help",
@@ -184,7 +214,6 @@
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "count",
         "repeated",

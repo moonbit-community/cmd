@@ -53,9 +53,9 @@ fn windows_path_in(parent : String, name : String) -> String {
   if name.is_empty() || parent.is_empty() {
     return name
   }
-  let root = @win32.Path(name).root()
+  let root = @platform.windows_root(name)
   let child = if root == "\\" {
-    return @win32.Path(parent).root().trim_end(chars="\\").to_owned() + name
+    return @platform.windows_root(parent).trim_end(chars="\\").to_owned() + name
   } else if root.is_empty() {
     name
   } else if root.length() == 2 &&
@@ -88,54 +88,29 @@ pub fn destination_in(directory : String, source : String) -> String {
 }
 
 ///|
-fn comparable(path : String) -> String {
-  if @platform.is_windows() {
-    path.to_lower()
-  } else {
-    path
-  }
-}
-
-///|
-fn is_same_or_descendant(path : String, root : String) -> Bool {
-  let normalized_path = canonical_path(path)
-  let normalized_root = canonical_path(root)
-  if comparable(normalized_path) == comparable(normalized_root) {
-    return true
-  }
-  let prefix = if normalized_root.has_suffix(@path.sep.to_string()) {
-    normalized_root
-  } else {
-    normalized_root + @path.sep.to_string()
-  }
-  comparable(normalized_path).has_prefix(comparable(prefix))
-}
-
-///|
-fn canonical_path(path : String) -> String {
-  let separator = @path.sep.to_string()
-  let mut normalized = @path.Path(@platform.normalize_input_separators(path))
-    .normalize()
-    .to_string()
-  while normalized.has_suffix(separator) {
-    let parent = @path.Path(normalized).dirname().to_string()
-    if comparable(parent) == comparable(normalized) {
-      break
-    }
-    normalized = normalized[:normalized.length() - separator.length()].to_owned()
-  }
-  normalized
-}
-
-///|
 pub async fn kind_if_exists(path : String) -> @fs.FileKind? {
   let path = @platform.normalize_input_separators(path)
   try @fs.kind(path, follow_symlink=false) catch {
-    @os_error.OSError(_) as err if err.is_ENOENT() => None
+    @os_error.OsError(NotFound, ..) => None
     err => raise err
   } noraise {
     kind => Some(kind)
   }
+}
+
+///|
+/// Follow aliases before writing an existing file. Missing outputs have no
+/// identity, while an unidentifiable existing file is unsafe to overwrite.
+pub async fn output_identity(path : String) -> @xfs.FileIdentity? {
+  let path = @platform.normalize_input_separators(path)
+  let _ = @fs.kind(path, follow_symlink=true) catch {
+    @os_error.OsError(NotFound | NotDirectory, ..) => return None
+    err => raise err
+  }
+  guard @xfs.identity(path) is Some(id) else {
+    raise FsOpError("cannot identify output file: " + path)
+  }
+  Some(id)
 }
 
 ///|
@@ -162,12 +137,6 @@ pub async fn open_output(
 }
 
 ///|
-async fn canonical_new_path(path : String) -> String {
-  let parent = dirname(path)
-  destination_in(@fs.realpath(parent), path)
-}
-
-///|
 pub async fn ensure_not_nested_destination(
   source : String,
   destination : String,
@@ -181,10 +150,28 @@ pub async fn ensure_not_nested_destination(
         "refusing to use symbolic-link destination: '\{destination}'",
       )
     Some(_) => @fs.realpath(destination)
-    None => canonical_new_path(destination)
+    None => destination_in(@fs.realpath(dirname(destination)), destination)
   }
-  if is_same_or_descendant(destination_real, source_real) {
+  if @pathresolve.inside(destination_real, source_real) {
     raise FsOpError("directory destination is inside the source")
+  }
+}
+
+///|
+/// A temporary file may already be gone. The file-only operation also
+/// refuses a directory swapped in between closing and removing the file.
+pub async fn remove_file_if_exists(path : String) -> Unit nocancel {
+  let path = @platform.normalize_input_separators(path)
+  @xfs.remove_file(path) catch {
+    error =>
+      @async.protect_from_cancel(() => {
+        match kind_if_exists(path) {
+          None => ()
+          Some(Directory) =>
+            raise FsOpError("temporary path is a directory: '\{path}'")
+          Some(_) => raise error
+        }
+      })
   }
 }
 
@@ -196,18 +183,9 @@ pub async fn remove_path(path : String, recursive : Bool) -> Unit {
       if !recursive {
         raise FsOpError("cannot remove directory without recursion: '\{path}'")
       }
-      let entries = @fs.readdir(
-        path,
-        include_hidden=true,
-        include_special=false,
-        sort=false,
-      )
-      for entry in entries {
-        remove_path(path_in(path, entry), true)
-      }
-      @fs.rmdir(path)
+      @dir.remove(path, recursive=true)
     }
-    _ => @fs.remove(path)
+    _ => @xfs.remove_file(path)
   }
 }
 

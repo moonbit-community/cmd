@@ -49,7 +49,7 @@ async fn ExecutionPlan::walk_builder(
 
 ///|
 priv enum Haystacks {
-  Walking(@ignore.Walk, HaystackBuilder)
+  Walking(@ignore.Walk, strip_dot_prefix~ : Bool)
   Sorted(Iter[Haystack])
 }
 
@@ -57,9 +57,9 @@ priv enum Haystacks {
 async fn Haystacks::next(self : Haystacks) -> Haystack? {
   match self {
     Sorted(iter) => iter.next()
-    Walking(walk, builder) => {
+    Walking(walk, strip_dot_prefix~) => {
       while walk.next() is Some(result) {
-        if builder.build_from_result(result) is Some(haystack) {
+        if select_haystack(result, strip_dot_prefix~) is Some(haystack) {
           return Some(haystack)
         }
       }
@@ -69,26 +69,28 @@ async fn Haystacks::next(self : Haystacks) -> Haystack? {
 }
 
 ///|
-/// Sorting retains its original full-list path; ordinary traversal stays incremental.
+/// Forward path order is provided by the walker. Other sorts need all entries.
 async fn ExecutionPlan::haystacks(self : ExecutionPlan) -> Haystacks {
-  let builder = self.haystack_builder()
   let walk = self.walk_builder().build()
-  let unsorted = Walking(walk, builder)
+  let unsorted = Walking(
+    walk,
+    strip_dot_prefix=self.input.paths.has_implicit_path,
+  )
   guard self.input.sort is Some(sort) else { return unsorted }
   match sort.kind {
     Path if !sort.reverse => unsorted
     Path => {
       let hs = []
       while unsorted.next() is Some(haystack) {
-        hs.push(haystack)
+        hs.push((haystack, path_components(haystack.path)))
       }
-      hs.sort_by((a, b) => compare_paths(b.path(), a.path()))
-      Sorted(hs.iter())
+      hs.sort_by((a, b) => compare_paths(b.1, a.1))
+      Sorted(hs.iter().map(pair => pair.0))
     }
     kind => {
       let with_times = []
       while unsorted.next() is Some(h) {
-        let t = @sys.file_times(h.path()) catch {
+        let t = @sys.file_times(h.path) catch {
           _ => { modified: None, accessed: None, created: None, }
         }
         let time = match kind {
@@ -112,51 +114,34 @@ async fn ExecutionPlan::haystacks(self : ExecutionPlan) -> Haystacks {
           ord
         }
       })
-      Sorted(with_times.map(x => x.0).iter())
+      Sorted(with_times.iter().map(x => x.0))
     }
   }
 }
 
 ///|
-/// Compares paths component-wise by bytes, like Rust's `Path::cmp`.
-fn compare_paths(a : String, b : String) -> Int32 {
-  let ca = path_components(a)
-  let cb = path_components(b)
-  let n = if ca.length() < cb.length() { ca.length() } else { cb.length() }
-  for i in 0..<n {
-    let c = compare_bytes_lex(@osstr.encode(ca[i]), @osstr.encode(cb[i]))
-    if c != 0 {
-      return c
-    }
-  }
-  ca.length() - cb.length()
-}
-
-///|
-fn path_components(p : String) -> Array[String] {
-  let out = []
-  let parts = p.split("/").map(s => s.to_owned()).collect()
-  for i, part in parts {
+// Reverse path order compares OS bytes component by component. Encode each
+// path once when collecting entries, including any escaped non-UTF-8 bytes.
+fn path_components(path : String) -> Array[Bytes] {
+  let parts = []
+  for i, part in path.split("/") {
     if part.is_empty() {
       if i == 0 {
-        out.push("/")
+        parts.push(b"/")
       }
-      continue
+    } else if i == 0 || part != "." {
+      parts.push(@osstr.encode(part.to_owned()))
     }
-    if part == "." && i > 0 {
-      continue
-    }
-    out.push(part)
   }
-  out
+  parts
 }
 
 ///|
-fn compare_bytes_lex(a : Bytes, b : Bytes) -> Int32 {
-  let n = if a.length() < b.length() { a.length() } else { b.length() }
-  for i in 0..<n {
-    if a[i] != b[i] {
-      return a[i].to_int() - b[i].to_int()
+fn compare_paths(a : Array[Bytes], b : Array[Bytes]) -> Int32 {
+  for i in 0..<a.length().min(b.length()) {
+    let order = a[i].lexical_compare(b[i])
+    if order != 0 {
+      return order
     }
   }
   a.length() - b.length()
@@ -189,7 +174,7 @@ async fn run_search(args : ExecutionPlan, mode : SearchMode) -> Bool {
         if is_broken_pipe(e) {
           break
         }
-        err_message("\{haystack.path()}: \{error_message(e)}")
+        err_message("\{haystack.path}: \{error_message(e)}")
         continue
       }
     } noraise {
@@ -229,7 +214,7 @@ async fn run_files(args : ExecutionPlan) -> Bool {
     if args.output.quit_after_match {
       break
     }
-    path_printer.write(haystack.path()) catch {
+    path_printer.write(haystack.path) catch {
       e if is_broken_pipe(e) => break
       e => raise e
     }

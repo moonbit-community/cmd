@@ -21,15 +21,15 @@ async fn run_command(
   let command = fixed.map(a => a.label().to_lower() + "sum").unwrap_or("cksum")
   let (parsed, algorithm, length) = if fixed is Some(fixed) {
     let parsed = @args.parse(args, common_options()) catch {
-      @args.CliError(option~, message~, ..) => {
-        @stdio.stderr.text.write("\{command}: \{message}: '\{option}'\n")
+      CliError(..) as error => {
+        @stdio.stderr.text.write(@args.option_diagnostic(command, error))
         return 1
       }
     }
     (parsed, Digest::Fixed(fixed), 0L)
   } else {
     parse_cksum(args) catch {
-      @args.CliError(kind~, option~, message~) =>
+      CliError(kind~, option~, message~) =>
         return usage_error(
           command,
           message,
@@ -49,7 +49,7 @@ async fn run_command(
   let zero = parsed.contains("zero")
   let raw = parsed.contains("raw")
   let base64 = parsed.contains("base64")
-  let selection = parsed.last_value("algorithm")
+  let explicit_algorithm = parsed.contains("algorithm")
   let length_text = parsed.last_value("length")
   if length != 0L && !(algorithm is (Sha2 | Sha3 | Blake2b)) {
     return usage_error(
@@ -67,7 +67,7 @@ async fn run_command(
       )
     }
     if (!check || length_text is Some(_)) &&
-      !(length is (224L | 256L | 384L | 512L)) {
+      (length > 512L || !algorithm.supports_bits(length.to_int())) {
       @stdio.stderr.text.write(
         "\{command}: invalid length: \{@quoting.locale_word(length_text.unwrap_or(""))}\n",
       )
@@ -100,7 +100,7 @@ async fn run_command(
       )
     }
   }
-  if check && selection is Some(_) && algorithm.legacy() {
+  if check && explicit_algorithm && algorithm.legacy() {
     return usage_error(
       command,
       "--check is not supported with --algorithm={bsd,sysv,crc,crc32b}",
@@ -117,10 +117,6 @@ async fn run_command(
   }
   let tag_choice = parsed.last_occurrence(["tag", "untagged"])
   let binary_choice = parsed.last_occurrence(["binary", "text"])
-  let binary_marker = match binary_choice {
-    Some(choice) => choice == "binary"
-    None => @platform.is_windows()
-  }
   if check && tag_choice == Some("tag") {
     return usage_error(
       command, "the --tag option is meaningless when verifying checksums",
@@ -132,25 +128,21 @@ async fn run_command(
     )
   }
   let mode = parsed.last_occurrence(["quiet", "status", "warn"])
-  let quiet = mode == Some("quiet")
-  let status = mode == Some("status")
-  let warn = mode == Some("warn")
-  let strict = parsed.contains("strict")
-  let ignore_missing = parsed.contains("ignore-missing")
   if !check {
-    for name in ["ignore-missing", "status", "warn", "quiet", "strict"] {
-      let active = match name {
-        "status" => status
-        "warn" => warn
-        "quiet" => quiet
-        _ => parsed.contains(name)
-      }
-      if active {
-        return usage_error(
-          command,
-          "the --\{name} option is meaningful only when verifying checksums",
-        )
-      }
+    let invalid = if parsed.contains("ignore-missing") {
+      Some("ignore-missing")
+    } else if mode is Some(_) {
+      mode
+    } else if parsed.contains("strict") {
+      Some("strict")
+    } else {
+      None
+    }
+    if invalid is Some(name) {
+      return usage_error(
+        command,
+        "the --\{name} option is meaningful only when verifying checksums",
+      )
     }
   }
   let tagged = tag_choice == Some("tag") || (modern && tag_choice is None)
@@ -173,6 +165,28 @@ async fn run_command(
   }
   let implicit = parsed.operands.is_empty()
   let sources = if implicit { ["-"] } else { parsed.operands }
+  if check {
+    let kind : ManifestKind = if !modern {
+      FixedSum
+    } else if !explicit_algorithm {
+      TaggedOnly
+    } else {
+      Explicit
+    }
+    let options : CheckOptions = {
+      command,
+      format: ManifestFormat::new(kind, algorithm),
+      report: match mode {
+        Some("quiet") => Quiet
+        Some("status") => Status
+        Some("warn") => Warn
+        _ => Normal
+      },
+      strict: parsed.contains("strict"),
+      ignore_missing: parsed.contains("ignore-missing"),
+    }
+    return check_manifests(sources, options)
+  }
   let spec : DigestSpec = {
     algorithm,
     bits: if length == 0L {
@@ -181,84 +195,49 @@ async fn run_command(
       length.to_int()
     },
   }
-  let mut failed = false
-  if check {
-    let options : CheckOptions = {
-      command,
-      selected: if modern && selection is None {
-        None
-      } else {
-        Some(algorithm)
+  let style : RecordStyle = if algorithm.legacy() {
+    Legacy(implicit_stdin=implicit)
+  } else if tagged {
+    Tagged
+  } else {
+    Untagged(
+      binary=match binary_choice {
+        Some(choice) => choice == "binary"
+        None => @platform.is_windows()
       },
-      modern,
-      quiet,
-      status,
-      strict,
-      warn,
-      ignore_missing,
+    )
+  }
+  let mut status = 0
+  let mut debug = parsed.contains("debug")
+  async fn report_backend() {
+    if debug && algorithm is Crc {
+      @stdio.stderr.text.write("cksum: using software CRC lookup table\n")
+      debug = false
+    } else if debug && algorithm is Crc32b {
+      @stdio.stderr.text.write(
+        "cksum: using slicing-by-8 CRC32B software support\n",
+      )
     }
-    let format : ManifestFormat = {
-      reversed: -1,
-      label: algorithm.label(),
-      sha2_tag: None,
-    }
-    for source in sources {
-      let success = check_manifest(source, options, format) catch {
-        error => {
-          let name = if source == "-" {
-            "standard input"
-          } else {
-            quote_name(source)
-          }
-          @stdio.stderr.text.write(
-            "\{command}: \{name}: \{error_message(error)}\n",
-          )
-          false
-        }
-      }
-      if !success {
-        failed = true
-      }
-    }
-  } else {
-    let mut report_crc = parsed.contains("debug") && algorithm is Crc
-    let report_crc32b = parsed.contains("debug") && algorithm is Crc32b
-    async fn report_backend() {
-      if report_crc {
-        @stdio.stderr.text.write("cksum: using software CRC lookup table\n")
-        report_crc = false
-      } else if report_crc32b {
+  }
+  for source in sources {
+    let (digest, count) = digest_source(spec, source, on_open=report_backend) catch {
+      error => {
         @stdio.stderr.text.write(
-          "cksum: using slicing-by-8 CRC32B software support\n",
+          "\{command}: \{@quoting.shell_name(source)}: \{error_message(error)}\n",
         )
+        status = 1
+        continue
       }
     }
-    for source in sources {
-      let (digest, count) = digest_source(spec, source, on_open=report_backend) catch {
-        error => {
-          @stdio.stderr.text.write(
-            "\{command}: \{quote_name(source)}: \{error_message(error)}\n",
-          )
-          failed = true
-          continue
-        }
-      }
-      if raw {
-        @stdio.stdout.write(digest)
-      } else {
-        @stdio.stdout.text.write(
-          output_record(
-            spec, digest, count, source, implicit, tagged, binary_marker, zero, base64,
-          ),
-        )
-      }
+    if raw {
+      @stdio.stdout.write(digest)
+    } else {
+      @stdio.stdout.text.write(
+        output_record(spec, digest, count, source, style, zero~, base64~),
+      )
     }
   }
-  if failed {
-    1
-  } else {
-    0
-  }
+  status
 }
 
 ///|

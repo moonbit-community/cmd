@@ -12,42 +12,6 @@ pub struct Format {
 }
 
 ///|
-fn number(
-  value : UInt64,
-  radix : Int32,
-  width : Int32,
-  fill~ : Char = '0',
-) -> String {
-  let digits = "0123456789abcdef"
-  let out : Array[Char] = []
-  let mut n = value
-  for ;; {
-    out.push(digits[(n % radix.to_uint64()).to_int()].to_int().unsafe_to_char())
-    n /= radix.to_uint64()
-    if n == 0UL {
-      break
-    }
-  }
-  while out.length() < width {
-    out.push(fill)
-  }
-  let sb = StringBuilder()
-  for i = out.length() - 1; i >= 0; i = i - 1 {
-    sb.write_char(out[i])
-  }
-  sb.to_string()
-}
-
-///|
-fn spaces(count : Int32) -> String {
-  let sb = StringBuilder()
-  for _ in 0..<count {
-    sb.write_char(' ')
-  }
-  sb.to_string()
-}
-
-///|
 pub fn parse_formats(text : String) -> Array[Format] raise FormatError {
   let result : Array[Format] = []
   let mut i = 0
@@ -200,14 +164,19 @@ fn character(byte : Byte, named : Bool) -> String {
       11 => "\\v"
       12 => "\\f"
       13 => "\\r"
-      _ => number(code.to_uint64(), 8, 3)
+      _ => code.to_string(radix=8).pad_start(3, '0')
     }
   }
-  spaces(3 - text.length()) + text
+  text.pad_start(3, ' ')
 }
 
 ///|
-fn value_at(data : Bytes, start : Int32, size : Int32, big : Bool) -> UInt64 {
+fn value_at(
+  data : BytesView,
+  start : Int32,
+  size : Int32,
+  big : Bool,
+) -> UInt64 {
   let mut result = 0UL
   for i in 0..<size {
     let byte = if start + i < data.length() {
@@ -224,7 +193,7 @@ fn value_at(data : Bytes, start : Int32, size : Int32, big : Bool) -> UInt64 {
 ///|
 fn Format::field(
   self : Format,
-  data : Bytes,
+  data : BytesView,
   start : Int32,
   big : Bool,
 ) -> String {
@@ -233,7 +202,7 @@ fn Format::field(
       float_at(data, start, self.size, big, kind),
       kind.profile(),
     )
-    return spaces(self.width() - text.length()) + text
+    return text.pad_start(self.width(), ' ')
   }
   if self.kind == 'a' || self.kind == 'c' {
     return character(data[start], self.kind == 'a')
@@ -241,9 +210,9 @@ fn Format::field(
   let value = value_at(data, start, self.size, big)
   let width = self.width()
   match self.kind {
-    'x' => number(value, 16, width)
-    'o' => number(value, 8, width)
-    'u' => number(value, 10, width, fill=' ')
+    'x' => value.to_string(radix=16).pad_start(width, '0')
+    'o' => value.to_string(radix=8).pad_start(width, '0')
+    'u' => value.to_string().pad_start(width, ' ')
     _ => {
       let signed = if self.size == 8 {
         value.reinterpret_as_int64()
@@ -255,8 +224,7 @@ fn Format::field(
           value.reinterpret_as_int64()
         }
       }
-      let text = signed.to_string()
-      spaces(width - text.length()) + text
+      signed.to_string().pad_start(width, ' ')
     }
   }
 }
@@ -266,13 +234,16 @@ fn address(offset : Int64, base : Int32) -> String {
   if base == 0 {
     ""
   } else {
-    number(offset.reinterpret_as_uint64(), base, if base == 16 { 6 } else { 7 })
+    offset
+    .reinterpret_as_uint64()
+    .to_string(radix=base)
+    .pad_start(if base == 16 { 6 } else { 7 }, '0')
   }
 }
 
 ///|
 pub fn render_row(
-  data : Bytes,
+  data : BytesView,
   offset : Int64,
   width : Int32,
   formats : Array[Format],
@@ -286,12 +257,11 @@ pub fn render_row(
   }
   let out = StringBuilder()
   for index, format in formats {
-    let prefix = labeled_address(offset, base, label)
     out.write_string(
       if index == 0 {
-        prefix
+        labeled_address(offset, base, label)
       } else {
-        spaces(
+        " ".repeat(
           if base == 0 && label is Some(_) {
             7
           } else {
@@ -301,22 +271,25 @@ pub fn render_row(
       },
     )
     let fields = width / format.size
-    let padding = line_width - fields * format.width()
+    let field_width = format.width()
+    let padding = line_width - fields * field_width
     let count = (data.length() + format.size - 1) / format.size
     for field in 0..<count {
       let remaining = fields - field
       let pad = (remaining.to_int64() * padding.to_int64() / fields.to_int64() -
       (remaining - 1).to_int64() * padding.to_int64() / fields.to_int64()).to_int()
-      out.write_string(spaces(pad))
+      for _ in 0..<pad {
+        out.write_char(' ')
+      }
       out.write_string(format.field(data, field * format.size, big))
     }
     if format.trailer {
-      out.write_string(
-        spaces(
-          (fields - count) * format.width() +
-          ((fields - count).to_int64() * padding.to_int64() / fields.to_int64()).to_int(),
-        ),
-      )
+      let missing = fields - count
+      let spaces = missing * field_width +
+        (missing.to_int64() * padding.to_int64() / fields.to_int64()).to_int()
+      for _ in 0..<spaces {
+        out.write_char(' ')
+      }
       out.write_string("  >")
       for byte in data {
         out.write_char(

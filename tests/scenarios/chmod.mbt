@@ -6,8 +6,8 @@ async fn chmod_root_guard(
   oracle_image? : String,
 ) -> Unit {
   let policy = work + "/read-only.json"
-  @fs.write_file(policy, "{\"fs\":{\"read\":[\"*\"],\"write\":[]}}\n")
-  @fs.write_file(work + "/sentinel", "retained")
+  @fs.write_text(policy, "{\"fs\":{\"read\":[\"*\"],\"write\":[]}}\n")
+  @fs.write_text(work + "/sentinel", "retained")
   @fs.symlink(target="/", work + "/root-link")
   // Retained reports can be uploaded recursively, including after failures.
   defer @fs.remove(work + "/root-link", allow_missing=true)
@@ -18,8 +18,7 @@ async fn chmod_root_guard(
     5000,
     cwd=work,
   )
-  assert_false(control.timed_out)
-  assert_eq(control.cleanup_error, None)
+  control.require_completion()
   assert_eq(control.output.status, 1)
   assert_true(
     @utf8.decode(control.output.stderr).contains(
@@ -32,8 +31,7 @@ async fn chmod_root_guard(
     5000,
     cwd=work,
   )
-  assert_false(result.timed_out)
-  assert_eq(result.cleanup_error, None)
+  result.require_completion()
   assert_eq(result.output.status, fixture.expected_status)
   assert_eq(result.output.stdout, b"")
   assert_eq(
@@ -71,8 +69,7 @@ async fn chmod_root_guard(
       30000,
       evidence_dir=work + "/../oracle",
     )
-    assert_false(original.timed_out)
-    assert_eq(original.cleanup_error, None)
+    original.require_completion(reference=true)
     assert_eq(original.output.status, result.output.status)
     assert_eq(original.output.stdout, result.output.stdout)
     assert_eq(original.output.stderr, result.output.stderr)
@@ -139,8 +136,7 @@ async fn chmod_link_traversal(
       30000,
       evidence_dir=work + "/../oracle",
     )
-    assert_false(original.timed_out)
-    assert_eq(original.cleanup_error, None)
+    original.require_completion(reference=true)
     check_tree(reference, original.output)
   }
 }

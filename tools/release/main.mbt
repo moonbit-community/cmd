@@ -2,7 +2,9 @@
 async fn main {
   run() catch {
     error => {
-      @stdio.stderr.write("release acceptance: " + error.to_string() + "\n")
+      @stdio.stderr.text.write(
+        "release acceptance: " + error.to_string() + "\n",
+      )
       @env.exit(1)
     }
   }
@@ -77,11 +79,14 @@ async fn run() -> Unit {
       windows=@async.platform is Windows,
     ),
   )
-  @shell.Cmd(
-    driver,
-    arguments,
-    env={ "MOON_HOME": moon_home },
-    stdout=Inherit,
-    stderr=Inherit,
-  ).run()
+  let status = @process.run(
+      driver,
+      arguments,
+      extra_env={ "MOON_HOME": moon_home },
+      stdout=Inherit,
+      stderr=Inherit,
+    ).exit_code
+  if status != 0 {
+    @env.exit(status)
+  }
 }

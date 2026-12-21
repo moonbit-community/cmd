@@ -1,16 +1,19 @@
 # rmdir
 
-Remove empty directories through MoonX.
+Remove empty directories.
 
 ## Usage
 
 ```sh
+# Remove one empty directory
 moonx cli/rmdir empty-dir
 
+# Remove an empty child and its empty parent
 moonx cli/rmdir -p empty-parent/empty-child
 ```
 
-Attempt each operand; -p also removes empty parents until a failure or a protected working-directory/root boundary.
+Each directory must be empty. With `-p`, also try to remove empty parents,
+stopping at the first failure or a protected root or working directory.
 
 ## Common options
 
@@ -23,14 +26,14 @@ Attempt each operand; -p also removes empty parents until a failure or a protect
 | `-I`, `--ignore-fail-on-non-empty` | Ignore failures caused only by nonempty directories. |
 | `-v`, `--verbose` | Show removals. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- Nonempty trees are not removed. POSIX directory symlinks fail; Windows may remove a junction while leaving its target intact.
-- -I is a project alias for --ignore-fail-on-non-empty.
+- `--ignore-fail-on-non-empty` ends a chain at a nonempty directory without an
+  error.
+- POSIX directory symlinks are refused. Removing a Windows junction can leave
+  its target intact.
 
-Source builds use MoonBit 1.0 RC1 and `moonbitlang/async` 0.22.11.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

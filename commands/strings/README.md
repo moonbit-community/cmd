@@ -1,22 +1,22 @@
 # strings
 
-Extract printable byte sequences from files through MoonX.
+Extract printable character sequences from binary input.
 
 ## Usage
 
 ```sh
-moonx cli/strings input.bin
+# Print strings and their hexadecimal offsets
+moonx cli/strings -t x input.bin
 
-moonx cli/strings -n 8 -t x input.bin
+# Keep runs of eight or more characters
+moonx cli/strings -n 8 input.bin
 
-moonx cli/strings -e l -t x image.bin
-
-moonx cli/strings -U hex -n 2 image.bin
-
-moonx cli/strings -d -f -t x app.o
+# Read ASCII text stored in little-endian 16-bit units
+moonx cli/strings -e l image.bin
 ```
 
-Read raw file bytes or stdin and print runs meeting the minimum length, optionally with offsets or filenames.
+By default, scan for runs of at least four printable characters. With no files,
+read standard input. Offsets always count input bytes.
 
 ## Common options
 
@@ -25,28 +25,22 @@ Read raw file bytes or stdin and print runs meeting the minimum length, optional
 
 | Option | Description |
 | --- | --- |
-| `-f`, `--print-file-name` | print the file name before each string |
-| `-n VALUE`, `--bytes VALUE` | print sequences of at least N characters Default: `4`. |
-| `-t VALUE`, `--radix VALUE` | display offsets in d, o, or x radix Default: `""`. |
-| `-e VALUE`, `--encoding VALUE` | select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units |
-| `-U VALUE`, `--unicode VALUE` | select the display of UTF-8 sequences: default, locale, invalid, hex, escape or highlight |
-| `-w`, `--include-all-whitespace` | include newlines and other ASCII whitespace in printable runs |
+| `-f`, `--print-file-name` | Print the file name before each string. |
+| `-n VALUE`, `--bytes VALUE` | Print sequences of at least N characters. Default: `4`. |
+| `-t VALUE`, `--radix VALUE` | Print byte offsets in decimal (d), octal (o) or hexadecimal (x). Default: `""`. |
+| `-e VALUE`, `--encoding VALUE` | Select 7-bit (s), 8-bit (S), big-endian 16/32-bit (b/B) or little-endian 16/32-bit (l/L) units. |
+| `-U VALUE`, `--unicode VALUE` | Select default, locale, invalid, hex, escape or highlight for UTF-8 sequences. |
+| `-w`, `--include-all-whitespace` | Include newlines and other ASCII whitespace in printable runs. |
 | `-h`, `-H`, `--help` | Show help. |
-| `-v`, `-V`, `--version` | Show the version. |
-| `-d`, `--data` | scan initialized, loadable object sections |
-| `-T VALUE`, `--target VALUE` | select the input object format for --data |
+| `-v`, `-V`, `--version` | Show the package version. |
+| `-d`, `--data` | Scan initialized, loadable object sections. |
+| `-T VALUE`, `--target VALUE` | Select the input object format for --data. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Wide encodings extract printable ASCII characters stored in 16- or 32-bit units. A standalone `-NUMBER` sets the minimum number of characters in a run. `-U hex` prints the encoded bytes of each multibyte sequence. `-U escape` follows Binutils 2.44 escape formatting, and `-U locale` writes its leading byte. Each sequence counts as one character. `-U highlight` uses plain escapes when MoonX cannot identify a terminal.
+- `-d` selects initialized sections in recognized object files. Unknown formats
+  and objects without readable sections fall back to a whole-file scan.
+- `@file` expands arguments from a UTF-8 response file before option parsing.
 
-`-d` scans initialized, loadable sections of ELF and Intel PE/COFF objects, Intel HEX, Motorola S-records and Tektronix extended hex. Each section starts a new string. ELF and PE/COFF offsets are file offsets. Intel HEX and S-record offsets start at the first encoded record of each section. Tektronix offsets start at zero for each section. Unrecognized inputs and files without a readable data section are scanned as raw bytes. Stdin always uses raw scanning. Use `-a` to scan entire files or a standalone `-` to switch the following files to raw scanning.
-
-`-T FORMAT` selects the input target and takes precedence over `GNUTARGET`. The binary target scans one section spanning the file. MoonX supports the built-in readers above. Target-specific BFD plugins and response-file argument expansion are outside this profile.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

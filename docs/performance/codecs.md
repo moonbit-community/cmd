@@ -18,10 +18,10 @@ that recovery buffer even when a successful token continues into the next file.
 Parsing is linear in input plus emitted path bytes. The live parser retains
 one chunk, one scalar and nesting/path state; a single huge string or deep path
 can grow. Events copy their paths and the evaluator owns each result.
-`--slurp` explicitly retains the complete event sequence. Decimal spelling in
-[stream_number.mbt](../../commands/jq/internal/driver/stream_number.mbt) preserves coefficient
-digits and bounded exponents without routing them through Double; arithmetic
-still follows the existing evaluator. Whole-document parsing was rejected for
+`--slurp` explicitly retains the complete event sequence.
+[`parse_number`](../../commands/jq/internal/ast/number.mbt) preserves coefficient
+digits and bounded exponents independently of the evaluator's Double value.
+Whole-document parsing was rejected for
 this mode because it loses early events and read/error ordering. The independent
 [jq fixture](../../tests/fixtures/jq/stream.json), fragmented-reader and injected
 failure tests govern this path; no timing or RSS acceptance is claimed.
@@ -62,24 +62,22 @@ invalid library syntax is reported and produces null during metadata inspection.
 The independent
 [runtime](../../tests/fixtures/jq/runtime.json) and
 [evaluation](../../tests/fixtures/jq/evaluation.json) corpora govern these rules.
-Jqlog calls `engine.compile -> internal/parser + internal/filter`, then
-`Filter::apply -> internal/ast.evaluate` for each valid JSON line. The parser,
-resumable evaluator and AST adaptations are shared with jq. Compilation checks
+Jqlog calls `engine.compile -> internal/parser`, then
+`Filter::apply -> internal/ast.evaluate` for each valid JSON line. The parser and
+resumable evaluator are shared with jq. Compilation checks
 lexical references once; each application uses a fresh scope and collects its
 results before the driver writes them. This preserves the per-record output
 boundary, at a storage cost proportional to that record's generated results.
-Jqlog still reads the complete log input; this refactoring makes no new bounded
-input or performance claim. The public value interface rejects module imports
+Jqlog reads one line at a time. A single line can be arbitrarily large. The public value interface rejects module imports
 and evaluated host requests; jq's CLI supplies those effects separately.
 
 ## Base32 and base64 encoding
 
-Base32 follows `main -> convert -> encode_stream -> Base32Encoder::encode/finish`
-in [main.mbt](../../commands/base32/internal/driver/main.mbt) and
-[encode.mbt](../../commands/base32/internal/driver/encode.mbt). Encoding reads at most 64 KiB,
-encodes complete groups with the byte kernel, then applies wrapping while
-carrying the current output column. Base64 uses the analogous byte-group loop
-in [encode.mbt](../../commands/base64/internal/driver/encode.mbt).
+[Base32](../../commands/base32/internal/driver/encode.mbt) and
+[Base64](../../commands/base64/internal/driver/encode.mbt) encode complete
+groups from reads of up to 64 KiB. The shared [wrapper](../../core/basenc/wrap.mbt)
+carries the output column across reads. It returns an encoded block directly
+when wrapping is disabled or the block fits before the next line break.
 
 | Encoder | Complete group | State between reads |
 | --- | --- | --- |
@@ -89,12 +87,8 @@ in [encode.mbt](../../commands/base64/internal/driver/encode.mbt).
 Work is linear in input plus output size; chunk allocations depend on the read
 bound and wrap width, not total input. Complete groups can be emitted before
 EOF. Only successful EOF adds final padding and the wrapped trailing newline.
-Read failure may leave completed output; write failure is not replayed. The
-final newline rules for zero wrapping remain command-specific.
-
-Base32 decoding still reads the complete input before decoding. An encoding memory improvement says
-nothing about that path. Tests preserve RFC vectors, all byte values, arbitrary
-wrap columns, cross-read carry, open input and later read/write failures.
+Read errors leave completed output in place. Failed writes are never retried.
+Width zero suppresses all line breaks, including the final one.
 
 The `c4ea779` local macOS comparison qualifies all five base32 rows. Complete
 source encoding takes about 7% less time unwrapped and 10% less time wrapped
@@ -104,8 +98,9 @@ have separate rows; these numbers are not command-wide guarantees.
 
 ## Base32 and base64 decoding
 
-Base32 follows `convert -> read_input -> decode_to_writer -> decode_block`;
-Base64 follows `main -> decode_stream -> stream.read_chunk -> decode_quad`.
+[Base32](../../commands/base32/internal/driver/main.mbt) reads all input
+before decoding to preserve the priority of read errors.
+[Base64](../../commands/base64/internal/driver/main.mbt) decodes as it reads.
 Both byte decoders commit a byte after validating its contributing symbols,
 before examining later symbols or canonical tail bits. Thus an invalid tail can
 leave useful earlier bytes; validating an entire quantum before appending any
@@ -118,8 +113,8 @@ Base64 retains determined bytes from that incomplete quantum. Canonical tail
 masks and GNU 9.11 source contracts are recorded in
 [ADR-0008](../adr/0008-data.md#search-and-codecs).
 
-Base32 retains whole encoded input, then writes each decoded quantum; Base64
-retains a quantum across reads and at most one read's decoded output. Decode
+Each decoder batches output from at most 64 KiB of encoded input and
+carries one unfinished group between batches. Decode
 errors flush only the determined prefix. Normal writes and error-path writes
 are outside any catch that could replay them. The package tests inject partial
 writer failure and check its cause and exact write count; Base64 also crosses
@@ -127,6 +122,46 @@ the public 65536-byte read limit with a shifted quantum. CLI vectors in
 [base32.json](../../tests/cases/base32.json) and
 [base64.json](../../tests/cases/base64.json) have independent expected bytes.
 These correctness changes make no new timing or memory-acceptance claim.
+
+## Streaming checksums
+
+The [digest reader](../../core/checksum/engine.mbt) counts input bytes once
+and supplies the final length to the POSIX CRC. A full-width digest is
+returned directly. Only a shortened fixed digest needs a prefix copy.
+
+For each full four-byte group, the [POSIX CRC](../../core/checksum/legacy.mbt)
+combines the current value with a big-endian word. Each byte contributes
+its table value advanced by zero, one, two or three trailing zero bytes.
+XOR combines the four independent contributions. The extra three 256-entry
+tables cost 3 KiB and are derived from the single-byte update, which also
+handles tails and length bytes. This keeps chunk boundaries independent
+of word alignment.
+
+[BLAKE2b](../../core/checksum/blake2b.mbt) keeps one 128-byte block pending.
+The next byte proves that a full block can be compressed without the final
+flag. At EOF the pending block gets the flag, including for exact multiples
+of 128. Bulk copies fill the buffer and sixteen little-endian loads read its
+words. This keeps one path for split and whole blocks with linear work and
+constant state. The [incremental vectors](../../core/checksum/algorithms_wbtest.mbt)
+cover empty input, full blocks and reader boundaries.
+
+## Archive selection and extraction
+
+[ZIP patterns](../../core/zip_glob/patterns.mbt) index exact names and scan
+wildcards in operand order up to the first exact hit. An unrestricted final
+star compares a literal suffix once. A component star before a separator
+scans to the next slash and preserves the earlier recursive match position.
+A pattern can retry a suffix at successive input offsets. Matching uses
+constant stack space. [Selection tests](../../core/zip_glob/patterns_test.mbt)
+cover precedence and component boundaries.
+
+[Extraction](../../core/archivefs/extraction.mbt) checks all selected paths
+in a shared directory tree before writing. Comparing an existing file checks
+its size and consumes matching slices until EOF. [Backup copies](../../core/archivefs/replacement.mbt)
+also stream in bounded chunks, so neither operation needs another buffer
+as large as the file. Replacement needs temporary disk space for the new
+contents and any requested backup. [Failure tests](../../core/archivefs/members_wbtest.mbt)
+cover cancellation and occupied backup names.
 
 ## DEFLATE encoding
 
@@ -159,13 +194,28 @@ in borrowed input slices and verifies the trailer of each member.
 output history and the running member checksum. Its
 [ready-span loop](../../core/gzipops/inflate_ready.mbt) decodes synchronously
 only while six input bytes are buffered, the upper bound for one complete
-length/distance token. It consumes only the bytes needed by the actual codes.
+length/distance token. It refills the bit cursor two bytes at a time. The
+two codes need at most 15 bits each and their extra fields need at most
+5 and 13 bits. Three refills therefore cover even the longest token. The
+cursor retains unused whole bytes for the next block or member trailer.
 
 `NeedInput`, `NeedOutput`, `MatchTail` and `EndBlock` return control to the I/O
 owner. A decoded match crossing the output boundary saves its remaining length
 and distance, flushes, then continues through the same overlapping history.
 Exactly full output must flush before the next symbol. Short input uses the
-ordinary decoder; complete short Huffman codes need not refill to table width.
+same primary and secondary tables. Each short code fills every entry with
+that prefix. A lookup can use zero for missing high bits when the selected
+code fits the available bits. Otherwise it requests another byte. EOF at
+that point means truncation. This avoids building a separate code map.
+
+The decoder allocates one output buffer per stream and builds the fixed
+trees on the first fixed block. Dynamic tables are local to their block.
+The member's flushed size and pending count bound its history. Before the
+first flush only pending bytes are valid. After a full flush the entire
+32 KiB window is available. Resetting the member size after the final flush
+prevents a match from reaching into the previous member without clearing
+the buffer. Decoding takes linear time in input and output bytes with
+bounded working memory, including for streams with many short members.
 
 The standard raw decoder returns consumed and produced counts only for successful steps. The command keeps its decoder so a late format error can emit bytes already decoded during that step.
 
@@ -224,6 +274,21 @@ independent data and regeneration command are in the
 converter controls and the [raw command scenario](../../tests/scenarios/network/idna.mbt)
 establish different layers of correctness. [ADR-0005](../adr/0005-transfer.md#international-url-hosts)
 owns input, proxy and cookie boundaries.
+
+## HTTP framing and payloads
+
+The [wire reader](../../core/netops/http_wire.mbt) scans each pending block
+for LF and retains the unfinished line across reads. Line work is linear in
+the bytes examined. The reader bounds one line at 65,536 bytes before LF
+and the cumulative response headers at 1 MiB. Repeated fields keep their
+original order and join once per name. Set-Cookie fields stay separate.
+
+A whole payload block can pass directly to the consumer. A slice shares a
+block with framing or later data, so the reader copies that slice. The
+[exchange tests](../../core/netops/exchange_wbtest.mbt) exercise bounded
+reads and termination inside each stage of a chunk. The
+[wire tests](../../core/netops/http_wire_wbtest.mbt) check the line limit,
+callback failures and the distinction between chunk and payload bytes.
 
 ## Wget cookie selection and persistence
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "ln",
-  "help": "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n{{help:help:0}}\n{{help:version:0}}\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n",
+  "help": "Usage: ln -s [-f|-i] [-r] [-n] [-T] [-b|--backup[=CONTROL]] [-S SUFFIX] TARGET... LINK_NAME\n       ln -s [-f|-i] [-r] [-n] [-b|--backup[=CONTROL]] [-S SUFFIX] -t DIRECTORY TARGET...\n{{help:help:0}}\n{{help:version:0}}\nThe last -f/--force or -i/--interactive selects overwrite behavior.\nDeclining an interactive overwrite returns status 1 without replacing the link.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nOption values and operands after -- remain literal during alias normalization.\n-S enables backups and overrides SIMPLE_BACKUP_SUFFIX. An empty suffix uses ~.\n-b and --backup use VERSION_CONTROL unless a type is specified.\nNumbered backups advance after the highest valid positive decimal version.\nFailed backup recovery reports both errors and destination/backup paths.\n  -L, -P, -d, -F, --logical, --physical, --directory  Hard-link options have no effect with -s.\n",
   "catalog_options": [
     "force",
     "no-target-directory",
@@ -15,7 +15,18 @@
     "backup-control",
     "suffix"
   ],
-  "readme_options": ["symbolic","relative","force","interactive","no-dereference","target-directory","backup-control","help","version"],
+  "readme_options": [
+    "symbolic",
+    "relative",
+    "force",
+    "interactive",
+    "no-dereference",
+    "target-directory",
+    "backup-control",
+    "suffix",
+    "help",
+    "version"
+  ],
   "options": [
     {
       "name": "symbolic",
@@ -108,7 +119,7 @@
         "--backup"
       ],
       "value": "none",
-      "description": "Back up replaced targets / choose backup suffix.",
+      "description": "Back up replaced targets using VERSION_CONTROL.",
       "short": "b",
       "repeatable": true,
       "allow_attached": false
@@ -119,7 +130,7 @@
         "--backup=CONTROL"
       ],
       "value": "required",
-      "description": "Select the documented backup naming policy.",
+      "description": "Select simple, numbered, existing or disabled backups.",
       "repeatable": true,
       "allow_attached": true
     },
@@ -130,7 +141,7 @@
         "--suffix"
       ],
       "value": "required",
-      "description": "Back up replaced targets / choose backup suffix.",
+      "description": "Enable backups and set the simple backup suffix.",
       "short": "S",
       "repeatable": true,
       "allow_attached": true,
@@ -177,12 +188,49 @@
       "help_lines": [
         "      --version   display version and exit"
       ]
+    },
+    {
+      "name": "logical",
+      "aliases": [
+        "-L",
+        "--logical"
+      ],
+      "value": "none",
+      "description": "Follow source links in hard-link mode.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "L"
+    },
+    {
+      "name": "physical",
+      "aliases": [
+        "-P",
+        "--physical"
+      ],
+      "value": "none",
+      "description": "Link the source entry in hard-link mode.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "P"
+    },
+    {
+      "name": "directory",
+      "aliases": [
+        "-d",
+        "-F",
+        "--directory"
+      ],
+      "value": "none",
+      "description": "Request directory hard links.",
+      "repeatable": true,
+      "allow_attached": false,
+      "short": "d",
+      "parser_spellings": true
     }
   ],
   "tables": [
     {
       "function_name": "option_specs",
-      "import_alias": "cli",
       "options": [
         "symbolic",
         "force",
@@ -195,7 +243,10 @@
         "backup-control",
         "suffix",
         "verbose",
-        "help"
+        "help",
+        "logical",
+        "physical",
+        "directory"
       ]
     }
   ]

@@ -21,7 +21,7 @@ async fn merge_readers(
   hide1 : Bool,
   hide2 : Bool,
   hide3 : Bool,
-  order_mode : Int32,
+  order_mode : @compare.OrderCheck,
   record_delimiter : Byte,
   column_delimiter : String,
   total : Bool,
@@ -48,27 +48,34 @@ async fn merge_readers(
     count1: 0,
     count2: 0,
     count3: 0,
-    output: @buffer.Buffer(capacity=65536),
+    output: @buffer.Buffer(capacity=@stream.chunk_size),
   }
   defer @stream.flush_binary(writer, merger.output)
   for ;; {
     let action = merger.pump()
     @stream.flush_binary(writer, merger.output)
-    match action {
-      Read(input) => {
+    let (input, name) = match action {
+      Read(input, name) => {
         input.batch = input.records.next_batch()
-        input.eof = input.batch is None
-      }
-      Warn(input, name) => {
-        if order_mode > 0 {
-          raise CommError("\{name} is not in sorted order")
+        if input.batch is Some(_) {
+          continue
         }
-        @stdio.stderr.text.write("comm: \{name} is not in sorted order\n")
-        input.warned = true
+        input.cursor = End
+        // At EOF, recheck the last pair after an unpaired record.
+        if !merger.should_warn(input) {
+          continue
+        }
+        (input, name)
       }
-      Flush => ()
+      Warn(input, name) => (input, name)
+      Flush => continue
       Done => break
     }
+    if order_mode is Always {
+      raise CommError("\{name} is not in sorted order")
+    }
+    @stdio.stderr.text.write("comm: \{name} is not in sorted order\n")
+    input.warned = true
   }
   if total {
     writer.write(
@@ -88,15 +95,14 @@ async fn merge_readers(
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
+  let args = @env.args()[1:]
+  if args is ["--version"] {
     @stdio.stdout.text.write("comm \{MODULE_VERSION}\n")
     return
   }
-  let args = @env.args()[1:]
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("comm: \{message}: '\{option}'\n")
+  let parsed = @args.parse(args, option_specs()) catch {
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("comm", error))
       @env.exit(1)
       return
     }
@@ -108,12 +114,7 @@ pub async fn run_main() -> Unit {
   let hide1 = parsed.contains("suppress-1")
   let hide2 = parsed.contains("suppress-2")
   let hide3 = parsed.contains("suppress-3")
-  let order_mode = match
-    parsed.last_occurrence(["check-order", "nocheck-order"]) {
-    Some("nocheck-order") => -1
-    Some(_) => 1
-    None => 0
-  }
+  let order_mode = @compare.OrderCheck::from_args(parsed)
   let delimiters = parsed.values("output-delimiter")
   let mut column_delimiter = "\t"
   for index, value in delimiters {
@@ -143,32 +144,12 @@ pub async fn run_main() -> Unit {
     @env.exit(1)
     return
   }
-  try {
-    if files[0] == "-" {
-      let file2 = @fs.open(files[1], mode=ReadOnly)
-      defer file2.close()
-      merge_readers(
-        @stdio.stdin, file2, hide1, hide2, hide3, order_mode, record_delimiter, column_delimiter,
-        total,
-      )
-    } else if files[1] == "-" {
-      let file1 = @fs.open(files[0], mode=ReadOnly)
-      defer file1.close()
-      merge_readers(
-        file1, @stdio.stdin, hide1, hide2, hide3, order_mode, record_delimiter, column_delimiter,
-        total,
-      )
-    } else {
-      let file1 = @fs.open(files[0], mode=ReadOnly)
-      defer file1.close()
-      let file2 = @fs.open(files[1], mode=ReadOnly)
-      defer file2.close()
-      merge_readers(
-        file1, file2, hide1, hide2, hide3, order_mode, record_delimiter, column_delimiter,
-        total,
-      )
-    }
-  } catch {
+  @compare.with_inputs(files[0], files[1], (file1, file2) => {
+    merge_readers(
+      file1, file2, hide1, hide2, hide3, order_mode, record_delimiter, column_delimiter,
+      total,
+    )
+  }) catch {
     CommError(message) => {
       @stdio.stderr.text.write("comm: \{message}\n")
       @env.exit(1)

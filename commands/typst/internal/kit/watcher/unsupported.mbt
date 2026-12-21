@@ -1,4 +1,4 @@
-// File system watching on the targets without `moonbitlang/async`'s
+// File system watching on the targets without `moonbitlang/core/async`'s
 // `@fs.Watcher` (wasm-gc, js): there is no `Watcher` here.
 
 ///|

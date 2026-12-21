@@ -2,18 +2,41 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\nRun a pattern-action program over UTF-8 input. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -e, --source VALUE  Add a program fragment.\n  --csv  Read quoted CSV records and fields.\n  --help  Show help.\n  --version  Show the version.\n"
+  "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n  -c, --traditional and -P, --posix  Check compatibility for ordinary scripts.\n  -L, --lint[=fatal|invalid|no-ext], -t, --lint-old  Check common issues.\n  -C, --copyright  Print license information. -g, --gen-pot extracts marked messages.\n  -I, --trace  Trace evaluator phases. -o, --pretty-print[=FILE] writes loaded source.\n  -p, --profile[=FILE]  Report source and evaluation steps.\n  -O, -s, -N  Accept optimization preferences and C numeric formatting.\n  -d, -D, -l, -M and -n require unavailable evaluator features.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.option("field-separator", short='F'),
-    @cli.option("assign", short='v'),
-    @cli.option("file", short='f'),
-    @cli.option("source", short='e'),
-    @cli.flag("csv", repeatable=false),
-    @cli.flag("help", repeatable=false),
-    @cli.flag("version", repeatable=false),
+    @args.option("field-separator", short='F'),
+    @args.option("assign", short='v'),
+    @args.option("file", short='f'),
+    @args.option("exec", short='E'),
+    @args.option("include", short='i'),
+    @args.option("source", short='e'),
+    @args.flag("characters-as-bytes", short='b'),
+    @args.flag("re-interval", short='r'),
+    @args.flag("sandbox", short='S'),
+    @args.flag("csv", short='k'),
+    @args.option("awk-option", short='W').with_spellings(["-W"]),
+    @args.flag("help", short='h'),
+    @args.flag("version", short='V'),
+    @args.flag("traditional", short='c'),
+    @args.flag("posix", short='P'),
+    @args.flag("copyright", short='C'),
+    @args.optional("lint", short='L'),
+    @args.flag("lint-old", short='t'),
+    @args.flag("trace", short='I'),
+    @args.flag("optimize", short='O'),
+    @args.flag("no-optimize", short='s'),
+    @args.flag("use-lc-numeric", short='N'),
+    @args.flag("non-decimal-data", short='n'),
+    @args.option("load", short='l'),
+    @args.optional("debug", short='D'),
+    @args.flag("bignum", short='M'),
+    @args.flag("gen-pot", short='g'),
+    @args.optional("pretty-print", short='o'),
+    @args.optional("profile", short='p'),
+    @args.optional("dump-variables", short='d'),
   ]
 }

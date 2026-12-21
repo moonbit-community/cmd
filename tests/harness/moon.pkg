@@ -1,26 +1,28 @@
 import {
   "moonbitlang/core/debug",
-  "moonbitlang/async",
-  "moonbitlang/async/cond_var",
-  "moonbitlang/async/io",
-  "moonbitlang/async/os_error",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/http",
-  "moonbitlang/async/socket",
-  "moonbitlang/async/stdio",
-  "moonbitlang/async/process",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/types",
+  "moonbitlang/core/async/cond_var",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/os_error",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/buffer",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/encoding/hex",
+  "moonbitlang/moon_config",
   "moonbitlang/x/crypto",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
 
 import {
-  "moonbitlang/async/tls",
+  "moonbitlang/core/async/tls",
 } for "wbtest"
 
 supported_targets = "native"

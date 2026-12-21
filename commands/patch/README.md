@@ -1,16 +1,20 @@
 # patch
 
-Apply unified or context patches through MoonX.
+Apply unified, context or normal diffs to file contents.
 
 ## Usage
 
 ```sh
+# Check a patch without changing files
 moonx cli/patch --dry-run -p1 -i changes.patch
 
-moonx cli/patch -p1 -i changes.patch --output=- > patched.txt
+# Save the patched content separately
+moonx cli/patch -p1 -i changes.patch -o - > patched.txt
 ```
 
-Read a patch from stdin or -i, resolve target paths and apply matching hunks. Offset matching and fuzz are supported; default fuzz is two.
+Read a patch from standard input, `-i FILE` or the second file operand. To
+change existing content, print the result with `-o -` and redirect it to a
+different file.
 
 ## Common options
 
@@ -19,26 +23,28 @@ Read a patch from stdin or -i, resolve target paths and apply matching hunks. Of
 
 | Option | Description |
 | --- | --- |
-| `-p VALUE`, `--strip VALUE` | remove N leading file-name components |
-| `-i VALUE`, `--input VALUE` | read the patch from FILE instead of stdin |
-| `-o VALUE`, `--output VALUE` | write patched files to stdout |
-| `-r VALUE`, `--reject-file VALUE` | write rejected hunks to a new FILE; - discards |
-| `-R`, `--reverse` | apply additions as removals and vice versa |
-| `--dry-run` | check without writing or deleting files |
+| `-p VALUE`, `--strip VALUE` | Remove N leading file-name components. |
+| `-i VALUE`, `--input VALUE` | Read the patch from FILE instead of stdin. |
+| `-o VALUE`, `--output VALUE` | Use `-o -` to write patched content to standard output. |
+| `-r VALUE`, `--reject-file VALUE` | Save rejected hunks in a new file. Use `-` to discard them. |
+| `-R`, `--reverse` | Apply additions as removals and vice versa. |
+| `--dry-run` | Check without writing or deleting files. |
+| `-l`, `--ignore-whitespace` | Match runs of spaces and tabs loosely. |
+| `-N`, `--forward` | Skip patches that appear reversed. |
 | `-F VALUE`, `--fuzz VALUE` | Ignore up to this many outer context lines. Default: `2`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `-v`, `--version` | Show the package version. |
+| `-b`, `--backup` | Always save the original file before a supported write. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Relative input, target and reject paths use the directory selected by `-d`, including any intermediate symbolic links and `..`.
+- Directly rewriting existing content and named `-o` outputs require
+  unavailable permission metadata. In-place operations can still create or
+  delete files.
+- Matching allows offsets and up to two lines of fuzz by default. Use `-F 0` to
+  require all context lines.
+- `-r FILE` requires a new reject file. Git binary, rename and mode patches are
+  unavailable.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-- Rewriting existing files and named --output paths are rejected because source mode metadata is unavailable. Use --dry-run or --output=-; creating a new patch target remains supported.
-- A default `.rej` file is replaced with a new regular file. Other links to the previous file retain their contents. An explicit `-r FILE` requires a new file. Binary patches and extended rename/mode patch formats are unsupported.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#comparison-and-splitting).

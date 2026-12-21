@@ -26,51 +26,84 @@ async fn Output::text(self : Output, text : String) -> Unit {
 }
 
 ///|
-priv struct ZeroLines {
-  mut count : Int32
-  mut second : Bytes
-  mut last : Bytes
+fn dump_line(data : BytesView, opts : Options, offset : Int64) -> Bytes {
+  @codec.dump_line(
+    data,
+    {
+      style: opts.style,
+      cols: opts.cols,
+      group: opts.group,
+      upper: opts.upper,
+      ebcdic: opts.ebcdic,
+      display_offset: opts.display_offset,
+    },
+    offset,
+    decimal=opts.decimal,
+    color=opts.color,
+  )
 }
 
 ///|
-fn ZeroLines::line(
-  self : ZeroLines,
+// The first zero row is already visible. At EOF xxd also keeps the
+// last row, so three zero rows are squeezed only before a nonzero row.
+fn finish_zeros(
   output : @buffer.Buffer,
-  line : Bytes,
-  zero : Bool,
+  opts : Options,
+  offset : Int64,
+  count : Int32,
+  eof~ : Bool,
 ) -> Unit {
-  if zero {
-    if self.count == 0 {
-      output.write_bytesview(line[:])
-    } else if self.count == 1 {
-      self.second = line
+  if count < 2 {
+    return
+  }
+  let show_last = eof || count == 2
+  if count > 2 && (!eof || count > 3) {
+    output.write_bytesview(b"*\n")
+  }
+  if show_last {
+    let zeros = Bytes::make(opts.cols, b'\x00')
+    let last = offset - opts.cols.to_int64()
+    if count == 3 {
+      output.write_bytesview(
+        dump_line(zeros, opts, last - opts.cols.to_int64()),
+      )
     }
-    self.last = line
-    if self.count < 4 {
-      self.count += 1
-    }
-  } else {
-    if self.count == 2 {
-      output.write_bytesview(self.second[:])
-    } else if self.count > 2 {
-      output.write_bytesview(b"*\n"[:])
-    }
-    output.write_bytesview(line[:])
-    self.count = 0
+    output.write_bytesview(dump_line(zeros, opts, last))
   }
 }
 
 ///|
-fn ZeroLines::finish(self : ZeroLines, output : @buffer.Buffer) -> Unit {
-  if self.count == 2 {
-    output.write_bytesview(self.second[:])
-  } else if self.count == 3 {
-    output.write_bytesview(self.second[:])
-    output.write_bytesview(self.last[:])
-  } else if self.count > 3 {
-    output.write_bytesview(b"*\n"[:])
-    output.write_bytesview(self.last[:])
+fn write_digits(
+  output : @buffer.Buffer,
+  data : BytesView,
+  opts : Options,
+  consumed : Int64,
+  column : Int32,
+) -> Int32 {
+  let mut column = column
+  for index, byte in data {
+    if opts.style is Include {
+      if column > 0 {
+        output.write_bytesview(b", ")
+      } else if consumed == 0L && index == 0 {
+        output.write_bytesview(b"  ")
+      } else {
+        output.write_bytesview(b",\n  ")
+      }
+      output.write_bytesview(if opts.upper { b"0X" } else { b"0x" })
+    }
+    @codec.write_hex_byte(output, byte, upper=opts.upper)
+    if opts.cols > 0 {
+      column += 1
+      if column == opts.cols {
+        if opts.style is Plain {
+          output.write_byte(b'\n')
+        }
+        column = 0
+      }
+    }
   }
+  column
 }
 
 ///|
@@ -80,10 +113,9 @@ async fn dump_stream(
   opts : Options,
   start_offset : Int64,
   path : String,
-  positioned_file~ : @fs.File? = None,
 ) -> Unit {
-  let pending : Array[Byte] = []
-  let zero_lines : ZeroLines = { count: 0, second: b"", last: b"", }
+  let mut carried = 0
+  let mut zeros = 0
   let mut offset = start_offset
   let mut consumed = 0L
   let mut column = 0
@@ -101,81 +133,63 @@ async fn dump_stream(
   if name is Some(name) {
     output.text("unsigned char " + name + "[] = {\n")
   }
-  let buffer : FixedArray[Byte] = FixedArray::make(65536, 0)
+  let digits = opts.style is (Plain | Include)
+  let extra = if digits { 0 } else { opts.cols - 1 }
+  let buffer : FixedArray[Byte] = FixedArray::make(
+    @stream.chunk_size + extra,
+    0,
+  )
+  let bytes = buffer.unsafe_reinterpret_as_bytes()
   while opts.limit != Some(consumed) {
     let maximum = match opts.limit {
-      Some(limit) => (limit - consumed).min(buffer.length().to_int64()).to_int()
-      None => buffer.length()
+      Some(limit) =>
+        (limit - consumed).min(@stream.chunk_size.to_int64()).to_int()
+      None => @stream.chunk_size
     }
-    let count = match positioned_file {
-      Some(file) =>
-        file
-        .at(
-          checked_add(start_offset, consumed, 4, "xxd: input offset overflow."),
-        )
-        .read_into(buffer.mut_view(end=maximum))
-      None => reader.read_into(buffer.mut_view(end=maximum))
-    }
+    let count = reader.read_into(
+      buffer.mut_view(start=carried, end=carried + maximum),
+    )
     if count == 0 {
       break
     }
-    let text = StringBuilder()
+    let data = bytes[:carried + count]
     let formatted = @buffer.Buffer()
-    for index in 0..<count {
-      let byte = buffer[index]
-      if opts.style is Plain {
-        @codec.write_hex_byte(text, byte, upper=opts.upper)
-        if opts.cols > 0 {
-          column += 1
-          if column == opts.cols {
-            text.write_char('\n')
-            column = 0
+    if digits {
+      column = write_digits(formatted, data, opts, consumed, column)
+    } else {
+      let mut start = 0
+      while data.length() - start >= opts.cols {
+        let row = data[start:start + opts.cols]
+        if opts.autoskip && row.iter().all(byte => byte == b'\x00') {
+          if zeros == 0 {
+            formatted.write_bytesview(dump_line(row, opts, offset))
           }
+          zeros = (zeros + 1).min(4)
+        } else {
+          finish_zeros(formatted, opts, offset, zeros, eof=false)
+          zeros = 0
+          formatted.write_bytesview(dump_line(row, opts, offset))
         }
-      } else if opts.style is Include {
-        text.write_string(
-          if column == 0 {
-            if consumed == 0L && index == 0 {
-              "  "
-            } else {
-              ",\n  "
-            }
-          } else {
-            ", "
-          },
+        offset = checked_add(
+          offset,
+          opts.cols.to_int64(),
+          4,
+          "xxd: input offset overflow.",
         )
-        text.write_string(if opts.upper { "0X" } else { "0x" })
-        @codec.write_hex_byte(text, byte, upper=opts.upper)
-        column = (column + 1) % opts.cols
-      } else {
-        pending.push(byte)
-        if pending.length() == opts.cols {
-          zero_lines.line(
-            formatted,
-            dump_line(pending, opts, offset),
-            opts.autoskip && pending.all(byte => byte == b'\x00'),
-          )
-          pending.clear()
-          offset = checked_add(
-            offset,
-            opts.cols.to_int64(),
-            4,
-            "xxd: input offset overflow.",
-          )
-        }
+        start += opts.cols
+      }
+      carried = data.length() - start
+      for i in 0..<carried {
+        buffer[i] = data[start + i]
       }
     }
+    output.write(formatted.to_bytes())
     consumed = checked_add(
       consumed,
       count.to_int64(),
       4,
       "xxd: input offset overflow.",
     )
-    if opts.style is Plain || opts.style is Include {
-      output.text(text.to_string())
-    } else {
-      output.write(formatted.to_bytes())
-    }
   }
   match opts.style {
     Plain => if column != 0 || opts.cols == 0 { output.write(b"\n") }
@@ -196,10 +210,9 @@ async fn dump_stream(
     }
     _ => {
       let formatted = @buffer.Buffer()
-      if pending.is_empty() {
-        zero_lines.finish(formatted)
-      } else {
-        zero_lines.line(formatted, dump_line(pending, opts, offset), false)
+      finish_zeros(formatted, opts, offset, zeros, eof=carried == 0)
+      if carried > 0 {
+        formatted.write_bytesview(dump_line(bytes[:carried], opts, offset))
       }
       output.write(formatted.to_bytes())
     }

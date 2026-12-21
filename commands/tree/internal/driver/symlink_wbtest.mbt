@@ -1,10 +1,10 @@
 ///|
 async test "tree links are leaves even for dangling and cyclic targets" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-links-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/README.mbt.md", "documentation")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_text(root + "/README.mbt.md", "documentation")
   @fs.mkdir(root + "/sub")
-  @fs.write_file(root + "/sub/child", "retained")
+  @fs.write_text(root + "/sub/child", "retained")
   for
     (name, target) in [
       ("README.md", "README.mbt.md"),
@@ -27,13 +27,23 @@ async test "tree links are leaves even for dangling and cyclic targets" {
     if child.kind == SymLink {
       assert_eq(child.children.length(), 0)
       assert_eq(child.size, None)
-      assert_eq(child.note, None)
+      assert_true(child.detail is Plain)
     }
   }
   let counts = node_counts(node, root=true)
   assert_eq((counts.directories, counts.files), (3, 5))
   let dirs = collect_node(root, "root", 0, parse_arguments(["-d"]).options)
   assert_eq(dirs.children.map(child => child.name), ["directory-link", "sub"])
+  if @async.platform is Linux {
+    let options = parse_arguments(["-J", "--inodes", "--device"]).options
+    let entries = collect_node(root, "root", 0, options).children
+    for child in entries {
+      if child.name is ("broken" | "cycle") {
+        assert_eq(child.numbers.inode, Some(0L))
+        assert_eq(child.numbers.device, Some(0UL))
+      }
+    }
+  }
   let pruned = collect_node(
     root,
     "root",
@@ -41,7 +51,7 @@ async test "tree links are leaves even for dangling and cyclic targets" {
     parse_arguments(["--prune", "-P", "README.md"]).options,
   )
   assert_eq(pruned.children.map(child => child.name), ["README.md"])
-  assert_eq(@fs.read_file(root + "/sub/child").text(), "retained")
+  assert_eq(@fs.read_text(root + "/sub/child"), "retained")
   for name in ["README.md", "broken", "cycle", "directory-link"] {
     assert_true(@fs.kind(root + "/" + name, follow_symlink=false) == SymLink)
   }
@@ -50,8 +60,8 @@ async test "tree links are leaves even for dangling and cyclic targets" {
 ///|
 async test "tree measures valid dangling and cyclic links without reading their referents" {
   let root = @fs.tmpdir(prefix="mooncmd-tree-link-size-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/regular", b"abc")
+  defer @fs.remove(root, recursive=true)
+  @fs.write_binary(root + "/regular", b"abc")
   for
     (name, target) in [
       ("valid", "regular"),
@@ -70,7 +80,7 @@ async test "tree measures valid dangling and cyclic links without reading their 
           Some(@utf8.encode(target_path).length().to_int64()),
         )
       }
-      assert_eq(node.note, Some("error opening dir"))
+      assert_true(node.detail is OpenError)
       assert_eq(node.children.length(), 0)
     }
   }
@@ -83,11 +93,8 @@ test "tree trims operand separators without turning Windows drive roots into rel
       "C:\\", "C:/", "\\\\?\\C:\\", "\\\\.\\C:\\", "\\\\?\\Volume{123}\\", "\\\\host\\share\\",
       "\\\\?\\UNC\\host\\share\\",
     ] {
-    assert_eq(windows_root_length(root.iter().collect()), root.length())
-    assert_eq(
-      windows_root_length((root + "child\\").iter().collect()),
-      root.length(),
-    )
+    assert_eq(windows_root_length(root), root.length())
+    assert_eq(windows_root_length(root + "child\\"), root.length())
     if @async.platform is Windows {
       assert_eq(trim_trailing_slashes(root), root)
     }
@@ -112,8 +119,10 @@ async test "tree link representations preserve type name escaping and link color
     directory: false,
     children: [],
     size: None,
-    note: None,
-    limited: false,
+    numbers: no_numbers,
+    time: None,
+    info: None,
+    detail: Plain,
   }
   let options = parse_arguments(["--noreport"]).options
   let bytes = @buffer.Buffer()
@@ -126,10 +135,8 @@ async test "tree link representations preserve type name escaping and link color
   )
   let html_options = { ..options, html_colors: true, }
   assert_eq(
-    html_node_line(
-      node, html_options, "https://example.invalid/", ".", "", true, false,
-    ),
-    "\t`-- <a class=\"LINK\" href=\"https://example.invalid/./a%3C%26\">a&lt;&amp;</a><br>\n",
+    html_node_line(node, html_options, "https://example.invalid/", ".", false),
+    "<a class=\"LINK\" href=\"https://example.invalid/./a%3C%26\">a&lt;&amp;</a><br>\n",
   )
   let colors : TreeColors = { codes: Map([("ln", "36")]), suffixes: [], }
   require_color_kind(SymLink, colors)

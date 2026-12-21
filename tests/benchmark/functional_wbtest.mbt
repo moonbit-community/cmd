@@ -1,9 +1,9 @@
 ///|
 async test "real comparisons reject missing frozen artifacts before reading definitions" {
   require_frozen_timing_backend(Map([("--wasm-root", "/frozen")]))
-  for sample in [false, true] {
+  for mode in [Baseline, Probe(9, 0), Formal(sampling_plan())] {
     let reason = try {
-      ignore(run_functional(Map([("--manifest", "/must-not-read")]), sample~))
+      ignore(run_functional(Map([("--manifest", "/must-not-read")]), mode))
       "accepted"
     } catch {
       error => error.to_string()
@@ -35,7 +35,7 @@ test "benchmark direct Wasm invocation preserves program arguments" {
 ///|
 async test "benchmark functional fixtures reset mutations and compare bounded effects" {
   let directory = @fs.tmpdir(prefix="cmd-functional-reset-")
-  defer @fs.rmdir(directory, recursive=true)
+  defer @fs.remove(directory, recursive=true)
   let fixture : @harness.Case = @json.from_json({
     "id": "reset",
     "command": "cat",
@@ -49,18 +49,18 @@ async test "benchmark functional fixtures reset mutations and compare bounded ef
   let right = directory + "/right"
   reset_functional_fixture(left, fixture, "")
   reset_functional_fixture(right, fixture, "")
-  @fs.write_file(left + "/f", "changed")
-  @fs.write_file(left + "/extra", "not in fixture")
+  @fs.write_text(left + "/f", "changed")
+  @fs.write_text(left + "/extra", "not in fixture")
   assert_false(compare_functional_effects(left, right, []).is_empty())
   reset_functional_fixture(left, fixture, "")
-  assert_eq(@fs.read_file(left + "/f").text(), "original")
+  assert_eq(@fs.read_text(left + "/f"), "original")
   assert_false(@fs.exists(left + "/extra"))
   assert_eq(compare_functional_effects(left, right, []), [])
   write_observer_input(left + "/large", 131073)
   write_observer_input(right + "/large", 131073)
   assert_eq(compare_functional_effects(left, right, []), [])
   let file = @fs.open(right + "/large", mode=WriteOnly)
-  file.write_at(b"x", position=131072L)
+  file.at(131072L).write(b"x")
   file.close()
   assert_eq(compare_functional_effects(left, right, []), [
     "file content differs: large",

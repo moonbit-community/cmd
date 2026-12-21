@@ -4,24 +4,24 @@
 // The `query` command (upstream `typst-cli/src/query.rs`).
 
 ///|
-/// A compiled document of any target (upstream `Box<dyn Output>`).
-priv struct AnyOutput {
-  introspector : @library.Introspector
-}
-
-///|
-/// Compiles the main file for a target.
+/// Compile the main file for eval and query, keeping only its introspector.
 fn compile_target(
-  world : &@library.World,
+  world : SystemWorld,
   target : Target,
-) -> @library.Warned[Result[AnyOutput, Array[@library.SourceDiagnostic]]] {
+) -> @library.Warned[
+  Result[@library.Introspector, Array[@library.SourceDiagnostic]],
+] raise HintedFailure {
+  world.reset()
+  (@library.World::source(world, @library.World::main(world)) |> ignore) catch {
+    err => raise bail("\{err}")
+  }
   match target {
     Paged => {
       let w : @library.Warned[
         Result[@layout.PagedDocument, Array[@library.SourceDiagnostic]],
       ] = @typst.compile(world)
       {
-        output: w.output.map(d => { introspector: d.introspector(), }),
+        output: w.output.map(@library.Output::introspector),
         warnings: w.warnings,
       }
     }
@@ -30,9 +30,7 @@ fn compile_target(
         Result[@html.HtmlDocument, Array[@library.SourceDiagnostic]],
       ] = @typst.compile(world)
       {
-        output: w.output.map(d => {
-          introspector: @library.Output::introspector(d),
-        }),
+        output: w.output.map(@library.Output::introspector),
         warnings: w.warnings,
       }
     }
@@ -41,9 +39,7 @@ fn compile_target(
         Result[@bundle.Bundle, Array[@library.SourceDiagnostic]],
       ] = @typst.compile(world)
       {
-        output: w.output.map(d => {
-          introspector: @library.Output::introspector(d),
-        }),
+        output: w.output.map(@library.Output::introspector),
         warnings: w.warnings,
       }
     }
@@ -52,7 +48,7 @@ fn compile_target(
 
 ///|
 /// Execute a query command.
-async fn query(command : QueryCommand) -> Unit {
+async fn query(command : QueryCommand) -> Int32 {
   let world = SystemWorld::new(
     Some(command.input),
     command.world,
@@ -61,39 +57,24 @@ async fn query(command : QueryCommand) -> Unit {
     err => raise bail("\{err}")
   }
 
-  // Reset everything and ensure that the main file is present.
-  world.reset()
-  (@library.World::source(world, @library.World::main(world)) |> ignore) catch {
-    err => raise bail("\{err}")
-  }
   let warned = compile_target(world, command.target)
   let warnings = warned.warnings.copy()
 
   // Add deprecation warning.
   warnings.push(deprecation_warning(command))
-  match warned.output {
-    // Retrieve and print query results.
-    Ok(output) => {
-      let data = retrieve(world, command, output.introspector)
-      let serialized = format_query(data, command)
-      print_out(serialized + "\n")
-      print_diagnostics(world, [], warnings, command.process.diagnostic_format) catch {
-        err => raise bail("failed to print diagnostics (\{err})")
-      }
+  let errors = match warned.output {
+    Ok(introspector) => {
+      let data = retrieve(world, command, introspector)
+      print_out(format_query(data, command) + "\n")
+      []
     }
-
-    // Print diagnostics.
-    Err(errors) => {
-      set_failed()
-      print_diagnostics(
-        world,
-        errors,
-        warnings,
-        command.process.diagnostic_format,
-      ) catch {
-        err => raise bail("failed to print diagnostics (\{err})")
-      }
-    }
+    Err(errors) => errors
+  }
+  print_diagnostics(world, errors, warnings, command.process.diagnostic_format)
+  if warned.output is Ok(_) {
+    0
+  } else {
+    1
   }
 }
 

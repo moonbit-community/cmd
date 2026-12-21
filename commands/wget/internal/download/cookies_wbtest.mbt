@@ -5,7 +5,7 @@ async test "HTTP fixture challenges Basic credentials and carries redirect cooki
     let server = @http.Server(@socket.Addr::parse("127.0.0.1:0"))
     group.add_defer(() => server.close())
     group.spawn_bg(no_wait=true) <| () => {
-      server.run_forever() <| ((request, _, connection) => {
+      server.run_forever() <| ((request, connection) => {
         requests.push(
           (
             request.path,
@@ -42,7 +42,7 @@ async test "HTTP fixture challenges Basic credentials and carries redirect cooki
     }
     let jar = CookieJar::new()
     let result = transfer(
-      "http://127.0.0.1:\{server.addr.port()}/auth",
+      "http://127.0.0.1:\{server.local_addr().port}/auth",
       DiscardOutput,
       options(
         basic_user="user",

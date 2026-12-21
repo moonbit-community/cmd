@@ -4,13 +4,12 @@ priv suberror SortError {
 }
 
 ///|
-fn sort_mode(parsed : @cli.ParsedArgs) -> @ordering.Sort raise SortError {
+fn sort_mode(parsed : @args.ParsedArgs) -> @ordering.Sort raise SortError {
   let mut mode : @ordering.Sort = Name
-  let values = parsed.values("sort").iter()
-  for item in parsed.order {
+  for (item, value) in parsed.ordered_options() {
     mode = match item {
       "sort" => {
-        let value = values.next().unwrap()
+        let value = value.unwrap()
         match value.to_lower() {
           "name" => Name
           "size" => Size
@@ -39,26 +38,23 @@ async fn sort_children(
   guard nodes.length() >= 2 && options.order != Unsorted else { return }
   let ranked : Array[(TreeNode, @ordering.Key)] = []
   for node in nodes {
+    // Listed names are data, even when they happen to resolve on this host.
     let key = match options.order {
+      _ if options.input is Listing(_, ..) => 0L
       Size =>
         match node.size {
           Some(size) => size
           None => entry_size(node.path)
         }
       Modified | Changed => {
-        let (seconds, _) = try {
-          if options.order == Modified {
-            @fs.mtime(node.path, follow_symlink=false)
-          } else {
-            @fs.ctime(node.path, follow_symlink=false)
-          }
-        } catch {
-          error =>
-            raise TreeError(
-              "cannot read time of '" + node.path + "': " + error.to_string(),
-            )
+        let changed = options.order == Changed
+        if node.time is Some(seconds) &&
+          options.date is Some(date) &&
+          changed == date.changed {
+          seconds
+        } else {
+          entry_time(node.path, changed)
         }
-        seconds
       }
       _ => 0L
     }
@@ -87,11 +83,33 @@ async fn sort_children(
 }
 
 ///|
-async fn entry_size(path : String) -> Int64 raise TreeError {
-  @fs.file_size(path) catch {
+async fn entry_time(path : String, changed : Bool) -> Int64 raise TreeError {
+  let stamp = try {
+    if changed {
+      @fs.ctime(path, follow_symlink=false)
+    } else {
+      @fs.mtime(path, follow_symlink=false)
+    }
+  } catch {
     error =>
       raise TreeError(
-        "cannot read size of '" + path + "': " + error.to_string(),
+        "cannot read time of '" + path + "': " + error.to_string(),
       )
   }
+  stamp.sec()
+}
+
+///|
+async fn entry_size(path : String) -> Int64 raise TreeError {
+  let reason = try @fs.file_size(path) catch {
+    @os_error.OsError(OperationNotSupported, ..) =>
+      "size information is unavailable on this system"
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    _ => "unable to query file metadata"
+  } noraise {
+    size => return size
+  }
+  raise TreeError("cannot read size of '\{path}': \{reason}")
 }

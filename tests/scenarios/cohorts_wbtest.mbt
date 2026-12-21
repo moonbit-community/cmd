@@ -17,10 +17,10 @@ test "stream diagnostics select the commands actually executed by the cohort" {
 ///|
 async test "compatibility fixture cleanup errors propagate" {
   let root = @fs.tmpdir(prefix="mooncmd-cleanup-regression-")
-  defer @fs.rmdir(root, recursive=true)
-  @fs.write_file(root + "/file", b"not a directory")
-  try cleanup_compat_fixture(root + "/file") catch {
-    _ => ()
+  defer @fs.remove(root, recursive=true)
+  @fs.write_binary(root + "/file", b"not a directory")
+  try @dir.remove(root + "/file", recursive=true) catch {
+    _ => assert_eq(@fs.read_binary(root + "/file"), b"not a directory")
   } noraise {
     _ => fail("fixture cleanup failure was suppressed")
   }

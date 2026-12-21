@@ -30,7 +30,7 @@ async fn network_cli_scenario(
     let requests : Array[(String, String?)] = []
     let cookie_requests : Array[(String, String)] = []
     group.spawn_bg(no_wait=true) <| () => {
-      server.run_forever() <| ((request, _, connection) => {
+      server.run_forever() <| ((request, connection) => {
         requests.push((request.path, request.headers.get("Authorization")))
         cookie_requests.push(
           (request.path, request.headers.get("Cookie").unwrap_or("")),
@@ -46,14 +46,14 @@ async fn network_cli_scenario(
           "/cross" =>
             connection
             ..send_response(302, "Found", extra_headers={
-              "Location": "http://localhost:\{server.addr.port()}/inspect",
+              "Location": "http://localhost:\{server.local_addr().port}/inspect",
               "Content-Length": "0",
             })
             .end_response()
           "/cross-auth" =>
             connection
             ..send_response(302, "Found", extra_headers={
-              "Location": "http://localhost:\{server.addr.port()}/auth",
+              "Location": "http://localhost:\{server.local_addr().port}/auth",
               "Content-Length": "0",
             })
             .end_response()
@@ -110,16 +110,16 @@ async fn network_cli_scenario(
             ..send_response(200, "OK", extra_headers={
               "Content-Length": body.length().to_string(),
             })
-            ..write(body)
+            ..write(@utf8.encode(body))
             .end_response()
           }
         }
       })
     }
-    let base = "http://127.0.0.1:\{server.addr.port()}"
+    let base = "http://127.0.0.1:\{server.local_addr().port}"
     // The allocated listener origin is the only network normalization used
     // when comparing this scenario's independently isolated backend fixtures.
-    @fs.write_file(work + "/../network-origin.txt", base)
+    @fs.write_text(work + "/../network-origin.txt", base)
     let cases : Array[(String, Array[String], String, Int32)] = [
       (
         "curl",
@@ -133,7 +133,7 @@ async fn network_cli_scenario(
           "-sS",
           "-u",
           "user:pass",
-          "http://wrong:bad@127.0.0.1:\{server.addr.port()}/inspect",
+          "http://wrong:bad@127.0.0.1:\{server.local_addr().port}/inspect",
         ],
         "auth=Basic dXNlcjpwYXNz\ncookie=\n",
         1,
@@ -278,15 +278,15 @@ async fn network_cli_scenario(
       let jar = work + "/" + command + ".cookies"
       let input = work + "/" + command + ".input.cookies"
       let seed = (if command == "wget" {
-          "127.0.0.1:" + server.addr.port().to_string()
+          "127.0.0.1:" + server.local_addr().port.to_string()
         } else {
           "127.0.0.1"
         }) +
         "\tFALSE\t/\tFALSE\t0\tsid\told\n"
-      @fs.write_file(input, seed)
+      @fs.write_text(input, seed)
       if oracle_image is Some(_) {
-        @fs.mkdir(work + "/oracle", allow_exist=true)
-        @fs.write_file(work + "/oracle/" + command + ".input.cookies", seed)
+        @fs.mkdir(work + "/oracle", allow_existing=true)
+        @fs.write_text(work + "/oracle/" + command + ".input.cookies", seed)
       }
       let before = cookie_requests.length()
       let save = if command == "curl" {
@@ -311,7 +311,7 @@ async fn network_cli_scenario(
         ),
         "auth=\ncookie=sid=fixture\n",
       )
-      assert_true(@fs.read_file(jar).text().contains("\tsid\tfixture"))
+      assert_true(@fs.read_text(jar).contains("\tsid\tfixture"))
       let rounds = if oracle_image is Some(_) { 2 } else { 1 }
       assert_eq(cookie_requests.length() - before, rounds * 2)
       for round in 0..<rounds {
@@ -321,19 +321,19 @@ async fn network_cli_scenario(
           ("/inspect", "sid=fixture"),
         )
       }
-      assert_eq(@fs.read_file(input).text(), seed)
+      assert_eq(@fs.read_text(input), seed)
       if oracle_image is Some(_) {
         assert_eq(
-          @fs.read_file(work + "/oracle/" + command + ".input.cookies").text(),
+          @fs.read_text(work + "/oracle/" + command + ".input.cookies"),
           seed,
         )
       }
-      let saved = @fs.read_file(jar).binary()
+      let saved = @fs.read_binary(jar)
       if oracle_image is None {
         @harness.assert_observation(
           "cookie/" + command + "/saved",
           command,
-          Json(@fs.read_file(jar).text().contains("\tsid\tfixture")),
+          Json(@fs.read_text(jar).contains("\tsid\tfixture")),
           Json(true),
         )
       }
@@ -351,7 +351,7 @@ async fn network_cli_scenario(
         oracle_failures~,
       )
       check_network_response(loaded, "auth=\ncookie=sid=fixture\n")
-      assert_eq(@fs.read_file(jar).binary(), saved)
+      assert_eq(@fs.read_binary(jar), saved)
       if oracle_image is None {
         @harness.assert_observation(
           "cookie/" + command + "/loaded",
@@ -430,7 +430,7 @@ async fn network_cli_scenario(
         // Match the jar's requested creation mode so both files observe the
         // process's real umask, including group-writable configurations.
         let control = work + "/mode-control-" + command
-        @fs.write_file(control, "", permission=0o666)
+        @fs.write_text(control, "", permission=0o666)
         let stat_args = if @async.platform is MacOS {
           ["-f", "%Lp"]
         } else {
@@ -520,16 +520,16 @@ async fn network_cli_scenario(
       ),
       "auth=\ncookie=sid=fixture\n",
     )
-    assert_false(@fs.read_file(session_jar).text().contains("\tsid\tfixture"))
+    assert_false(@fs.read_text(session_jar).contains("\tsid\tfixture"))
     if oracle_image is None {
       @harness.assert_observation(
         "cookie/wget/session-excluded",
         "wget",
-        Json(@fs.read_file(session_jar).text().contains("\tsid\tfixture")),
+        Json(@fs.read_text(session_jar).contains("\tsid\tfixture")),
         Json(false),
       )
     }
-    @fs.write_file(
+    @fs.write_text(
       work + "/../requests.json",
       @harness.canonical_json(
         Json(

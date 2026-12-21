@@ -27,28 +27,29 @@ fn decode(data : Bytes) -> @terminfo.Entry raise {
   guard table + table_size <= data.length() else {
     raise Failure::Failure("truncated extended terminal data")
   }
-  let mut end = 0
-  for i = 0; i < strs; i = i + 1 {
-    let value = word(offsets + 2 * i)
-    if value >= 0xfffe {
-      continue
+  // Offsets can repeat or appear out of order. The last value to end is
+  // the one with the greatest start, even when two values share a suffix.
+  let mut last = -1
+  for pos = offsets; pos < names; pos = pos + 2 {
+    let offset = word(pos)
+    if offset < 0xfffe {
+      last = last.max(offset)
     }
-    guard value < table_size else {
+  }
+  let base = if last < 0 {
+    0
+  } else {
+    guard last < table_size else {
       raise Failure::Failure("invalid extended capability offset")
     }
-    let mut pos = table + value
-    while pos < table + table_size && data[pos] != 0 {
-      pos += 1
-    }
-    guard pos < table + table_size else {
+    guard data[table + last:table + table_size].find(b"\x00") is Some(length) else {
       raise Failure::Failure("unterminated extended capability")
     }
-    end = end.max(pos - table + 1)
+    last + length + 1
   }
   let fixed = data.to_fixedarray()
-  for i = 0; i < name_count; i = i + 1 {
-    let pos = names + 2 * i
-    let absolute = end + word(pos)
+  for pos = names; pos < table; pos = pos + 2 {
+    let absolute = base + word(pos)
     guard absolute < table_size && absolute <= 32767 else {
       raise Failure::Failure("invalid extended capability name offset")
     }

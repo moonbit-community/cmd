@@ -1,6 +1,9 @@
 ///|
 async fn skip_bytes(reader : &@io.BinaryReader, count : Int64) -> Unit {
-  let buffer : FixedArray[Byte] = FixedArray::make(65536, 0)
+  if count == 0L {
+    return
+  }
+  let buffer : FixedArray[Byte] = FixedArray::make(@stream.chunk_size, 0)
   let mut remaining = count
   while remaining > 0L {
     let count = reader.read_into(
@@ -23,9 +26,6 @@ async fn input_offset(file : @fs.File?, seek : Seek?) -> Int64 {
   guard file is Some(file) else {
     raise CliError(4, "xxd: Sorry, cannot seek.")
   }
-  if file.kind() != @fs.Regular && file.kind() != @fs.BlockDevice {
-    raise CliError(4, "xxd: Sorry, cannot seek.")
-  }
   let start = if seek.relative { 0L } else { file.size() }
   let position = checked_add(start, amount, 4, "xxd: Sorry, cannot seek.")
   if position < 0L {
@@ -41,7 +41,7 @@ priv struct Output {
 }
 
 ///|
-async fn Output::write(self : Output, bytes : Bytes) -> Unit {
+async fn Output::write(self : Output, bytes : BytesView) -> Unit {
   let next = checked_add(
     self.position,
     bytes.length().to_int64(),
@@ -68,11 +68,17 @@ async fn Output::seek(self : Output, position : Int64) -> Unit {
     self.position = position
     return
   }
-  let zeros = Bytes::make(65536, b'\x00')
+  if self.position == position {
+    return
+  }
+  let zeros = Bytes::make(
+    (position - self.position).min(@stream.chunk_size.to_int64()).to_int(),
+    b'\x00',
+  )
   while self.position < position {
     let count = (position - self.position)
       .min(zeros.length().to_int64())
       .to_int()
-    self.write(zeros[:count].to_owned())
+    self.write(zeros[:count])
   }
 }

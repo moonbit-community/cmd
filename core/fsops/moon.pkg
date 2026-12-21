@@ -2,19 +2,19 @@ import {
   "moonbitlang/core/debug",
   "cli/core/platform",
   "cli/core/pathresolve",
-  "cli/core/cli",
+  "cli/core/args",
   "cli/core/quoting",
-  "moonbitlang/async",
-  "moonbitlang/async/fs",
-  "moonbitlang/async/os_error",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "cli/core/dir",
+  "moonbitlang/core/async/os_error",
   "moonbitlang/core/env",
   "moonbitlang/x/fs" @xfs,
-  "moonbitlang/x/path",
-  "moonbitlang/x/path/win32",
+  "moonbitlang/core/path",
 }
 
 supported_targets = "wasm"
 
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
 } for "test"

@@ -5,27 +5,40 @@ from the workspace. Keep Moon commands sharing a build directory serial.
 The entry resolves repository paths and requires fresh absolute report roots.
 See [command validation](../tests/README.md) for execution and result contracts.
 
-Standalone scripts that use `moonbitlang/x` pin version 0.5.9. The benchmark
+Standalone scripts that use `moonbitlang/x` pin version 0.5.10. The benchmark
 launcher forwards the child process status through `moonbitlang/core/env`.
+`idna.mbtx` and `public_suffix.mbtx` retain the external `async/shell` API for
+bounded subprocess capture with text input and deadlines. `publish.mbtx` uses
+it for registry queries and uploads. The other scripts use `core/async` directly.
 
 `metadata check|update` owns generated option artifacts. Each command declares
-its options in `options.json`; the generator preserves parser-table order,
-repeatability, attached-value rules and explicit custom adapters. Help layout
+its options in `options.json`. The table kind selects `@args` for core option
+specifications or `@argparse` for flag and option arguments. The generator
+preserves order, repeatability, attached-value rules and custom adapters. Help layout
 is stored separately from the README wording so historical output remains
 stable. Custom validators and option precedence stay in command code. Generated
 catalog IDs retain their existing semantic bindings and do not establish
-upstream compatibility. The generator also checks the versioned list in
-`tests/fixtures/oracle/option-spellings.json` and renders the remaining upstream
-spellings per command in `docs/upstream-options.md`. Each new declaration removes
-its matching spellings from that list. Support limits and rationale remain
-manually reviewed.
+upstream compatibility. The generated catalog includes the common `help` and
+`version` IDs. Both modes require every spelling pinned in
+`tests/fixtures/oracle/option-spellings.json` to have a declaration, including
+aliases. [Upstream options](../docs/upstream-options.md) lists the references
+and counts. Runtime limits remain in the compatibility guide.
 
-README tables use the two-column layout in
-[`docs/readme_template.md`](../docs/readme_template.md). Optional
-`readme_options` selects common option IDs from the complete declaration;
-omitting it includes all options. This only affects the README, preserving
-parser tables, help output and catalog bindings. Run `metadata update` after
-changing the selection or wording, then `metadata check`.
+Write the summary, examples and notes using the
+[command README template](../docs/readme_template.md). Inside each README,
+the generator replaces only the region between the `BEGIN GENERATED OPTIONS`
+and `END GENERATED OPTIONS` comments. Set `readme_options` in `options.json`
+to select common option IDs. Rows follow declaration order. Omitting the
+selection includes every option. The selection leaves parser tables, help
+output and catalog bindings unchanged.
+
+Regenerate artifacts after changing option descriptions or the selection,
+then verify them from the workspace root.
+
+```sh
+MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- metadata update
+MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- metadata check
+```
 
 Command versions come from `moon.mod`. Each driver's `moon.pkg` uses
 `dev_build` with `moonbit-community/gen_version@0.0.2` to generate `version.mbt`.
@@ -38,7 +51,8 @@ Its tests live beside the tool. Frozen release inputs remain in
 [`tests/release`](../tests/release/README.md). No tool publishes packages as a
 side effect of preparation, validation or an ordinary push.
 
-Generate the current candidate when preparing a release:
+Generate the current candidate when preparing a release. The output can be
+a new file, an empty file or an existing candidate.
 
 ```sh
 MOON_HOME="$HOME/.moon-accounts/cli" moon run --target native tools/release -- --generate-candidate --output tests/release/candidate.json
@@ -52,15 +66,15 @@ It does not regenerate and compare the release candidate as another gate.
 | Tool | Responsibility and caller |
 | --- | --- |
 | `run.mbtx` | Public dispatcher for checks, builds, tests and manual workflows. |
-| `ci.mbtx` | Select upstream cases, hand off prepared Linux artifacts from this run's producer, and summarize report size. Called by development CI. |
+| `ci.mbtx` | Select upstream cases against a verified PR tree or the event base, hand off prepared Linux artifacts from the current run, and summarize report size. |
 | `metadata/` | Generate and check option tables, help, README sections and catalog metadata. Linux runs it through `check inputs`. |
 | `release/` | Generate candidate coordinates and launch exact-coordinate MoonX acceptance manually or after a full publication. |
 | `publish.mbtx` | Plan exact-version uploads and publish from the manual Mooncakes workflow. Full runs start with `cli/core`. See the [release guide](../tests/release/README.md#publish). |
-| `oracle.mbtx` | Prepare the immutable reference-image profile, version inventory and PSL comparison for Linux differential or published acceptance. |
+| `oracle.mbtx` | Stage the Dockerfile, entrypoint and version script, seal the profile for the selected image and verify its PSL for Linux comparisons or published acceptance. |
 | `public_suffix.mbtx` | Generate/check the pinned PSL table and compare it with the oracle. Called by `check` and `oracle.mbtx`. |
 | `idna.mbtx` | Generate/check pinned Unicode IDNA tables. Called by `check`. |
 | `corpus.mbtx` | Prepare hash-pinned genuine benchmark sources; optionally download them. Called manually or by resource profiles. |
-| `benchmark.mbtx` | Build the Native benchmark and correctness tools, then launch the generic timing engine. Called by `run.mbtx benchmark`. |
+| `benchmark.mbtx` | Build the Native benchmark and correctness tools, then launch the generic timing engine. Used by `run.mbtx benchmark` and the manual performance profile. |
 | `protect.mbtx` | Preserve and compare old/new Wasm artifacts using the registered performance workloads. Manual entry. |
 | `resource_profiles.mbtx` | Set up Linux reference tools and dispatch selected resource/timing profiles. Called by the manual resources workflow. |
 | `performance.mbtx` | Run the real-corpus timing suite and record its complete verdict. Called by `resource_profiles.mbtx`. |
@@ -87,8 +101,13 @@ waits for the latest producer attempt's artifact, then prepares the image and ru
 while correctness continues. The workflow expression combines both job results
 without another toolchain installation. Only main saves compilation and Docker
 caches; other branches may restore them.
-Consumer-only retries can reuse the same run's earlier producer artifact;
-full retries wait for their new producer. Import still checks source, toolchain
-and artifact bytes before execution.
+An unlisted Linux producer keeps the consumer waiting. A completion time
+before the attempt started identifies a reused job. Only then can a consumer
+look back to an earlier producer in the same run. If that producer's artifact
+expired, the consumer rebuilds this revision. A completed current producer
+without its artifact fails the job. Import checks source, toolchain and
+artifact bytes before execution.
 Report artifacts also include the run attempt, so retries preserve earlier
 diagnostics without colliding with immutable artifact names.
+When the differential step fails, CI packs its reports into `differential.tar`
+to preserve fixture names that the artifact service rejects, including newlines.

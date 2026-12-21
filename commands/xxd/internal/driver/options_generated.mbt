@@ -6,28 +6,28 @@ fn metadata_help() -> String {
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("autoskip", short='a'),
-    @cli.flag("bits", short='b'),
-    @cli.flag("little", short='e'),
-    @cli.flag("ebcdic", short='E'),
-    @cli.flag("upper", short='u'),
-    @cli.flag("plain", short='p'),
-    @cli.flag("include", short='i'),
-    @cli.flag("reverse", short='r'),
-    @cli.option("group", short='g'),
-    @cli.option("offset", short='o'),
-    @cli.option("cols", short='c'),
-    @cli.option("len", short='l'),
-    @cli.option("seek", short='s'),
-    @cli.option("name", short='n'),
-    @cli.flag("help"),
-    @cli.flag("capitalize", short='C'),
-    @cli.flag("decimal", short='d'),
-    @cli.flag("usage"),
-    @cli.flag("vim-version", short='v'),
-    @cli.option("color", short='R').with_spellings(["-R"]),
+    @args.flag("autoskip", short='a'),
+    @args.flag("bits", short='b'),
+    @args.flag("little", short='e'),
+    @args.flag("ebcdic", short='E'),
+    @args.flag("upper", short='u'),
+    @args.flag("plain", short='p'),
+    @args.flag("include", short='i'),
+    @args.flag("reverse", short='r'),
+    @args.option("group", short='g'),
+    @args.option("offset", short='o'),
+    @args.option("cols", short='c'),
+    @args.option("len", short='l'),
+    @args.option("seek", short='s'),
+    @args.option("name", short='n'),
+    @args.flag("help"),
+    @args.flag("capitalize", short='C'),
+    @args.flag("decimal", short='d'),
+    @args.flag("usage"),
+    @args.flag("vim-version", short='v'),
+    @args.option("color", short='R').with_spellings(["-R"]),
   ]
 }
 

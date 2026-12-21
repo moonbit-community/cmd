@@ -2,6 +2,24 @@
   "schema": 2,
   "cases": [
     {
+      "id": "awk-stdin-path-record-separator",
+      "command": "awk",
+      "args": [
+        "BEGIN {RS=\",\"} {print NR, $0}",
+        "/dev/stdin"
+      ],
+      "stdin_text": "a,b,c",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "1 a\n2 b\n3 c\n",
+      "expected_stderr_text": "",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1"
+    },
+    {
       "id": "awk-blank-regex-vs-default-cr",
       "command": "awk",
       "args": [
@@ -718,7 +736,7 @@
       "source_version": "cli/awk development profile",
       "expected_status": 2,
       "expected_stdout_text": "",
-      "expected_stderr_text": "awk: unknown option\n"
+      "expected_stderr_text": "awk: unknown option '--unavailable'\nTry 'awk --help' for more information.\n"
     },
     {
       "id": "awk-csv-multiline",
@@ -844,7 +862,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "awk 0.1.0\n",
+      "expected_stdout_text": "awk 0.1.5\n",
       "expected_stderr_text": ""
     },
     {
@@ -864,7 +882,1658 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\nRun a pattern-action program over UTF-8 input. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -e, --source VALUE  Add a program fragment.\n  --csv  Read quoted CSV records and fields.\n  --help  Show help.\n  --version  Show the version.\n",
+      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n  -c, --traditional and -P, --posix  Check compatibility for ordinary scripts.\n  -L, --lint[=fatal|invalid|no-ext], -t, --lint-old  Check common issues.\n  -C, --copyright  Print license information. -g, --gen-pot extracts marked messages.\n  -I, --trace  Trace evaluator phases. -o, --pretty-print[=FILE] writes loaded source.\n  -p, --profile[=FILE]  Report source and evaluation steps.\n  -O, -s, -N  Accept optimization preferences and C numeric formatting.\n  -d, -D, -l, -M and -n require unavailable evaluator features.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-awk-exec-stops",
+      "command": "awk",
+      "args": [
+        "-v",
+        "x=before",
+        "-E",
+        "run.awk",
+        "x=7",
+        "-v",
+        "x=next"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "run 4 x=7 -v x=next before\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "assign",
+        "exec"
+      ]
+    },
+    {
+      "id": "upstream-awk-exec-long",
+      "command": "awk",
+      "args": [
+        "--exec=run",
+        "--",
+        "-F",
+        "x=7"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "run 4 -- -F x=7 \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "exec"
+      ]
+    },
+    {
+      "id": "upstream-awk-exec-filenames",
+      "command": "awk",
+      "args": [
+        "-Eread.awk",
+        "x=7",
+        "-file",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "read.awk",
+          "content_text": "{print FILENAME,NR,FNR,x,$0}\n"
+        },
+        {
+          "path": "x=7",
+          "content_text": "stored\n"
+        },
+        {
+          "path": "-file",
+          "content_text": "dash\n"
+        },
+        {
+          "path": "input",
+          "content_text": "one\ntwo\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "x=7 1 1  stored\n-file 2 1  dash\ninput 3 1  one\ninput 4 2  two\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "exec"
+      ]
+    },
+    {
+      "id": "upstream-awk-exec-stdin-source",
+      "command": "awk",
+      "args": [
+        "-E",
+        "-",
+        "x=7"
+      ],
+      "files": [
+        {
+          "path": "x=7",
+          "content_text": "stored\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "{print FILENAME,NR,FNR,x,$0}\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "x=7 1 1  stored\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "exec"
+      ]
+    },
+    {
+      "id": "upstream-awk-exec-missing",
+      "command": "awk",
+      "args": [
+        "-E",
+        "read.awk",
+        "x=7"
+      ],
+      "files": [
+        {
+          "path": "read.awk",
+          "content_text": "{print FILENAME,NR,FNR,x,$0}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: fatal: cannot open file `x=7' for reading: No such file or directory\n",
+      "coverage": [
+        "exec"
+      ]
+    },
+    {
+      "id": "upstream-awk-source-exec-order",
+      "command": "awk",
+      "args": [
+        "-e",
+        "BEGIN{print \"before\"}",
+        "-Erun.awk",
+        "-h"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "before\nrun 2 -h   \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "source",
+        "exec"
+      ]
+    },
+    {
+      "id": "upstream-awk-file-unknown-operand",
+      "command": "awk",
+      "args": [
+        "-f",
+        "run.awk",
+        "-Q",
+        "-v",
+        "x=later"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "run 4 -Q -v x=later \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-function",
+      "command": "awk",
+      "args": [
+        "-i",
+        "first",
+        "{print double($1)}"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "AWKPATH": "lib"
+      },
+      "stdin_text": "3\n5\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "lib\n6\n10\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "include"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-dedup",
+      "command": "awk",
+      "args": [
+        "--include=lib/first.awk",
+        "-i./lib/first",
+        "-ilib/first.awk",
+        "{print double($1)}"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "4\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "lib\n8\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "include"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-multiple",
+      "command": "awk",
+      "args": [
+        "-e",
+        "BEGIN{print \"before\"}",
+        "-i",
+        "lib/first",
+        "-f",
+        "run.awk",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        },
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "before\nlib\nrun 2 input   \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "source",
+        "include",
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-nested",
+      "command": "awk",
+      "args": [
+        "-f",
+        "entry"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        },
+        {
+          "path": "lib/outer.awk",
+          "content_text": "@include \"first\"\nBEGIN { print \"outer\" }\n"
+        },
+        {
+          "path": "lib/entry.awk",
+          "content_text": "@include \"outer\"\n@include \"first\"\n{print double($1)}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "AWKPATH": "lib"
+      },
+      "stdin_text": "4\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "lib\nouter\n8\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-cycle",
+      "command": "awk",
+      "args": [
+        "-i",
+        "cycle",
+        "BEGIN{print \"end\"}"
+      ],
+      "files": [
+        {
+          "path": "cycle.awk",
+          "content_text": "@include \"cycle\"\nBEGIN{print \"cycle\"}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "cycle\nend\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "include"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-inline",
+      "command": "awk",
+      "args": [
+        "@include \"lib/first\"\n{ print double($1) }"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "8\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "lib\n16\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "upstream-awk-file-duplicate",
+      "command": "awk",
+      "args": [
+        "-f",
+        "run.awk",
+        "-f",
+        "run.awk",
+        "a",
+        "b",
+        "c"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "run 4 a b c \nrun 4 a b c \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-conflict",
+      "command": "awk",
+      "args": [
+        "-i",
+        "run.awk",
+        "-f",
+        "run.awk"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: fatal: cannot include `run.awk' and use it as a program file\n",
+      "coverage": [
+        "include",
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-missing",
+      "command": "awk",
+      "args": [
+        "-i",
+        "missinglib",
+        "BEGIN{print 1}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: fatal: cannot open source file `missinglib' for reading: No such file or directory\n",
+      "coverage": [
+        "include"
+      ]
+    },
+    {
+      "id": "upstream-awk-file-search-exact",
+      "command": "awk",
+      "args": [
+        "-f",
+        "first"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        },
+        {
+          "path": "other/first",
+          "content_text": "BEGIN{print \"exact\"}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "AWKPATH": "lib:other"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "exact\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-file-search-empty",
+      "command": "awk",
+      "args": [
+        "-f",
+        "run"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "AWKPATH": "missing::more"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "run 1    \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-short-csv",
+      "command": "awk",
+      "args": [
+        "-k",
+        "{print NR,NF,\"[\" $1 \"]\",\"[\" $2 \"]\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "a,\"b,c\"\r\n\"c\nd\",e\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "1 2 [a] [b,c]\n2 2 [c\nd] [e]\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "csv"
+      ]
+    },
+    {
+      "id": "upstream-awk-csv-warning",
+      "command": "awk",
+      "args": [
+        "-kF:",
+        "-v",
+        "FS=;",
+        "-vRS=X",
+        "{print NR,NF,\"[\" $1 \"]\",\"[\" $2 \"]\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "a,b\nc,d\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "1 2 [a] [b]\n2 2 [c] [d]\n",
+      "expected_stderr_text": "awk: warning: assignment to FS/FIELDWIDTHS/FPAT has no effect when using --csv\nawk: warning: assignment to RS has no effect when using --csv\n",
+      "coverage": [
+        "csv",
+        "field-separator",
+        "assign"
+      ]
+    },
+    {
+      "id": "upstream-awk-csv-repeat",
+      "command": "awk",
+      "args": [
+        "--csv",
+        "-k",
+        "{print NR,NF,\"[\" $1 \"]\",\"[\" $2 \"]\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "a,b\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "1 2 [a] [b]\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "csv"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-input",
+      "command": "awk",
+      "args": [
+        "-b",
+        "{print length($0),$0}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "café\n🌙\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "5 café\n4 🌙\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-raw",
+      "command": "awk",
+      "args": [
+        "--characters-as-bytes",
+        "{print length($0),$0}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_hex": "4100ff800a620a",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_hex": "34204100ff800a3120620a",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-substr",
+      "command": "awk",
+      "args": [
+        "-b",
+        "{ print index($0,\"x\"),substr($0,1,1),length($1) }"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "éx\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_hex": "3320c320330a",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-program-args",
+      "command": "awk",
+      "args": [
+        "-v",
+        "s=你好",
+        "-b",
+        "BEGIN{print length(s),s,length(\"é\"),length(ARGV[1]),ARGV[1]}",
+        "月"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "6 你好 2 3 月\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "assign",
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-field-separator",
+      "command": "awk",
+      "args": [
+        "-b",
+        "-F",
+        "é",
+        "{print NF,length($1),$2}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "月éfin\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "2 3 fin\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes",
+        "field-separator"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-custom-rs",
+      "command": "awk",
+      "args": [
+        "-b",
+        "-v",
+        "RS=:",
+        "{print length($0),$0}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_hex": "ff3a61c3a93a",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_hex": "3120ff0a332061c3a90a",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes",
+        "assign"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-getline",
+      "command": "awk",
+      "args": [
+        "-b",
+        "BEGIN{while((getline line < \"input\")>0)print length(line),line}"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_hex": "ff0a4100420a"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_hex": "3120ff0a33204100420a",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-redirect",
+      "command": "awk",
+      "args": [
+        "-b",
+        "{print $0 > \"out\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_hex": "c3a90a99ff0a",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_hex": "c3a90a99ff0a"
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-csv",
+      "command": "awk",
+      "args": [
+        "-bk",
+        "{print NF,length($2),$2}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "a,\"é,x\"\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "2 4 é,x\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes",
+        "csv"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-file-name",
+      "command": "awk",
+      "args": [
+        "-b",
+        "{print length(FILENAME),FILENAME,$0}",
+        "été"
+      ],
+      "files": [
+        {
+          "path": "été",
+          "content_text": "été\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "5 été été\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-script",
+      "command": "awk",
+      "args": [
+        "-bf",
+        "prog.awk"
+      ],
+      "files": [
+        {
+          "path": "prog.awk",
+          "content_text": "BEGIN{print length(\"水\"),\"水\"}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "3 水\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes",
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-bytes-env",
+      "command": "awk",
+      "args": [
+        "-b",
+        "BEGIN{print length(ENVIRON[\"MESSAGE\"]),ENVIRON[\"MESSAGE\"]}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "MESSAGE": "été"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "5 été\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "characters-as-bytes"
+      ]
+    },
+    {
+      "id": "upstream-awk-interval",
+      "command": "awk",
+      "args": [
+        "-r",
+        "/a{2,3}/ {print $1}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "a\naa\naaaa\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "aa\naaaa\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "re-interval"
+      ]
+    },
+    {
+      "id": "upstream-awk-interval-long",
+      "command": "awk",
+      "args": [
+        "--re-interval",
+        "/^[0-9]{2}$/"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "5\n42\n777\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "42\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "re-interval"
+      ]
+    },
+    {
+      "id": "upstream-awk-w-assign",
+      "command": "awk",
+      "args": [
+        "-W",
+        "assign=var=ok",
+        "BEGIN{print var}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "awk-option"
+      ]
+    },
+    {
+      "id": "upstream-awk-w-field-separator",
+      "command": "awk",
+      "args": [
+        "-Wfield-separator",
+        ":",
+        "{print $2}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "a:b\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "b\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "awk-option"
+      ]
+    },
+    {
+      "id": "upstream-awk-w-exec",
+      "command": "awk",
+      "args": [
+        "-Wexec=run.awk",
+        "-F:",
+        "x=1"
+      ],
+      "files": [
+        {
+          "path": "run.awk",
+          "content_text": "BEGIN{print \"run\",ARGC,ARGV[1],ARGV[2],ARGV[3],x}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "run 3 -F: x=1  \n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "awk-option"
+      ]
+    },
+    {
+      "id": "upstream-awk-w-csv",
+      "command": "awk",
+      "args": [
+        "-W",
+        "csv",
+        "{print NR,NF,\"[\" $1 \"]\",\"[\" $2 \"]\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "a,b\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "1 2 [a] [b]\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "awk-option"
+      ]
+    },
+    {
+      "id": "upstream-awk-w-unknown",
+      "command": "awk",
+      "args": [
+        "-W",
+        "nosuchopt",
+        "BEGIN{print \"OK\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "OK\n",
+      "expected_stderr_text": "awk: option `-W nosuchopt' unrecognized, ignored\n",
+      "coverage": [
+        "awk-option"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-read-operand",
+      "command": "awk",
+      "args": [
+        "-S",
+        "{print FNR,$1}",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "1 one\n2 two\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-stdout",
+      "command": "awk",
+      "args": [
+        "--sandbox",
+        "BEGIN {print 1} {print $1}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "one\ntwo\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "1\none\ntwo\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-skip-unreached",
+      "command": "awk",
+      "args": [
+        "-S",
+        "BEGIN{if(0) print 1 > \"out\"; print 42}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "42\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-write",
+      "command": "awk",
+      "args": [
+        "-S",
+        "BEGIN{print \"ok\";print \"oops\" > \"out\"}"
+      ],
+      "files": [
+        {
+          "path": "out",
+          "content_text": "original\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_files": [
+        {
+          "path": "out",
+          "content_text": "original\n"
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-read",
+      "command": "awk",
+      "args": [
+        "--sandbox",
+        "BEGIN{getline x < \"input\"; print x}",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-system",
+      "command": "awk",
+      "args": [
+        "-S",
+        "BEGIN{print \"ok\";system(\"true\")}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "ok\n",
+      "expected_stderr_text": "awk: cmd. line:1: fatal: 'system' function not allowed in sandbox mode\n",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-stderr",
+      "command": "awk",
+      "args": [
+        "-S",
+        "BEGIN{print \"oops\" > \"/dev/stderr\"}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-argv",
+      "command": "awk",
+      "args": [
+        "-S",
+        "BEGIN{ARGV[1]=\"hidden\"}{print}",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\n"
+        },
+        {
+          "path": "hidden",
+          "content_text": "other\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: cmd. line:1: fatal: cannot add a new file (hidden) to ARGV in sandbox mode\n",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-pull",
+      "command": "awk",
+      "args": [
+        "-Sk",
+        "BEGIN{ARGV[1]=\"hidden\"}{print}",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\n"
+        },
+        {
+          "path": "hidden",
+          "content_text": "other\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: cmd. line:1: fatal: cannot add a new file (hidden) to ARGV in sandbox mode\n",
+      "coverage": [
+        "sandbox",
+        "csv"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-argv-reuse",
+      "command": "awk",
+      "args": [
+        "-S",
+        "BEGIN{ARGV[2]=ARGV[1];ARGC++}{print $1}",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "input",
+          "content_text": "one\ntwo\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "one\ntwo\none\ntwo\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "sandbox"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-include",
+      "command": "awk",
+      "args": [
+        "-S",
+        "-i",
+        "first",
+        "{print double($1)}"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "AWKPATH": "lib"
+      },
+      "stdin_text": "9\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "lib\n18\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "sandbox",
+        "include"
+      ]
+    },
+    {
+      "id": "upstream-awk-sandbox-file",
+      "command": "awk",
+      "args": [
+        "-S",
+        "-f",
+        "sandbox.awk"
+      ],
+      "files": [
+        {
+          "path": "sandbox.awk",
+          "content_text": "BEGIN{print \"bad\" > \"out\"}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_files": [
+        {
+          "path": "out",
+          "exists": false
+        }
+      ],
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: sandbox.awk:1: fatal: redirection not allowed in sandbox mode\n",
+      "coverage": [
+        "sandbox",
+        "file"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-link",
+      "command": "awk",
+      "args": [
+        "-i",
+        "lib/first",
+        "-i",
+        "alias.awk",
+        "{print double($1)}"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        },
+        {
+          "kind": "hardlink",
+          "path": "alias.awk",
+          "target": "lib/first.awk"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "7\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "lib\n14\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "include"
+      ]
+    },
+    {
+      "id": "upstream-awk-include-w",
+      "command": "awk",
+      "args": [
+        "-Winclude=lib/first",
+        "-Wsource={print double($1)}"
+      ],
+      "files": [
+        {
+          "path": "lib/first.awk",
+          "content_text": "BEGIN { print \"lib\" }\nfunction double(n){return 2*n}\n"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "stdin_text": "6\n",
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Awk 5.4.1",
+      "expected_status": 0,
+      "expected_stdout_text": "lib\n12\n",
+      "expected_stderr_text": "",
+      "coverage": [
+        "awk-option"
+      ]
+    },
+    {
+      "id": "awk-short-help",
+      "command": "awk",
+      "args": [
+        "-h"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "cli/awk development profile",
+      "expected_status": 0,
+      "coverage": [
+        "help"
+      ],
+      "expected_stdout_text": "Usage: awk [-F SEP] [-v NAME=VALUE] [-f SCRIPT] [PROGRAM] [NAME=VALUE|FILE]...\n       awk [OPTION]... -E SCRIPT [FILE]...\nRun a pattern-action program. Input defaults to UTF-8. Use - for stdin.\n  -F, --field-separator VALUE  Set the field separator.\n  -v, --assign VALUE  Assign a variable before BEGIN.\n  -f, --file VALUE  Read program text from a file.\n  -E, --exec FILE  Read a program file and treat all remaining arguments as file names.\n  -i, --include FILE  Include a source file once, searching AWKPATH.\n  -e, --source VALUE  Add a program fragment.\n  -b, --characters-as-bytes  Process strings and input one byte at a time.\n  -r, --re-interval  Accept interval expressions in regular expressions (already enabled).\n  -S, --sandbox  Restrict named input to operands and block file redirection and commands.\n  -k, --csv  Read quoted CSV records and fields.\n  -W OPTION  Pass a GNU long option by name.\n  -h, --help  Show help.\n  -V, --version  Show the version.\n  -c, --traditional and -P, --posix  Check compatibility for ordinary scripts.\n  -L, --lint[=fatal|invalid|no-ext], -t, --lint-old  Check common issues.\n  -C, --copyright  Print license information. -g, --gen-pot extracts marked messages.\n  -I, --trace  Trace evaluator phases. -o, --pretty-print[=FILE] writes loaded source.\n  -p, --profile[=FILE]  Report source and evaluation steps.\n  -O, -s, -N  Accept optimization preferences and C numeric formatting.\n  -d, -D, -l, -M and -n require unavailable evaluator features.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "awk-short-version",
+      "command": "awk",
+      "args": [
+        "-V"
+      ],
+      "stdin_text": "",
+      "files": [],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "cli/awk development profile",
+      "expected_status": 0,
+      "coverage": [
+        "version"
+      ],
+      "expected_stdout_text": "awk 0.1.5\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "awk-exec-assignment-pull-boundary",
+      "command": "awk",
+      "args": [
+        "-k",
+        "-E",
+        "read.awk",
+        "x=7"
+      ],
+      "files": [
+        {
+          "path": "read.awk",
+          "content_text": "{print FILENAME, $1}\n"
+        },
+        {
+          "path": "x=7",
+          "content_text": "one,two\n"
+        }
+      ],
+      "environment": {},
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "cli/awk pull reader assignment boundary",
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "awk: --exec cannot read assignment-shaped file names with CSV, custom RS or main getline\n",
+      "expected_rejection": "--exec cannot read assignment-shaped file names with CSV, custom RS or main getline"
+    },
+    {
+      "id": "awk-repeat-uninitialized-element",
+      "command": "awk",
+      "args": [
+        "BEGIN {print a[1]; print a[1]}"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "cli/awk string conversion for uninitialized array elements",
+      "expected_status": 0,
+      "expected_stdout_text": "\n\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "awk-posix-basic-begin",
+      "command": "awk",
+      "args": [
+        "-P",
+        "BEGIN { print \"ok\" }"
+      ],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "ok\n",
       "expected_stderr_text": ""
     }
   ]

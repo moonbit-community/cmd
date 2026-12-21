@@ -1,16 +1,19 @@
 # printf
 
-Format arguments as text or bytes through MoonX.
+Format arguments and write the resulting bytes to standard output.
 
 ## Usage
 
 ```sh
+# Pad an integer to four digits
 moonx cli/printf '%s: %04d\n' item 7
 
+# Reuse the format for each argument
 moonx cli/printf '%s\n' first second
 ```
 
-Reuse the format while arguments remain. Backslash escapes, numeric formatting and shell-quoted output are supported.
+The format repeats while arguments remain. Include `\n` where a newline is
+needed.
 
 ## Common options
 
@@ -20,13 +23,13 @@ Reuse the format while arguments remain. Backslash escapes, numeric formatting a
 | Option | Description |
 | --- | --- |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
-- Numeric formatting uses the fixed Linux amd64 extended-precision profile. Locale-specific formatting is unsupported.
+- `\c` stops all remaining output. String precision counts bytes.
+- Numeric formatting uses the Linux amd64 extended-precision profile and the C
+  locale.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-processing).

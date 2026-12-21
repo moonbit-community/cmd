@@ -1,18 +1,22 @@
 # zcat
 
-Decompress gzip files to standard output through MoonX.
+Write the uncompressed contents of gzip streams to standard output.
 
 ## Usage
 
 ```sh
+# Display a compressed text file
 moonx cli/zcat input.txt.gz
 
+# Combine two gzip streams into one plain file
 moonx cli/zcat first.gz second.gz > combined.txt
 
+# Validate both inputs and show their sizes
 moonx cli/zcat -l first.gz second.gz
 ```
 
-Read file operands or stdin, decode consecutive gzip members and write their contents to stdout.
+Read standard input or process named files in operand order. Output from
+successive members is concatenated without separators.
 
 ## Common options
 
@@ -21,45 +25,23 @@ Read file operands or stdin, decode consecutive gzip members and write their con
 
 | Option | Description |
 | --- | --- |
-| `-a`, `--ascii` | Translate native Windows text line endings. POSIX issues a warning unless quiet. |
 | `-f`, `--force` | Copy unrecognized input during stream decompression. Repeat to continue after recoverable header errors. |
 | `--help`, `-h`, `-H` | Show help. |
-| `-k`, `--keep` | Keep named inputs. Verbose stream output reports the created destination. |
 | `-l`, `--list` | Validate each stream and list compressed size, uncompressed size, ratio and name. |
-| `-L`, `--license` | Print the pinned GNU gzip license notice and exit. |
-| `--synchronous` | Synchronize regular-file standard output after processing on Linux and macOS. |
+| `-N`, `--name` | Use the stored name and timestamp in listings when available. |
+| `-q`, `--quiet`, `--silent` | Suppress warnings about trailing data, directories and timestamps. |
 | `-r`, `--recursive` | Process directory entries recursively, including hidden files. |
 | `-S VALUE`, `--suffix VALUE` | Try this suffix first when looking for compressed input. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
-| `--version`, `-V` | Show the version. |
-| `-b VALUE`, `--bits VALUE` | Accept the legacy LZW code-width argument. Gzip compression uses the selected DEFLATE level. |
-| `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |
+| `--version`, `-V` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`GZIP=--synchronous` enables synchronous output. Decompression and listing modes are selected on the command line.
+- Each member's checksum and size are checked. A late error can leave decoded
+  bytes on standard output.
+- `-f` can copy plain data through unchanged. Across multiple inputs an error
+  takes precedence over a warning.
 
-`zcat` accepts `--rsyncable` and writes the ordinary decompressed contents of rsyncable gzip streams.
-
-`--synchronous` flushes a redirected regular output file on Linux and macOS after processing. Pipes need no file synchronization. On Windows, the command reports the unavailable inherited-output operation before writing any data.
-
-`-L` and `--license` print the GNU gzip 1.14 reference notice and exit before opening inputs. This MoonBit package is distributed under Apache-2.0.
-
-`zcat -f` copies plain input and trailing raw bytes to standard output. `-tf` accepts plain input without writing it. `-ff` continues past reserved gzip flags or a header checksum mismatch and returns status 1. ZIP, pack, Unix compress and LZH inputs report their unsupported format.
-
-On Windows, `--ascii` expands LF to CRLF in decoded output. On POSIX it prints a warning unless quiet mode is active. With a named input, `-kv` reports `created stdout`.
-
-`-r` and `--recursive` visit directory entries in filesystem order, including dotfiles. With `-t`, recursive checks select recognized compressed suffixes. Use `-c` to stream each input to standard output.
-
-When decompressing or testing, the named input takes precedence. If it is missing and has no recognized compression suffix, the search tries the `-S SUF` or `--suffix=SUF` value first, then `.gz`, `.z`, `-z` and `.Z`.
-
-- `-l` validates each stream and prints its sizes, ratio and output name. For multiple operands the listing includes totals when both totals are positive. `-lvN` also displays the CRC-32 and uses stored metadata when present. The last of `-q` and `-v` controls verbosity.
-- When writing decompressed bytes, each member's IEEE CRC-32 and uncompressed size are checked. A bad trailer stops further output and can leave earlier decompressed bytes on stdout.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#gzip-streams).

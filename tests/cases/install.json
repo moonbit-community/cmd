@@ -272,13 +272,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -C, --compare  Compare contents before replacement. Equal bytes require metadata.\n      --debug  Report the copy method and enable verbose output.\n  -g, --group=GROUP  Group changes are unavailable.\n  -o, --owner=OWNER  Owner changes are unavailable.\n  -p, --preserve-timestamps  File timestamp setting is unavailable.\n  -s, --strip  Binary stripping is unavailable.\n      --strip-program=PROGRAM  Ignored with a warning unless -s is set.\n  -m, --mode VALUE  Set octal or symbolic permissions starting from zero.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and octal or symbolic modes in caller-controlled\ndirectories. Replacing a destination detaches its directory entry. Windows permission\napplication requires additional APIs.\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "help"
       ],
-      "source_version": "workspace cli/install@0.1.5 metadata contract"
+      "source_version": "workspace cli/install@0.1.6 metadata contract"
     },
     {
       "id": "fs-install-version",
@@ -293,13 +293,13 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.5\n",
+      "expected_stdout_text": "install 0.1.10\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "coverage": [
         "version"
       ],
-      "source_version": "workspace cli/install@0.1.5 metadata contract"
+      "source_version": "workspace cli/install@0.1.6 metadata contract"
     },
     {
       "id": "fs-install-same-identity",
@@ -1263,9 +1263,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.5 metadata contract",
+      "source_version": "workspace cli/install@0.1.6 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -C, --compare  Compare contents before replacement. Equal bytes require metadata.\n      --debug  Report the copy method and enable verbose output.\n  -g, --group=GROUP  Group changes are unavailable.\n  -o, --owner=OWNER  Owner changes are unavailable.\n  -p, --preserve-timestamps  File timestamp setting is unavailable.\n  -s, --strip  Binary stripping is unavailable.\n      --strip-program=PROGRAM  Ignored with a warning unless -s is set.\n  -m, --mode VALUE  Set octal or symbolic permissions starting from zero.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and octal or symbolic modes in caller-controlled\ndirectories. Replacing a destination detaches its directory entry. Windows permission\napplication requires additional APIs.\n",
       "expected_stderr_text": ""
     },
     {
@@ -1286,9 +1286,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.5 metadata contract",
+      "source_version": "workspace cli/install@0.1.6 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -m, --mode VALUE  Set the destination permission bits in octal.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and numeric modes in caller-controlled directories. Replacing a destination detaches its directory entry. Windows permission application requires additional APIs.\n",
+      "expected_stdout_text": "Usage: install [OPTION]... [-T] SOURCE DEST\n       install [OPTION]... SOURCE... DIRECTORY\n       install [OPTION]... -t DIRECTORY SOURCE...\n       install [OPTION]... -d DIRECTORY...\n  -b, --backup[=CONTROL]  Back up each existing destination file.\n  -S, --suffix=SUFFIX  Use SUFFIX for simple backups.\n  -c  Accept the traditional copy flag.\n  -d, --directory  Create directories.\n  -D  Create missing destination parents, including a directory named by -t.\n  -C, --compare  Compare contents before replacement. Equal bytes require metadata.\n      --debug  Report the copy method and enable verbose output.\n  -g, --group=GROUP  Group changes are unavailable.\n  -o, --owner=OWNER  Owner changes are unavailable.\n  -p, --preserve-timestamps  File timestamp setting is unavailable.\n  -s, --strip  Binary stripping is unavailable.\n      --strip-program=PROGRAM  Ignored with a warning unless -s is set.\n  -m, --mode VALUE  Set octal or symbolic permissions starting from zero.\n  -t, --target-directory=DIR  Install each source into DIR.\n  -T, --no-target-directory  Use the destination path as given.\n  -v, --verbose  Report each installation action.\n  -Z, --context[=CTX]  Install with the default or requested security label.\n      --preserve-context  Request source security labels.\n  --help  Show command help.\n  --version  Show the package version.\n\nLinux and macOS support regular files and octal or symbolic modes in caller-controlled\ndirectories. Replacing a destination detaches its directory entry. Windows permission\napplication requires additional APIs.\n",
       "expected_stderr_text": "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n"
     },
     {
@@ -1309,9 +1309,9 @@
       "coverage": [
         "context"
       ],
-      "source_version": "workspace cli/install@0.1.5 metadata contract",
+      "source_version": "workspace cli/install@0.1.6 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "install 0.1.5\n",
+      "expected_stdout_text": "install 0.1.10\n",
       "expected_stderr_text": "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n"
     },
     {
@@ -3861,7 +3861,7 @@
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "workspace cli/install@0.1.5 source entry protection",
+      "source_version": "workspace cli/install@0.1.6 source entry protection",
       "coverage": [
         "no-target-directory",
         "verbose"
@@ -7009,6 +7009,3702 @@
       ],
       "expected_stdout_text": "'src' -> 'out' (backup: 'out~')\n'out~' -> 'out' (unbackup)\n",
       "expected_stderr_text": "install: cannot create regular file 'out': File exists\n"
+    },
+    {
+      "id": "upstream-install-mode-plus-user",
+      "command": "install",
+      "args": [
+        "-m",
+        "u+rx",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 320
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-upper-x",
+      "command": "install",
+      "args": [
+        "-m",
+        "u+rw,a+X",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 384
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-copy",
+      "command": "install",
+      "args": [
+        "-m",
+        "u=rw,g=u,o=g-w",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 436
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-execute-order",
+      "command": "install",
+      "args": [
+        "-m",
+        "u=rx,g+X",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 328
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-mixed",
+      "command": "install",
+      "args": [
+        "-m",
+        "a=rw,u+x,g=u,o=rx",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 509
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-no-who",
+      "command": "install",
+      "args": [
+        "-m",
+        "=rw,+x",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 511
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-minus",
+      "command": "install",
+      "args": [
+        "-m",
+        "a=rwx,go-w",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-assign-empty",
+      "command": "install",
+      "args": [
+        "-m",
+        "u=rw,g=,o=",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 384
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-sticky",
+      "command": "install",
+      "args": [
+        "-m",
+        "u=rw,o+t",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 896
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-numeric-clear",
+      "command": "install",
+      "args": [
+        "-m",
+        "-777,u+r",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 256
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-numeric-set",
+      "command": "install",
+      "args": [
+        "-m",
+        "+644",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 420
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-numeric-assign",
+      "command": "install",
+      "args": [
+        "-m",
+        "=751",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 489
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-numeric-clauses",
+      "command": "install",
+      "args": [
+        "-m",
+        "=777,-022",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-leading-zeroes",
+      "command": "install",
+      "args": [
+        "-m",
+        "00000000751",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 489
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-octal",
+      "command": "install",
+      "args": [
+        "-m",
+        "10000",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode '10000'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-mixed",
+      "command": "install",
+      "args": [
+        "-m",
+        "u=rw7",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'u=rw7'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-bad-copy",
+      "command": "install",
+      "args": [
+        "-m",
+        "a=ug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'a=ug'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-prefix",
+      "command": "install",
+      "args": [
+        "-m",
+        "0o700",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode '0o700'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-missing-class",
+      "command": "install",
+      "args": [
+        "-m",
+        "u=r,x",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'u=r,x'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-signed-class",
+      "command": "install",
+      "args": [
+        "-m",
+        "g+7",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'g+7'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-trailing",
+      "command": "install",
+      "args": [
+        "-m",
+        "a=rw,",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'a=rw,'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-invalid-signed-tail",
+      "command": "install",
+      "args": [
+        "-m",
+        "+755-x",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode '+755-x'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-directory-X",
+      "command": "install",
+      "args": [
+        "-d",
+        "-m",
+        "u+rw,a+X",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new",
+          "kind": "directory",
+          "mode": 457
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-directory-assignment",
+      "command": "install",
+      "args": [
+        "-d",
+        "-m",
+        "u=rw,g=u,o+X",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new",
+          "kind": "directory",
+          "mode": 433
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-directory-leading",
+      "command": "install",
+      "args": [
+        "-d",
+        "-m",
+        "00000700",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new",
+          "kind": "directory",
+          "mode": 448
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-directory-copy",
+      "command": "install",
+      "args": [
+        "-d",
+        "-m",
+        "u=rwx,g=u-w,o=g",
+        "new"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "new",
+          "kind": "directory",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "install-directory-partial-existing",
+      "command": "install",
+      "args": [
+        "-d",
+        "-m",
+        "g+w",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "mode",
+        "directory"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot update 'dir': partial directory modes require reading existing permissions\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "expected_rejection": "partial directory modes"
+    },
+    {
+      "id": "upstream-install-directory-explicit-existing",
+      "command": "install",
+      "args": [
+        "-d",
+        "-m",
+        "=750",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 457
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 488
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-mode-last-option",
+      "command": "install",
+      "args": [
+        "-mbad",
+        "--mode=u=rw,g=r,o=",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-new",
+      "command": "install",
+      "args": [
+        "-C",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-repeated",
+      "command": "install",
+      "args": [
+        "-CCv",
+        "--compare",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'dst'\n'src' -> 'dst'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-same-size",
+      "command": "install",
+      "args": [
+        "--compare",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-different-size",
+      "command": "install",
+      "args": [
+        "--comp",
+        "-m600",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "longer\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 384
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-binary",
+      "command": "install",
+      "args": [
+        "-C",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_hex": "4100ff42"
+        },
+        {
+          "path": "dst",
+          "content_hex": "4100fe42"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_hex": "4100ff42",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-leading",
+      "command": "install",
+      "args": [
+        "-DCv",
+        "src",
+        "x/y/z"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "leading",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'x'\ninstall: creating directory 'x/y'\n'src' -> 'x/y/z'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "x",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "x/y",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "x/y/z",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-backup",
+      "command": "install",
+      "args": [
+        "-Cbv",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup",
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst' (backup: 'dst~')\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst~",
+          "content_text": "old\n",
+          "mode": 384
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-numbered",
+      "command": "install",
+      "args": [
+        "--backup=numbered",
+        "--compare",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "backup-control",
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst.~1~",
+          "content_text": "old\n",
+          "mode": 384
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-special-mode",
+      "command": "install",
+      "args": [
+        "-Cv",
+        "-m1755",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "mode",
+        "compare"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'dst'\n'src' -> 'dst'\n",
+      "expected_stderr_text": "install: the --compare (-C) option is ignored when you specify a mode with non-permission bits\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 1005
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-target-files",
+      "command": "install",
+      "args": [
+        "-CDvt",
+        "out",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'out'\n'src' -> 'out/src'\n'dst' -> 'out/dst'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/src",
+          "content_text": "ABC\n",
+          "mode": 493
+        },
+        {
+          "path": "out/dst",
+          "content_text": "old\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-link",
+      "command": "install",
+      "args": [
+        "-CvT",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "kind": "symlink",
+          "target": "src"
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "no-target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'dst'\n'src' -> 'dst'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-no-source",
+      "command": "install",
+      "args": [
+        "--compare",
+        "none",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot stat 'none': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-directory",
+      "command": "install",
+      "args": [
+        "--compare",
+        "-dv",
+        "dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'dir'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-compare-special-directory",
+      "command": "install",
+      "args": [
+        "-Cd",
+        "-m1755",
+        "dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: the --compare (-C) option is ignored when you specify a mode with non-permission bits\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 1005
+        }
+      ]
+    },
+    {
+      "id": "install-compare-equal",
+      "command": "install",
+      "args": [
+        "-Cvb",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "compare",
+        "backup"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot compare 'dst': reading permissions and ownership is unavailable\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "reading permissions and ownership"
+    },
+    {
+      "id": "install-compare-equal-different-mode",
+      "command": "install",
+      "args": [
+        "--compare",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot compare 'dst': reading permissions and ownership is unavailable\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_rejection": "reading permissions and ownership"
+    },
+    {
+      "id": "install-compare-empty-equal",
+      "command": "install",
+      "args": [
+        "-C",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "",
+          "mode": 384
+        },
+        {
+          "path": "dst",
+          "content_text": "",
+          "mode": 493
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: cannot compare 'dst': reading permissions and ownership is unavailable\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ],
+      "expected_rejection": "reading permissions and ownership"
+    },
+    {
+      "id": "install-compare-continue",
+      "command": "install",
+      "args": [
+        "-Cv",
+        "src",
+        "dst",
+        "out"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        },
+        {
+          "path": "out",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "out/src",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "compare"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'dst' -> 'out/dst'\n",
+      "expected_stderr_text": "install: cannot compare 'out/src': reading permissions and ownership is unavailable\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "out/src",
+          "unchanged": true
+        },
+        {
+          "path": "out/dst",
+          "content_text": "old\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-debug-directories",
+      "command": "install",
+      "args": [
+        "--debug",
+        "-d",
+        "path/dir",
+        "path/dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug",
+        "directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'path'\ninstall: creating directory 'path/dir'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "path",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "path/dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-debug-missing",
+      "command": "install",
+      "args": [
+        "--deb",
+        "-D",
+        "absent",
+        "x/y"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug",
+        "leading"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "install: creating directory 'x'\n",
+      "expected_stderr_text": "install: cannot stat 'absent': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "x",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "x/y",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-debug-backup-directory",
+      "command": "install",
+      "args": [
+        "--debug",
+        "-Tb",
+        "src",
+        "dir"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "'src' -> 'dir'\ncopy offload: unknown, reflink: unknown, sparse detection: unknown\n",
+      "expected_stderr_text": "install: cannot create regular file 'dir': Is a directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        },
+        {
+          "path": "dir~",
+          "exists": false
+        }
+      ]
+    },
+    {
+      "id": "install-debug-copy",
+      "command": "install",
+      "args": [
+        "--debug",
+        "-v",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "debug",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\ncopy offload: unsupported, reflink: unsupported, sparse detection: no\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "install-debug-overwrite",
+      "command": "install",
+      "args": [
+        "-v",
+        "--debug",
+        "--debug",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "debug",
+        "verbose"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "removed 'dst'\n'src' -> 'dst'\ncopy offload: unsupported, reflink: unsupported, sparse detection: no\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "install-debug-backup",
+      "command": "install",
+      "args": [
+        "--debug",
+        "-b",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "debug",
+        "backup"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst' (backup: 'dst~')\ncopy offload: unsupported, reflink: unsupported, sparse detection: no\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst~",
+          "content_text": "old\n",
+          "mode": 384
+        },
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "install-debug-multiple",
+      "command": "install",
+      "args": [
+        "--debug",
+        "-Dt",
+        "sub",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "debug",
+        "target-directory"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'sub'\n'src' -> 'sub/src'\ncopy offload: unsupported, reflink: unsupported, sparse detection: no\n'dst' -> 'sub/dst'\ncopy offload: unsupported, reflink: unsupported, sparse detection: no\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "sub/src",
+          "content_text": "ABC\n",
+          "mode": 493
+        },
+        {
+          "path": "sub/dst",
+          "content_text": "old\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-debug-preserve-directories",
+      "command": "install",
+      "args": [
+        "--debug",
+        "-pd",
+        "dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "debug",
+        "preserve-timestamps"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "install: creating directory 'dir'\n",
+      "expected_stderr_text": "",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-program-ignored",
+      "command": "install",
+      "args": [
+        "--strip-program=unused",
+        "-v",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "strip-program"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "'src' -> 'dst'\n",
+      "expected_stderr_text": "install: WARNING: ignoring --strip-program option as -s option was not specified\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "content_text": "ABC\n",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-program-once",
+      "command": "install",
+      "args": [
+        "--strip-program",
+        "one",
+        "--strip-prog=two",
+        "-d",
+        "dir"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "strip-program"
+      ],
+      "expected_status": 0,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --strip-program option as -s option was not specified\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dir",
+          "kind": "directory",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-program-mode-order",
+      "command": "install",
+      "args": [
+        "--strip-program=ignored",
+        "-mbad",
+        "x",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "strip-program"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'bad'\n",
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-program-compare-warning",
+      "command": "install",
+      "args": [
+        "-C",
+        "--strip-program=unused",
+        "-m1755",
+        "missing",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [
+        "compare",
+        "strip-program"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: WARNING: ignoring --strip-program option as -s option was not specified\ninstall: the --compare (-C) option is ignored when you specify a mode with non-permission bits\ninstall: cannot stat 'missing': No such file or directory\n",
+      "host_platforms": [
+        "posix"
+      ],
+      "expected_files": [
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-directory",
+      "command": "install",
+      "args": [
+        "-ds"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: the strip option may not be used when installing a directory\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-directory-before-target",
+      "command": "install",
+      "args": [
+        "-std",
+        "-d",
+        "a"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: the strip option may not be used when installing a directory\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-compare",
+      "command": "install",
+      "args": [
+        "--strip",
+        "--compare",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: options --compare (-C) and --strip are mutually exclusive\nTry 'install --help' for more information.\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-compare-cluster",
+      "command": "install",
+      "args": [
+        "-Cs",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: options --compare (-C) and --strip are mutually exclusive\nTry 'install --help' for more information.\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-compare-operands",
+      "command": "install",
+      "args": [
+        "-Cs"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: missing file operand\nTry 'install --help' for more information.\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-compare-mode",
+      "command": "install",
+      "args": [
+        "-Cs",
+        "-mbad",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'bad'\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-owner-before-mode",
+      "command": "install",
+      "args": [
+        "-o",
+        "abc",
+        "-mbad",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid mode 'bad'\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-group-before-destination",
+      "command": "install",
+      "args": [
+        "--group",
+        "123",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: missing destination file operand after 'src'\nTry 'install --help' for more information.\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-preserve-before-backup",
+      "command": "install",
+      "args": [
+        "-p",
+        "--backup=invalid",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: invalid argument 'invalid' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'install --help' for more information.\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-strip-before-target",
+      "command": "install",
+      "args": [
+        "-s",
+        "-t",
+        "nonexistent",
+        "src"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: failed to access 'nonexistent': No such file or directory\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "upstream-install-argument-compare",
+      "command": "install",
+      "args": [
+        "--co"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--co' is ambiguous; possibilities: '--compare' '--context'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-debug",
+      "command": "install",
+      "args": [
+        "--d"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--d' is ambiguous; possibilities: '--debug' '--directory'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-preserve",
+      "command": "install",
+      "args": [
+        "--preserve"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--preserve' is ambiguous; possibilities: '--preserve-timestamps' '--preserve-context'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-strip",
+      "command": "install",
+      "args": [
+        "--st"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--st' is ambiguous; possibilities: '--strip' '--strip-program'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-suffix",
+      "command": "install",
+      "args": [
+        "--s"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--s' is ambiguous; possibilities: '--strip' '--strip-program' '--suffix'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-owner",
+      "command": "install",
+      "args": [
+        "--o"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--owner' requires an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-group",
+      "command": "install",
+      "args": [
+        "--g"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--group' requires an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-short-owner",
+      "command": "install",
+      "args": [
+        "-o"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option requires an argument -- 'o'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-short-group",
+      "command": "install",
+      "args": [
+        "-g"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option requires an argument -- 'g'\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-strip-program",
+      "command": "install",
+      "args": [
+        "--strip-program"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--strip-program' requires an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-preserve-value",
+      "command": "install",
+      "args": [
+        "--preserve-timestamps=on"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--preserve-timestamps' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-compare-value",
+      "command": "install",
+      "args": [
+        "--compare=yes"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--compare' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-debug-value",
+      "command": "install",
+      "args": [
+        "--debug=x"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--debug' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "upstream-install-argument-strip-value",
+      "command": "install",
+      "args": [
+        "--strip=foo"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": true,
+      "source_version": "GNU Coreutils 9.11",
+      "coverage": [],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: option '--strip' doesn't allow an argument\nTry 'install --help' for more information.\n"
+    },
+    {
+      "id": "install-unavailable-owner",
+      "command": "install",
+      "args": [
+        "-o123",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "owner"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: setting file ownership is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "setting file ownership"
+    },
+    {
+      "id": "install-unavailable-owner-long",
+      "command": "install",
+      "args": [
+        "--owner=root",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "owner"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: setting file ownership is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "setting file ownership"
+    },
+    {
+      "id": "install-unavailable-group",
+      "command": "install",
+      "args": [
+        "-g",
+        "42",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: setting file ownership is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "setting file ownership"
+    },
+    {
+      "id": "install-unavailable-group-long",
+      "command": "install",
+      "args": [
+        "--group=staff",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "group"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: setting file ownership is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "setting file ownership"
+    },
+    {
+      "id": "install-unavailable-timestamps",
+      "command": "install",
+      "args": [
+        "-p",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "preserve-timestamps"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: preserving file timestamps is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "preserving file timestamps"
+    },
+    {
+      "id": "install-unavailable-timestamps-long",
+      "command": "install",
+      "args": [
+        "--preserve-times",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "preserve-timestamps"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: preserving file timestamps is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "preserving file timestamps"
+    },
+    {
+      "id": "install-unavailable-strip",
+      "command": "install",
+      "args": [
+        "-s",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "strip"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: stripping binary files is unavailable\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "stripping binary files"
+    },
+    {
+      "id": "install-unavailable-strip-program",
+      "command": "install",
+      "args": [
+        "--strip",
+        "--strip-program=unused",
+        "-Db",
+        "src",
+        "dst"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        },
+        {
+          "path": "dst",
+          "content_text": "old\n",
+          "mode": 384
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "strip-program"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: stripping binary files is unavailable\n",
+      "expected_files": [
+        {
+          "path": "src",
+          "unchanged": true
+        },
+        {
+          "path": "dst",
+          "unchanged": true
+        },
+        {
+          "path": "dst~",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "stripping binary files"
+    },
+    {
+      "id": "install-owner-before-directories",
+      "command": "install",
+      "args": [
+        "-d",
+        "-o0",
+        "parent/child"
+      ],
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "owner"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: setting file ownership is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "parent",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "setting file ownership"
+    },
+    {
+      "id": "install-timestamp-before-parents",
+      "command": "install",
+      "args": [
+        "-pD",
+        "src",
+        "parent/child"
+      ],
+      "files": [
+        {
+          "path": "src",
+          "content_text": "ABC\n",
+          "mode": 416
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "source_version": "workspace installation capabilities",
+      "coverage": [
+        "preserve-timestamps"
+      ],
+      "expected_status": 1,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "install: preserving file timestamps is unavailable on this host\n",
+      "expected_files": [
+        {
+          "path": "parent",
+          "exists": false
+        }
+      ],
+      "expected_rejection": "preserving file timestamps"
     }
   ]
 }

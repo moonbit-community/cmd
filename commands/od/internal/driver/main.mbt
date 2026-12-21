@@ -1,5 +1,34 @@
 ///|
-fn settings(parsed : @cli.ParsedArgs) -> DumpState raise OdError {
+priv suberror OdError {
+  OdError(String)
+}
+
+///|
+priv struct Settings {
+  formats : Array[@format.Format]
+  base : Int32
+  width : Int32
+  requested_width : Int32
+  big : Bool
+  skip : Int64
+  remaining : Int64?
+}
+
+///|
+fn last_option(
+  parsed : @args.ParsedArgs,
+  name : String,
+  bare : String,
+  default_value : String,
+) -> String {
+  match parsed.occurrences.get(name) {
+    Some(values) => values[values.length() - 1].unwrap_or(bare)
+    None => default_value
+  }
+}
+
+///|
+fn settings(parsed : @args.ParsedArgs) -> Settings raise OdError {
   let base = match
     parsed.last_value("address-radix").unwrap_or(DEFAULT_ADDRESS_RADIX) {
     "d" => 10
@@ -45,7 +74,7 @@ fn settings(parsed : @cli.ParsedArgs) -> DumpState raise OdError {
   if parsed.contains("strings") && !formats.is_empty() {
     raise OdError("no type may be specified when dumping strings")
   }
-  if formats.is_empty() {
+  if formats.is_empty() && !parsed.contains("strings") {
     formats.append(
       @format.parse_formats("o2") catch {
         @format.FormatError(message) => raise OdError(message)
@@ -53,7 +82,7 @@ fn settings(parsed : @cli.ParsedArgs) -> DumpState raise OdError {
     )
   }
   let requested_width = @string.parse_int(
-    parsed.last_value("width").unwrap_or(DEFAULT_WIDTH),
+    last_option(parsed, "width", "32", DEFAULT_WIDTH),
   ) catch {
     _ => raise OdError("invalid line width")
   }
@@ -78,55 +107,66 @@ fn settings(parsed : @cli.ParsedArgs) -> DumpState raise OdError {
     Some(n) => Some(parse_count(n))
     None => None
   }
-  {
-    formats,
-    base,
-    width,
-    big,
-    verbose: parsed.contains("output-duplicates"),
-    pending: [],
-    skip,
-    remaining,
-    offset: 0L,
-    previous: None,
-    squeezed: false,
-    label: None,
+  { formats, base, width, requested_width, big, skip, remaining, }
+}
+
+///|
+fn Settings::dump(
+  self : Settings,
+  parsed : @args.ParsedArgs,
+) -> (Array[String], Dump, Int64?) raise OdError {
+  let (files, old_skip, label) = traditional_operands(parsed)
+  let skip = old_skip.unwrap_or(self.skip)
+  let label = label.map(start => start - skip)
+  let dump : Dump = if parsed.contains("strings") {
+    Strings({
+      minimum: parse_count(
+        last_option(parsed, "strings", DEFAULT_STRINGS, DEFAULT_STRINGS),
+      ),
+      base: self.base,
+      label,
+      pending: [],
+      skip,
+      remaining: self.remaining,
+      offset: 0L,
+      start: 0L,
+    })
+  } else {
+    let rows = @dump.Rows::new(
+      self.width,
+      skip~,
+      remaining=self.remaining,
+      verbose=parsed.contains("output-duplicates"),
+    )
+    Rows(rows, (out, data, offset) => {
+      out.write_string_utf8(
+        @format.render_row(
+          data,
+          offset,
+          self.width,
+          self.formats,
+          self.base,
+          self.big,
+          label~,
+        ),
+      )
+    })
   }
+  (if files.is_empty() { ["-"] } else { files }, dump, label)
 }
 
 ///|
 pub async fn run_main() -> Unit {
-  let metadata_args = @env.args()[1:]
-  if metadata_args.length() == 1 && metadata_args[0] == "--version" {
-    @stdio.stdout.text.write("od \{MODULE_VERSION}\n")
-    return
-  }
-  let args : Array[String] = []
-  let mut options = true
-  for index, arg in metadata_args {
-    if arg == "--" {
-      options = false
-    }
-    if options && arg == "-S" && index == metadata_args.length() - 1 {
+  let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
+    CliError(kind=MissingOptionValue, option="strings", ..) => {
       @stdio.stderr.text.write(
         "od: option requires an argument -- 'S'\nTry 'od --help' for more information.\n",
       )
       @env.exit(1)
       return
     }
-    args.push(
-      if options && arg == "--strings" {
-        "--strings=3"
-      } else if options && (arg == "-w" || arg == "--width") {
-        "--width=32"
-      } else {
-        arg
-      },
-    )
-  }
-  let parsed = @cli.parse(args, option_specs()) catch {
-    @cli.CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("od: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("od", error))
       @env.exit(1)
       return
     }
@@ -146,99 +186,34 @@ pub async fn run_main() -> Unit {
       return
     }
   }
-  if parsed.last_value("width") is Some(value) {
-    let requested = @string.parse_int(value) catch { _ => 0 }
-    if requested != 0 && requested != state.width {
-      @stdio.stderr.text.write(
-        "od: warning: invalid width \{requested}; using \{state.width} instead\n",
-      )
-    }
+  let requested = state.requested_width
+  if requested != 0 && requested != state.width {
+    @stdio.stderr.text.write(
+      "od: warning: invalid width \{requested}; using \{state.width} instead\n",
+    )
   }
-  let (files, old_skip, label) = traditional_operands(parsed) catch {
+  let (sources, dump, label) = state.dump(parsed) catch {
     OdError(message) => {
       @stdio.stderr.text.write("od: \{message}\n")
       @env.exit(1)
       return
     }
   }
-  if old_skip is Some(skip) {
-    state.skip = skip
-  }
-  state.label = label.map(start => start - state.skip)
-  let sources = if files.is_empty() { ["-"] } else { files }
-  if parsed.contains("strings") {
-    let minimum = parse_count(
-      parsed.last_value("strings").unwrap_or(DEFAULT_STRINGS),
-    ) catch {
-      OdError(message) => {
-        @stdio.stderr.text.write("od: \{message}\n")
-        @env.exit(1)
-        return
-      }
-    }
-    let strings : StringDump = {
-      minimum,
-      base: state.base,
-      label: state.label,
-      pending: [],
-      skip: state.skip,
-      remaining: state.remaining,
-      offset: 0L,
-      start: 0L,
-    }
-    let mut failed = false
-    let mut opened = false
-    for source in sources {
-      if opened && strings.done() {
-        break
-      }
-      try {
-        if source == "-" {
-          opened = true
-          strings.read(@stdio.stdin)
-        } else {
-          let file = @fs.open(source, mode=ReadOnly)
-          defer file.close()
-          opened = true
-          strings.read(file)
-        }
-      } catch {
-        error => {
-          @stdio.stderr.text.write("od: \{source}: \{error}\n")
-          failed = true
-        }
-      }
-    }
-    if !opened {
-      if failed {
-        @env.exit(1)
-      }
-      return
-    }
-    if strings.skip > 0L {
-      @stdio.stderr.text.write("od: cannot skip past end of combined input\n")
-      failed = true
-    }
-    if failed {
-      @env.exit(1)
-    }
-    return
-  }
   let mut failed = false
   let mut opened = false
   for path in sources {
-    if opened && state.skip == 0L && state.remaining == Some(0L) {
+    if opened && dump.done() {
       break
     }
     try {
       if path == "-" {
         opened = true
-        state.read(@stdio.stdin)
+        dump.read(@stdio.stdin)
       } else {
         let file = @fs.open(path, mode=ReadOnly)
         defer file.close()
         opened = true
-        state.read(file)
+        dump.read(file)
       }
     } catch {
       err => {
@@ -247,24 +222,20 @@ pub async fn run_main() -> Unit {
       }
     }
   }
-  if !opened {
-    if failed {
-      @env.exit(1)
-    }
-    return
+  let skip = match dump {
+    Rows(rows, _) => rows.skip
+    Strings(strings) => strings.skip
   }
-  if state.skip > 0L {
+  if opened && skip > 0L {
     @stdio.stderr.text.write("od: cannot skip past end of combined input\n")
-    @env.exit(1)
-    return
-  }
-  if !state.pending.is_empty() {
-    @stdio.stdout.text.write(state.row())
-  }
-  if state.base != 0 || state.label is Some(_) {
-    @stdio.stdout.text.write(
-      @format.labeled_address(state.offset, state.base, state.label) + "\n",
-    )
+    failed = true
+  } else if opened && dump is Rows(rows, render) {
+    @stdio.stdout.write(rows.finish(render))
+    if state.base != 0 || label is Some(_) {
+      @stdio.stdout.text.write(
+        @format.labeled_address(rows.offset, state.base, label) + "\n",
+      )
+    }
   }
   if failed {
     @env.exit(1)

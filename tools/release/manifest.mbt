@@ -1,31 +1,34 @@
 ///|
-async fn module_field(path : String, key : String) -> String {
-  let prefix = key + " = \""
-  for line in @fs.read_file(path).text().split("\n") {
-    if line.trim().strip_prefix(prefix) is Some(value) &&
-      value.strip_suffix("\"") is Some(value) {
-      return value.to_owned()
+async fn write_candidate(output : String, candidate : Json) -> Unit {
+  // An output argument can point to the published snapshot or its case file.
+  let replace = @fs.exists(output)
+  if replace && @fs.file_size(output) > 0L {
+    guard @json.parse(@fs.read_text(output)) is { "candidate": True, .. } else {
+      fail("refusing to replace a non-candidate file: " + output)
     }
   }
-  fail("missing " + key + " in " + path)
+  let pending = output + ".pending"
+  let file = @fs.create(pending, allow_existing=false)
+  errdefer @fs.remove(pending, allow_missing=true)
+  {
+    defer file.close()
+    file.text.write(candidate.stringify(indent=2) + "\n")
+  }
+  @fs.rename(pending, output, replace~)
 }
 
 ///|
 async fn generate_candidate(output : String) -> Unit {
+  let root = @harness.repository_root()
   let registry = @catalog.load("tests/cases/index.json")
-  let failures = @catalog.validate(registry)
-  guard failures.is_empty() else { fail(failures.join("\n")) }
-  let cases = @harness.load_cases("tests/cases/manifest.json")
+  let cases = @harness.load_cases(root + "/tests/cases/manifest.json")
+  let owners = @catalog.validate(registry, workspace_cases=cases)
   let commands = registry.release_commands.filter(row => row.releasable)
   commands.sort_by((a, b) => a.name.lexical_compare(b.name))
   let rows : Array[Json] = []
-  let selected : Set[String] = Set([])
+  let ids : Array[String] = []
   for command in commands {
-    let module_path = "commands/" + command.name + "/moon.mod"
-    guard module_field(module_path, "name") == command.package_name else {
-      fail("module name mismatch: " + command.name)
-    }
-    let version = module_field(module_path, "version")
+    let version = @harness.module_version(root, command.name)
     rows.push({
       "name": command.name,
       "package_name": command.package_name,
@@ -35,25 +38,21 @@ async fn generate_candidate(output : String) -> Unit {
       "supported_options": command.supported_options,
       "policy_sensitive": command.policy_sensitive,
     })
-    guard command.case_ids is Some(ids) && !ids.is_empty() else {
-      fail("missing release cases: " + command.name)
-    }
-    for fixture in @harness.select_cases(cases, [], ids) {
-      selected.insert(fixture.id)
+    for id in command.case_ids.unwrap_or([]) {
+      ids.push(owners[id].case_id)
     }
   }
-  let ids = selected.iter().collect()
   ids.sort()
   let candidate : Json = {
     "schema": 2,
     "candidate": true,
-    "core_version": module_field("core/moon.mod", "version"),
+    "core_version": @harness.module_version(root, "core"),
     "base_manifest": "../cases/manifest.json",
     "commands": rows,
     "case_ids": ids,
     "extra_cases": [],
   }
-  @fs.write_file(output, candidate.stringify(indent=2) + "\n")
+  write_candidate(output, candidate)
   println(
     "Prepared \{commands.length()} candidate coordinates; no packages were published.",
   )

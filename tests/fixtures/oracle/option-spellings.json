@@ -3,47 +3,49 @@
     "awk": {
       "reference": "GNU Awk 5.4.1",
       "source": "https://ftp.gnu.org/gnu/gawk/gawk-5.4.1.tar.xz",
-      "declared": [
+      "spellings": [
+        "-E",
         "-F",
+        "-S",
+        "-V",
+        "-W",
+        "-b",
         "-e",
         "-f",
+        "-h",
+        "-i",
+        "-k",
+        "-r",
         "-v",
         "--csv",
+        "--exec",
         "--file",
         "--help",
         "--assign",
         "--source",
+        "--include",
+        "--sandbox",
         "--version",
-        "--field-separator"
-      ],
-      "unmapped": [
+        "--re-interval",
+        "--field-separator",
+        "--characters-as-bytes",
         "-C",
         "-D",
-        "-E",
         "-I",
         "-L",
         "-M",
         "-N",
         "-O",
         "-P",
-        "-S",
-        "-V",
-        "-W",
-        "-b",
         "-c",
         "-d",
         "-g",
-        "-h",
-        "-i",
-        "-k",
         "-l",
         "-n",
         "-o",
         "-p",
-        "-r",
         "-s",
         "-t",
-        "--exec",
         "--lint",
         "--load",
         "--debug",
@@ -51,26 +53,22 @@
         "--trace",
         "--bignum",
         "--gen-pot",
-        "--include",
         "--profile",
-        "--sandbox",
         "--lint-old",
         "--optimize",
         "--copyright",
         "--no-optimize",
-        "--re-interval",
         "--traditional",
         "--pretty-print",
         "--dump-variables",
         "--use-lc-numeric",
-        "--non-decimal-data",
-        "--characters-as-bytes"
+        "--non-decimal-data"
       ]
     },
     "base32": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-d",
         "-i",
         "-w",
@@ -79,13 +77,12 @@
         "--decode",
         "--version",
         "--ignore-garbage"
-      ],
-      "unmapped": []
+      ]
     },
     "base64": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-d",
         "-i",
         "-w",
@@ -94,13 +91,12 @@
         "--decode",
         "--version",
         "--ignore-garbage"
-      ],
-      "unmapped": []
+      ]
     },
     "basename": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-a",
         "-s",
         "-z",
@@ -109,13 +105,12 @@
         "--suffix",
         "--version",
         "--multiple"
-      ],
-      "unmapped": []
+      ]
     },
     "cat": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-A",
         "-E",
         "-T",
@@ -135,13 +130,12 @@
         "--squeeze-blank",
         "--number-nonblank",
         "--show-nonprinting"
-      ],
-      "unmapped": []
+      ]
     },
     "chmod": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-H",
         "-L",
         "-P",
@@ -159,9 +153,7 @@
         "--dereference",
         "--preserve-root",
         "--no-dereference",
-        "--no-preserve-root"
-      ],
-      "unmapped": [
+        "--no-preserve-root",
         "-c",
         "--changes"
       ]
@@ -169,7 +161,7 @@
     "cksum": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-a",
         "-c",
         "-l",
@@ -191,23 +183,21 @@
         "--untagged",
         "--algorithm",
         "--ignore-missing"
-      ],
-      "unmapped": []
+      ]
     },
     "clear": {
       "reference": "ncurses 6.4 / Ubuntu 24.04",
       "source": "https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz",
-      "declared": [
+      "spellings": [
         "-T",
         "-V",
         "-x"
-      ],
-      "unmapped": []
+      ]
     },
     "cmp": {
       "reference": "GNU Diffutils 3.12",
       "source": "https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-i",
         "-l",
@@ -222,13 +212,12 @@
         "--version",
         "--print-bytes",
         "--ignore-initial"
-      ],
-      "unmapped": []
+      ]
     },
     "column": {
       "reference": "util-linux 2.40",
       "source": "https://github.com/util-linux/util-linux/blob/v2.40/text-utils/column.c",
-      "declared": [
+      "spellings": [
         "-c",
         "-o",
         "-s",
@@ -240,9 +229,7 @@
         "--fillrows",
         "--separator",
         "--output-width",
-        "--output-separator"
-      ],
-      "unmapped": [
+        "--output-separator",
         "-C",
         "-E",
         "-H",
@@ -288,7 +275,7 @@
     "comm": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-1",
         "-2",
         "-3",
@@ -300,13 +287,12 @@
         "--nocheck-order",
         "--zero-terminated",
         "--output-delimiter"
-      ],
-      "unmapped": []
+      ]
     },
     "cp": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-H",
         "-L",
         "-P",
@@ -321,16 +307,22 @@
         "-n",
         "-p",
         "-r",
+        "-s",
         "-t",
         "-u",
         "-v",
+        "-x",
         "--help",
+        "--debug",
         "--force",
+        "--sparse",
         "--backup",
         "--suffix",
         "--update",
         "--archive",
         "--context",
+        "--parents",
+        "--reflink",
         "--verbose",
         "--version",
         "--preserve",
@@ -339,33 +331,25 @@
         "--dereference",
         "--interactive",
         "--no-preserve",
+        "--copy-contents",
+        "--symbolic-link",
         "--no-dereference",
+        "--attributes-only",
+        "--one-file-system",
         "--target-directory",
         "--remove-destination",
         "--no-target-directory",
-        "--strip-trailing-slashes"
-      ],
-      "unmapped": [
+        "--keep-directory-symlink",
+        "--strip-trailing-slashes",
         "-d",
         "-l",
-        "-s",
-        "-x",
-        "--link",
-        "--debug",
-        "--sparse",
-        "--parents",
-        "--reflink",
-        "--copy-contents",
-        "--symbolic-link",
-        "--attributes-only",
-        "--one-file-system",
-        "--keep-directory-symlink"
+        "--link"
       ]
     },
     "csplit": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-f",
         "-k",
@@ -382,13 +366,12 @@
         "--suffix-format",
         "--suppress-matched",
         "--elide-empty-files"
-      ],
-      "unmapped": []
+      ]
     },
     "curl": {
       "reference": "curl 8.22.0",
       "source": "https://github.com/curl/curl/blob/curl-8_22_0/src/tool_getparam.c",
-      "declared": [
+      "spellings": [
         "-0",
         "-A",
         "-D",
@@ -543,9 +526,7 @@
         "--ignore-content-length",
         "--no-remote-header-name",
         "--expand-connect-timeout",
-        "--no-ignore-content-length"
-      ],
-      "unmapped": [
+        "--no-ignore-content-length",
         "-#",
         "-1",
         "-2",
@@ -1003,7 +984,7 @@
     "cut": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-F",
         "-O",
         "-b",
@@ -1026,13 +1007,12 @@
         "--zero-terminated",
         "--output-delimiter",
         "--whitespace-delimited"
-      ],
-      "unmapped": []
+      ]
     },
     "date": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-I",
         "-R",
         "-d",
@@ -1048,9 +1028,7 @@
         "--rfc-3339",
         "--reference",
         "--rfc-email",
-        "--universal"
-      ],
-      "unmapped": [
+        "--universal",
         "-s",
         "--set",
         "--debug",
@@ -1060,12 +1038,10 @@
     "df": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--output",
-        "--version"
-      ],
-      "unmapped": [
+        "--version",
         "-B",
         "-H",
         "-P",
@@ -1096,7 +1072,7 @@
     "diff": {
       "reference": "GNU Diffutils 3.12",
       "source": "https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz",
-      "declared": [
+      "spellings": [
         "-B",
         "-C",
         "-D",
@@ -1183,24 +1159,22 @@
         "--unchanged-group-format",
         "--unidirectional-new-file",
         "--no-ignore-file-name-case"
-      ],
-      "unmapped": []
+      ]
     },
     "dirname": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-z",
         "--help",
         "--zero",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "du": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-0",
         "-A",
         "-B",
@@ -1246,25 +1220,23 @@
         "--no-dereference",
         "--one-file-system",
         "--dereference-args"
-      ],
-      "unmapped": []
+      ]
     },
     "echo": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-E",
         "-e",
         "-n",
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "env": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-0",
         "-C",
         "-S",
@@ -1276,9 +1248,7 @@
         "--unset",
         "--version",
         "--split-string",
-        "--ignore-environment"
-      ],
-      "unmapped": [
+        "--ignore-environment",
         "-a",
         "-v",
         "--argv0",
@@ -1292,38 +1262,35 @@
     "expand": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-i",
         "-t",
         "--help",
         "--tabs",
         "--initial",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "expr": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "false": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "find": {
       "reference": "GNU findutils 4.10.0",
       "source": "https://ftp.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz",
-      "declared": [
+      "spellings": [
         "-a",
         "-d",
         "-o",
@@ -1369,9 +1336,7 @@
         "-writable",
         "-wholename",
         "-executable",
-        "-iwholename"
-      ],
-      "unmapped": [
+        "-iwholename",
         "-D",
         "-H",
         "-L",
@@ -1417,7 +1382,7 @@
     "fmt": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-c",
         "-g",
         "-p",
@@ -1434,13 +1399,12 @@
         "--crown-margin",
         "--uniform-spacing",
         "--tagged-paragraph"
-      ],
-      "unmapped": []
+      ]
     },
     "fold": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-c",
         "-s",
@@ -1451,13 +1415,12 @@
         "--spaces",
         "--version",
         "--characters"
-      ],
-      "unmapped": []
+      ]
     },
     "free": {
       "reference": "procps-ng 4.0.4 / Ubuntu 24.04",
       "source": "https://gitlab.com/procps-ng/procps/-/tree/v4.0.4",
-      "declared": [
+      "spellings": [
         "-L",
         "-V",
         "-b",
@@ -1493,13 +1456,12 @@
         "--seconds",
         "--version",
         "--committed"
-      ],
-      "unmapped": []
+      ]
     },
     "grep": {
       "reference": "GNU grep 3.12",
       "source": "https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz",
-      "declared": [
+      "spellings": [
         "-A",
         "-B",
         "-C",
@@ -1581,9 +1543,7 @@
         "--files-with-matches",
         "--no-group-separator",
         "--files-without-match",
-        "--dereference-recursive"
-      ],
-      "unmapped": [
+        "--dereference-recursive",
         "-P",
         "--perl-regexp"
       ]
@@ -1591,16 +1551,15 @@
     "groups": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "gunzip": {
       "reference": "GNU gzip 1.14",
       "source": "https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz",
-      "declared": [
+      "spellings": [
         "-1",
         "-2",
         "-3",
@@ -1650,13 +1609,12 @@
         "--decompress",
         "--uncompress",
         "--synchronous"
-      ],
-      "unmapped": []
+      ]
     },
     "gzip": {
       "reference": "GNU gzip 1.14",
       "source": "https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz",
-      "declared": [
+      "spellings": [
         "-1",
         "-2",
         "-3",
@@ -1706,13 +1664,12 @@
         "--decompress",
         "--uncompress",
         "--synchronous"
-      ],
-      "unmapped": []
+      ]
     },
     "head": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-c",
         "-n",
         "-q",
@@ -1726,13 +1683,12 @@
         "--verbose",
         "--version",
         "--zero-terminated"
-      ],
-      "unmapped": []
+      ]
     },
     "hexdump": {
       "reference": "util-linux 2.40",
       "source": "https://github.com/util-linux/util-linux/blob/v2.40/text-utils/hexdump.c",
-      "declared": [
+      "spellings": [
         "-C",
         "-L",
         "-V",
@@ -1763,19 +1719,16 @@
         "--one-byte-octal",
         "--two-bytes-octal",
         "--two-bytes-decimal"
-      ],
-      "unmapped": []
+      ]
     },
     "hostname": {
       "reference": "hostname 3.23 / Ubuntu 24.04",
       "source": "https://packages.ubuntu.com/noble/hostname",
-      "declared": [
+      "spellings": [
         "-s",
         "--help",
         "--short",
-        "--version"
-      ],
-      "unmapped": [
+        "--version",
         "-A",
         "-F",
         "-I",
@@ -1803,7 +1756,7 @@
     "id": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-G",
         "-Z",
         "-a",
@@ -1821,13 +1774,13 @@
         "--groups",
         "--context",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "install": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
+        "-C",
         "-D",
         "-S",
         "-T",
@@ -1835,40 +1788,37 @@
         "-b",
         "-c",
         "-d",
+        "-g",
         "-m",
+        "-o",
+        "-p",
+        "-s",
         "-t",
         "-v",
         "--help",
         "--mode",
-        "--backup",
-        "--suffix",
-        "--context",
-        "--verbose",
-        "--version",
-        "--directory",
-        "--preserve-context",
-        "--target-directory",
-        "--no-target-directory"
-      ],
-      "unmapped": [
-        "-C",
-        "-g",
-        "-o",
-        "-p",
-        "-s",
         "--debug",
         "--group",
         "--owner",
         "--strip",
+        "--backup",
+        "--suffix",
         "--compare",
+        "--context",
+        "--verbose",
+        "--version",
+        "--directory",
         "--strip-program",
+        "--preserve-context",
+        "--target-directory",
+        "--no-target-directory",
         "--preserve-timestamps"
       ]
     },
     "join": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-1",
         "-2",
         "-a",
@@ -1886,13 +1836,12 @@
         "--ignore-case",
         "--nocheck-order",
         "--zero-terminated"
-      ],
-      "unmapped": []
+      ]
     },
     "jq": {
       "reference": "jq 1.8.2",
       "source": "https://github.com/jqlang/jq/releases/tag/jq-1.8.2",
-      "declared": [
+      "spellings": [
         "-C",
         "-L",
         "-M",
@@ -1937,9 +1886,7 @@
         "--library-path",
         "--stream-errors",
         "--compact-output",
-        "--monochrome-output"
-      ],
-      "unmapped": [
+        "--monochrome-output",
         "--run-tests",
         "--debug-trace",
         "--debug-dump-disasm",
@@ -1949,24 +1896,21 @@
     "jqlog": {
       "reference": "bobzhang/jqlog 0.1.0 source snapshot",
       "source": "https://github.com/moonbit-community/moonbit-jq/blob/06a529211343c773d30d2c3aa0231a2456665b7a/cmd/jqlog/main_native.mbt",
-      "declared": [
+      "spellings": [
         "-f",
         "-h",
         "--file",
         "--help"
-      ],
-      "unmapped": []
+      ]
     },
     "kill": {
       "reference": "procps-ng 4.0.4 / Ubuntu 24.04",
       "source": "https://gitlab.com/procps-ng/procps/-/tree/v4.0.4",
-      "declared": [
+      "spellings": [
         "-l",
         "--help",
         "--list",
-        "--version"
-      ],
-      "unmapped": [
+        "--version",
         "-L",
         "-V",
         "-h",
@@ -1980,7 +1924,7 @@
     "ln": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-S",
         "-T",
         "-b",
@@ -2002,9 +1946,7 @@
         "--interactive",
         "--no-dereference",
         "--target-directory",
-        "--no-target-directory"
-      ],
-      "unmapped": [
+        "--no-target-directory",
         "-F",
         "-L",
         "-P",
@@ -2017,7 +1959,7 @@
     "ls": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-1",
         "-A",
         "-B",
@@ -2102,26 +2044,33 @@
         "--group-directories-first",
         "--dereference-command-line",
         "--dereference-command-line-symlink-to-dir"
-      ],
-      "unmapped": []
+      ]
     },
     "make": {
       "reference": "GNU Make 4.4.1",
       "source": "https://ftp.gnu.org/gnu/make/make-4.4.1.tar.lz",
-      "declared": [
+      "spellings": [
         "-B",
         "-C",
+        "-E",
+        "-I",
         "-S",
         "-W",
         "-b",
+        "-e",
         "-f",
         "-h",
+        "-i",
         "-j",
         "-k",
         "-m",
         "-n",
+        "-o",
+        "-q",
         "-s",
         "-v",
+        "-w",
+        "--eval",
         "--file",
         "--help",
         "--jobs",
@@ -2134,58 +2083,48 @@
         "--what-if",
         "--makefile",
         "--new-file",
+        "--old-file",
+        "--question",
+        "--directory",
         "--no-silent",
         "--assume-new",
+        "--assume-old",
         "--just-print",
         "--keep-going",
         "--always-make",
-        "--no-keep-going"
-      ],
-      "unmapped": [
-        "-E",
-        "-I",
+        "--include-dir",
+        "--ignore-errors",
+        "--no-keep-going",
+        "--print-directory",
+        "--no-print-directory",
+        "--environment-overrides",
         "-L",
         "-O",
         "-R",
         "-d",
-        "-e",
-        "-i",
         "-l",
-        "-o",
         "-p",
-        "-q",
         "-r",
         "-t",
-        "-w",
-        "--eval",
         "--debug",
         "--touch",
         "--trace",
         "--shuffle",
         "--max-load",
-        "--old-file",
-        "--question",
-        "--directory",
-        "--assume-old",
-        "--include-dir",
         "--output-sync",
         "--load-average",
-        "--ignore-errors",
         "--jobserver-style",
         "--print-data-base",
-        "--print-directory",
         "--no-builtin-rules",
-        "--no-print-directory",
         "--check-symlink-times",
         "--no-builtin-variables",
-        "--environment-overrides",
         "--warn-undefined-variables"
       ]
     },
     "md5sum": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-c",
         "-t",
@@ -2203,13 +2142,12 @@
         "--strict",
         "--version",
         "--ignore-missing"
-      ],
-      "unmapped": []
+      ]
     },
     "mkdir": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-Z",
         "-m",
         "-p",
@@ -2220,13 +2158,12 @@
         "--parents",
         "--verbose",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "mktemp": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-d",
         "-p",
         "-q",
@@ -2239,13 +2176,12 @@
         "--dry-run",
         "--version",
         "--directory"
-      ],
-      "unmapped": []
+      ]
     },
     "mv": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-S",
         "-T",
         "-Z",
@@ -2272,13 +2208,12 @@
         "--target-directory",
         "--no-target-directory",
         "--strip-trailing-slashes"
-      ],
-      "unmapped": []
+      ]
     },
     "nl": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-d",
         "-f",
@@ -2303,24 +2238,22 @@
         "--number-separator",
         "--section-delimiter",
         "--starting-line-number"
-      ],
-      "unmapped": []
+      ]
     },
     "nproc": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--all",
         "--help",
         "--ignore",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "od": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-A",
         "-N",
         "-S",
@@ -2349,13 +2282,12 @@
         "--traditional",
         "--address-radix",
         "--output-duplicates"
-      ],
-      "unmapped": []
+      ]
     },
     "paste": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-d",
         "-s",
         "-z",
@@ -2364,115 +2296,108 @@
         "--version",
         "--delimiters",
         "--zero-terminated"
-      ],
-      "unmapped": []
+      ]
     },
     "patch": {
       "reference": "GNU patch 2.8",
       "source": "https://ftp.gnu.org/gnu/patch/patch-2.8.tar.xz",
-      "declared": [
+      "spellings": [
+        "-D",
+        "-E",
         "-F",
+        "-N",
         "-R",
         "-c",
         "-d",
+        "-f",
         "-i",
+        "-l",
+        "-n",
         "-o",
         "-p",
         "-r",
         "-s",
         "-t",
         "-u",
+        "-v",
         "--fuzz",
         "--help",
         "--batch",
+        "--force",
+        "--ifdef",
         "--input",
         "--quiet",
         "--strip",
+        "--binary",
+        "--normal",
         "--output",
+        "--silent",
         "--context",
         "--dry-run",
+        "--forward",
         "--reverse",
         "--unified",
         "--version",
         "--directory",
         "--reject-file",
-        "--no-backup-if-mismatch"
-      ],
-      "unmapped": [
+        "--reject-format",
+        "--ignore-whitespace",
+        "--remove-empty-files",
+        "--no-backup-if-mismatch",
         "-B",
-        "-D",
-        "-E",
-        "-N",
         "-T",
         "-V",
         "-Y",
         "-Z",
         "-b",
         "-e",
-        "-f",
         "-g",
-        "-l",
-        "-n",
-        "-v",
         "-z",
         "--ed",
         "--get",
-        "--force",
-        "--ifdef",
         "--merge",
         "--posix",
         "--backup",
-        "--binary",
-        "--normal",
         "--prefix",
-        "--silent",
         "--suffix",
-        "--forward",
         "--set-utc",
         "--verbose",
         "--set-time",
         "--read-only",
         "--quoting-style",
-        "--reject-format",
         "--basename-prefix",
         "--version-control",
-        "--ignore-whitespace",
-        "--backup-if-mismatch",
-        "--remove-empty-files"
+        "--backup-if-mismatch"
       ]
     },
     "printenv": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-0",
         "--help",
         "--null",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "printf": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "ps": {
       "reference": "procps-ng 4.0.4 / Ubuntu 24.04",
       "source": "https://gitlab.com/procps-ng/procps/-/tree/v4.0.4",
-      "declared": [
+      "spellings": [
         "-o",
         "-p",
         "--pid",
         "--help",
         "--format",
-        "--version"
-      ],
-      "unmapped": [
+        "--version",
         "H",
         "L",
         "O",
@@ -2558,20 +2483,19 @@
     "pwd": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-L",
         "-P",
         "--help",
         "--logical",
         "--version",
         "--physical"
-      ],
-      "unmapped": []
+      ]
     },
     "readlink": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-e",
         "-f",
         "-m",
@@ -2588,13 +2512,12 @@
         "--canonicalize",
         "--canonicalize-missing",
         "--canonicalize-existing"
-      ],
-      "unmapped": []
+      ]
     },
     "realpath": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-E",
         "-L",
         "-P",
@@ -2616,26 +2539,24 @@
         "--relative-base",
         "--canonicalize-missing",
         "--canonicalize-existing"
-      ],
-      "unmapped": []
+      ]
     },
     "rev": {
       "reference": "util-linux 2.40",
       "source": "https://github.com/util-linux/util-linux/blob/v2.40/text-utils/rev.c",
-      "declared": [
+      "spellings": [
         "-0",
         "-V",
         "-h",
         "--help",
         "--zero",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "rg": {
       "reference": "ripgrep 15.2.0 / 3fce3b5",
       "source": "https://github.com/BurntSushi/ripgrep/blob/3fce3b5bb0236da2df6d99672afb8a719642eca7/crates/core/flags/defs.rs",
-      "declared": [
+      "spellings": [
         "-.",
         "-0",
         "-A",
@@ -2830,13 +2751,12 @@
         "--no-glob-case-insensitive",
         "--ignore-file-case-insensitive",
         "--no-ignore-file-case-insensitive"
-      ],
-      "unmapped": []
+      ]
     },
     "rm": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-I",
         "-R",
         "-d",
@@ -2854,13 +2774,12 @@
         "--preserve-root",
         "--one-file-system",
         "--no-preserve-root"
-      ],
-      "unmapped": []
+      ]
     },
     "rmdir": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-p",
         "-v",
         "--help",
@@ -2868,13 +2787,12 @@
         "--verbose",
         "--version",
         "--ignore-fail-on-non-empty"
-      ],
-      "unmapped": []
+      ]
     },
     "sed": {
       "reference": "GNU sed 4.9",
       "source": "https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz",
-      "declared": [
+      "spellings": [
         "-E",
         "-e",
         "-f",
@@ -2887,6 +2805,8 @@
         "-z",
         "--file",
         "--help",
+        "--debug",
+        "--posix",
         "--quiet",
         "--silent",
         "--sandbox",
@@ -2899,16 +2819,12 @@
         "--line-length",
         "--follow-symlinks",
         "--regexp-extended"
-      ],
-      "unmapped": [
-        "--debug",
-        "--posix"
       ]
     },
     "seq": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-f",
         "-s",
         "-w",
@@ -2917,24 +2833,20 @@
         "--version",
         "--separator",
         "--equal-width"
-      ],
-      "unmapped": []
+      ]
     },
     "serve": {
       "reference": "Project contract",
       "source": "https://github.com/moonbit-community/cmd/blob/f4644938f1beef69de34e5a6f2a8be7baaa81c04/commands/serve/README.md",
-      "declared": [],
-      "unmapped": []
+      "spellings": []
     },
     "sh": {
       "reference": "POSIX.1-2024 / Dash 0.5.12",
       "source": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html",
-      "declared": [
+      "spellings": [
         "-c",
         "-i",
-        "-s"
-      ],
-      "unmapped": [
+        "-s",
         "-C",
         "-E",
         "-I",
@@ -2956,7 +2868,7 @@
     "sha1sum": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-c",
         "-t",
@@ -2974,13 +2886,12 @@
         "--strict",
         "--version",
         "--ignore-missing"
-      ],
-      "unmapped": []
+      ]
     },
     "sha256sum": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-c",
         "-t",
@@ -2998,13 +2909,12 @@
         "--strict",
         "--version",
         "--ignore-missing"
-      ],
-      "unmapped": []
+      ]
     },
     "sha512sum": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-c",
         "-t",
@@ -3022,22 +2932,20 @@
         "--strict",
         "--version",
         "--ignore-missing"
-      ],
-      "unmapped": []
+      ]
     },
     "sleep": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "sort": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-C",
         "-M",
         "-R",
@@ -3086,9 +2994,7 @@
         "--ignore-nonprinting",
         "--temporary-directory",
         "--general-numeric-sort",
-        "--ignore-leading-blanks"
-      ],
-      "unmapped": [
+        "--ignore-leading-blanks",
         "--debug",
         "--parallel",
         "--compress-program"
@@ -3097,7 +3003,7 @@
     "split": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-C",
         "-a",
         "-b",
@@ -3123,13 +3029,12 @@
         "--numeric-suffixes",
         "--additional-suffix",
         "--elide-empty-files"
-      ],
-      "unmapped": []
+      ]
     },
     "stat": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-L",
         "-c",
         "-f",
@@ -3142,13 +3047,12 @@
         "--version",
         "--dereference",
         "--file-system"
-      ],
-      "unmapped": []
+      ]
     },
     "strings": {
       "reference": "GNU Binutils 2.44",
       "source": "https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.xz",
-      "declared": [
+      "spellings": [
         "-H",
         "-T",
         "-U",
@@ -3176,13 +3080,12 @@
         "--print-file-name",
         "--output-separator",
         "--include-all-whitespace"
-      ],
-      "unmapped": []
+      ]
     },
     "tac": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-b",
         "-r",
         "-s",
@@ -3191,13 +3094,12 @@
         "--before",
         "--version",
         "--separator"
-      ],
-      "unmapped": []
+      ]
     },
     "tail": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-F",
         "-c",
         "-f",
@@ -3206,40 +3108,44 @@
         "-s",
         "-v",
         "-z",
+        "--pid",
         "--help",
         "--bytes",
+        "--debug",
         "--lines",
         "--quiet",
+        "--retry",
         "--follow",
         "--silent",
         "--verbose",
         "--version",
         "--sleep-interval",
-        "--zero-terminated"
-      ],
-      "unmapped": [
-        "--pid",
-        "--debug",
-        "--retry",
+        "--zero-terminated",
         "--max-unchanged-stats"
       ]
     },
     "tar": {
       "reference": "GNU tar 1.35 / Ubuntu",
       "source": "https://www.gnu.org/software/tar/manual/html_node/Option-Summary.html",
-      "declared": [
+      "spellings": [
         "-?",
+        "-B",
         "-C",
+        "-H",
         "-K",
         "-O",
         "-R",
         "-T",
+        "-V",
         "-X",
+        "-a",
         "-b",
         "-c",
         "-f",
         "-i",
         "-k",
+        "-m",
+        "-o",
         "-s",
         "-t",
         "-v",
@@ -3251,33 +3157,54 @@
         "--gzip",
         "--help",
         "--list",
+        "--mode",
         "--null",
         "--sort",
+        "--group",
+        "--label",
+        "--mtime",
+        "--owner",
+        "--posix",
+        "--touch",
+        "--usage",
+        "--xform",
         "--create",
+        "--format",
         "--gunzip",
         "--ungzip",
         "--exclude",
         "--extract",
+        "--no-acls",
         "--no-null",
         "--unquote",
         "--verbose",
         "--version",
+        "--warning",
         "--add-file",
         "--anchored",
         "--directory",
         "--full-time",
+        "--no-xattrs",
         "--recursion",
         "--to-stdout",
+        "--transform",
         "--wildcards",
         "--files-from",
         "--index-file",
+        "--no-selinux",
         "--no-unquote",
         "--occurrence",
+        "--pax-option",
         "--same-order",
+        "--test-label",
+        "--clamp-mtime",
         "--exclude-tag",
         "--exclude-vcs",
+        "--force-local",
         "--ignore-case",
         "--no-anchored",
+        "--old-archive",
+        "--portability",
         "--quote-chars",
         "--record-size",
         "--block-number",
@@ -3285,10 +3212,14 @@
         "--ignore-zeros",
         "--no-recursion",
         "--no-wildcards",
+        "--auto-compress",
+        "--no-same-owner",
         "--numeric-owner",
+        "--one-top-level",
         "--quoting-style",
         "--starting-file",
         "--exclude-caches",
+        "--exclude-ignore",
         "--keep-old-files",
         "--no-ignore-case",
         "--no-quote-chars",
@@ -3297,24 +3228,26 @@
         "--blocking-factor",
         "--exclude-backups",
         "--exclude-tag-all",
+        "--no-auto-compress",
         "--strip-components",
         "--exclude-tag-under",
+        "--read-full-records",
         "--show-omitted-dirs",
         "--show-stored-names",
         "--exclude-caches-all",
+        "--ignore-failed-read",
+        "--exclude-vcs-ignores",
+        "--no-same-permissions",
         "--verbatim-files-from",
         "--exclude-caches-under",
         "--wildcards-match-slash",
         "--no-verbatim-files-from",
         "--show-transformed-names",
-        "--no-wildcards-match-slash"
-      ],
-      "unmapped": [
+        "--exclude-ignore-recursive",
+        "--no-wildcards-match-slash",
         "-A",
-        "-B",
         "-F",
         "-G",
-        "-H",
         "-I",
         "-J",
         "-L",
@@ -3323,18 +3256,14 @@
         "-P",
         "-S",
         "-U",
-        "-V",
         "-W",
         "-Z",
-        "-a",
         "-d",
         "-g",
         "-h",
         "-j",
         "-l",
-        "-m",
         "-n",
-        "-o",
         "-p",
         "-r",
         "-u",
@@ -3345,24 +3274,14 @@
         "--lzip",
         "--lzma",
         "--lzop",
-        "--mode",
         "--seek",
         "--zstd",
         "--bzip2",
-        "--group",
-        "--label",
         "--level",
-        "--mtime",
         "--newer",
-        "--owner",
-        "--posix",
-        "--touch",
-        "--usage",
-        "--xform",
         "--append",
         "--backup",
         "--delete",
-        "--format",
         "--sparse",
         "--suffix",
         "--totals",
@@ -3370,38 +3289,27 @@
         "--verify",
         "--xattrs",
         "--compare",
-        "--no-acls",
         "--no-seek",
         "--selinux",
-        "--warning",
         "--catenate",
         "--compress",
         "--restrict",
         "--group-map",
-        "--no-xattrs",
         "--overwrite",
         "--owner-map",
-        "--transform",
         "--after-date",
         "--checkpoint",
-        "--no-selinux",
-        "--pax-option",
         "--same-owner",
-        "--test-label",
         "--to-command",
         "--uncompress",
         "--volno-file",
         "--check-links",
-        "--clamp-mtime",
         "--concatenate",
         "--dereference",
-        "--force-local",
         "--incremental",
         "--info-script",
         "--interactive",
         "--newer-mtime",
-        "--old-archive",
-        "--portability",
         "--rmt-command",
         "--rsh-command",
         "--tape-length",
@@ -3410,14 +3318,10 @@
         "--multi-volume",
         "--remove-files",
         "--unlink-first",
-        "--auto-compress",
-        "--no-same-owner",
-        "--one-top-level",
         "--overwrite-dir",
         "--show-defaults",
         "--absolute-names",
         "--atime-preserve",
-        "--exclude-ignore",
         "--hole-detection",
         "--sparse-version",
         "--xattrs-exclude",
@@ -3426,24 +3330,18 @@
         "--one-file-system",
         "--hard-dereference",
         "--keep-newer-files",
-        "--no-auto-compress",
         "--no-overwrite-dir",
         "--recursive-unlink",
         "--same-permissions",
         "--checkpoint-action",
         "--new-volume-script",
-        "--read-full-records",
-        "--ignore-failed-read",
         "--listed-incremental",
-        "--exclude-vcs-ignores",
-        "--no-same-permissions",
         "--ignore-command-error",
         "--preserve-permissions",
         "--use-compress-program",
         "--keep-directory-symlink",
         "--delay-directory-restore",
         "--no-ignore-command-error",
-        "--exclude-ignore-recursive",
         "--no-delay-directory-restore",
         "--show-snapshot-field-ranges"
       ]
@@ -3451,15 +3349,13 @@
     "tee": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-a",
         "-p",
         "--help",
         "--append",
         "--version",
-        "--output-error"
-      ],
-      "unmapped": [
+        "--output-error",
         "-i",
         "--ignore-interrupts"
       ]
@@ -3467,7 +3363,7 @@
     "test": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-L",
         "-N",
         "-S",
@@ -3495,9 +3391,7 @@
         "-lt",
         "-ne",
         "-nt",
-        "-ot"
-      ],
-      "unmapped": [
+        "-ot",
         "-G",
         "-O",
         "-g",
@@ -3508,11 +3402,9 @@
     "timeout": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
-        "--version"
-      ],
-      "unmapped": [
+        "--version",
         "-f",
         "-k",
         "-p",
@@ -3528,7 +3420,7 @@
     "touch": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-a",
         "-c",
         "-d",
@@ -3544,25 +3436,23 @@
         "--no-create",
         "--reference",
         "--no-dereference"
-      ],
-      "unmapped": []
+      ]
     },
     "tput": {
       "reference": "ncurses 6.4 / Ubuntu 24.04",
       "source": "https://invisible-island.net/archives/ncurses/ncurses-6.4.tar.gz",
-      "declared": [
+      "spellings": [
         "-S",
         "-T",
         "-V",
         "-v",
         "-x"
-      ],
-      "unmapped": []
+      ]
     },
     "tr": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-C",
         "-c",
         "-d",
@@ -3574,14 +3464,16 @@
         "--complement",
         "--truncate-set1",
         "--squeeze-repeats"
-      ],
-      "unmapped": []
+      ]
     },
     "tree": {
       "reference": "tree 2.2.1",
       "source": "https://oldmanprogrammer.net/tar/tree/tree-2.2.1.tgz",
-      "declared": [
+      "spellings": [
+        "-A",
         "-C",
+        "-D",
+        "-F",
         "-H",
         "-I",
         "-J",
@@ -3589,8 +3481,10 @@
         "-N",
         "-P",
         "-Q",
+        "-S",
         "-T",
         "-U",
+        "-X",
         "-a",
         "-c",
         "-d",
@@ -3598,38 +3492,19 @@
         "-h",
         "-i",
         "-n",
+        "-o",
         "-q",
         "-r",
         "-s",
         "-t",
         "-v",
+        "-x",
         "--du",
         "--si",
         "--help",
+        "--info",
         "--sort",
         "--prune",
-        "--version",
-        "--noreport",
-        "--dirsfirst",
-        "--filelimit",
-        "--matchdirs",
-        "--filesfirst",
-        "--ignore-case"
-      ],
-      "unmapped": [
-        "-A",
-        "-D",
-        "-F",
-        "-R",
-        "-S",
-        "-X",
-        "-g",
-        "-l",
-        "-o",
-        "-p",
-        "-u",
-        "-x",
-        "--info",
         "--device",
         "--hintro",
         "--houtro",
@@ -3640,29 +3515,40 @@
         "--gitfile",
         "--nolinks",
         "--timefmt",
+        "--version",
         "--fromfile",
         "--infofile",
+        "--noreport",
         "--authority",
+        "--dirsfirst",
+        "--filelimit",
         "--gitignore",
         "--hyperlink",
+        "--matchdirs",
         "--metafirst",
+        "--filesfirst",
         "--opt-toggle",
-        "--fromtabfile"
+        "--fromtabfile",
+        "--ignore-case",
+        "-R",
+        "-g",
+        "-l",
+        "-p",
+        "-u"
       ]
     },
     "true": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "truncate": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-c",
         "-o",
         "-r",
@@ -3673,25 +3559,23 @@
         "--io-blocks",
         "--no-create",
         "--reference"
-      ],
-      "unmapped": []
+      ]
     },
     "tty": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-s",
         "--help",
         "--quiet",
         "--silent",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "typst": {
       "reference": "Typst 0.15.1 (subcommands)",
       "source": "https://github.com/typst/typst/releases/tag/v0.15.1",
-      "declared": [
+      "spellings": [
         "-V",
         "-f",
         "-h",
@@ -3732,13 +3616,12 @@
         "--package-cache-path",
         "--ignore-system-fonts",
         "--ignore-embedded-fonts"
-      ],
-      "unmapped": []
+      ]
     },
     "uname": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-n",
         "-o",
         "-r",
@@ -3750,9 +3633,7 @@
         "--kernel-name",
         "--kernel-release",
         "--kernel-version",
-        "--operating-system"
-      ],
-      "unmapped": [
+        "--operating-system",
         "-a",
         "-i",
         "-m",
@@ -3766,7 +3647,7 @@
     "unexpand": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-a",
         "-t",
         "--all",
@@ -3774,13 +3655,12 @@
         "--tabs",
         "--version",
         "--first-only"
-      ],
-      "unmapped": []
+      ]
     },
     "uniq": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-D",
         "-c",
         "-d",
@@ -3802,24 +3682,28 @@
         "--skip-fields",
         "--all-repeated",
         "--zero-terminated"
-      ],
-      "unmapped": []
+      ]
     },
     "unlink": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "unzip": {
       "reference": "Info-ZIP UnZip 6.0 (including ZipInfo)",
       "source": "https://archive.ubuntu.com/ubuntu/pool/main/u/unzip/unzip_6.0-28ubuntu4.1_amd64.deb",
-      "declared": [
+      "spellings": [
         "-C",
+        "-L",
+        "-Z",
+        "-a",
+        "-b",
+        "-c",
         "-d",
+        "-h",
         "-j",
         "-l",
         "-n",
@@ -3829,17 +3713,26 @@
         "-v",
         "-x",
         "-z",
+        "-LL",
         "-Z1",
-        "-qq"
-      ],
-      "unmapped": [
+        "-Z2",
+        "-ZC",
+        "-ZT",
+        "-Zh",
+        "-Zl",
+        "-Zm",
+        "-Zs",
+        "-Zt",
+        "-Zz",
+        "-aa",
+        "-hh",
+        "-qq",
         "-:",
         "-B",
         "-D",
         "-F",
         "-I",
         "-K",
-        "-L",
         "-M",
         "-O",
         "-P",
@@ -3847,40 +3740,23 @@
         "-U",
         "-V",
         "-X",
-        "-Z",
         "-^",
-        "-a",
-        "-b",
-        "-c",
         "-f",
-        "-h",
         "-o",
         "-u",
         "-DD",
-        "-LL",
         "-UU",
-        "-Z2",
-        "-ZC",
         "-ZI",
         "-ZM",
         "-ZO",
-        "-ZT",
-        "-Zh",
-        "-Zl",
-        "-Zm",
-        "-Zs",
-        "-Zt",
         "-Zv",
-        "-Zx",
-        "-Zz",
-        "-aa",
-        "-hh"
+        "-Zx"
       ]
     },
     "uptime": {
       "reference": "procps-ng 4.0.4 / Ubuntu 24.04",
       "source": "https://gitlab.com/procps-ng/procps/-/tree/v4.0.4",
-      "declared": [
+      "spellings": [
         "-V",
         "-h",
         "-p",
@@ -3889,13 +3765,12 @@
         "--since",
         "--pretty",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "wc": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "-L",
         "-c",
         "-l",
@@ -3911,13 +3786,12 @@
         "--version",
         "--files0-from",
         "--max-line-length"
-      ],
-      "unmapped": []
+      ]
     },
     "wget": {
       "reference": "GNU Wget 1.25.0",
       "source": "https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz",
-      "declared": [
+      "spellings": [
         "-N",
         "-O",
         "-T",
@@ -3982,9 +3856,7 @@
         "--no-check-certificate",
         "--no-retry-connrefused",
         "--no-content-disposition",
-        "--no-keep-session-cookies"
-      ],
-      "unmapped": [
+        "--no-keep-session-cookies",
         "-4",
         "-6",
         "-A",
@@ -4191,22 +4063,20 @@
     "which": {
       "reference": "Project contract",
       "source": "https://github.com/moonbit-community/cmd/blob/f4644938f1beef69de34e5a6f2a8be7baaa81c04/commands/which/README.md",
-      "declared": [],
-      "unmapped": []
+      "spellings": []
     },
     "whoami": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "xargs": {
       "reference": "GNU findutils 4.10.0",
       "source": "https://ftp.gnu.org/gnu/findutils/findutils-4.10.0.tar.xz",
-      "declared": [
+      "spellings": [
         "-0",
         "-E",
         "-I",
@@ -4242,13 +4112,12 @@
         "--show-limits",
         "--no-run-if-empty",
         "--process-slot-var"
-      ],
-      "unmapped": []
+      ]
     },
     "xxd": {
       "reference": "Vim 9.1.0000 xxd",
       "source": "https://github.com/vim/vim/blob/v9.1.0000/src/xxd/xxd.c",
-      "declared": [
+      "spellings": [
         "-C",
         "-E",
         "-R",
@@ -4287,22 +4156,20 @@
         "-groupsize",
         "-capitalize",
         "-postscript"
-      ],
-      "unmapped": []
+      ]
     },
     "yes": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",
-      "declared": [
+      "spellings": [
         "--help",
         "--version"
-      ],
-      "unmapped": []
+      ]
     },
     "zcat": {
       "reference": "GNU gzip 1.14",
       "source": "https://ftp.gnu.org/gnu/gzip/gzip-1.14.tar.xz",
-      "declared": [
+      "spellings": [
         "-1",
         "-2",
         "-3",
@@ -4352,13 +4219,12 @@
         "--decompress",
         "--uncompress",
         "--synchronous"
-      ],
-      "unmapped": []
+      ]
     },
     "zip": {
       "reference": "Info-ZIP Zip 3.0",
       "source": "https://archive.ubuntu.com/ubuntu/pool/main/z/zip/zip_3.0-13build1_amd64.deb",
-      "declared": [
+      "spellings": [
         "-0",
         "-1",
         "-2",
@@ -4369,28 +4235,51 @@
         "-7",
         "-8",
         "-9",
+        "-?",
         "-@",
         "-D",
+        "-H",
         "-T",
         "-X",
         "-Z",
+        "-c",
+        "-h",
         "-i",
         "-j",
+        "-l",
         "-n",
+        "-p",
         "-q",
         "-r",
+        "-t",
+        "-v",
         "-x",
+        "-z",
         "-MM",
         "-TT",
+        "-db",
+        "-dc",
+        "-du",
+        "-dv",
+        "-fd",
+        "-h2",
+        "-ll",
         "-sf",
+        "-tt",
         "--help",
         "--test",
+        "--paths",
         "--quiet",
         "--store",
         "--exclude",
         "--include",
+        "--to-crlf",
+        "--verbose",
         "--version",
         "--suffixes",
+        "--from-crlf",
+        "--from-date",
+        "--more-help",
         "--compress-1",
         "--compress-2",
         "--compress-3",
@@ -4403,18 +4292,22 @@
         "--junk-paths",
         "--must-match",
         "--show-files",
+        "--before-date",
         "--names-stdin",
         "--strip-extra",
+        "--display-bytes",
+        "--display-usize",
         "--recurse-paths",
         "--unzip-command",
+        "--display-counts",
+        "--display-volume",
+        "--entry-comments",
         "--no-dir-entries",
-        "--compression-method"
-      ],
-      "unmapped": [
-        "-?",
+        "--archive-comment",
+        "--force-descriptors",
+        "--compression-method",
         "-A",
         "-F",
-        "-H",
         "-J",
         "-L",
         "-O",
@@ -4422,43 +4315,29 @@
         "-R",
         "-U",
         "-b",
-        "-c",
         "-d",
         "-e",
         "-f",
         "-g",
-        "-h",
         "-k",
-        "-l",
         "-m",
         "-o",
-        "-p",
         "-s",
-        "-t",
         "-u",
-        "-v",
         "-y",
-        "-z",
         "-DF",
         "-FF",
         "-FI",
         "-FS",
         "-RE",
         "-UN",
-        "-db",
-        "-dc",
         "-dd",
         "-dg",
         "-ds",
-        "-du",
-        "-dv",
-        "-fd",
         "-fz",
-        "-h2",
         "-la",
         "-lf",
         "-li",
-        "-ll",
         "-mm",
         "-nw",
         "-sU",
@@ -4469,13 +4348,11 @@
         "-sp",
         "-su",
         "-sv",
-        "-tt",
         "-ws",
         "--fix",
         "--fifo",
         "--grow",
         "--move",
-        "--paths",
         "--regex",
         "--delete",
         "--fixfix",
@@ -4484,9 +4361,7 @@
         "--freshen",
         "--license",
         "--no-wild",
-        "--to-crlf",
         "--unicode",
-        "--verbose",
         "--dot-size",
         "--filesync",
         "--junk-sfx",
@@ -4494,16 +4369,12 @@
         "--password",
         "--symlinks",
         "--DOS-names",
-        "--from-crlf",
-        "--from-date",
-        "--more-help",
         "--temp-path",
         "--adjust-sfx",
         "--log-append",
         "--show-debug",
         "--split-bell",
         "--split-size",
-        "--before-date",
         "--force-zip64",
         "--latest-time",
         "--output-file",
@@ -4514,16 +4385,9 @@
         "--show-command",
         "--show-options",
         "--show-unicode",
-        "--display-bytes",
-        "--display-usize",
         "--split-verbose",
-        "--display-counts",
-        "--display-volume",
-        "--entry-comments",
         "--wild-stop-dirs",
-        "--archive-comment",
         "--recurse-patterns",
-        "--force-descriptors",
         "--show-just-unicode",
         "--difference-archive",
         "--display-globaldots"

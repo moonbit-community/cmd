@@ -1,5 +1,24 @@
 # Traversal, Batching and Execution
 
+## Argument scanning
+
+The [scanner](../../core/cli/parser.mbt) uses one index for the argument
+list. A required value takes the next word even if it looks like an
+option. A short option with a value ends its cluster. Operand callbacks run
+in place so neither mode needs to reorder the input.
+
+Like [glibc getopt](https://github.com/bminor/glibc/blob/master/posix/getopt.c#L194-L230),
+the [GNU matcher](../../core/cli/gnu_flags.mbt) tries full names before prefixes.
+Aliases share a canonical name. Exact matches borrow the name before `=`.
+A prefix costs one more pass over declared spellings and checks any exact-only
+exclusions. The scanner builds a list only on conflicting meanings.
+With small command tables, linear lookup avoids a per-call index, including
+on invocations with only short options or operands. Scanning needs constant
+auxiliary space apart from values, results and error text.
+
+[Parser tests](../../core/args/args_test.mbt) cover ambiguity, option order,
+early return and missing values.
+
 ## Find: observe only what the expression needs
 
 [walk_find](../../commands/find/internal/driver/walk.mbt) traverses an explicit stack and derives
@@ -23,9 +42,20 @@ constant-memory traversal. Shared [fswalk](../../core/fswalk/) owns directory
 handle lifetime and requested metadata, while each command owns ordering and
 link policy. Rg's ignore walker retains its separate matching rules.
 
+[Exclusions](../../core/fswalk/exclude.mbt) check literal sets first. For a
+path of length n, the [matcher](../../core/fswalk/glob.mbt) prepares each
+required byte or Unicode representation once per lookup in O(n) space.
+Rules can mix malformed byte patterns with UTF-8 patterns. A single-component
+pattern rejects paths containing a slash before splitting or encoding them.
+Compilation records the last unquoted `]` while collecting characters.
+An unmatched suffix of opening brackets then takes one pass, even if it
+ends in a quoted `]`. See the [pattern tests](../../core/fswalk/glob_test.mbt).
+
 [FindBatch](../../commands/find/internal/driver/batch.mbt) runs completed `-exec ... +` batches
 during traversal instead of retaining all paths until EOF. Its UTF-8 argv-byte
 accounting is shared with xargs through [core/process](../../core/process/).
+A scalar scan counts one to four bytes per character and one NUL per argument,
+using constant extra space without allocating encoded strings.
 The shared mechanism counts bytes; it does not own either command's grammar,
 termination rules or exit aggregation.
 
@@ -81,10 +111,14 @@ and cancellation semantics in [ADR-0006](../adr/0006-process.md).
 [Session.feed](../../core/shell/session.mbt) retains incomplete input, then
 [lexer](../../core/shell/lexer.mbt) and [parser](../../core/shell/parser.mbt)
 construct executable jobs. Arithmetic/word expansion precedes ordered
-redirection opens; [executor](../../core/shell/executor.mbt) applies temporary
-assignments and runs builtins or actual child processes. Substitutions copy
-context and capture bytes; external stdout/stderr aliases use one process pipe
-through [streams](../../core/shell/streams.mbt). Textual captures decode only
+redirection opens. The [executor](../../core/shell/executor.mbt) saves only
+the bindings shadowed by temporary assignments. It materializes exported
+variables at [child launch](../../core/shell/external.mbt), so ordinary
+builtins avoid a scan of the environment. Substitutions copy context and
+capture bytes. Aliased output streams share one child pipe.
+[Path expansion](../../core/shell/expand.mbt) compiles each wildcard segment
+once across directories and sorts only the final matches. Literal segments
+and a lone `*` bypass the [glob compiler](../../core/fswalk/glob.mbt). Textual captures decode only
 after collection, so storage grows with captured output rather than pipe size.
 EOF reparses a pending continued line; complete jobs execute once while unfinished
 grammar rejects. Reserved words and required compound lists are checked before
@@ -140,6 +174,39 @@ authentication, not an operating-system parent relationship. Definitions and
 ready/ack timing observations do not establish throughput or constant-memory use.
 
 ## Copy and filesystem operations
+
+The Linux [mount table](../../core/mountinfo/mounts.mbt) reads only the
+required prefix and filesystem fields from each record. A lookup uses a
+cached ID or reads one new snapshot. A refresh takes linear time in the
+input size and keeps the previous snapshot until the new one is complete.
+[Tests](../../core/mountinfo/metadata_wbtest.mbt) cover failed and successful refreshes.
+
+For current [process IDs](../../core/procfs/identity.mbt), one scan of
+`/proc/self/status` collects the user, group and supplementary group fields.
+[Name lookup](../../core/procfs/accounts.mbt) stops parsing the account file
+when all requested IDs have names. The input file is read in full but the
+lookup stores only the requested IDs and names. Named operands share lazy
+indexes for repeated queries. Both paths use the same [record rules](../../core/procfs/accounts_wbtest.mbt).
+
+The [path resolver](../../core/pathresolve/resolve.mbt) walks borrowed
+components from the root or the resolved working directory. It visits a
+physical link before processing a following `..`. Lexical missing mode can
+normalize the entire operand without looking up components. Physical mode
+performs O(n) component lookups and constructs the prefixes required by the
+path-based API. See the [existence tests](../../core/pathresolve/resolve_test.mbt)
+and [link tests](../../commands/realpath/internal/driver/paths_wbtest.mbt).
+
+[Symbolic modes](../../core/filemode/symbolic.mbt) follow the clause order of
+[GNU modechange](https://github.com/coreutils/gnulib/blob/master/lib/modechange.c).
+To prove that an assignment ignores old permissions, compare the results for
+zero and all bits set. This suffices for monotone operations, including
+removing `X`, which simply clears selected execute bits. Subtracting a copied
+class requires six further inputs. Read, write and execute columns never
+mix, so each output column depends on just three input bits. Test all eight
+combinations in parallel across columns. Special bits are never copied.
+This bounds evaluation at eight linear passes over the parsed actions.
+[Selection tests](../../core/filemode/selection_test.mbt) cover a subtraction
+where both endpoints agree but an intermediate input gives a different result.
 
 Cp reuses [fsops](../../core/fsops/) preflight and exclusive-copy mechanisms with
 a reusable 64 KiB block. Capability checks and ordered prompt/update effects

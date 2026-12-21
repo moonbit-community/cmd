@@ -1,14 +1,14 @@
 ///|
 async test "rmdir attempts real removal and distinguishes ignored nonempty from removed" {
   let root = @fs.tmpdir(prefix="cmd-rmdir-removal-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   @fs.mkdir(root + "/empty")
   @fs.mkdir(root + "/nonempty")
-  @fs.write_file(root + "/nonempty/kept", "retained")
+  @fs.write_text(root + "/nonempty/kept", "retained")
   assert_eq(remove_directory(root + "/empty", true, false), true)
   assert_true(!@fs.exists(root + "/empty"))
   assert_eq(remove_directory(root + "/nonempty", true, false), false)
-  assert_eq(@fs.read_file(root + "/nonempty/kept").text(), "retained")
+  assert_eq(@fs.read_text(root + "/nonempty/kept"), "retained")
   for path in [root + "/missing", root + "/nonempty/kept"] {
     assert_true(
       try {
@@ -30,6 +30,6 @@ async test "rmdir attempts real removal and distinguishes ignored nonempty from 
       },
     )
     assert_true(@fs.kind(root + "/link", follow_symlink=false) == SymLink)
-    assert_eq(@fs.read_file(root + "/nonempty/kept").text(), "retained")
+    assert_eq(@fs.read_text(root + "/nonempty/kept"), "retained")
   }
 }

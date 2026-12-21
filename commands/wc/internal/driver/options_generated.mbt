@@ -2,21 +2,21 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n  -l, --lines            Count newline bytes.\n  -w, --words            Count whitespace-delimited words.\n  -c, --bytes            Count input bytes.\n  -m, --chars            Count characters in the current locale.\n  -L, --max-line-length  Report the maximum display width of a line.\n  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin.\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n"
 }
 
 ///|
-fn option_specs() -> Array[@cli.OptionSpec] {
+fn option_specs() -> Array[@args.OptionSpec] {
   [
-    @cli.flag("bytes", short='c'),
-    @cli.flag("chars", short='m'),
-    @cli.flag("lines", short='l'),
-    @cli.flag("words", short='w'),
-    @cli.flag("debug"),
-    @cli.option("files0-from"),
-    @cli.flag("max-line-length", short='L'),
-    @cli.option("total"),
-    @cli.flag("help"),
-    @cli.flag("version"),
+    @args.flag("bytes", short='c'),
+    @args.flag("chars", short='m'),
+    @args.flag("lines", short='l'),
+    @args.flag("words", short='w'),
+    @args.flag("debug"),
+    @args.option("files0-from"),
+    @args.flag("max-line-length", short='L'),
+    @args.option("total"),
+    @args.flag("help"),
+    @args.flag("version"),
   ]
 }

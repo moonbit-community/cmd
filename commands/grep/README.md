@@ -1,22 +1,23 @@
 # grep
 
-Search files or standard input for matching records through MoonX.
+Search files or standard input for lines that match a pattern.
 
 ## Usage
 
 ```sh
-moonx cli/grep -n 'error' app.log
+# Print matches with line numbers and two lines of context
+moonx cli/grep -n -C 2 'error' app.log
 
-moonx cli/grep --color=always -n 'error' app.log
+# Match either word without regard to case
+moonx cli/grep -iE 'warn|error' app.log
 
-moonx cli/grep -E 'warn|error' app.log
-
-moonx cli/grep -F 'literal.text' input.txt
-
-moonx cli/grep -r --include='*.mbt' --exclude-dir=_build 'fn main' .
+# Search MoonBit files for a literal string
+moonx cli/grep -rF --include='*.mbt' --exclude-dir=_build 'fn main' .
 ```
 
-Use basic regular expressions by default, -E for extended expressions or -F for literals. Exit 0 for a match, 1 for no match and 2 for errors.
+The default pattern is a basic regular expression. With no file, a nonrecursive
+search reads standard input. Exit status is normally `0` for a match, `1` for
+no match and `2` for an error.
 
 ## Common options
 
@@ -30,33 +31,25 @@ Use basic regular expressions by default, -E for extended expressions or -F for 
 | `-o`, `--only-matching` | Print each nonempty matched part separately. |
 | `-i`, `--ignore-case` | Ignore case in the selected character profile. |
 | `-n`, `--line-number` | Print record numbers. |
+| `-c`, `--count` | Count selected records per file. |
 | `-r`, `--recursive` | Recurse, following symbolic links supplied as operands. |
 | `-C VALUE`, `--context VALUE` | Print this many records before and after a match. |
+| `--include VALUE` | Filter recursive basenames using * and ?. |
 | `--help` | Show help. |
-| `--version`, `-V` | Show the version. |
-| `-R`, `--dereference-recursive` | Follow symbolic links throughout recursive searches. |
-| `--color[=VALUE]`, `--colour[=VALUE]` | color matches, context and prefixes with always, never or auto |
+| `--version`, `-V` | Show the package version. |
+| `-m VALUE`, `--max-count VALUE` | Stop after NUM selected lines per input. |
+| `--exclude-dir VALUE` | Skip directories whose names match the shell pattern. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-`--color=always` and `--colour=always` apply GNU styles to matched bytes, filenames, line numbers, offsets and context. `GREP_COLORS` selects the styles. Bare `--color` means `auto`. Automatic color stays off when MoonX cannot identify stdout as a terminal.
+- Use `--help` to display usage. `-h` suppresses filenames in the output.
+- Choose one of `-G`, `-E`, `-F` and `-P`. Combining different matchers is an
+  error. The Perl-style subset excludes alternation, lookaround and
+  backreferences.
+- `-r` follows links given as operands. `-R` also follows links encountered
+  during traversal.
+- In UTF-8 locales, matching uses Unicode scalars and offsets still count
+  original bytes. Use `-a` to keep malformed bytes in selected lines.
 
-`-o` preserves context-group separators. With `-v -o`, matching spans can appear in the requested context. `-L` lists files without a match and returns success if any input contained a selected line. A pattern file with zero bytes contains no patterns. A blank pattern matches every line unless a whole-line or word restriction applies.
-
-`-r` follows links named on the command line. `-R` follows links within the tree and reports recursive directory loops. `--exclude-dir` prunes directories before listing their children. For files, the last matching `--include`, `--exclude` or `--exclude-from` rule wins. `--line-buffered` emits complete matches while a pipe is still open.
-
-`-m NUM` limits selected lines separately for each input. Use `-Z` to terminate filename prefixes with NUL and `--label=NAME` to name standard input. `--group-separator=TEXT` and `--no-group-separator` control the break between context groups.
-
-Directory enumeration uses the filesystem's hidden-entry policy. Search options control which returned files are searched.
-
-Pattern files and `-f -` both require UTF-8. Input records and matched output preserve arbitrary bytes.
-
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-- In UTF-8 locales, patterns consume Unicode scalars and `-i` uses simple uppercase equivalence. Byte offsets and `-o` output refer to the original input. The C locale uses byte matching and ASCII case folding.
-- -a preserves malformed bytes in selected records. With the default output policy a malformed output line triggers the binary-match diagnostic. -I suppresses that line. Backreferences may require additional time and memory.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#text-input-and-matching).

@@ -1,17 +1,25 @@
 # find
 
-Select filesystem entries and run a supported action through MoonX.
+Search a directory tree and act on entries that match an expression.
 
 ## Usage
 
 ```sh
-moonx cli/find . -name '*.mbt' -print
+# Find MoonBit source files
+moonx cli/find . -type f -name '*.mbt' -print
 
-moonx cli/find source-dir -type f -print0
-moonx cli/find source-dir -iname '*.md' -print -quit
+# Stop after the first Markdown file
+moonx cli/find src -type f -iname '*.md' -print -quit
+
+# Save paths with NUL separators, including names with newlines
+moonx cli/find src -type f -print0 > names.nul
+
+# Follow links given as starting paths and limit the depth
+moonx cli/find -H linked-src -maxdepth 2 -type d -print
 ```
 
-Traverse supplied roots and evaluate supported name, path, type, size, time and access predicates.
+With no starting path, search the current directory. By default, visit symbolic
+links as entries. Quote patterns so the shell passes them through unchanged.
 
 ## Common options
 
@@ -21,26 +29,28 @@ Traverse supplied roots and evaluate supported name, path, type, size, time and 
 | Option | Description |
 | --- | --- |
 | `-name VALUE` | Match entry names with a shell pattern. |
-| `-type VALUE` | Test entry type, emptiness or size. |
-| `-maxdepth VALUE` | Control traversal. |
+| `-path VALUE`, `-wholename VALUE` | Match the entire displayed path against a shell pattern. |
+| `-type VALUE` | Match any listed entry type (b,c,d,f,l,p,s). |
+| `-size VALUE` | Compare size rounded up to whole units. The default unit is 512 bytes. Use `c` for bytes. |
+| `-maxdepth VALUE` | Visit entries down to the specified depth. Starting paths have depth zero. |
+| `-prune` | Skip the contents of a matching directory during preorder traversal. |
 | `-print` | Print paths followed by a newline. |
 | `-print0` | Print paths followed by a NUL byte. |
 | `--help`, `-help` | Show help. |
-| `--version`, `-version` | Show the version. |
+| `--version`, `-version` | Show the package version. |
 | `-iname VALUE` | Match the entry name without regard to case. |
-| `-printf VALUE` | Write the requested fields and escapes without adding a newline. |
+| `-printf VALUE` | Write path, type, size, depth, file times and byte escapes without adding a newline. |
 | `-quit` | End traversal and run pending command batches. |
+| `-L` | Follow symbolic links throughout traversal. |
 <!-- END GENERATED OPTIONS -->
-
-Use `--help` for the complete option list.
 
 ## Notes
 
-Descendants retain the spelling of the starting path, including intermediate `..` components. Traversal appends `/` on every platform. On Windows, `-name` and `-printf` also recognize backslashes in the supplied starting path.
+- `-name` tests the basename. `-path` and `-regex` test the displayed path,
+  which uses `/` on all platforms.
+- File actions run in expression order. Named outputs such as `-fprint` open
+  during parsing, even if nothing matches.
+- Some metadata tests require Linux procfs. Owner, permission and link-count
+  queries are unavailable. Launching commands requires permission.
 
-Build from source with the MoonBit 1.0 RC1 toolchain.
-
-- Actions run in expression order. `-exec … \;` uses the child's exit status in boolean expressions. `-quit` ends traversal and runs pending `-exec … {} +` batches. Owner, inode and permission predicates require additional filesystem metadata.
-- Time predicates use the supported millisecond clock and bounded thresholds.
-
-See the [compatibility guide](../../docs/compatibility.md) for the supported profile.
+See the [compatibility guide](../../docs/compatibility.md#find-expressions).

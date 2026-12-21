@@ -73,17 +73,15 @@ test "seq integer batches preserve signs widths separators endpoints and overflo
 
 ///|
 test "seq bounded integer admission preserves exact decimal and large integer fallback" {
-  for
-    text in [
-      "-9223372036854775808", "9223372036854775807", "12.000", "1e3", "-0",
-    ] {
+  for text in ["-9223372036854775808", "9223372036854775807", "1e3", "0"] {
     let number = parse_decimal(text)
     guard number.bounded_integer() is Some(value) else { fail(text) }
     assert_eq(BigInt::from_int64(value), number.coefficient)
   }
   for
     text in [
-      "-9223372036854775809", "9223372036854775808", "0.1", "1e-4096", "1e4096",
+      "-9223372036854775809", "9223372036854775808", "12.000", "-0", "0.1", "1e-4096",
+      "1e4096",
     ] {
     assert_true(parse_decimal(text).bounded_integer() is None)
   }
