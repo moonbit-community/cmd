@@ -30,7 +30,7 @@ fragment's byte count goes to standard output.
 | `-k`, `--keep-files` | Keep created fragments after a split error. |
 | `-z`, `--elide-empty-files` | Omit empty output fragments. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

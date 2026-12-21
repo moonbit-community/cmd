@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "wc",
-  "help": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n{{help:total:0}}\n{{help:debug:0}}\n{{help:help:0}}\n{{help:version:0}}\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n{{help:lines:0}}\n{{help:words:0}}\n{{help:bytes:0}}\n{{help:chars:0}}\n{{help:max-line-length:0}}\n{{help:files0-from:0}}\n{{help:total:0}}\n{{help:debug:0}}\n{{help:help:0}}\n{{help:version:0}}\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n",
   "catalog_options": [
     "bytes",
     "chars",
@@ -34,7 +34,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -l, --lines            Count newline bytes."
+      ]
     },
     {
       "short": "w",
@@ -46,7 +49,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -w, --words            Count whitespace-delimited words."
+      ]
     },
     {
       "short": "c",
@@ -58,7 +64,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, --bytes            Count input bytes."
+      ]
     },
     {
       "short": "m",
@@ -70,7 +79,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -m, --chars            Count characters in the current locale."
+      ]
     },
     {
       "short": "L",
@@ -82,7 +94,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -L, --max-line-length  Report the maximum display width of a line."
+      ]
     },
     {
       "name": "help",
@@ -107,7 +122,10 @@
       ],
       "value": "required",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin."
+      ]
     },
     {
       "parser_action": "Append",

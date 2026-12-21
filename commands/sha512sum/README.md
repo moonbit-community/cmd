@@ -29,7 +29,7 @@ digest, a mode marker and a filename.
 | `--status` | Suppress verification results and summaries. |
 | `--strict` | Fail if a checksum line is malformed. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

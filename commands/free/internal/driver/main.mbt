@@ -55,9 +55,7 @@ pub async fn run_main() -> Unit {
       if message is Some(text) {
         @stdio.stderr.text.write("free: " + text + "\n")
       }
-      @stdio.stderr.text.write(
-        "\nUsage:\n " + metadata_help()["Usage: ".length():].to_owned(),
-      )
+      @stdio.stderr.text.write(procps_usage())
       @env.exit(1)
     }
     Report(settings) =>

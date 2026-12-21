@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: touch [-cfh] FILE...\nCreate empty files for missing paths.\n\n  -c, --no-create  Skip missing paths.\n  -f                  Accept this historical switch.\n  -h, --no-dereference  Act on the link itself.\n      --help      display this help and exit\n      --version   display version and exit\nThis command cannot update timestamps on existing files, even with -c.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\n"
 }
 
 ///|

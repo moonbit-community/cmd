@@ -16,8 +16,8 @@ pub async fn run_main() -> Unit {
     }
   }
   let parsed = @args.parse(args, option_specs()) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("fold: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("fold", error))
       @env.exit(1)
       return
     }

@@ -24,7 +24,7 @@ values in operand order, including repeated names.
 | --- | --- |
 | `-0`, `--null` | End values with NUL instead of newline. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

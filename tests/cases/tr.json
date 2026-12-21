@@ -494,7 +494,7 @@
         "help"
       ],
       "source_version": "workspace cli/tr@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: tr [-dscCt] SET1 [SET2]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: tr [-dscCt] SET1 [SET2]\nTranslate bytes from SET1 to SET2 on standard input, or delete or squeeze bytes.\n\n  -d, --delete           Delete bytes in SET1.\n  -s, --squeeze-repeats  Collapse runs of bytes selected by the last set.\n  -c, -C, --complement   Use the complement of SET1.\n  -t, --truncate-set1    Limit SET1 to the length of SET2 before translation.\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": ""
     },
     {
@@ -513,7 +513,7 @@
         "version"
       ],
       "source_version": "workspace cli/tr@0.2.5 metadata contract",
-      "expected_stdout_text": "tr 0.2.9\n",
+      "expected_stdout_text": "tr 0.2.10\n",
       "expected_stderr_text": ""
     },
     {
@@ -535,7 +535,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "tr: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "tr: unknown option: 'issue22-unknown'\nTry 'tr --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
@@ -579,7 +579,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "tr: unknown option: 'unknown\noption'\n",
+      "expected_stderr_text": "tr: unknown option: 'unknown\noption'\nTry 'tr --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -597,7 +597,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "tr: unknown option: 'unknown-option'\n",
+      "expected_stderr_text": "tr: unknown option: 'unknown-option'\nTry 'tr --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -632,7 +632,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "tr: unknown option: 'complement-short'\n",
+      "expected_stderr_text": "tr: unknown option: 'complement-short'\nTry 'tr --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     }
   ]

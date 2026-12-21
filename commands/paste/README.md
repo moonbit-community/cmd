@@ -26,7 +26,7 @@ one output row. A list of delimiters cycles between fields.
 | `-d VALUE`, `--delimiters VALUE` | Cycle through delimiters. |
 | `-z`, `--zero-terminated` | Use NUL-delimited records. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

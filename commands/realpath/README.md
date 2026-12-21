@@ -31,7 +31,7 @@ entire path or `-m` to allow missing parents.
 | `-z`, `--zero` | Terminate output with NUL. |
 | `--relative-to VALUE` | Print relative to DIR. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-L`, `--logical` | Fold .. before resolving symbolic links. |
 <!-- END GENERATED OPTIONS -->
 

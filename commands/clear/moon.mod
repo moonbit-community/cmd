@@ -1,6 +1,6 @@
 name = "cli/clear"
 
-version = "0.1.5"
+version = "0.1.6"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Emit the clear sequence from a compiled terminal description."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

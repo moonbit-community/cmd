@@ -364,8 +364,8 @@ pub async fn run_main() -> Unit {
       @stdio.stderr.text.write("patch: \{message}\n")
       2
     }
-    @args.CliError::CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("patch: \{message}: '\{option}'\n")
+    @args.CliError::CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("patch", error))
       2
     }
     err => {

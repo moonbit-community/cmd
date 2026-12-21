@@ -285,6 +285,8 @@ fn parse_arguments(args : Array[String]) -> TreeInvocation raise {
     CliError(kind=MissingOptionValue, option~, ..) if nonempty_attached.contains(
         option.trim_end(chars="=").to_owned(),
       ) => raise TreeError("Missing argument to --" + option)
+    CliError(kind=UnknownOption, message~, option~) =>
+      raise TreeError(@args.with_help_hint("tree", "\{message}: '\{option}'"))
     CliError(message~, ..) => raise TreeError(message)
   }
   let (enabled, rule_files) = parse_switches(parsed)

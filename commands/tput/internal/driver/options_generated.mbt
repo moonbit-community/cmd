@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tput [OPTIONS] CAPABILITY [ARG ...] [CAPABILITY ...]\n       tput [OPTIONS] -S\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n  -S  Read capability commands from standard input.\n  -V  Print the emulated ncurses version.\n  -v  Warn about missing or extra capability parameters.\n  -x  Clear the screen while keeping scrollback.\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: tput [OPTIONS] CAPABILITY [ARG ...] [CAPABILITY ...]\n       tput [OPTIONS] -S\nQuery or expand a compiled terminal capability.\n  -T  Use the specified terminal description.\n  -S  Read capability commands from standard input.\n  -V  Print the emulated ncurses version.\n  -v  Warn about missing or extra capability parameters.\n  -x  Clear the screen while keeping scrollback.\n      --help      display this help and exit\n      --version   Print the package version.\n"
 }
 
 ///|

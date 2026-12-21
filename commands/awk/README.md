@@ -35,7 +35,7 @@ the whole record. Field numbers start at `1`.
 | `-S`, `--sandbox` | Restrict named input to operands and block file redirection and commands. |
 | `-k`, `--csv` | Read quoted CSV records and fields. |
 | `-h`, `--help` | Show help. |
-| `-V`, `--version` | Show the version. |
+| `-V`, `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

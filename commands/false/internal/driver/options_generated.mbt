@@ -2,5 +2,5 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: false [ignored command line arguments]\n      --help      display this help and exit\n      --version   display version and exit\n"
+  "Usage: false [ignored command line arguments]\nExit with status 1. A standalone --help or --version prints information and exits 0.\n\n      --help      display this help and exit\n      --version   display version and exit\n"
 }

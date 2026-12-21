@@ -37,7 +37,7 @@ links as entries. Quote patterns so the shell passes them through unchanged.
 | `-print` | Print paths followed by a newline. |
 | `-print0` | Print paths followed by a NUL byte. |
 | `--help`, `-help` | Show help. |
-| `--version`, `-version` | Show the version. |
+| `--version`, `-version` | Show the package version. |
 | `-iname VALUE` | Match the entry name without regard to case. |
 | `-printf VALUE` | Write path, type, size, depth, file times and byte escapes without adding a newline. |
 | `-quit` | End traversal and run pending command batches. |

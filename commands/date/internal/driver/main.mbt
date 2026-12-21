@@ -178,6 +178,8 @@ pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
     error => {
       let message = match error {
+        @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+          @args.with_help_hint("date", "\{message}: '\{option}'")
         @args.CliError::CliError(option~, message~, ..) =>
           message + ": '" + option + "'"
         DateError(message) | @time_zone.FormatError(message) => message

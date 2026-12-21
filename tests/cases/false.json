@@ -16,7 +16,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "false 0.2.7\n",
+      "expected_stdout_text": "false 0.2.8\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-text-line-762",
@@ -39,7 +39,7 @@
       "coverage": [
         "help"
       ],
-      "expected_stdout_text": "Usage: false [ignored command line arguments]\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stdout_text": "Usage: false [ignored command line arguments]\nExit with status 1. A standalone --help or --version prints information and exits 0.\n\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": "",
       "aliases": [
         "release-metadata-false-help"

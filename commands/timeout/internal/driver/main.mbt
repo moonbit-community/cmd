@@ -152,6 +152,12 @@ async fn run(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let code = run(@env.args()[1:]) catch {
+    @args.CliError::CliError(kind=UnknownOption, message~, ..) => {
+      @stdio.stderr.text.write(
+        "timeout: " + @args.with_help_hint("timeout", message) + "\n",
+      )
+      125
+    }
     @args.CliError::CliError(message~, ..) | Failure(message) => {
       @stdio.stderr.text.write("timeout: \{message}\n")
       125

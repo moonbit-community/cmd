@@ -25,7 +25,7 @@ quotas. `--all` counts configured processors from sysfs.
 | `--all` | Count configured CPUs, ignoring quotas and OpenMP. |
 | `--ignore VALUE` | Exclude a decimal count of processors, retaining at least one. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

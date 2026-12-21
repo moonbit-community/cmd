@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "paste",
-  "help": "Usage: paste [-s] [-d LIST] [-z] [FILE...]\n{{help:help:0}}\n{{help:version:0}}\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: paste [-s] [-d LIST] [-z] [FILE...]\nJoin corresponding lines from each file using tabs. Use - for standard input.\n\n{{help:serial:0}}\n{{help:delimiters:0}}\n{{help:zero-terminated:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
   "catalog_options": [
     "delimiters",
     "help",
@@ -19,7 +19,10 @@
       "description": "Join each file's records into one output record.",
       "short": "s",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -s, --serial           Join all records from each file into one output record."
+      ]
     },
     {
       "name": "delimiters",
@@ -31,7 +34,10 @@
       "description": "Cycle through delimiters.",
       "short": "d",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  -d, --delimiters LIST  Cycle through LIST instead of using tabs."
+      ]
     },
     {
       "name": "zero-terminated",
@@ -43,7 +49,10 @@
       "description": "Use NUL-delimited records.",
       "short": "z",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -z, --zero-terminated  Read and write NUL-delimited records."
+      ]
     },
     {
       "name": "help",

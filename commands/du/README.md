@@ -35,7 +35,7 @@ to totals.
 | `-c`, `--total` | Print a final total. |
 | `-l`, `--count-links` | Count each operand, including hard-link aliases. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-d VALUE`, `--max-depth VALUE` | Print entries at most N levels below each starting path. |
 | `-h`, `--human-readable` | Scale totals by powers of 1024. |
 | `--exclude VALUE` | Skip matching entries and their descendants. |

@@ -32,7 +32,7 @@ items in each invocation.
 | `-P VALUE`, `--max-procs VALUE` | Run at most N batches concurrently. Zero uses all available process slots. Default: `1`. |
 | `-t`, `--verbose` | Print commands / confirm through a separate console. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-a VALUE`, `--arg-file VALUE` | Read items from FILE and pass standard input to the child. A dash reads items from stdin. |
 <!-- END GENERATED OPTIONS -->
 

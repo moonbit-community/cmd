@@ -1,6 +1,6 @@
 name = "cli/ps"
 
-version = "0.1.4"
+version = "0.1.5"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Select and format Linux processes and threads."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

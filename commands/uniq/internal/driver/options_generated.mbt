@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: uniq [-cduDiz] [--all-repeated[=METHOD]] [--group[=METHOD]] [-f FIELDS] [-s CHARS] [-w CHARS] [FILE]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: uniq [OPTION]... [FILE]\nPrint one copy of each group of adjacent equal records. Read stdin by default.\n\n  -c, --count                  Prefix each output record with the group size.\n  -d, --repeated               Print one copy of each repeated record.\n  -D, --all-repeated[=METHOD]  Print every duplicate. Use none, prepend or separate.\n  -u, --unique                 Print records that occur only once in their group.\n  --group[=METHOD]             Show all groups. Use separate, prepend, append or both.\n  -i, --ignore-case            Ignore ASCII case when comparing records.\n  -f, --skip-fields N          Skip the first N fields before comparing.\n  -s, --skip-chars N           Skip N bytes after any skipped fields.\n  -w, --check-chars N          Compare at most N remaining bytes.\n  -z, --zero-terminated        Read and write NUL-delimited records.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

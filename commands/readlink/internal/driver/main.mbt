@@ -81,6 +81,8 @@ pub async fn run_main() -> Unit {
     error => {
       let message = match error {
         Failure(reason) => reason
+        @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+          @args.with_help_hint("readlink", "\{message}: \{option}")
         @args.CliError::CliError(option~, message~, ..) =>
           message + ": " + option
         other => other.to_string()

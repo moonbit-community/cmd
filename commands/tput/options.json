@@ -100,7 +100,7 @@
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "      --version   Print the package version."
       ]
     }
   ],

@@ -185,7 +185,7 @@
         "version"
       ],
       "source_version": "workspace cli/xxd@0.2.5 metadata contract",
-      "expected_stdout_text": "xxd 0.2.13\n",
+      "expected_stdout_text": "xxd 0.2.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -1792,7 +1792,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "xxd: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "xxd: unknown option: 'issue22-unknown'\nTry 'xxd --help' for more information.\n",
       "oracle": false,
       "source_version": "Issue #22 explicit project contract; no upstream equivalence is claimed for this invocation.",
       "expected_files": [
@@ -2181,7 +2181,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "xxd: unknown short option: 'Z'\n",
+      "expected_stderr_text": "xxd: unknown short option: 'Z'\nTry 'xxd --help' for more information.\n",
       "oracle": true,
       "source_version": "Vim v9.1.0000 src/xxd/xxd.c: unrecognized short selector calls exit_with_usage(1).",
       "expected_files": [
@@ -2288,7 +2288,7 @@
       "normalizations": [],
       "expected_status": 0,
       "expected_stdout_text": "",
-      "expected_stderr_text": "xxd 0.2.13\n",
+      "expected_stderr_text": "xxd 0.2.14\n",
       "comparison": "contract",
       "coverage": [
         "vim-version"

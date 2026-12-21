@@ -31,7 +31,7 @@ the new link's directory. Add `-r` to calculate a relative target.
 | `--backup=CONTROL` | Select simple, numbered, existing or disabled backups. |
 | `-S VALUE`, `--suffix VALUE` | Enable backups and set the simple backup suffix. Default: `~`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

@@ -1,6 +1,6 @@
 name = "cli/make"
 
-version = "0.2.18"
+version = "0.2.19"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "make command for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "hostname",
-  "help": "Usage: hostname [-s]\nPrint the current Linux network node name.\n  -s, --short  Print the part before the first dot.\n{{help:help:0}}\n{{help:version:0}}\n  -f, --fqdn, --long  Print the canonical name from /etc/hosts.\n  -d, --domain  Print the DNS suffix. -a, --alias prints aliases.\n  -i, --ip-address  Print local hosts file addresses. -y, --yp, --nis prints the NIS domain.\n  -A, -I require interface enumeration. -b, -F require setting the hostname.\n  -h, -V  Show help or version.\n",
+  "help": "Usage: hostname [-s]\nPrint the current Linux network node name.\n  -s, --short  Print the part before the first dot.\n{{help:help:0}}\n{{help:version:0}}\n{{help:version:1}}\n  -f, --fqdn, --long  Print the canonical name from /etc/hosts.\n  -d, --domain  Print the DNS suffix. -a, --alias prints aliases.\n  -i, --ip-address  Print local hosts file addresses. -y, --yp, --nis prints the NIS domain.\n  -A, -I require interface enumeration. -b, -F require setting the hostname.\n",
   "catalog_options": [
     "short"
   ],
@@ -39,12 +39,13 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "      --help      display this help and exit"
+        "  -h, --help      Show this help."
       ],
       "short": "h"
     },
     {
       "name": "version",
+      "support_note": "Use `--version` for the package version and `-V` alone for the hostname compatibility version.",
       "aliases": [
         "--version",
         "-V"
@@ -54,7 +55,8 @@
       "repeatable": false,
       "allow_attached": false,
       "help_lines": [
-        "      --version   display version and exit"
+        "      --version   Show the hostname package version.",
+        "  -V              Show the hostname compatibility version when used alone."
       ],
       "short": "V"
     },

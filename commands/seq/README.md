@@ -29,7 +29,7 @@ increment default to one. Each number normally ends with a newline.
 | `-w`, `--equal-width` | Pad to the width of the first and last operands, counting leading zeroes. |
 | `-f VALUE`, `--format VALUE` | Use one e/E/f/F/g/G/a/A conversion. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

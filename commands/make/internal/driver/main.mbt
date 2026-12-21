@@ -310,7 +310,9 @@ async fn run(arguments : Array[String]) -> Int32 {
       @stdio.stdout.text.write(metadata_help())
       return 0
     } else if options && argument.has_prefix("-") && argument != "-" {
-      raise MakeError("unsupported option '\{argument}'")
+      raise MakeError(
+        @args.with_help_hint("make", "unsupported option '\{argument}'"),
+      )
     } else {
       match @syntax.parse_assignment(argument) {
         Some(assignment) => cli_assignments.push(assignment)

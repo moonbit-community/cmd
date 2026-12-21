@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: wc [-lwcmL] [--debug] [--files0-from=FILE] [--total=WHEN] [FILE...]\nCount lines, words and bytes by default. Read stdin for - or no files.\n\n  -l, --lines            Count newline bytes.\n  -w, --words            Count whitespace-delimited words.\n  -c, --bytes            Count input bytes.\n  -m, --chars            Count characters in the current locale.\n  -L, --max-line-length  Report the maximum display width of a line.\n  --files0-from FILE     Read NUL-delimited names from FILE. Use - for stdin.\n      --total=WHEN  print totals: auto (default), always, only, never\n      --debug     report the selected line-counting implementation\n      --help      display this help and exit\n      --version   display version and exit\nIn UTF-8 locales, -m counts valid UTF-8 characters and -L counts display cells.\n"
 }
 
 ///|

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: dirname [-z] NAME...\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: dirname [-z] NAME...\nPrint each parent path. A name without a directory component gives a dot.\n\n  -z, --zero  End each result with NUL instead of newline.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

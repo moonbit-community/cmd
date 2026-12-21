@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: paste [-s] [-d LIST] [-z] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: paste [-s] [-d LIST] [-z] [FILE...]\nJoin corresponding lines from each file using tabs. Use - for standard input.\n\n  -s, --serial           Join all records from each file into one output record.\n  -d, --delimiters LIST  Cycle through LIST instead of using tabs.\n  -z, --zero-terminated  Read and write NUL-delimited records.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

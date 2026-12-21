@@ -2,5 +2,5 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: echo [-n] [-e|-E] [STRING...]\n      --help      display this help and exit\n      --version   display version and exit\nPOSIXLY_CORRECT enables escapes; only an initial -n permits option parsing.\nStandalone --help/--version retain the project metadata contract in that environment.\n"
+  "Usage: echo [-n] [-e|-E] [STRING...]\nPrint the arguments separated by spaces, followed by a newline.\n\n  -n  Omit the final newline.\n  -e  Interpret backslash escapes.\n  -E  Disable backslash escapes.\n      --help      display this help and exit\n      --version   display version and exit\nPOSIXLY_CORRECT enables escapes; only an initial -n permits option parsing.\nUse --help and --version alone. With other operands they are printed as text.\n"
 }

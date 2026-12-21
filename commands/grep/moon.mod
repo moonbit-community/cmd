@@ -1,6 +1,6 @@
 name = "cli/grep"
 
-version = "0.3.17"
+version = "0.3.18"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "grep command for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

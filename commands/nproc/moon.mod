@@ -1,6 +1,6 @@
 name = "cli/nproc"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "Print the number of Linux processing units."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

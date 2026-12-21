@@ -103,6 +103,10 @@ async fn run(args : ArrayView[String]) -> Int32 {
 ///|
 pub async fn run_main() -> Unit {
   let status = run(@env.args()[1:]) catch {
+    @args.CliError::CliError(kind=UnknownOption, ..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("fmt", error))
+      1
+    }
     @args.CliError::CliError(message~, ..) => {
       @stdio.stderr.text.write("fmt: \{message}\n")
       1

@@ -43,6 +43,7 @@
     "table-right",
     "table-order",
     "help",
+    "upstream-version",
     "version"
   ],
   "options": [

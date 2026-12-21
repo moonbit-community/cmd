@@ -109,7 +109,9 @@ async fn invocation(args : ArrayView[String]) -> Action {
           )
           break
         }
-        guard has_program else { raise Failure("unknown option") }
+        guard has_program else {
+          raise Failure(@args.with_help_hint("awk", "unknown option '\{arg}'"))
+        }
         i -= 1
         break outer~
       }

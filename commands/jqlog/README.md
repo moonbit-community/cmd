@@ -24,7 +24,7 @@ supplies literal input text. Each result is written as compact JSON.
 | --- | --- |
 | `-f VALUE`, `--file VALUE` | Read log input from a file. |
 | `-h`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

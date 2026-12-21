@@ -180,7 +180,7 @@
         "version"
       ],
       "source_version": "workspace cli/expand@0.1.5 metadata contract",
-      "expected_stdout_text": "expand 0.1.13\n",
+      "expected_stdout_text": "expand 0.1.14\n",
       "expected_stderr_text": ""
     },
     {
@@ -611,7 +611,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "expand: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "expand: unknown option: 'issue22-unknown'\nTry 'expand --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [

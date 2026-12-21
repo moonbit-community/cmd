@@ -26,7 +26,7 @@ convert blanks later in the line as well. Read files or standard input.
 | `--first-only` | Convert leading blanks only, overriding -a and -t. |
 | `-t VALUE`, `--tabs VALUE` | Select ascending stops; implies --all. Final /N or +N extends stops. Default: `8`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

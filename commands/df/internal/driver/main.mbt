@@ -49,6 +49,8 @@ async fn run(args : ArrayView[String]) -> Unit {
 pub async fn run_main() -> Unit {
   let message = try run(@env.args()[1:]) catch {
     Failure(reason) => reason
+    @args.CliError::CliError(kind=UnknownOption, option~, message~) =>
+      @args.with_help_hint("df", "\{message}: \{option}")
     @args.CliError::CliError(option~, message~, ..) => message + ": " + option
     error => error.to_string()
   } noraise {

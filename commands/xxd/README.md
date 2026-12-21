@@ -32,7 +32,7 @@ filename is given. Plain mode omits addresses and the character column.
 | `-l VALUE`, `--len VALUE`, `-len VALUE` | Limit the number of input bytes. |
 | `-s VALUE`, `--seek VALUE`, `-skip VALUE`, `-seek VALUE`, `--skip VALUE` | Skip input bytes or adjust output addresses in reverse mode. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-R VALUE` | Color bytes by character class using always, auto or never. |
 <!-- END GENERATED OPTIONS -->
 

@@ -35,7 +35,7 @@ in argument order.
 | `-f VALUE`, `--file VALUE` | Read a script file; may repeat. |
 | `-u`, `--unbuffered` | Read as little input as possible and flush output between records. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-s`, `--separate` | Restart line numbers, ranges and hold space for each input file. |
 | `-z`, `--null-data` | Use NUL to delimit records, including multiline pattern and hold spaces. |
 | `-l VALUE`, `--line-length VALUE` | Set the default line width of the l command. Zero disables wrapping. |

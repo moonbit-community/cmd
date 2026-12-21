@@ -319,8 +319,8 @@ pub async fn run_main() -> Unit {
     return
   }
   let parsed = parse_args(args) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("uniq: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("uniq", error))
       @env.exit(1)
       return
     }

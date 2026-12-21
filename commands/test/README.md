@@ -33,7 +33,7 @@ separately.
 | `-d VALUE` | True for a directory. |
 | `-ef` | Compare followed file identities on Linux and macOS. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-eq` | Compare integer operands for equality. |
 | `-lt` | Compare integer operands using less than. |
 <!-- END GENERATED OPTIONS -->

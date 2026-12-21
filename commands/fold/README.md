@@ -27,7 +27,7 @@ Read files or standard input and write to standard output. The default width is
 | `-s`, `--spaces` | Break after the last available blank. |
 | `-w VALUE`, `--width VALUE` | Set the output width. Default: `80`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

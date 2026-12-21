@@ -1,6 +1,6 @@
 name = "cli/rg"
 
-version = "0.1.9"
+version = "0.1.10"
 
 readme = "README.md"
 
@@ -13,5 +13,5 @@ preferred_target = "wasm"
 description = "Recursive text search for MoonX."
 
 import {
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

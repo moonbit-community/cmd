@@ -590,6 +590,10 @@ async fn Parser::read_predicate(self : Parser, token : String) -> Expression {
     }
     "-true" => Always(true)
     "-false" => Always(false)
+    _ if token.has_prefix("--") =>
+      raise ParseError(
+        @args.with_help_hint("find", "unknown predicate `\{token}'"),
+      )
     _ => raise ParseError("unknown predicate `\{token}'")
   }
 }

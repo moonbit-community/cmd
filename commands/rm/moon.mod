@@ -1,6 +1,6 @@
 name = "cli/rm"
 
-version = "0.2.14"
+version = "0.2.15"
 
 readme = "README.md"
 
@@ -16,5 +16,5 @@ description = "rm command for MoonX."
 
 import {
   "moonbitlang/x@0.5.10",
-  "cli/core@0.11.93",
+  "cli/core@0.11.94",
 }

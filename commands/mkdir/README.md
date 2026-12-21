@@ -28,7 +28,7 @@ existing directories keep their permissions.
 | `-Z` | Use the default directory label. |
 | `--context[=VALUE]` | Use default directory labeling. An explicit context emits the pinned build’s unavailable-labeling warning. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

@@ -28,7 +28,7 @@ Numbering and section state continue across file operands.
 | `-v VALUE`, `--starting-line-number VALUE` | Set the initial line number. Default: `1`. |
 | `-i VALUE`, `--line-increment VALUE` | Set the line-number increment. Default: `1`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

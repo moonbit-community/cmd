@@ -24,7 +24,7 @@ directory indexes named `index.html`.
 | Option | Description |
 | --- | --- |
 | `-h`, `--help` | Show help. |
-| `-V`, `--version` | Show the version. |
+| `-V`, `--version` | Show the package version. |
 | `--host VALUE` | Numeric IPv4 or IPv6 listen address. Default: `127.0.0.1`. |
 | `-p VALUE`, `--port VALUE` | Listen port. Use 0 to choose an available port. Default: `8000`. |
 <!-- END GENERATED OPTIONS -->

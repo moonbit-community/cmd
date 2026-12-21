@@ -26,7 +26,7 @@ multiple paths.
 | `-s VALUE`, `--suffix VALUE` | Remove a matching suffix; implies multiple operands. |
 | `-z`, `--zero` | End each result with NUL. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

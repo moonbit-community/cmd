@@ -38,11 +38,12 @@ standard input.
 | `--json` | Show search results in a JSON Lines format. |
 | `--no-json` | Disable `--json`. |
 | `--line-number`, `-n` | Print one-based line numbers. Off by default on every output destination; -n enables them explicitly. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
+- Use `-h` for a short option index or `--help` for detailed descriptions.
 - Default decoding recognizes UTF-16 byte order marks. `-E none` keeps the
   original bytes. `-z` can search gzip files, including concatenated members.
 - Select color, headings and line numbers explicitly. Exit status is normally

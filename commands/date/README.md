@@ -30,7 +30,7 @@ instant. `TZ` or `-u` selects the output zone.
 | `--iso[=VALUE]` | ISO output: date, hours, minutes, seconds or ns. Default: `date`. |
 | `-R`, `--rfc-email` | Print an RFC email timestamp. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-I[VALUE]`, `--iso-8601[=VALUE]` | Set ISO 8601 precision. The default is date. |
 | `-r VALUE`, `--reference VALUE` | Format the modification time of FILE. |
 | `--rfc-3339 VALUE` | Print an RFC 3339 date, seconds or nanoseconds. |

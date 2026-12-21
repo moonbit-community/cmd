@@ -33,7 +33,7 @@ count. Use `-a crc32b` for IEEE CRC-32.
 | `--debug` | Report the CRC implementation on standard error. |
 | `--untagged` | Omit the algorithm tag when printing a digest. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

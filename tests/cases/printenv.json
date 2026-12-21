@@ -81,7 +81,7 @@
         "help"
       ],
       "source_version": "workspace cli/printenv@0.2.3 metadata contract",
-      "expected_stdout_text": "Usage: printenv [-0] [NAME...]\n      --help      display this help and exit\n      --version   display version and exit\n",
+      "expected_stdout_text": "Usage: printenv [-0] [NAME...]\nPrint the value of each NAME, or all NAME=VALUE pairs when no names are given.\n\n  -0, --null  End each entry with NUL instead of newline.\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": "",
       "aliases": [
         "compat-catalog-line-176"
@@ -105,7 +105,7 @@
         "version"
       ],
       "source_version": "workspace cli/printenv@0.2.3 metadata contract",
-      "expected_stdout_text": "printenv 0.2.7\n",
+      "expected_stdout_text": "printenv 0.2.8\n",
       "expected_stderr_text": ""
     },
     {
@@ -163,7 +163,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "printenv: unknown option: 'unknown\noption'\n",
+      "expected_stderr_text": "printenv: unknown option: 'unknown\noption'\nTry 'printenv --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     },
     {
@@ -181,7 +181,7 @@
       "comparison": "contract",
       "oracle": false,
       "expected_stdout_text": "",
-      "expected_stderr_text": "printenv: unknown option: 'unknown-option'\n",
+      "expected_stderr_text": "printenv: unknown option: 'unknown-option'\nTry 'printenv --help' for more information.\n",
       "source_version": "Independently specified command argument and diagnostic contract; no upstream parity claim."
     }
   ]

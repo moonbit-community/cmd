@@ -472,6 +472,10 @@ pub async fn run_main() -> Unit {
       @stdio.stderr.text.write("diff: \{message}\n")
       2
     }
+    @args.CliError::CliError(kind=UnknownOption, ..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("diff", error))
+      2
+    }
     @args.CliError::CliError(message~, ..) => {
       @stdio.stderr.text.write("diff: \{message}\n")
       2

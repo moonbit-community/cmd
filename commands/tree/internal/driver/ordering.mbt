@@ -101,13 +101,15 @@ async fn entry_time(path : String, changed : Bool) -> Int64 raise TreeError {
 
 ///|
 async fn entry_size(path : String) -> Int64 raise TreeError {
-  @fs.file_size(path) catch {
-    // Keep the public size diagnostic stable across the async error format change.
-    @os_error.OsError(_, ..) as error =>
-      raise TreeError("cannot read size of '\{path}': OSError(\"\{error}\")")
-    error =>
-      raise TreeError(
-        "cannot read size of '" + path + "': " + error.to_string(),
-      )
+  let reason = try @fs.file_size(path) catch {
+    @os_error.OsError(OperationNotSupported, ..) =>
+      "size information is unavailable on this system"
+    @os_error.OsError(NotFound, ..) => "No such file or directory"
+    @os_error.OsError(AccessDenied, ..) => "Permission denied"
+    @os_error.OsError(NotDirectory, ..) => "Not a directory"
+    _ => "unable to query file metadata"
+  } noraise {
+    size => return size
   }
+  raise TreeError("cannot read size of '\{path}': \{reason}")
 }

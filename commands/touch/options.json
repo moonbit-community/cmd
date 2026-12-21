@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "touch",
-  "help": "Usage: touch [-c] [-a|-m] [-d STRING|-r FILE|-t STAMP] FILE...\n{{help:force:0}}\n{{help:no-dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\nExisting files are unsupported, including with -c. This command creates missing files only; it cannot update timestamps.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+  "help": "Usage: touch [-cfh] FILE...\nCreate empty files for missing paths.\n\n{{help:no-create:0}}\n{{help:force:0}}\n{{help:no-dereference:0}}\n{{help:help:0}}\n{{help:version:0}}\nThis command cannot update timestamps on existing files, even with -c.\nNote: -a/-m/-d/-r/-t are recognized but unavailable without a portable timestamp setter.\nRejection aliases --access-time (-a), --modification-time (-m) and --stamp (-t)\nrequest unavailable timestamp-setting capabilities and fail before mutation.\n",
   "catalog_options": [
     "access-time",
     "date",
@@ -30,7 +30,10 @@
       ],
       "value": "none",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -c, --no-create  Skip missing paths."
+      ]
     },
     {
       "short": "a",

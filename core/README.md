@@ -20,6 +20,12 @@ assert_eq(parsed.last_value("output"), Some("result.txt"))
 assert_eq(parsed.operands, ["input.txt"])
 ```
 
+Use `@args.option_diagnostic(command, error)` for errors from `@args.parse`.
+It includes the option spelling and points unknown options to `command --help`.
+Write the returned text to stderr and choose the exit status in the driver.
+For a custom parser, `@args.with_help_hint(command, message)` appends the same
+guidance to an unknown-option message before its final newline.
+
 Use `ParsedArgs::ordered_options` to pair options with their values in
 command-line order. GNU scanning can require an exact spelling for project
 aliases while accepting abbreviated GNU options. `gnu_choice` groups aliases

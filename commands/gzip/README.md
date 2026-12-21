@@ -34,7 +34,7 @@ use `-c` and redirect the output to keep the source intact.
 | `-N`, `--name` | Save the original name and modification time. |
 | `-t`, `--test` | Validate compressed input without output. |
 | `-v`, `--verbose` | Report compression or test results and show the checksum and time in listings. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `-1`, `--fast` | Use compression level 1 for faster encoding. |
 | `-9`, `--best` | Use compression level 9 for maximum compression effort. |
 | `--rsyncable` | Use content-dependent compression blocks for efficient rsync transfers. |

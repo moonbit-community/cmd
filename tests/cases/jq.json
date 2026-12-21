@@ -1044,7 +1044,7 @@
         "version"
       ],
       "source_version": "workspace cli/jq@0.2.17 metadata contract",
-      "expected_stdout_text": "jq 0.2.20\n",
+      "expected_stdout_text": "jq 0.2.21\n",
       "expected_stderr_text": ""
     },
     {
@@ -7041,7 +7041,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "jq 0.2.20\n",
+      "expected_stdout_text": "jq 0.2.21\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,

@@ -26,14 +26,12 @@ including when output is redirected.
 | `-x` | Preserve scrollback. |
 | `--help` | Show help. |
 | `-V` | Print the emulated ncurses version. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 - Set `TERM` or pass `-T` with a name in a compiled terminfo directory.
   On Windows, supply the directory database explicitly.
-- `-V` reports the ncurses compatibility version. `--version` reports the
-  command version.
 
 See the [compatibility guide](../../docs/compatibility.md#terminal-and-signal-queries).

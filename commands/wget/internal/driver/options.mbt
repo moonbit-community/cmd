@@ -278,6 +278,8 @@ priv suberror InvocationError {
 ///|
 fn parse_options(args : ArrayView[String]) -> Options raise {
   let parsed = @args.parse(args, option_specs) catch {
+    CliError(kind=UnknownOption, option~, message~) =>
+      raise UsageError(@args.with_help_hint("wget", "\{message}: '\{option}'"))
     CliError(option~, message~, ..) =>
       raise UsageError("\{message}: '\{option}'")
   }

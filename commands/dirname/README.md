@@ -24,7 +24,7 @@ a path made entirely of slashes gives `/`. Paths need not exist.
 | --- | --- |
 | `-z`, `--zero` | End each result with NUL. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

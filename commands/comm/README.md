@@ -31,7 +31,7 @@ the second and lines common to both. `-1`, `-2` and `-3` hide those columns.
 | `--check-order` | Diagnose unsorted input. |
 | `--nocheck-order` | Do not diagnose unsorted input. |
 | `-z`, `--zero-terminated` | End records with NUL instead of newline. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

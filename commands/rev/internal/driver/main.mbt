@@ -86,8 +86,8 @@ fn contains_non_ascii(data : BytesView) -> Bool {
 ///|
 pub async fn run_main() -> Unit {
   let parsed = @args.parse(@env.args()[1:], option_specs()) catch {
-    CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("rev: \{message}: '\{option}'\n")
+    CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("rev", error))
       @env.exit(1)
       return
     }

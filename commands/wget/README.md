@@ -32,7 +32,7 @@ destination or `-O -` to write to standard output.
 | `-N`, `--timestamping` | Check timestamps unless `-O` selects the output. Default: `false`. |
 | `-t VALUE`, `--tries VALUE` | Limit download attempts. Zero allows unlimited attempts. Default: `20`. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `--spider` | Check whether a remote resource exists. |
 | `--recursive`, `-r` | Retrieve linked HTML documents. |
 | `--compression VALUE` | Select auto, gzip or none for HTTP content coding. |

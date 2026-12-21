@@ -23,7 +23,7 @@ per user, prefixed by that name and a colon.
 | Option | Description |
 | --- | --- |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

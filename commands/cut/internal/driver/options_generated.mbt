@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: cut (-b LIST | -c LIST | -f LIST [-d CHAR] [-s]) [--complement] [-O STRING] [--output-delimiter=STRING] [-z] [FILE...]\n  -n, --no-partial  With -b, avoid splitting multibyte characters.\n  -F LIST  Select fields using blank runs and a space output delimiter.\n      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks.\n  -w  Separate fields by runs of blanks.\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: cut (-b LIST | -c LIST | -f LIST) [OPTION]... [FILE...]\nSelect positions starting at 1. LIST may contain numbers and ranges such as 1,3-5,8-.\n\n  -b, --bytes LIST             Select byte positions.\n  -c, --characters LIST        Select characters in the current encoding.\n  -f, --fields LIST            Select fields separated by tabs or the delimiter set by -d.\n  -d, --delimiter TEXT         Set the input field delimiter. Empty means NUL.\n  -s, --only-delimited         Skip lines without a field delimiter.\n  --complement                 Select the positions omitted from LIST.\n  -O, --output-delimiter TEXT  Join selected fields or ranges with TEXT.\n  -z, --zero-terminated        Read and write NUL-delimited records.\n  -n, --no-partial  With -b, avoid splitting multibyte characters.\n  -F LIST  Select fields using blank runs and a space output delimiter.\n      --whitespace-delimited[=trimmed]  Separate fields by runs of blanks.\n  -w  Separate fields by runs of blanks.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

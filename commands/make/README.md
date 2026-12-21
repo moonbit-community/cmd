@@ -32,7 +32,7 @@ for standard input. Jobs run serially unless `-j` selects parallel execution.
 | `-j[VALUE]`, `--jobs[=VALUE]` | Run up to N recipe chains; bare -j allows all ready targets. Default: `1`. |
 | `-k`, `--keep-going` | Continue independent targets after failures. |
 | `--help`, `-h` | Show help. |
-| `--version`, `-v` | Show the version. |
+| `--version`, `-v` | Show the package version. |
 | `-I VALUE`, `--include-dir VALUE` | Search DIR for included makefiles. Use -I- to reset the search path. |
 | `-E VALUE`, `--eval VALUE` | Read TEXT as makefile syntax before the makefiles. |
 | `-q`, `--question` | Return 1 if a recipe needs to run. Recursive and + lines still run. |

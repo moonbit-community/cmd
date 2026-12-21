@@ -26,7 +26,7 @@ path otherwise.
 | `-L`, `--logical` | Use a valid logical PWD path. |
 | `-P`, `--physical` | Resolve the physical directory path. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 See the [compatibility guide](../../docs/compatibility.md#files-and-paths).

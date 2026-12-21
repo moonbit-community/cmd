@@ -1,4 +1,5 @@
 import {
+  "cli/core/args",
   "cli/make/internal/syntax",
 }
 

@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: ps [OPTIONS] [-p PID,...] [-o FIELD,...]\nSelect and format processes using Linux procfs.\n  -p, --pid  Select a positive numeric process ID.\n  -o, --format  Print selected no-heading process fields.\n      --help      display this help and exit\n      --version   display version and exit\n  Use -A, -e, -a, -d, -C NAME, -s SID, --ppid PID, -u USER, -U USER, -G GROUP, -t TTY or -q PID.\n  -N, --deselect  Invert selections. --sort=KEY orders the results.\n  -o, --format  Select fields. --no-headers suppresses headings. --headers repeats them.\n  -L, -T  List threads. -f selects a longer format. -H and --forest show parents first.\n  --width, --rows, -w  Set output dimensions. BSD a, x, r, h, p, q, o, k, w and V are accepted.\n  Additional procps styles and security contexts require fields outside this build.\n"
+  "Usage: ps [OPTIONS] [-p PID,...] [-o FIELD,...]\nSelect and format processes using Linux procfs.\n  -p, --pid  Select a positive numeric process ID.\n      --help      display this help and exit\n      --version   Show the ps package version.\n  -V              Show the procps-ng compatibility version when used alone.\n  Use -A, -e, -a, -d, -C NAME, -s SID, --ppid PID, -u USER, -U USER, -G GROUP, -t TTY or -q PID.\n  -N, --deselect  Invert selections. --sort=KEY orders the results.\n  -o, --format FIELD  Select fields. --no-headers suppresses headings. --headers repeats them.\n  -L, -T  List threads. -f selects a longer format. -H and --forest show parents first.\n  --width, --rows, -w  Set output dimensions. BSD a, x, r, h, p, q, o, k, w and V are accepted.\n  Additional procps styles and security contexts require fields outside this build.\n"
 }
 
 ///|

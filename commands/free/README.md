@@ -33,14 +33,13 @@ in KiB.
 | `-c VALUE`, `--count VALUE` | Print the requested number of samples. |
 | `-w`, `--wide` | Show buffers and cache separately. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `-V` | Print the procps-ng reference version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes
 
 - `--seconds` without a count repeats until interrupted. Samples within the
   same wall-clock second can reuse the same counters.
-- `-V` prints the procps compatibility version. `--version` prints the command
-  version.
 
 See the [compatibility guide](../../docs/compatibility.md#system-information).

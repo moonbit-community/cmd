@@ -23,7 +23,7 @@ default record separator is a newline.
 | Option | Description |
 | --- | --- |
 | `--help`, `-h` | Show help. |
-| `--version`, `-V` | Show the version. |
+| `--version`, `-V` | Show the package version. |
 | `-0`, `--zero` | Use NUL as the record delimiter. |
 <!-- END GENERATED OPTIONS -->
 

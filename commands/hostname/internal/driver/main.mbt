@@ -77,8 +77,8 @@ async fn run() -> Unit {
 ///|
 pub async fn run_main() -> Unit {
   run() catch {
-    @args.CliError::CliError(option~, message~, ..) => {
-      @stdio.stderr.text.write("hostname: \{message}: '\{option}'\n")
+    @args.CliError::CliError(..) as error => {
+      @stdio.stderr.text.write(@args.option_diagnostic("hostname", error))
       @env.exit(1)
     }
     Failure::Failure(message) => {

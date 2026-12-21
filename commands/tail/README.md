@@ -37,7 +37,7 @@ one-based line or byte position.
 | `-c VALUE`, `--bytes VALUE` | Select bytes; +K starts at byte K. |
 | `-s VALUE`, `--sleep-interval VALUE` | Set the polling interval in seconds. Default: `1`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

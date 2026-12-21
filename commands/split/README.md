@@ -32,7 +32,7 @@ operand supplies the output prefix. Use `-` for standard input.
 | `-a VALUE`, `--suffix-length VALUE` | Set the suffix width. Zero selects automatic width. |
 | `--additional-suffix VALUE` | Append SUFFIX to generated names. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-t VALUE`, `--separator VALUE` | Use a single byte as the record separator. Use \0 for NUL. |
 <!-- END GENERATED OPTIONS -->
 

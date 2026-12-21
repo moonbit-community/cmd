@@ -25,7 +25,7 @@ must determine all permission bits without reading the old mode.
 | `-R`, `--recursive` | Process directory contents recursively. |
 | `-v`, `--verbose` | Describe processed entries. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-f`, `--silent`, `--quiet` | Suppress file diagnostics while retaining the failure status. |
 | `--preserve-root` | Refuse recursive changes to the filesystem root or an alias. |
 | `-L` | Traverse directory symlinks throughout a recursive walk. |

@@ -36,7 +36,7 @@ and `-D` creates missing parents.
 | `-T`, `--no-target-directory` | Use the destination path as given. |
 | `-v`, `--verbose` | Report directory creation, removal of old destinations and file copies. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

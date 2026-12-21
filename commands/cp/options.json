@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "command": "cp",
-  "help": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination] [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\n{{help:attributes-only:0}}\n{{help:copy-contents:0}}\n{{help:debug:0}}\n{{help:keep-directory-symlink:0}}\n{{help:one-file-system:0}}\n{{help:parents:0}}\n{{help:symbolic-link:0}}\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:sparse:0}}\n{{help:reflink:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nNew regular files and directories require --no-preserve=mode. On POSIX, --remove-destination unlinks a regular file or symbolic link before copying one source. Ordinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\nRequired option arguments and operands following -- retain their spelling.\n  -d  Equivalent to -P --preserve=links.\n  -l, --link  Hard-link creation is unavailable.\n",
+  "help": "Usage: cp [--no-preserve=mode] [-Rxs] [-H|-L|-P] [-f|-i|-n] [--remove-destination]\n       [-u|--update=MODE] [-b|--backup[=CONTROL]] [-S SUFFIX] [-T] [-v] SOURCE... DEST\nCopy files into a destination or an existing directory.\n\n{{help:recursive:0}}\n{{help:no-preserve:0}}\n{{help:remove-destination:0}}\n{{help:no-clobber:0}}\n{{help:interactive:0}}\n{{help:verbose:0}}\n{{help:attributes-only:0}}\n{{help:copy-contents:0}}\n{{help:debug:0}}\n{{help:keep-directory-symlink:0}}\n{{help:one-file-system:0}}\n{{help:parents:0}}\n{{help:symbolic-link:0}}\n{{help:context:0}}\n{{help:target-directory:0}}\n{{help:sparse:0}}\n{{help:reflink:0}}\n{{help:strip-trailing-slashes:0}}\n{{help:help:0}}\n{{help:version:0}}\nNew regular files and directories require --no-preserve=mode. On POSIX,\n--remove-destination unlinks a regular file or symbolic link before copying one source.\nOrdinary in-place overwrite, archive and preserve modes are unsupported.\nRecursive copies check the source tree before writing. Relative links require a destination in the current directory.\nProject alias: --dereference-command-line selects -H; GNU cp exposes only the short spelling.\nRequired option arguments and operands following -- retain their spelling.\n  -d  Equivalent to -P --preserve=links.\n  -l, --link  Hard-link creation is unavailable.\n",
   "catalog_options": [
     "archive",
     "force",
@@ -61,7 +61,10 @@
       "description": "Copy directory trees.",
       "short": "R",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -R, -r, --recursive   Copy directories and their contents."
+      ]
     },
     {
       "name": "force",
@@ -85,7 +88,10 @@
       "description": "Skip existing targets.",
       "short": "n",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -n, --no-clobber      Skip existing destinations."
+      ]
     },
     {
       "name": "interactive",
@@ -97,7 +103,10 @@
       "description": "Prompt before replacing an existing destination.",
       "short": "i",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -i, --interactive     Ask before replacing an existing destination."
+      ]
     },
     {
       "name": "update",
@@ -225,7 +234,10 @@
       "value": "required",
       "description": "Use --no-preserve=mode for new regular files and directories.",
       "repeatable": true,
-      "allow_attached": true
+      "allow_attached": true,
+      "help_lines": [
+        "  --no-preserve=mode    Create new files with the default permissions."
+      ]
     },
     {
       "name": "archive",
@@ -249,7 +261,10 @@
       "description": "Show copied paths.",
       "short": "v",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  -v, --verbose         Print the source and destination for each copy."
+      ]
     },
     {
       "name": "preserve-attributes",
@@ -335,7 +350,10 @@
       "value": "none",
       "description": "Unlink an existing POSIX destination before copying a regular source.",
       "repeatable": true,
-      "allow_attached": false
+      "allow_attached": false,
+      "help_lines": [
+        "  --remove-destination  Remove a destination entry before copying on POSIX."
+      ]
     },
     {
       "name": "target-directory",

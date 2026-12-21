@@ -33,7 +33,7 @@ different file.
 | `-N`, `--forward` | Skip patches that appear reversed. |
 | `-F VALUE`, `--fuzz VALUE` | Ignore up to this many outer context lines. Default: `2`. |
 | `--help` | Show help. |
-| `-v`, `--version` | Show the version. |
+| `-v`, `--version` | Show the package version. |
 | `-b`, `--backup` | Always save the original file before a supported write. |
 <!-- END GENERATED OPTIONS -->
 

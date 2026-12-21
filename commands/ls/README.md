@@ -32,7 +32,7 @@ hidden by default. In the `C` locale, names sort by their UTF-8 bytes.
 | `-1`, `--one` | Print one entry per line. |
 | `--color[=VALUE]` | Enable color always, never or on a verified terminal. The bare option selects always. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-I VALUE`, `--ignore VALUE` | Exclude directory entries matching this shell pattern. |
 | `-v` | Sort by GNU filename version. |
 | `--sort VALUE` | Sort by name, none, size, time, version, extension or display width. |

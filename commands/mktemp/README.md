@@ -29,7 +29,7 @@ directory must already exist.
 | `--tmpdir[=VALUE]` | Use DIR, then TMPDIR, then /tmp. |
 | `--suffix VALUE` | Append SUFFIX to a template ending in X. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-t` | Prefer `TMPDIR` over a supplied directory. Reject directory separators in the template. |
 | `-u`, `--dry-run` | Print an available name without creating it. |
 <!-- END GENERATED OPTIONS -->

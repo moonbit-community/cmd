@@ -173,7 +173,7 @@
       "files": [],
       "environment": {},
       "expected_status": 0,
-      "expected_stdout_text": "column 0.1.18\n",
+      "expected_stdout_text": "column 0.1.19\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "normalizations": [],

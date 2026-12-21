@@ -82,7 +82,10 @@ async fn run(raw : Array[String]) -> Int32 {
             letter.to_string()
           }
           guard @shell.OptionFlag::parse(name) is Some(flag) else {
-            @stdio.stderr.text.write("sh: unsupported option '\{argument}'\n")
+            @stdio.stderr.text.write(
+              @args.with_help_hint("sh", "sh: unsupported option '\{argument}'") +
+              "\n",
+            )
             return 2
           }
           if enable {

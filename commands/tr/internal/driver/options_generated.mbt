@@ -2,7 +2,7 @@
 
 ///|
 fn metadata_help() -> String {
-  "Usage: tr [-dscCt] SET1 [SET2]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n"
+  "Usage: tr [-dscCt] SET1 [SET2]\nTranslate bytes from SET1 to SET2 on standard input, or delete or squeeze bytes.\n\n  -d, --delete           Delete bytes in SET1.\n  -s, --squeeze-repeats  Collapse runs of bytes selected by the last set.\n  -c, -C, --complement   Use the complement of SET1.\n  -t, --truncate-set1    Limit SET1 to the length of SET2 before translation.\n      --help      display this help and exit\n      --version   display version and exit\n"
 }
 
 ///|

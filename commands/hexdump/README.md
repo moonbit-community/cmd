@@ -28,7 +28,7 @@ given. Use `-C` for hexadecimal bytes alongside printable characters.
 | `-s VALUE`, `--skip VALUE` | Skip N input bytes. Default: `0`. |
 | `-v`, `--no-squeezing` | Display duplicate blocks. |
 | `-h`, `--help` | Show help. |
-| `-V`, `--version` | Show the version. |
+| `-V`, `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

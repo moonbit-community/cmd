@@ -28,7 +28,7 @@ width is 75. Compatible input lines can join into a single paragraph.
 | `-u`, `--uniform-spacing` | Use one inter-word space and two after sentences. |
 | `-p VALUE`, `--prefix VALUE` | Reformat matching prefixed lines only. Default: `""`. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 ## Notes

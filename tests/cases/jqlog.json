@@ -180,7 +180,7 @@
         "version"
       ],
       "source_version": "workspace cli/jqlog@0.2.14 metadata contract",
-      "expected_stdout_text": "jqlog 0.2.16\n",
+      "expected_stdout_text": "jqlog 0.2.17\n",
       "expected_stderr_text": ""
     },
     {

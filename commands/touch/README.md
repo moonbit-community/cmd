@@ -24,7 +24,7 @@ before a name that starts with a dash.
 | --- | --- |
 | `-c`, `--no-create` | Skip missing files without creating them. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-h`, `--no-dereference` | Address the link itself. A missing name stays absent. |
 <!-- END GENERATED OPTIONS -->
 

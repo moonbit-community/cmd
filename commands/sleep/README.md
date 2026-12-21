@@ -22,8 +22,8 @@ for seconds, minutes, hours or days.
 
 | Option | Description |
 | --- | --- |
-| `--help` | Show help. |
-| `--version` | Show the version. |
+| `-h`, `--help` | Show help. |
+| `--version` | Show the package version. |
 <!-- END GENERATED OPTIONS -->
 
 See the [compatibility guide](../../docs/compatibility.md#numbers-and-time).

@@ -108,7 +108,7 @@ fn option_table(options : Array[OptionMetadata]) -> String {
       .join(", ")
     let description = (match option.name {
         "help" => "Show help."
-        "version" => "Show the version."
+        "version" => option.support_note.unwrap_or("Show the package version.")
         _ => option.support_note.unwrap_or("") + option.description
       })
       .replace_all(old="|", new="&#124;")
@@ -211,6 +211,18 @@ async fn generate(metadata : Metadata, check : Bool) -> Unit {
         "\n",
       )
     }
+  }
+  // free's usage errors follow procps verbatim, including its combined version line.
+  if metadata.command == "free" {
+    guard metadata.help_variants
+      is Some([{ command: "free", long: false, text, }]) else {
+      fail("missing procps usage variant")
+    }
+    out.write_string(
+      "\n///|\nfn procps_usage() -> String {\n  " +
+      quoted(render_help_text(metadata, text)) +
+      "\n}\n",
+    )
   }
   if metadata.command == "typst" {
     out.write_string(typst_arguments(metadata.options))

@@ -29,7 +29,7 @@ becomes `$0`.
 | `-c VALUE` | Execute source text. |
 | `-s` | Read commands from stdin. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-e` | Exit on an untested failure. |
 | `-u` | Fail on unset parameter expansion. |
 | `-f` | Disable pathname expansion. |

@@ -170,7 +170,7 @@
         "version"
       ],
       "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
-      "expected_stdout_text": "mkdir 0.2.14\n",
+      "expected_stdout_text": "mkdir 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2317,7 +2317,7 @@
       ],
       "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "mkdir 0.2.14\n",
+      "expected_stdout_text": "mkdir 0.2.15\n",
       "expected_stderr_text": ""
     },
     {
@@ -2340,7 +2340,7 @@
       ],
       "source_version": "workspace cli/mkdir@0.2.12 metadata contract",
       "expected_status": 0,
-      "expected_stdout_text": "mkdir 0.2.14\n",
+      "expected_stdout_text": "mkdir 0.2.15\n",
       "expected_stderr_text": "mkdir: warning: ignoring --context; it requires an SELinux/SMACK-enabled kernel\n"
     }
   ]

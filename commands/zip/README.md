@@ -30,7 +30,7 @@ patterns.
 | `-q`, `--quiet` | Suppress progress messages. |
 | `-0`, `--store` | Store entries without compression. |
 | `-h`, `-H`, `-?`, `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `-T`, `--test` | Verify an existing or newly created archive. |
 | `-j`, `--junk-paths` | Store basenames and omit directory entries. |
 | `-@`, `--names-stdin` | Read input paths from standard input, one per line. |

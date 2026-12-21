@@ -269,7 +269,7 @@
       "repeatable": true,
       "allow_attached": false,
       "help_lines": [
-        "  -s, -h, --si and --du use public size metadata; unsupported host metadata reports an error.",
+        "  -s, -h, --si and --du need size information. Omit them if directory sizes are unavailable.",
         "--size = -s; --human-readable = -h; --color = -C; --no-color = -n."
       ]
     },

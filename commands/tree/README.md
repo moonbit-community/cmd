@@ -33,7 +33,7 @@ With no path, start at the current directory. Output is text by default. Use
 | `-I VALUE`, `--ignore VALUE` | Exclude matching names and subtrees. |
 | `--prune` | Omit directories left empty by filtering. |
 | `--help` | Show help. |
-| `--version` | Show the version. |
+| `--version` | Show the package version. |
 | `--sort VALUE` | Sort by name, version, size, mtime, ctime or none. |
 | `--dirsfirst` | Group directories before files when sorting. |
 | `-X` | Write XML with entry types, names and a summary. |
@@ -45,6 +45,8 @@ With no path, start at the current directory. Output is text by default. Use
 
 ## Notes
 
+- Use `--help` for usage. `-h` prints human-readable sizes. On macOS, omit
+  `-h`, `-s`, `--si`, `--du` and `--sort=size` when listing directories.
 - `--fromfile` accepts slash-separated paths. `--fromtabfile` uses leading tabs
   for nesting.
 - Device and inode fields and `-x` require Linux procfs. Some ownership and

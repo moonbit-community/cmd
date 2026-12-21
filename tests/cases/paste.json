@@ -195,7 +195,7 @@
         "help"
       ],
       "source_version": "workspace cli/paste@0.2.5 metadata contract",
-      "expected_stdout_text": "Usage: paste [-s] [-d LIST] [-z] [FILE...]\n      --help      display this help and exit\n      --version   display version and exit\nOrdinary option/operand errors exit 1; documented capability refusals retain their own status.\n",
+      "expected_stdout_text": "Usage: paste [-s] [-d LIST] [-z] [FILE...]\nJoin corresponding lines from each file using tabs. Use - for standard input.\n\n  -s, --serial           Join all records from each file into one output record.\n  -d, --delimiters LIST  Cycle through LIST instead of using tabs.\n  -z, --zero-terminated  Read and write NUL-delimited records.\n      --help      display this help and exit\n      --version   display version and exit\n",
       "expected_stderr_text": ""
     },
     {
@@ -214,7 +214,7 @@
         "version"
       ],
       "source_version": "workspace cli/paste@0.2.5 metadata contract",
-      "expected_stdout_text": "paste 0.2.10\n",
+      "expected_stdout_text": "paste 0.2.11\n",
       "expected_stderr_text": ""
     },
     {
@@ -262,7 +262,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "",
-      "expected_stderr_text": "paste: unknown option: 'issue22-unknown'\n",
+      "expected_stderr_text": "paste: unknown option: 'issue22-unknown'\nTry 'paste --help' for more information.\n",
       "oracle": true,
       "source_version": "Issue #22 independently specified fixed-upstream contract; a fresh pinned Linux oracle run is required.",
       "expected_files": [
