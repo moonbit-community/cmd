@@ -237,7 +237,15 @@ async fn run_driver() -> Unit {
   let reports : Array[@harness.CaseReport] = []
   let stage_durations : Map[String, Int64] = Map([])
   if published is Some(_) {
-    let ready = prime_published_commands(coordinates, reports)
+    let ready = prime_published_commands(
+      coordinates,
+      reports,
+      wasm_retries=if @env.get_env_var("CMD_WAIT_FOR_WASM") == Some("1") {
+        30
+      } else {
+        0
+      },
+    )
     stage_durations["published-resolution"] = @async.now() - run_started
     if !ready {
       // No case started, so a missing result for each case would obscure the

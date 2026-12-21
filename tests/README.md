@@ -61,8 +61,9 @@ Wasm package tests cover command algorithms. The functional suites run
 the release Wasm commands on each supported host, including child commands,
 permission boundaries, streaming and cancellation. Native tests exercise
 the driver, observers and their failure paths. Linux uses the pinned
-upstream image for differential comparisons. Exact-version MoonX acceptance
-and resource measurements remain separate manual workflows.
+upstream image for differential comparisons. [Exact-version MoonX acceptance](release/README.md)
+runs manually or after a full publication. Only the generated selection waits
+for missing Wasm assets. Resource measurements run manually.
 
 Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
 
@@ -254,7 +255,7 @@ original request, jar, file and authentication expectations.
 
 Required development checks cover Linux, macOS and Windows. Mainline changes
 use a PR and actual-main validation. Resource observations and exact published
-acceptance remain separate manual workflows. Historical run claims remain
+acceptance run separately from development checks. Historical run claims remain
 dated in CHANGELOG and Git; this restructuring does not establish full upstream
 parity or formal product performance acceptance.
 

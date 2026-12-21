@@ -128,25 +128,100 @@ async test "startup stops at the first unavailable coordinate without falling ba
   defer @harness.configure_commands(Map([]), "moonrun")
   let calls : Array[Array[String]] = []
   let reports : Array[@harness.CaseReport] = []
-  let ready = prime_published_commands(coordinates, reports, execute=(
-    program,
-    args,
-    _,
-  ) => {
-    assert_eq(program, "moonx")
-    calls.push(args)
-    {
-      output: { status: 1, stdout: b"", stderr: b"package version not found", },
-      timed_out: false,
-      cleanup_error: None,
-    }
-  })
+  let ready = prime_published_commands(
+    coordinates,
+    reports,
+    wasm_retries=1,
+    pause=() => (),
+    execute=(program, args, _) => {
+      assert_eq(program, "moonx")
+      calls.push(args)
+      {
+        output: {
+          status: 1,
+          stdout: b"",
+          stderr: b"package version not found",
+        },
+        timed_out: false,
+        cleanup_error: None,
+      }
+    },
+  )
   assert_false(ready)
   assert_eq(calls, [["cli/cat@0.2.9", "--", "--version"]])
   assert_eq(reports.length(), 1)
   assert_eq(reports[0].result, "fail")
   assert_eq(reports[0].source_version, "0.2.9")
   assert_true(reports[0].detail.contains("package version not found"))
+}
+
+///|
+async test "only missing MoonX assets retry within a shared release budget" {
+  let coordinates = { "cat": "cli/cat@0.2.9", "sort": "cli/sort@0.1.2" }
+  @harness.configure_commands(coordinates, "moonx")
+  defer @harness.configure_commands(Map([]), "moonrun")
+  let missing : @harness.TimedRun = {
+    output: {
+      status: 1,
+      stdout: b"",
+      stderr: b"Error: Prebuilt wasm asset does not exist\r\n",
+    },
+    timed_out: false,
+    cleanup_error: None,
+  }
+  let calls = []
+  let reports = []
+  let ready = prime_published_commands(
+    coordinates,
+    reports,
+    wasm_retries=2,
+    pause=() => (),
+    execute=(_, args, _) => {
+      calls.push(args[0])
+      if calls.length() == 2 {
+        {
+          ..missing,
+          output: { status: 0, stdout: b"cat 0.2.9\n", stderr: b"", },
+        }
+      } else {
+        missing
+      }
+    },
+  )
+  assert_false(ready)
+  assert_eq(calls, [
+    "cli/cat@0.2.9", "cli/cat@0.2.9", "cli/sort@0.1.2", "cli/sort@0.1.2",
+  ])
+  assert_eq(reports.map(r => r.result), ["pass", "fail"])
+  assert_true(reports[1].detail.contains("Prebuilt wasm asset does not exist"))
+  for
+    (response, retries) in [
+      (missing, 0),
+      ({ ..missing, timed_out: true, }, 1),
+      ({ ..missing, cleanup_error: Some("cleanup"), }, 1),
+      (
+        {
+          ..missing,
+          output: { ..missing.output, stderr: b"checksum mismatch", },
+        },
+        1,
+      ),
+    ] {
+    calls.clear()
+    assert_false(
+      prime_published_commands(
+        coordinates,
+        [],
+        wasm_retries=retries,
+        pause=() => (),
+        execute=(_, args, _) => {
+          calls.push(args[0])
+          response
+        },
+      ),
+    )
+    assert_eq(calls, ["cli/cat@0.2.9"])
+  }
 }
 
 ///|

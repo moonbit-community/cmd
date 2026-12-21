@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-21
 
+- Development tooling queues Mooncakes releases, preserves every summary entry
+  and retries missing Wasm assets during post-publication acceptance.
 - Development expands and wraps command help, distinguishes package and
   compatibility versions, lists `sleep -h`, adds help hints for unrecognized
   options and explains missing size information in `tree`.
@@ -207,6 +209,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 - Development `tar --hard-dereference` stores the contents of each hard-linked or repeated input file.
 
 ## 2026-12-06
+
+- Development tooling adds manual all-module and single-module Mooncakes publication with exact-version skipping and `cli/core` first.
 
 - CI attributes case and option inventory changes to their commands and can reuse a verified comparison baseline on subsequent PR pushes. Fixture setup reuses binary inputs and fixed-time operations across independent work directories.
 

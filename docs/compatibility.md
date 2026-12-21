@@ -22,6 +22,13 @@ checkout. The original run resolved every coordinate through MoonX on Linux,
 macOS and Windows and compared the Linux artifacts with pinned references.
 [November 28 acceptance](https://github.com/moonbit-community/cmd/actions/runs/46149462673).
 
+The [publication workflow](../tests/release/README.md#publish) accepts
+`all` or one releasable module. Full runs process `cli/core` first and wait for
+new dependency versions to become visible in the registry before continuing.
+Versions already published at the declared coordinate are skipped.
+Publication runs queue before planning. After a full run, MoonX acceptance
+retries missing Wasm assets at the exact requested versions on all three platforms.
+
 ### Changes since the November 28 release
 
 These examples identify the first versions with selected behavior changes.
