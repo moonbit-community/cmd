@@ -212,10 +212,13 @@ async fn wait_visible(m : ReleaseModule) -> Unit {
 }
 
 ///|
-async fn report(line : String) -> Unit {
+async fn report(
+  line : String,
+  summary~ : String? = @env.get_env_var("GITHUB_STEP_SUMMARY"),
+) -> Unit {
   println(line)
-  if @env.get_env_var("GITHUB_STEP_SUMMARY") is Some(path) {
-    @fs.write_file(path, line + "\n", append=true)
+  if summary is Some(path) {
+    @fs.write_file(path, line + "\n", create_mode=OpenOrCreate, append=true)
   }
 }
 
@@ -305,7 +308,7 @@ async fn run() -> Unit {
     guard account.stdout().trim() == "Logged in as cli" else {
       fail("publishing requires the cli Mooncakes account")
     }
-    execute(steps, submit, wait_visible, report)
+    execute(steps, submit, wait_visible, line => report(line))
   }
 }
 
@@ -317,6 +320,16 @@ async fn main {
       @env.exit(1)
     }
   }
+}
+
+///|
+async test "the Actions summary preserves each release step in order" {
+  let root = @fs.tmpdir(prefix="cmd-publish-")
+  defer @fs.rmdir(root, recursive=true)
+  let path = root + "/summary"
+  report("core", summary=Some(path))
+  report("du", summary=Some(path))
+  assert_eq(@fs.read_file(path).text(), "core\ndu\n")
 }
 
 ///|

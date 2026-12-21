@@ -92,21 +92,36 @@ async fn published_coordinates(
 async fn prime_published_commands(
   coordinates : Map[String, String],
   reports : Array[@harness.CaseReport],
+  wasm_retries~ : Int32 = 0,
+  pause~ : async () -> Unit = () => @async.sleep(10000),
   execute~ : async (String, Array[String], Int32) -> @harness.TimedRun = (
     program,
     args,
     timeout,
   ) => @harness.run_with_deadline(program, args, timeout),
 ) -> Bool {
+  // Share one retry budget across the release, regardless of its size.
+  let mut retries_left = wasm_retries
   for name, coordinate in coordinates {
     let start = @async.now()
     let version = @harness.command_version(name).unwrap()
     let (status, detail, observations) = try {
-      let result = execute(
-        @harness.command_program(),
-        @harness.command_args("", name, ["--version"]),
-        120000,
-      )
+      let args = @harness.command_args("", name, ["--version"])
+      let result = for ;; {
+        let run = execute(@harness.command_program(), args, 120000)
+        guard retries_left > 0 &&
+          !run.timed_out &&
+          run.cleanup_error is None &&
+          run.output.status != 0 &&
+          run.output.stdout == b"" &&
+          @utf8.decode_lossy(run.output.stderr).trim() ==
+          "Error: Prebuilt wasm asset does not exist" else {
+          break run
+        }
+        println("Waiting for the MoonX Wasm asset for " + coordinate)
+        retries_left -= 1
+        pause()
+      }
       let output = result.output
       let observed = ["status", "stdout", "stderr"]
       if result.cleanup_error is Some(error) {

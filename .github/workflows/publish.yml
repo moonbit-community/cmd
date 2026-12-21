@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# Plan only after earlier uploads have made their dependencies visible.
+concurrency:
+  group: mooncakes-${{ inputs.dry_run && github.run_id || 'publish' }}
+  queue: max
+
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -56,9 +61,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     environment: mooncakes
-    concurrency:
-      group: mooncakes-publish
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7.0.1
         with:

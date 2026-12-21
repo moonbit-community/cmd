@@ -26,6 +26,8 @@ The [publication workflow](../tests/release/README.md#publish) accepts
 `all` or one releasable module. Full runs process `cli/core` first and wait for
 new dependency versions to become visible in the registry before continuing.
 Versions already published at the declared coordinate are skipped.
+Publication runs queue before planning. After a full run, MoonX acceptance
+retries missing Wasm assets at the exact requested versions on all three platforms.
 
 ### Changes since the November 28 release
 

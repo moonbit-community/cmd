@@ -7,7 +7,7 @@ on:
       manifest:
         description: Acceptance cases; exact versions come from this ref's moon.mod files
         type: choice
-        options: [latest, candidate]
+        options: [latest, candidate, generated]
         default: latest
 
 env:
@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: release-acceptance-${{ github.ref }}
-  cancel-in-progress: false
+  queue: max
 
 defaults:
   run:
@@ -57,8 +57,10 @@ jobs:
       - name: Prepare published execution tools once
         run: moon run tools/run.mbtx -- prepare published
       - name: Select acceptance cases from the published commit
-        if: ${{ !inputs.manifest }}
-        run: moon run --target native --release tools/release -- --generate-candidate --output "$CMD_RELEASE_MANIFEST"
+        if: ${{ !inputs.manifest || inputs.manifest == 'generated' }}
+        run: |
+          moon run --target native --release tools/release -- --generate-candidate --output "$CMD_RELEASE_MANIFEST"
+          echo 'CMD_WAIT_FOR_WASM=1' >> "$GITHUB_ENV"
       - name: Linux listener and socket fixture tools
         if: runner.os == 'Linux'
         run: (command -v lsof && test -x /usr/bin/nc) || (sudo apt-get update && sudo apt-get install --yes lsof netcat-openbsd)

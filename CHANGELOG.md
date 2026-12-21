@@ -14,6 +14,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-21
 
+- Development tooling queues Mooncakes releases, preserves every summary entry
+  and retries missing Wasm assets during post-publication acceptance.
 - Development expands and wraps command help, distinguishes package and
   compatibility versions, lists `sleep -h`, adds help hints for unrecognized
   options and explains missing size information in `tree`.

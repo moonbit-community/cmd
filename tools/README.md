@@ -69,7 +69,7 @@ It does not regenerate and compare the release candidate as another gate.
 | `ci.mbtx` | Select upstream cases against a verified PR tree or the event base, hand off prepared Linux artifacts from the current run, and summarize report size. |
 | `metadata/` | Generate and check option tables, help, README sections and catalog metadata. Linux runs it through `check inputs`. |
 | `release/` | Generate candidate coordinates and launch exact-coordinate MoonX acceptance manually or after a full publication. |
-| `publish.mbtx` | Plan exact-version uploads and publish from the manual Mooncakes workflow. Full runs start with `cli/core`. See the [release guide](../tests/release/README.md#publish). |
+| `publish.mbtx` | Plan exact-version uploads and record each decision in the Actions summary. Full runs start with `cli/core`. See the [release guide](../tests/release/README.md#publish). |
 | `oracle.mbtx` | Stage the Dockerfile, entrypoint and version script, seal the profile for the selected image and verify its PSL for Linux comparisons or published acceptance. |
 | `public_suffix.mbtx` | Generate/check the pinned PSL table and compare it with the oracle. Called by `check` and `oracle.mbtx`. |
 | `idna.mbtx` | Generate/check pinned Unicode IDNA tables. Called by `check`. |
