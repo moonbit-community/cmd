@@ -1984,6 +1984,12 @@
       "policy_sensitive": false,
       "releasable": true,
       "case_ids": [
+        "grep-perl-lookahead-offsets",
+        "grep-perl-lookahead-negative",
+        "grep-perl-lookahead-miss",
+        "grep-perl-lookahead-count",
+        "grep-perl-lookahead-overlap",
+        "grep-perl-lookaround-rejection",
         "grep-limit-context-shared-stdin",
         "grep-locale-c-unicode-fixed",
         "grep-locale-utf8-unicode-fixed",
@@ -2221,6 +2227,7 @@
       "policy_sensitive": false,
       "releasable": true,
       "case_ids": [
+        "jq-large-integer-ordering",
         "jq-color-0",
         "jq-color-1",
         "jq-color-2",
@@ -2540,6 +2547,7 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "jqlog-large-integer-keys",
         "p0-jqlog-file",
         "p0-jqlog-help-newline",
         "p0-jqlog-error-newline",
@@ -2834,6 +2842,14 @@
       "policy_sensitive": true,
       "releasable": true,
       "case_ids": [
+        "make-order-only-graph",
+        "make-order-only-no-rebuild",
+        "make-order-only-failure",
+        "make-oneshell-dry-run",
+        "make-oneshell-last-status",
+        "make-oneshell-continuation",
+        "make-oneshell-recursive-flag",
+        "make-lazy-diagnostics",
         "p7-make-conditional",
         "release-metadata-make-help",
         "p7-make-unexpected-endif",

@@ -19,6 +19,7 @@ priv struct Database {
   warn_undefined : Bool
   cwd : String
   variables : Map[String, Variable]
+  private_names : Set[String]
   environment_overrides : Bool
   exported : ExportPolicy
   rules : Map[String, Rule]
@@ -402,6 +403,7 @@ async fn run(arguments : Array[String]) -> Int32 {
     rules: {},
     default_target: None,
     secondary_expansion: false,
+    private_names: Set([]),
     invocation_level: 0,
     serial_children: true,
   }
@@ -571,7 +573,11 @@ async fn run(arguments : Array[String]) -> Int32 {
       "output synchronization and load limits require a serial build",
     )
   }
-  let status = build_targets(requested_targets, database, settings)
+  let status = build_targets(
+    requested_targets,
+    database.target_scope(),
+    settings,
+  )
   if print_database {
     @stdio.stdout.text.write("\n# Variables\n")
     for name, variable in database.variables {
@@ -605,6 +611,10 @@ pub async fn run_main() -> Unit {
       @stdio.stderr.text.write(
         "\{location}: *** Recursive variable '\{name}' references itself (eventually).  Stop.\n",
       )
+      2
+    }
+    FatalExpansion(message) => {
+      @stdio.stderr.text.write(message + "\n")
       2
     }
     ExpansionFailure(message) => {

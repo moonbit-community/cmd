@@ -128,12 +128,7 @@ test "try returns null for a missing field without entering catch" {
 
 ///|
 test "alternative operator: fallback" {
-  debug_inspect(
-    test_query(".x // 42", "{\"y\":10}"),
-    content=(
-      #|"Number(42)"
-    ),
-  )
+  assert_eq(coverage_eval(".x // 42", "{\"y\":10}"), [42])
 }
 
 ///|

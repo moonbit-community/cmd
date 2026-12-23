@@ -7,7 +7,7 @@
 #derive(Eq)
 pub(all) enum Token {
   // Literals
-  TNumber(Double)
+  TNumber(Double, String)
   TString(String)
   TStringInterpolation(Array[(String, String?)]) // parts with optional expressions
   TTrue
@@ -94,7 +94,7 @@ pub extend Token with Show::{to_string, output}
 // Token labels are part of existing parser diagnostics and frozen lexer records.
 pub impl @debug.Debug for Token with fn to_repr(self) {
   match self {
-    TNumber(value) =>
+    TNumber(value, _) =>
       @debug.Repr::ctor("TNumber", [(None, @debug.Debug::to_repr(value))])
     TString(value) =>
       @debug.Repr::ctor("TString", [(None, @debug.Debug::to_repr(value))])

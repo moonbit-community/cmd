@@ -21,38 +21,34 @@ fn json_type_rank(v : Json) -> Int32 {
 /// Compare JSON values using jq's total order (used by comparisons, `==`,
 /// sorting, `unique`, `min`/`max`, ...).
 fn compare_json(a : Json, b : Json) -> Int32 {
-  compare_value(a, b, false)
-}
-
-///|
-/// Grouping must keep distinct large decimal spellings even when both
-/// numbers round to the same Double, including inside composite keys.
-fn compare_value(a : Json, b : Json, grouping : Bool) -> Int32 {
   let rank_a = json_type_rank(a)
   let rank_b = json_type_rank(b)
   if rank_a != rank_b {
     return rank_a.compare(rank_b)
   }
   match (a, b) {
-    (Number(x, ..), Number(y, ..)) => {
+    (Number(x, repr=left), Number(y, repr=right)) => {
       let order = x.compare(y)
-      if grouping && order == 0 && x.abs() >= 9007199254740992.0 {
-        compare_code_points(a.stringify(), b.stringify())
-      } else {
-        order
+      // Binary64 rounding is monotone. Only ties between distinct decimal
+      // literals need an exact comparison. Computed numbers have no spelling.
+      guard order == 0 && left is Some(l) && right is Some(r) && l != r else {
+        return order
       }
+      let lhs = @decimal.Decimal::parse(l) catch { _ => return order }
+      let rhs = @decimal.Decimal::parse(r) catch { _ => return order }
+      Compare::compare(lhs, rhs)
     }
     (String(x), String(y)) => compare_code_points(x, y)
     (Array(x), Array(y)) => {
       for i in 0..<x.length().min(y.length()) {
-        let order = compare_value(x[i], y[i], grouping)
+        let order = compare_json(x[i], y[i])
         if order != 0 {
           return order
         }
       }
       x.length().compare(y.length())
     }
-    (Object(x), Object(y)) => compare_objects(x, y, grouping)
+    (Object(x), Object(y)) => compare_objects(x, y)
     // Same rank and not a container, number or string: null/false/true.
     _ => 0
   }
@@ -85,11 +81,7 @@ fn sorted_object_keys(obj : Map[String, Json]) -> Array[String] {
 ///|
 /// Objects compare first by their sorted key arrays, then value by value in
 /// sorted key order.
-fn compare_objects(
-  x : Map[String, Json],
-  y : Map[String, Json],
-  grouping : Bool,
-) -> Int32 {
+fn compare_objects(x : Map[String, Json], y : Map[String, Json]) -> Int32 {
   let keys_x = sorted_object_keys(x)
   let keys_y = sorted_object_keys(y)
   for i in 0..<keys_x.length().min(keys_y.length()) {
@@ -103,7 +95,7 @@ fn compare_objects(
     return cmp
   }
   for key in keys_x {
-    let cmp = compare_value(x[key], y[key], grouping)
+    let cmp = compare_json(x[key], y[key])
     if cmp != 0 {
       return cmp
     }

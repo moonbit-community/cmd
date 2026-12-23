@@ -175,10 +175,19 @@ Windows semaphores require public import/semaphore APIs; new FIFO servers need a
 public FIFO creation API. These operations reject and reopen only with the
 relevant public API and actual platform regressions.
 
-Complete POSIX/Bash grammar, background jobs, GNU make builtin rule/function
-databases, archive/order-only/target-specific semantics and override/private assignments remain
-outside this finite profile. Grammar gaps are project work, not automatically
-runtime blockers.
+Both normal and order-only prerequisites participate in scheduling and
+failure propagation. Only normal prerequisites affect freshness. A normal
+declaration wins when the same file occurs in both lists. With `.ONESHELL`,
+the built-in sh evaluates one script per target. The first line controls
+recipe flags. See GNU make's [automatic variables](https://github.com/mirror/make/blob/4.4.1/src/commands.c#L124-L233)
+and [shell handling](https://github.com/mirror/make/blob/4.4.1/src/job.c#L3293-L3346).
+Global `override` has higher precedence than command-line assignments.
+Global `private` definitions remain visible while reading makefiles and
+are excluded from target expansion and recipe environments.
+
+Complete POSIX/Bash grammar, background jobs, the full GNU make built-in
+database, archive members, grouped targets and target-specific variables
+remain outside this profile.
 
 Session::finish reparses pending source and can run a complete continued command
 through async run_jobs. Its async public type is required by that execution

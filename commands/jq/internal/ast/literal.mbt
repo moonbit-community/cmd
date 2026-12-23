@@ -9,6 +9,7 @@ pub(all) enum Literal {
   Null
   Bool(Bool)
   Number(Double)
+  Decimal(Double, String)
   String(String)
 }
 
@@ -30,7 +31,8 @@ fn Literal::to_runtime_json(self : Literal) -> Json {
     Null => null
     Bool(b) => Json::boolean(b)
     Number(n) if n == 0 => Json::number(0.0, repr="0")
-    Number(n) => Json::number(n)
+    Number(n) => Json::number(n, repr=n.to_string())
+    Decimal(n, repr) => Json::number(n, repr~)
     String(s) => Json::string(s)
   }
 }

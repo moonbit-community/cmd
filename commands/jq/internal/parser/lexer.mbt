@@ -38,7 +38,7 @@ fn tokenize(input : String, origin~ : Int32 = 0) -> Lexer raise LexError {
 fn Lexer::starts_operand(self : Lexer) -> Bool {
   match self.tokens.last() {
     Some(
-      TNumber(_)
+      TNumber(_, _)
       | TString(_)
       | TStringInterpolation(_)
       | TTrue

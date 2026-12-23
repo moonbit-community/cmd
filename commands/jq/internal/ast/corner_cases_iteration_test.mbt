@@ -17,12 +17,7 @@ test "corner: range with single argument" {
 
 ///|
 test "corner: range with start and end" {
-  debug_inspect(
-    test_query("[range(2;5)]", "null"),
-    content=(
-      #|"Array([Number(2), Number(3), Number(4)])"
-    ),
-  )
+  assert_eq(coverage_eval("[range(2;5)]", "null"), [[2, 3, 4]])
 }
 
 ///|
@@ -34,12 +29,7 @@ test "corner: range with step" {
 
 ///|
 test "corner: range with negative step" {
-  debug_inspect(
-    test_query("[range(10;0;-2)]", "null"),
-    content=(
-      #|"Array([Number(10), Number(8), Number(6), Number(4), Number(2)])"
-    ),
-  )
+  assert_eq(coverage_eval("[range(10;0;-2)]", "null"), [[10, 8, 6, 4, 2]])
 }
 
 ///|
@@ -54,22 +44,12 @@ test "corner: range with zero count" {
 
 ///|
 test "corner: first from multiple values" {
-  debug_inspect(
-    test_query("first(1,2,3,4,5)", "null"),
-    content=(
-      #|"Number(1)"
-    ),
-  )
+  assert_eq(coverage_eval("first(1,2,3,4,5)", "null"), [1])
 }
 
 ///|
 test "corner: last from multiple values" {
-  debug_inspect(
-    test_query("last(1,2,3,4,5)", "null"),
-    content=(
-      #|"Number(5)"
-    ),
-  )
+  assert_eq(coverage_eval("last(1,2,3,4,5)", "null"), [5])
 }
 
 ///|

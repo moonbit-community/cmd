@@ -1,14 +1,14 @@
 ///|
 /// Keep original headers, extensions and payloads byte-for-byte. Refuse
 /// trailing archives instead of discarding data after an end marker.
-fn archive_body(
+async fn archive_body(
   bytes : BytesView,
   entries? : Array[@ustar.Entry],
-) -> BytesView raise {
+) -> BytesView {
   let mut end = 0
-  @ustar.scan(bytes, block_numbers=true, record => {
+  let _ = @ustar.scan(Image(bytes), block_numbers=true, record => {
     if record is ZeroBlock(block) {
-      end = block * 512
+      end = block.to_int() * 512
     } else if entries is Some(items) && record is Selected(entry, _) {
       items.push(entry)
     }
@@ -20,9 +20,9 @@ fn archive_body(
 }
 
 ///|
-fn finish_archive(body : @buffer.Buffer, record_size : Int32) -> Bytes raise {
+async fn finish_archive(body : @buffer.Buffer, record_size : Int32) -> Bytes {
   let result = @ustar.finish(body, record_size)
-  @ustar.scan(result, _ => ())
+  ignore(@ustar.scan(Image(result), _ => ()))
   result
 }
 
@@ -85,7 +85,7 @@ fn checkpoint(parsed : @args.ParsedArgs) -> Int32 raise {
 async fn report_records(
   parsed : @args.ParsedArgs,
   interval : Int32,
-  size : Int32,
+  size : Int64,
   record_size : Int32,
   writing~ : Bool,
 ) -> Unit {
@@ -94,8 +94,8 @@ async fn report_records(
     if actions.is_empty() {
       actions.push("echo")
     }
-    let records = (size + record_size - 1) / record_size
-    for i = interval; i <= records; i = i + interval {
+    let records = (size + record_size.to_int64() - 1L) / record_size.to_int64()
+    for i = interval.to_int64(); i <= records; i = i + interval.to_int64() {
       for action in actions {
         if action is ("dot" | ".") {
           @stdio.stderr.text.write(".")
@@ -142,18 +142,18 @@ async fn concatenate(
 }
 
 ///|
-fn delete_members(
+async fn delete_members(
   data : BytesView,
   records : ArrayView[@ustar.Record],
   record_size : Int32,
-) -> Bytes raise {
+) -> Bytes {
   let data = archive_body(data)
   let body = @buffer.Buffer()
   let mut pos = 0
   for record in records {
     if record is Selected(entry, _) {
-      body.write_bytesview(data[pos:entry.first_block * 512])
-      pos = entry.end_block * 512
+      body.write_bytesview(data[pos:entry.first_block.to_int() * 512])
+      pos = entry.end_block.to_int() * 512
     }
   }
   body.write_bytesview(data[pos:])

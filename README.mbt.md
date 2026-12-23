@@ -12,6 +12,9 @@ printf 'hello world\n' | moonx cli/wc -w
 # Search the current directory for a literal string
 moonx cli/rg -F 'TODO' .
 
+# Sort and deduplicate large JSON identifiers
+printf '%s\n' '[9007199254740993,9007199254740992]' | moonx cli/jq -c 'unique'
+
 # Show options and the installed command version
 moonx cli/rg --help
 moonx cli/rg --version

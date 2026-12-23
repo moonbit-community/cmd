@@ -139,13 +139,13 @@ fn NameOptions::resolve(
   }
   // Hard-link targets are archive names. Symbolic links contain literal
   // paths and neither kind gets a top-level directory prefix.
-  let target = match entry.content {
-    HardLink(link) =>
+  let target = match entry.data {
+    Stored(HardLink(link)) =>
       strip_components(
         transforms.read_path(link, hard_link=true, emit),
         self.strip,
       )
-    Special if entry.header[156] == b'2' && !transforms.rules.is_empty() => {
+    Stored(Special) if entry.header[156] == b'2' && !transforms.rules.is_empty() => {
       let link = match entry.attributes.link {
         Some(link) => link
         None => text(entry.header, 157, 100)

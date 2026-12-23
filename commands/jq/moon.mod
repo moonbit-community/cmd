@@ -1,6 +1,6 @@
 name = "cli/jq"
 
-version = "0.2.21"
+version = "0.2.22"
 
 readme = "README.md"
 
@@ -16,4 +16,5 @@ description = "jq command for MoonX."
 
 import {
   "cli/core@0.11.94",
+  "moonbit-community/decimal@0.1.0",
 }

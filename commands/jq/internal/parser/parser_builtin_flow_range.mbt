@@ -24,7 +24,7 @@ fn Parser::parse_builtin_flow_range(
         }
       } else {
         self.expect(TRightParen)
-        guard first_expr is Literal(Number(n)) else {
+        guard first_expr is Literal(Number(n) | Decimal(n, _)) else {
           raise InvalidSyntax("range(n) expects literal number")
         }
         Some(Range(n.to_int()))

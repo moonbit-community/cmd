@@ -1,12 +1,18 @@
 ///|
 /// Translate the shared regular subset before choosing the byte or UTF-8 engine.
 /// Reject constructs whose backtracking semantics cannot be represented.
-fn perl_pattern(pattern : String) -> String raise GrepError {
+fn perl_pattern(pattern : String) -> (String, (String, Bool)?) raise GrepError {
   let out = StringBuilder()
+  let mut prefix = None
+  let mut repeated = false
+  let mut depth = 0
+  let mut offset = 0
   let mut bracket = false
   let mut escaped = false
   let mut previous = '\u0000'
-  for ch in pattern {
+  let chars = pattern.iter()
+  while chars.next() is Some(ch) {
+    offset += ch.utf16_len()
     if escaped {
       escaped = false
       match ch {
@@ -46,6 +52,34 @@ fn perl_pattern(pattern : String) -> String raise GrepError {
     } else if ch == '\\' {
       escaped = true
     } else {
+      if !bracket {
+        if ch == '(' {
+          let rest = pattern[offset:]
+          if rest.has_prefix("?=") || rest.has_prefix("?!") {
+            guard depth == 0 && prefix is None && !repeated else {
+              raise GrepError("unsupported Perl regular expression construct")
+            }
+            prefix = Some((out.to_string(), rest[1] == '='))
+            out.reset()
+            ignore(chars.next())
+            ignore(chars.next())
+            offset += 2
+            previous = '\u0000'
+            continue
+          }
+          depth += 1
+        } else if ch == ')' {
+          if depth == 0 && prefix is Some((body, positive)) {
+            guard offset == pattern.length() && !repeated else {
+              raise GrepError("unsupported Perl regular expression construct")
+            }
+            return (body, Some((out.to_string(), positive)))
+          }
+          depth -= 1
+        } else if ch is ('*' | '+' | '?' | '{') {
+          repeated = true
+        }
+      }
       if !bracket &&
         (
           (ch == '?' && previous == '(') ||
@@ -67,5 +101,6 @@ fn perl_pattern(pattern : String) -> String raise GrepError {
   if escaped {
     raise GrepError("trailing backslash")
   }
-  out.to_string()
+  guard prefix is None else { raise GrepError("unterminated Perl lookahead") }
+  (out.to_string(), None)
 }

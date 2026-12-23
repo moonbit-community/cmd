@@ -140,8 +140,9 @@ that order in O(n log n) comparisons and O(n) extra space plus key storage.
 Grouping and deduplication scan consecutive equal keys. Extrema use one
 linear scan and retain the first minimum or last maximum.
 The [engine corpus](../../commands/jq/engine/adapter_test.mbt) covers stable
-ties and composite keys. Exact numeric order at and above 2^53 remains
-outside the [supported profile](../adr/0008-data.md).
+ties and composite keys. Only distinct decimal spellings tied in binary64
+need decimal parsing. The [comparator](../../commands/jq/internal/ast/interpreter_compare.mbt)
+uses this rule for ordinary equality and nested keys as well as grouping.
 
 ## Verification routes
 

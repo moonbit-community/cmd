@@ -11,7 +11,7 @@ fn Parser::parse_builtin_flow_control(
   match name {
     "limit" => {
       self.expect(TLeftParen)
-      guard self.current() is Some(TNumber(n)) else {
+      guard self.current() is Some(TNumber(n, _)) else {
         raise InvalidSyntax("limit expects number argument")
       }
       self.advance()

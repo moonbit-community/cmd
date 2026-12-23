@@ -40,8 +40,8 @@ fn Lexer::lex_number(self : Lexer) -> Unit raise LexError {
     }
   }
   let text = self.input[start:self.pos].to_owned()
-  let n = @string.parse_double(text) catch {
-    _ => raise InvalidNumber(start, text)
+  guard @ast.parse_number(text) is Some(Number(n, repr=Some(literal))) else {
+    raise InvalidNumber(start, text)
   }
-  self.add_token(TNumber(n))
+  self.add_token(TNumber(n, literal))
 }

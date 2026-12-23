@@ -18,9 +18,13 @@ fn Parser::parse_primary(self : Parser) -> @ast.Expr raise ParseError {
       self.advance()
       Literal(Bool(false))
     }
-    Some(TNumber(n)) => {
+    Some(TNumber(n, literal)) => {
       self.advance()
-      Literal(Number(n))
+      if n.to_string() != literal {
+        Literal(Decimal(n, literal))
+      } else {
+        Literal(Number(n))
+      }
     }
     Some(TString(s)) => {
       self.advance()

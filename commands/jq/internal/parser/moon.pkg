@@ -2,7 +2,6 @@ import {
   "cli/jq/internal/ast",
   "moonbitlang/core/debug",
   "moonbitlang/core/double",
-  "moonbitlang/core/string",
 }
 
 supported_targets = "wasm"

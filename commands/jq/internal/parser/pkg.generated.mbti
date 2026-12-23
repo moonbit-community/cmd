@@ -59,7 +59,7 @@ pub(all) struct Program {
 
 #derive(Eq)
 pub(all) enum Token {
-  TNumber(Double)
+  TNumber(Double, String)
   TString(String)
   TStringInterpolation(Array[(String, String?)])
   TTrue

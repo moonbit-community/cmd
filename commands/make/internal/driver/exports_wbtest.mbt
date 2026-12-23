@@ -141,18 +141,19 @@ async test "assignment export modifiers use the final flag while name lists rema
 }
 
 ///|
-async test "unsupported assignment modifiers reject before creating environment entries" {
-  for source in ["export override X=value", "unexport private X=value"] {
-    let database = test_database()
-    try parse_makefile(source + "\n", database, ".", 0) catch {
-      MakeError(message) => assert_true(message.contains("assignment modifier"))
-      error => raise error
-    } noraise {
-      _ => fail("unsupported modifier was silently treated as a name list")
-    }
-    assert_false(database.variables.contains("X=value"))
-    assert_false(database.variables.contains("X"))
-  }
+async test "override wins over arguments and private names stay in global scope" {
+  let database = test_database()
+  assign_resolved_variable(database, "X", "=", "cli", CommandLine)
+  parse_makefile(
+    "override export X += more\nX = ignored\nprivate export Y = local\nZ := $(Y)\n",
+    database, "Makefile", 0,
+  )
+  let target = database.target_scope()
+  assert_eq(target.expand_text("$(origin X):$(X)"), "override:cli more")
+  assert_eq(command_environment(target).get("X"), Some("cli more"))
+  assert_eq(database.expand_text("$(Y)"), "local")
+  assert_eq(target.expand_text("$(origin Y):$(Z)"), "undefined:local")
+  assert_eq(command_environment(target).get("Y"), None)
 }
 
 ///|

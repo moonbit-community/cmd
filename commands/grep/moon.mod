@@ -1,6 +1,6 @@
 name = "cli/grep"
 
-version = "0.3.18"
+version = "0.3.19"
 
 readme = "README.md"
 

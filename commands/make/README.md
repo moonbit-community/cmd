@@ -13,6 +13,9 @@ moonx cli/make -n all
 
 # Build independent targets with two job slots
 moonx cli/make -f Buildfile -j 2 all
+
+# Keep a shell variable across two recipe lines
+printf '.ONESHELL:\nall:\n\t@name=Moon\n\t@echo "$$name"\n' | moonx cli/make -f -
 ```
 
 With no target, build the default goal. Use `-f` for a specific makefile or `-f -`
@@ -42,6 +45,13 @@ for standard input. Jobs run serially unless `-j` selects parallel execution.
 
 ## Notes
 
+- `.ONESHELL` runs a target's recipe lines in one built-in shell session.
+  The first line sets the recipe flags and the final command sets the status.
+- Prerequisites after `|` must finish first but do not trigger rebuilds.
+  Use `$|` to access them.
+- Global `override` assignments take precedence over command-line values.
+  Global `private` variables stay out of target scope.
+- `$(info …)`, `$(warning …)` and `$(error …)` run when expanded.
 - `-q` exits with `0` when up to date, `1` for pending work and `2` for an
   error. Recursive recipes and lines marked `+` can still run with `-n` or
   `-q`.

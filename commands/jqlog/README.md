@@ -10,6 +10,9 @@ printf '%s\n' '{"level":"info"}' | moonx cli/jqlog '.level'
 
 # Print messages from a log file
 moonx cli/jqlog -f logs.ndjson '.message'
+
+# Sort and deduplicate the IDs in each record independently
+printf '%s\n' '{"ids":[9007199254740993,9007199254740992]}' | moonx cli/jqlog '.ids | unique'
 ```
 
 Read standard input or use `-f` for a log file. A second positional operand
@@ -34,5 +37,7 @@ supplies literal input text. Each result is written as compact JSON.
 - Files replace malformed UTF-8 with U+FFFD. Malformed UTF-8 on standard input
   stops processing with status `2`.
 - Modules and `input` or `inputs` are unavailable.
+- Decimal literals retain their precision for comparisons, sorting, grouping
+  and deduplication. Arithmetic uses binary64.
 
 See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

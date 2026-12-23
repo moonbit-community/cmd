@@ -6,6 +6,7 @@ fn Matcher::may_match_block(
   ignore_case : Bool,
 ) -> Bool {
   match self {
+    Lookahead(body, _, ..) => body.may_match_block(data, ignore_case)
     Unicode(_) => true
     ManyFixed(set) => ignore_case || set.matches(data)
     Fixed(patterns, _, _) =>

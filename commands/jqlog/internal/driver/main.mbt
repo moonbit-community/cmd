@@ -56,7 +56,10 @@ fn parse_cli(args : ArrayView[String]) -> CliParseResult {
 
 ///|
 async fn emit_record(query : @engine.Filter, line : StringView) -> Unit {
-  let input = @json.parse(line.strip_suffix("\r").unwrap_or(line)) catch {
+  let input = @json.parse(
+    line.strip_suffix("\r").unwrap_or(line),
+    preserve_number_repr=true,
+  ) catch {
     _ => return
   }
   for value in query.apply(input) {

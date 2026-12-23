@@ -30,7 +30,7 @@ fn eval_from_json_string(input : Json) -> Iter[Json] raise InterpreterError {
   guard input is String(s) else {
     raise TypeMismatch("string", json_type_name(input))
   }
-  let parsed = @json.parse(s) catch {
+  let parsed = @json.parse(s, preserve_number_repr=true) catch {
     e => raise InvalidOperation("JSON parse error: \{e}")
   }
   Iter::singleton(parsed)

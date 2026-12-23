@@ -1,43 +1,42 @@
 ///|
-/// Keep each pattern's capture numbering independent, then choose the earliest
-/// start and longest span across the compiled expressions.
 fn Matcher::next_match(
   self : Matcher,
   line : String,
   position : Int32,
 ) -> (Int32, Int32)? {
-  if position > line.length() {
-    return None
+  self.search(@bytere.bytes(line), false)(position)
+}
+
+///|
+test "trailing assertions preserve overlapping candidates, byte offsets and anchors" {
+  let options = { ..streaming_options(), syntax: Perl, }
+  for profile in [@textwidth.CBytes, Utf8] {
+    let pair = compile_matcher(["aa(?=b)"], options, profile~)
+    assert_eq(pair.next_match("aaab", 0), Some((1, 3)))
+    assert_false(pair.matches_record(b"aaa", false))
+    let last = compile_matcher(["a(?!b)"], options, profile~)
+    assert_eq(last.next_match("aba", 0), Some((2, 3)))
+    let end = compile_matcher(["a(?=$)"], options, profile~)
+    assert_eq(end.next_match("aa", 0), Some((1, 2)))
+    let anchored = compile_matcher(["a(?=^b)"], options, profile~)
+    assert_false(anchored.matches_record(b"ab", false))
   }
-  match self {
-    Unicode(pattern, whole, word) =>
-      pattern.find_span(
-        @bytere.Utf8Record::new(@bytere.bytes(line)),
-        start=position,
-        whole~,
-        word~,
-      )
-    ManyFixed(set) => set.find_span(@bytere.bytes(line), start=position)
-    Fixed(patterns, whole, word) => {
-      let bytes = Bytes::makei(line.length(), index => {
-        line[index].to_int().to_byte()
-      })
-      fixed_span(patterns, bytes[:], position, whole, word)
-    }
-    Regular(patterns, whole, word) => {
-      let mut best = None
-      for pattern in patterns {
-        if pattern.find_span(line, start=position, whole~, word~) is Some(hit) {
-          match best {
-            Some((start, end)) =>
-              if hit.0 < start || (hit.0 == start && hit.1 > end) {
-                best = Some(hit)
-              }
-            None => best = Some(hit)
-          }
-        }
-      }
-      best
+  let unicode = compile_matcher(["界(?=面)"], options, profile=Utf8)
+  assert_eq(unicode.search(@utf8.encode("界界面"), false)(0), Some((3, 6)))
+}
+
+///|
+test "lookahead rejects repetitions, nested assertions, unclosed or nonfinal groups" {
+  let options = { ..streaming_options(), syntax: Perl, }
+  for
+    pattern in [
+      "a+(?=a)", "a(?=b*)", "a(?=b(?=c))", "a(?=b", "a(?=b)c", "(?<=a)b",
+    ] {
+    try compile_matcher([pattern], options) catch {
+      GrepError(_) => ()
+      error => raise error
+    } noraise {
+      _ => fail("unexpectedly accepted " + pattern)
     }
   }
 }

@@ -25,7 +25,7 @@ fn Parser::parse_builtin_array(
     "reverse" => Some(Reverse)
     "flatten" =>
       if self.consume(TLeftParen) {
-        let depth = if self.current() is Some(TNumber(n)) {
+        let depth = if self.current() is Some(TNumber(n, _)) {
           self.advance()
           Some(n.to_int())
         } else {
@@ -71,7 +71,7 @@ fn Parser::parse_builtin_array(
     }
     "nth" => {
       self.expect(TLeftParen)
-      guard self.current() is Some(TNumber(n)) else {
+      guard self.current() is Some(TNumber(n, _)) else {
         raise InvalidSyntax("nth expects number argument")
       }
       self.advance()

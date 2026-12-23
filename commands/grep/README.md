@@ -11,6 +11,9 @@ moonx cli/grep -n -C 2 'error' app.log
 # Match either word without regard to case
 moonx cli/grep -iE 'warn|error' app.log
 
+# Print the key without the equals sign
+printf 'name=Moon\n' | moonx cli/grep -Po 'name(?==)'
+
 # Search MoonBit files for a literal string
 moonx cli/grep -rF --include='*.mbt' --exclude-dir=_build 'fn main' .
 ```
@@ -45,7 +48,8 @@ no match and `2` for an error.
 
 - Use `--help` to display usage. `-h` suppresses filenames in the output.
 - Choose one of `-G`, `-E`, `-F` and `-P`. Combining different matchers is an
-  error. The Perl-style subset excludes alternation, lookaround and
+  error. `-P` accepts one trailing positive or negative lookahead without
+  repetition on either side. It rejects lookbehind, alternation and
   backreferences.
 - `-r` follows links given as operands. `-R` also follows links encountered
   during traversal.

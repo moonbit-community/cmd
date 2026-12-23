@@ -6,6 +6,7 @@ priv enum Origin {
   CommandLine
   File
   Definition(String, Int32)
+  Override(String, Int32)
 }
 
 ///|
@@ -35,13 +36,14 @@ async fn lookup_variable(
         if state.environment_depth > 0 {
           return state.original.get(name).unwrap_or("")
         }
-        if origin is Definition(file, line) && file != "<builtin>" {
+        if origin is (Definition(file, line) | Override(file, line)) &&
+          file != "<builtin>" {
           raise RecursiveDefinition(file, line, name)
         }
         if state.location is Some((file, line)) {
           raise RecursiveDefinition(file, line, name)
         }
-        if origin is Definition(_, _) {
+        if origin is (Definition(_, _) | Override(_, _)) {
           raise RecursiveDefinition("<builtin>", 0, name)
         }
         raise MakeError("recursive variable '\{name}' references itself")
@@ -122,7 +124,27 @@ async fn expand(
         if function_name is Some(fn_name) {
           reject_unsupported_function(fn_name)
         }
-        if function_name == Some("shell") {
+        if function_name is Some("error" | "warning" | "info" as function) {
+          let message = expand(
+            @syntax.trim_make_space_start(name[function.length():].to_owned()),
+            variables,
+            automatic,
+            depth + 1,
+            cwd~,
+            exported~,
+            state~,
+          )
+          let location = match state.location {
+            Some((file, line)) if file != "<builtin>" => "\{file}:\{line}"
+            _ => "make"
+          }
+          match function {
+            "error" =>
+              raise FatalExpansion("\{location}: *** \{message}.  Stop.")
+            "warning" => @stdio.stderr.text.write("\{location}: \{message}\n")
+            _ => @stdio.stdout.text.write(message + "\n")
+          }
+        } else if function_name == Some("shell") {
           let script = expand(
             name[6:].to_owned(),
             variables,
@@ -257,9 +279,9 @@ async fn assign_resolved_variable(
     if operator == "?=" {
       return
     }
-    if !(origin is CommandLine) {
+    if !(origin is (CommandLine | Override(_, _))) {
       match previous.origin {
-        CommandLine | EnvironmentOverride => return
+        CommandLine | EnvironmentOverride | Override(_, _) => return
         Environment if database.environment_overrides => {
           // GNU promotes an inherited value only when an assignment competes with it.
           variables[name] = { ..previous, origin: EnvironmentOverride, }
@@ -271,7 +293,7 @@ async fn assign_resolved_variable(
   }
   let state = database.expansion(
     location=match origin {
-      Definition(file, line) => Some((file, line))
+      Definition(file, line) | Override(file, line) => Some((file, line))
       _ => None
     },
   )

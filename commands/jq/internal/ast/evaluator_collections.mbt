@@ -31,7 +31,7 @@ fn order_stream(
     }
     let grouping = operation is GroupBy(_)
     let order = FixedArray::makei(items.length(), i => i)
-    order.stable_sort_by((a, b) => compare_value(keys[a], keys[b], grouping))
+    order.stable_sort_by((a, b) => compare_json(keys[a], keys[b]))
     if operation is SortBy(_) {
       return Json::array(order.iter().map(i => items[i]).collect())
     }
@@ -41,7 +41,7 @@ fn order_stream(
       let first = order[start]
       let mut end = start + 1
       while end < order.length() &&
-            compare_value(keys[first], keys[order[end]], grouping) == 0 {
+            compare_json(keys[first], keys[order[end]]) == 0 {
         end += 1
       }
       if grouping {
