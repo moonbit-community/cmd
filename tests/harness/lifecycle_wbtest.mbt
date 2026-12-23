@@ -342,14 +342,21 @@ async test "deadline returns only after the direct child is reaped" {
   require_lifecycle_observers(["/bin/sh", "/bin/kill"])
   // The fixed host observer prints its PID and then becomes the same direct
   // child through exec. Signal zero also detects unreaped POSIX zombies.
+  let timings : Map[String, Int64] = Map([])
   let result = run_with_deadline(
     "/bin/sh",
     [
       "-c", "printf '%s\n' \"$$\"; printf partial >&2; exec 1>&- 2>&-; exec sleep 30",
     ],
     500,
+    timings~,
   )
   assert_true(result.timed_out)
+  for stream in ["stdout", "stderr"] {
+    assert_true(timings["spawned"] <= timings[stream + "_first"])
+    assert_true(timings[stream + "_first"] <= timings[stream + "_eof"])
+  }
+  assert_false(timings.contains("exited"))
   assert_eq(result.output.stderr, b"partial")
   assert_eq(result.cleanup_error, None)
   assert_true(result.output.status != -1)

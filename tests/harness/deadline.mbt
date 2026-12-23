@@ -17,6 +17,7 @@ pub async fn run_with_deadline(
   cwd? : String,
   extra_env~ : Map[String, String] = Map([]),
   inherit_env~ : Bool = true,
+  timings? : Map[String, Int64],
   read_stream~ : async (@process.ReadFromProcess) -> Bytes? = reader => {
     reader.read()
   },
@@ -48,6 +49,9 @@ pub async fn run_with_deadline(
         no_console_window=true,
         cancel_handler=@process.hard_cancel(),
       )
+      if timings is Some(times) {
+        times["spawned"] = @async.now()
+      }
       // The group waits for its child and both readers. On timeout the
       // process task handles cancellation and reaps the child before defers.
       group.add_defer(() => {
@@ -58,13 +62,19 @@ pub async fn run_with_deadline(
           }
         }
       })
-      let drain = async fn(reader, buffer : @buffer.Buffer) {
+      let drain = async fn(reader, buffer : @buffer.Buffer, stream : String) {
         while read_stream(reader) is Some(bytes) {
+          if timings is Some(times) && buffer.length() == 0 {
+            times[stream + "_first"] = @async.now()
+          }
           buffer.write_bytesview(bytes)
         }
+        if timings is Some(times) {
+          times[stream + "_eof"] = @async.now()
+        }
       }
-      group.spawn_bg(() => drain(reader_out, stdout_buffer))
-      group.spawn_bg(() => drain(reader_err, stderr_buffer))
+      group.spawn_bg(() => drain(reader_out, stdout_buffer, "stdout"))
+      group.spawn_bg(() => drain(reader_err, stderr_buffer, "stderr"))
       group.spawn_bg(() => {
         defer writer.close()
         writer.write(stdin) catch {
@@ -90,6 +100,12 @@ pub async fn run_with_deadline(
             }
         }
       })
+      // Observe exit independently of EOF. The protected wait above still
+      // reaps a child cancelled by the deadline.
+      if timings is Some(times) {
+        ignore(child.wait())
+        times["exited"] = @async.now()
+      }
     })
   })
   {
