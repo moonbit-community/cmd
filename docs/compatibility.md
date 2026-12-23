@@ -11,16 +11,15 @@ Run a published command with `moonx cli/<command>`. Check its version with
 examples use the local registry index. Refresh it with `moon update`.
 [timeout](../commands/timeout/README.md) runs only from the workspace.
 
-The [changelog](../CHANGELOG.md) distinguishes development changes from
-published releases. The table below lists the first workspace versions
-that implement these behaviors. Check the installed version before using them.
+The [December 23 release](../CHANGELOG.md#2026-12-23) introduced these
+behaviors. Check the installed version before using them.
 
 | Command | First version | What changed |
 | --- | --- | --- |
 | `grep` | 0.3.19 | `-P` supports a single trailing lookahead without repetition. |
 | `jq` | 0.2.22 | Decimal literals retain their precision in comparisons, sorting, grouping and array searches. |
 | `jqlog` | 0.2.18 | The same decimal comparisons apply to each JSON line. |
-| `make` | 0.2.20 | Recipes can share one shell session. Order-only prerequisites, global assignment modifiers and diagnostic functions are supported. |
+| `make` | 0.2.20 | `.ONESHELL` shares a shell across one target's recipe lines. Order-only prerequisites, global `override` and `private`, and the `info`, `warning` and `error` functions are supported. |
 | `tar` | 0.1.32 | Uncompressed listings can exceed 64 MiB of member data. |
 
 The [frozen manifest](../tests/release/latest.json) records the November 28
