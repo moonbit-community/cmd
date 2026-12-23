@@ -12,22 +12,15 @@ async fn windows_mv_snapshot(
     .map(entry => entry.path)
   if !links.is_empty() {
     let script =
-      #|$ErrorActionPreference = 'Stop'
-      #|[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
       #|$items = @(foreach ($relative in (ConvertFrom-Json $env:MOONCMD_OBSERVED_LINKS)) {
       #|  $item = Get-Item -LiteralPath (Join-Path $env:MOONCMD_OBSERVED_ROOT $relative) -Force
       #|  [pscustomobject]@{path=$relative; kind=$item.LinkType; target=@($item.Target)[0]}
       #|})
       #|[pscustomobject]@{observer_version=$PSVersionTable.PSVersion.ToString(); links=$items} | ConvertTo-Json -Depth 4 -Compress
-    let observed = @harness.run_with_deadline(
-      "powershell.exe",
-      ["-NoProfile", "-NonInteractive", "-Command", script],
-      15000,
-      extra_env={
-        "MOONCMD_OBSERVED_ROOT": directory,
-        "MOONCMD_OBSERVED_LINKS": ToJson::to_json(links).stringify(),
-      },
-    ) catch {
+    let observed = @harness.run_windows_link_observer(script, extra_env={
+      "MOONCMD_OBSERVED_ROOT": directory,
+      "MOONCMD_OBSERVED_LINKS": ToJson::to_json(links).stringify(),
+    }) catch {
       error =>
         raise @harness.ScenarioInfrastructure(
           "infrastructure: required Windows mv link observer unavailable: \{error}",

@@ -14,12 +14,15 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-23
 
-- Development preserves decimal literal precision in `jq` and `jqlog`
-  comparisons, sorting, grouping and deduplication.
-- Development streams uncompressed `tar` listings beyond 64 MiB and supports
-  trailing lookahead without repetition in `grep -P`.
-- Development adds `.ONESHELL`, order-only prerequisites, global `override`
-  and `private` assignments and diagnostic functions to `make`.
+[Published five Mooncakes packages](https://github.com/moonbit-community/cmd/actions/runs/51232674334/job/158249874789)
+from [`34fc640a`](https://github.com/moonbit-community/cmd/commit/34fc640a6f80f5530c3f782002541113410922bc).
+
+- `cli/jq` 0.2.22 and `cli/jqlog` 0.2.18 preserve decimal literal precision
+  in comparisons, sorting, grouping, deduplication and array searches.
+- `cli/tar` 0.1.32 streams uncompressed listings beyond 64 MiB.
+- `cli/grep` 0.3.19 supports trailing lookahead without repetition in `-P`.
+- `cli/make` 0.2.20 adds `.ONESHELL`, order-only prerequisites, global
+  `override` and `private` assignments and diagnostic functions.
 
 ## 2026-12-21
 

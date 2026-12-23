@@ -25,6 +25,13 @@ comparison writes separate candidate and upstream files from the same decoded
 literal bytes and sets matching timestamps in one call. Text containing workspace
 paths expands separately for each root. Explicit per-file delays retain their order.
 
+Windows link fixtures and the mv link scenario allow 60 seconds for each
+read-only PowerShell observation. The runner logs the paths, captured streams,
+status and Unix millisecond timestamps for launch, pipe reads, exit and cleanup.
+PowerShell records script entry and completion on stderr. A missing timestamp
+means the runner did not observe that step. Timeouts and cleanup errors fail
+the observation. Command deadlines are unchanged.
+
 ## Commands
 
 | Command | Responsibility |

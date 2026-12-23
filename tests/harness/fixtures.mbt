@@ -111,24 +111,72 @@ fn windows_link_observation(
 }
 
 ///|
+// PowerShell startup shares the observation budget with Get-Item. Record
+// child timestamps on stderr so pipe delays do not distort script timings.
+pub async fn run_windows_link_observer(
+  script : String,
+  extra_env~ : Map[String, String],
+) -> TimedRun {
+  let prelude =
+    #|$ErrorActionPreference = 'Stop'
+    #|[Console]::Error.WriteLine("entered_ms=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())")
+    #|[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+  let done =
+    #|[Console]::Error.WriteLine("completed_ms=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())")
+  let timings = { "started": @async.now() }
+  let result = run_with_deadline(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      prelude + "\n" + script + "\n" + done,
+    ],
+    60000,
+    extra_env~,
+    timings~,
+  )
+  timings["cleanup_done"] = @async.now()
+  let diagnostic : Json = {
+    "observer": "windows-link",
+    "paths": @json.to_json(extra_env),
+    "unix_ms": @json.to_json(timings),
+    "timed_out": result.timed_out,
+    "cleanup_error": @json.to_json(result.cleanup_error),
+    "status": result.output.status,
+    "stderr": @utf8.decode_lossy(result.output.stderr),
+    "stdout": @utf8.decode_lossy(result.output.stdout),
+  }
+  println(diagnostic.stringify())
+  result
+}
+
+///|
 async fn observe_windows_link(path : String, root : String) -> (String, String) {
   // A fixed host observer collects properties unavailable through public fs.
   // The path is data in the child environment, never PowerShell source.
-  let result = run(
-    "powershell.exe",
-    [
-      "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $item = Get-Item -LiteralPath $env:MOONCMD_OBSERVED_LINK -Force; [pscustomobject]@{kind=$item.LinkType; target=@($item.Target)[0]} | ConvertTo-Json -Compress",
-    ],
+  let script =
+    #|$item = Get-Item -LiteralPath $env:MOONCMD_OBSERVED_LINK -Force
+    #|[pscustomobject]@{kind=$item.LinkType; target=@($item.Target)[0]} | ConvertTo-Json -Compress
+  let result = run_windows_link_observer(
+    script,
     extra_env=Map([("MOONCMD_OBSERVED_LINK", path)]),
   ) catch {
     error => fail("required Windows link observer unavailable: \{error}")
   }
-  guard result.status == 0 else {
+  if result.cleanup_error is Some(error) {
+    fail("Windows link observer cleanup failed: " + error)
+  }
+  if result.timed_out {
+    fail("Windows link observer deadline expired")
+  }
+  guard result.output.status == 0 else {
     fail(
-      "required Windows link observer failed: " + @utf8.decode(result.stderr),
+      "required Windows link observer failed: " +
+      @utf8.decode_lossy(result.output.stderr),
     )
   }
-  windows_link_observation(result.stdout, root)
+  windows_link_observation(result.output.stdout, root)
 }
 
 ///|
