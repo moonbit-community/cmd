@@ -64,12 +64,9 @@ test "missing: getpath" {
 
 ///|
 test "missing: setpath" {
-  debug_inspect(
-    test_feature("setpath([\"a\",\"b\"]; 99)", "{\"a\":{\"b\":42}}"),
-    content=(
-      #|"Object({ \"a\": Object({ \"b\": Number(99) }) })"
-    ),
-  )
+  assert_eq(coverage_eval("setpath([\"a\",\"b\"]; 99)", "{\"a\":{\"b\":42}}"), [
+    { "a": { "b": 99 } },
+  ])
 }
 
 ///|

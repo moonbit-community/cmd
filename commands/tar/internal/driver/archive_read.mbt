@@ -13,29 +13,36 @@ priv struct ArchiveRead {
 }
 
 ///|
-async fn ArchiveRead::data(self : ArchiveRead) -> Bytes {
-  if self.bytes is Some(bytes) {
-    return bytes
+async fn ArchiveRead::source(
+  self : ArchiveRead,
+  reader : &@io.BinaryReader,
+  list : Bool,
+) -> @ustar.Source {
+  let gzip_header = (reader.peek_exactly(2) == b"\x1f\x8b") catch {
+    @io.ReaderError::UnexpectedEof => false
+    err => raise err
   }
-  let input = @archivefs.read_archive(self.path)
-  let gzip_header = input.has_prefix(b"\x1f\x8b")
   if self.path == "-" && gzip_header && !self.gzip {
     raise @archivefs.ArchiveError(
       "Archive is compressed. Use -z option\ntar: Error is not recoverable: exiting now",
     )
   }
-  if input.is_empty() && !self.gzip {
+  if reader.peek() is None && !self.gzip {
     raise @archivefs.ArchiveError(
       "This does not look like a tar archive\ntar: Exiting with failure status due to previous errors",
     )
   }
+  if list && !self.gzip && !gzip_header {
+    return Listing(reader)
+  }
+  let input = @archivefs.read_bounded(reader, @archivefs.MAX_BYTES)
   let bytes = if self.gzip || gzip_header {
     @gzip.decompress(input, max_output_bytes=@archivefs.MAX_BYTES)
   } else {
     input
   }
   self.bytes = Some(bytes)
-  bytes
+  Image(bytes)
 }
 
 ///|
@@ -47,7 +54,9 @@ async fn ArchiveRead::scan(
   omitted_dirs~ : Bool = false,
   until_next_name~ : Bool = false,
   label_only~ : Bool = false,
-) -> (@ustar.Selection, Array[@ustar.Record]) {
+  list~ : Bool = false,
+  count_bytes~ : Bool = false,
+) -> (@ustar.Selection, Array[@ustar.Record], Int64) {
   let selection = @ustar.Selection::new(
     members.names,
     occurrence=self.occurrence,
@@ -58,8 +67,19 @@ async fn ArchiveRead::scan(
     last_directory=members.directories.0.length() - 1,
   )
   let records = []
-  @ustar.scan(
-    self.data(),
+  let file = if self.bytes is None && self.path != "-" {
+    Some(@fs.open(self.path, mode=ReadOnly))
+  } else {
+    None
+  }
+  defer (if file is Some(f) { f.close() })
+  let source : @ustar.Source = match (self.bytes, file) {
+    (Some(bytes), _) => Image(bytes)
+    (_, Some(f)) => self.source(f, list)
+    _ => self.source(@stdio.stdin, list)
+  }
+  let consumed = @ustar.scan(
+    source,
     ignore_zeros=self.ignore_zeros,
     pax=self.pax,
     label_only~,
@@ -87,7 +107,12 @@ async fn ArchiveRead::scan(
       )
     }
   }
-  (selection, records)
+  let size = match source {
+    Image(bytes) => bytes.length().to_int64()
+    Listing(reader) if count_bytes => consumed + reader.drop_all()
+    Listing(_) => consumed
+  }
+  (selection, records, size)
 }
 
 ///|
@@ -105,7 +130,7 @@ fn MemberOptions::plan_targets(
       Selected(entry, name) =>
         if !name.is_empty() {
           let root = self.directories.0[directory].destination
-          let output : @archivefs.Member = { name, content: entry.content, }
+          let output : @archivefs.Member = { name, content: entry.content(), }
           let target = plan.add(output, directory=root).unwrap()
           visit(root, output, target)
         }
@@ -154,7 +179,7 @@ async fn PlannedLists::find(
   let key = list_path(base, name)
   if !self.entries.contains(key) && members.names.length() > self.operand_count {
     self.operand_count = members.names.length()
-    let (_, records) = self.archive.scan(
+    let (_, records, _) = self.archive.scan(
       members,
       validate_tail=false,
       until_next_name=true,

@@ -1153,7 +1153,7 @@
         "version"
       ],
       "source_version": "workspace cli/grep@0.3.12 metadata contract",
-      "expected_stdout_text": "grep 0.3.18\n",
+      "expected_stdout_text": "grep 0.3.19\n",
       "expected_stderr_text": ""
     },
     {
@@ -2042,7 +2042,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "grep 0.3.18\n",
+      "expected_stdout_text": "grep 0.3.19\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,
@@ -6527,11 +6527,101 @@
       "stdin_text": "aa12bb34\n"
     },
     {
-      "id": "grep-perl-lookaround-rejection",
+      "id": "grep-perl-lookahead-offsets",
+      "command": "grep",
+      "args": [
+        "-Pob",
+        "a(?=b)"
+      ],
+      "stdin_text": "abacaabc\nCAT\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "0:a\n5:a\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "grep-perl-lookahead-negative",
+      "command": "grep",
+      "args": [
+        "-Pio",
+        "a(?!b)"
+      ],
+      "stdin_text": "abAcabAa\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "A\nA\na\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "grep-perl-lookahead-miss",
       "command": "grep",
       "args": [
         "-P",
         "a(?=b)"
+      ],
+      "stdin_text": "CAT\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 1,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "grep-perl-lookahead-count",
+      "command": "grep",
+      "args": [
+        "-Pc",
+        "[a-z](?=\\d)"
+      ],
+      "stdin_text": "a1\n1x\nz3r4\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "2\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "grep-perl-lookahead-overlap",
+      "command": "grep",
+      "args": [
+        "-Pob",
+        "aa(?=b)"
+      ],
+      "stdin_text": "aaab\n",
+      "files": [],
+      "environment": {
+        "LC_ALL": "C"
+      },
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "1:aa\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "grep-perl-lookaround-rejection",
+      "command": "grep",
+      "args": [
+        "-P",
+        "a+(?=b)"
       ],
       "files": [],
       "environment": {},

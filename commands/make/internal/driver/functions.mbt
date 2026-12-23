@@ -248,6 +248,7 @@ async fn evaluate_function(
               Default => "default"
               CommandLine => "command line"
               File | Definition(_, _) => "file"
+              Override(_, _) => "override"
               Environment => "environment"
               EnvironmentOverride => "environment override"
             }

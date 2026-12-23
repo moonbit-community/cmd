@@ -61,22 +61,14 @@ test "compound assignment: %= modulo" {
 
 ///|
 test "compound assignment: //= alternative" {
-  debug_inspect(
-    test_query(".x //= 42", "{\"y\":10}"),
-    content=(
-      #|"Object({ \"y\": Number(10), \"x\": Number(42) })"
-    ),
-  )
+  assert_eq(coverage_eval(".x //= 42", "{\"y\":10}"), [{ "y": 10, "x": 42 }])
 }
 
 ///|
 test "compound assignment: += with array concat" {
-  debug_inspect(
-    test_query(".items += [4,5]", "{\"items\":[1,2,3]}"),
-    content=(
-      #|"Object({ \"items\": Array([Number(1), Number(2), Number(3), Number(4), Number(5)]) })"
-    ),
-  )
+  assert_eq(coverage_eval(".items += [4,5]", "{\"items\":[1,2,3]}"), [
+    { "items": [1, 2, 3, 4, 5] },
+  ])
 }
 
 ///|

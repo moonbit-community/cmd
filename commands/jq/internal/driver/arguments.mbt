@@ -25,7 +25,7 @@ fn argument_error(message : String) -> ArgError {
 
 ///|
 fn json_argument(value : String, option : String) -> Json raise ArgError {
-  @json.parse(value) catch {
+  @json.parse(value, preserve_number_repr=true) catch {
     _ => raise argument_error("invalid JSON text passed to " + option)
   }
 }

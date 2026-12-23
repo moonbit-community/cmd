@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/async/io",
   "cli/core/archivefs",
   "cli/core/bytere",
   "cli/core/fswalk",
@@ -9,3 +10,9 @@ import {
 }
 
 supported_targets = "wasm"
+
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/io",
+  "cli/core/archivefs",
+} for "test"

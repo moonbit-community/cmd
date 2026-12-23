@@ -2,6 +2,19 @@
   "schema": 2,
   "cases": [
     {
+      "id": "jqlog-large-integer-keys",
+      "command": "jqlog",
+      "args": ["[.[0] == 9007199254740993, .[0] > .[1], (sort | first), unique, (group_by(.) | map(length))]"],
+      "stdin_text": "[9007199254740993,9007199254740992,9.007199254740993e15]\n[9007199254740992,9007199254740993]\n[-9007199254740992,-9007199254740993]\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "[true,true,9007199254740992,[9007199254740992,9007199254740993],[1,2]]\n[false,false,9007199254740992,[9007199254740992,9007199254740993],[1,1]]\n[false,true,-9007199254740993,[-9007199254740993,-9007199254740992],[1,1]]\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "jqlog-malformed-stdin-after-output",
       "command": "jqlog",
       "args": [
@@ -180,7 +193,7 @@
         "version"
       ],
       "source_version": "workspace cli/jqlog@0.2.14 metadata contract",
-      "expected_stdout_text": "jqlog 0.2.17\n",
+      "expected_stdout_text": "jqlog 0.2.18\n",
       "expected_stderr_text": ""
     },
     {

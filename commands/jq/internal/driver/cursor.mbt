@@ -199,7 +199,11 @@ async fn InputCursor::next_value(
       if self.options.raw_input {
         return Some(Json::string(text))
       }
-      return Some(@json.parse(text) catch { _ => continue })
+      return Some(
+        @json.parse(text, preserve_number_repr=true) catch {
+          _ => continue
+        },
+      )
     }
     return None
   }

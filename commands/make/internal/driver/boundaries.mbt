@@ -16,9 +16,7 @@ fn make_function_name(reference : String) -> String? {
 fn reject_unsupported_function(name : String) -> Unit raise MakeError {
   // GNU make 4.4.1 function_table_init; detect lazy functions before touching
   // their arguments. Unknown names retain ordinary variable-name expansion.
-  if [
-      "wildcard", "let", "call", "info", "error", "warning", "intcmp", "eval", "file",
-    ].contains(name) {
+  if ["wildcard", "let", "call", "intcmp", "eval", "file"].contains(name) {
     raise MakeError(
       "GNU function '\{name}' is outside the supported make profile",
     )
@@ -70,7 +68,7 @@ fn validate_rule_words(
       raise MakeError("grouped targets are outside the supported make profile")
     }
     if [
-        ".ONESHELL", ".POSIX", ".DEFAULT", ".SUFFIXES", ".IGNORE", ".SILENT", ".NOTPARALLEL",
+        ".POSIX", ".DEFAULT", ".SUFFIXES", ".IGNORE", ".SILENT", ".NOTPARALLEL",
         ".DELETE_ON_ERROR", ".PRECIOUS", ".SECONDARY", ".INTERMEDIATE", ".NOTINTERMEDIATE",
         ".LOW_RESOLUTION_TIME", ".WAIT",
       ].contains(target) {
@@ -84,9 +82,9 @@ fn validate_rule_words(
       raise MakeError("archive members are outside the supported make profile")
     }
   }
-  if dependencies.any(word => word.contains("|") || word == ".WAIT") {
+  if dependencies.contains(".WAIT") {
     raise MakeError(
-      "order-only and .WAIT prerequisites are outside the supported make profile",
+      ".WAIT prerequisites are outside the supported make profile",
     )
   }
 }

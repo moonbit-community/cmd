@@ -2,6 +2,201 @@
   "schema": 2,
   "cases": [
     {
+      "id": "make-oneshell-continuation",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".ONESHELL:\nall:\n\t@printf '%s' foo\\\n\t-bar\n"
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "foo-bar",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-oneshell-recursive-flag",
+      "command": "make",
+      "args": [
+        "-n",
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".ONESHELL:\nall:\n\t@VALUE=ok\n\t@printf '%s' \"$(if ,$(MAKE),$$VALUE)\"\n"
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "VALUE=ok\nprintf '%s' \"$VALUE\"\nok",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-order-only-graph",
+      "command": "make",
+      "args": [
+        "-j2",
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".PHONY: setup\nall: input input | setup input setup\n\t@printf '%s:%s:%s:%s:%s' '$<' '$^' '$+' '$?' '$|'\nsetup:\n\t@printf ready\n"
+        },
+        {
+          "path": "input",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "readyinput:input:input input:input:setup",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-order-only-no-rebuild",
+      "command": "make",
+      "args": [
+        "output"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".PHONY: always\noutput: | always\n\t@printf wrong\nalways:\n\t@printf done\n"
+        },
+        {
+          "path": "output",
+          "content_text": ""
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "done",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-order-only-failure",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "all: | prepare\n\t@printf wrong\nprepare:\n\t@false\n"
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "make: *** [Makefile:4: prepare] Error 1\n",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-oneshell-dry-run",
+      "command": "make",
+      "args": [
+        "-n",
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".ONESHELL:\nall:\n\t@VALUE=kept\n\t@false\n\t+printf '%s' \"$$VALUE\"\n"
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 0,
+      "expected_stdout_text": "VALUE=kept\nfalse\nprintf '%s' \"$VALUE\"\n",
+      "expected_stderr_text": "",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-oneshell-last-status",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": ".ONESHELL:\nall:\n\t@false\n\t@printf ok\n\t-false\n"
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "ok",
+      "expected_stderr_text": "make: *** [Makefile:3: all] Error 1\n",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
+      "id": "make-lazy-diagnostics",
+      "command": "make",
+      "args": [
+        "all"
+      ],
+      "stdin_text": "",
+      "files": [
+        {
+          "path": "Makefile",
+          "content_text": "NAME = sample\n$(info start)\n$(warning $(NAME))\nunused = $(error wrong)\nall:\n\t@printf 'wrong'\n\t@$(if $(NAME),$(error stop $(NAME)))\n"
+        }
+      ],
+      "environment": {
+        "MAKEFLAGS": "--no-print-directory -rR",
+        "MAKELEVEL": "0"
+      },
+      "expected_status": 2,
+      "expected_stdout_text": "start\n",
+      "expected_stderr_text": "Makefile:3: sample\nMakefile:7: *** stop sample.  Stop.\n",
+      "normalizations": [],
+      "comparison": "contract"
+    },
+    {
       "id": "make-touch-recursive-and-ordinary",
       "command": "make",
       "args": [
@@ -309,7 +504,7 @@
         "version"
       ],
       "source_version": "workspace cli/make@0.2.4 metadata contract",
-      "expected_stdout_text": "make 0.2.19\n",
+      "expected_stdout_text": "make 0.2.20\n",
       "expected_stderr_text": ""
     },
     {
@@ -2633,9 +2828,6 @@
       },
       "expected_status": 2,
       "expected_stdout_text": "",
-      "expected_stderr_contains": "GNU function 'error' is outside the supported make profile",
-      "expected_rejection": "GNU function 'error' is outside the supported make profile",
-      "diagnostic_reason": "The explicit boundary diagnostic accompanies status 2, empty stdout and independently absent marker/side-effect files; recipe aggregate error text is a separate context.",
       "expected_files": [
         {
           "path": "marker",
@@ -2648,7 +2840,8 @@
       ],
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false
+      "oracle": false,
+      "expected_stderr_text": "Makefile:1: *** stop.  Stop.\n"
     },
     {
       "id": "f31-make-audit-boundary-unsupported-lazy-function",
@@ -2747,11 +2940,8 @@
         "MAKEFLAGS": "",
         "MAKELEVEL": "0"
       },
-      "expected_status": 2,
-      "expected_stdout_text": "",
-      "expected_stderr_contains": "special target '.ONESHELL' is outside the supported make profile",
-      "expected_rejection": "special target '.ONESHELL' is outside the supported make profile",
-      "diagnostic_reason": "The explicit boundary diagnostic accompanies status 2, empty stdout and independently absent marker/side-effect files; recipe aggregate error text is a separate context.",
+      "expected_status": 0,
+      "expected_stdout_text": "<kept>",
       "expected_files": [
         {
           "path": "marker",
@@ -2764,7 +2954,8 @@
       ],
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false
+      "oracle": false,
+      "expected_stderr_text": ""
     },
     {
       "id": "f31-make-audit-boundary-unsupported-order-only",
@@ -2787,11 +2978,8 @@
         "MAKEFLAGS": "",
         "MAKELEVEL": "0"
       },
-      "expected_status": 2,
-      "expected_stdout_text": "",
-      "expected_stderr_contains": "order-only prerequisites are outside the supported make profile",
-      "expected_rejection": "order-only prerequisites are outside the supported make profile",
-      "diagnostic_reason": "The explicit boundary diagnostic accompanies status 2, empty stdout and independently absent marker/side-effect files; recipe aggregate error text is a separate context.",
+      "expected_status": 0,
+      "expected_stdout_text": "<>",
       "expected_files": [
         {
           "path": "marker",
@@ -2804,7 +2992,8 @@
       ],
       "normalizations": [],
       "comparison": "contract",
-      "oracle": false
+      "oracle": false,
+      "expected_stderr_text": ""
     },
     {
       "id": "f31-make-audit-boundary-unsupported-archive",
@@ -5659,13 +5848,14 @@
       "id": "f31-make-export-audit-unsupported-modifier-override",
       "command": "make",
       "args": [
+        "VALUE=cli",
         "-s",
         "all"
       ],
       "files": [
         {
           "path": "Makefile",
-          "content_text": "export override VALUE=bad\nall:\n\t@printf wrong > marker\n"
+          "content_text": "export override VALUE=chosen\nVALUE=ignored\nall:\n\t@printf '%s:%s:%s' '$(origin VALUE)' '$(VALUE)' \"$$VALUE\"\n"
         }
       ],
       "stdin_text": "",
@@ -5673,22 +5863,12 @@
         "MAKEFLAGS": "--no-print-directory -rR",
         "MAKELEVEL": "0"
       },
-      "expected_status": 2,
-      "expected_stdout_text": "",
-      "expected_files": [
-        {
-          "path": "marker",
-          "exists": false
-        }
-      ],
+      "expected_status": 0,
+      "expected_stdout_text": "override:chosen:chosen",
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "Explicit finite UTF8/assignment-modifier profile rejection; no GNU behavior equality claim",
-      "expected_stderr_contains": "assignment modifier 'override' is outside the supported make profile",
-      "expected_stderr_ends_with_newline": true,
-      "diagnostic_reason": "Assert the syntax, runtime or explicit profile category with exact status, stdout and file effects; upstream diagnostic locations and wording differ.",
-      "expected_rejection": "assignment modifier 'override' is outside the supported make profile"
+      "expected_stderr_text": ""
     },
     {
       "id": "f31-make-export-audit-unsupported-modifier-private",
@@ -5700,7 +5880,7 @@
       "files": [
         {
           "path": "Makefile",
-          "content_text": "export private VALUE=bad\nall:\n\t@printf wrong > marker\n"
+          "content_text": "export private VALUE=seen\nCOPY := $(VALUE)\nall:\n\t@printf '%s:%s:%s' '$(COPY)' '$(origin VALUE)' \"$${VALUE-unset}\"\n"
         }
       ],
       "stdin_text": "",
@@ -5708,22 +5888,12 @@
         "MAKEFLAGS": "--no-print-directory -rR",
         "MAKELEVEL": "0"
       },
-      "expected_status": 2,
-      "expected_stdout_text": "",
-      "expected_files": [
-        {
-          "path": "marker",
-          "exists": false
-        }
-      ],
+      "expected_status": 0,
+      "expected_stdout_text": "seen:undefined:unset",
       "normalizations": [],
       "comparison": "contract",
       "oracle": false,
-      "source_version": "Explicit finite UTF8/assignment-modifier profile rejection; no GNU behavior equality claim",
-      "expected_stderr_contains": "assignment modifier 'private' is outside the supported make profile",
-      "expected_stderr_ends_with_newline": true,
-      "diagnostic_reason": "Assert the syntax, runtime or explicit profile category with exact status, stdout and file effects; upstream diagnostic locations and wording differ.",
-      "expected_rejection": "assignment modifier 'private' is outside the supported make profile"
+      "expected_stderr_text": ""
     },
     {
       "id": "f31-make-export-audit-leading-export-form-feed",
@@ -9616,7 +9786,7 @@
       ],
       "oracle": false,
       "expected_status": 0,
-      "expected_stdout_text": "make 0.2.19\n",
+      "expected_stdout_text": "make 0.2.20\n",
       "expected_stderr_text": ""
     },
     {

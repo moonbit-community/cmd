@@ -12,6 +12,15 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-23
+
+- Development preserves decimal literal precision in `jq` and `jqlog`
+  comparisons, sorting, grouping and deduplication.
+- Development streams uncompressed `tar` listings beyond 64 MiB and supports
+  trailing lookahead without repetition in `grep -P`.
+- Development adds `.ONESHELL`, order-only prerequisites, global `override`
+  and `private` assignments and diagnostic functions to `make`.
+
 ## 2026-12-21
 
 - Development tooling queues Mooncakes releases, preserves every summary entry

@@ -2,6 +2,19 @@
   "schema": 2,
   "cases": [
     {
+      "id": "jq-large-integer-ordering",
+      "command": "jq",
+      "args": ["-c", "[.[0] == .[1], .[0] > .[1], sort, unique, (group_by(.) | length)]"],
+      "stdin_text": "[9007199254740993,9007199254740992]\n[-9007199254740993,-9007199254740992]\n",
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "expected_stdout_text": "[false,true,[9007199254740992,9007199254740993],[9007199254740992,9007199254740993],2]\n[false,false,[-9007199254740993,-9007199254740992],[-9007199254740993,-9007199254740992],2]\n",
+      "expected_stderr_text": ""
+    },
+    {
       "id": "phase3-jq-property",
       "command": "jq",
       "inputs": [
@@ -1044,7 +1057,7 @@
         "version"
       ],
       "source_version": "workspace cli/jq@0.2.17 metadata contract",
-      "expected_stdout_text": "jq 0.2.21\n",
+      "expected_stdout_text": "jq 0.2.22\n",
       "expected_stderr_text": ""
     },
     {
@@ -7041,7 +7054,7 @@
       },
       "normalizations": [],
       "expected_status": 0,
-      "expected_stdout_text": "jq 0.2.21\n",
+      "expected_stdout_text": "jq 0.2.22\n",
       "expected_stderr_text": "",
       "comparison": "contract",
       "oracle": false,

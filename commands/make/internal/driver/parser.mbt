@@ -13,7 +13,11 @@ fn active(stack : Array[Branch]) -> Bool {
 }
 
 ///|
-async fn Database::expand_text(self : Database, text : String) -> String {
+async fn Database::expand_text(
+  self : Database,
+  text : String,
+  location~ : (String, Int32)? = None,
+) -> String {
   expand(
     text,
     self.variables,
@@ -21,7 +25,7 @@ async fn Database::expand_text(self : Database, text : String) -> String {
     0,
     cwd=self.cwd,
     exported=self.exported,
-    state=self.expansion(),
+    state=self.expansion(location~),
   )
 }
 
@@ -30,9 +34,10 @@ async fn conditional_value(
   keyword : String,
   expression : String,
   database : Database,
+  location : (String, Int32)?,
 ) -> Bool {
   if keyword is ("ifdef" | "ifndef") {
-    let name = database.expand_text(expression)
+    let name = database.expand_text(expression, location~)
     // ifdef tests the stored value without expanding its contents.
     let defined = database.variables.get(name) is Some({ value, .. }) &&
       !value.is_empty()
@@ -44,8 +49,8 @@ async fn conditional_value(
   }
   let equal = match @syntax.split_rule_separator(inner, ',') {
     Some((left, right)) =>
-      database.expand_text(left.trim_end().to_owned()) ==
-      database.expand_text(right.trim_start().to_owned())
+      database.expand_text(left.trim_end().to_owned(), location~) ==
+      database.expand_text(right.trim_start().to_owned(), location~)
     None => false
   }
   if keyword == "ifeq" {
@@ -97,12 +102,14 @@ async fn parse_makefile(
       continue
     }
     let keyword = make_function_name(line)
+    let location = Some((source, line_number))
     if keyword is Some("ifeq" | "ifneq" | "ifdef" | "ifndef" as name) {
       let enabled = active(branches) &&
         conditional_value(
           name,
           line[name.length():].trim().to_owned(),
           database,
+          location,
         )
       branches.push(Then(enabled))
       continue
@@ -126,7 +133,10 @@ async fn parse_makefile(
     }
     current.clear()
     if keyword is Some("include" | "-include" | "sinclude" as directive) {
-      let expanded = database.expand_text(line[directive.length():].to_owned())
+      let expanded = database.expand_text(
+        line[directive.length():].to_owned(),
+        location~,
+      )
       for raw in @syntax.split_words(expanded) {
         let name = file_name(raw)
         match read_makefile(database.cwd, name, include_dirs) {
@@ -147,36 +157,26 @@ async fn parse_makefile(
       }
       continue
     }
-    let assignment = if export_directive(line) is Some((exporting, contents)) {
+    if parse_definition(line, source, line_number)
+      is Some({ name, operator, value, origin, exporting, private_binding, }) {
+      let name = database.expand_text(name, location~)
+      assign_resolved_variable(database, name, operator, value, origin)
+      if private_binding {
+        database.private_names.insert(name)
+      }
+      if exporting is Some(flag) {
+        mark_export(database, name, flag)
+      }
+      continue
+    }
+    if export_directive(line) is Some((exporting, contents)) {
       if contents.is_empty() {
         database.exported.all = exporting
         continue
       }
-      match export_assignment(contents, exporting) {
-        Some((name, operator, value, flag)) =>
-          Some((name, operator, value, Some(flag)))
-        None => {
-          let names = database.expand_text(contents)
-          for name in @syntax.split_words(names) {
-            mark_export(database, name, exporting)
-          }
-          continue
-        }
-      }
-    } else {
-      @syntax.parse_assignment(line).map(a => (a.0, a.1, a.2, None))
-    }
-    if assignment is Some((name, operator, value, exporting)) {
-      let name = database.expand_text(name)
-      assign_resolved_variable(
-        database,
-        name,
-        operator,
-        value,
-        Definition(source, line_number),
-      )
-      if exporting is Some(flag) {
-        mark_export(database, name, flag)
+      let names = database.expand_text(contents, location~)
+      for name in @syntax.split_words(names) {
+        mark_export(database, name, exporting)
       }
       continue
     }
@@ -184,6 +184,10 @@ async fn parse_makefile(
     let rule_line = @syntax.remove_comment(rule_line).trim_start().to_owned()
     guard @syntax.split_rule_separator(rule_line, ':')
       is Some((targets_text, deps_text)) else {
+      if rule_line.contains("$") &&
+        database.expand_text(rule_line, location~).trim().is_empty() {
+        continue
+      }
       if source == "<builtin>" {
         raise MakeError("*** missing separator.  Stop.")
       }
@@ -202,22 +206,17 @@ async fn parse_makefile(
     if targets_text.trim_end().has_suffix("&") {
       raise MakeError("grouped targets are outside the supported make profile")
     }
-    if @syntax.split_rule_separator(deps_text, '|') is Some(_) {
-      raise MakeError(
-        "order-only prerequisites are outside the supported make profile",
-      )
-    }
     let static_pattern = @syntax.split_rule_separator(deps_text, ':')
     let prerequisite_text = match static_pattern {
       Some((pattern, prerequisites)) if pattern.trim().contains("%") =>
         prerequisites
       _ => deps_text
     }
-    let targets = @syntax.split_words(database.expand_text(targets_text)).map(
-      file_name,
-    )
+    let targets = @syntax.split_words(
+      database.expand_text(targets_text, location~),
+    ).map(file_name)
     validate_rule_words(targets, [])
-    let dependency_text = database.expand_text(prerequisite_text)
+    let dependency_text = database.expand_text(prerequisite_text, location~)
     let dependencies = @syntax.split_words(dependency_text).map(file_name)
     validate_rule_words(targets, dependencies)
     if targets.is_empty() {
@@ -228,7 +227,7 @@ async fn parse_makefile(
       continue
     }
     if targets == [".PHONY"] {
-      for target in dependencies {
+      for target in split_dependencies(dependency_text).normal {
         match database.rules.get(target) {
           Some(rule) => rule.phony = true
           None =>

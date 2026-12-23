@@ -145,7 +145,13 @@ async fn tar(args : ArrayView[String]) -> Unit {
   if operation == Concatenate {
     let result = concatenate(path, parsed, record_size)
     operation.write_image(path, result, parsed, backup)
-    report_records(parsed, interval, result.length(), record_size, writing=true)
+    report_records(
+      parsed,
+      interval,
+      result.length().to_int64(),
+      record_size,
+      writing=true,
+    )
     return
   }
   let label = parsed.last_value("label")
@@ -349,7 +355,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     let old = if appending {
       let entries = []
       let body = archive_body(
-        archive_read.data(),
+        archive_read.bytes.unwrap(),
         entries?=if operation == Update { Some(entries) } else { None },
       )
       for entry in entries {
@@ -395,7 +401,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
       clamp?=if clamp || use_source { Some(source_times[:]) } else { None },
     )
     if appending {
-      @ustar.scan(image.bytes, _ => ())
+      ignore(@ustar.scan(Image(image.bytes), _ => ()))
     }
     let output = if members.fatal is Some(_) {
       image.bytes[:image.flushed_length]
@@ -413,7 +419,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     report_records(
       parsed,
       interval,
-      archive.length(),
+      archive.length().to_int64(),
       record_size,
       writing=true,
     )
@@ -506,20 +512,16 @@ async fn tar(args : ArrayView[String]) -> Unit {
     },
     false,
   )
-  let (selection, records) = archive_read.scan(
+  let (selection, records, size) = archive_read.scan(
     members,
+    list=operation == List,
+    count_bytes=parsed.contains("totals") || interval > 0,
     validate_tail=disk || editing,
     label_only=test_label,
     block_numbers~,
     omitted_dirs=parsed.contains("show-omitted-dirs"),
   )
-  report_records(
-    parsed,
-    interval,
-    archive_read.data().length(),
-    record_size,
-    writing=false,
-  )
+  report_records(parsed, interval, size, record_size, writing=false)
   if test_label {
     let volume = match records.get(0) {
       Some(Volume(v)) => {
@@ -661,7 +663,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     if operation == Compare && !output_name.is_empty() {
       if @archivefs.ExtractionPlan::new().add({
           name: output_name,
-          content: entry.content,
+          content: entry.content(),
         })
         is Some(target) &&
         !target.matches(root) {
@@ -671,7 +673,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
     }
     if operation == Extract {
       if parsed.contains("to-stdout") {
-        match entry.content {
+        match entry.content() {
           Regular(payload) => @stdio.stdout.write(payload)
           Directory | HardLink(_) | Special => ()
         }
@@ -692,7 +694,7 @@ async fn tar(args : ArrayView[String]) -> Unit {
         } else {
           None
         }
-        let bits = if permissions && entry.content is Regular(_) {
+        let bits = if permissions && entry.content() is Regular(_) {
           Some(entry.permissions())
         } else {
           None
@@ -743,7 +745,11 @@ async fn tar(args : ArrayView[String]) -> Unit {
     raise StatusOne
   }
   if operation == Delete {
-    let result = delete_members(archive_read.data(), records, record_size)
+    let result = delete_members(
+      archive_read.bytes.unwrap(),
+      records,
+      record_size,
+    )
     operation.write_image(path, result, parsed, backup)
   }
 }

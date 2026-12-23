@@ -17,12 +17,7 @@ test "corner: multiple variable bindings" {
 
 ///|
 test "corner: variable shadowing" {
-  debug_inspect(
-    test_query(". as $x | (20 as $x | $x)", "10"),
-    content=(
-      #|"Number(20)"
-    ),
-  )
+  assert_eq(coverage_eval(". as $x | (20 as $x | $x)", "10"), [20])
 }
 
 ///|

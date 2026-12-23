@@ -70,13 +70,13 @@ fn Parser::parse_index_or_slice(
 /// Parse optional integer for slice
 fn Parser::parse_slice_part(self : Parser) -> Int32? raise ParseError {
   match self.current() {
-    Some(TNumber(n)) => {
+    Some(TNumber(n, _)) => {
       self.advance()
       Some(n.to_int())
     }
     Some(TMinus) => {
       self.advance()
-      guard self.current() is Some(TNumber(n)) else {
+      guard self.current() is Some(TNumber(n, _)) else {
         raise InvalidSyntax("Expected number after minus")
       }
       self.advance()

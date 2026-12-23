@@ -143,6 +143,7 @@ fn Matcher::matches_record(
   ignore_case : Bool,
 ) -> Bool {
   match self {
+    Lookahead(_) => self.search(record, ignore_case)(0) is Some(_)
     Unicode(pattern, whole, word) =>
       pattern.find_span(@bytere.Utf8Record::new(record), whole~, word~)
       is Some(_)
@@ -172,34 +173,46 @@ priv struct MatchEmitter {
 }
 
 ///|
-fn MatchEmitter::new(
-  record : Record,
-  matcher : Matcher,
-  options : GrepOptions,
-) -> MatchEmitter {
-  let next : (Int32) -> (Int32, Int32)? = match matcher {
+fn Matcher::search(
+  self : Matcher,
+  data : BytesView,
+  ignore_case : Bool,
+) -> (Int32) -> (Int32, Int32)? {
+  match self {
+    Lookahead(body, suffix, positive~) => {
+      let candidate = body.search(data, ignore_case)
+      let assertion = suffix.search(data, ignore_case)
+      // Fixed-width candidates have monotone ends. Retain the next assertion
+      // hit across candidates so a failing suffix scans the record only once.
+      let mut next = assertion(0)
+      position => {
+        for start = position; start <= data.length(); {
+          guard candidate(start) is Some((left, right)) else { return None }
+          if next is Some((offset, _)) && offset < right {
+            next = assertion(right)
+          }
+          if (next is Some((offset, _)) && offset == right) == positive {
+            return Some((left, right))
+          }
+          continue left + 1
+        }
+        None
+      }
+    }
     Unicode(pattern, whole, word) => {
-      let input = @bytere.Utf8Record::new(record.data)
+      let input = @bytere.Utf8Record::new(data)
       start => pattern.find_span(input, start~, whole~, word~)
     }
     ManyFixed(set) => {
-      let line = if options.ignore_case {
-        folded_bytes(record.data)[:]
-      } else {
-        record.data
-      }
+      let line = if ignore_case { folded_bytes(data)[:] } else { data }
       position => set.find_span(line, start=position)
     }
     Fixed(patterns, whole, word) => {
-      let line = if options.ignore_case {
-        folded_bytes(record.data)[:]
-      } else {
-        record.data
-      }
+      let line = if ignore_case { folded_bytes(data)[:] } else { data }
       position => fixed_span(patterns, line, position, whole, word)
     }
     Regular(patterns, whole, word) => {
-      let searches = @bytere.search_bytes(patterns, record.data, whole~, word~)
+      let searches = @bytere.search_bytes(patterns, data, whole~, word~)
       position => {
         let mut best : (Int32, Int32)? = None
         for search in searches {
@@ -217,6 +230,15 @@ fn MatchEmitter::new(
       }
     }
   }
+}
+
+///|
+fn MatchEmitter::new(
+  record : Record,
+  matcher : Matcher,
+  options : GrepOptions,
+) -> MatchEmitter {
+  let next = matcher.search(record.data, options.ignore_case)
   let first = next(0)
   { record, next, hit: first, selected: first is Some(_), }
 }
@@ -347,7 +369,8 @@ async fn process_reader(
   let mut emitted_through = 0L
   let mut after = 0
   let mut binary_reported = false
-  let require_text = matcher is Unicode(_, _, _) && options.binary_mode != Text
+  let require_text = matcher is (Unicode(_) | Lookahead(Unicode(_), _, ..)) &&
+    options.binary_mode != Text
   async fn report_binary() {
     if !binary_reported && options.binary_mode == Report {
       @stream.flush_binary(stdout, spans)

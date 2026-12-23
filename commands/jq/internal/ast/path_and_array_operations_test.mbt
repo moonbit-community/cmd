@@ -52,11 +52,9 @@ test "getpath: retrieve value at path" {
 
 ///|
 test "setpath: set value at path" {
-  debug_inspect(
-    test_query("setpath([\"a\",\"b\"]; 99)", "{\"a\":{\"b\":1,\"c\":2}}"),
-    content=(
-      #|"Object({ \"a\": Object({ \"b\": Number(99), \"c\": Number(2) }) })"
-    ),
+  assert_eq(
+    coverage_eval("setpath([\"a\",\"b\"]; 99)", "{\"a\":{\"b\":1,\"c\":2}}"),
+    [{ "a": { "b": 99, "c": 2 } }],
   )
 }
 

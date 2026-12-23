@@ -10,7 +10,7 @@ fn reduce_tokens() -> Array[Token] {
     TAs,
     TVariable("x"),
     TLeftParen,
-    TNumber(0.0),
+    TNumber(0.0, "0"),
     TSemicolon,
     TDot,
     TRightParen,
@@ -26,7 +26,7 @@ fn foreach_tokens(with_extract : Bool) -> Array[Token] {
     TAs,
     TVariable("x"),
     TLeftParen,
-    TNumber(0.0),
+    TNumber(0.0, "0"),
     TSemicolon,
     TDot,
   ]

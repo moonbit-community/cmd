@@ -108,7 +108,7 @@ fn eval_rindex(
 fn indices_of_array(arr : ArrayView[Json], needle : Json) -> Array[Json] {
   let result : Array[Json] = []
   for i in 0..<arr.length() {
-    if arr[i] == needle {
+    if compare_json(arr[i], needle) == 0 {
       result.push(Json::number(i.to_double()))
     }
   }
@@ -118,7 +118,7 @@ fn indices_of_array(arr : ArrayView[Json], needle : Json) -> Array[Json] {
 ///|
 fn find_first_index(arr : ArrayView[Json], needle : Json) -> Int32? {
   for i in 0..<arr.length() {
-    if arr[i] == needle {
+    if compare_json(arr[i], needle) == 0 {
       return Some(i)
     }
   }
@@ -128,7 +128,7 @@ fn find_first_index(arr : ArrayView[Json], needle : Json) -> Int32? {
 ///|
 fn find_last_index(arr : ArrayView[Json], needle : Json) -> Int32? {
   for i in (arr.length() - 1)>=..0 {
-    if arr[i] == needle {
+    if compare_json(arr[i], needle) == 0 {
       return Some(i)
     }
   }

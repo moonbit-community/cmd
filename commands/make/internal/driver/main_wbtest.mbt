@@ -9,6 +9,7 @@ fn test_database(variables~ : Map[String, Variable] = {}) -> Database {
     rules: Map([]),
     default_target: None,
     secondary_expansion: false,
+    private_names: Set([]),
     invocation_level: 0,
     serial_children: false,
     warn_undefined: false,

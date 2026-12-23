@@ -31432,6 +31432,171 @@
       "oracle_profile": ""
     },
     {
+      "behavior_id": "case:jq-large-integer-ordering",
+      "command": "jq",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jq.json",
+      "case_id": "jq-large-integer-ordering",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:jqlog-large-integer-keys",
+      "command": "jqlog",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/jqlog.json",
+      "case_id": "jqlog-large-integer-keys",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-order-only-graph",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-order-only-graph",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-order-only-no-rebuild",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-order-only-no-rebuild",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-order-only-failure",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-order-only-failure",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-oneshell-dry-run",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-oneshell-dry-run",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-oneshell-last-status",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-oneshell-last-status",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-lazy-diagnostics",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-lazy-diagnostics",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-lookahead-offsets",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-lookahead-offsets",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-lookahead-negative",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-lookahead-negative",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-lookahead-miss",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-lookahead-miss",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-lookahead-count",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-lookahead-count",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:grep-perl-lookahead-overlap",
+      "command": "grep",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/grep.json",
+      "case_id": "grep-perl-lookahead-overlap",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-oneshell-continuation",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-oneshell-continuation",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:make-oneshell-recursive-flag",
+      "command": "make",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/make.json",
+      "case_id": "make-oneshell-recursive-flag",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "case:proof-jqlog-group-null-false-true",
       "command": "jqlog",
       "status": "supported",
@@ -40167,7 +40332,7 @@
     {
       "behavior_id": "case:f31-make-audit-boundary-unsupported-error-function",
       "command": "make",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/make.json",
       "case_id": "f31-make-audit-boundary-unsupported-error-function",
@@ -40200,7 +40365,7 @@
     {
       "behavior_id": "case:f31-make-audit-boundary-unsupported-oneshell",
       "command": "make",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/make.json",
       "case_id": "f31-make-audit-boundary-unsupported-oneshell",
@@ -40211,7 +40376,7 @@
     {
       "behavior_id": "case:f31-make-audit-boundary-unsupported-order-only",
       "command": "make",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/make.json",
       "case_id": "f31-make-audit-boundary-unsupported-order-only",
@@ -41396,7 +41561,7 @@
     {
       "behavior_id": "case:f31-make-export-audit-unsupported-modifier-override",
       "command": "make",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/make.json",
       "case_id": "f31-make-export-audit-unsupported-modifier-override",
@@ -41407,7 +41572,7 @@
     {
       "behavior_id": "case:f31-make-export-audit-unsupported-modifier-private",
       "command": "make",
-      "status": "boundary",
+      "status": "supported",
       "implementation": "json-case",
       "source": "tests/cases/make.json",
       "case_id": "f31-make-export-audit-unsupported-modifier-private",

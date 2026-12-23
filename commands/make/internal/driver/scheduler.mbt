@@ -2,6 +2,7 @@
 priv struct BuildNode {
   target : String
   rule : Rule?
+  dependencies : Dependencies
   needed_by : String?
 }
 
@@ -37,12 +38,11 @@ async fn plan_target(
   // -o marks the node finished without visiting its prerequisites. A
   // simultaneous -W still gives its parents a new timestamp for this node.
   let dependencies = match rule {
-    _ if old_files.contains(target) => []
-    Some(rule) => resolve_prerequisites(rule, database)
-    None => []
+    Some(rule) if !old_files.contains(target) =>
+      resolve_prerequisites(rule, database)
+    _ => { normal: [], order_only: [], }
   }
-  let rule = rule.map(rule => { ..rule, dependencies, })
-  for dependency in dependencies {
+  for dependency in dependencies.normal + dependencies.order_only {
     plan_target(
       dependency,
       database,
@@ -55,7 +55,7 @@ async fn plan_target(
   }
   visiting.remove(target)
   planned.insert(target)
-  order.push({ target, rule, needed_by, })
+  order.push({ target, rule, dependencies, needed_by, })
 }
 
 ///|
@@ -92,7 +92,7 @@ async fn execute_target(
   }
   let target_exists = target_virtual || (!rule.phony && @fs.exists(target_path))
   let newer_dependencies : Array[String] = []
-  for dependency in rule.dependencies {
+  for dependency in node.dependencies.normal {
     let dependency_path = path_in(settings.cwd, dependency)
     let dependency_virtual = settings.new_files.contains(dependency)
     if !target_exists ||
@@ -133,8 +133,21 @@ async fn execute_target(
     )
   }
   let touch = settings.touch && !settings.dry_run && !settings.question
-  if !touch || rule.recipes.any(r => r.is_recursive()) {
-    let prepared = prepare_recipes(rule, database, settings, newer_dependencies)
+  let recipes = if database.rules.contains(".ONESHELL") {
+    let first = rule.recipes[0]
+    [{ ..first, text: rule.recipes.map(r => r.text).join("\n"), }]
+  } else {
+    rule.recipes
+  }
+  if !touch || recipes.any(r => r.is_recursive()) {
+    let prepared = prepare_recipes(
+      rule,
+      recipes,
+      node.dependencies,
+      database,
+      settings,
+      newer_dependencies,
+    )
     for recipe in prepared.commands {
       if recipe.command.trim().is_empty() {
         continue
@@ -164,7 +177,7 @@ async fn execute_target(
     }
   }
   // A mixed recipe still needs the target update for its skipped lines.
-  if touch && !rule.phony && rule.recipes.any(r => !r.is_recursive()) {
+  if touch && !rule.phony && recipes.any(r => !r.is_recursive()) {
     if target_exists {
       raise MakeError("touching an existing target requires timestamp updates")
     }
@@ -204,10 +217,8 @@ async fn build_targets(
     for node in order {
       // Dependencies precede their users in order, and each target is spawned
       // once even when several recipes share it.
-      let dependencies = match node.rule {
-        Some(rule) => rule.dependencies.map(name => tasks[name])
-        None => []
-      }
+      let dependencies = (node.dependencies.normal +
+      node.dependencies.order_only).map(name => tasks[name])
       tasks[node.target] = group.spawn(() => {
         let mut updated = false
         for dependency in dependencies {
@@ -223,7 +234,9 @@ async fn build_targets(
             return Failed
           }
           let result = execute(node, database, settings) catch {
-            ExpansionFailure(_) | RecursiveDefinition(_, _, _) as error => {
+            ExpansionFailure(_)
+            | FatalExpansion(_)
+            | RecursiveDefinition(_, _, _) as error => {
               aborting = true
               raise error
             }

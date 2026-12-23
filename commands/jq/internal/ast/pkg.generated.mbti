@@ -275,6 +275,7 @@ pub(all) enum Literal {
   Null
   Bool(Bool)
   Number(Double)
+  Decimal(Double, String)
   String(String)
 }
 pub fn Literal::equal(Self, Self) -> Bool

@@ -5,6 +5,7 @@ import {
   "cli/core/archivefs",
   "cli/core/fswalk",
   "cli/core/time_zone",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/buffer",
 }
 
@@ -21,9 +22,9 @@ pub fn excluded(ArrayView[PathPattern], String) -> Bool
 
 pub fn finish(@buffer.Buffer, Int32) -> Bytes raise
 
-pub fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry] raise
+pub async fn read(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool) -> Array[Entry]
 
-pub fn scan(BytesView, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, pax? : PaxOptions, label_only? : Bool, names? : NameOptions, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Unit raise
+pub async fn scan(Source, ignore_zeros? : Bool, selection? : Selection, validate_tail? : Bool, pax? : PaxOptions, label_only? : Bool, names? : NameOptions, block_numbers? : Bool, omitted_dirs? : Bool, stop_before_name? : Int32, (Record) -> Unit) -> Int64
 
 pub fn unquote_name(Bytes) -> Bytes
 
@@ -46,12 +47,12 @@ pub struct Encoded {
 
 pub struct Entry {
   name : String
-  content : @archivefs.Content
-  header_block : Int32
-  first_block : Int32
-  end_block : Int32
+  header_block : Int64
+  first_block : Int64
+  end_block : Int64
   // private fields
 }
+pub fn Entry::content(Self) -> @archivefs.Content raise
 pub fn Entry::describe(Self, @time_zone.Zone, numeric_owner~ : Bool, full_time~ : Bool, source_mtime? : Int64, display_name~ : Bytes, quote_target~ : (BytesView) -> Bytes) -> Bytes raise
 pub fn Entry::modified(Self) -> (Int64, Int32) raise
 pub fn Entry::permissions(Self) -> Int32 raise
@@ -132,8 +133,8 @@ pub(all) enum Record {
   RemovedPrefix(String, hard_link~ : Bool)
   Selected(Entry, String)
   OmittedDirectory(String)
-  ZeroBlock(Int32)
-  EndOfFile(Int32)
+  ZeroBlock(Int64)
+  EndOfFile(Int64)
 }
 
 pub struct Selection {
@@ -142,6 +143,11 @@ pub struct Selection {
 pub fn Selection::matches_label(Self, String) -> Bool
 pub fn Selection::missing(Self) -> Array[MissingMember]
 pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, options~ : MatchOptions, same_order~ : Bool, rules~ : Array[PathPattern], start? : String, last_directory? : Int32) -> Self
+
+pub(all) enum Source {
+  Image(BytesView)
+  Listing(&@io.BinaryReader)
+}
 
 pub struct Transforms {
   // private fields
@@ -152,7 +158,7 @@ pub fn Transforms::stored(Self, Array[@archivefs.Member]) -> Array[@archivefs.Me
 
 pub(all) struct Volume {
   name : String
-  block : Int32
+  block : Int64
   mtime : Int64
   pax : Bool
 }

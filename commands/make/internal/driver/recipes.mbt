@@ -1,6 +1,7 @@
 ///|
 priv suberror ExpansionFailure {
   ExpansionFailure(String)
+  FatalExpansion(String)
   RecursiveDefinition(String, Int32, String)
 }
 
@@ -35,8 +36,33 @@ priv struct PreparedRecipes {
 }
 
 ///|
+// Only the first logical line controls recipe flags. An escaped newline
+// continues the same shell word, so a leading '-' there is ordinary data.
+fn shell_script(text : StringView) -> String {
+  let script = StringBuilder()
+  let mut continued = false
+  for index, line in text.split("\n") {
+    if index > 0 {
+      script.write_char('\n')
+    }
+    script.write_view(
+      if continued {
+        line
+      } else {
+        line.trim_start(chars=" \t@-+")
+      },
+    )
+    let backslashes = line.length() - line.trim_end(chars="\\").length()
+    continued = backslashes % 2 == 1
+  }
+  script.to_string()
+}
+
+///|
 async fn prepare_recipes(
   rule : Rule,
+  recipes : Array[Recipe],
+  dependencies : Dependencies,
   database : Database,
   settings : Settings,
   newer_dependencies : Array[String],
@@ -46,11 +72,12 @@ async fn prepare_recipes(
   let automatic = automatic_variables(
     rule.target,
     rule.stem,
-    rule.dependencies,
+    dependencies.normal,
+    order_only=dependencies.order_only,
     newer_dependencies~,
   )
   let commands : Array[PreparedRecipe] = []
-  for recipe in rule.recipes {
+  for recipe in recipes {
     let expanded = expand(
       recipe.text,
       database.variables,
@@ -79,7 +106,11 @@ async fn prepare_recipes(
       }
       start += 1
     }
-    let command = expanded[start:].to_owned()
+    let command = if database.rules.contains(".ONESHELL") {
+      shell_script(expanded[start:])
+    } else {
+      expanded[start:].to_owned()
+    }
     commands.push({ origin: recipe, command, silent, ignore_error, recursive, })
   }
   { commands, automatic, environment: None, }

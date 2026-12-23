@@ -71,10 +71,12 @@ pub fn Entry::describe(
     number(header[329:337]).to_string() +
     "," +
     number(header[337:345]).to_string()
-  } else if self.content is Regular(payload) {
-    payload.length().to_string()
   } else {
-    "0"
+    match self.data {
+      Skipped(size) => size.to_string()
+      Stored(Regular(payload)) => payload.length().to_string()
+      _ => "0"
+    }
   }
   let (seconds, nanos) = match source_mtime {
     Some(seconds) => (seconds, 0)

@@ -171,7 +171,7 @@
       "coverage": [
         "version"
       ],
-      "expected_stdout_text": "tar 0.1.31\n",
+      "expected_stdout_text": "tar 0.1.32\n",
       "expected_stderr_text": ""
     },
     {

@@ -48,18 +48,32 @@ fn checksum(header : BytesView) -> Int32 {
 ///|
 pub struct Entry {
   name : String
-  content : @archivefs.Content
-  header_block : Int32
-  first_block : Int32
-  end_block : Int32
+  priv data : Data
+  header_block : Int64
+  first_block : Int64
+  end_block : Int64
   priv header : BytesView
   priv attributes : Attributes
 }
 
 ///|
+priv enum Data {
+  Stored(@archivefs.Content)
+  Skipped(Int64)
+}
+
+///|
+pub fn Entry::content(self : Entry) -> @archivefs.Content raise {
+  guard self.data is Stored(content) else {
+    raise @archivefs.ArchiveError("member data was not retained: " + self.name)
+  }
+  content
+}
+
+///|
 pub(all) struct Volume {
   name : String
-  block : Int32
+  block : Int64
   mtime : Int64
   pax : Bool
 }
@@ -73,19 +87,19 @@ pub(all) enum Record {
   RemovedPrefix(String, hard_link~ : Bool)
   Selected(Entry, String)
   OmittedDirectory(String)
-  ZeroBlock(Int32)
-  EndOfFile(Int32)
+  ZeroBlock(Int64)
+  EndOfFile(Int64)
 }
 
 ///|
-pub fn read(
+pub async fn read(
   bytes : BytesView,
   ignore_zeros~ : Bool = false,
   selection? : Selection,
   validate_tail~ : Bool = true,
-) -> Array[Entry] raise {
+) -> Array[Entry] {
   let entries = []
-  scan(bytes, ignore_zeros~, selection?, validate_tail~, record => {
+  let _ = scan(Image(bytes), ignore_zeros~, selection?, validate_tail~, record => {
     if record is Selected(entry, _) {
       entries.push(entry)
     }
@@ -94,8 +108,55 @@ pub fn read(
 }
 
 ///|
-pub fn scan(
-  bytes : BytesView,
+pub(all) enum Source {
+  Image(BytesView)
+  Listing(&@io.BinaryReader)
+}
+
+///|
+async fn Source::take(
+  self : Source,
+  offset : Int64,
+  length : Int32,
+  message : String,
+) -> BytesView {
+  match self {
+    Image(bytes) => {
+      guard offset + length.to_int64() <= bytes.length().to_int64() else {
+        raise @archivefs.ArchiveError(message)
+      }
+      bytes[offset.to_int():offset.to_int() + length]
+    }
+    Listing(reader) => {
+      let bytes = reader.read_exactly(length) catch {
+        @io.ReaderError::UnexpectedEof => raise @archivefs.ArchiveError(message)
+        err => raise err
+      }
+      bytes[:]
+    }
+  }
+}
+
+///|
+async fn skip(
+  reader : &@io.BinaryReader,
+  size : Int64,
+  message : String,
+) -> Unit {
+  // One tar member may be larger than an Int32-sized read request.
+  for left = size; left > 0L; {
+    let n = left.min(1L << 30)
+    reader.drop_exactly(n.to_int()) catch {
+      @io.ReaderError::UnexpectedEof => raise @archivefs.ArchiveError(message)
+      err => raise err
+    }
+    continue left - n
+  }
+}
+
+///|
+pub async fn scan(
+  source : Source,
   ignore_zeros~ : Bool = false,
   selection? : Selection,
   validate_tail~ : Bool = true,
@@ -106,9 +167,10 @@ pub fn scan(
   omitted_dirs~ : Bool = false,
   stop_before_name? : Int32,
   emit : (Record) -> Unit,
-) -> Unit raise {
-  let mut offset = 0
+) -> Int64 {
+  let mut offset = 0L
   let mut count = 0
+  let mut metadata = @archivefs.MAX_BYTES
   let mut remaining = @archivefs.MAX_BYTES
   fn select(entry : Entry) -> Unit raise {
     guard names is Some(options) else {
@@ -125,13 +187,22 @@ pub fn scan(
     }
     emit(Selected(resolved, name))
   }
-  let mut first_block = 0
+  let mut first_block = 0L
+  let mut long_header = false
   let mut global = no_attributes
   let mut attributes = global
-  while bytes.length() - offset >= BLOCK {
-    let block = offset / BLOCK
-    let header = bytes[offset:offset + BLOCK]
-    offset += BLOCK
+  while true {
+    match source {
+      Image(bytes) => if offset == bytes.length().to_int64() { break }
+      Listing(reader) => if reader.peek() is None { break }
+    }
+    let block = offset / BLOCK.to_int64()
+    let header = source.take(offset, BLOCK, "missing end of ustar archive")
+    offset += BLOCK.to_int64()
+    metadata -= BLOCK
+    guard metadata >= 0 else {
+      raise @archivefs.ArchiveError("tar metadata exceeds archive limit")
+    }
     if header.iter().all(b => b == 0) {
       guard first_block == block else {
         raise @archivefs.ArchiveError("missing member after tar extension")
@@ -145,11 +216,11 @@ pub fn scan(
         attributes = global
         continue
       }
-      guard bytes.length() - offset >= BLOCK &&
-        bytes[offset:offset + BLOCK].iter().all(b => b == 0) else {
+      let second = source.take(offset, BLOCK, "invalid end of ustar archive")
+      guard second.iter().all(b => b == 0) else {
         raise @archivefs.ArchiveError("invalid end of ustar archive")
       }
-      return
+      return offset + BLOCK.to_int64()
     }
     guard number(header[148:156]) == checksum(header).to_int64() else {
       raise @archivefs.ArchiveError("ustar header checksum mismatch")
@@ -160,8 +231,11 @@ pub fn scan(
       raise @archivefs.ArchiveError("unsupported tar format")
     }
     let kind = header[156]
+    if block == first_block {
+      long_header = kind is (b'L' | b'K')
+    }
     if label_only && !(kind is (b'V' | b'g')) {
-      return
+      return offset
     }
     if kind == b'V' {
       guard first_block == block else {
@@ -176,7 +250,7 @@ pub fn scan(
       let mtime = if label_only { 0L } else { number(header[136:148]) }
       emit(Volume({ name, block, mtime, pax: false, }))
       if label_only || (!validate_tail && selection is Some(s) && s.complete) {
-        return
+        return offset
       }
       first_block = block + 1
       continue
@@ -205,17 +279,37 @@ pub fn scan(
     } else {
       number(header[124:136])
     }
-    guard size <= (bytes.length() - offset).to_int64() else {
-      raise @archivefs.ArchiveError("truncated ustar entry: " + name)
+    let padding = (BLOCK - (size % BLOCK.to_int64()).to_int()) % BLOCK
+    let truncated = "truncated ustar entry: " + name
+    guard size >= 0L &&
+      size <= 0x7fffffffffffffffL - offset - padding.to_int64() else {
+      raise @archivefs.ArchiveError(truncated)
     }
-    let length = size.to_int()
-    let padding = (BLOCK - length % BLOCK) % BLOCK
-    guard padding <= bytes.length() - offset - length else {
-      raise @archivefs.ArchiveError("truncated ustar padding")
-    }
-    let payload = bytes[offset:offset + length]
-    offset += length + padding
     if extension {
+      guard size <= metadata.to_int64() else {
+        raise @archivefs.ArchiveError("tar metadata exceeds archive limit")
+      }
+      metadata -= size.to_int()
+    }
+    let payload = match source {
+      Listing(reader) if !extension => {
+        skip(reader, size, truncated)
+        None
+      }
+      Image(bytes) if size > bytes.length().to_int64() - offset =>
+        raise @archivefs.ArchiveError(truncated)
+      _ => Some(source.take(offset, size.to_int(), truncated))
+    }
+    offset += size + padding.to_int64()
+    match source {
+      Listing(reader) =>
+        skip(reader, padding.to_int64(), "truncated ustar padding")
+      Image(bytes) if offset > bytes.length().to_int64() =>
+        raise @archivefs.ArchiveError("truncated ustar padding")
+      _ => ()
+    }
+    if extension {
+      let payload = payload.unwrap()
       match kind {
         b'L' => attributes = { ..attributes, path: Some(long_name(payload)), }
         b'K' => attributes = { ..attributes, link: Some(long_name(payload)), }
@@ -232,25 +326,31 @@ pub fn scan(
             global = { ..global, label: None, }
           }
           if label_only {
-            return
+            return offset
           }
           attributes = global
-          first_block = offset / BLOCK
+          first_block = offset / BLOCK.to_int64()
         }
       }
       continue
     }
-    let content : @archivefs.Content = match kind {
-      b'0' | b'\x00' => Regular(payload)
-      b'5' if length == 0 => Directory
-      b'1' if length == 0 =>
-        HardLink(
-          match attributes.link {
-            Some(target) => target
-            None => text(header, 157, 100)
-          },
+    let data : Data = match kind {
+      b'0' | b'\x00' =>
+        match payload {
+          Some(bytes) => Stored(Regular(bytes))
+          None => Skipped(size)
+        }
+      b'5' if size == 0L => Stored(Directory)
+      b'1' if size == 0L =>
+        Stored(
+          HardLink(
+            match attributes.link {
+              Some(target) => target
+              None => text(header, 157, 100)
+            },
+          ),
         )
-      b'2' | b'3' | b'4' | b'6' if length == 0 => Special
+      b'2' | b'3' | b'4' | b'6' if size == 0L => Stored(Special)
       _ => raise @archivefs.ArchiveError("unsupported ustar header: " + name)
     }
     guard count < @archivefs.MAX_ENTRIES else {
@@ -259,19 +359,19 @@ pub fn scan(
     count += 1
     let entry = {
       name,
-      content,
+      data,
       header,
       attributes,
       first_block,
-      end_block: offset / BLOCK,
-      header_block: if bytes[first_block * BLOCK + 156] is (b'L' | b'K') {
+      end_block: offset / BLOCK.to_int64(),
+      header_block: if long_header {
         first_block
       } else {
         block
       },
     }
     attributes = global
-    first_block = offset / BLOCK
+    first_block = offset / BLOCK.to_int64()
     match selection {
       Some(selected) if selected.complete => ()
       Some(selected) => {
@@ -280,7 +380,7 @@ pub fn scan(
         let matched = selected.select(entry.name)
         if selected.gathered != gathered {
           if stop_before_name == Some(selected.gathered) {
-            return
+            return offset
           }
           emit(ReadNames(selected.gathered))
         }
@@ -289,24 +389,21 @@ pub fn scan(
         }
         if matched {
           select(entry)
-        } else if omitted_dirs && content is Directory {
+        } else if omitted_dirs && data is Stored(Directory) {
           emit(OmittedDirectory(name))
         }
         if selected.complete && !validate_tail {
-          return
+          return offset
         }
       }
       None => select(entry)
     }
   }
-  if ignore_zeros &&
-    first_block * BLOCK == offset &&
-    offset > 0 &&
-    offset == bytes.length() {
+  if ignore_zeros && first_block == offset / BLOCK.to_int64() && offset > 0L {
     if block_numbers && !(selection is Some(s) && s.complete) {
-      emit(EndOfFile(offset / BLOCK))
+      emit(EndOfFile(first_block))
     }
-    return
+    return offset
   }
   raise @archivefs.ArchiveError("missing end of ustar archive")
 }

@@ -11,6 +11,9 @@ printf '%s\n' '{"name":"Moon"}' | moonx cli/jq -r '.name'
 # Print each array element as compact JSON
 moonx cli/jq -c '.items[]' input.json
 
+# Sort distinct IDs while preserving integers beyond binary64 precision
+printf '%s\n' '[9007199254740993,9007199254740992]' | moonx cli/jq -c 'unique'
+
 # Build a value from command-line arguments without reading input
 moonx cli/jq -nc --args '$ARGS.positional' a 'two words'
 ```
@@ -46,6 +49,7 @@ shell expansion from changing them. Each filter can emit zero or more results.
 - `-s` collects all input values in memory. Without slurping, earlier results
   can appear before a later parse error.
 - The [value-filter library](engine/README.md) implements a subset of jq.
-  Numeric comparisons can lose precision for integers at or above `2^53`.
+  Comparisons, sorting, grouping and deduplication preserve decimal literals
+  beyond `2^53`. Arithmetic still uses binary64.
 
 See the [compatibility guide](../../docs/compatibility.md#data-and-encoding).

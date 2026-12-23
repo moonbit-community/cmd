@@ -11,6 +11,9 @@ moonx cli/tar -czf files.tar.gz documents
 # List its members
 moonx cli/tar -tf files.tar.gz
 
+# List a large uncompressed archive from standard input
+moonx cli/tar -tf - < backup.tar
+
 # Print one member without extracting it to disk
 moonx cli/tar -xOf files.tar.gz documents/notes.txt
 
@@ -51,8 +54,10 @@ gzip, including when reading compressed standard input.
   uncompressed archive. Named inputs are checked for gzip automatically.
 - Disk extraction accepts regular files and directories with portable paths.
   Existing files are refused by default. Keep the destination tree stable
-  throughout extraction.
-- The buffered archive and total payload are each limited to 64 MiB, with at
-  most 65,535 members. A failed operation can leave earlier files in place.
+  throughout extraction. A failure can leave earlier files in place.
+- `-t` streams uncompressed files and stdin, skipping member data. Headers
+  and extension data have a combined 64 MiB budget. Other operations and
+  gzip listings limit the archive and total payload to 64 MiB each.
+  All modes accept up to 65,535 members.
 
 See the [compatibility guide](../../docs/compatibility.md#tar-archive-limits).

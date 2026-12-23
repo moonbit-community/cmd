@@ -487,7 +487,11 @@ Tar can preserve directory enumeration order or sort names by their encoded byte
 
 GNU tar and Info-ZIP zip/unzip provide the operation and byte references on Linux.
 Linux, macOS and Windows run the same Wasm command modules. The tar reader
-checks header sums, sizes, padding and termination. The standard gzip and ZIP
+checks header sums, sizes, padding and termination. Uncompressed listings
+read headers sequentially, skip member data in bounded chunks and track
+64-bit block positions. The reader retains selected metadata for output and
+keeps a 64 MiB budget for headers and extension bytes. Operations that need
+payloads or a second pass retain the bounded archive image. The standard gzip and ZIP
 codecs check compressed data and ZIP checksums within the 64 MiB budget.
 
 Tar creation starts from deterministic header values. The public file API

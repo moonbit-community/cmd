@@ -76,7 +76,8 @@ fn Parser::parse_metadata(self : Parser) -> Json raise ParseError {
 fn constant_metadata(expr : @ast.Expr, array_items~ : Bool = false) -> Bool {
   match expr {
     At(inner, _) => constant_metadata(inner, array_items~)
-    Literal(Number(number)) => number >= 0 && (number != 0 || 1.0 / number > 0)
+    Literal(Number(number) | Decimal(number, _)) =>
+      number >= 0 && (number != 0 || 1.0 / number > 0)
     Literal(_) => true
     ArrayConstruct(None) => true
     ArrayConstruct(Some(items)) => constant_metadata(items, array_items=true)

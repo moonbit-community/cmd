@@ -64,18 +64,12 @@ fn json_to_strings(parts : ArrayView[Json]) -> Array[String] {
 }
 
 ///|
-fn array_contains_all(
-  haystack : ArrayView[Json],
-  needles : ArrayView[Json],
-) -> Bool {
-  needles.iter().all(fn(needle) { haystack.contains(needle) })
-}
-
-///|
 fn json_contains(container : Json, item : Json) -> Bool {
   match (container, item) {
     (String(haystack), String(n)) => haystack.contains(n)
-    (Array(haystack), _) => haystack.contains(item)
+    (Array(haystack), Array(needles)) =>
+      needles.iter().all(needle => array_contains_compare(haystack, needle))
+    (Array(haystack), _) => array_contains_compare(haystack, item)
     (Object(haystack), String(key)) => haystack.contains(key)
     _ => false
   }
@@ -104,12 +98,6 @@ fn eval_inside(
   match eval_with_env(expr, input, env) {
     [] => Iter::singleton(Json::boolean(false))
     [container, ..] =>
-      match (input, container) {
-        (Array(needle_arr), Array(haystack)) =>
-          Iter::singleton(
-            Json::boolean(array_contains_all(haystack, needle_arr)),
-          )
-        _ => Iter::singleton(Json::boolean(json_contains(container, input)))
-      }
+      Iter::singleton(Json::boolean(json_contains(container, input)))
   }
 }

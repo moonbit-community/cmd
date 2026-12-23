@@ -17,22 +17,14 @@ test "corner: tojson converts to JSON string" {
 
 ///|
 test "corner: fromjson parses JSON string" {
-  debug_inspect(
-    test_query("fromjson", "\"{\\\"a\\\":1}\""),
-    content=(
-      #|"Object({ \"a\": Number(1) })"
-    ),
-  )
+  assert_eq(coverage_eval("fromjson", "\"{\\\"a\\\":1}\""), [{ "a": 1 }])
 }
 
 ///|
 test "corner: tojson then fromjson roundtrip" {
-  debug_inspect(
-    test_query("tojson | fromjson", "{\"a\":1,\"b\":[2,3]}"),
-    content=(
-      #|"Object({ \"a\": Number(1), \"b\": Array([Number(2), Number(3)]) })"
-    ),
-  )
+  assert_eq(coverage_eval("tojson | fromjson", "{\"a\":1,\"b\":[2,3]}"), [
+    { "a": 1, "b": [2, 3] },
+  ])
 }
 
 ///|

@@ -5,7 +5,7 @@ async test "secondary prerequisites use late variables nested automatic names an
     ".SECONDEXPANSION:\nLIST = first\nall_DEPS = leaf\nall: $$(LIST) $$($$@_DEPS) $$(shell printf extra)\nLIST = second\n",
     database, ".", 0,
   )
-  assert_eq(resolve_prerequisites(database.rules["all"], database), [
+  assert_eq(resolve_prerequisites(database.rules["all"], database).normal, [
     "second", "leaf", "extra",
   ])
   assert_eq(database.default_target, Some("all"))
@@ -31,7 +31,7 @@ async test "secondary automatic variables follow GNU make 4.4.1 dependency chain
     let database = test_database()
     parse_makefile(source, database, ".", 0)
     assert_eq(
-      resolve_prerequisites(database.rules["all"], database).join(" "),
+      resolve_prerequisites(database.rules["all"], database).normal.join(" "),
       expected,
     )
   }
@@ -44,10 +44,12 @@ async test "secondary expansion is enabled only for subsequent declarations" {
     "early: $$(NAME)\n.SECONDEXPANSION:\nlate: $$(NAME)\nNAME = leaf\n", database,
     ".", 0,
   )
-  assert_eq(resolve_prerequisites(database.rules["early"], database), [
+  assert_eq(resolve_prerequisites(database.rules["early"], database).normal, [
     "$(NAME)",
   ])
-  assert_eq(resolve_prerequisites(database.rules["late"], database), ["leaf"])
+  assert_eq(resolve_prerequisites(database.rules["late"], database).normal, [
+    "leaf",
+  ])
 }
 
 ///|
@@ -56,15 +58,29 @@ async test "secondary static and implicit pattern rules expose the actual stem" 
   parse_makefile(
     ".SECONDEXPANSION:\nfoo.o: %.o: $$*.c\n%.out: $$*.in\n", database, ".", 0,
   )
-  assert_eq(resolve_prerequisites(database.rules["foo.o"], database), ["foo.c"])
+  assert_eq(resolve_prerequisites(database.rules["foo.o"], database).normal, [
+    "foo.c",
+  ])
   let pattern = instantiate_pattern(database.rules["%.out"], "bar.out").unwrap()
-  assert_eq(resolve_prerequisites(pattern, database), ["bar.in"])
+  assert_eq(resolve_prerequisites(pattern, database).normal, ["bar.in"])
   parse_makefile("foo.obj: %.obj: %%.c\n%.bin: %%.c\n", database, ".", 0)
-  assert_eq(resolve_prerequisites(database.rules["foo.obj"], database), [
+  assert_eq(resolve_prerequisites(database.rules["foo.obj"], database).normal, [
     "foo%.c",
   ])
   let multiple = instantiate_pattern(database.rules["%.bin"], "foo.bin").unwrap()
-  assert_eq(resolve_prerequisites(multiple, database), ["foo%.c"])
+  assert_eq(resolve_prerequisites(multiple, database).normal, ["foo%.c"])
+}
+
+///|
+async test "secondary expansion splits order-only names and normal prerequisites take precedence" {
+  let database = test_database()
+  parse_makefile(
+    ".SECONDEXPANSION:\nall: a a|b c b\nall: $$(EXTRA)\nEXTRA = c | d\n", database,
+    "Makefile", 0,
+  )
+  let deps = resolve_prerequisites(database.rules["all"], database)
+  assert_eq(deps.normal, ["a", "a", "c"])
+  assert_eq(deps.order_only, ["b", "d"])
 }
 
 ///|

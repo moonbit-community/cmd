@@ -44,12 +44,14 @@ fn automatic_variables(
   stem : String?,
   dependencies : Array[String],
   newer_dependencies~ : Array[String] = [],
+  order_only~ : Array[String] = [],
 ) -> Map[String, String] {
   let automatic : Map[String, String] = {
     "@": target,
     "<": dependencies.get(0).unwrap_or(""),
     "^": distinct_words(dependencies).join(" "),
     "+": dependencies.join(" "),
+    "|": order_only.join(" "),
     "*": stem.unwrap_or(""),
     "?": distinct_words(newer_dependencies).join(" "),
     "%": "",
@@ -67,10 +69,45 @@ fn automatic_variables(
 }
 
 ///|
+priv struct Dependencies {
+  normal : Array[String]
+  order_only : Array[String]
+}
+
+///|
+fn split_dependencies(text : String) -> Dependencies {
+  let (normal, order_only) = @syntax.split_rule_separator(text, '|').unwrap_or(
+    (text, ""),
+  )
+  {
+    normal: @syntax.split_words(normal).map(file_name),
+    order_only: @syntax.split_words(order_only).map(file_name),
+  }
+}
+
+///|
+fn collect_dependencies(groups : Array[Dependencies?]) -> Dependencies {
+  let normal = []
+  let order_only = []
+  for group in groups {
+    if group is Some(group) {
+      normal.append(group.normal)
+      order_only.append(group.order_only)
+    }
+  }
+  // A normal prerequisite wins even if another declaration lists it after |.
+  if !order_only.is_empty() {
+    let seen = Set::from_array(normal)
+    order_only.retain(name => seen.insert_and_check(name))
+  }
+  { normal, order_only, }
+}
+
+///|
 async fn resolve_prerequisites(
   rule : Rule,
   database : Database,
-) -> Array[String] {
+) -> Dependencies {
   let groups = rule.groups
   // GNU make 4.4.1 prepends the recipe-bearing declaration to its dependency
   // chain. Concrete prerequisites are visible even before deferred entries.
@@ -78,43 +115,38 @@ async fn resolve_prerequisites(
     if group.secondary {
       None
     } else {
-      Some(@syntax.split_words(group.text).map(file_name))
+      Some(split_dependencies(group.text))
     }
   })
   for index, group in groups {
     if !group.secondary {
       continue
     }
-    let known : Array[String] = []
-    for words in expanded {
-      if words is Some(words) {
-        known.append(words)
-      }
-    }
+    let known = collect_dependencies(expanded)
     let stem = match group.stem {
       Some(_) => group.stem
       None => rule.stem
     }
     expanded[index] = Some(
-      @syntax.split_words(
+      split_dependencies(
         expand(
           group.text,
           database.variables,
-          automatic_variables(rule.target, stem, known),
+          automatic_variables(
+            rule.target,
+            stem,
+            known.normal,
+            order_only=known.order_only,
+          ),
           0,
           cwd=database.cwd,
           exported=database.exported,
           state=database.expansion(),
         ),
-      ).map(file_name),
+      ),
     )
   }
-  let result : Array[String] = []
-  for words in expanded {
-    if words is Some(words) {
-      result.append(words)
-    }
-  }
-  validate_rule_words([rule.target], result)
+  let result = collect_dependencies(expanded)
+  validate_rule_words([rule.target], result.normal + result.order_only)
   result
 }

@@ -59,6 +59,7 @@ priv struct GrepOptions {
 
 ///|
 priv enum Matcher {
+  Lookahead(Matcher, Matcher, positive~ : Bool)
   Unicode(@bytere.Utf8Pattern, Bool, Bool)
   Fixed(Array[Bytes], Bool, Bool)
   ManyFixed(@bytere.LiteralSet)
@@ -96,12 +97,24 @@ fn compile_matcher(
   options : GrepOptions,
   profile~ : @textwidth.Profile = CBytes,
 ) -> Matcher raise {
+  if options.syntax is Perl && patterns is [pattern] {
+    let (body, assertion) = perl_pattern(pattern)
+    let regular = { ..options, syntax: Extended, }
+    let matcher = compile_matcher([body], regular, profile~)
+    guard assertion is Some((suffix, positive)) else { return matcher }
+    let look = compile_matcher(
+      [suffix],
+      { ..regular, whole_line: false, word: false, },
+      profile~,
+    )
+    return Lookahead(matcher, look, positive~)
+  }
   if profile == Utf8 {
     return Unicode(
       @bytere.compile_utf8(
         patterns,
         fixed=options.syntax is FixedStrings,
-        extended=options.syntax is (Extended | Perl),
+        extended=options.syntax is Extended,
         ignore_case=options.ignore_case,
       ),
       options.whole_line,
@@ -130,7 +143,7 @@ fn compile_matcher(
     compiled.push(
       @bytere.compile(
         @bytere.argument(pattern),
-        extended=options.syntax is (Extended | Perl),
+        extended=options.syntax is Extended,
         grep_syntax=true,
         ignore_case=options.ignore_case,
       ).record_matcher(),
@@ -521,23 +534,12 @@ pub async fn run_main() -> Unit {
     }
     patterns.append(split_lines(text))
   }
-  if syntax is Perl {
-    if patterns.length() > 1 {
-      @stdio.stderr.text.write(
-        "grep: the -P option only supports a single pattern\n",
-      )
-      @env.exit(2)
-      return
-    }
-    if patterns is [pattern] {
-      patterns[0] = perl_pattern(pattern) catch {
-        GrepError(message) => {
-          @stdio.stderr.text.write("grep: \{message}\n")
-          @env.exit(2)
-          return
-        }
-      }
-    }
+  if syntax is Perl && patterns.length() > 1 {
+    @stdio.stderr.text.write(
+      "grep: the -P option only supports a single pattern\n",
+    )
+    @env.exit(2)
+    return
   }
   let impossible = if patterns.is_empty() {
     !options.invert
@@ -555,6 +557,11 @@ pub async fn run_main() -> Unit {
     @stdio.stderr.text.write(message)
   }
   let matcher = compile_matcher(patterns, options, profile=@textwidth.current()) catch {
+    GrepError(message) => {
+      @stdio.stderr.text.write("grep: \{message}\n")
+      @env.exit(2)
+      return
+    }
     @bytere.PatternError("Invalid collation character") => {
       @stdio.stderr.text.write("grep: Invalid collation character\n")
       @env.exit(2)

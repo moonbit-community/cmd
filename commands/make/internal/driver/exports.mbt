@@ -75,11 +75,6 @@ fn export_directive(line : String) -> (Bool, String)? {
       !(rest[0] is (' ' | '\t' | '\r' | '\n' | '\u000b' | '\u000c')) {
       continue
     }
-    // GNU tries the complete variable definition before treating its first
-    // token as a modifier. Nonblank whitespace may belong to that name.
-    if @syntax.parse_assignment(line) is Some(_) {
-      return None
-    }
     return Some((exporting, @syntax.trim_make_space_start(rest.to_owned())))
   }
   None
@@ -100,38 +95,53 @@ fn mark_export(database : Database, name : String, exporting : Bool) -> Unit {
 }
 
 ///|
-fn export_assignment(
-  source : String,
-  exporting : Bool,
-) -> (String, String, String, Bool)? raise MakeError {
-  let mut source = source
-  let mut exporting = exporting
-  let mut unsupported = None
+fn Database::target_scope(self : Database) -> Database {
+  // Global private bindings remain visible while reading makefiles and in -p.
+  if self.private_names.is_empty() {
+    return self
+  }
+  let variables = self.variables.copy()
+  for name in self.private_names {
+    variables.remove(name)
+  }
+  { ..self, variables, }
+}
+
+///|
+priv struct Assignment {
+  name : String
+  operator : String
+  value : String
+  origin : Origin
+  exporting : Bool?
+  private_binding : Bool
+}
+
+///|
+fn parse_definition(text : String, file : String, line : Int32) -> Assignment? {
+  let mut source = text
+  let mut exporting = None
+  let mut origin = Definition(file, line)
+  let mut private_binding = false
   for ;; {
-    if export_directive(source) is Some((next, remaining)) {
-      exporting = next
+    // An assignment to a variable named "export" or "override" takes precedence.
+    if @syntax.parse_assignment(source) is Some((name, operator, value)) {
+      return Some({ name, operator, value, origin, exporting, private_binding, })
+    } else if export_directive(source) is Some((next, remaining)) {
+      exporting = Some(next)
       source = remaining
-      continue
-    }
-    if make_function_name(source) is Some("override" | "private" as modifier) &&
-      !(@syntax.parse_assignment(source) is Some((name, _, _)) &&
-      name == modifier) {
-      unsupported = Some(modifier)
+    } else if make_function_name(source)
+      is Some("override" | "private" as modifier) {
+      if modifier == "override" {
+        origin = Override(file, line)
+      } else {
+        private_binding = true
+      }
       source = @syntax.trim_make_space_start(
         source[modifier.length():].to_owned(),
       )
-      continue
-    }
-    return match @syntax.parse_assignment(source) {
-      Some((name, operator, value)) => {
-        if unsupported is Some(modifier) {
-          raise MakeError(
-            "assignment modifier '\{modifier}' is outside the supported make profile",
-          )
-        }
-        Some((name, operator, value, exporting))
-      }
-      None => None
+    } else {
+      return None
     }
   }
 }
