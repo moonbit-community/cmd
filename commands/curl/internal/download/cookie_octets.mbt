@@ -18,7 +18,7 @@ fn cookie_file_lines(text : String) -> (Array[String], Bool) {
     let start = position
     let limit = (start + 127).min(text.length())
     while position < limit {
-      let character = text.code_unit_at(position)
+      let character = text[position]
       position += 1
       if character == '\n' {
         break

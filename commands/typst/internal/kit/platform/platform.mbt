@@ -181,7 +181,7 @@ pub fn file_name(path : String) -> String? {
 pub fn join(lhs : String, rhs : String) -> String {
   if is_absolute(rhs) || lhs == "" {
     rhs
-  } else if is_separator(lhs.code_unit_at(lhs.length() - 1).to_int()) {
+  } else if is_separator(lhs[lhs.length() - 1].to_int()) {
     lhs + rhs
   } else {
     lhs + separator() + rhs
@@ -198,12 +198,10 @@ pub fn is_absolute(path : String) -> Bool {
     return false
   }
   if path.length() >= 3 {
-    let c = path.code_unit_at(0).to_int()
+    let c = path[0].to_int()
     let is_letter = (c >= 'a'.to_int() && c <= 'z'.to_int()) ||
       (c >= 'A'.to_int() && c <= 'Z'.to_int())
-    if is_letter &&
-      path.code_unit_at(1) == ':' &&
-      is_separator(path.code_unit_at(2).to_int()) {
+    if is_letter && path[1] == ':' && is_separator(path[2].to_int()) {
       return true
     }
   }
@@ -229,7 +227,7 @@ fn is_separator(c : Int32) -> Bool {
 ///|
 fn last_separator(path : String) -> Int32? {
   for i = path.length() - 1; i >= 0; i = i - 1 {
-    if is_separator(path.code_unit_at(i).to_int()) {
+    if is_separator(path[i].to_int()) {
       return Some(i)
     }
   }
@@ -239,7 +237,7 @@ fn last_separator(path : String) -> Int32? {
 ///|
 fn trim_trailing_separators(path : String) -> String {
   let mut end = path.length()
-  while end > 1 && is_separator(path.code_unit_at(end - 1).to_int()) {
+  while end > 1 && is_separator(path[end - 1].to_int()) {
     end -= 1
   }
   path[:end].to_owned()

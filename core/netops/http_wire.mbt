@@ -211,7 +211,7 @@ async fn HttpWire::response(
       .to_owned()
     guard status.length() >= 12 &&
       (status.has_prefix("HTTP/1.1 ") || status.has_prefix("HTTP/1.0 ")) &&
-      (status.length() == 12 || status.code_unit_at(12) == ' ') else {
+      (status.length() == 12 || status[12] == ' ') else {
       raise transfer_error(ReceiveFailure, "invalid HTTP response status line")
     }
     let code = wire_content_length(status[9:12]).to_int()

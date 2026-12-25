@@ -89,7 +89,7 @@ fn config_number(name : String, value : String) -> Int32 raise UsageError {
   }
   let mut number = 0L
   while position < value.length() {
-    let digit = value.code_unit_at(position).to_int() - 48
+    let digit = value[position].to_int() - 48
     if digit < 0 || digit > 9 {
       break
     }

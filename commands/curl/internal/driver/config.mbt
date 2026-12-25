@@ -34,7 +34,7 @@ fn config_arguments(text : String) -> Array[String] raise {
     let dashed = line.has_prefix("-")
     let mut end = 0
     while end < line.length() {
-      let character = line.code_unit_at(end)
+      let character = line[end]
       if character == ' ' ||
         character == '\t' ||
         (!dashed && (character == '=' || character == ':')) {
@@ -46,7 +46,7 @@ fn config_arguments(text : String) -> Array[String] raise {
     args.push(if dashed { name } else { "--" + name })
     let mut start = end
     while start < line.length() {
-      let character = line.code_unit_at(start)
+      let character = line[start]
       if character == ' ' ||
         character == '\t' ||
         (!dashed && (character == '=' || character == ':')) {
@@ -55,7 +55,7 @@ fn config_arguments(text : String) -> Array[String] raise {
         break
       }
     }
-    if start < line.length() && line.code_unit_at(start) == '"' {
+    if start < line.length() && line[start] == '"' {
       let value = StringBuilder()
       let mut escaped = false
       for character in line[start + 1:] {
@@ -83,7 +83,7 @@ fn config_arguments(text : String) -> Array[String] raise {
       let mut end = start
       while end < line.length() &&
             ![' ', '\t', '\r', '\n', '\u000b', '\u000c'].contains(
-              line.code_unit_at(end).to_int().to_char().unwrap(),
+              line[end].to_int().to_char().unwrap(),
             ) {
         end += 1
       }
