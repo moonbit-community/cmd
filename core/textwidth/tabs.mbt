@@ -4,9 +4,9 @@ pub(all) suberror TabError {
 }
 
 ///|
-pub struct TabStops {
-  priv columns : Array[Int64]
-  priv tail : TabTail
+struct TabStops {
+  columns : Array[Int64]
+  tail : TabTail
 }
 
 ///|

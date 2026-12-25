@@ -1,12 +1,12 @@
 ///|
 /// A minimal streaming JSON writer that produces byte-identical output to
 /// `serde_json`'s compact and pretty (two space indent) formatters.
-pub struct JsonWriter {
-  priv out : @termcolor.ByteVec
-  priv pretty : Bool
-  priv mut current_indent : Int32
-  priv mut has_value : Bool
-  priv firsts : Array[Bool]
+struct JsonWriter {
+  out : @termcolor.ByteVec
+  pretty : Bool
+  mut current_indent : Int32
+  mut has_value : Bool
+  firsts : Array[Bool]
 }
 
 ///|

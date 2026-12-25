@@ -1,10 +1,10 @@
 ///|
 /// POSIX grep grammar compiled with scalar predicates and original byte offsets.
-pub struct Utf8Pattern {
-  priv program : Array[Instruction]
-  priv sets : Array[ScalarSet]
-  priv entry : Int32?
-  priv references : Array[ReferenceProgram]
+struct Utf8Pattern {
+  program : Array[Instruction]
+  sets : Array[ScalarSet]
+  entry : Int32?
+  references : Array[ReferenceProgram]
 }
 
 ///|
@@ -62,10 +62,10 @@ fn compile_scalars(
 }
 
 ///|
-pub struct Utf8Record {
-  priv chars : Array[Char?]
-  priv offsets : Array[Int32]
-  priv words : Array[Bool]
+struct Utf8Record {
+  chars : Array[Char?]
+  offsets : Array[Int32]
+  words : Array[Bool]
 }
 
 ///|

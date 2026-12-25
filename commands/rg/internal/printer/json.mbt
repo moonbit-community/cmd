@@ -28,11 +28,11 @@ pub fn JsonPrinter::new(
 ///
 /// The message types are `begin`, `end`, `match` and `context`, in the
 /// exact format emitted by ripgrep's `--json` flag.
-pub struct JsonPrinter {
-  priv config : JsonConfig
-  priv wtr : CounterWriter
-  priv matches : Array[@matcher.Match]
-  priv msg : @termcolor.ByteVec
+struct JsonPrinter {
+  config : JsonConfig
+  wtr : CounterWriter
+  matches : Array[@matcher.Match]
+  msg : @termcolor.ByteVec
 }
 
 ///|
@@ -94,15 +94,15 @@ pub fn JsonPrinter::get_mut(self : JsonPrinter) -> &@termcolor.WriteColor {
 ///|
 /// An implementation of `Sink` associated with a matcher and an optional
 /// file path for the JSON printer.
-pub struct JsonSink {
-  priv matcher : &@matcher.Matcher
-  priv replacer : Replacer
-  priv json : JsonPrinter
-  priv path : String?
-  priv mut start_time : Int64
-  priv mut match_count : Int64
-  priv mut begin_printed : Bool
-  priv stats : Stats
+struct JsonSink {
+  matcher : &@matcher.Matcher
+  replacer : Replacer
+  json : JsonPrinter
+  path : String?
+  mut start_time : Int64
+  mut match_count : Int64
+  mut begin_printed : Bool
+  stats : Stats
 }
 
 ///|

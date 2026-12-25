@@ -166,16 +166,16 @@ fn color_from_str_numeric(s : String) -> Color raise ParseColorError {
 /// The default specification has no colors or styles set, but has `reset`
 /// enabled, which means a reset escape is emitted before applying it.
 #derive(Eq, Debug)
-pub struct ColorSpec {
-  priv mut fg_color : Color?
-  priv mut bg_color : Color?
-  priv mut bold : Bool
-  priv mut intense : Bool
-  priv mut underline : Bool
-  priv mut dimmed : Bool
-  priv mut italic : Bool
-  priv mut reset : Bool
-  priv mut strikethrough : Bool
+struct ColorSpec {
+  mut fg_color : Color?
+  mut bg_color : Color?
+  mut bold : Bool
+  mut intense : Bool
+  mut underline : Bool
+  mut dimmed : Bool
+  mut italic : Bool
+  mut reset : Bool
+  mut strikethrough : Bool
 }
 
 ///|

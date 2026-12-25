@@ -31,10 +31,10 @@ priv enum Matcher {
 }
 
 ///|
-pub struct PathPattern {
-  priv matcher : Matcher
-  priv recursive : Bool
-  priv anchored : Bool
+struct PathPattern {
+  matcher : Matcher
+  recursive : Bool
+  anchored : Bool
 }
 
 ///|

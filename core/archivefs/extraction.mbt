@@ -19,18 +19,18 @@ priv enum Target {
 }
 
 ///|
-pub struct ExtractionPlan {
-  priv destinations : Map[String, Target]
-  priv roots : Map[String, Map[String, Target]]
-  priv skip_existing : Bool
-  priv junk_paths : Bool
+struct ExtractionPlan {
+  destinations : Map[String, Target]
+  roots : Map[String, Map[String, Target]]
+  skip_existing : Bool
+  junk_paths : Bool
 }
 
 ///|
-pub struct ExtractionTarget {
-  priv directories : ArrayView[String]
-  priv file : (String, BytesView)?
-  priv skip_existing : Bool
+struct ExtractionTarget {
+  directories : ArrayView[String]
+  file : (String, BytesView)?
+  skip_existing : Bool
 }
 
 ///|

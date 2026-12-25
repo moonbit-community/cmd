@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/regex/automata"
 
 import {
@@ -25,9 +25,7 @@ pub suberror BuildError {
 }
 
 // Types and methods
-pub struct LazyDfa {
-  // private fields
-}
+type LazyDfa
 pub fn LazyDfa::find_fwd(Self, FixedArray[Byte], Int32, Int32, Int32, Int32, Bool, Bool, pre? : Prefilter) -> Int32
 pub fn LazyDfa::find_rev(Self, FixedArray[Byte], Int32, Int32, Int32, Int32, Bool, Bool) -> Int32
 pub fn LazyDfa::new(Nfa, match_all? : Bool, state_limit? : Int32) -> Self
@@ -81,9 +79,7 @@ pub fn Prefilter::find_start(Self, FixedArray[Byte], Int32, Int32) -> Int32
 pub fn Prefilter::is_fast(Self) -> Bool
 pub fn Prefilter::new(Array[Bytes]) -> Self?
 
-pub struct RecordBoolean {
-  // private fields
-}
+type RecordBoolean
 pub fn RecordBoolean::count_lines(Self, FixedArray[Byte], Int32, Int32, Byte, pre? : Prefilter) -> Int64
 pub fn RecordBoolean::count_long_lines(Self, FixedArray[Byte], Int32, Int32, Byte, pre? : Prefilter) -> Int64
 pub fn RecordBoolean::search_long_half(Self, FixedArray[Byte], Int32, Int32) -> Int32

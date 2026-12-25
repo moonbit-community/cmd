@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/cli"
 
 import {
@@ -57,9 +57,7 @@ pub suberror PatternsError {
 pub impl Show for PatternsError
 
 // Types and methods
-pub struct CommandReader {
-  // private fields
-}
+type CommandReader
 pub async fn CommandReader::close(Self) -> Unit nocancel
 pub async fn CommandReader::new(String, Array[String], stdin_path? : String) -> Self
 pub async fn CommandReader::read(Self, FixedArray[Byte], Int32, Int32) -> Int32

@@ -25,8 +25,8 @@ pub(all) enum OverrideGlob {
 ///|
 /// Manages a set of overrides provided explicitly by the end user.
 #derive(Debug)
-pub struct Override {
-  priv gi : Gitignore
+struct Override {
+  gi : Gitignore
 }
 
 ///|
@@ -85,8 +85,8 @@ pub fn Override::matched(
 
 ///|
 /// Builds a matcher for a set of glob overrides.
-pub struct OverrideBuilder {
-  priv builder : GitignoreBuilder
+struct OverrideBuilder {
+  builder : GitignoreBuilder
 }
 
 ///|

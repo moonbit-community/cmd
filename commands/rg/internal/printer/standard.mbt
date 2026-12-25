@@ -35,10 +35,10 @@ fn zero_clock() -> Int64 {
 ///|
 /// The standard printer, which implements grep-like formatting, including
 /// color support.
-pub struct Standard {
-  priv config : StandardConfig
-  priv wtr : CounterWriter
-  priv matches : Array[@matcher.Match]
+struct Standard {
+  config : StandardConfig
+  wtr : CounterWriter
+  matches : Array[@matcher.Match]
 }
 
 ///|
@@ -133,19 +133,19 @@ pub fn Standard::get_mut(self : Standard) -> &@termcolor.WriteColor {
 ///|
 /// An implementation of `Sink` associated with a matcher and an optional
 /// file path for the standard printer.
-pub struct StandardSink {
-  priv matcher : &@matcher.Matcher
-  priv standard : Standard
-  priv replacer : Replacer
-  priv interpolator : Interpolator
-  priv path : PrinterPath?
-  priv mut start_time : Int64
-  priv mut match_count : Int64
-  priv mut binary_byte_offset : Int64?
-  priv stats : Stats?
-  priv needs_match_granularity : Bool
+struct StandardSink {
+  matcher : &@matcher.Matcher
+  standard : Standard
+  replacer : Replacer
+  interpolator : Interpolator
+  path : PrinterPath?
+  mut start_time : Int64
+  mut match_count : Int64
+  mut binary_byte_offset : Int64?
+  stats : Stats?
+  needs_match_granularity : Bool
   /// The implementation object, reused for every line printed.
-  priv mut cache : StandardImpl?
+  mut cache : StandardImpl?
 }
 
 ///|

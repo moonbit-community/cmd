@@ -104,11 +104,11 @@ priv enum Token {
 ///
 /// It cannot be used directly to match file paths, but it can be converted
 /// to a regular expression string or a matcher.
-pub struct Glob {
-  priv glob : String
-  priv re : String
-  priv opts : GlobOptions
-  priv tokens : Array[Token]
+struct Glob {
+  glob : String
+  re : String
+  opts : GlobOptions
+  tokens : Array[Token]
 }
 
 ///|
@@ -134,11 +134,11 @@ pub impl Debug for Glob with fn to_repr(self) {
 
 ///|
 /// A matcher for a single pattern.
-pub struct GlobMatcher {
+struct GlobMatcher {
   /// The underlying pattern.
-  priv pat : Glob
+  pat : Glob
   /// The pattern, as a compiled regex.
-  priv re : @regex.Regex
+  re : @regex.Regex
 }
 
 ///|
@@ -173,11 +173,11 @@ pub impl Debug for GlobMatcher with fn to_repr(self) {
 /// This builder enables configuring the match semantics of a pattern. For
 /// example, one can make matching case insensitive.
 #derive(Debug)
-pub struct GlobBuilder {
+struct GlobBuilder {
   /// The glob pattern to compile.
-  priv glob : String
+  glob : String
   /// Options for the pattern.
-  priv mut opts : GlobOptions
+  mut opts : GlobOptions
 }
 
 ///|

@@ -1,10 +1,10 @@
 ///|
-pub struct Separator {
-  priv members : FixedArray[Bool]
-  priv wide : Set[Char]
-  priv profile : @textwidth.Profile
-  priv preserve_empty : Bool
-  priv limit : Int32
+struct Separator {
+  members : FixedArray[Bool]
+  wide : Set[Char]
+  profile : @textwidth.Profile
+  preserve_empty : Bool
+  limit : Int32
 }
 
 ///|

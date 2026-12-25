@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/find/internal/expression"
 
 import {
@@ -162,9 +162,7 @@ pub(all) struct Parser {
 pub fn Parser::implicit_print(Self) -> Bool
 pub async fn Parser::parse(Self, trace? : Diagnostics?) -> Expression
 
-pub struct Predicate {
-  // private fields
-}
+type Predicate
 pub fn Predicate::record(Self, Bool) -> Unit
 
 pub(all) enum PrintStyle {

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/globset"
 
 import {
@@ -19,9 +19,7 @@ pub fn GlobError::to_string(Self) -> String
 pub impl Show for GlobError
 
 // Types and methods
-pub struct Candidate {
-  // private fields
-}
+type Candidate
 pub fn Candidate::from_bytes(Bytes) -> Self
 pub fn Candidate::new(String) -> Self
 pub impl @debug.Debug for Candidate
@@ -40,9 +38,7 @@ pub(all) enum ErrorKind {
 pub fn ErrorKind::to_string(Self) -> String
 pub impl Show for ErrorKind
 
-pub struct Glob {
-  // private fields
-}
+type Glob
 pub fn Glob::compile_matcher(Self) -> GlobMatcher
 pub fn Glob::glob(Self) -> String
 pub fn Glob::new(String) -> Self raise GlobError
@@ -53,9 +49,7 @@ pub impl Show for Glob
 pub impl @debug.Debug for Glob
 
 #derive(@debug.Debug)
-pub struct GlobBuilder {
-  // private fields
-}
+type GlobBuilder
 pub fn GlobBuilder::allow_unclosed_class(Self, Bool) -> Self
 pub fn GlobBuilder::backslash_escape(Self, Bool) -> Self
 pub fn GlobBuilder::build(Self) -> Glob raise GlobError
@@ -63,16 +57,12 @@ pub fn GlobBuilder::case_insensitive(Self, Bool) -> Self
 pub fn GlobBuilder::literal_separator(Self, Bool) -> Self
 pub fn GlobBuilder::new(String) -> Self
 
-pub struct GlobMatcher {
-  // private fields
-}
+type GlobMatcher
 pub fn GlobMatcher::glob(Self) -> Glob
 pub fn GlobMatcher::is_match(Self, String) -> Bool
 pub impl @debug.Debug for GlobMatcher
 
-pub struct GlobSet {
-  // private fields
-}
+type GlobSet
 pub fn GlobSet::empty() -> Self
 pub fn GlobSet::is_empty(Self) -> Bool
 pub fn GlobSet::is_match(Self, String) -> Bool
@@ -86,9 +76,7 @@ pub fn GlobSet::new(ArrayView[Glob]) -> Self raise GlobError
 pub impl Default for GlobSet
 
 #derive(@debug.Debug)
-pub struct GlobSetBuilder {
-  // private fields
-}
+type GlobSetBuilder
 pub fn GlobSetBuilder::add(Self, Glob) -> Self
 pub fn GlobSetBuilder::build(Self) -> GlobSet raise GlobError
 pub fn GlobSetBuilder::new() -> Self

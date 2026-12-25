@@ -1,5 +1,5 @@
 ///|
-struct StoredCookie {
+priv struct StoredCookie {
   name : String
   value : String
   domain : String
@@ -20,9 +20,9 @@ fn StoredCookie::expired(self : StoredCookie, now : Int64) -> Bool {
 
 ///|
 /// A cookie store shared by transfers. Persistence uses the Netscape jar format.
-pub struct CookieJar {
-  priv mut entries : Array[StoredCookie]
-  priv domains : CookieDomains
+struct CookieJar {
+  mut entries : Array[StoredCookie]
+  domains : CookieDomains
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/typst/internal/kit/platform"
 
 import {
@@ -126,9 +126,7 @@ pub(all) enum Os {
   Windows
 }
 
-pub struct RangedFile {
-  // private fields
-}
+type RangedFile
 pub fn RangedFile::close(Self) -> Unit
 pub fn RangedFile::open(String) -> Self raise IoError
 pub fn RangedFile::read(Self, Int64, Int32) -> Bytes raise IoError

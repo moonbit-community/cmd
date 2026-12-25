@@ -49,8 +49,8 @@ pub(all) struct FileTimes {
 }
 
 ///|
-pub struct File {
-  priv inner : @fs.File
+struct File {
+  inner : @fs.File
 }
 
 ///|

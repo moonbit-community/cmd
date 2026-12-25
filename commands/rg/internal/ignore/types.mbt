@@ -42,9 +42,9 @@ pub fn TypesGlob::file_type_def(self : TypesGlob) -> FileTypeDef? {
 /// matcher. File type definitions are also reported when its responsible
 /// for a match.
 #derive(Debug, Eq)
-pub struct FileTypeDef {
-  priv name : String
-  priv globs : Array[String]
+struct FileTypeDef {
+  name : String
+  globs : Array[String]
 }
 
 ///|
@@ -101,22 +101,22 @@ fn[T] Selection::inner(self : Selection[T]) -> T {
 
 ///|
 /// Types is a file type matcher.
-pub struct Types {
+struct Types {
   /// All of the file type definitions, sorted lexicographically by name.
-  priv defs : Array[FileTypeDef]
+  defs : Array[FileTypeDef]
   /// All of the selections made by the user.
-  priv selections : Array[Selection[FileTypeDef]]
+  selections : Array[Selection[FileTypeDef]]
   /// Whether there is at least one Selection::Select in our selections.
   /// When this is true, a Match::None is converted to Match::Ignore.
-  priv has_selected : Bool
+  has_selected : Bool
   /// A mapping from glob index in the set to two indices. The first is an
   /// index into `selections` and the second is an index into the
   /// corresponding file type definition's list of globs.
-  priv glob_to_selection : Array[(Int32, Int32)]
+  glob_to_selection : Array[(Int32, Int32)]
   /// The set of all glob selections, used for actual matching.
-  priv set : @globset.GlobSet
+  set : @globset.GlobSet
   /// Temporary storage for globs that match.
-  priv matches : Array[Int32]
+  matches : Array[Int32]
 }
 
 ///|
@@ -199,9 +199,9 @@ pub fn Types::matched(
 ///|
 /// TypesBuilder builds a type matcher from a set of file type definitions
 /// and a set of file type selections.
-pub struct TypesBuilder {
-  priv types : Map[String, FileTypeDef]
-  priv selections : Array[Selection[Unit]]
+struct TypesBuilder {
+  types : Map[String, FileTypeDef]
+  selections : Array[Selection[Unit]]
 }
 
 ///|

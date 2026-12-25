@@ -81,9 +81,9 @@ fn SummaryKind::debug_name(self : SummaryKind) -> String {
 
 ///|
 /// The summary printer, which emits aggregate results from a search.
-pub struct Summary {
-  priv config : SummaryConfig
-  priv wtr : CounterWriter
+struct Summary {
+  config : SummaryConfig
+  wtr : CounterWriter
 }
 
 ///|
@@ -148,15 +148,15 @@ pub fn Summary::get_mut(self : Summary) -> &@termcolor.WriteColor {
 ///|
 /// An implementation of `Sink` associated with a matcher and an optional
 /// file path for the summary printer.
-pub struct SummarySink {
-  priv matcher : &@matcher.Matcher
-  priv summary : Summary
-  priv interpolator : Interpolator
-  priv path : PrinterPath?
-  priv mut start_time : Int64
-  priv mut match_count : Int64
-  priv mut binary_byte_offset : Int64?
-  priv stats : Stats?
+struct SummarySink {
+  matcher : &@matcher.Matcher
+  summary : Summary
+  interpolator : Interpolator
+  path : PrinterPath?
+  mut start_time : Int64
+  mut match_count : Int64
+  mut binary_byte_offset : Int64?
+  stats : Stats?
 }
 
 ///|

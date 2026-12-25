@@ -38,9 +38,9 @@ fn EncKind::name(self : EncKind) -> String {
 
 ///|
 /// A character encoding used to transcode input to UTF-8 before searching.
-pub struct Encoding {
-  priv kind : EncKind
-  priv name : String
+struct Encoding {
+  kind : EncKind
+  name : String
 }
 
 ///|

@@ -1,9 +1,9 @@
 ///|
 /// GlobSet represents a group of globs that can be matched together in a
 /// single pass.
-pub struct GlobSet {
-  priv len : Int32
-  priv strats : Array[GlobSetMatchStrategy]
+struct GlobSet {
+  len : Int32
+  strats : Array[GlobSetMatchStrategy]
 }
 
 ///|
@@ -222,8 +222,8 @@ pub fn GlobSet::new(globs : ArrayView[Glob]) -> GlobSet raise GlobError {
 /// GlobSetBuilder builds a group of patterns that can be used to
 /// simultaneously match a file path.
 #derive(Debug)
-pub struct GlobSetBuilder {
-  priv pats : Array[Glob]
+struct GlobSetBuilder {
+  pats : Array[Glob]
 }
 
 ///|

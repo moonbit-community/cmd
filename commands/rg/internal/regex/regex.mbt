@@ -75,15 +75,15 @@ fn Prefix::from_hir(hir : @syntax.Hir) -> Prefix {
 ///|
 /// A compiled regular expression that searches byte haystacks with
 /// leftmost-first semantics (like Rust's regex crate).
-pub struct Regex {
-  priv hir : @syntax.Hir
-  priv mut pikevm : DeferredEngine[@automata.PikeVm]
-  priv fwd : @automata.LazyDfa
-  priv mut rev : DeferredEngine[@automata.LazyDfa]
-  priv dfa_state_limit : Int32
-  priv prefix : Prefix
-  priv group_names : Array[String?]
-  priv mut count_plan : BooleanPlanCache
+struct Regex {
+  hir : @syntax.Hir
+  mut pikevm : DeferredEngine[@automata.PikeVm]
+  fwd : @automata.LazyDfa
+  mut rev : DeferredEngine[@automata.LazyDfa]
+  dfa_state_limit : Int32
+  prefix : Prefix
+  group_names : Array[String?]
+  mut count_plan : BooleanPlanCache
 }
 
 ///|

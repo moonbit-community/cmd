@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/typst/internal/kit"
 
 import {
@@ -83,9 +83,7 @@ pub fn ColorSpec::with_fg(Self, Color) -> Self
 pub fn ColorSpec::with_intense(Self) -> Self
 pub fn ColorSpec::with_underline(Self) -> Self
 
-pub struct ColorWriter {
-  // private fields
-}
+type ColorWriter
 pub fn ColorWriter::contents(Self) -> String
 pub fn ColorWriter::new(Bool) -> Self
 pub fn ColorWriter::reset(Self) -> Unit
@@ -123,9 +121,7 @@ pub(all) enum DisplayStyle {
   Short
 }
 
-pub struct FileStore[L] {
-  // private fields
-}
+type FileStore[L]
 pub fn[L] FileStore::dependencies(Self[L]) -> Array[@syntax.FileId]
 pub fn[L : FileLoader] FileStore::file(Self[L], @syntax.FileId) -> Bytes raise @library.FileError
 pub fn[L] FileStore::loader(Self[L]) -> L
@@ -139,9 +135,7 @@ pub(all) enum FontSource {
 }
 pub fn FontSource::load(Self) -> @library.Font?
 
-pub struct FontStore {
-  // private fields
-}
+type FontStore
 pub fn FontStore::book(Self) -> @library.FontBook
 pub fn FontStore::extend_all(Self, Array[(FontSource, @library.FontInfo)]) -> Unit
 pub fn FontStore::font(Self, Int32) -> @library.Font?
@@ -192,9 +186,7 @@ pub(all) enum Severity {
   Help
 }
 
-pub struct SystemPackages {
-  // private fields
-}
+type SystemPackages
 pub fn SystemPackages::cache(Self) -> FsPackages?
 pub fn SystemPackages::data(Self) -> FsPackages?
 pub fn SystemPackages::from_parts(FsPackages?, FsPackages?) -> Self
@@ -202,9 +194,7 @@ pub fn SystemPackages::latest_version(Self, @syntax.VersionlessPackageSpec) -> @
 pub fn SystemPackages::new() -> Self
 pub fn SystemPackages::obtain(Self, @syntax.PackageSpec) -> FsRoot raise @library.PackageError
 
-pub struct Time {
-  // private fields
-}
+type Time
 pub fn Time::fixed_timestamp(Int64) -> Self raise StrError
 pub fn Time::reset(Self) -> Unit
 pub fn Time::system() -> Self

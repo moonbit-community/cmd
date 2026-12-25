@@ -3,9 +3,9 @@
 ///
 /// This configuration specifies both the hyperlink format and the
 /// environment for interpolating a subset of variables.
-pub struct HyperlinkConfig {
-  priv env : HyperlinkEnvironment
-  priv format : HyperlinkFormat
+struct HyperlinkConfig {
+  env : HyperlinkEnvironment
+  format : HyperlinkFormat
 }
 
 ///|
@@ -29,9 +29,9 @@ fn HyperlinkConfig::default() -> HyperlinkConfig {
 /// This can be created by parsing a string using `HyperlinkFormat::parse`.
 /// The empty format is valid and corresponds to disabling hyperlinks.
 #derive(Eq, Debug)
-pub struct HyperlinkFormat {
-  priv parts : Array[Part]
-  priv is_line_dependent : Bool
+struct HyperlinkFormat {
+  parts : Array[Part]
+  is_line_dependent : Bool
 }
 
 ///|
@@ -149,11 +149,11 @@ pub fn HyperlinkFormat::to_string(self : HyperlinkFormat) -> String {
 ///|
 /// An alias for a hyperlink format.
 #derive(Debug)
-pub struct HyperlinkAlias {
-  priv name : String
-  priv description : String
-  priv format : String
-  priv display_priority : Int32?
+struct HyperlinkAlias {
+  name : String
+  description : String
+  format : String
+  display_priority : Int32?
 }
 
 ///|
@@ -185,10 +185,10 @@ fn hyperlink_aliases() -> Array[HyperlinkAlias] {
 /// `HyperlinkEnvironment::canonicalize`. When no such function is set, only
 /// paths that are already absolute (start with `/`) get hyperlinks, and they
 /// are used verbatim.
-pub struct HyperlinkEnvironment {
-  priv mut host : String?
-  priv mut wsl_prefix : String?
-  priv mut canonicalize : (async (String) -> String?)?
+struct HyperlinkEnvironment {
+  mut host : String?
+  mut wsl_prefix : String?
+  mut canonicalize : (async (String) -> String?)?
 }
 
 ///|

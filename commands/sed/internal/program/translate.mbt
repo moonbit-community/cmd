@@ -1,7 +1,7 @@
 ///|
-pub struct Translation {
-  priv profile : @textwidth.Profile
-  priv replacements : Map[Int32, Bytes]
+struct Translation {
+  profile : @textwidth.Profile
+  replacements : Map[Int32, Bytes]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/sed/internal/program"
 
 import {
@@ -106,9 +106,7 @@ pub(all) enum RangeState {
 }
 pub fn RangeState::initial(Address?) -> Self
 
-pub struct Replacement {
-  // private fields
-}
+type Replacement
 pub fn Replacement::parse(String, mode? : Mode) -> Self
 
 pub(all) struct Section {
@@ -128,9 +126,7 @@ pub fn Space::from_bytes(BytesView, Bool) -> Self
 pub fn Space::from_text(String, Bool) -> Self
 pub fn Space::text(Self) -> String
 
-pub struct Translation {
-  // private fields
-}
+type Translation
 pub fn Translation::apply(Self, Space) -> Space
 
 // Type aliases

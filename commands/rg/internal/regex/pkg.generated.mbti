@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/regex"
 
 import {
@@ -18,9 +18,7 @@ pub fn RegexError::to_string(Self) -> String
 pub impl Show for RegexError
 
 // Types and methods
-pub struct Regex {
-  // private fields
-}
+type Regex
 pub fn Regex::boolean_stream_counter(Self, Byte, required? : Self?) -> ((FixedArray[Byte], Int32, Int32, Bool) -> Int64)?
 pub fn Regex::byte_prefix_start(Self, FixedArray[Byte], Int32, Int32) -> Int32?
 pub fn Regex::captures_at(Self, FixedArray[Byte], Int32, Int32, Int32, Int32, FixedArray[Int32]) -> Bool

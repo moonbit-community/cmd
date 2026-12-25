@@ -25,17 +25,17 @@ priv enum Search {
 }
 
 ///|
-pub struct Selection {
-  priv wanted : Array[Wanted]
-  priv occurrence : UInt64
-  priv options : MatchOptions
-  priv rules : Array[PathPattern]
-  priv mut active_rules : Int32
-  priv mut warn_implicit : Bool
-  priv mut search : Search
-  priv mut complete : Bool
-  priv mut directory : Int32
-  priv mut gathered : Int32
+struct Selection {
+  wanted : Array[Wanted]
+  occurrence : UInt64
+  options : MatchOptions
+  rules : Array[PathPattern]
+  mut active_rules : Int32
+  mut warn_implicit : Bool
+  mut search : Search
+  mut complete : Bool
+  mut directory : Int32
+  mut gathered : Int32
 }
 
 ///|
