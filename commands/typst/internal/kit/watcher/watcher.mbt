@@ -8,16 +8,16 @@
 
 ///|
 /// Watches file system activity.
-pub struct Watcher {
+struct Watcher {
   /// The output file. We ignore any events for it.
-  priv output : String?
+  output : String?
   /// The underlying watcher.
-  priv watcher : RecommendedWatcher
+  watcher : RecommendedWatcher
   /// Notify event receiver.
-  priv rx : Receiver
+  rx : Receiver
   /// A set of files that should be watched, but don't exist. We manually poll
   /// for those.
-  priv missing : Map[String, Unit]
+  missing : Map[String, Unit]
 }
 
 ///|

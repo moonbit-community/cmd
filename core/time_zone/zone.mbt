@@ -1,8 +1,8 @@
 ///|
 /// Timezone selected from TZ or a caller-readable TZif file. Released x/time
 /// handles compatible TZif conversion; POSIX and legacy input rules stay local.
-pub struct Zone {
-  priv implementation : Implementation
+struct Zone {
+  implementation : Implementation
 }
 
 ///|

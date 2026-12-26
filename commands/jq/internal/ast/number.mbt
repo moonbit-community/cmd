@@ -87,7 +87,7 @@ pub fn parse_number(text : String) -> Json? {
     let discard = DECIMAL_MIN_EXPONENT - scale
     let retain = (coefficient.length().to_int64() - discard).max(0L).to_int()
     let round_up = discard <= coefficient.length().to_int64() &&
-      coefficient.code_unit_at(retain) >= '5'
+      coefficient[retain] >= '5'
     coefficient = if retain == 0 {
       "0"
     } else {

@@ -34,12 +34,12 @@ priv enum JsonKind {
 }
 
 ///|
-pub struct ColumnProperty {
-  priv name : String?
-  priv hint : Double
-  priv flags : Set[Attribute]
-  priv json : JsonKind
-  priv custom_wrap : Bool
+struct ColumnProperty {
+  name : String?
+  hint : Double
+  flags : Set[Attribute]
+  json : JsonKind
+  custom_wrap : Bool
 }
 
 ///|

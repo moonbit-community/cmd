@@ -901,7 +901,7 @@ fn Renderer::render_snippet_source(
   // exist.
   let mut end = source.length()
   while end > 0 {
-    let c = source.code_unit_at(end - 1)
+    let c = source[end - 1]
     if c == '\n' || c == '\r' || c == '\u{0}' {
       end -= 1
     } else {
@@ -1245,9 +1245,9 @@ fn rust_lines(s : String) -> Array[String] {
   let out = []
   let mut start = 0
   for i in 0..<s.length() {
-    if s.code_unit_at(i) == '\n' {
+    if s[i] == '\n' {
       let mut end = i
-      if end > start && s.code_unit_at(end - 1) == '\r' {
+      if end > start && s[end - 1] == '\r' {
         end -= 1
       }
       out.push(s.unsafe_substring(start~, end~))
@@ -1256,7 +1256,7 @@ fn rust_lines(s : String) -> Array[String] {
   }
   if start < s.length() {
     let mut end = s.length()
-    if end > start && s.code_unit_at(end - 1) == '\r' {
+    if end > start && s[end - 1] == '\r' {
       end -= 1
     }
     out.push(s.unsafe_substring(start~, end~))

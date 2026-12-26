@@ -1,7 +1,7 @@
 ///|
 /// Preserve rg's printer and error contracts over the shared bounded writer.
-pub struct StdoutWriter {
-  priv output : @stream.BlockWriter
+struct StdoutWriter {
+  output : @stream.BlockWriter
 }
 
 ///|

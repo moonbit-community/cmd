@@ -33,9 +33,9 @@ pub impl Show for CommandError with fn output(self, logger) {
 /// Reads the stdout of a command as it runs (like grep-cli's
 /// `CommandReader`): stopping early closes the command's stdout, which
 /// makes a well-behaved command exit.
-pub struct CommandReader {
-  priv child : @sys.Process
-  priv mut closed : Bool
+struct CommandReader {
+  child : @sys.Process
+  mut closed : Bool
 }
 
 ///|

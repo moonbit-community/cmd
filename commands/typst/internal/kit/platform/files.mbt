@@ -74,9 +74,9 @@ pub fn read_file(path : String) -> Bytes raise IoError {
 ///|
 /// A file that is open for ranged reads: here the whole file, which is all
 /// that the host can read.
-pub struct RangedFile {
+struct RangedFile {
   /// `None` once the file is closed.
-  priv mut data : Bytes?
+  mut data : Bytes?
 }
 
 ///|

@@ -12,8 +12,8 @@ priv struct Snapshot {
 }
 
 ///|
-pub struct Table {
-  priv mut snapshot : Snapshot?
+struct Table {
+  mut snapshot : Snapshot?
 }
 
 ///|

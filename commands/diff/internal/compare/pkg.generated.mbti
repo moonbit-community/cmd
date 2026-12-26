@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/diff/internal/compare"
 
 import {
@@ -86,9 +86,7 @@ pub struct MergeFormats {
 pub fn MergeFormats::new(Map[String, String]) -> Self
 pub fn MergeFormats::render(Self, Array[Line], Array[Line], EditScript, options~ : CompareOptions) -> Bytes
 
-pub struct PatchColors {
-  // private fields
-}
+type PatchColors
 pub fn PatchColors::parse(String) -> (Self, Bytes)
 
 #derive(Eq)

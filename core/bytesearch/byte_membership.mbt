@@ -4,9 +4,9 @@
 ///|
 /// Immutable exact membership for all byte values. The SIMD mask has one bit
 /// per lane; callers retain their own loading, polarity and scalar-tail rules.
-pub struct ByteMembership {
-  priv low : V128
-  priv high : V128
+struct ByteMembership {
+  low : V128
+  high : V128
 }
 
 ///|

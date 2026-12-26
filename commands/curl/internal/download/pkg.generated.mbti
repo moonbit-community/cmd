@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/curl/internal/download"
 
 import {
@@ -31,17 +31,13 @@ pub struct ByteRange {
 }
 pub fn ByteRange::parse(String) -> (Self, String?)
 
-pub struct CookieJar {
-  // private fields
-}
+type CookieJar
 pub async fn CookieJar::load(Self, String, junk_session? : Bool) -> Bool
 pub fn CookieJar::load_bytes(Self, Bytes, junk_session? : Bool) -> Bool
 pub fn CookieJar::new() -> Self
 pub async fn CookieJar::save(Self, String, include_session? : Bool) -> Unit
 
-pub struct Destination {
-  // private fields
-}
+type Destination
 pub fn Destination::parse(String, resolve~ : Bool) -> Self raise @netops.TransferError
 
 pub(all) struct Options {
@@ -95,8 +91,6 @@ pub(all) enum RedirectPolicy {
 pub fn RedirectPolicy::equal(Self, Self) -> Bool
 pub fn RedirectPolicy::not_equal(Self, Self) -> Bool
 pub fn RedirectPolicy::to_repr(Self) -> @debug.Repr
-
-type StoredCookie
 
 #derive(@debug.Debug)
 pub(all) enum TransferEvent {

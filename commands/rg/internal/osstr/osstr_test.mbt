@@ -20,7 +20,7 @@ test "invalid bytes are escaped and restored" {
   }
   let s = @osstr.decode(b"foo\xFFbar")
   assert_eq(s.length(), 7)
-  assert_eq(s.code_unit_at(3).to_int(), 0xDCFF)
+  assert_eq(s[3].to_int(), 0xDCFF)
   assert_eq(@osstr.decode(b"\xE2\x82\xAC"), "€")
 }
 

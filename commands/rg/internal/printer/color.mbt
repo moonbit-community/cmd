@@ -61,12 +61,12 @@ pub impl Show for ColorError with fn output(self, logger) {
 /// are supported by the printers in this package. A set of color
 /// specifications can be created from a sequence of `UserColorSpec`s.
 #derive(Eq, Debug)
-pub struct ColorSpecs {
-  priv path : @termcolor.ColorSpec
-  priv line : @termcolor.ColorSpec
-  priv column : @termcolor.ColorSpec
-  priv matched : @termcolor.ColorSpec
-  priv highlight : @termcolor.ColorSpec
+struct ColorSpecs {
+  path : @termcolor.ColorSpec
+  line : @termcolor.ColorSpec
+  column : @termcolor.ColorSpec
+  matched : @termcolor.ColorSpec
+  highlight : @termcolor.ColorSpec
 }
 
 ///|
@@ -79,9 +79,9 @@ pub struct ColorSpecs {
 /// `intense`, `nointense`, `underline`, `nounderline`, `italic`,
 /// `noitalic`).
 #derive(Eq, Debug)
-pub struct UserColorSpec {
-  priv ty : OutType
-  priv value : SpecValue
+struct UserColorSpec {
+  ty : OutType
+  value : SpecValue
 }
 
 ///|

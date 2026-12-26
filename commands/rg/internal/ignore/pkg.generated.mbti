@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/ignore"
 
 import {
@@ -26,9 +26,7 @@ pub fn IgnoreError::to_string(Self) -> String
 pub impl Show for IgnoreError
 
 // Types and methods
-pub struct DirEntry {
-  // private fields
-}
+type DirEntry
 pub fn DirEntry::depth(Self) -> Int32
 pub fn DirEntry::error(Self) -> IgnoreError?
 pub fn DirEntry::file_type(Self) -> @sys.FileType?
@@ -38,31 +36,23 @@ pub fn DirEntry::path_is_symlink(Self) -> Bool
 pub impl @debug.Debug for DirEntry
 
 #derive(Eq, @debug.Debug)
-pub struct FileTypeDef {
-  // private fields
-}
+type FileTypeDef
 pub fn FileTypeDef::globs(Self) -> ArrayView[String]
 pub fn FileTypeDef::name(Self) -> String
 
-pub struct Gitignore {
-  // private fields
-}
+type Gitignore
 pub fn Gitignore::matched(Self, String, Bool) -> Match[GitignoreGlob]
 pub fn Gitignore::matched_path_or_any_parents(Self, String, Bool) -> Match[GitignoreGlob]
 pub impl @debug.Debug for Gitignore
 
-pub struct GitignoreBuilder {
-  // private fields
-}
+type GitignoreBuilder
 pub async fn GitignoreBuilder::add(Self, String) -> IgnoreError?
 pub fn GitignoreBuilder::add_line(Self, String?, String) -> Self raise IgnoreError
 pub fn GitignoreBuilder::build(Self) -> Gitignore raise IgnoreError
 pub fn GitignoreBuilder::new(String) -> Self
 
 #derive(Eq, @debug.Debug)
-pub struct GitignoreGlob {
-  // private fields
-}
+type GitignoreGlob
 
 #derive(@debug.Debug)
 pub(all) enum Match[T] {
@@ -75,16 +65,12 @@ pub fn[T] Match::is_none(Self[T]) -> Bool
 pub fn[T] Match::is_whitelist(Self[T]) -> Bool
 
 #derive(@debug.Debug)
-pub struct Override {
-  // private fields
-}
+type Override
 pub fn Override::empty() -> Self
 pub fn Override::is_empty(Self) -> Bool
 pub fn Override::matched(Self, String, Bool) -> Match[OverrideGlob]
 
-pub struct OverrideBuilder {
-  // private fields
-}
+type OverrideBuilder
 pub fn OverrideBuilder::add(Self, String) -> Self raise IgnoreError
 pub fn OverrideBuilder::allow_unclosed_class(Self, Bool) -> Self
 pub fn OverrideBuilder::build(Self) -> Override raise IgnoreError
@@ -97,16 +83,12 @@ pub(all) enum OverrideGlob {
   Matched(GitignoreGlob)
 }
 
-pub struct Types {
-  // private fields
-}
+type Types
 pub fn Types::definitions(Self) -> ArrayView[FileTypeDef]
 pub fn Types::matched(Self, String, Bool) -> Match[TypesGlob]
 pub impl @debug.Debug for Types
 
-pub struct TypesBuilder {
-  // private fields
-}
+type TypesBuilder
 pub fn TypesBuilder::add(Self, String, String) -> Unit raise IgnoreError
 pub fn TypesBuilder::add_def(Self, String) -> Unit raise IgnoreError
 pub fn TypesBuilder::add_defaults(Self) -> Self
@@ -124,14 +106,10 @@ pub(all) enum TypesGlob {
 }
 pub fn TypesGlob::file_type_def(Self) -> FileTypeDef?
 
-pub struct Walk {
-  // private fields
-}
+type Walk
 pub async fn Walk::next(Self) -> Result[DirEntry, IgnoreError]?
 
-pub struct WalkBuilder {
-  // private fields
-}
+type WalkBuilder
 pub fn WalkBuilder::add(Self, String) -> Self
 pub fn WalkBuilder::add_custom_ignore_filename(Self, String) -> Self
 pub async fn WalkBuilder::add_ignore(Self, String) -> IgnoreError?

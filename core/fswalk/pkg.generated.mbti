@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/fswalk"
 
 import {
@@ -27,9 +27,7 @@ pub fn Entry::known(String, @fs.FileKind) -> Self
 pub async fn Entry::read(String, follow_symlink? : Bool) -> Self
 pub async fn Entry::regular_size(Self, SizeSource) -> Int64?
 
-pub struct Exclusions {
-  // private fields
-}
+type Exclusions
 pub fn Exclusions::add(Self, BytesView, insensitive? : Bool, wildcards? : Bool, match_slash? : Bool) -> Unit
 pub fn Exclusions::is_empty(Self) -> Bool
 pub fn Exclusions::matches(Self, String) -> Bool

@@ -7,13 +7,13 @@ priv enum Coding {
 
 ///|
 /// Track wire bytes separately from the decoded bytes sent to the output.
-pub struct ResponseBodyReader {
-  priv coding : Coding
-  priv buffer : FixedArray[Byte]
-  priv rate : Int64
-  priv start : Int64
-  priv deadline : Int64?
-  priv mut received : Int64
+struct ResponseBodyReader {
+  coding : Coding
+  buffer : FixedArray[Byte]
+  rate : Int64
+  start : Int64
+  deadline : Int64?
+  mut received : Int64
 }
 
 ///|

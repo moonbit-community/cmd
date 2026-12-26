@@ -69,7 +69,7 @@ async fn FontDb::load_fontconfig(self : FontDb) -> Bool {
 fn strip_tilde(path : String) -> String {
   let rest = path[1:].to_owned()
   let mut i = 0
-  while i < rest.length() && rest.code_unit_at(i) == '/' {
+  while i < rest.length() && rest[i] == '/' {
     i += 1
   }
   rest[i:].to_owned()

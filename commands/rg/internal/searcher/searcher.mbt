@@ -100,8 +100,8 @@ fn SearcherConfig::line_buffer(
 
 ///|
 /// A builder for configuring a searcher.
-pub struct SearcherBuilder {
-  priv mut config : SearcherConfig
+struct SearcherBuilder {
+  mut config : SearcherConfig
 }
 
 ///|
@@ -243,11 +243,11 @@ pub fn SearcherBuilder::max_matches(
 ///|
 /// A searcher executes searches over a haystack and reports results to a
 /// sink.
-pub struct Searcher {
-  priv mut config : SearcherConfig
-  priv mut line_buffer : LineBuffer
-  priv mut multi_line_buffer : FixedArray[Byte]
-  priv mut multi_line_len : Int32
+struct Searcher {
+  mut config : SearcherConfig
+  mut line_buffer : LineBuffer
+  mut multi_line_buffer : FixedArray[Byte]
+  mut multi_line_len : Int32
 }
 
 ///|

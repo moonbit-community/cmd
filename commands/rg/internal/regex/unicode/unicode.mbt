@@ -14,7 +14,7 @@ fn decode_ranges(s : String) -> Array[(Int32, Int32)] {
   let mut acc = 0
   let mut pending : Int32? = None
   for i in 0..<s.length() {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     if c < 0x50 {
       acc = (acc << 5) | (c - 0x30)
     } else {
@@ -40,7 +40,7 @@ fn decode_nums(s : String) -> Array[Int32] {
   let out = []
   let mut acc = 0
   for i in 0..<s.length() {
-    let c = s.code_unit_at(i).to_int()
+    let c = s[i].to_int()
     if c < 0x50 {
       acc = (acc << 5) | (c - 0x30)
     } else {
@@ -66,8 +66,8 @@ fn find_table(data : Array[(String, String)], name : String) -> String? {
 fn lex_compare(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
-    let x = a.code_unit_at(i).to_int()
-    let y = b.code_unit_at(i).to_int()
+    let x = a[i].to_int()
+    let y = b[i].to_int()
     if x != y {
       return x - y
     }

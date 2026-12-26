@@ -40,7 +40,7 @@ async fn run_tail_follow_process(
         }
         @async.sleep(10)
       }
-      failures.push("tail: did not observe " + marker.to_string())
+      failures.push("tail: did not observe " + Show::to_string(marker))
       false
     }
     guard observed(ready) else { return }

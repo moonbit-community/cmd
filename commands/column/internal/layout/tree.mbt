@@ -23,11 +23,11 @@ pub fn Table::has_tree(self : Table) -> Bool {
 }
 
 ///|
-pub struct TreeBuilder {
-  priv keys : TreeColumns
-  priv ids : Array[Bytes?]
-  priv children_by_id : Map[Bytes, Array[Int32]]
-  priv cell_widths : Array[TreeCellWidths]
+struct TreeBuilder {
+  keys : TreeColumns
+  ids : Array[Bytes?]
+  children_by_id : Map[Bytes, Array[Int32]]
+  cell_widths : Array[TreeCellWidths]
 }
 
 ///|
@@ -63,9 +63,9 @@ pub fn TreeBuilder::add(self : TreeBuilder, fields : Array[Field]) -> Unit {
 }
 
 ///|
-pub struct RowTree {
-  priv first_child : FixedArray[Int32]
-  priv next_sibling : FixedArray[Int32]
+struct RowTree {
+  first_child : FixedArray[Int32]
+  next_sibling : FixedArray[Int32]
 }
 
 ///|
@@ -128,10 +128,10 @@ pub fn TreeBuilder::finish(self : TreeBuilder) -> RowTree {
 }
 
 ///|
-pub struct TreeWalk {
-  priv tree : RowTree
-  priv ancestors : Array[Int32]
-  priv mut current : Int32
+struct TreeWalk {
+  tree : RowTree
+  ancestors : Array[Int32]
+  mut current : Int32
 }
 
 ///|

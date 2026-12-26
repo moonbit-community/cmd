@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/termcolor"
 
 import {
@@ -18,25 +18,19 @@ pub fn ParseColorError::to_string(Self) -> String
 pub impl Show for ParseColorError
 
 // Types and methods
-pub struct Ansi {
-  // private fields
-}
+type Ansi
 pub fn Ansi::new(&Write) -> Self
 pub impl Write for Ansi
 pub impl WriteColor for Ansi
 
-pub struct Buffer {
-  // private fields
-}
+type Buffer
 pub fn Buffer::ansi() -> Self
 pub fn Buffer::no_color() -> Self
 pub fn Buffer::to_bytes(Self) -> Bytes
 pub impl Write for Buffer
 pub impl WriteColor for Buffer
 
-pub struct ByteVec {
-  // private fields
-}
+type ByteVec
 pub fn ByteVec::clear(Self) -> Unit
 pub fn ByteVec::extend_bytes(Self, BytesView) -> Unit
 pub fn ByteVec::extend_slice(Self, FixedArray[Byte], Int32, Int32) -> Unit
@@ -65,9 +59,7 @@ pub(all) enum Color {
 pub fn Color::parse(String) -> Self raise ParseColorError
 
 #derive(Eq, @debug.Debug)
-pub struct ColorSpec {
-  // private fields
-}
+type ColorSpec
 pub fn ColorSpec::bg(Self) -> Color?
 pub fn ColorSpec::bold(Self) -> Bool
 pub fn ColorSpec::clear(Self) -> Unit
@@ -92,9 +84,7 @@ pub struct HyperlinkSpec {
 pub fn HyperlinkSpec::close() -> Self
 pub fn HyperlinkSpec::open(Bytes) -> Self
 
-pub struct NoColor {
-  // private fields
-}
+type NoColor
 pub fn NoColor::new(&Write) -> Self
 pub impl Write for NoColor
 pub impl WriteColor for NoColor

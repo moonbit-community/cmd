@@ -71,10 +71,10 @@ pub fn encode(s : String) -> Bytes {
   let n = s.length()
   let mut i = 0
   while i < n {
-    let u = s.code_unit_at(i).to_int()
+    let u = s[i].to_int()
     let mut cp = u
     if u >= 0xD800 && u <= 0xDBFF && i + 1 < n {
-      let lo = s.code_unit_at(i + 1).to_int()
+      let lo = s[i + 1].to_int()
       if lo >= 0xDC00 && lo <= 0xDFFF {
         cp = 0x10000 + ((u - 0xD800) << 10) + (lo - 0xDC00)
         i += 1
@@ -116,10 +116,10 @@ fn write_utf8(buf : @buffer.Buffer, cp : Int32) -> Unit {
 /// UTF-8).
 pub fn has_escapes(s : String) -> Bool {
   for i in 0..<s.length() {
-    let u = s.code_unit_at(i).to_int()
+    let u = s[i].to_int()
     if u >= 0xDC80 && u <= 0xDCFF {
       // A low surrogate preceded by a high one is part of a valid pair.
-      if i == 0 || !(s.code_unit_at(i - 1).to_int() is (0xD800..<=0xDBFF)) {
+      if i == 0 || !(s[i - 1].to_int() is (0xD800..<=0xDBFF)) {
         return true
       }
     }

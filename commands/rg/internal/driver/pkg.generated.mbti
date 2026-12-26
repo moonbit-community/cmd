@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/driver"
 
 import {
@@ -67,9 +67,7 @@ pub enum Printer {
   Json(@printer.JsonPrinter)
 }
 
-pub struct StdoutWriter {
-  // private fields
-}
+type StdoutWriter
 pub impl @termcolor.Write for StdoutWriter
 
 // Type aliases

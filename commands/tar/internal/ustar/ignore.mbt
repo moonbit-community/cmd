@@ -14,10 +14,10 @@ priv struct Group {
 }
 
 ///|
-pub struct IgnorePatterns {
-  priv syntax : Syntax
-  priv mut regex : Bool
-  priv groups : Array[Group]
+struct IgnorePatterns {
+  syntax : Syntax
+  mut regex : Bool
+  groups : Array[Group]
 }
 
 ///|

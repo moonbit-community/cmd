@@ -5,9 +5,9 @@
 ///
 /// The error typically refers to a problem parsing ignore files in a
 /// particular directory.
-pub struct DirEntry {
-  priv dent : DirEntryInner
-  priv mut err : IgnoreError?
+struct DirEntry {
+  dent : DirEntryInner
+  mut err : IgnoreError?
 }
 
 ///|
@@ -172,15 +172,15 @@ priv enum CwdState {
 ///   skipped.
 /// * Seventh, if the path has made it this far then it is yielded in the
 ///   iterator.
-pub struct WalkBuilder {
-  priv paths : Array[String]
-  priv ig_builder : IgnoreBuilder
-  priv mut max_depth : Int32?
-  priv mut max_filesize : UInt64?
-  priv mut follow_links : Bool
-  priv mut sorter : ((String, String) -> Int32)?
+struct WalkBuilder {
+  paths : Array[String]
+  ig_builder : IgnoreBuilder
+  mut max_depth : Int32?
+  mut max_filesize : UInt64?
+  mut follow_links : Bool
+  mut sorter : ((String, String) -> Int32)?
   /// The directory that gitignores should be interpreted relative to.
-  priv mut global_gitignores_relative_to : CwdState
+  mut global_gitignores_relative_to : CwdState
 }
 
 ///|
@@ -561,14 +561,14 @@ async fn WalkBuilder::build_ignore(
 /// default, ignore files like `.gitignore` are respected. The precise
 /// matching rules and precedence is explained in the documentation for
 /// `WalkBuilder`.
-pub struct Walk {
-  priv its : Array[(String, WalkEventIter?)]
-  priv mut its_pos : Int32
-  priv mut it : WalkEventIter?
-  priv ig_root : Ignore
-  priv mut ig : Ignore
-  priv max_depth : Int32?
-  priv max_filesize : UInt64?
+struct Walk {
+  its : Array[(String, WalkEventIter?)]
+  mut its_pos : Int32
+  mut it : WalkEventIter?
+  ig_root : Ignore
+  mut ig : Ignore
+  max_depth : Int32?
+  max_filesize : UInt64?
 }
 
 ///|

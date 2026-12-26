@@ -101,7 +101,7 @@ fn with_extension(path : String, ext : String) -> String {
 ///|
 fn trim_trailing_slashes(path : String) -> String {
   let mut end = path.length()
-  while end > 1 && path.code_unit_at(end - 1) == '/' {
+  while end > 1 && path[end - 1] == '/' {
     end -= 1
   }
   path[:end].to_owned()
