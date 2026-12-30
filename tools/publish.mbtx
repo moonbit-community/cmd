@@ -163,6 +163,7 @@ async fn refresh_versions(names : Set[String]) -> Set[String] {
     "moon",
     ["update"],
     extra_env={ "MOON_REGISTRY_API": "0" },
+    stdin=Empty,
     stdout=Inherit,
     stderr=Inherit,
     accepted_exit_code=code => code == 0,
@@ -173,6 +174,7 @@ async fn refresh_versions(names : Set[String]) -> Set[String] {
   let listing = @process.run(
     "git",
     ["-C", index, "ls-tree", "-r", "--name-only", "HEAD:user", "--", ..paths],
+    stdin=Empty,
     stdout=Collect,
     stderr=Collect,
     accepted_exit_code=code => code == 0,
@@ -228,6 +230,7 @@ async fn submit(m : ReleaseModule) -> Unit {
       "moon",
       ["publish"],
       cwd=m.directory,
+      stdin=Empty,
       stdout=Inherit,
       stderr=Inherit,
     ).exit_code
@@ -239,6 +242,7 @@ async fn submit(m : ReleaseModule) -> Unit {
   let lookup = @process.run(
     "moon",
     ["view", m.coordinate, "--json"],
+    stdin=Empty,
     stdout=Collect,
     stderr=Collect,
   )
@@ -311,6 +315,7 @@ async fn run() -> Unit {
     let account = @process.run(
       "moon",
       ["whoami"],
+      stdin=Empty,
       stdout=Collect,
       stderr=Collect,
       accepted_exit_code=code => code == 0,

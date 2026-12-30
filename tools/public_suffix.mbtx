@@ -72,7 +72,13 @@ async fn run_command(
   @async.with_timeout(timeout_ms, () => {
     match stdin {
       None => {
-        let result = @process.run(program, args, stdout=Collect, stderr=Collect)
+        let result = @process.run(
+          program,
+          args,
+          stdin=Empty,
+          stdout=Collect,
+          stderr=Collect,
+        )
         {
           exit_code: result.exit_code,
           stdout: result.stdout_text(),
@@ -92,7 +98,7 @@ async fn run_command(
             stdout=Collect,
             stderr=Collect,
           )
-          group.spawn_bg(() => {
+          group.spawn_bg(allow_failure=true, () => {
             defer child.stdin.close()
             child.stdin.text.write(input)
           })

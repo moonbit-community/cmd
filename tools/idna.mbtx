@@ -75,6 +75,8 @@ fn table(
 async fn format_source(source : String) -> String {
   @async.with_timeout(30000, () => {
     let mut stdout = ""
+    let mut stderr = ""
+    let mut exit_code = 0
     @async.with_task_group(group => {
       let child = @process.spawn(
         group,
@@ -83,9 +85,8 @@ async fn format_source(source : String) -> String {
         stdin=FeedFromParent,
         stdout=Collect,
         stderr=Collect,
-        accepted_exit_code=code => code == 0,
       )
-      group.spawn_bg(() => {
+      group.spawn_bg(allow_failure=true, () => {
         defer child.stdin.close()
         child.stdin.text.write(source)
       })
@@ -95,10 +96,15 @@ async fn format_source(source : String) -> String {
       })
       group.spawn_bg(() => {
         defer child.stderr.close()
-        ignore(child.stderr.text.read_all())
+        stderr = child.stderr.text.read_all()
       })
-      ignore(child.wait())
+      exit_code = child.wait()
     })
+    guard exit_code == 0 else {
+      fail(
+        "moonfmt failed with status \{exit_code}: " + stderr.trim().to_owned(),
+      )
+    }
     stdout
   })
 }
