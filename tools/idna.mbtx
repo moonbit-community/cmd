@@ -2,7 +2,7 @@
 import {
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
@@ -69,6 +69,38 @@ fn table(
     output.write_string("  (\{first}, \{last}, " + value + "),\n")
   }
   output.write_string("]\n")
+}
+
+///|
+async fn format_source(source : String) -> String {
+  @async.with_timeout(30000, () => {
+    let mut stdout = ""
+    @async.with_task_group(group => {
+      let child = @process.spawn(
+        group,
+        "moonfmt",
+        ["-"],
+        stdin=FeedFromParent,
+        stdout=Collect,
+        stderr=Collect,
+        accepted_exit_code=code => code == 0,
+      )
+      group.spawn_bg(() => {
+        defer child.stdin.close()
+        child.stdin.text.write(source)
+      })
+      group.spawn_bg(() => {
+        defer child.stdout.close()
+        stdout = child.stdout.text.read_all()
+      })
+      group.spawn_bg(() => {
+        defer child.stderr.close()
+        ignore(child.stderr.text.read_all())
+      })
+      ignore(child.wait())
+    })
+    stdout
+  })
 }
 
 ///|
@@ -234,11 +266,10 @@ async fn main {
     joining.push((first, last, "IdnaJoining::" + value))
   }
   table(output, "idna_joining_types", "IdnaJoining", joining)
-  let result = @shell.Cmd("moonfmt", ["-"], stdin=Text(output.to_string())).output(
-    timeout_ms=30000,
+  let generated = format_source(output.to_string()).replace_all(
+    old="\r\n",
+    new="\n",
   )
-  result.check()
-  let generated = result.stdout().replace_all(old="\r\n", new="\n")
   let target = "core/netops/idna_data.mbt"
   if arguments == ["update"] {
     @fs.write_text(target, generated)
