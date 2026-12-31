@@ -1,8 +1,8 @@
 ----
 import {
-  "moonbitlang/async@0.22.11",
-  "moonbitlang/async@0.22.11/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/moon_config@0.4.6",
@@ -61,7 +61,7 @@ fn read_manifest(
 
 ///|
 async fn select_modules(target : String) -> Array[ReleaseModule] {
-  let policy = @json.parse(@fs.read_file("tests/release/policy.json").text())
+  let policy = @json.parse(@fs.read_text("tests/release/policy.json"))
   guard policy is { "commands": Array(commands), .. } else {
     fail("invalid release policy")
   }
@@ -98,11 +98,7 @@ async fn select_modules(target : String) -> Array[ReleaseModule] {
   for name in names {
     let directory = directories[name]
     selected.push(
-      read_manifest(
-        name,
-        directory,
-        @fs.read_file(directory + "/moon.mod").text(),
-      ),
+      read_manifest(name, directory, @fs.read_text(directory + "/moon.mod")),
     )
   }
   selected
@@ -163,27 +159,33 @@ async fn refresh_versions(names : Set[String]) -> Set[String] {
       "/.moon"
   }
   let index = home + "/registry/index"
-  @shell.Cmd(
+  @process.run(
     "moon",
     ["update"],
-    env={ "MOON_REGISTRY_API": "0" },
+    extra_env={ "MOON_REGISTRY_API": "0" },
+    stdin=Empty,
     stdout=Inherit,
     stderr=Inherit,
-  ).run()
+    accepted_exit_code=code => code == 0,
+  )
+  |> ignore
   // A successful tree lookup distinguishes a new module from a missing index.
   let paths = names.iter().map(name => name + ".index").collect()
-  let listing = @shell.Cmd(
+  let listing = @process.run(
     "git",
     ["-C", index, "ls-tree", "-r", "--name-only", "HEAD:user", "--", ..paths],
-  ).output()
-  listing.check()
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Collect,
+    accepted_exit_code=code => code == 0,
+  )
   let versions : Set[String] = Set([])
-  for line in listing.stdout().trim().split("\n") {
+  for line in listing.stdout_text().trim().split("\n") {
     if line.is_empty() {
       continue
     }
     let path = line.trim().to_owned()
-    let records = @fs.read_file(index + "/user/" + path).text()
+    let records = @fs.read_text(index + "/user/" + path)
     for record in records.trim().split("\n") {
       guard @json.parse(record.to_owned())
         is { "name": String(name), "version": String(version), .. } &&
@@ -218,27 +220,34 @@ async fn report(
 ) -> Unit {
   println(line)
   if summary is Some(path) {
-    @fs.write_file(path, line + "\n", create_mode=OpenOrCreate, append=true)
+    @fs.write_text(path, line + "\n", create_mode=OpenOrCreate, append=true)
   }
 }
 
 ///|
 async fn submit(m : ReleaseModule) -> Unit {
-  let status = @shell.Cmd(
-    "moon",
-    ["publish"],
-    cwd=m.directory,
-    stdout=Inherit,
-    stderr=Inherit,
-  ).status()
+  let status = @process.run(
+      "moon",
+      ["publish"],
+      cwd=m.directory,
+      stdin=Empty,
+      stdout=Inherit,
+      stderr=Inherit,
+    ).exit_code
   if status == 0 {
     report("- Published " + m.coordinate)
     return
   }
   // A concurrent upload or a lost response can leave the exact release live.
-  let lookup = @shell.Cmd("moon", ["view", m.coordinate, "--json"]).output()
-  guard lookup.exit_code() == 0 &&
-    @json.parse(lookup.stdout())
+  let lookup = @process.run(
+    "moon",
+    ["view", m.coordinate, "--json"],
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Collect,
+  )
+  guard lookup.exit_code == 0 &&
+    @json.parse(lookup.stdout_text())
     is {
       "status": "success",
       "result": { "module": String(name), "version": String(version), .. },
@@ -303,9 +312,15 @@ async fn run() -> Unit {
       }
     }
   } else {
-    let account = @shell.Cmd("moon", ["whoami"]).output()
-    account.check()
-    guard account.stdout().trim() == "Logged in as cli" else {
+    let account = @process.run(
+      "moon",
+      ["whoami"],
+      stdin=Empty,
+      stdout=Collect,
+      stderr=Collect,
+      accepted_exit_code=code => code == 0,
+    )
+    guard account.stdout_text().trim() == "Logged in as cli" else {
       fail("publishing requires the cli Mooncakes account")
     }
     execute(steps, submit, wait_visible, line => report(line))
@@ -325,11 +340,11 @@ async fn main {
 ///|
 async test "the Actions summary preserves each release step in order" {
   let root = @fs.tmpdir(prefix="cmd-publish-")
-  defer @fs.rmdir(root, recursive=true)
+  defer @fs.remove(root, recursive=true)
   let path = root + "/summary"
   report("core", summary=Some(path))
   report("du", summary=Some(path))
-  assert_eq(@fs.read_file(path).text(), "core\ndu\n")
+  assert_eq(@fs.read_text(path), "core\ndu\n")
 }
 
 ///|

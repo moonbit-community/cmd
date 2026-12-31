@@ -2,7 +2,7 @@
 import {
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
-  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/x@0.5.10/crypto",
@@ -42,6 +42,80 @@ fn emit_rules(out : StringBuilder, name : String, rules : Set[String]) -> Unit {
     out.write_string("  " + Json(rule).stringify() + ",\n")
   }
   out.write_string("]\n")
+}
+
+///|
+priv struct CommandOutput {
+  exit_code : Int32
+  stdout : String
+  stderr : String
+}
+
+///|
+fn CommandOutput::check(self : CommandOutput, program : String) -> Unit raise {
+  guard self.exit_code == 0 else {
+    fail(
+      program +
+      " failed with status \{self.exit_code}: " +
+      self.stderr.trim().to_owned(),
+    )
+  }
+}
+
+///|
+async fn run_command(
+  program : String,
+  args : Array[String],
+  stdin? : String,
+  timeout_ms~ : Int32 = 30000,
+) -> CommandOutput {
+  @async.with_timeout(timeout_ms, () => {
+    match stdin {
+      None => {
+        let result = @process.run(
+          program,
+          args,
+          stdin=Empty,
+          stdout=Collect,
+          stderr=Collect,
+        )
+        {
+          exit_code: result.exit_code,
+          stdout: result.stdout_text(),
+          stderr: result.stderr_text(),
+        }
+      }
+      Some(input) => {
+        let mut stdout = ""
+        let mut stderr = ""
+        let mut exit_code = 0
+        @async.with_task_group(group => {
+          let child = @process.spawn(
+            group,
+            program,
+            args,
+            stdin=FeedFromParent,
+            stdout=Collect,
+            stderr=Collect,
+          )
+          group.spawn_bg(allow_failure=true, () => {
+            defer child.stdin.close()
+            child.stdin.text.write(input)
+          })
+          group.spawn_bg(() => {
+            defer child.stdout.close()
+            stdout = child.stdout.text.read_all()
+          })
+          group.spawn_bg(() => {
+            defer child.stderr.close()
+            stderr = child.stderr.text.read_all()
+          })
+          exit_code = child.wait()
+        })
+        { exit_code, stdout, stderr, }
+      }
+    }
+  })
 }
 
 ///|
@@ -134,13 +208,16 @@ async fn main {
   emit_rules(out, "cookie_suffix_wildcard", wildcard)
   emit_rules(out, "cookie_suffix_exception", exception)
   let target = "core/netops/cookie_suffix_data.mbt"
-  let formatted = @shell.Cmd("moonfmt", ["-"], stdin=Text(out.to_string())).output(
+  let formatted = run_command(
+    "moonfmt",
+    ["-"],
+    stdin=out.to_string(),
     timeout_ms=30000,
   )
-  formatted.check()
+  formatted.check("moonfmt")
   // The formatter uses the host's line endings; generated source is always LF.
-  let generated = formatted.stdout().replace_all(old="\r\n", new="\n")
-  if generated != formatted.stdout() {
+  let generated = formatted.stdout.replace_all(old="\r\n", new="\n")
+  if generated != formatted.stdout {
     println("Canonicalized formatter CRLF output to LF")
   }
   if args == ["update"] {
@@ -170,72 +247,73 @@ async fn main {
     @fs.write_text(directory + "/queries.txt", input)
     @fs.write_text(directory + "/expected.txt", expected)
     let path = "/usr/share/publicsuffix/public_suffix_list.dat"
-    let inspected = @shell.Cmd("docker", [
+    let inspected = run_command("docker", [
       "image", "inspect", "--format={{.Id}}", image,
-    ]).output(timeout_ms=30000)
-    inspected.check()
-    assert_eq(inspected.stdout().trim().to_owned(), image)
-    let hashes = @shell.Cmd("docker", [
+    ])
+    inspected.check("docker")
+    assert_eq(inspected.stdout.trim().to_owned(), image)
+    let hashes = run_command("docker", [
       "run", "--rm", image, "/usr/bin/sha256sum", path,
-    ]).output(timeout_ms=30000)
-    hashes.check()
-    @fs.write_text(directory + "/data.sha256", hashes.stdout())
-    assert_eq(hashes.stdout(), digest + "  " + path + "\n")
-    let info = @shell.Cmd("docker", [
+    ])
+    hashes.check("docker")
+    @fs.write_text(directory + "/data.sha256", hashes.stdout)
+    assert_eq(hashes.stdout, digest + "  " + path + "\n")
+    let info = run_command("docker", [
       "run", "--rm", image, "/usr/bin/psl", "--print-info",
-    ]).output(timeout_ms=30000)
-    info.check()
-    @fs.write_text(directory + "/latest-info.txt", info.stdout())
+    ])
+    info.check("docker")
+    @fs.write_text(directory + "/latest-info.txt", info.stdout)
     for line in ["suffixes: 10398", "exceptions: 8", "wildcards: 314"] {
       assert_true(
-        info.stdout().split("\n").any(part => part == line[:]),
+        info.stdout.split("\n").any(part => part == line[:]),
         msg=line,
       )
     }
-    let metadata = @shell.Cmd("docker", [
+    let metadata = run_command("docker", [
       "run", "--rm", image, "/usr/bin/stat", "--format=%n %s %Y", path,
-    ]).output(timeout_ms=30000)
-    metadata.check()
-    @fs.write_text(directory + "/data-stat.txt", metadata.stdout())
-    assert_eq(metadata.stdout(), path + " 338457 1793955696\n")
-    let absent = @shell.Cmd("docker", [
+    ])
+    metadata.check("docker")
+    @fs.write_text(directory + "/data-stat.txt", metadata.stdout)
+    assert_eq(metadata.stdout, path + " 338457 1793955696\n")
+    let absent = run_command("docker", [
       "run", "--rm", image, "/usr/bin/test", "!", "-e", "/usr/share/publicsuffix/public_suffix_list.dafsa",
-    ]).output(timeout_ms=30000)
-    absent.check()
-    let retained = @shell.Cmd("docker", [
+    ])
+    absent.check("docker")
+    let retained = run_command("docker", [
       "run", "--rm", image, "/usr/bin/sha256sum", "--check", "--strict", "/oracle/observations/retained-network-binaries.sha256",
-    ]).output(timeout_ms=30000)
-    @fs.write_text(directory + "/retained-binaries.txt", retained.stdout())
-    retained.check()
-    let version = @shell.Cmd("docker", [
+    ])
+    @fs.write_text(directory + "/retained-binaries.txt", retained.stdout)
+    retained.check("docker")
+    let version = run_command("docker", [
       "run", "--rm", image, "/usr/bin/psl", "--version",
-    ]).output(timeout_ms=30000)
-    @fs.write_text(directory + "/psl-version.txt", version.stdout())
-    version.check()
-    assert_true(version.stdout().has_prefix("psl 0.21.2 "))
+    ])
+    @fs.write_text(directory + "/psl-version.txt", version.stdout)
+    version.check("docker")
+    assert_true(version.stdout.has_prefix("psl 0.21.2 "))
     for mode in ["latest", "explicit"] {
       let options = if mode == "latest" {
         ["--use-latest-data"]
       } else {
         ["--load-psl-file", path]
       }
-      let observed = @shell.Cmd(
+      let observed = run_command(
         "docker",
         [
           "run", "--rm", "-i", "-e", "LC_ALL=C.UTF-8", image, "/usr/bin/psl", ..options,
           "--is-public-suffix", "--batch",
         ],
-        stdin=Text(input),
-      ).output(timeout_ms=60000, max_output_bytes=2097152)
-      @fs.write_text(directory + "/" + mode + ".stdout.txt", observed.stdout())
-      @fs.write_text(directory + "/" + mode + ".stderr.txt", observed.stderr())
+        stdin=input,
+        timeout_ms=60000,
+      )
+      @fs.write_text(directory + "/" + mode + ".stdout.txt", observed.stdout)
+      @fs.write_text(directory + "/" + mode + ".stderr.txt", observed.stderr)
       @fs.write_text(
         directory + "/" + mode + ".status.txt",
-        observed.exit_code().to_string(),
+        observed.exit_code.to_string(),
       )
-      observed.check()
+      observed.check("docker")
       assert_eq(
-        observed.stdout(),
+        observed.stdout,
         expected,
         msg="complete Unicode and A-label PSL rules: " + mode,
       )

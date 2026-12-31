@@ -105,14 +105,7 @@ async test "workspace dependency manifests keep one async baseline and the selec
     let legacy_async = imports.filter(coordinate => {
       coordinate.has_prefix("moonbitlang/async@")
     })
-    assert_eq(
-      legacy_async,
-      if directory == "core" {
-        ["moonbitlang/async@0.22.11"]
-      } else {
-        []
-      },
-    )
+    assert_eq(legacy_async, [])
     let needs_core = directory == "tests" ||
       (
         directory.has_prefix("commands/") &&

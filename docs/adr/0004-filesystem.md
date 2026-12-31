@@ -60,12 +60,15 @@ of symlinks and ancestors before expanding the claim.
 [Serve scenarios](../../tests/scenarios/serve.mbt) test exact file/MIME
 responses, encoded traversal, POSIX outside-root links, and restrictive policy.
 
-[Directory removal](../../core/dir/remove.mbt) isolates the only workspace
-package that imports `moonbitlang/async`. Its `rmdir` accepts directories only.
-Translate errors to the standard `OsError` at this boundary. Both async
-packages' `remove` and the standard `Directory::remove` also accept ordinary
-files on macOS Wasm. `x/fs.remove_dir` removes nonempty directories recursively.
-Neither provides the empty-directory contract required by rmdir.
+[Directory removal](../../core/dir/remove.mbt) isolates directory-only removal
+on top of `moonbitlang/core/async/fs`. Because `core/async/fs.remove` and
+`Directory::remove` also accept ordinary files, `core/dir` checks the
+entry kind first (allowing Windows non-recursive removal of links whose
+resolved target is an existing directory, while rejecting dangling links so
+file symlinks cannot be deleted) and rejects non-directories with `NotDirectory`
+before delegating to `fs.remove`. `x/fs.remove_dir` removes nonempty directories
+recursively and also does not provide the empty-directory contract required by
+rmdir.
 
 For file-only deletion, use `x/fs.remove_file`. This synchronous operation
 rejects directories on the tested Wasm host. Sort requires each completed

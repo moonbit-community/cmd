@@ -276,8 +276,8 @@ explains the algorithms and their resource costs.
 
 ### Filesystem and cleanup
 
-`cli/core/dir` keeps the directory-only `rmdir` operation from
-`moonbitlang/async` 0.22.11. Generic removal also accepts regular files.
+`cli/core/dir` enforces directory-only `rmdir` semantics on top of
+`moonbitlang/core/async/fs`. Generic removal also accepts regular files.
 File-only removal protects directories during `rm` of a non-directory operand,
 `unlink`, link replacement, sort run disposal and cleanup of incomplete
 downloads, split outputs and archives.
