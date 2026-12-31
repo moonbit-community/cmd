@@ -169,34 +169,44 @@ async test "only missing MoonX assets retry within a shared release budget" {
     timed_out: false,
     cleanup_error: None,
   }
+  fn download_error(asset : String, cause : String) -> @harness.TimedRun {
+    let stderr = @utf8.encode(
+      "Error: failed to download `\{asset}` for `cli/cat@0.2.9`\r\n\r\nCaused by:\r\n    registry returned HTTP \{cause}\r\n",
+    )
+    { ..missing, output: { ..missing.output, status: 255, stderr, }, }
+  }
   let calls = []
   let reports = []
   let ready = prime_published_commands(
     coordinates,
     reports,
-    wasm_retries=2,
+    wasm_retries=3,
     pause=() => (),
     execute=(_, args, _) => {
       calls.push(args[0])
-      if calls.length() == 2 {
-        {
-          ..missing,
-          output: { status: 0, stdout: b"cat 0.2.9\n", stderr: b"", },
-        }
-      } else {
-        missing
+      match calls.length() {
+        1 => download_error("cat.wasm.sha256", "404 (Not Found)")
+        2 => download_error("cat.wasm", "404 (Not Found)")
+        3 =>
+          {
+            ..missing,
+            output: { status: 0, stdout: b"cat 0.2.9\n", stderr: b"", },
+          }
+        _ => missing
       }
     },
   )
   assert_false(ready)
   assert_eq(calls, [
-    "cli/cat@0.2.9", "cli/cat@0.2.9", "cli/sort@0.1.2", "cli/sort@0.1.2",
+    "cli/cat@0.2.9", "cli/cat@0.2.9", "cli/cat@0.2.9", "cli/sort@0.1.2", "cli/sort@0.1.2",
   ])
   assert_eq(reports.map(r => r.result), ["pass", "fail"])
   assert_true(reports[1].detail.contains("Prebuilt wasm asset does not exist"))
   for
     (response, retries) in [
       (missing, 0),
+      (download_error("cat.wasm.sha256", "403 (Forbidden)"), 1),
+      (download_error("other.wasm", "404 (Not Found)"), 1),
       ({ ..missing, timed_out: true, }, 1),
       ({ ..missing, cleanup_error: Some("cleanup"), }, 1),
       (

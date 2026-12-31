@@ -39,7 +39,8 @@ The [publication workflow](../tests/release/README.md#publish) accepts
 new dependency versions to become visible in the registry before continuing.
 Versions already published at the declared coordinate are skipped.
 Publication runs queue before planning. After a full run, MoonX acceptance
-retries missing Wasm assets at the exact requested versions on all three platforms.
+retries missing Wasm binaries and checksum files at the exact requested
+versions on all three platforms. A checksum mismatch fails immediately.
 
 ### Changes since the November 28 release
 

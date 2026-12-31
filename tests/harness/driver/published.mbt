@@ -89,6 +89,29 @@ async fn published_coordinates(
 }
 
 ///|
+fn missing_wasm_asset(
+  stderr : Bytes,
+  name : String,
+  coordinate : String,
+) -> Bool {
+  let message = @utf8.decode_lossy(stderr)
+    .replace_all(old="\r\n", new="\n")
+    .trim()
+  if message == "Error: Prebuilt wasm asset does not exist" {
+    return true
+  }
+  // MoonX fetches the checksum before the binary. Either can still be pending.
+  guard message.strip_suffix(
+      "\n\nCaused by:\n    registry returned HTTP 404 (Not Found)",
+    )
+    is Some(error) else {
+    return false
+  }
+  error == "Error: failed to download `\{name}.wasm.sha256` for `\{coordinate}`" ||
+  error == "Error: failed to download `\{name}.wasm` for `\{coordinate}`"
+}
+
+///|
 async fn prime_published_commands(
   coordinates : Map[String, String],
   reports : Array[@harness.CaseReport],
@@ -114,8 +137,7 @@ async fn prime_published_commands(
           run.cleanup_error is None &&
           run.output.status != 0 &&
           run.output.stdout == b"" &&
-          @utf8.decode_lossy(run.output.stderr).trim() ==
-          "Error: Prebuilt wasm asset does not exist" else {
+          missing_wasm_asset(run.output.stderr, name, coordinate) else {
           break run
         }
         println("Waiting for the MoonX Wasm asset for " + coordinate)

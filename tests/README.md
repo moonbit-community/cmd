@@ -70,7 +70,8 @@ permission boundaries, streaming and cancellation. Native tests exercise
 the driver, observers and their failure paths. Linux uses the pinned
 upstream image for differential comparisons. [Exact-version MoonX acceptance](release/README.md)
 runs manually or after a full publication. Only the generated selection waits
-for missing Wasm assets. Resource measurements run manually.
+for missing Wasm assets, including a 404 for a selected binary or its checksum.
+Resource measurements run manually.
 
 Recursive `chmod --preserve-root` comparisons run the candidate with writes denied and Coreutils in a separate read-only container with all capabilities dropped. The container creates its own root link on a private tmpfs. Each case removes the host fixture link before retaining its report.
 

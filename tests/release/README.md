@@ -19,9 +19,11 @@ continuing. A single-module run lists a missing dependency and stops. Rerun
 the workflow at the same commit to skip completed uploads. A successful full
 publication generates its acceptance manifest from that commit's release
 policy and runs the selected cases on Linux, macOS and Windows.
-When MoonX reports that a prebuilt Wasm asset is missing, each platform can
-retry the same exact version up to 30 times across the entire run, with a
-10-second pause between attempts. Other failures stop acceptance immediately.
+When MoonX reports a missing prebuilt asset or a registry 404 for the selected
+command's `.wasm.sha256` or `.wasm` file, each platform can retry the same
+exact version up to 30 times across the entire run, with a 10-second pause
+between attempts. Other failures, including checksum mismatches, stop
+acceptance immediately.
 
 Preview locally from the repository root with
 `MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- publish plan all`.
