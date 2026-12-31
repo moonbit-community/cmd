@@ -73,13 +73,13 @@ fn Diagnostics::list(
 }
 
 ///|
-pub struct Predicate {
-  priv label : String
-  priv mut prefix : String
-  priv rate : Float
-  priv mut effects : Bool
-  priv mut successes : Int64
-  priv mut visits : Int64
+struct Predicate {
+  label : String
+  mut prefix : String
+  rate : Float
+  mut effects : Bool
+  mut successes : Int64
+  mut visits : Int64
 }
 
 ///|

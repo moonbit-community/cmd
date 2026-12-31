@@ -11,6 +11,11 @@ Run a published command with `moonx cli/<command>`. Check its version with
 examples use the local registry index. Refresh it with `moon update`.
 [timeout](../commands/timeout/README.md) runs only from the workspace.
 
+The [December 31 toolchain update](../CHANGELOG.md#2026-12-31) changes how
+generated interfaces describe types with private fields. For example,
+`cli/jq/engine` exposes `type Filter` and `cli/serve/static_files` exposes
+`type Directory`. Existing constructors and methods keep their signatures.
+
 The [December 23 release](../CHANGELOG.md#2026-12-23) introduced these
 behaviors. Check the installed version before using them.
 

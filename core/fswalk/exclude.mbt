@@ -1,9 +1,9 @@
 ///|
-pub struct Exclusions {
-  priv literals : Set[String]
-  priv folded_literals : Set[String]
-  priv profile : @textwidth.Profile
-  priv patterns : Array[Glob]
+struct Exclusions {
+  literals : Set[String]
+  folded_literals : Set[String]
+  profile : @textwidth.Profile
+  patterns : Array[Glob]
 }
 
 ///|

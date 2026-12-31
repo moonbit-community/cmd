@@ -37,9 +37,9 @@ priv struct Rule {
 }
 
 ///|
-pub struct Transforms {
-  priv mut scope : Scope
-  priv rules : Array[Rule]
+struct Transforms {
+  mut scope : Scope
+  rules : Array[Rule]
 }
 
 ///|

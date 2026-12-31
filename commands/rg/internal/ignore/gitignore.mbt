@@ -13,12 +13,12 @@
 /// This is used to report information about the highest precedent glob that
 /// matched in one or more gitignore files.
 #derive(Debug, Eq)
-pub struct GitignoreGlob {
-  priv from : String?
-  priv original : String
-  priv mut actual : String
-  priv mut is_whitelist : Bool
-  priv mut is_only_dir : Bool
+struct GitignoreGlob {
+  from : String?
+  original : String
+  mut actual : String
+  mut is_whitelist : Bool
+  mut is_only_dir : Bool
 }
 
 ///|
@@ -30,14 +30,14 @@ fn GitignoreGlob::has_doublestar_prefix(self : GitignoreGlob) -> Bool {
 ///|
 /// Gitignore is a matcher for the globs in one or more gitignore files
 /// in the same directory.
-pub struct Gitignore {
-  priv set : @globset.GlobSet
-  priv root : String
-  priv globs : Array[GitignoreGlob]
-  priv num_ignores : Int32
-  priv num_whitelists : Int32
+struct Gitignore {
+  set : @globset.GlobSet
+  root : String
+  globs : Array[GitignoreGlob]
+  num_ignores : Int32
+  num_whitelists : Int32
   /// Scratch space for glob set matches.
-  priv matches : Array[Int32]
+  matches : Array[Int32]
 }
 
 ///|
@@ -209,12 +209,12 @@ fn path_eq(a : String, b : String) -> Bool {
 
 ///|
 /// Builds a matcher for a single set of globs from a .gitignore file.
-pub struct GitignoreBuilder {
-  priv builder : @globset.GlobSetBuilder
-  priv root : String
-  priv globs : Array[GitignoreGlob]
-  priv mut case_insensitive : Bool
-  priv mut allow_unclosed_class : Bool
+struct GitignoreBuilder {
+  builder : @globset.GlobSetBuilder
+  root : String
+  globs : Array[GitignoreGlob]
+  mut case_insensitive : Bool
+  mut allow_unclosed_class : Bool
 }
 
 ///|

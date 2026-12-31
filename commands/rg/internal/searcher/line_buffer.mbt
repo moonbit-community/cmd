@@ -54,10 +54,10 @@ pub(open) trait Reader {
 
 ///|
 /// A reader over an in-memory byte buffer.
-pub struct SliceReader {
-  priv buf : FixedArray[Byte]
-  priv mut pos : Int32
-  priv end : Int32
+struct SliceReader {
+  buf : FixedArray[Byte]
+  mut pos : Int32
+  end : Int32
 }
 
 ///|

@@ -60,12 +60,12 @@ priv struct Groups {
 }
 
 ///|
-pub struct LocalAccounts {
-  priv passwd_source : NameSource
-  priv group_source : NameSource
-  priv initgroups_source : NameSource
-  priv mut users : Users?
-  priv mut groups : Groups?
+struct LocalAccounts {
+  passwd_source : NameSource
+  group_source : NameSource
+  initgroups_source : NameSource
+  mut users : Users?
+  mut groups : Groups?
 }
 
 ///|

@@ -25,8 +25,8 @@ async fn main {
 
 ## Notes
 
-`Directory::Directory` canonicalizes the root and rejects missing paths and
-regular files. Each instance has an immutable private root and can handle
+`Directory::Directory` creates an opaque `Directory` from a canonical root.
+It rejects missing paths and regular files. Each instance can handle
 concurrent requests. Open files and buffers belong to individual requests.
 
 `serve(request, connection, path?)` responds to one request. Omit `path` to use

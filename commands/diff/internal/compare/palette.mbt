@@ -1,10 +1,10 @@
 ///|
-pub struct PatchColors {
-  priv header : Bytes
-  priv line_number : Bytes
-  priv added : Bytes
-  priv deleted : Bytes
-  priv reset : Bytes
+struct PatchColors {
+  header : Bytes
+  line_number : Bytes
+  added : Bytes
+  deleted : Bytes
+  reset : Bytes
 }
 
 ///|

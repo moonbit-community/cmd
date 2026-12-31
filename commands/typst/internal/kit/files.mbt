@@ -26,9 +26,9 @@ pub(open) trait FileLoader {
 ///
 /// This type is backed by a file loader of your choosing. Internally, it
 /// handles caching of loaded files and creation of Typst [sources](Source).
-pub struct FileStore[L] {
-  priv loader : L
-  priv slots : Map[@syntax.FileId, FileSlot]
+struct FileStore[L] {
+  loader : L
+  slots : Map[@syntax.FileId, FileSlot]
 }
 
 ///|

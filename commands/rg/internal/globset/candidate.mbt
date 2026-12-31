@@ -5,11 +5,11 @@
 /// Constructing candidates has a very small cost associated with it, so
 /// callers may find it beneficial to amortize that cost when matching a single
 /// path against multiple globs or sets of globs.
-pub struct Candidate {
-  priv path : Bytes
-  priv mut regex_input : FixedArray[Byte]?
-  priv basename : Bytes
-  priv ext : Bytes
+struct Candidate {
+  path : Bytes
+  mut regex_input : FixedArray[Byte]?
+  basename : Bytes
+  ext : Bytes
 }
 
 ///|

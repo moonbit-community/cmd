@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "candidate": true,
-  "core_version": "0.11.94",
+  "core_version": "0.11.95",
   "base_manifest": "../cases/manifest.json",
   "commands": [
     {
@@ -130,7 +130,7 @@
     {
       "name": "column",
       "package_name": "cli/column",
-      "version": "0.1.19",
+      "version": "0.1.20",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -202,7 +202,7 @@
     {
       "name": "curl",
       "package_name": "cli/curl",
-      "version": "0.2.34",
+      "version": "0.2.35",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -291,7 +291,7 @@
     {
       "name": "diff",
       "package_name": "cli/diff",
-      "version": "0.2.27",
+      "version": "0.2.28",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -433,7 +433,7 @@
     {
       "name": "find",
       "package_name": "cli/find",
-      "version": "0.2.41",
+      "version": "0.2.42",
       "published": false,
       "compare_profile": "findutils",
       "supported_options": [
@@ -568,7 +568,7 @@
     {
       "name": "hexdump",
       "package_name": "cli/hexdump",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -655,7 +655,7 @@
     {
       "name": "jq",
       "package_name": "cli/jq",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "published": false,
       "compare_profile": "jq",
       "supported_options": [
@@ -675,7 +675,7 @@
     {
       "name": "jqlog",
       "package_name": "cli/jqlog",
-      "version": "0.2.18",
+      "version": "0.2.19",
       "published": false,
       "compare_profile": "jqlog",
       "supported_options": [
@@ -1018,7 +1018,7 @@
     {
       "name": "rg",
       "package_name": "cli/rg",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "published": false,
       "compare_profile": "ripgrep",
       "supported_options": [
@@ -1065,7 +1065,7 @@
     {
       "name": "sed",
       "package_name": "cli/sed",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1096,7 +1096,7 @@
     {
       "name": "serve",
       "package_name": "cli/serve",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "contract",
       "supported_options": [
@@ -1301,7 +1301,7 @@
     {
       "name": "tar",
       "package_name": "cli/tar",
-      "version": "0.1.32",
+      "version": "0.1.33",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1398,7 +1398,7 @@
     {
       "name": "tree",
       "package_name": "cli/tree",
-      "version": "0.1.19",
+      "version": "0.1.20",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [
@@ -1477,7 +1477,7 @@
     {
       "name": "typst",
       "package_name": "cli/typst",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "published": false,
       "compare_profile": "typst",
       "supported_options": [
@@ -1621,7 +1621,7 @@
     {
       "name": "wget",
       "package_name": "cli/wget",
-      "version": "0.2.24",
+      "version": "0.2.25",
       "published": false,
       "compare_profile": "gnu",
       "supported_options": [

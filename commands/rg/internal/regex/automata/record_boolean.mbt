@@ -1,12 +1,12 @@
 ///|
 // Immutable count-only plan. Resolve reachable transitions within fixed
 // construction budgets; a declined plan leaves the existing engine intact.
-pub struct RecordBoolean {
-  priv classes : FixedArray[Int32]
-  priv transitions : FixedArray[Int32]
-  priv stride : Int32
-  priv start : Int32
-  priv mut wide : WideBoolean?
+struct RecordBoolean {
+  classes : FixedArray[Int32]
+  transitions : FixedArray[Int32]
+  stride : Int32
+  start : Int32
+  mut wide : WideBoolean?
 }
 
 ///|

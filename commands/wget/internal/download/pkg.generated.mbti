@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/wget/internal/download"
 
 import {
@@ -21,11 +21,7 @@ pub async fn transfer(String, TransferOutput, Options, observer? : async (Transf
 // Errors
 
 // Types and methods
-type CookieDomains
-
-pub struct CookieJar {
-  // private fields
-}
+type CookieJar
 pub async fn CookieJar::load(Self, String) -> Unit
 pub fn CookieJar::new() -> Self
 pub async fn CookieJar::save(Self, String, include_session? : Bool) -> Unit
@@ -71,8 +67,6 @@ pub(all) enum RedirectPolicy {
 pub fn RedirectPolicy::equal(Self, Self) -> Bool
 pub fn RedirectPolicy::not_equal(Self, Self) -> Bool
 pub fn RedirectPolicy::to_repr(Self) -> @debug.Repr
-
-type StoredCookie
 
 #derive(@debug.Debug)
 pub(all) enum TransferEvent {

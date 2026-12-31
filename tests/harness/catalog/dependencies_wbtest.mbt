@@ -125,15 +125,15 @@ async test "workspace dependency manifests keep one async baseline and the selec
     })
     if needs_core {
       assert_eq(core_imports.length(), 1)
-      // Workspace overrides may use a newer local core without changing the
-      // selected released dependency. A candidate version does not upgrade pins.
+      // Unchanged commands keep their December 21 pin when the workspace
+      // builds against a newer local core.
       if directory == "tests" {
         assert_eq(core_imports, [candidate_core_coordinate])
       } else {
         assert_true(
-          [published_core_coordinate, candidate_core_coordinate].contains(
-            core_imports[0],
-          ),
+          [
+            published_core_coordinate, "cli/core@0.11.94", candidate_core_coordinate,
+          ].contains(core_imports[0]),
         )
       }
     } else {

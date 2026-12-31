@@ -10,9 +10,9 @@ priv enum PatternToken {
 }
 
 ///|
-pub struct Pattern {
-  priv alternatives : Array[Array[PatternToken]]
-  priv invalid : Bool
+struct Pattern {
+  alternatives : Array[Array[PatternToken]]
+  invalid : Bool
 }
 
 ///|

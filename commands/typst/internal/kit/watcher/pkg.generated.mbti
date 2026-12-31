@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/typst/internal/kit/watcher"
 
 import {
@@ -12,9 +12,7 @@ pub async fn run(async (@async.TaskGroup) -> Unit) -> Unit
 // Errors
 
 // Types and methods
-pub struct Watcher {
-  // private fields
-}
+type Watcher
 pub fn Watcher::new(String?, @async.TaskGroup) -> Self
 pub async fn Watcher::update(Self, Array[String]) -> Unit raise @kit.StrError
 pub async fn Watcher::wait(Self) -> Unit raise @kit.StrError

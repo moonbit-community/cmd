@@ -12,6 +12,12 @@ are preserved in the
 [pre-consolidation changelog](https://github.com/moonbit-community/cmd/blob/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/CHANGELOG.md)
 and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dffa0e7709809569bbb1/docs/adr).
 
+## 2026-12-31
+
+- Development adapts `cli/core` and 13 commands to MoonBit's checks for
+  structs with only private fields. `jqlog` follows the updated `jq` engine.
+  The command syntax and library methods are unchanged.
+
 ## 2026-12-23
 
 [Published five Mooncakes packages](https://github.com/moonbit-community/cmd/actions/runs/51232674334/job/158249874789)

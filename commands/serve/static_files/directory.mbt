@@ -1,8 +1,8 @@
 ///|
 /// A static-file root that can be shared by concurrent request handlers.
 /// Each instance keeps its own canonical root and holds no open resources.
-pub struct Directory {
-  priv root : String
+struct Directory {
+  root : String
 }
 
 ///|

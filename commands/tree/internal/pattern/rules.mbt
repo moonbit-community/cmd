@@ -12,9 +12,9 @@ priv enum Rule {
 
 ///|
 /// Each directory extends its own branch, sharing ancestor rules with siblings.
-pub struct Rules {
-  priv ignore_case : Bool
-  priv files : @list.List[Array[Rule]]
+struct Rules {
+  ignore_case : Bool
+  files : @list.List[Array[Rule]]
 }
 
 ///|

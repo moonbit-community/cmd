@@ -1,10 +1,10 @@
 ///|
-pub struct Destination {
-  priv host : String
-  priv port : UInt16?
-  priv target : String
-  priv target_port : UInt16?
-  priv resolve : Bool
+struct Destination {
+  host : String
+  port : UInt16?
+  target : String
+  target_port : UInt16?
+  resolve : Bool
 }
 
 ///|

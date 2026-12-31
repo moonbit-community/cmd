@@ -63,9 +63,9 @@ impl WriteColor with fn supports_hyperlinks(_self) {
 ///|
 /// A growable in-memory byte vector. This is the analogue of Rust's
 /// `Vec<u8>` used as an `io::Write` implementation.
-pub struct ByteVec {
-  priv mut data : FixedArray[Byte]
-  priv mut len : Int32
+struct ByteVec {
+  mut data : FixedArray[Byte]
+  mut len : Int32
 }
 
 ///|

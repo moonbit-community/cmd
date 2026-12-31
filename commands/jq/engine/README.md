@@ -16,7 +16,7 @@ assert_eq(results, [@json.parse("\"Moon\"")])
 
 | API | Purpose |
 | --- | --- |
-| `compile(source)` | Compile a filter and validate lexical references. |
+| `compile(source)` | Validate lexical references and return an opaque, reusable `Filter`. |
 | `Filter::apply(value)` | Start a fresh scope and return all results on success. |
 
 ## Notes

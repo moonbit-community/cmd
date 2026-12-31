@@ -25,12 +25,12 @@ priv struct WidthSample {
 }
 
 ///|
-pub struct TableSizer {
-  priv table : Table
-  priv samples : Array[WidthSample]
-  priv target : Int32
-  priv natural : Int64
-  priv mut records : Int64
+struct TableSizer {
+  table : Table
+  samples : Array[WidthSample]
+  target : Int32
+  natural : Int64
+  mut records : Int64
 }
 
 ///|

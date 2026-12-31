@@ -81,12 +81,12 @@ priv struct DisplayColumn {
 }
 
 ///|
-pub struct Table {
-  priv columns : Array[DisplayColumn]
-  priv headings : Array[Field]?
-  priv tree : TreeColumns?
-  priv maxout : Bool
-  priv profile : @textwidth.Profile
+struct Table {
+  columns : Array[DisplayColumn]
+  headings : Array[Field]?
+  tree : TreeColumns?
+  maxout : Bool
+  profile : @textwidth.Profile
 }
 
 ///|
