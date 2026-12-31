@@ -48,6 +48,8 @@ module version rather than this file. Runtime commands do not read metadata.
 There is no separate source-text version check or architecture/naming scanner.
 
 `release/` owns candidate generation and the serial exact-coordinate launcher.
+The test driver handles [prebuilt asset retries](../tests/release/README.md#publish)
+before starting the selected cases.
 Its tests live beside the tool. Frozen release inputs remain in
 [`tests/release`](../tests/release/README.md). No tool publishes packages as a
 side effect of preparation, validation or an ordinary push.

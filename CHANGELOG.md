@@ -14,11 +14,14 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-31
 
-- Development adapts `cli/core` and 13 commands to MoonBit's checks for
-  structs with only private fields. `jqlog` follows the updated `jq` engine.
-  The command syntax and library methods are unchanged.
-- Development updates the Typst engine to 0.2.0 and pdflite to 0.4.15.
-  Build and release tools use gen_version 0.0.3 and moon_config 0.4.7.
+[Published 15 Mooncakes packages](https://github.com/moonbit-community/cmd/actions/runs/52925958232/job/163857191350)
+from [`54f0d7b2`](https://github.com/moonbit-community/cmd/commit/54f0d7b2cf0dbc1753ee69c3057e6f0bf6e47fe3).
+
+- `cli/core` 0.11.95 and 13 commands use opaque types for structs with only
+  private fields. `jqlog` 0.2.19 follows the updated `jq` engine.
+- `cli/typst` 0.1.9 uses the Typst 0.2.0 engine and pdflite 0.4.15.
+- Development tooling uses gen_version 0.0.3 and moon_config 0.4.7.
+  Release acceptance recognizes MoonX registry 404s for pending Wasm assets.
 
 ## 2026-12-23
 
