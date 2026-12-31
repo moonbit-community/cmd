@@ -5,7 +5,7 @@ import {
   "moonbitlang/async@0.22.11/shell",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/moon_config@0.4.6",
+  "moonbitlang/moon_config@0.4.7",
 }
 ----
 

@@ -39,8 +39,8 @@ not an executable oracle. Neither a label nor a host PATH tool proves parity.
 
 The `cli/typst` command migrates CLI/kit sources from
 [`moonbitlang/typst.mbt@5fcffcf09cb1aeed0c00237aaac4a66b4a466c65`](https://github.com/moonbitlang/typst.mbt/tree/5fcffcf09cb1aeed0c00237aaac4a66b4a466c65).
-Its engine dependency is `moonbitlang/typst@0.1.18` (registry distribution
-SHA-256 `225600498d74998d75887916d4ada1371a49bedc447b941d752d4ef2bd449111`),
+Its engine dependency is `moonbitlang/typst@0.2.0` (registry distribution
+SHA-256 `d0765066fafb1bc80b39f7beccaa8053ec1216fe9f156d43dce63988d69805db`),
 which records Rust Typst 0.15.1 at
 `e58a63af09032a486b12241d08ebd04131483221` as its upstream baseline.
 These identify source provenance and runtime dependencies. The separate official

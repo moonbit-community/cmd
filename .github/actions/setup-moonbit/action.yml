@@ -23,6 +23,10 @@ runs:
           --output "$installer" https://cli.moonbitlang.com/install/unix.sh
         bash "$installer" latest
         echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+        # Avoid Binaryen worker stacks when optimizing the large Typst Wasm module.
+        if [[ "$RUNNER_OS" == Linux ]]; then
+          echo 'BINARYEN_CORES=1' >> "$GITHUB_ENV"
+        fi
 
     - name: Install MoonBit on Windows
       if: runner.os == 'Windows'

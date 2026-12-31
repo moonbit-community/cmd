@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/jq/engine"
 
 import {
@@ -11,9 +11,7 @@ pub fn compile(String) -> Filter raise
 // Errors
 
 // Types and methods
-pub struct Filter {
-  // private fields
-}
+type Filter
 pub fn Filter::apply(Self, @json.Json) -> Array[@json.Json] raise
 
 // Type aliases

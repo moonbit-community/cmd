@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/tar/internal/ustar"
 
 import {
@@ -77,9 +77,7 @@ pub(all) struct HeaderOptions {
   pax : PaxOptions
 }
 
-pub struct IgnorePatterns {
-  // private fields
-}
+type IgnorePatterns
 pub fn IgnorePatterns::add(Self, Bytes) -> Unit
 pub fn IgnorePatterns::matches(Self, String, String) -> Bool
 pub fn IgnorePatterns::new(String) -> Self
@@ -111,9 +109,7 @@ pub(all) struct Operand {
   exclusions : Int32
 }
 
-pub struct PathPattern {
-  // private fields
-}
+type PathPattern
 pub fn PathPattern::backups() -> Self
 pub fn PathPattern::exclude(ArrayView[String], MatchOptions) -> Self
 pub fn PathPattern::from_exclusions(@fswalk.Exclusions, MatchOptions) -> Self
@@ -137,9 +133,7 @@ pub(all) enum Record {
   EndOfFile(Int64)
 }
 
-pub struct Selection {
-  // private fields
-}
+type Selection
 pub fn Selection::matches_label(Self, String) -> Bool
 pub fn Selection::missing(Self) -> Array[MissingMember]
 pub fn Selection::new(ArrayView[Operand], occurrence~ : UInt64, options~ : MatchOptions, same_order~ : Bool, rules~ : Array[PathPattern], start? : String, last_directory? : Int32) -> Self
@@ -149,9 +143,7 @@ pub(all) enum Source {
   Listing(&@io.BinaryReader)
 }
 
-pub struct Transforms {
-  // private fields
-}
+type Transforms
 pub fn Transforms::add(Self, String) -> Unit raise TransformError
 pub fn Transforms::new() -> Self
 pub fn Transforms::stored(Self, Array[@archivefs.Member]) -> Array[@archivefs.Member] raise

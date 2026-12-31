@@ -38,6 +38,8 @@ default. Use `help COMMAND` for subcommand options.
 
 ## Notes
 
+- This command uses the `moonbitlang/typst` 0.2.0 engine with its own Wasm
+  driver. Use `help compile` for the export options available here.
 - Packages and templates must be installed locally. Network downloads,
   self-update and opening a viewer are unavailable.
 - HTML output requires `--features html`. HTML watch mode also needs

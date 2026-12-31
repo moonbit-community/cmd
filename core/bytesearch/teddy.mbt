@@ -9,14 +9,14 @@
 // are then verified.
 
 ///|
-pub struct Teddy {
-  priv lits : FixedArray[FixedArray[Byte]]
-  priv buckets : FixedArray[Array[Int32]]
-  priv masks : Int32
-  priv lo : FixedArray[Byte]
-  priv hi : FixedArray[Byte]
-  priv min_len : Int32
-  priv scratch : FixedArray[Byte]
+struct Teddy {
+  lits : FixedArray[FixedArray[Byte]]
+  buckets : FixedArray[Array[Int32]]
+  masks : Int32
+  lo : FixedArray[Byte]
+  hi : FixedArray[Byte]
+  min_len : Int32
+  scratch : FixedArray[Byte]
 }
 
 ///|

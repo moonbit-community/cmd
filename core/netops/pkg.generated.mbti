@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/netops"
 
 import {
@@ -168,9 +168,7 @@ pub(all) enum RequestBody {
 pub async fn RequestBody::length(Self) -> Int64?
 pub fn RequestBody::to_repr(Self) -> @debug.Repr
 
-pub struct ResponseBodyReader {
-  // private fields
-}
+type ResponseBodyReader
 pub fn ResponseBodyReader::finish(Self) -> Unit raise TransferError
 pub fn ResponseBodyReader::new(String?, rate? : Int64, deadline? : Int64) -> Self raise TransferError
 pub async fn ResponseBodyReader::write(Self, Bytes, async (Bytes) -> Unit) -> Unit
@@ -201,9 +199,7 @@ pub(all) enum ResponseLine {
   Eof
 }
 
-pub struct ResponseScope {
-  // private fields
-}
+type ResponseScope
 pub fn ResponseScope::close(Self) -> Unit
 pub fn ResponseScope::content_length(Self) -> Int64?
 pub fn ResponseScope::head(Self) -> ResponseHead

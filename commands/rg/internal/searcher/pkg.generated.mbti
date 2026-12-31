@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/rg/internal/searcher"
 
 import {
@@ -27,9 +27,7 @@ pub(all) enum BinaryDetection {
 pub fn BinaryDetection::convert_byte(Self) -> Byte?
 pub fn BinaryDetection::quit_byte(Self) -> Byte?
 
-pub struct Encoding {
-  // private fields
-}
+type Encoding
 pub fn Encoding::name(Self) -> String
 pub fn Encoding::new(String) -> Self raise SearchError
 
@@ -40,9 +38,7 @@ pub struct LineStep {
 pub fn LineStep::new(Byte, Int32, Int32) -> Self
 pub fn LineStep::next(Self, FixedArray[Byte], Int32) -> @matcher.Match?
 
-pub struct Searcher {
-  // private fields
-}
+type Searcher
 pub fn Searcher::binary_detection(Self) -> BinaryDetection
 pub fn Searcher::invert_match(Self) -> Bool
 pub fn Searcher::line_terminator(Self) -> @matcher.LineTerminator
@@ -52,9 +48,7 @@ pub async fn Searcher::search_bytes(Self, &@matcher.Matcher, Bytes, &Sink) -> Un
 pub async fn Searcher::search_reader(Self, &@matcher.Matcher, &Reader, &Sink) -> Unit
 pub fn Searcher::set_binary_detection(Self, BinaryDetection) -> Unit
 
-pub struct SearcherBuilder {
-  // private fields
-}
+type SearcherBuilder
 pub fn SearcherBuilder::after_context(Self, Int32) -> Self
 pub fn SearcherBuilder::before_context(Self, Int32) -> Self
 pub fn SearcherBuilder::binary_detection(Self, BinaryDetection) -> Self
@@ -121,9 +115,7 @@ pub(all) struct SinkMatch {
   mut line_number : Int64?
 }
 
-pub struct SliceReader {
-  // private fields
-}
+type SliceReader
 pub fn SliceReader::from_bytes(Bytes) -> Self
 pub impl Reader for SliceReader
 

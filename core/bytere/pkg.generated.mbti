@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/bytere"
 
 import {
@@ -79,14 +79,10 @@ pub struct Spans {
 }
 pub fn Spans::group(Self, Int32) -> (Int32, Int32)?
 
-pub struct Utf8Pattern {
-  // private fields
-}
+type Utf8Pattern
 pub fn Utf8Pattern::find_span(Self, Utf8Record, start? : Int32, whole? : Bool, word? : Bool) -> (Int32, Int32)?
 
-pub struct Utf8Record {
-  // private fields
-}
+type Utf8Record
 pub fn Utf8Record::new(BytesView) -> Self
 
 type WholeRegex

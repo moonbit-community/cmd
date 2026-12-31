@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/hexdump/internal/format"
 
 // Values
@@ -25,9 +25,7 @@ pub(all) enum Entry {
   Custom(Format)
 }
 
-pub struct Format {
-  // private fields
-}
+type Format
 
 pub struct Program {
   entries : Array[Entry]
@@ -35,9 +33,7 @@ pub struct Program {
   final_unit : UnitSpec?
 }
 
-pub struct UnitSpec {
-  // private fields
-}
+type UnitSpec
 
 // Type aliases
 

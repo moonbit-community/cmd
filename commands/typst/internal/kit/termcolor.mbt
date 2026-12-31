@@ -97,9 +97,9 @@ pub fn ColorSpec::with_dimmed(self : ColorSpec) -> ColorSpec {
 
 ///|
 /// A buffered output that may be colored (`termcolor::WriteColor`).
-pub struct ColorWriter {
-  priv buf : StringBuilder
-  priv color : Bool
+struct ColorWriter {
+  buf : StringBuilder
+  color : Bool
 }
 
 ///|

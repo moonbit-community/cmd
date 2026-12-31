@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/archivefs"
 
 import {
@@ -51,15 +51,11 @@ pub(all) enum DirectoryEntries {
   OmitDirectory
 }
 
-pub struct ExtractionPlan {
-  // private fields
-}
+type ExtractionPlan
 pub fn ExtractionPlan::add(Self, Member, directory? : String) -> ExtractionTarget? raise ArchiveError
 pub fn ExtractionPlan::new(skip_existing? : Bool, junk_paths? : Bool) -> Self
 
-pub struct ExtractionTarget {
-  // private fields
-}
+type ExtractionTarget
 pub async fn ExtractionTarget::matches(Self, String) -> Bool
 pub async fn ExtractionTarget::write(Self, String, replacement? : Replacement, on_create? : async (String) -> Unit) -> Unit
 

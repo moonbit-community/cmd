@@ -83,12 +83,12 @@ pub(all) enum BodyRead {
 }
 
 ///|
-pub struct ResponseScope {
-  priv wire : HttpWire
-  priv headers : Map[@http.CaseInsensitiveString, String]
-  priv head : ResponseHead
-  priv transport : Transport
-  priv mut received_bytes : Int64
+struct ResponseScope {
+  wire : HttpWire
+  headers : Map[@http.CaseInsensitiveString, String]
+  head : ResponseHead
+  transport : Transport
+  mut received_bytes : Int64
 }
 
 ///|

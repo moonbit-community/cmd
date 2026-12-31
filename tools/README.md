@@ -41,7 +41,8 @@ MOON_HOME="$HOME/.moon-accounts/cli" moon run tools/run.mbtx -- metadata check
 ```
 
 Command versions come from `moon.mod`. Each driver's `moon.pkg` uses
-`dev_build` with `moonbit-community/gen_version@0.0.2` to generate `version.mbt`.
+`dev_build` to pass the module manifest to `moonbit-community/gen_version@0.0.3`
+and generate `version.mbt`.
 The generated constant ships with the source for published builds; edit the
 module version rather than this file. Runtime commands do not read metadata.
 There is no separate source-text version check or architecture/naming scanner.

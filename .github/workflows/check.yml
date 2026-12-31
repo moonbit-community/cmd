@@ -109,6 +109,9 @@ jobs:
           retention-days: 7
           overwrite: true
           if-no-files-found: error
+      - &compile-package-tests
+        name: Compile Wasm package tests
+        run: moon test --target wasm --release --deny-warn --build-only
       - &test-packages
         name: Wasm package tests
         timeout-minutes: 5
@@ -186,9 +189,7 @@ jobs:
         run: moon update
       - name: Prepare products and execution tools
         run: moon run tools/run.mbtx -- prepare
-      - name: Compile Wasm package tests on macOS
-        if: runner.os == 'macOS'
-        run: moon test --target wasm --release --deny-warn --build-only
+      - *compile-package-tests
       - *test-packages
       - *test-tools
       - *test-functional

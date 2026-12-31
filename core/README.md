@@ -3,7 +3,9 @@
 Shared MoonBit libraries for command parsing, byte streams, filesystem access,
 HTTP transport and command-language execution.
 
-Import the packages you need from `cli/core`. This module has no executable
+Import the packages you need from `cli/core`. For opaque types in the
+generated interfaces, use the package's constructors, such as
+`@bytesearch.ByteSetFinder::new(members)`. This module has no executable
 entry point. For runnable commands, see the [command index](../README.mbt.md#features).
 
 ## Usage

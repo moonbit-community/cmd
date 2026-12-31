@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/textwidth"
 
 // Values
@@ -14,9 +14,7 @@ pub(all) suberror TabError {
 }
 
 // Types and methods
-pub struct Decoder {
-  // private fields
-}
+type Decoder
 pub fn Decoder::Decoder(Profile) -> Self
 pub fn Decoder::feed(Self, BytesView, (Char?, BytesView) -> Unit, eof? : Bool) -> Unit
 
@@ -27,9 +25,7 @@ pub(all) enum Profile {
 }
 pub fn Profile::next(Self, BytesView, Int32, eof? : Bool) -> (Char?, Int32)
 
-pub struct TabStops {
-  // private fields
-}
+type TabStops
 pub fn TabStops::next(Self, Int64) -> Int64? raise TabError
 pub fn TabStops::parse(ArrayView[String], default_width~ : Int32) -> Self raise TabError
 

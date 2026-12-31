@@ -1,7 +1,7 @@
 ///|
 /// Satisfies `WriteColor` but ignores all color/hyperlink settings.
-pub struct NoColor {
-  priv wtr : &Write
+struct NoColor {
+  wtr : &Write
 }
 
 ///|
@@ -58,8 +58,8 @@ pub impl WriteColor for NoColor with fn reset(_self) {
 
 ///|
 /// Satisfies `WriteColor` using standard ANSI escape sequences.
-pub struct Ansi {
-  priv wtr : &Write
+struct Ansi {
+  wtr : &Write
 }
 
 ///|
@@ -201,9 +201,9 @@ async fn ansi_write_code(wtr : &Write, code : FixedArray[Byte]) -> Unit {
 ///
 /// A buffer either uses ANSI escape sequences for colors (`Buffer::ansi`)
 /// or ignores colors entirely (`Buffer::no_color`).
-pub struct Buffer {
-  priv bytes : ByteVec
-  priv ansi : Bool
+struct Buffer {
+  bytes : ByteVec
+  ansi : Bool
 }
 
 ///|

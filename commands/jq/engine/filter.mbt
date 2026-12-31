@@ -1,7 +1,7 @@
 ///|
 /// A compiled value filter. Parsing and evaluation state stay private to jq.
-pub struct Filter {
-  priv expression : @ast.Expr
+struct Filter {
+  expression : @ast.Expr
 }
 
 ///|

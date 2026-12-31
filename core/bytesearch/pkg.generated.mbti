@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/bytesearch"
 
 // Values
@@ -17,15 +17,11 @@ pub fn memrchr(Byte, FixedArray[Byte], Int32, Int32) -> Int32
 // Errors
 
 // Types and methods
-pub struct ByteMembership {
-  // private fields
-}
+type ByteMembership
 pub fn ByteMembership::mask(Self, V128) -> Int32
 pub fn ByteMembership::new(FixedArray[Bool]) -> Self
 
-pub struct ByteSetFinder {
-  // private fields
-}
+type ByteSetFinder
 pub fn ByteSetFinder::contains(Self, Byte) -> Bool
 pub fn ByteSetFinder::find(Self, FixedArray[Byte], Int32, Int32) -> Int32
 pub fn ByteSetFinder::new(FixedArray[Bool]) -> Self
@@ -49,9 +45,7 @@ pub struct PairSet {
 pub fn PairSet::find(Self, FixedArray[Byte], Int32, Int32) -> Int32
 pub fn PairSet::new(Int32, Array[Byte], Int32, Array[Byte]) -> Self
 
-pub struct Teddy {
-  // private fields
-}
+type Teddy
 pub fn Teddy::find(Self, FixedArray[Byte], Int32, Int32) -> (Int32, Int32)?
 pub fn Teddy::find_span(Self, FixedArray[Byte], Int32, Int32) -> Int64
 pub fn Teddy::from_bytes(ArrayView[Bytes]) -> Self?

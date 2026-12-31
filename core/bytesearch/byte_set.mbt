@@ -1,8 +1,8 @@
 ///|
 /// Exact SIMD candidate lookup for an immutable set of 256 byte memberships.
-pub struct ByteSetFinder {
-  priv members : FixedArray[Bool]
-  priv membership : ByteMembership
+struct ByteSetFinder {
+  members : FixedArray[Bool]
+  membership : ByteMembership
 }
 
 ///|

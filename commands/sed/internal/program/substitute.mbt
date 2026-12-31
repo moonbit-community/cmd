@@ -7,9 +7,9 @@ priv enum Part {
 }
 
 ///|
-pub struct Replacement {
-  priv parts : Array[Part]
-  priv required_groups : Int32
+struct Replacement {
+  parts : Array[Part]
+  required_groups : Int32
 }
 
 ///|

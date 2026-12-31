@@ -14,9 +14,9 @@
 /// Font are added in-order. The indices in the font book and those that
 /// should be passed to [`source`](Self::source) and [`font`](Self::font)
 /// match this order.
-pub struct FontStore {
-  priv book : @library.FontBook
-  priv slots : Array[FontSlot]
+struct FontStore {
+  book : @library.FontBook
+  slots : Array[FontSlot]
 }
 
 ///|

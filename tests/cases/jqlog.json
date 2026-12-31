@@ -27,7 +27,7 @@
       "normalizations": [],
       "comparison": "contract",
       "expected_stdout_text": "1\n",
-      "expected_stderr_text": "Error: moonbitlang/core/encoding/utf8.Malformed.Malformed\n"
+      "expected_stderr_text": "Error: encoding/utf8: malformed UTF-8 input\n"
     },
     {
       "id": "jqlog-open-stdin",
@@ -193,7 +193,7 @@
         "version"
       ],
       "source_version": "workspace cli/jqlog@0.2.14 metadata contract",
-      "expected_stdout_text": "jqlog 0.2.18\n",
+      "expected_stdout_text": "jqlog 0.2.19\n",
       "expected_stderr_text": ""
     },
     {

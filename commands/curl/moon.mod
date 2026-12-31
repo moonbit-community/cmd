@@ -1,6 +1,6 @@
 name = "cli/curl"
 
-version = "0.2.34"
+version = "0.2.35"
 
 readme = "README.md"
 
@@ -15,6 +15,6 @@ preferred_target = "wasm"
 description = "curl command for MoonX."
 
 import {
-  "cli/core@0.11.94",
+  "cli/core@0.11.95",
   "moonbitlang/x@0.5.10",
 }

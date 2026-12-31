@@ -1,7 +1,7 @@
 ///|
 /// Persist domain chains in the fixed GNU Wget Linux profile's table order.
 /// Resizing replays occupied slots, so sorting final domain hashes is not enough.
-struct CookieDomains {
+priv struct CookieDomains {
   mut cells : Array[String?]
   mut count : Int32
 }

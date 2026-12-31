@@ -11,6 +11,11 @@ Run a published command with `moonx cli/<command>`. Check its version with
 examples use the local registry index. Refresh it with `moon update`.
 [timeout](../commands/timeout/README.md) runs only from the workspace.
 
+The [December 31 toolchain update](../CHANGELOG.md#2026-12-31) changes how
+generated interfaces describe types with private fields. For example,
+`cli/jq/engine` exposes `type Filter` and `cli/serve/static_files` exposes
+`type Directory`. Existing constructors and methods keep their signatures.
+
 The [December 23 release](../CHANGELOG.md#2026-12-23) introduced these
 behaviors. Check the installed version before using them.
 
@@ -202,7 +207,7 @@ listener. Mounting a route preserves the prefix and query in directory redirects
 
 | Command | Supported behavior | Limits |
 | --- | --- | --- |
-| [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates. Watch retries failed or missing image outputs on the next compilation. | Local packages, one thread, lexical paths; no network/self-update/HTML server. |
+| [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates with the MoonBit Typst 0.2.0 engine. Watch retries failed or missing image outputs on the next compilation. | Local packages, one thread and lexical paths. The Wasm driver lacks network downloads, self-update, an HTML server, `--pdf-creator` and `--source-map`. |
 
 ### Terminal and signal queries
 

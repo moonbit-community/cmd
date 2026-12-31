@@ -1,13 +1,13 @@
 ///|
-pub struct Process {
-  priv reader : @io.MemoryReader
-  priv child : @process.Process
-  priv failure : Ref[Error?]
-  priv stderr : @buffer.Buffer
-  priv complete : Ref[Bool]
-  priv changed : @cond_var.Cond
-  priv mut eof : Bool
-  priv mut closed : Bool
+struct Process {
+  reader : @io.MemoryReader
+  child : @process.Process
+  failure : Ref[Error?]
+  stderr : @buffer.Buffer
+  complete : Ref[Bool]
+  changed : @cond_var.Cond
+  mut eof : Bool
+  mut closed : Bool
 }
 
 ///|

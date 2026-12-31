@@ -96,8 +96,8 @@ pub fn LineTerminator::is_suffix(
 
 ///|
 /// A set of bytes.
-pub struct ByteSet {
-  priv bits : FixedArray[Bool]
+struct ByteSet {
+  bits : FixedArray[Bool]
 }
 
 ///|

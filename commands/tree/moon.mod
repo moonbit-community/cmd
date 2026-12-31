@@ -1,6 +1,6 @@
 name = "cli/tree"
 
-version = "0.1.19"
+version = "0.1.20"
 
 readme = "README.md"
 
@@ -15,5 +15,5 @@ preferred_target = "wasm"
 description = "tree command for MoonX."
 
 import {
-  "cli/core@0.11.94",
+  "cli/core@0.11.95",
 }

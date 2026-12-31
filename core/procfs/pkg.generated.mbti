@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/procfs"
 
 // Values
@@ -19,9 +19,7 @@ pub(all) struct Credentials {
   groups : Array[String]
 }
 
-pub struct LocalAccounts {
-  // private fields
-}
+type LocalAccounts
 pub async fn LocalAccounts::group_ids(Self, LocalUser, include_login_gid? : Bool) -> Array[String]
 pub async fn LocalAccounts::group_name(Self, String) -> String?
 pub async fn LocalAccounts::open() -> Self

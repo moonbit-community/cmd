@@ -379,7 +379,7 @@
         "version"
       ],
       "source_version": "workspace cli/find@0.2.35 metadata contract",
-      "expected_stdout_text": "find 0.2.41\n",
+      "expected_stdout_text": "find 0.2.42\n",
       "expected_stderr_text": ""
     },
     {

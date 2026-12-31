@@ -42,19 +42,19 @@ priv struct PrintAtom {
 }
 
 ///|
-pub struct UnitSpec {
-  priv atoms : Array[PrintAtom]
-  priv mut reps : Int32
-  priv explicit_reps : Bool
-  priv count : Int32
-  priv final_address : Bool
-  priv trim_tail : Bool
+struct UnitSpec {
+  atoms : Array[PrintAtom]
+  mut reps : Int32
+  explicit_reps : Bool
+  count : Int32
+  final_address : Bool
+  trim_tail : Bool
 }
 
 ///|
-pub struct Format {
-  priv units : Array[UnitSpec]
-  priv count : Int32
+struct Format {
+  units : Array[UnitSpec]
+  count : Int32
 }
 
 ///|

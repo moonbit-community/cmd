@@ -1,8 +1,8 @@
 ///|
 // Strategy: column-table-plans
-pub struct Field {
-  priv data : BytesView
-  priv width : Int32
+struct Field {
+  data : BytesView
+  width : Int32
 }
 
 ///|

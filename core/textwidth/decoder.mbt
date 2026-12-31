@@ -1,7 +1,7 @@
 ///|
-pub struct Decoder {
-  priv profile : Profile
-  priv mut carry : Bytes
+struct Decoder {
+  profile : Profile
+  mut carry : Bytes
 }
 
 ///|

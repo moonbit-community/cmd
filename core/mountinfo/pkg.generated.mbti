@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cli/core/mountinfo"
 
 import {
@@ -30,9 +30,7 @@ pub(all) enum Presence {
   Absent
 }
 
-pub struct Table {
-  // private fields
-}
+type Table
 pub async fn Table::classify(Self, String) -> Presence
 pub async fn Table::lookup(Self, String) -> Mount
 pub fn Table::new() -> Self
