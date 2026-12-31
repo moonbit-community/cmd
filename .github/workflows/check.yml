@@ -169,7 +169,8 @@ jobs:
   platforms:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # Cold Windows builds can take 18 minutes before functional checks start.
+    timeout-minutes: ${{ matrix.os == 'windows-2025' && 45 || 30 }}
     strategy:
       fail-fast: false
       matrix:
