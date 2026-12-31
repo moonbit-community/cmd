@@ -17,6 +17,8 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 - Development adapts `cli/core` and 13 commands to MoonBit's checks for
   structs with only private fields. `jqlog` follows the updated `jq` engine.
   The command syntax and library methods are unchanged.
+- Development updates the Typst engine to 0.2.0 and pdflite to 0.4.15.
+  Build and release tools use gen_version 0.0.3 and moon_config 0.4.7.
 
 ## 2026-12-23
 

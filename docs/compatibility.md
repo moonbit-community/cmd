@@ -207,7 +207,7 @@ listener. Mounting a route preserves the prefix and query in directory redirects
 
 | Command | Supported behavior | Limits |
 | --- | --- | --- |
-| [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates. Watch retries failed or missing image outputs on the next compilation. | Local packages, one thread, lexical paths; no network/self-update/HTML server. |
+| [typst](../commands/typst/README.md) | Compilation/export, watch, eval/query, fonts, config and local templates with the MoonBit Typst 0.2.0 engine. Watch retries failed or missing image outputs on the next compilation. | Local packages, one thread and lexical paths. The Wasm driver lacks network downloads, self-update, an HTML server, `--pdf-creator` and `--source-map`. |
 
 ### Terminal and signal queries
 

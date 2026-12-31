@@ -16,6 +16,6 @@ description = "Unified compatibility, policy, and pinned-oracle runner for the c
 
 import {
   "cli/core@0.11.95",
-  "moonbitlang/moon_config@0.4.6",
+  "moonbitlang/moon_config@0.4.7",
   "moonbitlang/x@0.5.10",
 }

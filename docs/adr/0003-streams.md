@@ -341,7 +341,7 @@ operation.
 
 `commands/typst` owns the migrated CLI driver, document environment, font and
 local-package discovery, and watcher. The engine remains the released external
-`moonbitlang/typst@0.1.18` dependency. Its dispatcher is internal and its kit
+`moonbitlang/typst@0.2.0` dependency. Its dispatcher is internal and its kit
 binds directly to a platform implementation with unstable Wasm host calls. Keep the necessary kit
 packages private here, with a local pure MoonBit platform adapter. Do not copy
 the evaluator, layout engine, exporters or embedded font assets into cmd, and
