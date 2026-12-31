@@ -63,9 +63,10 @@ responses, encoded traversal, POSIX outside-root links, and restrictive policy.
 [Directory removal](../../core/dir/remove.mbt) isolates directory-only removal
 on top of `moonbitlang/core/async/fs`. Because `core/async/fs.remove` and
 `Directory::remove` also accept ordinary files, `core/dir` checks the
-non-followed entry kind first (allowing Windows directory junctions for
-non-recursive removal) and rejects non-directories with `NotDirectory` before
-delegating to `fs.remove`. `x/fs.remove_dir` removes nonempty directories
+entry kind first (allowing Windows non-recursive removal of links whose
+resolved target is an existing directory, while rejecting dangling links so
+file symlinks cannot be deleted) and rejects non-directories with `NotDirectory`
+before delegating to `fs.remove`. `x/fs.remove_dir` removes nonempty directories
 recursively and also does not provide the empty-directory contract required by
 rmdir.
 

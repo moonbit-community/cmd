@@ -44,6 +44,9 @@ async test "remove rejects non-directories and follows platform link semantics" 
   @fs.mkdir(root + "/empty")
   remove(root + "/empty")
   assert_false(@fs.exists(root + "/empty"))
+  @fs.mkdir(root + "/empty-slashed")
+  remove(root + "/empty-slashed/")
+  assert_false(@fs.exists(root + "/empty-slashed"))
   @fs.write_text(root + "/file", "keep")
   for recursive in [false, true] {
     try remove(root + "/file", recursive~) catch {
@@ -72,13 +75,13 @@ async test "remove rejects non-directories and follows platform link semantics" 
     @fs.symlink(root + "/dangling", target=root + "/ephemeral")
     remove(root + "/ephemeral")
     assert_eq(@fs.kind(root + "/dangling", follow_symlink=false), SymLink)
-    remove(root + "/dangling")
-    try @fs.kind(root + "/dangling", follow_symlink=false) catch {
-      @os_error.OsError(NotFound, ..) => ()
-      err => fail("expected dangling junction to be removed, got \{err}")
+    try remove(root + "/dangling") catch {
+      @os_error.OsError(NotDirectory, ..) => ()
+      err => fail("expected NotDirectory for dangling link, got \{err}")
     } noraise {
-      _ => fail("dangling junction still exists")
+      _ => fail("expected NotDirectory for dangling link")
     }
+    assert_eq(@fs.kind(root + "/dangling", follow_symlink=false), SymLink)
   } else {
     @fs.symlink(root + "/link", target=root + "/target", force_symlink=true)
     for path in [root + "/link", root + "/link/"] {
@@ -103,6 +106,17 @@ async test "remove rejects non-directories and follows platform link semantics" 
       err => fail("expected NotDirectory for dangling symlink, got \{err}")
     } noraise {
       _ => fail("expected NotDirectory for dangling symlink")
+    }
+    for recursive in [false, true] {
+      try remove(root + "/dangling/", recursive~) catch {
+        @os_error.OsError(NotFound, ..) => ()
+        err =>
+          fail(
+            "expected NotFound for trailing-slash dangling symlink, got \{err}",
+          )
+      } noraise {
+        _ => fail("expected NotFound for trailing-slash dangling symlink")
+      }
     }
     assert_eq(@fs.kind(root + "/dangling", follow_symlink=false), SymLink)
   }
