@@ -34,8 +34,9 @@ supplies literal input text. Each result is written as compact JSON.
 
 - Invalid JSON lines are skipped. An unterminated last line is processed at end
   of input. Filter failures leave earlier results intact and exit with `2`.
-- Files replace malformed UTF-8 with U+FFFD. Malformed UTF-8 on standard input
-  stops processing with status `2`.
+- Files replace malformed UTF-8 with U+FFFD. On standard input, the decoder
+  reports malformed UTF-8 on stderr and exits with status `2`. Earlier output
+  is preserved.
 - Modules and `input` or `inputs` are unavailable.
 - Decimal literals retain their precision for comparisons, sorting, grouping
   and deduplication. Arithmetic uses binary64.
