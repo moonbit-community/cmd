@@ -1,0 +1,8 @@
+import {
+  "cli/hub/internal/driver",
+  "moonbitlang/core/env",
+}
+
+supported_targets = "wasm"
+
+pkgtype(kind: "executable")

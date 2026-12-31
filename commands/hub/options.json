@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "command": "hub",
+  "help": "Usage: hub [options] <command> [arguments]\nWork with repositories, merge requests, issues and CI on MoonHub.\n\nGetting started:\n  moonx cli/hub auth setup --server https://moonhub.example\n  moonx cli/hub auth status --json\n  moonx cli/hub mr list --repo OWNER/NAME\n\nCommands:\n  Account     auth, ssh-key, inbox\n  Repository  repo, branch-protection, mirror, release, webhook\n  Review      mr, issue, attachment\n  Automation  ci, secret, variable, api\n\nUse 'moonx cli/hub help COMMAND' or 'moonx cli/hub COMMAND ACTION --help'.\n\nOptions:\n{{help:server:0}}\n{{help:token-file:0}}\n{{help:allow-http:0}}\n{{help:json:0}}\n{{help:help:0}}\n{{help:version:0}}\n",
+  "catalog_options": ["server", "token-file", "allow-http", "json", "help", "version"],
+  "options": [
+    {
+      "name": "server",
+      "aliases": ["--server"],
+      "value": "required",
+      "description": "Use this MoonHub server instead of the saved server.",
+      "repeatable": false,
+      "allow_attached": false,
+      "help_lines": ["      --server URL       Override the saved MoonHub server (MOONHUB_SERVER)."]
+    },
+    {
+      "name": "token-file",
+      "aliases": ["--token-file"],
+      "value": "required",
+      "description": "Read a token from a private file instead of MOONHUB_TOKEN or the saved login.",
+      "repeatable": false,
+      "allow_attached": false,
+      "help_lines": ["      --token-file FILE  Read the access token from a private file."]
+    },
+    {
+      "name": "allow-http",
+      "aliases": ["--allow-http"],
+      "value": "none",
+      "description": "Allow plain HTTP for a trusted local test server.",
+      "repeatable": false,
+      "allow_attached": false,
+      "help_lines": ["      --allow-http       Allow HTTP for a trusted local test server."]
+    },
+    {
+      "name": "json",
+      "aliases": ["--json"],
+      "value": "none",
+      "description": "Print API JSON on stdout and structured errors on stderr.",
+      "repeatable": false,
+      "allow_attached": false,
+      "help_lines": ["      --json             Print API results and errors as JSON."]
+    },
+    {
+      "name": "help",
+      "aliases": ["-h", "--help"],
+      "value": "none",
+      "description": "Show help.",
+      "repeatable": false,
+      "allow_attached": false,
+      "help_lines": ["  -h, --help             Show help."]
+    },
+    {
+      "name": "version",
+      "aliases": ["-V", "--version"],
+      "value": "none",
+      "description": "Show the package version.",
+      "repeatable": false,
+      "allow_attached": false,
+      "help_lines": ["  -V, --version          Show the cli/hub package version."]
+    }
+  ],
+  "tables": []
+}

@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "cases": [
+    {
+      "id": "hub-version",
+      "command": "hub",
+      "args": ["--version"],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_stdout_text": "hub 0.1.0\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "hub-repo-help",
+      "command": "hub",
+      "args": ["help", "repo", "list"],
+      "files": [],
+      "environment": {},
+      "expected_status": 0,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_stdout_text": "Usage: moonhub repo list [options]\n\nList accessible repositories.\nExample: moonhub repo list --namespace owner\n\nOptions:\n  -h, --help                 Show help information.\n  --allow-http               Allow HTTP for a trusted local test server.\n  --json                     Print API JSON to stdout and structured errors to stderr.\n  --server <server>          MoonHub origin, overriding the saved server. [env: MOONHUB_SERVER]\n  --token-file <token-file>  Private token file. Overrides MOONHUB_TOKEN and the saved login.\n  --page <page>              Page number from 1 to 100000 (default 1). Continue when has_more is true. [default: 1]\n  --namespace <namespace>    Filter by exact namespace.\n",
+      "expected_stderr_text": ""
+    },
+    {
+      "id": "hub-invalid-repo-json",
+      "command": "hub",
+      "args": ["--json", "--allow-http", "--token-file", "missing.token", "mr", "list", "--repo", "invalid"],
+      "files": [],
+      "environment": {},
+      "expected_status": 2,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "{\"error\":{\"code\":\"invalid_input\",\"message\":\"--repo must be OWNER/NAME, for example compiler/moonhub\"}}\n"
+    },
+    {
+      "id": "hub-require-https",
+      "command": "hub",
+      "args": ["auth", "setup", "--server", "http://example.com"],
+      "files": [],
+      "environment": {},
+      "expected_status": 2,
+      "normalizations": [],
+      "comparison": "contract",
+      "oracle": false,
+      "expected_stdout_text": "",
+      "expected_stderr_text": "moonhub: HTTPS server required; --allow-http is for trusted local development\n"
+    }
+  ]
+}

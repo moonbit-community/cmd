@@ -6208,6 +6208,28 @@
       ]
     },
     {
+      "name": "hub",
+      "package_name": "cli/hub",
+      "compare_profile": "contract",
+      "supported_options": [
+        "server",
+        "token-file",
+        "allow-http",
+        "json",
+        "help",
+        "version"
+      ],
+      "policy_sensitive": true,
+      "releasable": true,
+      "case_ids": [
+        "hub-version",
+        "hub-repo-help",
+        "hub-invalid-repo-json",
+        "hub-require-https"
+      ],
+      "oracle_boundary": "The pinned Linux image has no MoonHub client. Offline cases cover the entry point and upstream argument handling."
+    },
+    {
       "name": "typst",
       "package_name": "cli/typst",
       "compare_profile": "typst",

@@ -1753,6 +1753,20 @@
         "--all-ip-addresses"
       ]
     },
+    "hub": {
+      "reference": "MoonHub 0.4.0 global options",
+      "source": "https://github.com/moonbitlang/moonhub/blob/5a29bfcc9eb0552df91a680018276989d7d999f4/moonhub/cli/command.mbt",
+      "spellings": [
+        "-h",
+        "-V",
+        "--allow-http",
+        "--help",
+        "--json",
+        "--server",
+        "--token-file",
+        "--version"
+      ]
+    },
     "id": {
       "reference": "GNU Coreutils 9.11",
       "source": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz",

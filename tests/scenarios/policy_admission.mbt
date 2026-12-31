@@ -191,8 +191,8 @@ fn admission_has_process_authority(manifest : String) -> Bool raise {
 ///|
 async fn check_admission(root : String, failures : Array[String]) -> Unit {
   let expected_restricted = [
-    "awk", "chmod", "curl", "env", "find", "install", "make", "rg", "serve", "sh",
-    "split", "timeout", "typst", "wget", "xargs", "zip",
+    "awk", "chmod", "curl", "env", "find", "hub", "install", "make", "rg", "serve",
+    "sh", "split", "timeout", "typst", "wget", "xargs", "zip",
   ]
   let catalog = @catalog.commands()
   let restricted : Array[String] = []

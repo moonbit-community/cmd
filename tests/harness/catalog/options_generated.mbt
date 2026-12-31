@@ -187,6 +187,7 @@ fn command_options(name : String) -> Array[String] {
         "format-file", "color", "version", "help",
       ]
     "hostname" => ["short", "help", "version"]
+    "hub" => ["server", "token-file", "allow-http", "json", "help", "version"]
     "id" =>
       [
         "user", "group", "groups", "real", "name", "zero", "context", "compatibility",

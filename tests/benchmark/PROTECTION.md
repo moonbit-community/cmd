@@ -5,8 +5,9 @@
 `protect.mbtx` freezes the baseline before rebuilding the candidate. It
 compares both artifact inventories by command name against the validated
 coverage registry and rejects changes without qualifying real timing coverage.
-It uses `real.json` schema 3 and its associated source and coverage registries. All 105 packages have a disposition: 171 workloads across 56 timing
-commands, two correctness-only commands (make and sh), and 47 individually
+It uses `real.json` schema 3 and its associated source and coverage registries.
+The 106 packages include 171 workloads across 56 timing
+commands, two correctness-only commands (make and sh), and 48 individually
 explained not-timed commands. The 33 complete genuine
 sources total 31,450,998 unique payload bytes, with a 16 MiB per-source cap and
 a 64 MiB suite budget. Counts describe the inventory; they do not establish

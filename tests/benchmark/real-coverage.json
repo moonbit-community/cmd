@@ -1337,6 +1337,17 @@
       ]
     },
     {
+      "command": "hub",
+      "disposition": "not-timed",
+      "reason": "MoonHub operations depend on a remote service. Offline argument and setup checks have no representative server workload.",
+      "required_modes": [],
+      "required_facets": [],
+      "local_case_ids": [
+        "hub-invalid-repo-json",
+        "hub-require-https"
+      ]
+    },
+    {
       "command": "typst",
       "disposition": "not-timed",
       "reason": "The first CLI migration has no registered genuine Typst document/font workload or performance baseline. Functional export/watch contracts are correctness evidence only. Add pinned complete sources and an immutable upstream oracle before timing.",

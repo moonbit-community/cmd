@@ -284,6 +284,9 @@
       "name": "rg"
     },
     {
+      "name": "hub"
+    },
+    {
       "name": "typst"
     },
     {
@@ -413,6 +416,7 @@
     "which.json",
     "date.json",
     "rg.json",
+    "hub.json",
     "typst.json",
     "serve.json",
     "tar.json",

@@ -1,0 +1,13 @@
+import {
+  "hackwaly/moonhub/cli",
+  "moonbitlang/core/async/stdio",
+}
+
+supported_targets = "wasm"
+
+rule(
+  name: "gen_version",
+  command: "moonx moonbit-community/gen_version@0.0.3 -i $input -o $output",
+)
+
+dev_build(rule: "gen_version", input: "../../moon.mod", output: "version.mbt")

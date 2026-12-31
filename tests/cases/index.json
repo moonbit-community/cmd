@@ -5698,6 +5698,61 @@
       "oracle_profile": "pinned-oracle-v1"
     },
     {
+      "behavior_id": "metadata:hub",
+      "command": "hub",
+      "status": "supported",
+      "implementation": "metadata-probe",
+      "source": "tests/harness/driver/metadata.mbt",
+      "case_id": "",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:hub-version",
+      "command": "hub",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/hub.json",
+      "case_id": "hub-version",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:hub-repo-help",
+      "command": "hub",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/hub.json",
+      "case_id": "hub-repo-help",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:hub-invalid-repo-json",
+      "command": "hub",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/hub.json",
+      "case_id": "hub-invalid-repo-json",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
+      "behavior_id": "case:hub-require-https",
+      "command": "hub",
+      "status": "supported",
+      "implementation": "json-case",
+      "source": "tests/cases/hub.json",
+      "case_id": "hub-require-https",
+      "aliases": [],
+      "platforms": [],
+      "oracle_profile": ""
+    },
+    {
       "behavior_id": "metadata:typst",
       "command": "typst",
       "status": "supported",

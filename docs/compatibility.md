@@ -1,6 +1,6 @@
 # Compatibility
 
-This guide describes the 105 command modules in the current workspace.
+This guide describes the 106 command modules in the current workspace.
 Each command runs as Wasm. Availability of host metadata, terminal queries
 and process operations varies across Linux, macOS and Windows.
 
@@ -196,6 +196,7 @@ Detailed notes cover [file operations](#filesystem-and-cleanup), [find](#find-ex
 | Command | Supported behavior | Limits |
 | --- | --- | --- |
 | [curl](../commands/curl/README.md) | HTTP/1.0 and HTTP/1.1 requests over HTTP(S), ordered protocol selection, URL ranges and lists, `--next` groups with shared global options, parallel downloads, `--fail-early` across serial and queued transfers, per-URL uploads and outputs, multipart forms, `-w` reporting, response headers in the body output or a separate dump, HTTP trailers, dot-segment handling, HTTP byte ranges and ranged local `file:` reads, variable expansion, JSON bodies, encoded query fields, per-status POST redirects, automatic Referer and HTTP error bodies. | HTTP/1.0 requires a known upload length. Raw `-G` data and local file paths accept UTF-8. Use `--data-urlencode` or `--url-query name@file` for arbitrary query octets. Other protocols, remote file authorities and non-Basic authentication need additional implementations. |
+| [hub](../commands/hub/README.md) | MoonHub repositories, merge requests, issues, CI and account commands via the MoonHub 0.4.0 client. Shares its saved login. | Top-level help and version describe `cli/hub`. Subcommand help and diagnostics retain upstream `moonhub` names. API calls require access to a MoonHub server. |
 | [serve](../commands/serve/README.md) | Static GET/HEAD including empty files, index files, MIME types, persistent connections and public directory handlers. | Trusted stable roots; no TLS/ranges/listing or race-free confinement. |
 | [wget](../commands/wget/README.md) | HTTP/1.1 downloads, resource probes with HEAD and a 500/501 fallback, POST data, response headers, retry and resume, conditional downloads, directory layouts, backups and filtered HTML retrieval with duplicate URLs queued only once during recursion. | FTP, HSTS, WARC, full site mirroring and stdin authentication replay are unavailable. |
 
