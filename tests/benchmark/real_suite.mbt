@@ -56,9 +56,10 @@ fn real_untimed_scope() -> Set[String] {
   Set([
     "awk", "clear", "tput", "tty", "kill", "uname", "hostname", "id", "whoami", "groups",
     "uptime", "free", "ps", "nproc", "basename", "date", "dirname", "echo", "env",
-    "expr", "false", "jqlog", "mkdir", "mktemp", "printenv", "printf", "pwd", "realpath",
-    "rmdir", "serve", "sleep", "timeout", "touch", "true", "typst", "unlink", "which",
-    "yes", "tar", "zip", "unzip", "df", "du", "install", "readlink", "stat", "truncate",
+    "expr", "false", "hub", "jqlog", "mkdir", "mktemp", "printenv", "printf", "pwd",
+    "realpath", "rmdir", "serve", "sleep", "timeout", "touch", "true", "typst", "unlink",
+    "which", "yes", "tar", "zip", "unzip", "df", "du", "install", "readlink", "stat",
+    "truncate",
   ])
 }
 

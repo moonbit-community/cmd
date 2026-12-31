@@ -14,6 +14,9 @@ and [ADRs](https://github.com/moonbit-community/cmd/tree/c4ea7795b0eb6e6fd6d0dff
 
 ## 2026-12-31
 
+Development adds `cli/hub`, a MoonX entry point for the MoonHub 0.4.0 client
+that shares its saved login and subcommands.
+
 [Published 15 Mooncakes packages](https://github.com/moonbit-community/cmd/actions/runs/52925958232/job/163857191350)
 from [`54f0d7b2`](https://github.com/moonbit-community/cmd/commit/54f0d7b2cf0dbc1753ee69c3057e6f0bf6e47fe3).
 

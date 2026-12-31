@@ -91,6 +91,13 @@ pub fn commands() -> Array[CommandContract] {
     contract("nproc", Extended, NoInput, LineStream, [FileRead], exit_codes=[
       0, 1,
     ]),
+    contract("hub", Restricted, OptionalStdin, ByteStream, [
+      FileRead,
+      FileWrite,
+      PermissionMutation,
+      Network,
+      ProcessSpawn,
+    ]),
     contract("serve", Restricted, NoInput, LineStream, [FileRead, Network], exit_codes=[
       0, 1,
     ]),

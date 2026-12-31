@@ -595,6 +595,22 @@
       "policy_sensitive": false
     },
     {
+      "name": "hub",
+      "package_name": "cli/hub",
+      "version": "0.1.0",
+      "published": false,
+      "compare_profile": "contract",
+      "supported_options": [
+        "server",
+        "token-file",
+        "allow-http",
+        "json",
+        "help",
+        "version"
+      ],
+      "policy_sensitive": true
+    },
+    {
       "name": "id",
       "package_name": "cli/id",
       "version": "0.1.7",
@@ -1811,6 +1827,7 @@
     "rg-context",
     "awk-version",
     "fs-du-bytes",
+    "hub-version",
     "jq-color-10",
     "jq-color-11",
     "jq-color-12",
@@ -1912,6 +1929,7 @@
     "fs-du-symlink",
     "fs-du-version",
     "hexdump-empty",
+    "hub-repo-help",
     "jq-false-exit",
     "jq-stream-bom",
     "kill-int-name",
@@ -2152,6 +2170,7 @@
     "fs-stat-directory",
     "fs-stat-proc-size",
     "fs-stat-timestamp",
+    "hub-require-https",
     "jq-stream-framing",
     "jq-stream-numbers",
     "jq-variable-scope",
@@ -2864,6 +2883,7 @@
     "fs-truncate-reference",
     "g2-gzip-named-members",
     "g2-zcat-named-members",
+    "hub-invalid-repo-json",
     "jq-runtime-input-null",
     "jq-runtime-inputs-all",
     "jq-runtime-inputs-any",

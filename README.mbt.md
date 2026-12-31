@@ -34,7 +34,7 @@ MOON_HOME="$HOME/.moon-accounts/cli" moon run --target wasm --release commands/w
 
 ## Features
 
-The workspace contains 105 commands. Of these, 104 have published packages.
+The workspace contains 106 commands.
 `timeout` runs from the workspace only. The links below open each command's
 examples and options. See the [compatibility guide](docs/compatibility.md#command-support)
 for Linux, macOS and Windows support, including Linux-only system queries.
@@ -50,7 +50,7 @@ for Linux, macOS and Windows support, including Linux-only system queries.
 | Terminal and signal queries | [clear](commands/clear/README.md), [kill](commands/kill/README.md), [tput](commands/tput/README.md), [tty](commands/tty/README.md) |
 | Numbers and time | [date](commands/date/README.md), [expr](commands/expr/README.md), [seq](commands/seq/README.md), [sleep](commands/sleep/README.md) |
 | Environment and execution | [env](commands/env/README.md), [false](commands/false/README.md), [make](commands/make/README.md), [printenv](commands/printenv/README.md), [sh](commands/sh/README.md), [test](commands/test/README.md), [timeout](commands/timeout/README.md), [true](commands/true/README.md), [which](commands/which/README.md), [xargs](commands/xargs/README.md), [yes](commands/yes/README.md) |
-| Network and serving | [curl](commands/curl/README.md), [serve](commands/serve/README.md), [wget](commands/wget/README.md) |
+| Network and serving | [curl](commands/curl/README.md), [hub](commands/hub/README.md), [serve](commands/serve/README.md), [wget](commands/wget/README.md) |
 | Typesetting | [typst](commands/typst/README.md) |
 
 ## Documentation

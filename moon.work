@@ -5,6 +5,7 @@ members = [
   "./commands/truncate",
   "./commands/install",
   "./commands/readlink",
+  "./commands/hub",
   "./commands/typst",
   "./commands/rg",
   "./core",
